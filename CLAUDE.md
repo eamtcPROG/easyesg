@@ -209,6 +209,11 @@ build the habit around:
 because job isolation is a property a single working directory cannot model. Read the failure before
 changing anything — `gh run view <id> --log-failed` — and fix the cause rather than the symptom.
 
+**A pull request merges on its own green run, never on an earlier one** (project owner, 20 Nov 2026). Open it, watch
+the Gates run the PR itself triggers — `gh pr checks <n> --watch`, in the background, since a full run is long — and merge only when that run is green; if it goes red, report the failure and stop. A
+request that also says *deploy* deploys after the merge, never beside it. Why: dev → main once merged straight after
+opening because the last push run on dev's head was green, and the owner corrected the order.
+
 ## The document set (read before deciding anything)
 
 | Doc | Owns | IDs |
@@ -333,6 +338,32 @@ Three habits make that search cheap, and each caught something the sweep would o
 added that way — the boundary rules, the two vocabulary selectors, and the third — so the gate
 starts green and every later finding is new code rather than a backlog nobody can distinguish from
 a regression.
+
+## Where effort goes
+
+Two standing preferences of the project owner, moved here from a single machine's agent memory on 30 Nov 2026 so
+that every machine the project is worked on reads them.
+
+**Product behaviour before test machinery** (23 Sep 2026, closing task 51.3: *"keep it, commit, but focus on the main
+logic, don't waste time"*). Task 51.3 spent a whole task on the +40% expansion harness and found no product defect;
+a ninety-second measurement afterwards showed its premise inverted for this product, real RU/EN wording running
+*shorter* than the Romanian source. So:
+
+- When a task turns out to be about tooling rather than behaviour, do the smallest honest version and say so,
+  rather than building it out because the row is open.
+- Before building a harness or a synthetic check, ask whether what it simulates is real *for this product* — and
+  measure, when the data is already in the repository.
+- A peripheral finding is recorded — a build-log entry, a task row — not fixed in passing.
+- None of this weakens "Closing a task": the gates a change reaches still run. It is about where new effort goes.
+
+**Test the build that ships, and offer the plain remedy first** (task 102, 16 Sep 2026). What a test runs is the
+build that ships, differing only in environment — never an environment-specific build made so a test works. Task 102
+moved the browser suite to ports of its own, which needed a second console bundle because Vite inlines the api
+address; the owner rejected it on the build-once principle, declined the principled fix (a serve-time setting for
+the console, `architecture.md` §18's deferred question) as more than needed, and chose *"stop the dev servers before
+the suite starts"* — *"let's not complicate things"*. So before proposing anything that builds an app twice or per
+environment, say so, and name the simpler operational option beside it. The console's one build per environment is
+§18's recorded assumption, a known deferred exception, not a precedent.
 
 ## Architectural invariants (violating these is expensive to undo)
 
@@ -577,6 +608,14 @@ pnpm --filter @easyesg/api test:e2e test/members.e2e-spec.ts
 `pnpm test:down` discards the test stack, and the next run starts it fresh. **A suite run without the wrapper reaches
 the dev database** — the browser suite refuses to start that way; the api suite's scripts are wrapped, a bare `jest` is
 not.
+
+**Suites run one at a time, and the dev servers stop first** (project owner, 7 Oct 2026, task 39.1). The hosts this
+project is worked on are memory-limited, so the api unit suite, `pnpm e2e`, `pnpm e2e:worker`, `migrations:check`,
+the web and admin unit suites and `pnpm e2e:web` run strictly one after another — never two at once, not even a unit
+suite beside an e2e suite — in one foreground chain or one background job, each finished before the next starts.
+Stop any dev server before a suite (`node tools/stop-dev-servers.mjs`, or the preview pane's stop); `pree2e:web` does
+it itself, the others do not. Why: overlapping the api e2e suite with the two front ends' unit suites timed out three
+unrelated api suites — eleven failures that passed alone, reading as a regression and costing a rerun.
 
 ## Design principles (SOLID)
 
