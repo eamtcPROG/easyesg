@@ -42,6 +42,8 @@ export const ACQUISITION_PURPOSE = {
   CONTENT_PUBLICATION: 'content_publication',
   /** A-04's exposure view and a migration run's progress (tasks 67.22, 67.23) — reports per version, counts only. */
   TAXONOMY_EXPOSURE: 'taxonomy_exposure',
+  /** A-06's adoption metrics (task 69) — every organization's metering events at once (FR-83). */
+  ADOPTION_METRICS: 'adoption_metrics',
 } as const;
 
 export type AcquisitionPurpose = (typeof ACQUISITION_PURPOSE)[keyof typeof ACQUISITION_PURPOSE];

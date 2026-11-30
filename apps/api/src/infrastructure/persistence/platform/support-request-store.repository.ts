@@ -75,8 +75,8 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
 
       const [row] = (await runner.query(
         `INSERT INTO identity.support_request
-           (account_id, sender_name, sender_email, organization_name, topic, question, reply_locale)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)
+           (account_id, sender_name, sender_email, organization_name, topic, question, reply_locale, module_key)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
          RETURNING id, reference`,
         [
           submission.sender.accountId,
@@ -86,6 +86,7 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
           submission.topic,
           submission.question,
           submission.replyLocale,
+          submission.moduleKey,
         ],
       )) as { id: string; reference: string }[];
       // The mail to support, on the request's own transaction (P-8): recorded and queued together or neither. Keyed by
@@ -112,9 +113,11 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
         topic: string;
         question: string;
         reply_locale: string;
+        module_key: string | null;
       }[]
     >(
-      `SELECT id, reference, account_id, sender_name, sender_email, organization_name, topic, question, reply_locale
+      `SELECT id, reference, account_id, sender_name, sender_email, organization_name, topic, question, reply_locale,
+              module_key
          FROM identity.support_request WHERE id = $1`,
       [query.id],
     );
@@ -132,6 +135,7 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
       topic: isSupportTopic(row.topic) ? row.topic : SUPPORT_TOPIC.OTHER,
       question: row.question,
       replyLocale: toLocale(row.reply_locale),
+      moduleKey: row.module_key,
     };
   }
 

@@ -2503,6 +2503,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The adoption metrics for a period and segment
+         * @description UC-83 (FR-83). SMEs completing a full report, exports by format, average completion time, export-usage rate, the module funnel and the top rule firings, each with its confidence mark. The rolling 90 days ending today by default.
+         */
+        get: operations["AdoptionMetricsController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/metrics/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The adoption metrics as a CSV
+         * @description UC-84 (182/56). The same figures as the read, filtered alike, each row carrying its period, segment and confidence mark, worded in the reader’s language. Recorded in the system audit log.
+         */
+        get: operations["AdoptionMetricsController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/credentials": {
         parameters: {
             query?: never;
@@ -5999,7 +6039,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read")[];
         };
         AdminFactorRequestDto: {
             /**
@@ -6018,7 +6058,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read")[];
             /** @description Unspent recovery codes left after the one this sign-in used. Zero is a real answer: the operator should issue a new set before they need one. */
             recoveryCodesRemaining: number;
         };
@@ -6225,7 +6265,7 @@ export interface components {
              * @description What happened.
              * @enum {string}
              */
-            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published";
+            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported";
             /**
              * Format: uuid
              * @description The operator who acted. Null for the provisioning command, and for a sign-in attempt against an address that matches no account.
@@ -6263,6 +6303,100 @@ export interface components {
             targetContent: string | null;
             /** @description Why the operator acted, as they wrote it, for an action that asks for a reason — a locked member’s release (task 67.12). Null for every other action. */
             reason: string | null;
+        };
+        MetricsPeriodResponseDto: {
+            /**
+             * @description The first day, `YYYY-MM-DD`, in Chișinău.
+             * @example 2026-09-02
+             */
+            from: string;
+            /**
+             * @description The last day, included.
+             * @example 2026-11-30
+             */
+            to: string;
+        };
+        SegmentOptionResponseDto: {
+            /**
+             * @description What the filter is narrowed by — the query parameter’s value.
+             * @example srl
+             */
+            key: string;
+            /** @description Its name in the reader’s language. */
+            label: string;
+        };
+        SegmentOptionsResponseDto: {
+            /** @description The plans the period’s organizations are on — `none` alone while billing answers none. */
+            plans: components["schemas"]["SegmentOptionResponseDto"][];
+            /** @description The interface languages the period’s events were made in. */
+            locales: components["schemas"]["SegmentOptionResponseDto"][];
+            /** @description The legal forms the period’s events record. */
+            legalForms: components["schemas"]["SegmentOptionResponseDto"][];
+        };
+        MetricFigureResponseDto: {
+            /** @description How many organizations the figure rests on. */
+            contributing: number;
+            /** @description Below its metric’s threshold, or its metric has none set: not to be presented as reliable. */
+            lowConfidence: boolean;
+            /** @description The figure; `null` where nothing in the period gives it one. */
+            value: number | null;
+        };
+        ExportsByFormatResponseDto: {
+            /** @description How many organizations the figure rests on. */
+            contributing: number;
+            /** @description Below its metric’s threshold, or its metric has none set: not to be presented as reliable. */
+            lowConfidence: boolean;
+            /** @description Successful PDF exports in the period. */
+            pdf: number;
+            /** @description Successful Excel exports in the period. */
+            xlsx: number;
+        };
+        FunnelRowResponseDto: {
+            /** @description How many organizations the figure rests on. */
+            contributing: number;
+            /** @description Below its metric’s threshold, or its metric has none set: not to be presented as reliable. */
+            lowConfidence: boolean;
+            /**
+             * @description A Basic module, `B1` … `B11`, or `review` — ready to file, then the first export.
+             * @example B3
+             */
+            step: string;
+            /** @description Reports whose first answer in the module — or, for review, first readiness — fell in the period. */
+            reached: number;
+            /** @description Of those, the reports completed by the period’s end. */
+            completed: number;
+            /** @description Of those, the reports not completed: reached less completed. */
+            stalled: number;
+            /** @description Median from reached to completed, in milliseconds; `null` where none completed. */
+            medianMs: number | null;
+            /** @description Support requests naming the module in the period; `null` for review. */
+            supportTickets: number | null;
+        };
+        RuleFiringResponseDto: {
+            /** @description How many organizations the figure rests on. */
+            contributing: number;
+            /** @description Below its metric’s threshold, or its metric has none set: not to be presented as reliable. */
+            lowConfidence: boolean;
+            /** @description The rule, named by the field it sits on and the kind of check, in the reader’s language. */
+            name: string;
+            /** @description Its findings in checks a person asked for in the period. */
+            firings: number;
+        };
+        AdoptionMetricsResponseDto: {
+            period: components["schemas"]["MetricsPeriodResponseDto"];
+            /** @description What each filter may be narrowed to, from the period’s events. */
+            options: components["schemas"]["SegmentOptionsResponseDto"];
+            /** @description Organizations whose report had its first successful export in the period. */
+            completingOrganizations: components["schemas"]["MetricFigureResponseDto"];
+            exportsByFormat: components["schemas"]["ExportsByFormatResponseDto"];
+            /** @description From a report’s first value saved to its first successful export, averaged, in milliseconds. */
+            averageCompletionMs: components["schemas"]["MetricFigureResponseDto"];
+            /** @description Excel exports as a share of all successful exports, 0 … 1. */
+            exportUsageRate: components["schemas"]["MetricFigureResponseDto"];
+            /** @description B1 … B11 in the standard’s order, then review. */
+            funnel: components["schemas"]["FunnelRowResponseDto"][];
+            /** @description The rules raised most in the period, most first. */
+            ruleFirings: components["schemas"]["RuleFiringResponseDto"][];
         };
         AdminCredentialsResponseDto: {
             /**
@@ -7122,6 +7256,11 @@ export interface components {
              * @description Where a visitor wants the reply — required with no session; ignored with one.
              */
             email?: string;
+            /**
+             * @description The module of the standard the question is about, `B1` … `C9` — a signed-in member’s, and optional; ignored with no session.
+             * @example B3
+             */
+            module?: string;
         };
         SocketTicketResponseDto: {
             /** @description Single-use and opaque; carries no personal data. Present it as the `ticket` query parameter of the socket upgrade within thirty seconds. */
@@ -12867,7 +13006,7 @@ export interface operations {
                 /** @description Unix epoch milliseconds; only events at or after it. */
                 from?: number;
                 /** @description Only this kind of event. */
-                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published";
+                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported";
                 /** @description Only what this operator account did (uuid). */
                 operator?: unknown;
             };
@@ -12898,6 +13037,124 @@ export interface operations {
                 };
             };
             /** @description The operator’s role is not platform_administrator (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdoptionMetricsController_read: {
+        parameters: {
+            query?: {
+                /** @description The first day, `YYYY-MM-DD`, in Chișinău. With `to`, or neither. */
+                from?: string;
+                /** @description The last day, included. With `from`, or neither. */
+                to?: string;
+                /** @description Only organizations on this plan — `none` while billing answers none. */
+                plan?: string;
+                /** @description Only events made in this interface language. */
+                locale?: "ro" | "en" | "ru";
+                /** @description Only events recording this legal form. */
+                legalForm?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A-06’s read. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdoptionMetricsResponseDto"];
+                    };
+                };
+            };
+            /** @description A filter is malformed, one end of the period came without the other, or it starts after it ends (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold metrics.read (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdoptionMetricsController_export: {
+        parameters: {
+            query?: {
+                /** @description The first day, `YYYY-MM-DD`, in Chișinău. With `to`, or neither. */
+                from?: string;
+                /** @description The last day, included. With `from`, or neither. */
+                to?: string;
+                /** @description Only organizations on this plan — `none` while billing answers none. */
+                plan?: string;
+                /** @description Only events made in this interface language. */
+                locale?: "ro" | "en" | "ru";
+                /** @description Only events recording this legal form. */
+                legalForm?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The CSV, as an attachment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description A filter is malformed, one end of the period came without the other, or it starts after it ends (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold metrics.read (problem type insufficient-role). */
             403: {
                 headers: {
                     [name: string]: unknown;

@@ -63,6 +63,8 @@ export class SupportRequestEmailHandler implements JobHandler {
         topic: request.topic,
         replyLocale: request.replyLocale,
         question: request.question,
+        // The module a member named (task 69.5), or `none`, which the fact's `select` words as nothing.
+        module: request.moduleKey ?? 'none',
       },
     });
   }

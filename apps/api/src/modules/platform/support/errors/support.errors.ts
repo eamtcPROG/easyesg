@@ -37,3 +37,16 @@ export class SupportSenderRequiredError extends DomainError {
     super('platform.support.sender_required');
   }
 }
+
+/**
+ * A module no registered version of the standard has (task 69.5; §12.5.6's task-69 row (3)). The DTO bounds the key's
+ * length; which modules exist is the taxonomy's, read by the use case.
+ */
+export class SupportModuleUnknownError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('platform.support.module_unknown');
+  }
+}

@@ -111,7 +111,8 @@
         "notificationCategories": "Categorii de notificări",
         "legalController": "Operatorul platformei",
         "taxonomy": "Versiuni ale taxonomiei",
-        "rules": "Factori și reguli"
+        "rules": "Factori și reguli",
+        "metrics": "Adopție"
       },
       "account": "Contul dumneavoastră",
       "signOut": "Ieșiți din consolă",
@@ -542,7 +543,8 @@
           "migrationRunStarted": "A pornit mutarea rapoartelor la o versiune nouă",
           "migrationRunRetried": "A repornit rapoartele eșuate ale unei mutări",
           "migrationRunReverted": "A anulat mutarea rapoartelor",
-          "rulesPublished": "A publicat factori, praguri sau reguli de verificare"
+          "rulesPublished": "A publicat factori, praguri sau reguli de verificare",
+          "metricsExported": "A exportat indicatorii de adopție (CSV)"
         }
       },
       "consoleRoles": {
@@ -1440,6 +1442,87 @@
         "publish": "Publicați",
         "problemTitle": "Nu a fost publicat",
         "problemBody": "Platforma a refuzat publicarea. Reîncărcați consola și încercați din nou."
+      }
+    },
+    "metrics": {
+      "title": "Adopție",
+      "lede": "Cât de multe organizații își termină raportul, cât durează și unde se opresc. Fiecare cifră vine din evenimentele platformei, niciodată din conținutul rapoartelor.",
+      "period": "Perioada {from} – {to}",
+      "loading": "Se încarcă indicatorii de adopție",
+      "export": "Exportați CSV",
+      "filters": {
+        "region": "Filtrați indicatorii",
+        "from": "De la",
+        "to": "Până la",
+        "plan": "Plan",
+        "locale": "Limba interfeței",
+        "legalForm": "Forma juridică",
+        "any": "Toate",
+        "submit": "Filtrați",
+        "clear": "Ștergeți filtrele"
+      },
+      "confidence": {
+        "low": "Încredere scăzută",
+        "contributing": "{count, plural, one {# organizație} few {# organizații} other {# de organizații}}"
+      },
+      "none": "—",
+      "figures": {
+        "title": "Cifrele principale",
+        "completing": {
+          "title": "IMM-uri care au finalizat un raport complet",
+          "caption": "Organizații cu primul export reușit al unui raport în perioadă."
+        },
+        "exports": {
+          "title": "Exporturi după format",
+          "value": "{pdf} PDF · {xlsx} Excel",
+          "caption": "Exporturi reușite în perioadă."
+        },
+        "completion": {
+          "title": "Timpul mediu de finalizare",
+          "value": "{hours, number} h",
+          "caption": "De la prima valoare salvată la primul export reușit."
+        },
+        "rate": {
+          "title": "Rata exportului Excel",
+          "caption": "Exporturile Excel din toate exporturile reușite."
+        }
+      },
+      "funnel": {
+        "title": "Parcursul pe module",
+        "lede": "Rapoartele care au ajuns la fiecare modul în perioadă, câte l-au finalizat până la sfârșitul ei și câte s-au oprit acolo.",
+        "caption": "Parcursul rapoartelor pe modulele de bază",
+        "review": "Verificare → depus",
+        "hours": "{hours, number} h",
+        "columns": {
+          "step": "Pas",
+          "reached": "Au ajuns",
+          "completed": "Au finalizat",
+          "stalled": "Oprite aici",
+          "median": "Timp median",
+          "tickets": "Cereri de asistență",
+          "confidence": "Încredere"
+        },
+        "reliable": "Suficiente organizații"
+      },
+      "rules": {
+        "title": "Regulile declanșate cel mai des",
+        "lede": "Verificările cerute de utilizatori în perioadă: unde standardul le dă cel mai mult de lucru.",
+        "caption": "Regulile declanșate cel mai des, cele mai frecvente întâi",
+        "columns": {
+          "rule": "Regula",
+          "firings": "Constatări",
+          "confidence": "Încredere"
+        },
+        "empty": "Nicio regulă nu a fost declanșată în perioada aleasă."
+      },
+      "forbidden": {
+        "title": "Nu aveți acces la indicatorii de adopție",
+        "body": "Rolurile contului dumneavoastră nu includ acest ecran. Cereți unui administrator de conturi rolul de operațiuni."
+      },
+      "unavailable": {
+        "title": "Indicatorii nu au putut fi citiți",
+        "body": "Serviciul nu a răspuns, așa că nu se afișează nicio cifră. Încercați din nou peste câteva momente.",
+        "action": "Încercați din nou"
       }
     }
   }

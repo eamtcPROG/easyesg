@@ -1,6 +1,6 @@
 import { ADMIN_PERMISSION, ADMIN_ROLE, type AdminPermission, type AdminRole } from '@easyesg/contracts';
 import type { ConsoleNavIcon } from '@easyesg/ui';
-import { Bell, Building2, KeyRound, Landmark, Languages, Layers, LifeBuoy, SlidersHorizontal, UserCog } from 'lucide-react';
+import { Bell, Building2, ChartColumn, KeyRound, Landmark, Languages, Layers, LifeBuoy, SlidersHorizontal, UserCog } from 'lucide-react';
 import type ro from '~/messages/ro.json';
 
 /**
@@ -82,6 +82,8 @@ export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
       icon: SlidersHorizontal,
       permission: ADMIN_PERMISSION.RULES_MANAGE,
     },
+    // A-06, since task 69 — after A-05, as the artboard's navigation draws *Adoption*.
+    { href: '/metrics', label: 'destinations.metrics', icon: ChartColumn, permission: ADMIN_PERMISSION.METRICS_READ },
     // A-08, since task 67.4.
     { href: '/accounts', label: 'destinations.accounts', icon: UserCog, permission: ADMIN_PERMISSION.ACCOUNTS_READ },
     // A-07, since task 67.9.

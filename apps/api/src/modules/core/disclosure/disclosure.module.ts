@@ -72,7 +72,7 @@ import { WizardService } from './services/wizard.service';
 import { CreateReport } from './use-cases/create-report.use-case';
 import { ChangeReportScope } from './use-cases/change-report-scope.use-case';
 import { SendReportReminder } from './use-cases/send-report-reminder.use-case';
-import { MeterFirstValueSaved } from './use-cases/meter-first-value-saved.use-case';
+import { MeterSavedAnswers } from './use-cases/meter-saved-answers.use-case';
 import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
 import { OpenReportDirectoryRepository } from '@api/infrastructure/persistence/core/open-report-directory.repository';
 import { ReportUpdateSubjectsRepository } from '@api/infrastructure/persistence/core/report-update-subjects.repository';
@@ -342,11 +342,11 @@ const httpProviders: Provider[] = [
     useFactory: (lastRun: LastRunOutstanding, reads: ReadWizardStep, notifications: NotificationPort) =>
       new ClearOutstandingNotice(lastRun, reads, notifications),
   },
-  // Task 62.4's first value saved, metered on the wizard write's own transaction (§12.5.6's task-62 row (1)).
+  // Tasks 62.4 and 62.5: the first value saved and each module reached, metered on the wizard write's own transaction.
   {
-    provide: MeterFirstValueSaved,
+    provide: MeterSavedAnswers,
     inject: [METERING_STREAM],
-    useFactory: (metering: MeteringStream) => new MeterFirstValueSaved(metering),
+    useFactory: (metering: MeteringStream) => new MeterSavedAnswers(metering),
   },
   // Task 50.3's reminder: the first producer to raise through `NOTIFICATION_PORT`, which `NotificationModule`
   // exports on the HTTP side. Its two people are read by this module's own narrow adapter, for the reason

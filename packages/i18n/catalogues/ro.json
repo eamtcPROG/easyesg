@@ -753,6 +753,7 @@
           "facts": {
             "reference": "Referința {reference}",
             "topic": "Subiectul: {topic, select, reporting {o cifră sau un modul} findings {o constatare care nu dispare} exports {exporturi} access {utilizatori și acces} billing {facturi și plan} other {altceva}}",
+            "module": "{module, select, none {} other {Modulul: {module}}}",
             "language": "Răspundeți în {replyLocale, select, ro {limba română} en {limba engleză} ru {limba rusă} other {{replyLocale}}}"
           },
           "note": {
@@ -964,7 +965,8 @@
     "support": {
       "channel_unavailable": "Cererea nu poate fi trimisă acum, pentru că adresa asistenței nu este disponibilă, așa că nu a fost înregistrată. Încercați din nou puțin mai târziu.",
       "throttled": "Ați trimis deja mai multe cereri în ultimele 15 minute, așa că aceasta nu a fost trimisă. Așteptați puțin și trimiteți-o din nou.",
-      "sender_required": "Cererea nu are numele sau adresa de e-mail la care să vă răspundem, așa că nu a fost trimisă. Completați-le și trimiteți din nou."
+      "sender_required": "Cererea nu are numele sau adresa de e-mail la care să vă răspundem, așa că nu a fost trimisă. Completați-le și trimiteți din nou.",
+      "module_unknown": "Modulul ales nu face parte din standard, așa că cererea nu a fost trimisă. Alegeți un modul din listă sau lăsați câmpul gol."
     },
     "notification": {
       "not_found": "Această notificare nu se află printre notificările dumneavoastră, așa că nu a fost modificat nimic. Reîncărcați pagina pentru a vedea notificările actuale.",
@@ -1018,6 +1020,81 @@
     "entitlement": {
       "quota_exceeded": "Organizația a atins limita planului său, de {limit}, așa că nu s-a creat nimic. Eliminați ceva de care nu mai aveți nevoie sau întrebați administratorul organizației despre plan.",
       "not_granted": "Planul organizației nu include această funcție, așa că acțiunea nu a fost efectuată. Întrebați administratorul organizației despre plan."
+    },
+    "metrics": {
+      "period_invalid": "Perioada aleasă nu este una validă, așa că indicatorii nu au fost citiți. Alegeți o dată de început și una de sfârșit, începutul nu după sfârșit.",
+      "segment": {
+        "noPlan": "Fără plan",
+        "all": "Toate",
+        "locales": {
+          "ro": "Română",
+          "en": "Engleză",
+          "ru": "Rusă"
+        }
+      },
+      "rules": {
+        "name": "{field} — {check}",
+        "withdrawn": "O regulă care nu mai este în vigoare",
+        "kinds": {
+          "required": "fără răspuns",
+          "required_any": "niciunul dintre câmpuri completat",
+          "row_complete": "rând început, dar necompletat",
+          "sum": "părțile nu dau totalul",
+          "range": "în afara intervalului permis",
+          "url": "adresă web invalidă",
+          "exclusive": "completat deși era publicat în altă parte",
+          "year_over_year": "schimbare mare față de anul trecut"
+        }
+      },
+      "csv": {
+        "columns": {
+          "from": "De la",
+          "to": "Până la",
+          "plan": "Plan",
+          "locale": "Limba interfeței",
+          "legalForm": "Forma juridică",
+          "metric": "Indicator",
+          "breakdown": "Detaliu",
+          "value": "Valoare",
+          "unit": "Unitate",
+          "contributing": "Organizații incluse",
+          "confidence": "Încredere"
+        },
+        "metrics": {
+          "completing_organizations": "IMM-uri care au finalizat un raport complet",
+          "exports_by_format": "Exporturi după format",
+          "average_completion_time": "Timpul mediu de finalizare",
+          "export_usage_rate": "Rata de utilizare a exportului Excel",
+          "module_funnel": "Parcursul pe module",
+          "rule_firings": "Reguli declanșate cel mai des"
+        },
+        "formats": {
+          "pdf": "PDF",
+          "xlsx": "Excel"
+        },
+        "review": "Verificare → depus",
+        "funnelMeasure": "{step} · {measure}",
+        "measures": {
+          "reached": "ajuns",
+          "completed": "finalizat",
+          "stalled": "oprit aici",
+          "median": "timp median",
+          "tickets": "cereri de asistență"
+        },
+        "units": {
+          "organizations": "organizații",
+          "exports": "exporturi",
+          "hours": "ore",
+          "percent": "%",
+          "reports": "rapoarte",
+          "requests": "cereri",
+          "findings": "constatări"
+        },
+        "confidence": {
+          "reliable": "suficient de multe organizații",
+          "low": "încredere scăzută"
+        }
+      }
     }
   },
   "vocabulary": {

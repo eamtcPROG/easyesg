@@ -1,3 +1,5 @@
+import { AdoptionMetricsModule } from '@api/modules/platform/metering/adoption-metrics.module';
+import { AdoptionMetricsController } from './controllers/adoption-metrics.controller';
 import { Module, type Provider } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import configuration, { APP_MODE, type AppConfig } from '@api/config/configuration';
@@ -446,7 +448,18 @@ const workerProviders: Provider[] = [AdminInvitationEmailHandler];
 @Module({
   // `AuditModule` provides the log's writer to both sign-in and acceptance; the worker needs only mail. Since task 67.10
   // the HTTP side imports `NotificationModule` too, for A-17's service — the realm's routes, that module's behaviour.
-  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [AuditModule, NotificationModule, ContentModule, TaxonomyConsoleModule, TaxonomyMigrationModule, ConfigurationModule],
+  imports:
+    mode === APP_MODE.WORKER
+      ? [NotificationModule]
+      : [
+          AuditModule,
+          NotificationModule,
+          ContentModule,
+          TaxonomyConsoleModule,
+          TaxonomyMigrationModule,
+          ConfigurationModule,
+          AdoptionMetricsModule,
+        ],
   controllers:
     mode === APP_MODE.WORKER
       ? []
@@ -459,6 +472,7 @@ const workerProviders: Provider[] = [AdminInvitationEmailHandler];
           AdminInvitationsController,
           AdminInvitationAcceptanceController,
           SystemAuditLogController,
+          AdoptionMetricsController,
           AdminCredentialsController,
           AdminIdentityProvidersController,
           AdminNotificationCategoriesController,

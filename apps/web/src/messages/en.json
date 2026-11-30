@@ -2924,6 +2924,11 @@
           "other": "Something else"
         }
       },
+      "module": {
+        "label": "Module",
+        "help": "If the question is about one module of the report, choose it, so it reaches someone who knows it.",
+        "none": "Not about a particular module"
+      },
       "question": {
         "label": "Your question",
         "help": "Say what you are trying to do and what happens instead.",

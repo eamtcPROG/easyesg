@@ -1,0 +1,10 @@
+{
+  "thresholds": {
+    "completing_organizations": 10,
+    "exports_by_format": 10,
+    "average_completion_time": 10,
+    "export_usage_rate": 10,
+    "module_funnel": 10,
+    "rule_firings": 10
+  }
+}

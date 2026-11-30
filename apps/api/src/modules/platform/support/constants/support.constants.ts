@@ -32,3 +32,6 @@ export const SUPPORT_REQUEST_KEPT_MONTHS = 24;
 export const SUPPORT_NAME_MAX_LENGTH = 200;
 
 export const SUPPORT_QUESTION_MAX_LENGTH = 5000;
+
+/** The longest module key a request may name — `B11` (task 69.5); which keys exist is the taxonomy's to say. */
+export const SUPPORT_MODULE_MAX_LENGTH = 3;

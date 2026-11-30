@@ -1,22 +1,28 @@
 /**
- * A-06 — Adoption and usage metrics · PA · UC-83, UC-84 · Dashboard
+ * A-06 — Adoption metrics · PA · UC-83, UC-84 · Dashboard (task 69)
  *
- * SMEs completing a full report, exports by format, average completion time and export-usage rate, filterable by period and segment and exportable (FR-83).
+ * FR-83's four figures, the module funnel and the top rule firings, each with its confidence mark, for a period and a
+ * segment held in the URL (`?from`, `?to`, `?plan`, `?locale`, `?legalForm`), exportable as a CSV the api records. The
+ * screen is `features/platform/metering/`; this route reads the address and hands it over.
  *
- * FR-83 requires low-volume figures be marked low-confidence rather than shown as fact. Dashboard
- * is an admin-only archetype — it is never the tenant home (§4.6).
- *
- * Not built. `design_spec.md` §5.2 owns this screen's content, controls and states;
- * `design/IMPLEMENTATION_PLAN.md` owns when it lands. Prototypes in
- * `design/screens/EasyESG Admin Console Screens.dc.html` are the rendered reference — read them
- * for values, never copy their markup (design_spec.md OQ-10).
+ * **The realm guard admits any operator; the api decides who reads** — `metrics.read`, the Operations role's. An
+ * operator without it sees §5.2's permission state, drawn from the api's 403.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { MetricsSection } from '~/features/platform/metering/components/section/metrics-section';
+import { readMetricsSearch } from '~/features/platform/metering/tools/metrics-search';
 
 export const Route = createFileRoute('/_realm/metrics')({
+  validateSearch: readMetricsSearch,
   component: AdoptionMetricsRoute,
 });
 
 function AdoptionMetricsRoute() {
-  return null;
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
+      <MetricsSection search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+    </div>
+  );
 }

@@ -148,6 +148,8 @@ export const AUDIT_ACTION = {
   ADMIN_TAXONOMY_MIGRATION_RUN_REVERTED: 'admin.taxonomy.migration_run_reverted',
   /** A factor set, the applicability thresholds or the validation rule set published on A-05 (task 67.8). The target is the version. */
   ADMIN_RULES_PUBLISHED: 'admin.rules.published',
+  /** A-06's metrics exported as a CSV (task 69; FR-81 behaviour 3; 182/56) — a read, recorded by its service. No target. */
+  ADMIN_METRICS_EXPORTED: 'admin.metrics.exported',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];

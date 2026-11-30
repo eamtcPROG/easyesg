@@ -118,6 +118,7 @@ export const SYSTEM_AUDIT_ACTION = {
   ADMIN_TAXONOMY_MIGRATION_RUN_REVERTED: 'admin.taxonomy.migration_run_reverted',
   /** Task 67.8 — a factor set, the thresholds or the validation rule set published on A-05. */
   ADMIN_RULES_PUBLISHED: 'admin.rules.published',
+  ADMIN_METRICS_EXPORTED: 'admin.metrics.exported',
 } as const;
 
 export type SystemAuditAction = (typeof SYSTEM_AUDIT_ACTION)[keyof typeof SYSTEM_AUDIT_ACTION];
@@ -169,6 +170,7 @@ export const ADMIN_PERMISSION = {
   TAXONOMY_MANAGE: 'taxonomy.manage',
   MIGRATION_RUNS_MANAGE: 'taxonomy.migration_runs.manage',
   RULES_MANAGE: 'rules.manage',
+  METRICS_READ: 'metrics.read',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSION)[keyof typeof ADMIN_PERMISSION];

@@ -7,6 +7,7 @@ const FIELDS: ContactFields = {
   replyLocale: 'ru',
   name: ' Ion Rusu ',
   email: ' ion@rusu.md ',
+  module: '',
 };
 
 describe('contactRequestOf (S-34; task 77)', () => {
@@ -26,6 +27,16 @@ describe('contactRequestOf (S-34; task 77)', () => {
       question: 'Raportul nu se descarcă.',
       replyLocale: 'ru',
     });
+  });
+
+  it('sends the module a signed-in member chose, and never a visitor’s (task 69.5)', () => {
+    expect(contactRequestOf({ fields: { ...FIELDS, module: 'B3' }, signedIn: true })).toEqual({
+      topic: 'exports',
+      question: 'Raportul nu se descarcă.',
+      replyLocale: 'ru',
+      module: 'B3',
+    });
+    expect(contactRequestOf({ fields: { ...FIELDS, module: 'B3' }, signedIn: false })).not.toHaveProperty('module');
   });
 
   it('sends nothing for a topic outside the six', () => {

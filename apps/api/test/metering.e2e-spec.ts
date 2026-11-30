@@ -35,6 +35,8 @@ interface MeteringRow {
   readonly legal_form: string | null;
   readonly report_scope: string | null;
   readonly export_format: string | null;
+  readonly module_key: string | null;
+  readonly rule_key: string | null;
 }
 
 /**
@@ -60,7 +62,7 @@ describe('the metering stream (tasks 62.1, 62.4)', () => {
     asOrganization(owner, ORG, (run) =>
       run(
         `SELECT organization_id, action, quantity, event_key, report_id, interface_locale, legal_form, report_scope,
-                export_format
+                export_format, module_key, rule_key
            FROM audit.metering_event WHERE report_id = $1 ORDER BY occurred_at, id`,
         [reportId],
       )) as Promise<MeteringRow[]>;
@@ -101,6 +103,12 @@ describe('the metering stream (tasks 62.1, 62.4)', () => {
       .send({ format: EXPORT_FORMAT.PDF, locale: 'ro', acknowledgeUnresolvedFindings: true }).expect(202)).body).id;
 
   const removeFixtures = async (): Promise<void> => {
+    await owner.query(
+      `DELETE FROM audit.outbox_event WHERE idempotency_key IN
+         (SELECT 'support-request/' || id FROM identity.support_request WHERE sender_email = $1)`,
+      [EMAILS.editor],
+    );
+    await owner.query(`DELETE FROM identity.support_request WHERE sender_email = $1`, [EMAILS.editor]);
     await owner.query(`DELETE FROM audit.outbox_event WHERE organization_id = $1`, [ORG]);
     await asOrganization(owner, ORG, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [ORG]));
     await owner.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [Object.values(EMAILS)]);
@@ -148,7 +156,7 @@ describe('the metering stream (tasks 62.1, 62.4)', () => {
     await http().put(`/api/v1/reports/${reportId}/values`).set(editor.authorization)
       .send({ values: [{ ...TURNOVER, valueNumeric: '1300000' }] }).expect(200);
 
-    expect(await eventsOf(reportId)).toEqual([
+    expect((await eventsOf(reportId)).filter((event) => event.action === 'report.first_value_saved')).toEqual([
       {
         organization_id: ORG,
         action: 'report.first_value_saved',
@@ -159,6 +167,8 @@ describe('the metering stream (tasks 62.1, 62.4)', () => {
         legal_form: 'srl',
         report_scope: 'basic',
         export_format: null,
+        module_key: null,
+        rule_key: null,
       },
     ]);
   });
@@ -168,7 +178,7 @@ describe('the metering stream (tasks 62.1, 62.4)', () => {
     await http().put(`/api/v1/reports/${reportId}/derivation-inputs`).set(editor.authorization)
       .send({ values: [{ inputKey: 'NumberOfEmployeesCoveredByCollectiveBargainingAgreements', valueNumeric: '10' }] })
       .expect(200);
-    expect((await eventsOf(reportId)).map((event) => event.action)).toEqual(['report.first_value_saved']);
+    expect((await eventsOf(reportId)).map((event) => event.action)).toEqual(['report.first_value_saved', 'report.module_reached']);
   });
 
   it('records nothing for a write that stored nothing', async () => {
@@ -201,8 +211,54 @@ describe('the metering stream (tasks 62.1, 62.4)', () => {
         legal_form: 'srl',
         report_scope: 'basic',
         export_format: 'pdf',
+        module_key: null,
+        rule_key: null,
       },
     ]);
+  });
+
+  it('records each module a write reaches once, keyed by report and module (task 62.5)', async () => {
+    const reportId = await openReport();
+    await http().put(`/api/v1/reports/${reportId}/values`).set(editor.authorization).send({ values: [TURNOVER] }).expect(200);
+    await http().put(`/api/v1/reports/${reportId}/values`).set(editor.authorization)
+      .send({ values: [{ ...TURNOVER, valueNumeric: '1300000' }] }).expect(200);
+
+    const reached = (await eventsOf(reportId)).filter((event) => event.action === 'report.module_reached');
+    expect(reached.length).toBeGreaterThan(0);
+    expect(reached.map((event) => event.event_key)).toEqual(reached.map((event) => `report.module_reached/${reportId}/${event.module_key}`));
+    expect(new Set(reached.map((event) => event.module_key)).size).toBe(reached.length);
+    expect(reached.every((event) => event.interface_locale === 'ru' && event.legal_form === 'srl')).toBe(true);
+  });
+
+  it('records each rule a check the editor asked for fired, its findings as the quantity (task 62.5)', async () => {
+    const reportId = await openReport();
+    await http().put(`/api/v1/reports/${reportId}/values`).set(editor.authorization).send({ values: [TURNOVER] }).expect(200);
+    await http().post(`/api/v1/reports/${reportId}/validation/runs`).set(editor.authorization).expect(201);
+    const fired = (await eventsOf(reportId)).filter((event) => event.action === 'validation.rule_fired');
+    expect(fired.length).toBeGreaterThan(0);
+    expect(fired.every((event) => event.rule_key !== null && event.quantity >= 1 && event.interface_locale === 'ru')).toBe(true);
+  });
+
+  it('records a member’s support request with the module it names, and the organization’s first entity’s legal form (task 69.5)', async () => {
+    await openReport();
+    const sent = await http().post('/api/v1/support/requests').set(editor.authorization)
+      .send({ topic: 'reporting', question: 'Ce cifră introduc în B3?', replyLocale: 'ro', module: 'B3' }).expect(201);
+    const reference = (sent.body as { object: { reference: string } }).object.reference;
+    const [event] = (await asOrganization(owner, ORG, (run) =>
+      run(
+        `SELECT action, module_key, interface_locale, legal_form, report_id FROM audit.metering_event WHERE event_key = $1`,
+        [`support.request_received/${reference}`],
+      ))) as Record<string, string | null>[];
+    expect(event).toEqual({ action: 'support.request_received', module_key: 'B3', interface_locale: 'ru', legal_form: 'srl', report_id: null });
+    const [stored] = await owner.query<{ module_key: string | null }[]>(
+      `SELECT module_key FROM identity.support_request WHERE reference = $1`,
+      [reference],
+    );
+    expect(stored?.module_key).toBe('B3');
+
+    const refused = await http().post('/api/v1/support/requests').set(editor.authorization)
+      .send({ topic: 'reporting', question: 'Și în B12?', replyLocale: 'ro', module: 'B12' });
+    expect(refused.status).toBe(400);
   });
 
   /**

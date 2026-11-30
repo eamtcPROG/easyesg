@@ -8,6 +8,8 @@ export interface ContactFields {
   readonly replyLocale: Locale;
   readonly name: string;
   readonly email: string;
+  /** The module a signed-in member says the question is about, `B1` … `C9`, or `''` for none (task 69.5). */
+  readonly module: string;
 }
 
 /**
@@ -26,6 +28,8 @@ export const contactRequestOf = (input: {
     question: fields.question.trim(),
     replyLocale: fields.replyLocale,
     ...(input.signedIn ? {} : { name: fields.name.trim(), email: fields.email.trim() }),
+    // A visitor is not asked, and the api ignores a visitor's module anyway.
+    ...(input.signedIn && fields.module !== '' ? { module: fields.module } : {}),
   };
 };
 

@@ -36,7 +36,10 @@ function harness(options: { requested?: RequestedExport | null; print?: () => Pr
     cancel: () => Promise.reject(new Error('An export never cancels a notice')),
   };
   const metered: { event: MeteredReportAction; inside: boolean }[] = [];
-  const metering: MeteringStream = { record: (event) => Promise.resolve(void metered.push({ event, inside })) };
+  const metering: MeteringStream = {
+    record: (event) => Promise.resolve(void metered.push({ event, inside })),
+    recordForOrganization: () => Promise.reject(new Error('An export names its report')),
+  };
   let inside = false;
   const tenantWork: TenantWork = {
     inOrganization: async (scope, work) => {

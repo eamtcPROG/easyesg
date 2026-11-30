@@ -87,6 +87,8 @@ import { ReportUpdateCause1794182400000 } from './1794182400000-report-update-ca
 import { NotificationRetention1794268800000 } from './1794268800000-notification-retention';
 import { LapsedAccountSweep1794355200000 } from './1794355200000-lapsed-account-sweep';
 import { MeteringEvent1794441600000 } from './1794441600000-metering-event';
+import { MeteringProgress1794528000000 } from './1794528000000-metering-progress';
+import { SupportRequestModule1794614400000 } from './1794614400000-support-request-module';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -194,4 +196,6 @@ export const migrations = [
   NotificationRetention1794268800000,
   LapsedAccountSweep1794355200000,
   MeteringEvent1794441600000,
+  MeteringProgress1794528000000,
+  SupportRequestModule1794614400000,
 ];

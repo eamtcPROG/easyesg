@@ -729,7 +729,7 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 
 ### FR-105 — The metering stream
 
-**Status.** Partial — delivered 62.1 (the table, its partitions, append-only), 62.4 (the metering events the adoption metrics read) · remaining 62.2 (event capture), 62.3 (usage counters), 63.10 (S-17), 69.1 (adoption metrics)
+**Status.** Partial — delivered 62.1 (the table, its partitions, append-only), 62.4 (the metering events the adoption metrics read), 62.5 (the funnel's and the rule firings' events), 69.1 (adoption metrics) · remaining 62.2 (event capture), 62.3 (usage counters), 63.10 (S-17)
 
 **Obligation.** The system shall emit an append-only metering event carrying organization, action type, quantity and timestamp for every billable-shaped action, including actions not currently billed, and shall serve organization usage counters, quota evaluation and adoption metrics from that single stream, presenting consumption against the entitlement limit rather than as a bare number.
 

@@ -667,3 +667,11 @@ export type RulesConsole = components['schemas']['RulesConsoleResponseDto'];
 export type RulesSlot = components['schemas']['RulesSlotResponseDto'];
 export type PublishRulesRequest = components['schemas']['PublishRulesRequestDto'];
 export type PublishedRules = components['schemas']['PublishedRulesResponseDto'];
+
+// platform — A-06's adoption metrics (task 69; UC-83, UC-84; FR-83): the four figures, the module funnel and the top
+// rule firings, each with its confidence mark, and what each segment filter may be narrowed to.
+export type AdoptionMetrics = components['schemas']['AdoptionMetricsResponseDto'];
+export type MetricFigure = components['schemas']['MetricFigureResponseDto'];
+export type FunnelRow = components['schemas']['FunnelRowResponseDto'];
+export type RuleFiring = components['schemas']['RuleFiringResponseDto'];
+export type SegmentOption = components['schemas']['SegmentOptionResponseDto'];

@@ -278,6 +278,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /admin/invitations/:invitationId/email': platformAdministratorsWith(ADMIN_PERMISSION.ACCOUNTS_MANAGE),
   'DELETE /admin/invitations/:invitationId': platformAdministratorsWith(ADMIN_PERMISSION.ACCOUNTS_MANAGE),
   'GET /admin/audit-log': platformAdministratorsWith(ADMIN_PERMISSION.AUDIT_LOG_READ),
+  // A-06 (task 69): the read and its CSV, under the Operations role's permission.
+  'GET /admin/metrics': platformAdministratorsWith(ADMIN_PERMISSION.METRICS_READ),
+  'GET /admin/metrics/export': platformAdministratorsWith(ADMIN_PERMISSION.METRICS_READ),
   // ── A-18 (task 67.11): the social providers — their reading, and three writes that each publish a
   // configuration revision and declare an audit action naming it. actors.md §5 gives the row PA `Y`, BO `—`.
   'GET /admin/identity-providers': platformAdministratorsWith(ADMIN_PERMISSION.IDENTITY_PROVIDERS_MANAGE),

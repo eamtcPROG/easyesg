@@ -1,6 +1,8 @@
 import { Global, Module } from '@nestjs/common';
 import { ENTITLEMENT_PORT } from '@api/contracts/entitlement.port';
 import { NullEntitlement } from './providers/null-entitlement';
+import { NullOrganizationPlans } from './providers/null-organization-plans';
+import { ORGANIZATION_PLANS } from '@api/contracts/organization-plans.port';
 
 /**
  * `billing/entitlement` — FR-99 … FR-105
@@ -21,7 +23,11 @@ import { NullEntitlement } from './providers/null-entitlement';
  */
 @Global()
 @Module({
-  providers: [{ provide: ENTITLEMENT_PORT, useClass: NullEntitlement }],
-  exports: [ENTITLEMENT_PORT],
+  // A-06's plan segment reads `ORGANIZATION_PLANS` (task 69), answered none for every organization until 54.4.
+  providers: [
+    { provide: ENTITLEMENT_PORT, useClass: NullEntitlement },
+    { provide: ORGANIZATION_PLANS, useClass: NullOrganizationPlans },
+  ],
+  exports: [ENTITLEMENT_PORT, ORGANIZATION_PLANS],
 })
 export class EntitlementModule {}

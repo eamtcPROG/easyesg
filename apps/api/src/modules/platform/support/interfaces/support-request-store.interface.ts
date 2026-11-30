@@ -11,6 +11,8 @@ export interface SupportRequestSubmission {
   readonly topic: SupportTopic;
   readonly question: string;
   readonly replyLocale: Locale;
+  /** The module a member named, already checked against the registered taxonomy (task 69.5). */
+  readonly moduleKey: string | null;
 }
 
 /**

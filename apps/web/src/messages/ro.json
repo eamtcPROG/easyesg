@@ -2924,6 +2924,11 @@
           "other": "Altceva"
         }
       },
+      "module": {
+        "label": "Modulul",
+        "help": "Dacă întrebarea privește un modul al raportului, alegeți-l, ca să ajungă la cine îl cunoaște.",
+        "none": "Nu privește un modul anume"
+      },
       "question": {
         "label": "Întrebarea dumneavoastră",
         "help": "Spuneți ce încercați să faceți și ce se întâmplă în loc.",

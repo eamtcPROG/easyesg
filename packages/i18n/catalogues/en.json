@@ -753,6 +753,7 @@
           "facts": {
             "reference": "Reference {reference}",
             "topic": "About: {topic, select, reporting {a figure or a module} findings {a finding that will not clear} exports {exports} access {users and access} billing {invoices and plan} other {something else}}",
+            "module": "{module, select, none {} other {Module: {module}}}",
             "language": "Reply in {replyLocale, select, ro {Romanian} en {English} ru {Russian} other {{replyLocale}}}"
           },
           "note": {
@@ -964,7 +965,8 @@
     "support": {
       "channel_unavailable": "The request cannot be sent right now because the support address is unavailable, so it was not recorded. Try again a little later.",
       "throttled": "You have already sent several requests in the last 15 minutes, so this one was not sent. Wait a little and send it again.",
-      "sender_required": "The request has no name or email address for us to reply to, so it was not sent. Fill them in and send it again."
+      "sender_required": "The request has no name or email address for us to reply to, so it was not sent. Fill them in and send it again.",
+      "module_unknown": "The module you chose is not part of the standard, so the request was not sent. Choose a module from the list, or leave the field empty."
     },
     "notification": {
       "not_found": "This notification is not among yours, so nothing changed. Reload the page to see your current notifications.",
@@ -1018,6 +1020,81 @@
     "entitlement": {
       "quota_exceeded": "Your organisation has reached its plan’s limit of {limit}, so nothing was created. Remove one you no longer need, or ask your organisation’s administrator about the plan.",
       "not_granted": "Your organisation’s plan does not include this, so it was not carried out. Ask your organisation’s administrator about the plan."
+    },
+    "metrics": {
+      "period_invalid": "The period chosen is not a valid one, so the metrics were not read. Choose a start date and an end date, the start not after the end.",
+      "segment": {
+        "noPlan": "No plan",
+        "all": "All",
+        "locales": {
+          "ro": "Romanian",
+          "en": "English",
+          "ru": "Russian"
+        }
+      },
+      "rules": {
+        "name": "{field} — {check}",
+        "withdrawn": "A rule no longer in force",
+        "kinds": {
+          "required": "left unanswered",
+          "required_any": "none of the fields answered",
+          "row_complete": "a row started but not finished",
+          "sum": "the parts do not add up to the total",
+          "range": "outside the allowed range",
+          "url": "not a valid web address",
+          "exclusive": "filled in though published elsewhere",
+          "year_over_year": "a large change from last year"
+        }
+      },
+      "csv": {
+        "columns": {
+          "from": "From",
+          "to": "To",
+          "plan": "Plan",
+          "locale": "Interface language",
+          "legalForm": "Legal form",
+          "metric": "Metric",
+          "breakdown": "Breakdown",
+          "value": "Value",
+          "unit": "Unit",
+          "contributing": "Contributing organizations",
+          "confidence": "Confidence"
+        },
+        "metrics": {
+          "completing_organizations": "SMEs completing a full report",
+          "exports_by_format": "Exports by format",
+          "average_completion_time": "Average completion time",
+          "export_usage_rate": "Excel export usage rate",
+          "module_funnel": "Module funnel",
+          "rule_firings": "Top rule firings"
+        },
+        "formats": {
+          "pdf": "PDF",
+          "xlsx": "Excel"
+        },
+        "review": "Review → filed",
+        "funnelMeasure": "{step} · {measure}",
+        "measures": {
+          "reached": "reached",
+          "completed": "completed",
+          "stalled": "stalled here",
+          "median": "median time",
+          "tickets": "support requests"
+        },
+        "units": {
+          "organizations": "organizations",
+          "exports": "exports",
+          "hours": "hours",
+          "percent": "%",
+          "reports": "reports",
+          "requests": "requests",
+          "findings": "findings"
+        },
+        "confidence": {
+          "reliable": "enough organizations",
+          "low": "low confidence"
+        }
+      }
     }
   },
   "vocabulary": {

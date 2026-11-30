@@ -47,6 +47,8 @@ export const ADMIN_PERMISSION = {
   MIGRATION_RUNS_MANAGE: 'taxonomy.migration_runs.manage',
   /** A-05's factor sets, thresholds and validation rules (task 67.8). */
   RULES_MANAGE: 'rules.manage',
+  /** A-06's adoption metrics and their CSV export (task 69; §12.5.6's task-69 row (6)). */
+  METRICS_READ: 'metrics.read',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSION)[keyof typeof ADMIN_PERMISSION];
@@ -95,6 +97,7 @@ export const CONSOLE_ROLE_PERMISSIONS: Readonly<Record<ConsoleRole, readonly Adm
     ADMIN_PERMISSION.TAXONOMY_MANAGE,
     ADMIN_PERMISSION.MIGRATION_RUNS_MANAGE,
     ADMIN_PERMISSION.RULES_MANAGE,
+    ADMIN_PERMISSION.METRICS_READ,
   ],
   [CONSOLE_ROLE.CONTENT_AUTHOR]: [ADMIN_PERMISSION.CONTENT_EDIT],
   [CONSOLE_ROLE.CONTENT_PUBLISHER]: [ADMIN_PERMISSION.CONTENT_EDIT, ADMIN_PERMISSION.CONTENT_PUBLISH],

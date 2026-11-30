@@ -15,6 +15,7 @@ import { ContactSent } from '../sent/contact-sent';
 import { CONTACT_MESSAGES } from '../shared/contact-messages';
 import styles from '../shared/contact.module.css';
 import { KnownFacts } from './known-facts';
+import { ModuleChoice } from './module-choice';
 import { TopicChoice } from './topic-choice';
 
 /** The api's cost bounds (`SubmitSupportRequestDto`), restated so a reader meets them before sending. */
@@ -55,7 +56,7 @@ export function ContactForm({
   const [pending, startTransition] = useTransition();
   const { control, handleSubmit } = useForm<ContactFields>({
     mode: 'onTouched',
-    defaultValues: { topic: '', question: '', replyLocale: locale, name: '', email: '' },
+    defaultValues: { topic: '', question: '', replyLocale: locale, name: '', email: '', module: '' },
   });
 
   if (outcome?.kind === CONTACT_OUTCOME.SENT) {
@@ -90,6 +91,8 @@ export function ContactForm({
         <FormSummary control={control} title={t('summaryTitle')} />
 
         <TopicChoice control={control} />
+
+        {reader === null ? null : <ModuleChoice control={control} />}
 
         <div className={styles.row}>
           {reader === null ? (

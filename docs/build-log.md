@@ -36465,3 +36465,66 @@ advisory lock removed received a second event and failed (the file restored); th
 assert exact rows, so a dropped call fails them; the privilege and trigger cases are task 13's, run against this table
 and its partitions by name. Task 62 stays `IN PROGRESS`: 62.2 and 62.3 are Stage 9's, and this commit carries 62.1 and
 62.4 — task 54's precedent.
+
+## Task 69 and sub-step 62.5 — A-06, the adoption metrics, built to the artboard · 2026-11-30
+
+FR-83's dashboard over task 62's stream: the four figures, and — the owner's choice — the artboard's module funnel and
+top rule firings, with S-34 asking a member which module a question is about so the funnel can count tickets. Two
+batches of four questions before any code; the decisions are `architecture.md` §12.5.6's task-69 row, and FR-83, FR-105,
+FR-212, A-06 and S-34 were amended in the same change.
+
+### Decided (project owner)
+
+- **A-06 shows FR-83's four figures and the artboard's funnel and rule firings** (row (1); declined: the four alone).
+  FR-83 now names six metrics; 182/54's *no segment from report content* stands, since a module or a rule is the
+  standard's or the platform's. The artboard's headline tiles, language panel and small-cohort suppression are not
+  built.
+- **Reached is a module's first answer, Completed its first complete run** (row (2)); *Review → filed* runs from the first
+  run reading the report ready to the first export.
+- **A support request may name a module** (row (3); declined: dropping the tickets column) — the first part of task
+  236's *a section*, a member's only.
+- **A rule fires in a check a person asked for** (row (4)); the worker's sweep records none.
+- **The period is two dates in Chișinău, 90 days by default** (row (5)); **`metrics.read` in the Operations role** (row
+  (6)); **the plan filter is shown, answering none** (row (7); declined: leaving it out until 54.4) — `ORGANIZATION_PLANS`
+  with one implementation, `NullOrganizationPlans`, bound beside the null entitlement.
+- **All in this task** (declined: the four first, the rest as later sub-steps) — so 62.5, 69.3, 69.4 and 69.5 were
+  appended and closed together.
+
+### Taken as routine, and why
+
+- **A rule is named by its field and its kind of check**, amending row (4)'s *by its message* in the same change: the
+  seeded rule set shares twelve messages among all its rules, so a message would name several rules alike — found while
+  building, recorded in the row, FR-83, A-06 and task 69.4's line.
+- **The events are written where their facts are decided**: `MeterSavedAnswers` (renamed from `MeterFirstValueSaved`,
+  task 62.4's, which now meters each module reached too) from both wizard writes, `runEvents` — pure, specced — from
+  `RunValidation` on either tier, `evaluatedBy` telling a person's run from the sweep, so no caller changed; and the
+  support request's from its use case. **The support request's event commits after the request**: the store keeps its own
+  transaction for the throttle's reason, so a request whose response then failed is recorded and not counted — stated in
+  the use case.
+- **An event with no report records the legal form of the organization's first entity**, the one A-02 lists; a module
+  is checked against the registered taxonomy by the use case and by shape in the table.
+- **The read is one acquisition of `esg_admin_ro`** (`ACQUISITION_PURPOSE.ADOPTION_METRICS`), the plan filter applied
+  inside it through a function the use case hands the store; the period becomes instants in SQL (`AT TIME ZONE`), so no
+  JavaScript reckons Chișinău's offset. Each figure's segment is that of the event that defines it.
+- **The CSV is worded whole by the api**, each row carrying its period and segment, a leading formula character
+  neutralised (NFR-70); the console's screen words its own titles, the api only what is data — options and rule names.
+- **A-06 lives in `features/platform/metering/`**, where the scaffold's barrel was, deleted now it is built; its figure
+  tile is the console's own until A-16 needs it.
+
+### Searched for the shape
+
+- Every caller of `RunValidation.run` (the person's check, the export request, the sweep) — none changed, since the run
+  carries who asked. Every construction of the support use case and its spec; every reader of the log-action vocabulary
+  (A-08's labels gained `metricsExported`).
+- **Found and not fixed**: `apps/admin`'s `category-wording.tsx` uses `--border-subtle`, a token the cascade does not
+  define, so its divider draws no colour. A-06 uses `--border-default`.
+
+### Verified
+
+The change reaches every row of the close table — `apps/api` (a migration pair, two controllers' worth of contract, a consumer's job), `apps/web`, `apps/admin`, `packages/contracts` and `packages/i18n` — so one chain ran them all, one at a time: `pnpm lint`; `typecheck` in contracts, web, admin and api; `pnpm boundaries`; `pnpm docs:check`; the i18n suite (178); the api unit suite (2,962, 374 suites); `pnpm openapi:check` (two paths added, 168 now — red against the unstaged contract and green once it was staged, as task 54.2 recorded); `pnpm routes:check`; `pnpm migrations:check` (three migrations applied, reverted and reapplied, the invariants on both stacks); `pnpm e2e` (2,402 of 2,402, 93 suites, `adoption-metrics.e2e-spec.ts` new and `metering.e2e-spec.ts` grown); `pnpm e2e:worker` (25); the web unit suite (2,306) and the console's (414); and `pnpm e2e:web --project identity --project expansion --project admin` (433, `e2e/admin/adoption-metrics.spec.ts` new, its axe scan clean). No log printed an unhandled rejection or a dependency error. Not run: `gates:clean` and the review agents, the Stage's to run when its last row leaves `task.md`.
+
+**Each new check was proven to fail on its subject.** The metrics suite with the locale filter made a no-op failed its
+segment case alone (the file restored); `adoption-metrics.e2e-spec.ts` first failed four cases on its second run because
+the stream cannot be deleted and a fixed March accumulated every run's events — it now takes a year of its own past the
+partitions, held by the default. The section spec's Romanian plural expectation was wrong (12 is CLDR's *few*, no
+« de »), not the screen.

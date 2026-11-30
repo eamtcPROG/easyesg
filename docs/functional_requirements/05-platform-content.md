@@ -939,7 +939,7 @@ The administrative console is a separate application on a separate host, a clien
 
 ### FR-83 — The adoption and usage dashboard
 
-**Status.** Partial — delivered 62.1 (the metering substrate), 62.4 (the events the metrics read) · remaining 69.1, 69.2
+**Status.** Built — delivered 62.1 (the metering substrate), 62.4 (the events the metrics read), 62.5 (the funnel's and the rule firings' events), 69.1 (the metrics, their thresholds and the CSV), 69.2 (A-06), 69.3 (the module funnel), 69.4 (the top rule firings)
 
 **Obligation.** The system shall provide an adoption and usage dashboard covering the defined MVP success metrics (SMEs completing a full report, exports by format, average completion time, export-usage rate), filterable by period and segment, marking low-volume figures as low-confidence, and exportable for stakeholder reporting.
 
@@ -953,12 +953,14 @@ The administrative console is a separate application on a separate host, a clien
 
 **Behaviour.**
 1. The metrics are computed from the metering substrate and not from a second counter kept beside it (task 69.1).
-2. The four are SMEs completing a full report, exports by format, average completion time and export-usage rate (FR text; UC-83), each defined over metering events (182/54):
+2. The six are SMEs completing a full report, exports by format, average completion time and export-usage rate (FR text; UC-83), and since 30 Nov 2026 the module funnel and the top rule firings the artboard draws (§12.5.6's task-69 row (1)), each defined over metering events (182/54):
    - **SMEs completing a full report**: the number of organizations with a Basic report that has had a first successful export. A report is complete at its first successful export, and counts once. A report carrying the Basic Module counts whether or not the Comprehensive Module is added over it (FR-177).
    - **Exports by format**: successful exports, counted per format, PDF and Excel.
    - **Average completion time**: from a report's first value saved to its first successful export, averaged over the reports completed in the period. The first value saved is not a billable-shaped action, so it is metered for this purpose (FR-105).
    - **Export-usage rate**: Excel exports as a share of all successful exports.
-3. They are filterable by period and segment (UC-83). A **segment** is account-level data only: the plan once billing exists, the interface locale, and the legal form. No segment is drawn from report content (FR-77; DD-5). Sector (NACE) is not a segment at MVP (182/54).
+   - **The module funnel** (from 30 Nov 2026, §12.5.6's task-69 row (1), (2)): a row per Basic module, B1 … B11, then *Review → filed*. *Reached* counts the reports whose first answer in the module was saved in the period; *Completed* those of them a validation run read with nothing outstanding by the period's end — for *Review → filed*, reached when a run first read the report ready to file and completed at its first successful export; *Stalled here* the rest; *Median time* runs from reached to completed over the completed; *Support tickets* counts the support requests naming the module in the period (FR-212).
+   - **Top rule firings** (§12.5.6's task-69 row (4)): the rules whose findings were raised most in the period by checks a person asked for, most first, each named by the field it sits on and the kind of check it makes.
+3. They are filterable by period — two calendar dates, days in Chișinău, the rolling 90 days ending today by default — and segment (UC-83; §12.5.6's task-69 row (5)). A **segment** is account-level data only: the plan once billing exists, the interface locale, and the legal form. No segment is drawn from report content (FR-77; DD-5). Sector (NACE) is not a segment at MVP (182/54). With billing off the plan filter offers *no plan* alone (§12.5.6's task-69 row (7)). A module or a rule is not a segment: it is the standard's or the platform's, not report content.
 4. Where volume is too low to be meaningful, a figure is marked low-confidence and not presented as reliable. The marking is a required presentation (UC-83; A-06). **Each metric has its own volume threshold, held in configuration (AD-4)**, below which its figures are low-confidence. Every threshold starts at 10 contributing organizations, each adjustable on its own (§12.5.6 task-182 starting-values row); a metric with no threshold set marks every figure low-confidence (182/55).
 5. The metrics can be exported, which is the evidence the Phase 2 decision rests on (UC-84). The export is a **CSV of the filtered figures with their confidence marks**, and it is recorded in the system audit log (FR-81; 182/56).
 6. Metering events are retained 24 months (§12.5.7).
@@ -969,17 +971,18 @@ The administrative console is a separate application on a separate host, a clien
 **Configuration-held values.** **Starting value: each metric's threshold is 10 contributing organizations**; below it the metric's figure is low-confidence, and each threshold is adjustable on its own (§12.5.6 task-182 starting-values row).
 
 **Acceptance criteria.**
-- **AC-1** Given metering events, then the dashboard shows the four metrics. *(source: FR text; UC-83)* Unmet until 69.
-- **AC-2** Given a period or a segment, then the figures narrow to it. *(source: FR text; UC-83)* Unmet until 69.
-- **AC-3** Given a figure below its metric's volume threshold, then it is marked low-confidence. Given a metric with no threshold set, then every figure of it is marked low-confidence. *(source: FR text; UC-83; §12.5.6 task-182 content row, 182/55)* Unmet until 69.
-- **AC-4** Given the dashboard, then the filtered figures export as a CSV that carries their confidence marks, and the export is recorded in the system audit log. *(source: FR text; UC-84; §12.5.6 task-182 content row, 182/56)* Unmet until 69.2.
-- **AC-5** Given the dashboard, then each figure derives from metering events and from no second counter. *(source: task 69.1 row)* Unmet until 69.1.
-- **AC-6** Given a Basic report with a first successful export in the period, then its organization counts once among the SMEs completing a full report, and a second export of the same report does not count again. *(source: §12.5.6 task-182 content row, 182/54)* Unmet until 69.1.
-- **AC-7** Given a segment filter, then it offers the plan, the interface locale and the legal form, and nothing read from report content. *(source: §12.5.6 task-182 content row, 182/54)* Unmet until 69.
+- **AC-1** Given metering events, then the dashboard shows the four metrics. *(source: FR text; UC-83)*
+- **AC-2** Given a period or a segment, then the figures narrow to it. *(source: FR text; UC-83)*
+- **AC-3** Given a figure below its metric's volume threshold, then it is marked low-confidence. Given a metric with no threshold set, then every figure of it is marked low-confidence. *(source: FR text; UC-83; §12.5.6 task-182 content row, 182/55)*
+- **AC-4** Given the dashboard, then the filtered figures export as a CSV that carries their confidence marks, and the export is recorded in the system audit log. *(source: FR text; UC-84; §12.5.6 task-182 content row, 182/56)*
+- **AC-5** Given the dashboard, then each figure derives from metering events and from no second counter. *(source: task 69.1 row)*
+- **AC-6** Given a Basic report with a first successful export in the period, then its organization counts once among the SMEs completing a full report, and a second export of the same report does not count again. *(source: §12.5.6 task-182 content row, 182/54)*
+- **AC-7** Given a segment filter, then it offers the plan, the interface locale and the legal form, and nothing read from report content. *(source: §12.5.6 task-182 content row, 182/54)*
 
 **History.**
 - 5 Oct 2026 · project owner · the four metrics are defined over metering events; a segment is account-level data; each metric has its own low-confidence threshold in configuration, each starting at 10 contributing organizations; the export is a CSV recorded in the audit log · §12.5.6 task-182 content row (182/54, 182/55, 182/56)
 - 5 Oct 2026 · project owner · every metric's threshold starts at 10 contributing organizations (182/55) · §12.5.6 task-182 starting-values row
+- 30 Nov 2026 · project owner · A-06 adds the artboard's module funnel and top rule firings, as two more metrics over metering events; the period is two dates; `metrics.read` in the Operations role; the plan filter shown, answering none · §12.5.6's task-69 row
 - 30 Nov 2026 · project owner · the first value saved is a write through S-07, its disclosure write or its derivation inputs, and a calculator line does not start the clock; the legal form is recorded on the event as it stood · §12.5.6's task-62 row
 
 ## 5. Business rules held in this part

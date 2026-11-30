@@ -1,3 +1,5 @@
+import { ADOPTION_METRIC_THRESHOLDS_KIND } from '@api/modules/platform/metering/constants/adoption-metrics.constants';
+import { metricThresholdsRefusal } from '@api/modules/platform/metering/domain/metric-thresholds';
 import { EMISSION_FACTOR_SET_CONFIG_KIND, FACTOR_SET_REPLACED } from '@api/modules/core/calculator/constants/calculator.constants';
 import { factorSetRefusal } from '@api/modules/core/calculator/domain/factor-set-publication';
 import {
@@ -56,6 +58,8 @@ const RULES: Readonly<Record<string, ConfigurationKindRule>> = {
   [DISCLOSURE_APPLICABILITY_CONFIG_KIND]: { refusal: applicabilityRefusal, replaced: APPLICABILITY_REPLACED },
   // A precision the reader would not read is refused where someone can correct it (task 39.2).
   [PRESENTATION_PRECISION_CONFIG_KIND]: { refusal: presentationPrecisionRefusal },
+  // A threshold the dashboard would not read is refused where the operator publishing it can correct it (task 69; 182/55).
+  [ADOPTION_METRIC_THRESHOLDS_KIND]: { refusal: metricThresholdsRefusal },
   // A rule set the interpreter cannot read, or whose message is not worded in its three parts in every locale, is
   // refused before it is written — the seed included, which is why the wording is the committed catalogues' rather than
   // the engine's (tasks 41.1, 42).

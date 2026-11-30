@@ -391,7 +391,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 ### FR-212 — Write to support
 
-**Status.** Partial — delivered 77, 227 (the channel read with no session) · remaining 228 (the channel's promise), 236 (the request's context and the sender's copy), 237 (attachments), 238 (support access granted with the request), 239 (each request's status)
+**Status.** Partial — delivered 77, 227 (the channel read with no session), 69.5 (the module a member's request names) · remaining 228 (the channel's promise), 236 (the request's context and the sender's copy), 237 (attachments), 238 (support access granted with the request), 239 (each request's status)
 
 **Obligation.** The system shall let a reader, signed in or not, send a question to support from the help centre and show them a reference to quote, recording the request and delivering it to the platform's support address, without asking a signed-in reader for anything the platform already holds.
 
@@ -401,7 +401,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 | **Traces** | UC-182 · UC-85 · FR-207 · FR-78 · UX-109 · NFR-28, NFR-30 · `architecture.md` §12.5.6's task-77 row, §12.5.7 |
 | **Surfaces** | S-34 · `POST /support/requests` · the mail to the `support_channel` address |
 
-**Inputs.** A topic — one of six: a figure or a module, a finding, exports, users and access, invoices and plan, something else — a question of at most 5,000 characters, and the language to reply in. A visitor also gives a name of at most 200 characters and an email address (§12.5.6's task-77 row (3)). **From tasks 236 … 238** a member also names a report and, if they know it, a section, may attach files, and an Organization Administrator may let support read that report (§12.5.6's task-227 row (13) … (15)).
+**Inputs.** A topic — one of six: a figure or a module, a finding, exports, users and access, invoices and plan, something else — a question of at most 5,000 characters, and the language to reply in. A visitor also gives a name of at most 200 characters and an email address (§12.5.6's task-77 row (3)). **Since task 69.5** a member may also name the module the question is about, B1 … B11 or C1 … C9 — the first part of task 236's *section*, at the module's grain — and the request is metered with it for A-06's support tickets per module (§12.5.6's task-69 row (3)). **From tasks 236 … 238** a member also names a report and, if they know it, a section, may attach files, and an Organization Administrator may let support read that report (§12.5.6's task-227 row (13) … (15)).
 
 **Behaviour.**
 1. The request is recorded and given a reference — `SR-` and six digits — which S-34 shows once it is sent. It is a reference a person quotes, which the user-facing-text rule permits (S-34).
@@ -435,6 +435,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 **History.**
 - 30 Oct 2026 · project owner (task 77) · written to close G-9 once the support channel was decided: a form the api records and mails, with a reference · §12.5.6's task-77 row
 - 31 Oct 2026 · project owner (tasks 227 … 239) · the help centre built to its artboards: the channel readable, its promise, the request's context and the sender's copy, attachments, a grant with the request, a status · §12.5.6's task-227 row
+- 30 Nov 2026 · project owner (task 69) · a member may name the module a request is about, metered for A-06's funnel · §12.5.6's task-69 row (3)
 
 ### FR-207 — Data-subject requests: access, rectification, erasure and portability
 

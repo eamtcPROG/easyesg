@@ -1,3 +1,5 @@
+import type { MeteredReportAction } from '@api/contracts/metering.port';
+import { runEvents } from '../domain/run-events';
 import { ENTITY_FIELD, type FieldValue, type Finding, type RuleSet } from '@easyesg/validation';
 import type { LegalDate } from '@api/contracts/types/time';
 import { ReportNotFoundError } from '@api/modules/core/disclosure/errors/report.errors';
@@ -57,6 +59,7 @@ const build = (
 ) => {
   const store = new FakeStore();
   const asked: string[] = [];
+  const metered: MeteredReportAction[] = [];
   let values = over.values ?? [];
   let scope = new Map((over.scope ?? ['Turnover', 'Assets']).map((key) => [key, ['B1']] as const));
   const reports: ValidationReports = {
@@ -92,7 +95,11 @@ const build = (
   return {
     store,
     asked,
-    useCase: new RunValidation(reports, scopes, priors, entities, ruleSets, store, () => NOW),
+    metered,
+    useCase: new RunValidation(reports, scopes, priors, entities, ruleSets, store, () => NOW, {
+      record: (event) => Promise.resolve(void metered.push(event)),
+      recordForOrganization: () => Promise.reject(new Error('A run names its report')),
+    }),
     answer: (next: FieldValue[]) => {
       values = next;
     },
@@ -291,5 +298,13 @@ describe('RunValidation (UC-40)', () => {
       narrow(['Assets']);
       expect((await useCase.read({ reportId: REPORT })).findings).toEqual([]);
     });
+  });
+  it('records the run’s events through the stream, as `runEvents` reads the stored run (task 62.5)', async () => {
+    const { useCase, metered } = build();
+    const reading = await useCase.run({ reportId: REPORT });
+    if (reading.rollUp === null) throw new Error('A run always rolls up');
+    expect(metered).toEqual(
+      runEvents({ reportId: REPORT, rollUp: reading.rollUp, findings: reading.findings, evaluatedBy: null, evaluatedAt: NOW }),
+    );
   });
 });

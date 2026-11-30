@@ -1,7 +1,15 @@
 import type { Locale } from '@easyesg/i18n';
 import type { Clock } from '@api/contracts/clock.port';
+import { METERED_ACTION, type MeteringStream } from '@api/contracts/metering.port';
+import type { TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
+import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { supportRequestThrottleKey } from '../domain/support-request-throttle';
-import { SupportChannelUnavailableError, SupportRequestThrottledError, SupportSenderRequiredError } from '../errors/support.errors';
+import {
+  SupportChannelUnavailableError,
+  SupportModuleUnknownError,
+  SupportRequestThrottledError,
+  SupportSenderRequiredError,
+} from '../errors/support.errors';
 import type { SupportChannelReader } from '../interfaces/support-channel-reader.interface';
 import type { SupportRequestStore } from '../interfaces/support-request-store.interface';
 import type { SupportSender, SupportTopic } from '../models/support-request.model';
@@ -16,6 +24,8 @@ export interface SubmitSupportRequestCommand {
   readonly topic: SupportTopic;
   readonly question: string;
   readonly replyLocale: Locale;
+  /** The module a member names, `B1` … `C9` (task 69.5). Ignored for a visitor, who is not asked. */
+  readonly moduleKey: string | null;
 }
 
 /**
@@ -33,6 +43,8 @@ export class SubmitSupportRequest {
     private readonly store: SupportRequestStore,
     private readonly channel: SupportChannelReader,
     private readonly now: Clock,
+    private readonly taxonomy: TaxonomyRegistry,
+    private readonly metering: MeteringStream,
   ) {}
 
   async execute(command: SubmitSupportRequestCommand): Promise<{ readonly reference: string }> {
@@ -40,6 +52,8 @@ export class SubmitSupportRequest {
 
     const sender = await this.senderOf(command);
     if (sender === null) throw new SupportSenderRequiredError();
+    const moduleKey = sender.accountId === null ? null : command.moduleKey;
+    if (moduleKey !== null && !this.isRegisteredModule(moduleKey)) throw new SupportModuleUnknownError();
 
     const recorded = await this.store.submit({
       throttleKey: supportRequestThrottleKey(
@@ -50,9 +64,28 @@ export class SubmitSupportRequest {
       topic: command.topic,
       question: command.question,
       replyLocale: command.replyLocale,
+      moduleKey,
     });
     if (recorded === null) throw new SupportRequestThrottledError();
+    // A-06's support tickets per module (task 62.5; §12.5.6's task-69 row (3)): a member's request, on the request's own
+    // tenant transaction. It commits after the request's own — the store keeps its transaction for the throttle's
+    // reason — so a request whose response then failed is recorded and not counted, the cheaper of the two errors.
+    if (command.organizationId !== null && sender.accountId !== null) {
+      await this.metering.recordForOrganization({
+        action: METERED_ACTION.SUPPORT_REQUEST_RECEIVED,
+        subjectId: recorded.reference,
+        actorId: sender.accountId,
+        ...(moduleKey === null ? {} : { moduleKey }),
+      });
+    }
     return recorded;
+  }
+
+  /** A module some registered version of the standard has — a key a report could have reached. */
+  private isRegisteredModule(moduleKey: string): boolean {
+    return this.taxonomy
+      .registeredVersions({ standard: TAXONOMY_STANDARD.VSME })
+      .some((version) => this.taxonomy.taxonomy({ standard: TAXONOMY_STANDARD.VSME, version })?.modules.includes(moduleKey));
   }
 
   private async senderOf(command: SubmitSupportRequestCommand): Promise<SupportSender | null> {

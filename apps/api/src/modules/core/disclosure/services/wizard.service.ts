@@ -17,7 +17,7 @@ import type { DisclosureValue } from '../models/disclosure-value.model';
 import type { WordedRefusedInput, WordedRefusedValue } from '../models/refused-write.model';
 import type { DisclosureModuleSummary, PresentedDisclosureStep } from '../models/wizard-step.model';
 import { ClearOutstandingNotice } from '../use-cases/clear-outstanding-notice.use-case';
-import { MeterFirstValueSaved } from '../use-cases/meter-first-value-saved.use-case';
+import { MeterSavedAnswers } from '../use-cases/meter-saved-answers.use-case';
 import { ReadWizardStep } from '../use-cases/read-wizard-step.use-case';
 import {
   WriteDerivationInputs,
@@ -47,7 +47,7 @@ export class WizardService {
     @Inject(FIELD_CHANGE_COUNTS) private readonly changes: FieldChangeCounts,
     @Inject(ELEMENT_PRECISION) private readonly elementPrecision: ElementPrecision,
     @Inject(DISCLOSURE_LABELS) private readonly labels: DisclosureLabelResolver,
-    private readonly firstValue: MeterFirstValueSaved,
+    private readonly savedAnswers: MeterSavedAnswers,
   ) {}
 
   modules(query: { readonly reportId: string }): Promise<readonly DisclosureModuleSummary[]> {
@@ -75,9 +75,9 @@ export class WizardService {
 
   /**
    * The ordinary write, then — **on the same transaction** — FR-164's notice withdrawn if the write answered the last of
-   * what it listed (task 51.2; 182/134), and the report's first value saved metered (task 62.4). Three flows composed
+   * what it listed (task 51.2; 182/134), and the report's first value and its modules metered (tasks 62.4, 62.5). Three flows composed
    * here rather than one use case doing all: what a write admits is `WriteDisclosureValues`' rule, whether it cleared a
-   * notice is `ClearOutstandingNotice`'s, and the event is `MeterFirstValueSaved`'s.
+   * notice is `ClearOutstandingNotice`'s, and the events are `MeterSavedAnswers`'.
    *
    * **What it refused is worded here, in the request's language** (task 218; §12.5.6's task-218 row (a)), with each
    * field named by the version the report pins. **Where nothing was stored, the request is refused** — as its first
@@ -113,7 +113,7 @@ export class WizardService {
       organizationId,
       writtenElements: outcome.stored.map((value) => value.elementKey),
     });
-    await this.meterFirstValue(command.reportId);
+    await this.meterSavedAnswers({ reportId: command.reportId, modules: outcome.storedModules });
     return { stored: outcome.stored, refused, recomputed: outcome.recomputed };
   }
 
@@ -129,15 +129,19 @@ export class WizardService {
     if (refused.length === command.inputs.length && first !== undefined) {
       throw new ItemsRefusedError({ first: first.refusal, refused });
     }
-    await this.meterFirstValue(command.reportId);
+    // An input stored, not only cleared: a clearing answers nothing, so it reaches no module and is no first value.
+    if (outcome.storedModules.length > 0) {
+      await this.meterSavedAnswers({ reportId: command.reportId, modules: outcome.storedModules });
+    }
     return { refused, recomputed: outcome.recomputed };
   }
 
   /**
-   * UC-83's first value saved (task 62.4; §12.5.6's task-62 row (1)) — composed into both writes once they stored
-   * something, on their transaction. Every such write records it; the stream keeps the first.
+   * UC-83's first value saved and each module reached (tasks 62.4, 62.5; §12.5.6's task-62 row (1), task-69 row (2)) —
+   * composed into both writes once they stored something, on their transaction. Every such write records them; the
+   * stream keeps the first.
    */
-  private meterFirstValue(reportId: string): Promise<void> {
-    return this.firstValue.execute({ reportId, actorId: requestContext()?.actorId ?? null });
+  private meterSavedAnswers(input: { readonly reportId: string; readonly modules: readonly string[] }): Promise<void> {
+    return this.savedAnswers.execute({ ...input, actorId: requestContext()?.actorId ?? null });
   }
 }

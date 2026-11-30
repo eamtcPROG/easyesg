@@ -12,6 +12,7 @@ const REQUEST: SupportRequest = {
   topic: SUPPORT_TOPIC.REPORTING,
   question: 'Ce cifră introduc în B3?',
   replyLocale: 'ru',
+  moduleKey: 'B3',
 };
 
 const JOB = { jobId: 'support-request/0192f000', jobName: 'support.request_received' };
@@ -50,6 +51,7 @@ describe('SupportRequestEmailHandler (FR-212 behaviour 3; task 77)', () => {
           topic: 'reporting',
           replyLocale: 'ru',
           question: 'Ce cifră introduc în B3?',
+          module: 'B3',
         },
       }),
     ]);

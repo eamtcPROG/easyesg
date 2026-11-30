@@ -1,6 +1,10 @@
 import { Module, type Provider } from '@nestjs/common';
 import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
+import { METERING_STREAM, type MeteringStream } from '@api/contracts/metering.port';
+import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
+import { MeteringModule } from '@api/modules/platform/metering/metering.module';
+import { TaxonomyModule } from '@api/modules/platform/taxonomy/taxonomy.module';
 import { SUPPORT_TICKETS } from '@api/contracts/support-tickets.port';
 import { SupportRequestStoreRepository } from '@api/infrastructure/persistence/platform/support-request-store.repository';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
@@ -43,9 +47,14 @@ const httpProviders: Provider[] = [
   { provide: SUPPORT_TICKETS, useExisting: SupportTicketsService },
   {
     provide: SubmitSupportRequest,
-    inject: [SUPPORT_REQUEST_STORE, SUPPORT_CHANNEL_READER, CLOCK],
-    useFactory: (store: SupportRequestStore, channel: SupportChannelReader, now: Clock) =>
-      new SubmitSupportRequest(store, channel, now),
+    inject: [SUPPORT_REQUEST_STORE, SUPPORT_CHANNEL_READER, CLOCK, TAXONOMY_REGISTRY, METERING_STREAM],
+    useFactory: (
+      store: SupportRequestStore,
+      channel: SupportChannelReader,
+      now: Clock,
+      taxonomy: TaxonomyRegistry,
+      metering: MeteringStream,
+    ) => new SubmitSupportRequest(store, channel, now, taxonomy, metering),
   },
 ];
 
@@ -61,7 +70,8 @@ const workerProviders: Provider[] = [
 ];
 
 @Module({
-  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [],
+  // The request tier checks a named module against the registered taxonomy and meters a member's request (task 69.5).
+  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [TaxonomyModule, MeteringModule],
   controllers: mode === APP_MODE.WORKER ? [] : [SupportChannelController, SupportRequestsController],
   providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,
   exports: mode === APP_MODE.WORKER ? [] : [SUPPORT_TICKETS],

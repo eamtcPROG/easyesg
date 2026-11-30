@@ -191,7 +191,7 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   fourth kind — answering the address the help centre names, or 503 `support-channel-unavailable` (§12.5.6's task-227
   row (4)).
 - **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`).
-- **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-05, A-07, A-08, A-17, A-18, A-19 and A-21 (68 … 70), the production edge and
+- **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19 and A-21 (68, 70), the production edge and
   deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain
   (116 … 121).
 
@@ -750,7 +750,16 @@ Four things to know before touching it:
   `occurred_at`. **The segment is read in the insert** (the actor's `locale`, the entity's `legal_form`, the report's
   `scope`), so a caller passes ids, never attributes. **Monthly partitions through December 2028**, sealed by
   `audit.enforce_append_only`; nothing makes later months or drops old ones until task 262. Events cannot be deleted,
-  by the owner either, so suites leave theirs in the test stack: key them by fresh ids, never fixed ones.
+  by the owner either, so suites leave theirs in the test stack: key them by fresh ids, never fixed ones — and a suite
+  counting a period takes one no other run writes into (`adoption-metrics.e2e-spec.ts` takes a year of its own).
+- **Since task 62.5 the funnel's and the firings' events too** (§12.5.6's task-69 row): `report.module_reached` from the
+  wizard's writes, `report.module_completed` and `report.ready_to_file` from `RunValidation` on either tier, and
+  `validation.rule_fired` only where the run's `evaluatedBy` names a person — `runEvents`, pure — and
+  `support.request_received` with the module a member names, by `recordForOrganization`, after the request's own commit.
+- **A-06 reads it as `esg_admin_ro`** (task 69): `AdoptionMetricsModule`, HTTP only, imported by `AdminModule`, whose
+  `AdoptionMetricsController` serves `GET /admin/metrics` and its CSV under `metrics.read`; the export writes
+  `admin.metrics.exported` itself, a read being invisible to `AuditInterceptor`. Thresholds are the
+  `adoption_metric_thresholds` artefact; the plan is `ORGANIZATION_PLANS`, none for every organization until 54.4.
 
 **Push**
 
@@ -1025,7 +1034,7 @@ FR-55 requires be retained. `core.field_change.actor_id` set the precedent at ta
 
 **A schema gate over a migration that did not apply is a false green.** A migration that fails to compile (a backtick inside a SQL comment is enough) leaves `db:invariants` passing, because the table is not there to fail on. Check the table exists before believing the invariants. 
 
-**Not built yet, and do not assume otherwise**: no `billing` body beyond AD-5's null implementation (`billing/entitlement`, task 54.1 — bound in both billing modes until 54.5, `@Global` so the core reaches it by its token), `platform/metering` holding only the stream's writer (task 62.4 — no counters, 62.3, and no reader, 69.1), `platform/audit` holding only
+**Not built yet, and do not assume otherwise**: no `billing` body beyond AD-5's null implementation (`billing/entitlement`, task 54.1 — bound in both billing modes until 54.5, `@Global` so the core reaches it by its token), `platform/metering` holding the stream's writer and A-06's reader (tasks 62, 69) but no usage counters (62.3), `platform/audit` holding only
 the log's vocabulary.
 
 **Read the module tree and `src/testing/route-permissions.ts` rather than a list here.** That table
@@ -1108,7 +1117,7 @@ src/
 ├─ app/          cross-cutting only: dto/ filters/ interceptors/ guards/ decorators/ constants/ interfaces/ messages/
 ├─ config/       ConfigService schema. Never process.env in business logic
 ├─ contracts/    the ONLY cross-context surface: ports, events/, types/
-├─ modules/      core/(9) identity/(6) billing/(13) platform/(12) — 40, plus the four context modules: 46 `*.module.ts`, `platform/taxonomy` holding three (task 67)
+├─ modules/      core/(9) identity/(6) billing/(13) platform/(12) — 40, plus the four context modules: 47 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
 └─ infrastructure/  persistence/ outbox/ queue/ adapters/ openapi/ observability/ configuration/ provisioning/
 ```
 

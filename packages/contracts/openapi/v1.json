@@ -7406,7 +7406,8 @@
                 "admin.taxonomy.migration_run_started",
                 "admin.taxonomy.migration_run_retried",
                 "admin.taxonomy.migration_run_reverted",
-                "admin.rules.published"
+                "admin.rules.published",
+                "admin.metrics.exported"
               ],
               "type": "string"
             }
@@ -7458,6 +7459,205 @@
           }
         },
         "summary": "Read the platform-wide system audit log",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/metrics": {
+      "get": {
+        "description": "UC-83 (FR-83). SMEs completing a full report, exports by format, average completion time, export-usage rate, the module funnel and the top rule firings, each with its confidence mark. The rolling 90 days ending today by default.",
+        "operationId": "AdoptionMetricsController_read",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "The first day, `YYYY-MM-DD`, in Chișinău. With `to`, or neither.",
+            "schema": {
+              "example": "2026-09-02",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "The last day, included. With `from`, or neither.",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "plan",
+            "required": false,
+            "in": "query",
+            "description": "Only organizations on this plan — `none` while billing answers none.",
+            "schema": {
+              "example": "none",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Only events made in this interface language.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ]
+            }
+          },
+          {
+            "name": "legalForm",
+            "required": false,
+            "in": "query",
+            "description": "Only events recording this legal form.",
+            "schema": {
+              "example": "srl",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A-06’s read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/AdoptionMetricsResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A filter is malformed, one end of the period came without the other, or it starts after it ends (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold metrics.read (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The adoption metrics for a period and segment",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/metrics/export": {
+      "get": {
+        "description": "UC-84 (182/56). The same figures as the read, filtered alike, each row carrying its period, segment and confidence mark, worded in the reader’s language. Recorded in the system audit log.",
+        "operationId": "AdoptionMetricsController_export",
+        "parameters": [
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "description": "The first day, `YYYY-MM-DD`, in Chișinău. With `to`, or neither.",
+            "schema": {
+              "example": "2026-09-02",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "description": "The last day, included. With `from`, or neither.",
+            "schema": {
+              "example": "2026-11-30",
+              "type": "string"
+            }
+          },
+          {
+            "name": "plan",
+            "required": false,
+            "in": "query",
+            "description": "Only organizations on this plan — `none` while billing answers none.",
+            "schema": {
+              "example": "none",
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": false,
+            "in": "query",
+            "description": "Only events made in this interface language.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ]
+            }
+          },
+          {
+            "name": "legalForm",
+            "required": false,
+            "in": "query",
+            "description": "Only events recording this legal form.",
+            "schema": {
+              "example": "srl",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The CSV, as an attachment.",
+            "content": {
+              "text/csv": {}
+            }
+          },
+          "400": {
+            "description": "A filter is malformed, one end of the period came without the other, or it starts after it ends (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold metrics.read (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The adoption metrics as a CSV",
         "tags": [
           "platform"
         ]
@@ -16720,7 +16920,8 @@
                 "content.publish",
                 "taxonomy.manage",
                 "taxonomy.migration_runs.manage",
-                "rules.manage"
+                "rules.manage",
+                "metrics.read"
               ]
             }
           }
@@ -16792,7 +16993,8 @@
                 "content.publish",
                 "taxonomy.manage",
                 "taxonomy.migration_runs.manage",
-                "rules.manage"
+                "rules.manage",
+                "metrics.read"
               ]
             }
           },
@@ -17308,7 +17510,8 @@
               "admin.taxonomy.migration_run_started",
               "admin.taxonomy.migration_run_retried",
               "admin.taxonomy.migration_run_reverted",
-              "admin.rules.published"
+              "admin.rules.published",
+              "admin.metrics.exported"
             ],
             "description": "What happened."
           },
@@ -17386,6 +17589,268 @@
           "targetCategory",
           "targetContent",
           "reason"
+        ]
+      },
+      "MetricsPeriodResponseDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "example": "2026-09-02",
+            "description": "The first day, `YYYY-MM-DD`, in Chișinău."
+          },
+          "to": {
+            "type": "string",
+            "example": "2026-11-30",
+            "description": "The last day, included."
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "SegmentOptionResponseDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "srl",
+            "description": "What the filter is narrowed by — the query parameter’s value."
+          },
+          "label": {
+            "type": "string",
+            "description": "Its name in the reader’s language."
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ]
+      },
+      "SegmentOptionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "plans": {
+            "description": "The plans the period’s organizations are on — `none` alone while billing answers none.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SegmentOptionResponseDto"
+            }
+          },
+          "locales": {
+            "description": "The interface languages the period’s events were made in.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SegmentOptionResponseDto"
+            }
+          },
+          "legalForms": {
+            "description": "The legal forms the period’s events record.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SegmentOptionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "plans",
+          "locales",
+          "legalForms"
+        ]
+      },
+      "MetricFigureResponseDto": {
+        "type": "object",
+        "properties": {
+          "contributing": {
+            "type": "number",
+            "description": "How many organizations the figure rests on."
+          },
+          "lowConfidence": {
+            "type": "boolean",
+            "description": "Below its metric’s threshold, or its metric has none set: not to be presented as reliable."
+          },
+          "value": {
+            "type": "number",
+            "nullable": true,
+            "description": "The figure; `null` where nothing in the period gives it one."
+          }
+        },
+        "required": [
+          "contributing",
+          "lowConfidence",
+          "value"
+        ]
+      },
+      "ExportsByFormatResponseDto": {
+        "type": "object",
+        "properties": {
+          "contributing": {
+            "type": "number",
+            "description": "How many organizations the figure rests on."
+          },
+          "lowConfidence": {
+            "type": "boolean",
+            "description": "Below its metric’s threshold, or its metric has none set: not to be presented as reliable."
+          },
+          "pdf": {
+            "type": "number",
+            "description": "Successful PDF exports in the period."
+          },
+          "xlsx": {
+            "type": "number",
+            "description": "Successful Excel exports in the period."
+          }
+        },
+        "required": [
+          "contributing",
+          "lowConfidence",
+          "pdf",
+          "xlsx"
+        ]
+      },
+      "FunnelRowResponseDto": {
+        "type": "object",
+        "properties": {
+          "contributing": {
+            "type": "number",
+            "description": "How many organizations the figure rests on."
+          },
+          "lowConfidence": {
+            "type": "boolean",
+            "description": "Below its metric’s threshold, or its metric has none set: not to be presented as reliable."
+          },
+          "step": {
+            "type": "string",
+            "example": "B3",
+            "description": "A Basic module, `B1` … `B11`, or `review` — ready to file, then the first export."
+          },
+          "reached": {
+            "type": "number",
+            "description": "Reports whose first answer in the module — or, for review, first readiness — fell in the period."
+          },
+          "completed": {
+            "type": "number",
+            "description": "Of those, the reports completed by the period’s end."
+          },
+          "stalled": {
+            "type": "number",
+            "description": "Of those, the reports not completed: reached less completed."
+          },
+          "medianMs": {
+            "type": "number",
+            "nullable": true,
+            "description": "Median from reached to completed, in milliseconds; `null` where none completed."
+          },
+          "supportTickets": {
+            "type": "number",
+            "nullable": true,
+            "description": "Support requests naming the module in the period; `null` for review."
+          }
+        },
+        "required": [
+          "contributing",
+          "lowConfidence",
+          "step",
+          "reached",
+          "completed",
+          "stalled",
+          "medianMs",
+          "supportTickets"
+        ]
+      },
+      "RuleFiringResponseDto": {
+        "type": "object",
+        "properties": {
+          "contributing": {
+            "type": "number",
+            "description": "How many organizations the figure rests on."
+          },
+          "lowConfidence": {
+            "type": "boolean",
+            "description": "Below its metric’s threshold, or its metric has none set: not to be presented as reliable."
+          },
+          "name": {
+            "type": "string",
+            "description": "The rule, named by the field it sits on and the kind of check, in the reader’s language."
+          },
+          "firings": {
+            "type": "number",
+            "description": "Its findings in checks a person asked for in the period."
+          }
+        },
+        "required": [
+          "contributing",
+          "lowConfidence",
+          "name",
+          "firings"
+        ]
+      },
+      "AdoptionMetricsResponseDto": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "$ref": "#/components/schemas/MetricsPeriodResponseDto"
+          },
+          "options": {
+            "description": "What each filter may be narrowed to, from the period’s events.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SegmentOptionsResponseDto"
+              }
+            ]
+          },
+          "completingOrganizations": {
+            "description": "Organizations whose report had its first successful export in the period.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricFigureResponseDto"
+              }
+            ]
+          },
+          "exportsByFormat": {
+            "$ref": "#/components/schemas/ExportsByFormatResponseDto"
+          },
+          "averageCompletionMs": {
+            "description": "From a report’s first value saved to its first successful export, averaged, in milliseconds.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricFigureResponseDto"
+              }
+            ]
+          },
+          "exportUsageRate": {
+            "description": "Excel exports as a share of all successful exports, 0 … 1.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MetricFigureResponseDto"
+              }
+            ]
+          },
+          "funnel": {
+            "description": "B1 … B11 in the standard’s order, then review.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FunnelRowResponseDto"
+            }
+          },
+          "ruleFirings": {
+            "description": "The rules raised most in the period, most first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleFiringResponseDto"
+            }
+          }
+        },
+        "required": [
+          "period",
+          "options",
+          "completingOrganizations",
+          "exportsByFormat",
+          "averageCompletionMs",
+          "exportUsageRate",
+          "funnel",
+          "ruleFirings"
         ]
       },
       "AdminCredentialsResponseDto": {
@@ -19769,6 +20234,12 @@
             "format": "email",
             "maxLength": 320,
             "description": "Where a visitor wants the reply — required with no session; ignored with one."
+          },
+          "module": {
+            "type": "string",
+            "maxLength": 3,
+            "example": "B3",
+            "description": "The module of the standard the question is about, `B1` … `C9` — a signed-in member’s, and optional; ignored with no session."
           }
         },
         "required": [

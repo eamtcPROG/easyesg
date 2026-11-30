@@ -88,7 +88,7 @@ export class WriteDisclosureValues {
     const domains = admittedMembers({ registered, axisOf: (key) => this.axisOf(report.taxonomyVersion, key) });
     // The modules a refused value names, for the client to say where the field is — the row's, not the element's, so a
     // refused base year of Scope 1 names C3 and not B3 (task 79.3).
-    const modulesOf = (value: DisclosureValueInput): readonly string[] => {
+    const modulesOf = (value: Pick<DisclosureValueInput, 'elementKey' | 'dimensionKey'>): readonly string[] => {
       const element = known.get(value.elementKey);
       return element === undefined ? [] : modulesAskingRow({ element, dimensionKey: value.dimensionKey, targets });
     };
@@ -157,7 +157,9 @@ export class WriteDisclosureValues {
             touched: new Set(stored.map((value) => value.elementKey)),
           })
         : [];
-    return { stored, refused, recomputed, taxonomyVersion: report.taxonomyVersion };
+    // The modules this write reached (task 62.5): each stored row's, by the row's own modules as a refusal names them.
+    const storedModules = [...new Set(stored.flatMap((value) => modulesOf(value)))];
+    return { stored, refused, recomputed, taxonomyVersion: report.taxonomyVersion, storedModules };
   }
 
   private axisOf(version: string, key: string): TaxonomyAxis | null {

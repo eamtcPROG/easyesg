@@ -50,6 +50,7 @@ export class SupportRequestsController {
         topic: body.topic,
         question: body.question,
         replyLocale: body.replyLocale,
+        moduleKey: body.module ?? null,
         visitor: {
           ...(body.name === undefined ? {} : { name: body.name }),
           ...(body.email === undefined ? {} : { email: body.email }),

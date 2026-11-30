@@ -102,7 +102,10 @@ function harness(options: { template?: DigitalTemplate | null } = {}) {
     },
     // Settled five seconds after the request: watched on S-11, so nothing is raised.
     { raise: () => Promise.reject(new Error('A quick export raises no notice')), cancel: () => Promise.resolve() },
-    { record: (event) => Promise.resolve(void metered.push(event)) },
+    {
+      record: (event) => Promise.resolve(void metered.push(event)),
+      recordForOrganization: () => Promise.reject(new Error('An export names its report')),
+    },
     () => NOW,
   );
   return { produce, store, composed, asked, written, stored, metered };

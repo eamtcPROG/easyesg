@@ -21,6 +21,8 @@ export interface WriteDisclosureValuesOutcome {
   readonly recomputed: readonly DisclosureValue[];
   /** The version whose labels name a refused field. */
   readonly taxonomyVersion: string;
+  /** The modules the stored values are asked in, each once — the modules the write reached (task 62.5). */
+  readonly storedModules: readonly string[];
 }
 
 /**

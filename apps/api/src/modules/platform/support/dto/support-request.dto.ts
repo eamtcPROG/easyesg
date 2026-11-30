@@ -2,7 +2,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEmail, IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { Trim } from '@api/app/decorators/trim.decorator';
-import { SUPPORT_NAME_MAX_LENGTH, SUPPORT_QUESTION_MAX_LENGTH } from '../constants/support.constants';
+import {
+  SUPPORT_MODULE_MAX_LENGTH,
+  SUPPORT_NAME_MAX_LENGTH,
+  SUPPORT_QUESTION_MAX_LENGTH,
+} from '../constants/support.constants';
 import { SUPPORT_TOPIC, type SupportTopic } from '../models/support-request.model';
 
 /**
@@ -51,6 +55,17 @@ export class SubmitSupportRequestDto {
   @IsEmail()
   @MaxLength(320)
   email?: string;
+
+  @ApiPropertyOptional({
+    maxLength: SUPPORT_MODULE_MAX_LENGTH,
+    example: 'B3',
+    description:
+      'The module of the standard the question is about, `B1` … `C9` — a signed-in member’s, and optional; ignored with no session.',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(SUPPORT_MODULE_MAX_LENGTH)
+  module?: string;
 }
 
 /** What a reader is shown once a request is sent: the reference they quote. */

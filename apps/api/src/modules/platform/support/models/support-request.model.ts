@@ -42,4 +42,6 @@ export interface SupportRequest {
   readonly topic: SupportTopic;
   readonly question: string;
   readonly replyLocale: Locale;
+  /** The module a member named, `B1` … `C9`, or `null` (task 69.5). */
+  readonly moduleKey: string | null;
 }

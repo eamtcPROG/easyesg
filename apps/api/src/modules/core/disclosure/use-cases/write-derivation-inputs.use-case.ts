@@ -2,6 +2,7 @@ import type { DisclosureValue } from '../models/disclosure-value.model';
 import type { TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { ReportNotFoundError, TaxonomyVersionUnavailableError } from '../errors/report.errors';
+import { inputModules } from '../domain/input-modules';
 import { inputRefusal } from '../domain/input-refusal';
 import type { DerivationInputStore } from '../interfaces/derivation-input-store.interface';
 import type { ReportStore } from '../interfaces/report-store.interface';
@@ -52,7 +53,12 @@ export class WriteDerivationInputs {
 
   async write(
     command: WriteDerivationInputsCommand,
-  ): Promise<{ readonly refused: RefusedInput[]; readonly recomputed: readonly DisclosureValue[] }> {
+  ): Promise<{
+    readonly refused: RefusedInput[];
+    readonly recomputed: readonly DisclosureValue[];
+    /** The modules the stored inputs are answered in, each once (task 62.5); a cleared input reaches none. */
+    readonly storedModules: readonly string[];
+  }> {
     const report = await this.reports.findReport({ reportId: command.reportId });
     // RLS makes "not yours" and "not there" one answer (task 31.3).
     if (report === null) throw new ReportNotFoundError();
@@ -106,6 +112,14 @@ export class WriteDerivationInputs {
             touched: new Set(admitted.map((input) => input.inputKey)),
           })
         : [];
-    return { refused, recomputed };
+    const modulesOf = (elementKey: string) => modules.get(elementKey) ?? [];
+    const storedModules = [
+      ...new Set(
+        admitted
+          .filter((input) => input.valueNumeric !== null)
+          .flatMap((input) => inputModules({ inputKey: input.inputKey, derivations, modulesOf, scope: report.scope })),
+      ),
+    ];
+    return { refused, recomputed, storedModules };
   }
 }
