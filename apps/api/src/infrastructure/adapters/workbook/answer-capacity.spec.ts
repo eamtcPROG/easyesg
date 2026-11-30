@@ -1,15 +1,23 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ANSWER_MAX_LENGTH, answerIsTooLong } from '@easyesg/validation';
 import { CELL_TARGET, CELL_VALUE_KIND, PATCH_REFUSAL, XlsxPatchRefusedError, patchWorkbook } from '@easyesg/xlsx-patch';
+import { VSME_DIGITAL_TEMPLATE_CONFIG_KIND } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
+import { readDigitalTemplateEntry } from '@api/modules/platform/taxonomy/domain/digital-template-entry';
+import { readSeedEntries } from '@api/testing/seed-configuration-store';
 
 const ROOT = resolve(process.cwd(), '../..');
+const EFRAG = resolve(ROOT, 'config/efrag');
 
-/** Each registered template binary, as `config/efrag/` holds it. */
-const TEMPLATES = [
-  ['1.3.0', 'VSME-Digital-Template-1.3.0.xlsx'],
-  ['1.2.0', 'VSME-Digital-Template-1.2.0.xlsx'],
-] as const;
+/**
+ * Each registered template binary, as `config/seed` registers it and `config/efrag/` holds it — read from the
+ * registrations, as the registry reads them, rather than listed here: a list written by hand held the two versions its
+ * author knew of, and a third registered later would export through a bound nothing measured against its cell.
+ */
+const TEMPLATES = readSeedEntries()
+  .filter((entry) => entry.kind === VSME_DIGITAL_TEMPLATE_CONFIG_KIND)
+  .map((entry) => [entry.scope, readDigitalTemplateEntry(entry.payload)?.file ?? ''] as const)
+  .sort(([a], [b]) => b.localeCompare(a));
 
 /** The undertaking's name: a text cell both templates name, which is where any text answer would meet a cell. */
 const TEXT_CELL = { kind: CELL_TARGET.NAMED, name: 'template_reporting_entity_name' } as const;
@@ -33,6 +41,17 @@ const refusalOf = (attempt: () => unknown): string | null => {
  * template's cell; this holds them equal through the writer itself, so moving either alone fails here.
  */
 describe('a text answer at the bound, in each registered template', () => {
+  it('reads one registration per version config/efrag/ holds, each naming a binary that is there', () => {
+    const versions = readdirSync(EFRAG, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+
+    expect(TEMPLATES.length).toBeGreaterThan(0);
+    expect(TEMPLATES.map(([version]) => version).sort()).toEqual(versions);
+    for (const [version, file] of TEMPLATES) expect({ version, file, present: existsSync(resolve(EFRAG, version, file)) }).toEqual({ version, file, present: true });
+  });
+
   it.each(TEMPLATES)('fits one cell of %s, and one character more is refused as the write refuses it', (version, file) => {
     const template = new Uint8Array(readFileSync(resolve(ROOT, 'config/efrag', version, file)));
     const atBound = 'ș'.repeat(ANSWER_MAX_LENGTH);

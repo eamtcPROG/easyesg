@@ -7,8 +7,10 @@ import {
   type ContentKind,
 } from '@easyesg/contracts';
 import { LOCALES, SOURCE_LOCALE, isLocale, type Locale } from '@easyesg/i18n';
-import { BUTTON_VARIANT, Button, DIALOG_SIZE, Dialog, RadioGroup, TextField, useDismissible } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, DIALOG_SIZE, Dialog, RadioGroup, useDismissible } from '@easyesg/ui';
+import { FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
 import {
@@ -52,6 +54,21 @@ const runAction = (input: { readonly action: EditorAction; readonly item: Conten
  * **One locale at a time, chosen above its fields**, with the shared fields once beneath the key: every locale is
  * authored separately (NFR-23) and Romanian is the source. A locale with nothing written is not carried — a reader in
  * it is served Romanian and FR-64's queue says so.
+ *
+ * **A new item's key is a bound field** (`@easyesg/ui/forms`): it is the one field here with a rule of its own — present,
+ * and lower-case words joined by hyphens — so its id, its error and its summary entry come from one `control`, and a
+ * save of a new item goes through the form's submit.
+ *
+ * **The payload's fields are not bound, and that was weighed** (Stage 3's review, as the mapping editor's was). None of
+ * them carries a field-level rule — the kind's reader on the api judges the payload at publication, and the console
+ * restates none of it — so there is no id, error or summary entry for the binding to derive. What they do carry is a
+ * payload's structure, which every edit must keep: a locale is *carried* only once something is written in it (the
+ * kind's empty block made on the first write, which the locale choice and FR-64's queue both read), withdrawing a
+ * translation removes its whole block, an article's sections are added and removed in place, and each field's text is
+ * stored in its shape — lines split, a number parsed, an empty optional null. Those are payload transitions, each a pure
+ * function in `content-payload.ts` with its spec. Bound, the difference between a locale with nothing written and one
+ * carried empty would have to live in the form's store, which holds field values and nothing about blocks, and each
+ * transition would be split between that store and a setter beside it.
  */
 export function ContentEditor({
   item,
@@ -80,7 +97,7 @@ export function ContentEditor({
     () => item?.draft?.payload ?? item?.inForce?.payload ?? (kind === null ? {} : emptyPayload(kind)),
   );
   const [locale, setLocale] = useState<Locale>(SOURCE_LOCALE);
-  const [newKey, setNewKey] = useState('');
+  const { control, handleSubmit } = useForm<{ key: string }>({ mode: 'onChange', defaultValues: { key: '' } });
   const [outcome, setOutcome] = useState<EditorOutcome | null>(null);
   const failure = outcome?.kind === EDITOR_OUTCOME.REFUSED ? outcome.failure : null;
   const [shownFailure, dismissFailure] = useDismissible(failure);
@@ -99,9 +116,14 @@ export function ContentEditor({
   });
 
   if (kind === null) return null;
-  const ref: ContentItemRef = { kind, key: item?.key ?? newKey };
-  const keyValid = item !== null || KEY_SHAPE.test(newKey);
-  const ask = (action: EditorAction) => run({ action, item: ref, payload });
+  const ask = (action: EditorAction) => {
+    if (item !== null) run({ action, item: { kind, key: item.key }, payload });
+  };
+  // A new item's save is the key's form's submit: the key's rules decide whether it goes.
+  const save =
+    item === null
+      ? handleSubmit(({ key }) => run({ action: EDITOR_ACTION.SAVE, item: { kind, key }, payload }))
+      : () => ask(EDITOR_ACTION.SAVE);
 
   return (
     <Dialog
@@ -116,7 +138,7 @@ export function ContentEditor({
           <Button type="button" variant={BUTTON_VARIANT.SECONDARY} onClick={onClose}>
             {t('close')}
           </Button>
-          <Button type="button" busy={isPending} disabled={!keyValid} onClick={() => ask(EDITOR_ACTION.SAVE)}>
+          <Button type="button" busy={isPending} onClick={() => void save()}>
             {t('save')}
           </Button>
         </>
@@ -132,14 +154,20 @@ export function ContentEditor({
       )}
 
       {item === null ? (
-        <TextField
-          label={t('key')}
-          help={t('keyHelp')}
-          value={newKey}
-          error={newKey !== '' && !keyValid ? t('keyInvalid') : undefined}
-          onChange={(event) => setNewKey(event.currentTarget.value)}
-          autoComplete="off"
-        />
+        <>
+          <FormSummary control={control} title={t('summaryTitle')} />
+          <FormTextField
+            control={control}
+            name="key"
+            label={t('key')}
+            help={t('keyHelp')}
+            autoComplete="off"
+            rules={{
+              required: t('keyMissing'),
+              pattern: { value: KEY_SHAPE, message: t('keyInvalid') },
+            }}
+          />
+        </>
       ) : (
         <div className="flex flex-wrap items-center gap-[var(--space-3)]">
           <span className="t-caption text-[var(--text-muted)]" translate="no">

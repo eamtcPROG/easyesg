@@ -16,6 +16,10 @@ export type ContentKind = (typeof CONTENT_KIND)[keyof typeof CONTENT_KIND];
 export const CONTENT_KIND_MIRRORS_WIRE: SameSet<ContentKind, components['schemas']['ContentItemResponseDto']['kind']> =
   true;
 
+/** Is this unvalidated value one of the kinds? Beside the set, not retyped at each reader — A-03's address answers a string. */
+export const isContentKind = (value: unknown): value is ContentKind =>
+  (Object.values(CONTENT_KIND) as readonly unknown[]).includes(value);
+
 export const CONTENT_DRAFT_STATE = {
   DRAFT: 'draft',
   IN_REVIEW: 'in_review',

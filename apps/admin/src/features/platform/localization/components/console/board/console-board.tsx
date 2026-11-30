@@ -9,6 +9,7 @@ import {
   CONTENT_PANEL,
   itemAddress,
   itemRefOf,
+  sameItem,
   type ContentConsoleSearch,
 } from '../../../tools/content-console-search';
 import { ContentEditor } from '../editor/content-editor';
@@ -40,7 +41,7 @@ export function ConsoleBoard({
   const [published, setPublished] = useState(false);
 
   const open = itemRefOf(search.item);
-  const item = open === null ? null : (view.items.find((candidate) => candidate.kind === open.kind && candidate.key === open.key) ?? null);
+  const item = open === null ? null : (view.items.find((candidate) => sameItem({ item: open, candidate })) ?? null);
   const create = (kind: ContentKind) => onSearchChange({ create: kind });
   const close = () => onSearchChange({});
 

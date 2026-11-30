@@ -582,7 +582,9 @@ export default tseslint.config(
   // Task 243. `e2e/support/test.ts`'s `test` fails a journey whose browser reported an error — a page that failed
   // to hydrate above all, which every journey passed through for S-09 from task 39 on. The fixture is automatic only
   // for a spec that imports that `test`, so a spec importing Playwright's own would run with nothing listening and
-  // nothing saying so. Helpers may still take `expect` and the types from Playwright; only `test` is refused.
+  // nothing saying so. Helpers may still take `expect` and the types from Playwright; only `test` is refused —
+  // under both of its names: Playwright's DEFAULT export is the same `test`, so `import test from '@playwright/test'`
+  // walked past a rule naming `test` alone (Stage 3's review). `tools/prove-eslint.mjs` holds a fixture for each.
   {
     files: ['e2e/**/*.ts'],
     ignores: ['e2e/support/test.ts'],
@@ -593,7 +595,7 @@ export default tseslint.config(
           paths: [
             {
               name: '@playwright/test',
-              importNames: ['test'],
+              importNames: ['test', 'default'],
               message:
                 "Import `test` from e2e/support/test.ts — Playwright's own runs the journey with nothing reading " +
                 'the browser console, so a page that fails to hydrate passes.',

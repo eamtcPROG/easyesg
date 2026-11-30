@@ -30,5 +30,11 @@ export const nextRevision = async (
 };
 
 /** A `[from,to)` literal, with an empty bound rendering as unbounded. */
-export const windowLiteral = (from: string | null | undefined, to: string | null | undefined): string =>
+export const windowLiteral = ({
+  from,
+  to,
+}: {
+  readonly from: string | null | undefined;
+  readonly to: string | null | undefined;
+}): string =>
   `[${from ?? ''},${to ?? ''})`;

@@ -15,10 +15,9 @@ import {
   publishContentSet,
   type ContentItemRef,
 } from '../../../queries/content-console';
+import { itemAddress, sameItem } from '../../../tools/content-console-search';
 import { itemTitle } from '../../../tools/content-payload';
 import { INITIAL_PUBLISH_STATE, PUBLISH_EVENT, publishReducer, readyToPublish } from '../../../tools/publish-state';
-
-const sameItem = (a: ContentItemRef, b: ContentItemRef) => a.kind === b.kind && a.key === b.key;
 
 /**
  * UX-123 for a content set (task 67.5; UC-72; FR-62), at `?panel=publish`: **choose** the items waiting in review,
@@ -122,16 +121,16 @@ export function PublishDialog({
         <Fieldset legend={t('choose')}>
           {waiting.map((item) => {
             const ref = { kind: item.kind, key: item.key };
-            const checked = chosen.some((candidate) => sameItem(candidate, ref));
+            const checked = chosen.some((candidate) => sameItem({ item: ref, candidate }));
             return (
               <Checkbox
-                key={`${item.kind}/${item.key}`}
+                key={itemAddress(item)}
                 label={itemTitle({ payload: item.draft?.payload ?? null, key: item.key })}
                 help={item.inForce === null ? t('firstPublication') : t('replaces', { revision: item.inForce.revision })}
                 checked={checked}
                 disabled={previewing || publishing}
                 onChange={(event) =>
-                  choose(event.currentTarget.checked ? [...chosen, ref] : chosen.filter((candidate) => !sameItem(candidate, ref)))
+                  choose(event.currentTarget.checked ? [...chosen, ref] : chosen.filter((candidate) => !sameItem({ item: ref, candidate })))
                 }
               />
             );
@@ -147,7 +146,7 @@ export function PublishDialog({
           <p className="t-body">{t('reach', { organizations: preview.reach.organizations })}</p>
           <ul className="t-body flex flex-col gap-[var(--space-1)]">
             {preview.items.map((entry) => (
-              <li key={`${entry.kind}/${entry.key}`}>
+              <li key={itemAddress(entry)}>
                 {entry.publishable
                   ? t('itemReady', {
                       key: entry.key,

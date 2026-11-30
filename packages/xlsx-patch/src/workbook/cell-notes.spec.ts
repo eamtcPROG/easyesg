@@ -38,12 +38,12 @@ describe('notes on a sheet’s cells (task 46; task-46 row (9))', () => {
 
   it('relates the comments and the drawing from the sheet under ids the sheet has not used', () => {
     const { relationshipsXml: patched, sheetXml: patchedSheet } = patch();
-    const before = startTags(relationshipsXml ?? '', 'Relationship').map(({ tag }) => attributeOf(tag, 'Id'));
+    const before = startTags(relationshipsXml ?? '', 'Relationship').map(({ tag }) => attributeOf({ tag, name: 'Id' }));
     const added = startTags(patched, 'Relationship').slice(before.length).map(({ tag }) => tag);
-    expect(added.map((tag) => attributeOf(tag, 'Type'))).toEqual([NOTE_PART.COMMENTS_RELATIONSHIP, NOTE_PART.DRAWING_RELATIONSHIP]);
-    expect(added.map((tag) => attributeOf(tag, 'Target'))).toEqual(['../comments1.xml', '../drawings/vmlDrawing1.vml']);
-    for (const tag of added) expect(before).not.toContain(attributeOf(tag, 'Id'));
-    expect(attributeOf(startTags(patchedSheet, 'legacyDrawing')[0].tag, 'r:id')).toBe(attributeOf(added[1], 'Id'));
+    expect(added.map((tag) => attributeOf({ tag, name: 'Type' }))).toEqual([NOTE_PART.COMMENTS_RELATIONSHIP, NOTE_PART.DRAWING_RELATIONSHIP]);
+    expect(added.map((tag) => attributeOf({ tag, name: 'Target' }))).toEqual(['../comments1.xml', '../drawings/vmlDrawing1.vml']);
+    for (const tag of added) expect(before).not.toContain(attributeOf({ tag, name: 'Id' }));
+    expect(attributeOf({ tag: startTags(patchedSheet, 'legacyDrawing')[0].tag, name: 'r:id' })).toBe(attributeOf({ tag: added[1], name: 'Id' }));
   });
 
   it('writes each note in reading order, its text as a cell’s text is written', () => {
@@ -67,7 +67,7 @@ describe('notes on a sheet’s cells (task 46; task-46 row (9))', () => {
     const once = withNoteContentTypes(contentTypes, ['xl/comments1.xml', 'xl/comments2.xml']);
     const twice = withNoteContentTypes(once, []);
     expect(twice).toBe(once);
-    expect(startTags(once, 'Default').filter(({ tag }) => attributeOf(tag, 'Extension') === 'vml')).toHaveLength(1);
+    expect(startTags(once, 'Default').filter(({ tag }) => attributeOf({ tag, name: 'Extension' }) === 'vml')).toHaveLength(1);
     expect(once).toContain(`<Override PartName="/xl/comments2.xml" ContentType="${NOTE_PART.COMMENTS_CONTENT_TYPE}"/>`);
   });
 });

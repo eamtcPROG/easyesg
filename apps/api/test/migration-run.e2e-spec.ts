@@ -179,6 +179,21 @@ describe('a taxonomy migration run (tasks 67.23, 67.24)', () => {
     lockedReport = (report.body as { object: { id: string } }).object.id;
     await http().post(`/api/v1/periods/${lockedPeriod}/lock`).set(alphaAdmin.authorization).expect(200);
 
+    // A deleted report in Beta, on the run's version: the selection reads as `esg_admin_ro`, which bypasses the policy
+    // hiding a deleted report, so its own `deleted_at IS NULL` is all that keeps it out of a run (Stage 3's close review).
+    const betaEntities = await http().get('/api/v1/entities').set(betaAdmin.authorization).expect(200);
+    const [betaEntity] = (betaEntities.body as { objects: { id: string }[] }).objects;
+    const betaPeriod = await http().post('/api/v1/periods').set(betaAdmin.authorization).send({
+      reportingEntityId: betaEntity.id,
+      fiscalYear: 2024,
+      periodStart: { date: '2024-01-01', timezone: 'Europe/Chisinau' },
+      periodEnd: { date: '2024-12-31', timezone: 'Europe/Chisinau' },
+    }).expect(201);
+    const doomed = await http().post('/api/v1/reports').set(betaAdmin.authorization)
+      .send({ reportingPeriodId: (betaPeriod.body as { object: { id: string } }).object.id }).expect(201);
+    await http().delete(`/api/v1/reports/${(doomed.body as { object: { id: string } }).object.id}`)
+      .set(betaAdmin.authorization).expect(204);
+
     await writeTurnover(alpha, alphaAdmin, '1000');
 
     const [mapping] = await owner.query<{ id: string; revision: number }[]>(
@@ -224,7 +239,7 @@ describe('a taxonomy migration run (tasks 67.23, 67.24)', () => {
     }
   });
 
-  it('previews the blast radius: the determination, the reports and organizations reached, and what it leaves out', async () => {
+  it('previews the blast radius: the determination, the reports and organizations reached, and what it leaves out — no deleted report', async () => {
     const preview = await asOperator(http().post('/api/v1/admin/taxonomy/migration-runs/preview')).send(runBody()).expect(200);
     expect((preview.body as { object: unknown }).object).toEqual({
       determination: 'compatible',

@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import { describe, expect, it } from 'vitest';
 import { PATCH_REFUSAL } from '../patch-refusal.js';
 import { refusalOf } from '../testing/refusal-of.js';
-import { COMMITTED_TEMPLATE, committedTemplate } from '../testing/committed-templates.js';
+import { COMMITTED_TEMPLATE, EVERY_COMMITTED_TEMPLATE, committedTemplate } from '../testing/committed-templates.js';
 import { entryContent, replaceContent } from './entry-content.js';
 import { readZip } from './read-zip.js';
 import { writeZip } from './write-zip.js';
@@ -19,7 +19,7 @@ const withField = (bytes: Uint8Array, at: number, value: number, width: 2 | 4): 
 const endRecordOf = (bytes: Uint8Array): number => Buffer.from(bytes).lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
 
 describe('the zip codec (task 45.1)', () => {
-  describe.each(Object.values(COMMITTED_TEMPLATE))('%s', (file) => {
+  describe.each(EVERY_COMMITTED_TEMPLATE)('%s', (file) => {
     const bytes = committedTemplate(file);
 
     it('reads and writes the archive back byte for byte', () => {

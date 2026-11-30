@@ -65,6 +65,21 @@ describe('A-04’s versions, mappings, adoption and exposure (tasks 67.21, 67.22
     operator = await signInOperator({ server, application, email: `taxonomy-pa-${RUN}@easyesg.md`, role: ADMIN_ROLE.PLATFORM_ADMINISTRATOR });
     reporter = await signInFreshAccount({ server, worker, email: `taxonomy-oa-${RUN}@taxonomy.test` });
     ({ organizationId } = await openReport({ server, administrator: reporter, name: `Taxonomie ${RUN}`, fiscalYear: 2025 }));
+    // A second report on the superseded version, deleted: the exposure is read as `esg_admin_ro`, which bypasses the
+    // policy hiding a deleted report, so the read's own `deleted_at IS NULL` is all that keeps it out of the count
+    // (Stage 3's close review).
+    const entities = await http().get('/api/v1/entities').set(reporter.authorization).expect(200);
+    const [entity] = (entities.body as { objects: { id: string }[] }).objects;
+    const period = await http().post('/api/v1/periods').set(reporter.authorization).send({
+      reportingEntityId: entity.id,
+      fiscalYear: 2024,
+      periodStart: { date: '2024-01-01', timezone: 'Europe/Chisinau' },
+      periodEnd: { date: '2024-12-31', timezone: 'Europe/Chisinau' },
+    }).expect(201);
+    const deleted = await http().post('/api/v1/reports').set(reporter.authorization)
+      .send({ reportingPeriodId: (period.body as { object: { id: string } }).object.id }).expect(201);
+    await http().delete(`/api/v1/reports/${(deleted.body as { object: { id: string } }).object.id}`)
+      .set(reporter.authorization).expect(204);
 
     const [mapping] = await owner.query<{ id: string; revision: number }[]>(
       `SELECT v.id, v.revision FROM config.entry_schedule s JOIN config.entry_version v ON v.id = s.version_id
@@ -89,6 +104,8 @@ describe('A-04’s versions, mappings, adoption and exposure (tasks 67.21, 67.22
       await owner.query(`ALTER TABLE config.entry_version ENABLE TRIGGER reject_published_edit`);
     }
     if (organizationId) {
+      // The deleted report's notice withdrawals, which `core.delete_report` queues; no worker drains them here.
+      await owner.query(`DELETE FROM audit.outbox_event WHERE organization_id = $1`, [organizationId]);
       await asOrganization(owner, organizationId, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [organizationId]));
     }
     await cleanupSignedInOperators({ owner });
@@ -145,7 +162,7 @@ describe('A-04’s versions, mappings, adoption and exposure (tasks 67.21, 67.22
     await adopt({ version: '2026-05-01', templateVersion: '1.2.0', from: '2099-01-01' }).expect(404);
   });
 
-  it('counts the reports on the superseded version by organization and version, with no value', async () => {
+  it('counts the reports on the superseded version by organization and version, with no value and no deleted one', async () => {
     const exposure = (await as(http().get('/api/v1/admin/taxonomy/exposure')).expect(200)).body as {
       object: { newest: string; organizations: { organizationId: string; versions: { version: string; reports: number }[] }[] };
     };

@@ -23,8 +23,8 @@ export function readDefinedNames(workbookXml: string): ReadonlyMap<string, strin
   const names = new Map<string, string>();
   for (const match of workbookXml.matchAll(DEFINED_NAME)) {
     const attributes = match[1];
-    const name = attributeOf(attributes, 'name');
-    if (name === null || attributeOf(attributes, 'localSheetId') !== null) continue;
+    const name = attributeOf({ tag: attributes, name: 'name' });
+    if (name === null || attributeOf({ tag: attributes, name: 'localSheetId' }) !== null) continue;
     names.set(name, unescapeXml(match[2]));
   }
   return names;

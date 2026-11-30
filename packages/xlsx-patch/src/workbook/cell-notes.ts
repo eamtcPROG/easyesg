@@ -65,7 +65,7 @@ export function sheetNotes(input: {
       ?.name.slice('xmlns:'.length) ?? refuse(`${sheet} binds no prefix to the relationships namespace`);
 
   const relationships = input.relationshipsXml ?? EMPTY_RELATIONSHIPS;
-  const taken = startTags(relationships, 'Relationship').map(({ tag }) => attributeOf(tag, 'Id') ?? '');
+  const taken = startTags(relationships, 'Relationship').map(({ tag }) => attributeOf({ tag, name: 'Id' }) ?? '');
   const freeId = (after: number): string => {
     for (let n = after; ; n += 1) if (!taken.includes(`rId${n}`)) return `rId${n}`;
   };
@@ -155,7 +155,7 @@ export function withNoteContentTypes(contentTypesXml: string, commentsParts: rea
   const insert = (element: string) => {
     xml = xml.replace('</Types>', `${element}</Types>`);
   };
-  if (!startTags(xml, 'Default').some(({ tag }) => attributeOf(tag, 'Extension') === NOTE_PART.DRAWING_EXTENSION)) {
+  if (!startTags(xml, 'Default').some(({ tag }) => attributeOf({ tag, name: 'Extension' }) === NOTE_PART.DRAWING_EXTENSION)) {
     insert(`<Default Extension="${NOTE_PART.DRAWING_EXTENSION}" ContentType="${NOTE_PART.DRAWING_CONTENT_TYPE}"/>`);
   }
   for (const part of commentsParts) insert(`<Override PartName="/${part}" ContentType="${NOTE_PART.COMMENTS_CONTENT_TYPE}"/>`);

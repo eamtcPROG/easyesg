@@ -30,6 +30,7 @@ import type {
 } from '@api/modules/platform/taxonomy/models/taxonomy-console.model';
 import { ACQUISITION_PURPOSE } from '@api/modules/platform/support-access/models/support-access-log.model';
 import { AdminReadOnly } from '../admin-readonly';
+import { collated } from '../collation';
 import { CORE_DATA_SOURCE } from '../data-source';
 
 /** The standard A-04 administers — one is registered (OQ-45), and its adoption schedule's scope is its name. */
@@ -184,7 +185,7 @@ export class TaxonomyConsoleStoreRepository implements TaxonomyConsoleStore {
              FROM core.report r JOIN core.organization o ON o.id = r.organization_id
             WHERE r.deleted_at IS NULL AND r.taxonomy_version < $1
             GROUP BY r.organization_id, o.name, r.taxonomy_version
-            ORDER BY o.name, r.organization_id, r.taxonomy_version`,
+            ORDER BY ${collated('o.name')}, r.organization_id, r.taxonomy_version`,
           [input.newest],
         )) as { organization_id: string; name: string; version: string; reports: number }[];
 

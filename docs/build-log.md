@@ -36613,3 +36613,108 @@ force for the next suite; it is inside the `finally` now. The two specs and `sta
 every built locale (the file restored), each beside a control that shows the same request negotiated to Russian when
 it is offered; the redirect case fails without the redirect by construction; the browser journey's first run is the
 proof its submenu assertion reads the offer.
+
+## Stage 3 closes · 2026-11-30
+
+**Stage 3 — Operations and the console, without billing — is empty, and closes with task 252.** Its last rows were
+tasks 54 and 62, each of whose Stage-3 sub-steps had closed (54.1 … 54.3; 62.1, 62.4, 62.5): their earliest open
+sub-step was Stage 9's, so both moved there (project owner, at task 252's close), a group sitting in the Stage of its
+earliest open sub-step.
+
+**The Stage diff** runs from `0da895ed`, the commit that carried task 189 and ended Stage 2, to the commit that carries
+this entry; the next Stage's diff starts there. 120 commits before it, about 2,085 files — the export (43 … 47), the
+legal set and the public tier (74 … 77, 195, 223, 226, 227), staging (71.3, 72.2, 72.3), the Comprehensive Module
+(78 … 80), the console's platform half (67), the documents condensed, tasks 192 and 210 … 261, the entitlement seams
+(54.1 … 54.3), the metering stream and A-06 (62, 69) and task 252.
+
+**The order was Stage 2's**: the three reviews first, their fixes, then one `pnpm gates:clean` over the final tree.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+The diff was too large to read hunk by hunk; each agent skipped the generated and extracted artefacts and searched for
+its rules' shapes across the hand-written source.
+
+- **`spec-review` — 11 findings.** No open question closed in passing. The deferral of S-49's, A-04's and A-05's browser
+  journeys lived in one build-log sentence; the task-69 row named the export's audit action `metrics.exported` where
+  the code writes `admin.metrics.exported`; FR-69 AC-5 and A-04's states asked a retry per failed report where one
+  retry per run was built; 41 acceptance criteria still read *Unmet until* a closed task, with FR-81's, FR-51's,
+  FR-65's, FR-69's, FR-83's and FR-105's status and surfaces lines stale; the Stage 1 tail in `task.md` named 54.2 and
+  163 as open; AD-4's artefact table lacked four kinds this Stage added; and two rows' Scope understated where the work
+  landed.
+- **`gate-integrity-review` — 8 checks that would not fail on their subject, and 3 lesser.** No cross-tenant probe of
+  `core.export_artifact`, `core.report_migration` or `audit.metering_event`; `core.delete_report`'s refusal of a
+  completed export untested, and no cross-tenant deletion; `core.guard_report_migration` untested; the withheld-columns
+  invariant opt-in, so `core.report_migration`, `config.migration_run` and — older — `core.report_derivation_input`
+  escaped it; the e2e import rule blind to `import test from '@playwright/test'`; `tools/ci-scope.sh` untested; the
+  support-request purge untested; *every binary `config/efrag/` holds* a hand-written list in two specs; three
+  `esg_admin_ro` readers' `deleted_at IS NULL` never met a deleted report; the golden PDF's figures bare substrings;
+  two `.first()` locators.
+- **`convention-review` — 14 findings.** A visitor's `null` name or address passed `@IsOptional()` to a 500 on
+  `POST /support/requests`; `prove-boundaries.sh`'s `admin-realm-is-a-leaf` fixture importing the barrel task 69
+  deleted, its proof inert; an organization-name sort without `collated()`; same-typed adjacent parameters in seven
+  helpers; console and web forms holding fields in `useState`; vocabulary guards beside their callers; workbook unit
+  kinds as bare strings; A-04's four regions reading and rendering in one file; a `shared/` file with one reader; two
+  components in one file; a module header with no FR range; namespaces repeated as literals; two pure helpers inside
+  components.
+
+### What was done with them
+
+**All fixed now** (project owner: *everything now*), with four decisions taken in one batch: **the migration retry is
+the run's** — FR-69 AC-5 and A-04's partial state amended to one retry that re-runs the reports that failed, recorded on
+§12.5.6's task-67.23 row; **A-06 names ten rule firings**, the artboard's five rows notwithstanding, recorded on the
+task-69 row; **the missing journeys are task 263**, appended to Stage 4 with the registration of a candidate version
+over HTTP; and the rest of the findings fixed before the Stage closed.
+
+- **The safety tests, each proven to fail on its subject** by breaking the guard in the test database and restoring it:
+  `tenant-isolation.e2e-spec.ts` probes the three tables as `esg_app`, `esg_worker` and the owner (the export's policy
+  opened to `USING (true)` failed six cases); `report-deletion.e2e-spec.ts` refuses a completed export and another
+  organization's administrator (the function narrowed to `'requested'` failed the case); a new
+  `report-migration-guard.e2e-spec.ts` tries every forbidden rewrite and move with the allowed ones as controls (the
+  trigger dropped failed 13); `schema-invariants` derives the partially writable tables from the catalogue, with a case
+  proving an undeclared column grant is caught; the purge is tested either side of its 24 months; and the exposure, the
+  register and a run's selection each meet a deleted report.
+- **The tooling**: the boundary fixture repointed (25 proofs pass); the e2e import rule refuses the default import, with
+  `prove-eslint` fixtures; `tools/ci-scope.test.sh` drives the script through 24 cases in a throwaway repository, run by
+  `boundaries:prove`, four mutations of the script each turning it red, and `gates-scoped.sh` now reruns it when the
+  script changes; both template lists derived from the repository; the golden PDF's figures anchored to their labels,
+  a bare figure refused.
+- **The conventions**: the support DTO's three optional fields validate `null` (`ValidateIf`), with a case; the seven
+  helpers take one named object; the console's rules slot, adoption form, roles editor, run start and content key, and
+  web's filing date, bound through `@easyesg/ui/forms`; the vocabulary guards moved to their vocabularies
+  (`isContentKind`, `isTaxonomyFieldChange`, `isTaxonomyCompatibility`, `isSystemAuditAction` in `packages/contracts`,
+  `restoreAnswerOf` in the api's port); A-04's regions split into section, parts, states and shared; the namespaces
+  declared once; the two locators exact, the content editor's footer close renamed *Închideți editorul* where it shared
+  the dialog's × name; the invite form's summary link lands on the roles choice, with a spec that fails without it.
+- **The documents**: the 41 criteria and the status lines brought to what closed, FR-104 AC-6 repointed at 54.6 where
+  54.2 was wrong; AD-4's table gained the four kinds; the Stage 1 tail and the two Scope cells corrected; FR-63
+  behaviour 7 states the web's fallback to every built locale as the deliberate departure it is.
+
+**Considered and kept, with the reason in the file**: the mapping editor's reducer and the content editor's payload
+fields stay unbound — neither has a field-level rule to bind, and their real logic is a rule across fields that a form
+library would split between its store and setters beside it; the filing date keeps its native `required` with no
+summary, since a bound rule needs new wording in three locales; `isRecord`, declared about 25 times, is a general guard
+no written rule covers.
+
+### Verified
+
+**The fixes' own files first, one suite at a time**: the eight api suites they touched with the golden reports, 220
+tests, before any cold run; each new database check broken in the test stack and restored, as above. **Then
+`pnpm gates:clean`, three times, the last green whole**:
+
+- **The first stopped at `docs:check`**: the fixes had moved two counted numbers, `@easyesg/ui/forms`' import sites
+  (51 → 56) and §7's invariant cases (57 → 59); the invariants stay seventeen, the two cases sitting in the
+  withheld-columns block.
+- **The second stopped at `pnpm e2e`, on `outbox.e2e-spec.ts`**, which found four `platform.notification.cancelled`
+  rows no suite owned: `core.delete_report` withdraws a report's notices through the outbox, and the deleted reports
+  this close seeded into the exposure and register suites left theirs — the suites now delete their organizations'
+  outbox rows, as `report-deletion.e2e-spec.ts` always had, and the strays from the two runs were removed from the test
+  stack. That is the outbox suite doing what it is for, and the reason a close's targeted run is not the Stage's.
+- **The third passed whole**: lint, the two proofs, typecheck, `image:check`, `docs:check` (48 claims), the unit suites
+  (api 2,969; web 2,333; console and packages beside them), `boundaries` and its 25 proofs with the CI-scope test,
+  `build`, `openapi:check`, `events:check`, `facade:check`, `routes:check`, `migrations:check`, `pnpm e2e` (2,459 in
+  94 suites), `pnpm e2e:worker` (25) and `pnpm e2e:web` (434 across the three projects).
+
+**Read, not only counted**: the api runs printed only task 79.1's *Message catalogue used before
+initialiseCatalogue()* lines; the browser run printed 23 *The destination stream closed early* lines, every one with
+one digest, `3090537951` — the abandoned-stream case `apps/web/CLAUDE.md` describes, its number differing from the one
+recorded there because the digest hashes the stack, which a build changes.

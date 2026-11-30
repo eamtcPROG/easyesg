@@ -639,7 +639,66 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     'recipient_account_id',
     'recipient_address',
   ],
+  /**
+   * A derivation input (task 38.4's derivations): the request tier rewrites its value, never which report, which input
+   * or which tenant it belongs to. Missed until Stage 3's close, when the list became derived from the catalogue.
+   */
+  'core.report_derivation_input': ['created_at', 'id', 'input_key', 'organization_id', 'report_id'],
+  /**
+   * A migrated report's record (task 67.19): the request tier writes only the organization's decision — `status`,
+   * `decided_at`, `decided_by` — and never the retained state a decline restores, which the worker writes once and
+   * `core.guard_report_migration` keeps (Stage 3's close review).
+   */
+  'core.report_migration': [
+    'error',
+    'from_taxonomy_version',
+    'from_template_version',
+    'id',
+    'migrated_at',
+    'organization_id',
+    'prior_inputs',
+    'prior_values',
+    'report_id',
+    'run_id',
+    'to_taxonomy_version',
+    'to_template_version',
+  ],
+  /**
+   * A migration run's platform record (task 67.23): the request tier writes only its revert — `reverted_at`,
+   * `reverted_by` — and nothing the run was started as.
+   */
+  'config.migration_run': [
+    'determination',
+    'from_taxonomy_version',
+    'id',
+    'report_ids',
+    'requested_at',
+    'requested_by',
+    'standard',
+    'to_taxonomy_version',
+    'to_template_version',
+  ],
 };
+
+/**
+ * **Every table on which the application may update some columns and not others, from the catalogue** (Stage 3's close
+ * review). The list above is opt-in, so a table with a column-level grant nobody declared — `core.report_migration` and
+ * `config.migration_run` shipped that way — was invisible to it, the omission the inversion was written to stop, one
+ * level up. Partitions are left out: a grant is the parent's.
+ */
+const partiallyWritableTables = (x: Executor) =>
+  x.query<{ location: string }[]>(
+    `SELECT n.nspname || '.' || c.relname AS location
+       FROM pg_class c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+       JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
+      WHERE c.relkind IN ('r', 'p') AND NOT c.relispartition
+        AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+      GROUP BY 1
+     HAVING bool_or(has_column_privilege('esg_app', c.oid, a.attname, 'UPDATE'))
+        AND bool_or(NOT has_column_privilege('esg_app', c.oid, a.attname, 'UPDATE'))
+      ORDER BY 1`,
+  );
 
 /**
  * `has_column_privilege` answers true for a table-wide grant as well as a column-level one, which is
@@ -1204,6 +1263,22 @@ describe('schema invariants (§7)', () => {
   describe('a version pin is unwritable by the application (DR-4, DR-6, task 31.3)', () => {
     it('holds — exactly the declared columns are withheld from the application, on every such table', async () => {
       expect(byTable(await appImmutableColumns(db))).toEqual(APP_IMMUTABLE_COLUMNS);
+    });
+
+    it('declares every table the application may update some columns of and not others', async () => {
+      const undeclared = (await partiallyWritableTables(db))
+        .map((row) => row.location)
+        .filter((table) => !(table in APP_IMMUTABLE_COLUMNS));
+      expect(undeclared).toEqual([]);
+    });
+
+    it('catches a table given a column-level grant and left undeclared', async () => {
+      const caught = await provingViolation(
+        `CREATE TABLE core.__probe_partial (id uuid PRIMARY KEY, note text);
+         GRANT UPDATE (note) ON core.__probe_partial TO esg_app`,
+        partiallyWritableTables,
+      );
+      expect(caught.map((row) => row.location)).toContain('core.__probe_partial');
     });
 
     /**

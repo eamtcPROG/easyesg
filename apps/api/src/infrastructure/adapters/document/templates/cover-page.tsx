@@ -20,7 +20,7 @@ export function CoverPage({ document, words }: { readonly document: ReportDocume
       <p className="standard">{words.t('cover.standard')}</p>
       <dl className="facts">
         <dt>{words.t('cover.period')}</dt>
-        <dd>{words.range(document.periodStart.date, document.periodEnd.date)}</dd>
+        <dd>{words.range({ start: document.periodStart.date, end: document.periodEnd.date })}</dd>
         <dt>{words.t('cover.scope')}</dt>
         <dd>{words.t(`scope.${document.scope}`)}</dd>
         <dt>{words.t('cover.version')}</dt>

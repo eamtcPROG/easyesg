@@ -1090,8 +1090,10 @@
         "lede": "{kind}. Modificările se salvează ca ciornă și nu sunt vizibile până la publicarea unui set revizuit.",
         "newTitle": "{kind} nou",
         "newLede": "Alegeți cheia elementului, apoi completați textul în română și, separat, în celelalte limbi.",
+        "summaryTitle": "Elementul nu poate fi salvat încă",
         "key": "Cheia elementului",
         "keyHelp": "Litere mici, cifre și cratime între cuvinte — de exemplu, blocarea-unei-perioade. Nu se mai schimbă după prima salvare.",
+        "keyMissing": "Cheia lipsește, iar elementul nu poate fi salvat fără ea. Scrieți cheia înainte de a salva.",
         "keyInvalid": "Cheia poate conține doar litere mici, cifre și cratime între cuvinte. Corectați-o înainte de a salva.",
         "notPublished": "Nepublicat încă",
         "inForce": "În vigoare: versiunea {revision}",
@@ -1104,7 +1106,7 @@
         "submit": "Trimiteți spre revizuire",
         "discard": "Renunțați la ciornă",
         "revert": "Readuceți versiunea anterioară",
-        "close": "Închideți",
+        "close": "Închideți editorul",
         "done": {
           "save": "Ciorna a fost salvată. Nu este vizibilă până la publicare.",
           "submit": "Ciorna a fost trimisă spre revizuire și poate fi inclusă într-un set publicat.",
@@ -1230,10 +1232,14 @@
         },
         "always": "Dintotdeauna",
         "open": "În continuare",
+        "summaryTitle": "Adoptarea nu poate fi salvată încă",
         "version": "Versiunea de adoptat",
+        "versionMissing": "Alegeți versiunea de adoptat, ca perioadele să știe ce folosesc.",
         "template": "Șablonul EFRAG",
+        "templateMissing": "Alegeți șablonul EFRAG al versiunii, ca exporturile să știe în ce se scriu.",
         "day": "Ziua de la care se adoptă",
         "dayHelp": "O zi după azi și după începutul adoptării în vigoare.",
+        "dayMissing": "Alegeți ziua de la care se adoptă, ca perioadele să știe de când se aplică.",
         "adopt": "Adoptați versiunea",
         "problemTitle": "Adoptarea nu a fost salvată",
         "problemBody": "Platforma a refuzat adoptarea. Verificați ziua și versiunea, apoi încercați din nou."
@@ -1334,7 +1340,9 @@
       "start": {
         "title": "Mutați rapoartele de la {from} la {to}?",
         "lede": "Se mută fiecare raport care folosește încă versiunea veche și nu este blocat. Starea fiecăruia de dinainte se păstrează.",
+        "summaryTitle": "Mutarea nu poate porni încă",
         "template": "Șablonul EFRAG al noii versiuni",
+        "templateMissing": "Alegeți șablonul EFRAG al noii versiuni, ca rapoartele mutate să știe în ce se exportă.",
         "reading": "Se calculează câte rapoarte atinge mutarea…",
         "determination": "Cum ajung rapoartele",
         "lands": {
@@ -1441,7 +1449,8 @@
         },
         "publish": "Publicați",
         "problemTitle": "Nu a fost publicat",
-        "problemBody": "Platforma a refuzat publicarea. Reîncărcați consola și încercați din nou."
+        "problemBody": "Platforma a refuzat publicarea. Reîncărcați consola și încercați din nou.",
+        "summaryTitle": "Textul nu poate fi publicat așa cum este"
       }
     },
     "metrics": {

@@ -54,12 +54,12 @@ else
   printf 'Affected (changed + dependents):%s\n' "$(printf '%s' "$SELECTED" | tr '\n' ' ')"
 fi
 
-# `.dependency-cruiser.cjs` and the fixture script are `boundaries:prove`'s only inputs, and it costs
+# `.dependency-cruiser.cjs`, the fixture script and, since Stage 3's close, `ci-scope.sh` with its test are `boundaries:prove`'s only inputs, and it costs
 # 90 s — 15% of a full run — to prove 23 rules still REJECT a violation. It belongs to those files
 # and to the pre-push run, not to every task.
 RULES_CHANGED=0
-if ! git diff --quiet "$BASE" -- .dependency-cruiser.cjs tools/prove-boundaries.sh 2>/dev/null \
-   || [ -n "$(git status --porcelain -- .dependency-cruiser.cjs tools/prove-boundaries.sh)" ]; then
+if ! git diff --quiet "$BASE" -- .dependency-cruiser.cjs tools/prove-boundaries.sh tools/ci-scope.sh tools/ci-scope.test.sh 2>/dev/null \
+   || [ -n "$(git status --porcelain -- .dependency-cruiser.cjs tools/prove-boundaries.sh tools/ci-scope.sh tools/ci-scope.test.sh)" ]; then
   RULES_CHANGED=1
 fi
 

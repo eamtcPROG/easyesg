@@ -3,7 +3,7 @@
  * page a start lands on is the page an operator returns to.
  */
 import { createFileRoute } from '@tanstack/react-router';
-import { RunScreen } from '~/features/platform/taxonomy/components/run/run-screen';
+import { RunScreen } from '~/features/platform/taxonomy/components/run/screen/run-screen';
 
 export const Route = createFileRoute('/_realm/taxonomy/runs/$runId')({
   component: MigrationRunRoute,

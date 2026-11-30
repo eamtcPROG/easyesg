@@ -44,10 +44,22 @@ interface GoldenReport {
   readonly calculator: { readonly sources: readonly Record<string, unknown>[] };
   readonly exports: readonly string[];
 }
+/**
+ * A figure the PDF must print in its label's row: the first number after the label, read whole — see `printsBeside`.
+ * A figure stated alone was a substring check, so `34.92` was satisfied by `134.92` and by Scope 2's row as readily as
+ * by Scope 1's (Stage 3's review).
+ */
+interface FigureBesideLabel {
+  readonly label: string;
+  readonly figure: string;
+}
 interface GoldenExpectation {
   readonly pins: { readonly templateVersion: string; readonly taxonomyVersion: string };
-  /** Per language: phrases the PDF must say, compared with every space removed and in lower case. */
-  readonly pdf: Readonly<Record<string, readonly string[]>>;
+  /**
+   * Per language: what the PDF must say, compared with every space removed and in lower case — a phrase, which must
+   * carry a word, or a figure beside its label.
+   */
+  readonly pdf: Readonly<Record<string, readonly (string | FigureBesideLabel)[]>>;
   /** Per language: `Sheet!A1` → the value LibreOffice Calc shows there once the export is open. */
   readonly xlsx: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /**
@@ -56,6 +68,79 @@ interface GoldenExpectation {
    */
   readonly computed: readonly { readonly element: string; readonly dimensionKey?: string; readonly cell: string }[];
 }
+
+/** A number as the document prints one — digits, its separators, a percent sign — read from its first digit. */
+const PRINTED_NUMBER = /\d[\d.,]*%?/u;
+
+/**
+ * Whether a PDF's words print `figure` as the first number after `label`, at some place the label is printed.
+ *
+ * `text` is the file's words as the suite holds them — every space removed, lower case — so the row a module's table
+ * prints, `label · figure · prior · unit`, reads `label` then the figure with nothing between but what carries no digit
+ * (a mark's words, a dash). The number is read whole, from its first digit to the last of its digits and separators, and
+ * a separator closing a sentence dropped: so `34.92` is not found in `134.92` or in `34.925`, nor beside the wrong label.
+ * Any place the label is printed may hold it, since a label is printed in the contents, a finding or another module's
+ * page as well as in its own row.
+ */
+function printsBeside(text: string, { label, figure }: FigureBesideLabel): boolean {
+  const anchor = squash(label).toLowerCase();
+  const wanted = squash(figure).toLowerCase();
+  if (anchor === '' || wanted === '') return false;
+  for (let at = text.indexOf(anchor); at !== -1; at = text.indexOf(anchor, at + 1)) {
+    const printed = PRINTED_NUMBER.exec(text.slice(at + anchor.length))?.[0].replace(/[.,]+$/u, '');
+    if (printed === wanted) return true;
+  }
+  return false;
+}
+
+/** A plain phrase must say something in words: a bare figure has no row to be read in, which is the hole above. */
+const statesWords = (phrase: string): boolean => /\p{L}/u.test(phrase);
+
+/** What the PDF fails to say of its expectation — each entry as the expectation writes it. */
+function missingFrom(text: string, expectations: readonly (string | FigureBesideLabel)[]): (string | FigureBesideLabel)[] {
+  return expectations.filter((expectation) =>
+    typeof expectation === 'string'
+      ? !statesWords(expectation) || !text.includes(squash(expectation).toLowerCase())
+      : !printsBeside(text, expectation),
+  );
+}
+
+/**
+ * **The reader the corpus's PDF expectations go through, held to what it is for** — hermetic, so it runs with the suite
+ * but needs none of the stack: a figure is found in its own row, whole, and nowhere else.
+ */
+describe('a golden report’s PDF expectation, read against a file’s words', () => {
+  const words = (text: string) => squash(text).toLowerCase();
+  const row = words(
+    'Gross Scope 1 greenhouse gas emissions 34.92 — tCO2e Gross location-based Scope 2 greenhouse gas emissions 297.32 — tCO2e',
+  );
+  const scope1 = 'Gross Scope 1 greenhouse gas emissions';
+
+  it('finds a figure in its label’s row', () => {
+    expect(missingFrom(row, [{ label: scope1, figure: '34.92' }])).toEqual([]);
+    expect(missingFrom(row, [{ label: 'Gross location-based Scope 2 greenhouse gas emissions', figure: '297.32' }])).toEqual([]);
+  });
+
+  it('does not find it beside another label — Scope 1 and Scope 2 swapped', () => {
+    expect(missingFrom(row, [{ label: scope1, figure: '297.32' }])).toHaveLength(1);
+  });
+
+  it('reads a number whole: a figure is not found inside a longer one, on either side', () => {
+    expect(missingFrom(words(`${scope1} 134.92 tCO2e`), [{ label: scope1, figure: '34.92' }])).toHaveLength(1);
+    expect(missingFrom(words(`${scope1} 34.925 tCO2e`), [{ label: scope1, figure: '34.92' }])).toHaveLength(1);
+  });
+
+  it('reads a label ending in a digit, a decimal comma and a spaced percent as the Romanian file prints them', () => {
+    const romanian = 'Emisii brute de gaze cu efect de seră din domeniul de aplicare 1';
+    expect(missingFrom(words(`${romanian} 34,92 — tCO2e`), [{ label: romanian, figure: '34,92' }])).toEqual([]);
+    expect(missingFrom(words('Rata de fluctuație a personalului 10,20\u202f% —'), [{ label: 'Rata de fluctuație a personalului', figure: '10,20 %' }])).toEqual([]);
+  });
+
+  it('refuses a phrase that is a bare figure, which could only be read as a substring', () => {
+    expect(missingFrom(row, ['34.92'])).toEqual(['34.92']);
+    expect(missingFrom(row, ['Gross Scope 1'])).toEqual([]);
+  });
+});
 
 const corpus = readdirSync(CORPUS, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -215,9 +300,9 @@ describe.each(corpus)('the golden report $name (task 46.4)', ({ name, report, ex
     );
   });
 
-  it('says in each PDF what its expectation says', () => {
-    for (const [locale, phrases] of Object.entries(expected.pdf)) {
-      const missing = phrases.filter((phrase) => !(pdfs.get(locale) ?? '').includes(squash(phrase).toLowerCase()));
+  it('says in each PDF what its expectation says, each figure in its own row', () => {
+    for (const [locale, expectations] of Object.entries(expected.pdf)) {
+      const missing = missingFrom(pdfs.get(locale) ?? '', expectations);
       expect({ locale, missing }).toEqual({ locale, missing: [] });
     }
   });

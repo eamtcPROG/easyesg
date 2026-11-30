@@ -194,7 +194,14 @@ test('a locked member is released from the record with a reason, and the log sho
   await elena.getByRole('button', { name: 'Deblocați contul' }).click();
   // No reason, no release: the field says what is missing.
   await elena.getByRole('button', { name: 'Deblocați', exact: true }).click();
-  await expect(elena.getByText('Scrieți motivul pentru care deblocați contul', { exact: false }).first()).toBeVisible();
+  // Said once at the field, through its description, and once in the summary, as the link to it — two in all.
+  const reasonMissing = 'Scrieți motivul pentru care deblocați contul, ca deblocarea să poată fi înregistrată.';
+  // The description opens with the error and goes on to the help, so the field's own error is its start.
+  await expect(elena.getByLabel('Motivul deblocării')).toHaveAccessibleDescription(
+    /^Scrieți motivul pentru care deblocați contul, ca deblocarea să poată fi înregistrată\. /u,
+  );
+  await expect(elena.getByRole('link', { name: reasonMissing, exact: true })).toHaveCount(1);
+  await expect(elena.getByText(reasonMissing, { exact: true })).toHaveCount(2);
   await elena.getByLabel('Motivul deblocării').fill(reason);
   await elena.getByRole('button', { name: 'Deblocați', exact: true }).click();
   await expect(elena.getByRole('status')).toHaveText(

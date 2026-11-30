@@ -128,6 +128,10 @@ export const SYSTEM_AUDIT_ACTION_MIRRORS_WIRE: SameSet<
   components['schemas']['SystemAuditLogEntryResponseDto']['action']
 > = true;
 
+/** Is this unvalidated value one of the log's actions? Beside the set — A-08's address and filter form answer strings. */
+export const isSystemAuditAction = (value: unknown): value is SystemAuditAction =>
+  (Object.values(SYSTEM_AUDIT_ACTION) as readonly unknown[]).includes(value);
+
 /**
  * Why A-18 could not enable a provider now (task 67.11) — the api's `IDENTITY_PROVIDER_ENABLEMENT_BLOCKER`,
  * mirrored because the console words each one differently: two are completed on the screen, and the secret is

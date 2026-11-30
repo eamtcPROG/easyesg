@@ -1,9 +1,11 @@
 'use client';
 
 import type { ApiFailure, ReportValidationSummary } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, Callout, DateField, Panel } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, Callout, Panel } from '@easyesg/ui';
+import { FormDateField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
-import { useCallback, useId, useState, useTransition, type FormEvent } from 'react';
+import { useId, useState, useTransition } from 'react';
+import { useForm } from 'react-hook-form';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
 import { markReportFiledAction } from '../../actions/actions';
@@ -13,12 +15,22 @@ import styles from '../styles/exports.module.css';
 /** The panel's form is open or not, and an open one may hold why the last mark was refused — one value, not two. */
 type FormState = { readonly open: false } | { readonly open: true; readonly failure: ApiFailure | null };
 
+/** The one field the form asks: the day the report was filed, `YYYY-MM-DD`. */
+interface FilingFields {
+  readonly filedOn: string;
+}
+
 /**
  * *Mark as filed* (task 47.5; FR-41; `architecture.md` §12.5.6's task-47 row (4), (n)) — offered **once a file of the
  * report has been exported**, and before then the sentence saying so. Opened, it states what is being filed — the last
  * check's outstanding count, which gates nothing (182/27) — asks the day it was filed, today in the period's zone unless
  * the reporter says otherwise, and says what marking does not do: the lock alone freezes a report (row (2)). A mark that
  * succeeded redraws the screen from the server, where the mark replaces this panel.
+ *
+ * **The day is `react-hook-form`'s, bound through `@easyesg/ui/forms`** (root `CLAUDE.md`, "Form state is
+ * `react-hook-form`"), held by the panel rather than the open form, so *not yet* and opening again keep the day the
+ * reporter chose. It stays the native `required` the control always carried, with no rule of its own: the browser
+ * refuses an empty day before the submit, so there is no message a summary could list.
  */
 export function FilingPanel({
   reportId,
@@ -36,21 +48,17 @@ export function FilingPanel({
   const t = useTranslations(EXPORTS_MESSAGES);
   const titleId = useId();
   const [form, setForm] = useState<FormState>({ open: false });
-  const [filedOn, setFiledOn] = useState(today);
+  const { control, handleSubmit } = useForm<FilingFields>({ defaultValues: { filedOn: today } });
   const [marking, startMarking] = useTransition();
 
-  const mark = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      if (marking) return;
-      setForm({ open: true, failure: null });
-      startMarking(async () => {
-        const outcome = await markReportFiledAction({ reportId, request: { filedOn } });
-        if (outcome.status !== API_OUTCOME.Ok) setForm({ open: true, failure: outcome });
-      });
-    },
-    [filedOn, marking, reportId],
-  );
+  const mark = handleSubmit(({ filedOn }) => {
+    if (marking) return;
+    setForm({ open: true, failure: null });
+    startMarking(async () => {
+      const outcome = await markReportFiledAction({ reportId, request: { filedOn } });
+      if (outcome.status !== API_OUTCOME.Ok) setForm({ open: true, failure: outcome });
+    });
+  });
 
   const failed =
     form.open && form.failure !== null
@@ -74,16 +82,16 @@ export function FilingPanel({
       ) : (
         <Panel className={styles.panel}>
           {/* `method="post"` so a submit that beats hydration never puts the date in the address (task 96, NFR-30). */}
-          <form className={styles.region} method="post" onSubmit={mark}>
+          <form className={styles.region} method="post" onSubmit={(event) => void mark(event)}>
             <p className="t-body-strong">
               {validation === null ? t('filing.unchecked') : t('filing.summary', { outstanding: validation.outstanding })}
             </p>
-            <DateField
+            <FormDateField
+              control={control}
+              name="filedOn"
               label={t('filing.filedOn')}
               help={t('filing.filedOnHelp')}
-              value={filedOn}
               required
-              onChange={(event) => setFiledOn(event.target.value)}
             />
             <p className={`t-body ${styles.note}`}>{t('filing.consequence')}</p>
             {failed === null ? null : (

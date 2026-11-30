@@ -79,7 +79,7 @@ export function patchWorkbook(command: PatchWorkbookCommand): Uint8Array {
     const { parts } = workbook;
     replaced.set(parts.workbook, withFullCalcOnLoad(text(parts.workbook)));
     const relationships = withoutRelationships(text(parts.relationships), CALC_CHAIN_RELATIONSHIP);
-    const dropped = relationships.targets.map((target) => resolveTarget(posix.dirname(parts.workbook), target));
+    const dropped = relationships.targets.map((target) => resolveTarget({ base: posix.dirname(parts.workbook), target }));
     replaced.set(parts.relationships, relationships.xml);
     replaced.set(CONTENT_TYPES, dropped.reduce((xml, part) => withoutOverride(xml, part), text(CONTENT_TYPES)));
     dropped.forEach((part) => removed.add(part));
@@ -116,11 +116,11 @@ export function patchWorkbook(command: PatchWorkbookCommand): Uint8Array {
     const { application, ...core } = command.properties;
     const rootRelationships = workbook.text(ROOT_RELATIONSHIPS) ?? '';
     if (application !== undefined) {
-      const part = targetOf(rootRelationships, PROPERTY_RELATIONSHIP.EXTENDED, '') ?? refuseMissing('extended properties');
+      const part = targetOf({ relationshipsXml: rootRelationships, type: PROPERTY_RELATIONSHIP.EXTENDED, base: '' }) ?? refuseMissing('extended properties');
       replaced.set(part, withApplication(text(part), application));
     }
     if (Object.values(core).some((value) => value !== undefined)) {
-      const part = targetOf(rootRelationships, PROPERTY_RELATIONSHIP.CORE, '') ?? refuseMissing('core properties');
+      const part = targetOf({ relationshipsXml: rootRelationships, type: PROPERTY_RELATIONSHIP.CORE, base: '' }) ?? refuseMissing('core properties');
       replaced.set(part, withCoreProperties(text(part), core));
     }
   }

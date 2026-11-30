@@ -5,12 +5,7 @@ import { ROUTES } from '@/lib/routes';
 import { HelpLanguageChoice } from '../../../shared/help-language-choice';
 import { HelpTrail } from '../../../shared/help-trail';
 import { HELP_ARTICLE_MESSAGES } from '../shared/help-article-messages';
-
-/** A query string for a trail step's address, which the Breadcrumb takes as one string. */
-const withQuery = (path: string, query: Readonly<Record<string, string>>): string => {
-  const search = new URLSearchParams(query).toString();
-  return search === '' ? path : `${path}?${search}`;
-};
+import { articleTrailHref } from '../../tools/article-trail-href';
 
 /**
  * S-33's bar beneath the chrome (task 227; artboard 03) — the trail *Help centre / <topic> / <article>*, each step
@@ -37,8 +32,8 @@ export async function ArticleBar({
   return (
     <HelpTrail
       trail={[
-        { href: withQuery(ROUTES.HELP_CENTRE, query), label: t('breadcrumb') },
-        ...(topic === null ? [] : [{ href: withQuery(ROUTES.HELP_CENTRE, { ...query, topic: topic.key }), label: topic.title }]),
+        { href: articleTrailHref(ROUTES.HELP_CENTRE, query), label: t('breadcrumb') },
+        ...(topic === null ? [] : [{ href: articleTrailHref(ROUTES.HELP_CENTRE, { ...query, topic: topic.key }), label: topic.title }]),
       ]}
       current={title}
     >

@@ -722,14 +722,14 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 - **AC-3** Given each of the four events, then previously generated documents remain downloadable. *(source: FR text; UC-142)*
 - **AC-4** Given a suspension, then the Administrator is told exactly what has changed and how to restore it. *(source: UC-142 step 4; UX-54)*
 - **AC-5** Given a suspended subscription, then a new export of a read-only report is refused. *(source: §12.5.6 task-182 billing-catalogue row, 182/64)* Unmet until 65.2.
-- **AC-6** Given a downgrade, then a read-only report can still be exported, within Free's export entitlement. *(source: §12.5.6 task-182 billing-catalogue row, 182/64)* Unmet until 54.2.
+- **AC-6** Given a downgrade, then a read-only report can still be exported, within Free's export entitlement. *(source: §12.5.6 task-182 billing-catalogue row, 182/64)* Unmet until 54.6, the read-only treatment on downgrade; 54.2 built the export's entitlement check it relies on.
 
 **History.**
 - 5 Oct 2026 · project owner · a new export from a read-only report is blocked only on suspension · §12.5.6 task-182 billing-catalogue row (182/64)
 
 ### FR-105 — The metering stream
 
-**Status.** Partial — delivered 62.1 (the table, its partitions, append-only), 62.4 (the metering events the adoption metrics read), 62.5 (the funnel's and the rule firings' events), 69.1 (adoption metrics) · remaining 62.2 (event capture), 62.3 (usage counters), 63.10 (S-17)
+**Status.** Partial — delivered 62.1 (the table, its partitions, append-only), 62.4 (the metering events the adoption metrics read), 62.5 (the funnel's and the rule firings' events), 69.1 (adoption metrics) · remaining 62.2 (event capture), 62.3 (usage counters), 63.10 (S-17), 262 (partition upkeep and the 24-month retention)
 
 **Obligation.** The system shall emit an append-only metering event carrying organization, action type, quantity and timestamp for every billable-shaped action, including actions not currently billed, and shall serve organization usage counters, quota evaluation and adoption metrics from that single stream, presenting consumption against the entitlement limit rather than as a bare number.
 
@@ -737,7 +737,7 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 |---|---|
 | **Actors** | SYS emits. OA reads own usage. PA and BO read adoption metrics (`actors.md` §5). |
 | **Traces** | UC-152, UC-66 · UC-83 · legacy `FR-23` (index §9.5) · P-10 · DR-6 · NFR-10 · NFR-47 · NFR-57 · BR-ENT-5 · entity *Metering event* |
-| **Surfaces** | S-17 (usage counters) · A-06 adoption metrics (UC-83, FR-83) · no API path exists |
+| **Surfaces** | S-17 (usage counters) · A-06 adoption metrics (UC-83, FR-83), read through `GET /admin/metrics` · no path writes the stream: it is written by the actions it meters |
 
 **Behaviour.**
 1. Every billable-shaped action emits one event, including actions that are not currently billed, so a pricing unit can be evaluated end to end without a code change (UC-152; NFR-10; P-10).
@@ -746,10 +746,10 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 4. The stream is `audit.metering_event`. The runtime roles hold INSERT and SELECT only; UPDATE and DELETE are denied by trigger, TRUNCATE by a separate trigger, and the table is partitioned (§7.7; DR-6). It lives in `audit` and not in `billing`, so it keeps flowing with `BILLING_ENABLED=false`.
 5. Three consumers read the one stream: organization usage counters, quota evaluation in the entitlement service (FR-99) and the adoption dashboard (§9.6).
 6. S-17 shows reporting entities, active users, reports created, exports by format and API calls, each against its entitlement limit (UC-66).
-7. Events are retained 24 months (`architecture.md` §12.5.7). The volume to size for is at most 50,000 events a day at peak (`non_functional_requirements.md` §3).
+7. Events are retained 24 months (`architecture.md` §12.5.7). Unenforced until task 262: the partitions run through December 2028 and nothing yet creates later ones or drops expired ones (§12.5.6's task-62 row (3)). The volume to size for is at most 50,000 events a day at peak (`non_functional_requirements.md` §3).
 8. An instant is `timestamptz` in storage and an epoch-millisecond integer on the wire (OQ-50).
 9. The list of billable-shaped actions is task 54.2's list, emitted from by 62.2: one list, two consumers. The reports entitlement counts the reports the organization holds, in total (182/79; FR-85 item 6), not per fiscal year or billing cycle. Because events are kept 24 months (item 7), a lifetime total cannot be summed from them, so its counter is a maintained count (task 62.3).
-10. Since task 62.4 two actions are metered, neither yet billed: a report's first value saved through S-07, and a completed export with its format. Each event also records the segment FR-83 reads as it stood — the acting member's interface locale, the report's entity's legal form and the report's scope — and is written on the action's own transaction, appended once per event key under a lock on the key (`architecture.md` §12.5.6's task-62 row). Partitions are monthly.
+10. Since task 62.4 two actions are metered, neither yet billed: a report's first value saved through S-07, and a completed export with its format; since 62.5 five more, the events A-06's funnel, rule firings and support column read — a module reached and a module completed, a report first ready to file, a rule fired in a check a person asked for, and a support request with the module it names (`architecture.md` §12.5.6's task-69 row). Each event also records the segment FR-83 reads as it stood — the acting member's interface locale, the report's entity's legal form and the report's scope — and is written on the action's own transaction, appended once per event key under a lock on the key (`architecture.md` §12.5.6's task-62 row). Partitions are monthly.
 
 **Boundaries.** Whether a seat is the stream's *active user* is the recorded disagreement of FR-102's boundaries. Usage-based pricing is later; the stream is what makes it a pricing decision (`architecture.md` §15.1).
 

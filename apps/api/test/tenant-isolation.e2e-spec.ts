@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { DataSource, QueryRunner } from 'typeorm';
+import { asOrganization } from './support/database';
 
 /**
  * AD-2's cross-tenant probe suite, at the database boundary (DR-5, NFR-63).
@@ -736,5 +738,116 @@ describe.each([
       [ENTITY_A],
     ).catch(() => [[], 0])) as [unknown[], number];
     expect(updated[0]).toHaveLength(0);
+  });
+});
+
+/**
+ * Stage 3's three tenant tables, probed across tenants (Stage 3's close review): **an export's record**
+ * (`core.export_artifact`, task 44), **a migrated report's retained state** (`core.report_migration`, task 67.19) and
+ * **the metering stream** (`audit.metering_event`, task 62.1). `schema-invariants` proves each has row security enabled
+ * and forced; only a probe proves the condition is the right one — an export and its file are read by the export's id
+ * (`GET /exports/{id}`), so `export_artifact_tenant_select` alone stands between a tenant and another's file, and S-49
+ * reads a migration by its id the same way.
+ *
+ * **Seeded once and committed, by the owner bound to each organization**, because no one runtime role may write all
+ * three — the request tier states an export, the worker records a migration — and a role can only probe rows another
+ * connection committed. Fresh ids per run; the organizations are deleted after, which cascades the export and the
+ * migration. **The two metering events stay**: the stream is append-only even to its owner, as every suite's events do.
+ */
+describe.each([
+  ['esg_app — the runtime role', 'DB_USER', 'DB_PASSWORD', 'easyesg-isolation-stage3-app'],
+  ['esg_worker — the worker, which writes two of the three', 'DB_WORKER_USER', 'DB_WORKER_PASSWORD', 'easyesg-isolation-stage3-worker'],
+  [
+    'esg_migrator — the table owner, which only FORCE subjects to policy',
+    'DB_MIGRATOR_USER',
+    'DB_MIGRATOR_PASSWORD',
+    'easyesg-isolation-stage3-owner',
+  ],
+])('an export, a migration and a metering event are isolated as %s (AD-2, NFR-63)', (_label, userKey, passwordKey, applicationName) => {
+  const ORGANIZATIONS = [randomUUID(), randomUUID()] as const;
+  const TABLES = ['core.export_artifact', 'core.report_migration', 'audit.metering_event'] as const;
+  let owner: DataSource;
+  let dataSource: DataSource;
+  let runner: QueryRunner;
+
+  beforeAll(async () => {
+    owner = await connect(required('DB_MIGRATOR_USER'), required('DB_MIGRATOR_PASSWORD'), `${applicationName}-seed`);
+    for (const organizationId of ORGANIZATIONS) {
+      await asOrganization(owner, organizationId, async (run) => {
+        await run(`INSERT INTO core.organization (id, name, country_code) VALUES ($1, 'Probă SRL', 'MD')`, [organizationId]);
+        const [entity] = (await run(
+          `INSERT INTO core.reporting_entity (organization_id, name) VALUES ($1, 'Probă') RETURNING id`,
+          [organizationId],
+        )) as { id: string }[];
+        const [period] = (await run(
+          `INSERT INTO core.reporting_period (organization_id, reporting_entity_id, fiscal_year,
+                                              period_start, period_start_tz, period_end, period_end_tz,
+                                              template_version, taxonomy_version)
+                VALUES ($1, $2, 2026, '2026-01-01', 'Europe/Chisinau', '2026-12-31', 'Europe/Chisinau',
+                        '1.3.0', '2026-05-01') RETURNING id`,
+          [organizationId, entity.id],
+        )) as { id: string }[];
+        const [report] = (await run(
+          `INSERT INTO core.report (organization_id, reporting_period_id, scope, status, template_version, taxonomy_version)
+                VALUES ($1, $2, 'basic', 'open', '1.3.0', '2026-05-01') RETURNING id`,
+          [organizationId, period.id],
+        )) as { id: string }[];
+        // The export's insert stamps its requester from the bound account, a bare uuid.
+        await run(`SELECT set_config('app.current_user', $1, true)`, [randomUUID()]);
+        await run(
+          `INSERT INTO core.export_artifact (organization_id, report_id, format, locale) VALUES ($1, $2, 'pdf', 'ro')`,
+          [organizationId, report.id],
+        );
+        await run(
+          `INSERT INTO core.report_migration (organization_id, report_id, run_id, from_taxonomy_version,
+                                              from_template_version, to_taxonomy_version, to_template_version, status)
+                VALUES ($1, $2, $3, '2026-02-01', '1.2.0', '2026-05-01', '1.3.0', 'migrated')`,
+          [organizationId, report.id, randomUUID()],
+        );
+        await run(
+          `INSERT INTO audit.metering_event (organization_id, action, quantity, event_key)
+                VALUES ($1, 'test.isolation_probe', 1, $2)`,
+          [organizationId, `test.isolation_probe/${randomUUID()}`],
+        );
+      });
+    }
+    dataSource = await connect(required(userKey), required(passwordKey), applicationName);
+  }, 30_000);
+
+  afterAll(async () => {
+    if (dataSource?.isInitialized) await dataSource.destroy();
+    for (const organizationId of ORGANIZATIONS) {
+      await asOrganization(owner, organizationId, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [organizationId]));
+    }
+    await owner.destroy();
+  });
+
+  beforeEach(async () => {
+    runner = dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+  });
+
+  afterEach(async () => {
+    await runner.rollbackTransaction();
+    await runner.release();
+  });
+
+  /** Rows of a table with no `WHERE` clause — that absence is the assertion. */
+  const visibleOrganizations = async (table: string): Promise<string[]> => {
+    const rows = (await runner.query(`SELECT organization_id::text AS id FROM ${table}`)) as { id: string }[];
+    return rows.map((row) => row.id);
+  };
+
+  it.each(TABLES)('shows a tenant only its own row of %s', async (table) => {
+    for (const organizationId of ORGANIZATIONS) {
+      await bind(runner, { organizationId });
+      expect(await visibleOrganizations(table)).toEqual([organizationId]);
+    }
+  });
+
+  it.each(TABLES)('shows nothing of %s with no tenant bound', async (table) => {
+    await bind(runner, {});
+    expect(await visibleOrganizations(table)).toEqual([]);
   });
 });

@@ -16,7 +16,7 @@ One directory per report:
 | File | Holds |
 | --- | --- |
 | `report.json` | The inputs, as the api's routes take them: `entity`, `period`, the report's `scope` where it is not the Basic Module (task 78), `values` (one per field, as the wizard writes it — `ordinal` for a site, `dimensionKey` for a member or one of C3's years), `derivationInputs`, the calculator's `sources`, and the languages it `exports` in |
-| `expected.json` | `pins` (the template and taxonomy versions the report must pin), `pdf` (phrases each language's PDF must say), `xlsx` (per language, `Sheet!A1` → what Calc shows there once the file is open) and `computed` (each figure the platform derives and the template computes again, by element and cell) |
+| `expected.json` | `pins` (the template and taxonomy versions the report must pin), `pdf` (what each language's PDF must say: a phrase, which carries a word, or `{ "label", "figure" }`, a figure printed as the first number after its label, read whole), `xlsx` (per language, `Sheet!A1` → what Calc shows there once the file is open) and `computed` (each figure the platform derives and the template computes again, by element and cell) |
 
 `bakery-2026` answers every Basic Module section — a calculated Scope 1 and location-based Scope 2, a nil return, a
 field not available, a section withheld, a figure the template computes stated beside it, and the inputs of every
@@ -42,6 +42,10 @@ answered from them.
   cell formats show them at two places, a percentage at two decimals of the percent, the intensity at seven; the PDF's
   phrases include the same figures at those digits (task-46 row (10)) — `34.92`, `10.20%` — so the two files cannot
   print one figure two ways. Calc's reading is its raw value, which is why the PDF carries the digits.
+- **Each figure in its own row.** A figure is expected beside the label its row prints, never alone: as a bare phrase
+  it was a substring, so `34.92` was found in `134.92` and Scope 1's figure in Scope 2's row (Stage 3's review). The
+  label is the row's own wording in the file's language — the disclosure's, or an input's beneath its figure — and the
+  suite refuses a phrase holding no word.
 
 ## Changing an expectation
 

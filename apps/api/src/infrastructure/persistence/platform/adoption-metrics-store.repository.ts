@@ -70,7 +70,8 @@ const FIRST_EXPORTS = `
   SELECT DISTINCT ON (report_id) report_id, organization_id, occurred_at, interface_locale, legal_form
     FROM audit.metering_event WHERE action = '${METERED_ACTION.EXPORT_COMPLETED}' ORDER BY report_id, occurred_at, id`;
 /** Milliseconds from one instant to a later one, never below zero: an export may precede readiness. */
-const msBetween = (from: string, to: string): string => `GREATEST(0, extract(epoch FROM ${to} - ${from}) * 1000)`;
+const msBetween = ({ from, to }: { readonly from: string; readonly to: string }): string =>
+  `GREATEST(0, extract(epoch FROM ${to} - ${from}) * 1000)`;
 
 async function segmentsOf(runner: QueryRunner, period: MetricsPeriod): Promise<PeriodSegments> {
   const [row] = (await runner.query(
@@ -109,7 +110,7 @@ async function countsOf(
       WHERE e.action = '${METERED_ACTION.EXPORT_COMPLETED}' AND ${inPeriod('e')} AND ${inSegment('e')}`,
   );
   const completion = await one<{ average_ms: string | null; organizations: number }>(
-    `SELECT avg(${msBetween('v.occurred_at', 'e.occurred_at')})::text AS average_ms,
+    `SELECT avg(${msBetween({ from: 'v.occurred_at', to: 'e.occurred_at' })})::text AS average_ms,
             count(DISTINCT e.organization_id)::int AS organizations
        FROM (${FIRST_EXPORTS}) e
        JOIN audit.metering_event v ON v.event_key = '${METERED_ACTION.FIRST_VALUE_SAVED}/' || e.report_id::text
@@ -117,7 +118,7 @@ async function countsOf(
   );
   const modules = await all<{ step: string; reached: number; completed: number; median_ms: string | null; organizations: number }>(
     `SELECT r.module_key AS step, count(*)::int AS reached, count(c.id)::int AS completed,
-            (percentile_cont(0.5) WITHIN GROUP (ORDER BY ${msBetween('r.occurred_at', 'c.occurred_at')})
+            (percentile_cont(0.5) WITHIN GROUP (ORDER BY ${msBetween({ from: 'r.occurred_at', to: 'c.occurred_at' })})
                FILTER (WHERE c.id IS NOT NULL))::text AS median_ms,
             count(DISTINCT r.organization_id)::int AS organizations
        FROM audit.metering_event r
@@ -131,7 +132,7 @@ async function countsOf(
   );
   const review = await one<{ reached: number; completed: number; median_ms: string | null; organizations: number }>(
     `SELECT count(*)::int AS reached, count(c.report_id)::int AS completed,
-            (percentile_cont(0.5) WITHIN GROUP (ORDER BY ${msBetween('r.occurred_at', 'c.occurred_at')})
+            (percentile_cont(0.5) WITHIN GROUP (ORDER BY ${msBetween({ from: 'r.occurred_at', to: 'c.occurred_at' })})
                FILTER (WHERE c.report_id IS NOT NULL))::text AS median_ms,
             count(DISTINCT r.organization_id)::int AS organizations
        FROM audit.metering_event r

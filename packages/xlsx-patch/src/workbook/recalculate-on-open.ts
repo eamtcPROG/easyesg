@@ -23,7 +23,7 @@ export function withFullCalcOnLoad(workbookXml: string): string {
   }
   const tag = calcPr.tag;
   const rewritten =
-    attributeOf(tag, 'fullCalcOnLoad') === null
+    attributeOf({ tag, name: 'fullCalcOnLoad' }) === null
       ? tag.replace(/\s*(\/?)>$/, ' fullCalcOnLoad="1"$1>')
       : tag.replace(/fullCalcOnLoad\s*=\s*(?:"[^"]*"|'[^']*')/, 'fullCalcOnLoad="1"');
   return workbookXml.slice(0, calcPr.index) + rewritten + workbookXml.slice(calcPr.index + tag.length);
@@ -31,16 +31,16 @@ export function withFullCalcOnLoad(workbookXml: string): string {
 
 /** A relationships part without its relationships of one type, and the targets they named. */
 export function withoutRelationships(relationshipsXml: string, type: string): { readonly xml: string; readonly targets: readonly string[] } {
-  const removed = startTags(relationshipsXml, 'Relationship').filter(({ tag }) => attributeOf(tag, 'Type') === type);
+  const removed = startTags(relationshipsXml, 'Relationship').filter(({ tag }) => attributeOf({ tag, name: 'Type' }) === type);
   return {
     xml: removed.reduceRight((xml, { tag, index }) => xml.slice(0, index) + xml.slice(elementEnd(xml, tag, index, 'Relationship')), relationshipsXml),
-    targets: removed.map(({ tag }) => attributeOf(tag, 'Target') ?? ''),
+    targets: removed.map(({ tag }) => attributeOf({ tag, name: 'Target' }) ?? ''),
   };
 }
 
 /** `[Content_Types].xml` without the override for one part — named as the package names it, `/xl/calcChain.xml`. */
 export function withoutOverride(contentTypesXml: string, part: string): string {
-  const removed = startTags(contentTypesXml, 'Override').filter(({ tag }) => attributeOf(tag, 'PartName') === `/${part}`);
+  const removed = startTags(contentTypesXml, 'Override').filter(({ tag }) => attributeOf({ tag, name: 'PartName' }) === `/${part}`);
   return removed.reduceRight((xml, { tag, index }) => xml.slice(0, index) + xml.slice(elementEnd(xml, tag, index, 'Override')), contentTypesXml);
 }
 

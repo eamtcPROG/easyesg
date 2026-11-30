@@ -1,4 +1,4 @@
-import { SYSTEM_AUDIT_ACTION, type SystemAuditAction } from '@easyesg/contracts';
+import { isSystemAuditAction, type SystemAuditAction } from '@easyesg/contracts';
 import { DEFAULT_PAGE_SIZE, readPageSize, type PageSize } from '@easyesg/ui';
 
 /**
@@ -55,9 +55,6 @@ export interface LogFilters {
 
 const CALENDAR_DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
-
-const isSystemAuditAction = (value: unknown): value is SystemAuditAction =>
-  typeof value === 'string' && (Object.values(SYSTEM_AUDIT_ACTION) as readonly string[]).includes(value);
 
 const isAccountsPanel = (value: unknown): value is AccountsPanel =>
   typeof value === 'string' && (Object.values(ACCOUNTS_PANEL) as readonly string[]).includes(value);

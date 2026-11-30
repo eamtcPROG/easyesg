@@ -6,9 +6,11 @@ import {
   ADMIN_STANDING,
   API_OUTCOME,
   type AdminRosterRow,
+  type ConsoleRole,
 } from '@easyesg/contracts';
 import { Button, useDismissible } from '@easyesg/ui';
-import { useReducer } from 'react';
+import { useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
 import { adminSessionQuery } from '~/realm/queries/session';
@@ -17,11 +19,15 @@ import { ADMIN_ROSTER_QUERY_KEY } from '../../../queries/admin-roster';
 import { SYSTEM_AUDIT_LOG_QUERY_KEY } from '../../../queries/system-audit-log';
 import { CONSOLE_ROLE_LABEL } from '../../../tools/console-role-labels';
 import {
-  ROLE_DRAFT_EVENT,
   ROLE_DRAFT_OUTCOME,
-  roleDraftReducer,
+  standingOutcome,
+  type RoleDraftOutcome,
 } from '../../../tools/role-draft-state';
 import { ConsoleRolesChoice } from '../shared/console-roles-choice';
+
+interface RolesDraft {
+  readonly roles: ConsoleRole[];
+}
 
 /**
  * The console roles an account holds, in its record (task 67.13; FR-80 behaviour 10, AC-9; §12.5.6's task-67.13 row) —
@@ -29,26 +35,34 @@ import { ConsoleRolesChoice } from '../shared/console-roles-choice';
  * Platform Administrator's account that is not removed. **One's own roles are read-only**: another administrator
  * changes them, which the api refuses otherwise anyway. A Billing Operator holds none, the realm being its authority.
  *
- * The choice and the last save's outcome are one reducer (`role-draft-state.ts`): changing the choice clears a
- * *saved* notice, which as two `useState`s would have stood over a choice it never saved.
+ * **The choice is a bound form**, `ConsoleRolesChoice` through `Controller` as the invitation form binds it, so its
+ * error is the field's rule rather than a hand-kept `error=`. The last save's outcome is one value beside it, holding the
+ * roles it answered (`role-draft-state.ts`): a notice stands only while the choice is still that one, so changing the
+ * choice retires a *saved* notice without a second write. **No `FormSummary`**: the form has one control, and its error
+ * stands beside it, so a summary would repeat the one message a line away.
  */
 export function AccountRoles({ row, operatorId }: { readonly row: AdminRosterRow; readonly operatorId: string }) {
   const t = useTranslations('platform.accounts.consoleRoles');
   const queryClient = useQueryClient();
   const { data: operator } = useQuery(adminSessionQuery);
-  const [state, dispatch] = useReducer(roleDraftReducer, { roles: row.consoleRoles, outcome: null });
-  const draft = state.roles;
-  const failure = state.outcome?.kind === ROLE_DRAFT_OUTCOME.REFUSED ? state.outcome.failure : null;
+  const { control, handleSubmit } = useForm<RolesDraft>({
+    mode: 'onChange',
+    defaultValues: { roles: [...row.consoleRoles] },
+  });
+  const roles = useWatch({ control, name: 'roles' });
+  const [outcome, setOutcome] = useState<RoleDraftOutcome | null>(null);
+  const standing = standingOutcome({ outcome, roles });
+  const failure = standing?.kind === ROLE_DRAFT_OUTCOME.REFUSED ? standing.failure : null;
   const [shownFailure, dismissFailure] = useDismissible(failure);
 
   const { mutate: save, isPending } = useMutation({
     mutationFn: changeConsoleRoles,
-    onSuccess: async (outcome) => {
-      if (outcome.status !== API_OUTCOME.Ok) {
-        dispatch({ type: ROLE_DRAFT_EVENT.REFUSED, failure: outcome });
+    onSuccess: async (answer, sent) => {
+      if (answer.status !== API_OUTCOME.Ok) {
+        setOutcome({ kind: ROLE_DRAFT_OUTCOME.REFUSED, roles: sent.roles, failure: answer });
         return;
       }
-      dispatch({ type: ROLE_DRAFT_EVENT.SAVED });
+      setOutcome({ kind: ROLE_DRAFT_OUTCOME.SAVED, roles: sent.roles });
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ADMIN_ROSTER_QUERY_KEY }),
         queryClient.invalidateQueries({ queryKey: SYSTEM_AUDIT_LOG_QUERY_KEY }),
@@ -82,31 +96,32 @@ export function AccountRoles({ row, operatorId }: { readonly row: AdminRosterRow
     );
   }
 
-  const empty = draft.length === 0;
+  const submit = handleSubmit((draft) => {
+    setOutcome(null);
+    save({ accountId: row.id, roles: draft.roles });
+  });
+
   return (
-    <form
-      method="post"
-      noValidate
-      className="flex flex-col gap-[var(--space-3)]"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (empty) return;
-        dispatch({ type: ROLE_DRAFT_EVENT.SUBMITTED });
-        save({ accountId: row.id, roles: draft });
-      }}
-    >
-      <ConsoleRolesChoice
-        value={draft}
-        onChange={(roles) => dispatch({ type: ROLE_DRAFT_EVENT.CHOSEN, roles })}
-        error={empty ? t('noneChosen') : undefined}
-        disabled={isPending}
+    <form method="post" noValidate className="flex flex-col gap-[var(--space-3)]" onSubmit={(event) => void submit(event)}>
+      <Controller
+        control={control}
+        name="roles"
+        rules={{ validate: (chosen) => chosen.length > 0 || t('noneChosen') }}
+        render={({ field, fieldState }) => (
+          <ConsoleRolesChoice
+            value={field.value}
+            onChange={(next) => field.onChange([...next])}
+            error={fieldState.error?.message}
+            disabled={isPending}
+          />
+        )}
       />
       <div>
-        <Button type="submit" busy={isPending} disabled={empty}>
+        <Button type="submit" busy={isPending}>
           {t('save')}
         </Button>
       </div>
-      {state.outcome?.kind === ROLE_DRAFT_OUTCOME.SAVED ? (
+      {standing?.kind === ROLE_DRAFT_OUTCOME.SAVED ? (
         <p role="status" className="t-caption text-[var(--text-muted)]">
           {t('saved')}
         </p>

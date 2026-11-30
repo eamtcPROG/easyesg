@@ -409,6 +409,33 @@ const NEGATIVES = [
   },
 ];
 
+// ── The browser suite's `test`: a `no-restricted-imports` path, proven the same way ─────────────
+//
+// Not a selector, but the same failure shape: task 243's rule named `test` alone, and Playwright's DEFAULT export is
+// that same `test`, so `import test from '@playwright/test'` passed it (Stage 3's review proved it by hand). Each
+// spelling is a positive of its own, matched on the rule's own message, and the import a helper is still allowed is
+// the negative. In `e2e/web/` but not named `*.spec.ts`, so no Playwright project's `testMatch` collects one.
+const PLAYWRIGHT_TEST_ANCHOR = 'Import `test` from e2e/support/test.ts';
+const IMPORT_FIXTURES = [
+  {
+    what: `import { test } from '@playwright/test' — the named spelling`,
+    file: 'e2e/web/__eslint_fixture_playwright_named.ts',
+    content: `import { test } from '@playwright/test';\n\nexport const fixture = test;\n`,
+  },
+  {
+    what: `import test from '@playwright/test' — the default export, which is the same test`,
+    file: 'e2e/web/__eslint_fixture_playwright_default.ts',
+    content: `import test from '@playwright/test';\n\nexport const fixture = test;\n`,
+  },
+];
+const IMPORT_NEGATIVES = [
+  {
+    what: `import { expect } from '@playwright/test' — what a helper may still take`,
+    file: 'e2e/web/__eslint_fixture_neg_playwright_expect.ts',
+    content: `import { expect } from '@playwright/test';\n\nexport const fixture = expect;\n`,
+  },
+];
+
 // ── Run ──────────────────────────────────────────────────────────────────────────────────────
 
 const written = [];
@@ -492,11 +519,12 @@ if (actualBlocks.length !== EXPECTED_BLOCKS.length) {
 //      re-cruise the whole graph to see a new file, eslint takes explicit paths and the files are
 //      independent of each other — so the sibling's per-fixture loop would buy nothing and pay a
 //      type-aware startup each time.
-for (const fixture of [...FIXTURES, ...NEGATIVES]) write(fixture);
+const ALL_FIXTURES = [...FIXTURES, ...NEGATIVES, ...IMPORT_FIXTURES, ...IMPORT_NEGATIVES];
+for (const fixture of ALL_FIXTURES) write(fixture);
 
 const eslint = spawnSync(
   'pnpm',
-  ['exec', 'eslint', '--no-cache', '--format', 'json', ...[...FIXTURES, ...NEGATIVES].map((f) => f.file)],
+  ['exec', 'eslint', '--no-cache', '--format', 'json', ...ALL_FIXTURES.map((f) => f.file)],
   { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 );
 
@@ -571,6 +599,35 @@ for (const negative of NEGATIVES) {
     findings.length === 0
       ? `${negative.what}`
       : `${negative.what} — over-matched by: ${findings.map((m) => m.message.slice(0, 60)).join(' | ')}`,
+  );
+}
+
+console.log("\nThe browser suite's test, under each of its names:");
+const playwrightTestFindings = (file) =>
+  (resultFor(file)?.messages ?? []).filter(
+    (m) => m.ruleId === 'no-restricted-imports' && m.message.includes(PLAYWRIGHT_TEST_ANCHOR),
+  );
+for (const fixture of IMPORT_FIXTURES) {
+  const unevaluated = evaluated(fixture.file);
+  if (unevaluated) {
+    report(false, `${fixture.what} — ${unevaluated} (${fixture.file})`);
+    continue;
+  }
+  const hit = playwrightTestFindings(fixture.file).length > 0;
+  report(hit, hit ? `${fixture.what} is refused` : `${fixture.what} — NOT refused: the import rule misses it`);
+}
+for (const negative of IMPORT_NEGATIVES) {
+  const unevaluated = evaluated(negative.file);
+  if (unevaluated) {
+    report(false, `${negative.what} — ${unevaluated} (${negative.file})`);
+    continue;
+  }
+  const findings = (resultFor(negative.file)?.messages ?? []).filter((m) => m.ruleId === 'no-restricted-imports');
+  report(
+    findings.length === 0,
+    findings.length === 0
+      ? `${negative.what} — still allowed`
+      : `${negative.what} — over-matched: ${findings.map((m) => m.message.slice(0, 60)).join(' | ')}`,
   );
 }
 

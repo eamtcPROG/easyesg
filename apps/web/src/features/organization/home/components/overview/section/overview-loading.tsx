@@ -1,6 +1,7 @@
 import { Skeleton } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { ResumeCardLoading } from '../resume/resume-card-loading';
+import { AttentionItemLoading } from './attention-item-loading';
 import { OVERVIEW_MESSAGES } from '../shared/overview-messages';
 import styles from '../../styles/home.module.css';
 
@@ -67,18 +68,5 @@ export async function OverviewLoading() {
         </div>
       </div>
     </>
-  );
-}
-
-/** One attention item's skeleton — the round mark and the item's two lines, at the item's own insets. */
-function AttentionItemLoading() {
-  return (
-    <div className={styles.loadingItem}>
-      <span className={styles.loadingMark} aria-hidden="true" />
-      <div className={styles.loadingLines}>
-        <Skeleton className={styles.loadingShort} />
-        <Skeleton className={styles.loadingLong} />
-      </div>
-    </div>
   );
 }

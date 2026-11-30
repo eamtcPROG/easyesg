@@ -6,7 +6,12 @@ import { AppModule } from '../src/app.module';
 import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { ProblemType, problemTypeUri } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
-import { SUPPORT_REQUEST_RECEIVED } from '../src/modules/platform/support/constants/support.constants';
+import { SupportRequestStoreRepository } from '../src/infrastructure/persistence/platform/support-request-store.repository';
+import {
+  SUPPORT_REQUEST_KEPT_MONTHS,
+  SUPPORT_REQUEST_RECEIVED,
+} from '../src/modules/platform/support/constants/support.constants';
+import { PurgeSupportRequests } from '../src/modules/platform/support/use-cases/purge-support-requests.use-case';
 import { asOrganization, connectAs } from './support/database';
 import { cleanupSignedInAccounts, REGISTERED_NAME, signInFreshAccount } from './support/signed-in-account';
 
@@ -143,6 +148,40 @@ describe('a request to support (UC-182, FR-212; task 77)', () => {
     await send({ ...VISITOR, question: '   ', name: 'Ion Rusu', email: visitorAddress('blank') }).expect(400);
     await send({ ...VISITOR, topic: 'gossip', name: 'Ion Rusu', email: visitorAddress('topic') }).expect(400);
     expect(await sentFrom(visitorAddress('blank'))).toEqual([{ count: 0 }]);
+  });
+
+  /** Stage 3's close review: `null` passed `@IsOptional()` and reached the window's key as a 500 on a public route. */
+  it('refuses a name, an address or a module sent as null, as a validation failure rather than a 500', async () => {
+    for (const field of ['name', 'email', 'module']) {
+      const body = { ...VISITOR, name: 'Ion Rusu', email: visitorAddress(`null-${field}`), [field]: null };
+      const refused = await send(body).expect(400);
+      expect((refused.body as { type: string }).type).toBe(problemTypeUri(ProblemType.ValidationFailed));
+    }
+  });
+
+  /**
+   * FR-212 behaviour 6 (§12.5.7): the night's purge deletes what was sent more than 24 calendar months before the night,
+   * and nothing younger — a request either side of the edge, purged as the worker, which alone may delete them.
+   * Untested until Stage 3's close review; `cookie-choice.e2e-spec.ts` holds its sibling the same way.
+   */
+  it('purges, as the worker, the requests sent more than 24 months before the night, and keeps the rest', async () => {
+    const asOf = new Date('2026-11-30T00:30:00Z');
+    const [old, kept] = await owner.query<{ id: string }[]>(
+      `INSERT INTO identity.support_request (sender_name, sender_email, topic, question, reply_locale, sent_at)
+       VALUES ('Vechi', $3, 'other', 'Vechi.', 'ro', $1::timestamptz - make_interval(months => $2::int, days => 1)),
+              ('Păstrat', $4, 'other', 'Păstrat.', 'ro', $1::timestamptz - make_interval(months => $2::int) + interval '1 day')
+       RETURNING id`,
+      [asOf, SUPPORT_REQUEST_KEPT_MONTHS, visitorAddress('purged'), visitorAddress('kept')],
+    );
+    expect(SUPPORT_REQUEST_KEPT_MONTHS).toBe(24);
+
+    const purged = await new PurgeSupportRequests(new SupportRequestStoreRepository(worker)).execute({ asOf });
+
+    expect(purged).toBeGreaterThanOrEqual(1);
+    const left = await owner.query<{ id: string }[]>(`SELECT id FROM identity.support_request WHERE id = ANY($1)`, [
+      [old.id, kept.id],
+    ]);
+    expect(left.map((row) => row.id)).toEqual([kept.id]);
   });
 
   it('names the support channel in force to a reader with no session (task 227; FR-212 behaviour 9)', async () => {

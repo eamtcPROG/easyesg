@@ -440,6 +440,7 @@ export {
   CONSOLE_ROLE,
   IDENTITY_PROVIDER_ENABLEMENT_BLOCKER,
   SYSTEM_AUDIT_ACTION,
+  isSystemAuditAction,
   type AdminPermission,
   type AdminRole,
   type ConsoleRole,
@@ -467,6 +468,7 @@ export type InviteAdministratorRequest = components['schemas']['InviteAdministra
 export {
   CONTENT_DRAFT_STATE,
   CONTENT_KIND,
+  isContentKind,
   type ContentDraftState,
   type ContentKind,
 } from './content';
@@ -632,6 +634,8 @@ export {
   TAXONOMY_COMPATIBILITY_MIRRORS_WIRE,
   TAXONOMY_FIELD_CHANGE,
   TAXONOMY_FIELD_CHANGE_MIRRORS_WIRE,
+  isTaxonomyCompatibility,
+  isTaxonomyFieldChange,
   type LabelChange,
   type ReportMigrationStatus,
   type TaxonomyCompatibility,

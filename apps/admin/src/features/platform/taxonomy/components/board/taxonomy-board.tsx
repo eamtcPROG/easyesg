@@ -1,11 +1,11 @@
 import type { TaxonomyConsole } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
 import { diffLocaleOf, openPair, type TaxonomySearch } from '../../tools/taxonomy-search';
-import { AdoptionRegion } from '../adoption/adoption-region';
-import { ExposureRegion } from '../exposure/exposure-region';
-import { LabelDiffRegion } from '../labels/label-diff-region';
-import { MappingRegion } from '../mapping/mapping-region';
-import { RunsRegion } from '../runs/runs-region';
+import { AdoptionRegion } from '../adoption/section/adoption-region';
+import { ExposureRegion } from '../exposure/section/exposure-region';
+import { LabelDiffRegion } from '../labels/section/label-diff-region';
+import { MappingRegion } from '../mapping/section/mapping-region';
+import { RunsRegion } from '../runs/section/runs-region';
 import { VersionsRegion } from '../versions/versions-region';
 
 /**

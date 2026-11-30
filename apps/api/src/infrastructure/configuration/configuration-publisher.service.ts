@@ -200,7 +200,7 @@ export class ConfigurationPublisher {
         });
       }
 
-      const closed = windowLiteral(current.starts, request.at);
+      const closed = windowLiteral({ from: current.starts, to: request.at });
       const closedRevision = await nextRevision(runner, request);
       const [restated] = (await runner.query(
         `INSERT INTO config.entry_version (kind, scope, revision, state, payload, created_by, published_at, validity)
@@ -391,7 +391,7 @@ async function putInForce(
   input: { readonly entry: PublishRequest; readonly publicationId: string | null },
 ): Promise<PublishedVersion> {
   const { entry } = input;
-  const validity = windowLiteral(entry.validFrom, entry.validTo);
+  const validity = windowLiteral({ from: entry.validFrom, to: entry.validTo });
   const previous = await slotInForce(runner, { ...entry, validity });
   const revision = await nextRevision(runner, entry);
 

@@ -10,20 +10,20 @@
       "Halve the bread sent to disposal by 2028.",
       "Male employees at management level",
       "Female employees at management level",
-      "0.75",
+      { "label": "Female-to-male ratio at management level for the reporting period", "figure": "0.75" },
       "Female members of the governance body at the end of the period",
-      "0.50",
+      { "label": "Gender diversity ratio in governance body", "figure": "0.50" },
       "1% or more of revenue from hard coal and lignite",
       "Working hours and rest breaks.",
-      "34.92",
-      "332.24"
+      { "label": "Gross Scope 1 greenhouse gas emissions", "figure": "34.92" },
+      { "label": "Total (gross) location-based Scope 1 and Scope 2 GHG emissions", "figure": "332.24" }
     ],
     "ro": [
       "Cuptorul Verde",
       "Modulul de bază și Modulul cuprinzător, informațiile B1 – B11 și C1 – C9",
       "Angajați bărbați la nivel de conducere",
-      "0,75",
-      "0,50"
+      { "label": "Raportul femei/bărbați la nivel de conducere pentru perioada de raportare", "figure": "0,75" },
+      { "label": "Raportul de diversitate de gen în organul de conducere", "figure": "0,50" }
     ]
   },
   "xlsx": {
