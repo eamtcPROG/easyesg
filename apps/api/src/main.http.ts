@@ -2,11 +2,13 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule } from '@nestjs/swagger';
-import { json } from 'express';
+import { json, type Express } from 'express';
 import { AppModule } from './app.module';
 import { DEFAULT_JSON_BODY_LIMIT } from './app/constants/request-body.constants';
 import configuration from './config/configuration';
 import { VALUES_WRITE_BODY_LIMIT } from './modules/core/disclosure/dto/wizard-step.dto';
+import { ENTITY_WRITE_BODY_LIMIT } from './modules/core/entity/dto/reporting-entity.dto';
+import { MAPPING_WRITE_BODY_LIMIT } from './modules/platform/taxonomy/dto/taxonomy-console.dto';
 import { ProblemDetailsFilter } from './app/filters/problem-details.filter';
 import { correlationMiddleware } from './infrastructure/observability/correlation.middleware';
 import { initialiseCatalogue } from './app/messages/catalogue';
@@ -14,7 +16,7 @@ import { buildOpenApiDocument } from './infrastructure/openapi/document.factory'
 import { rollbackTenantTransaction } from './infrastructure/persistence/tenant-transaction';
 import { TicketWsAdapter } from './modules/platform/push/providers/ticket-ws-adapter';
 
-/** The versioned surface's prefix — the global prefix, and the disclosure write's parser path beneath it. */
+/** The versioned surface's prefix — the global prefix, and the parser paths of the writes that state their own limit. */
 const API_PREFIX = 'api/v1';
 
 /**
@@ -54,16 +56,23 @@ export function configureHttpApp(app: NestExpressApplication): void {
   // wildcard path matching.
   app.use(correlationMiddleware);
 
-  // Task 259 (§12.5.6's task-259 row): the request body's limit, stated rather than inherited. The disclosure write's
-  // own parser first, on its one path, sized to the largest body a legitimate write takes; then every other route's.
-  // Three things hold this shape:
-  //   - **Both are registered here, before `init`, and the second is not optional.** Nest adds its default JSON parser
-  //     at `init` only where no layer named `jsonParser` is already on the stack, so the path's parser alone would
+  // Tasks 259 and 261 (§12.5.6's task-259 and task-261 rows): the request body's limit, stated rather than inherited.
+  // Each write whose DTO admits more than 100 KiB has its own parser first, sized to the largest body a legitimate
+  // write takes; then every other route's. Four things hold this shape:
+  //   - **All are registered here, before `init`, and the last is not optional.** Nest adds its default JSON parser
+  //     at `init` only where no layer named `jsonParser` is already on the stack, so the routes' parsers alone would
   //     leave every other route parsing nothing.
-  //   - **The path's comes first**: a request it has read is finished, and the second parser passes it by.
+  //   - **A route's own comes first**: a request it has read is finished, and the last parser passes it by.
+  //   - **Task 261's are bound to their method as well as their path**, so the entity's archive, its history and A-04's
+  //     proposal, which share a prefix, keep the default. The disclosure write's is task 259's, on every method.
   //   - **After the correlation middleware**, so a body refused as too large is answered with its correlation id.
-  // The path's parser keeps no raw body: only a webhook's signature needs one, and no webhook writes values.
+  // The routes' parsers keep no raw body: only a webhook's signature needs one, and none of these is a webhook. A-03's
+  // draft save keeps the default, which is its bound (§12.5.6's task-261 row (3)).
   app.use(`/${API_PREFIX}/reports/:id/values`, json({ limit: VALUES_WRITE_BODY_LIMIT }));
+  const routes: Express = app.getHttpAdapter().getInstance();
+  routes.post(`/${API_PREFIX}/entities`, json({ limit: ENTITY_WRITE_BODY_LIMIT }));
+  routes.patch(`/${API_PREFIX}/entities/:entityId`, json({ limit: ENTITY_WRITE_BODY_LIMIT }));
+  routes.put(`/${API_PREFIX}/admin/taxonomy/mappings/:from/:to`, json({ limit: MAPPING_WRITE_BODY_LIMIT }));
   app.useBodyParser('json', { limit: DEFAULT_JSON_BODY_LIMIT });
 
   app.useGlobalPipes(

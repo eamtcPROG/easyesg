@@ -36196,3 +36196,75 @@ log. The server printed 30 *destination stream closed early* lines, all one dige
 Each new case was run with its fix taken out: the option cards' held answer, and S-07's read-only word and select
 (three failures on the web), and on the api the PDF's lookup, the resolver's held country, its country name and the
 default `toField` asks about (four failures), each file restored afterwards.
+
+## Task 261 — Each write's request-body limit, sized from its own bounds · 2026-11-30
+
+Task 259 proposed it: beside the disclosure write, three writes admit bodies past Express's 100 KiB at their DTO's
+bounds and have answered 413 there since — 500 before. The owner chose per-route limits over one global limit when the
+task was written. Appended to Stage 3 and closed in the same commit; the Stage keeps its four open rows. The decisions
+are `architecture.md` §12.5.6's task-261 row, which marks the task-259 row's follow-up taken. Worked on the second Mac,
+its toolchain on the PATH only through `~/.zprofile`, which a fresh shell here does not read.
+
+### Found before asking
+
+- **A-04's mapping had no finite size either.** `MappedFieldDto.element` carries `^[A-Za-z][A-Za-z0-9_]*$` and no
+  length, so 1,000 fields bound nothing; the longest key either registered version holds is 173 characters. That made
+  the second question.
+- **No kind's reader bounds anything.** `help-topic.ts`, `help-article.ts` and `plan-copy.ts` judge blank text, internal
+  identifiers and HTML tags, never a length or a count, so A-03's draft had no bound to derive a limit from. The six
+  seeded articles are 4.6 to 6.3 KB each, three locales included.
+
+### Decided (project owner, one batch of two, each the recommended option)
+
+- **A-03's draft is bounded by the default limit** (row (3)), which its contract now says; no parser of its own.
+  Declined: a size validator on the payload with its own parser, and bounds per field in the readers.
+- **The mapping's key is bounded at 255 characters** (row (2)), the disclosure write's `elementKey` bound for the same
+  key. Declined: 173, the longest registered.
+
+### Settled from the sources, without a question
+
+- **The entity's bounds became named constants** read by the validators and the limit alike, so neither can move alone;
+  the mapping's two did too. Literals in `@Length` and a second copy in the arithmetic were the drift the shape exists to
+  prevent.
+- **Shaped members count as ASCII, inside the envelope.** A pattern that admits ASCII alone — a uuid, a country, a
+  coordinate, an activity code, the mapping's key — is one byte a character; every member bounded only by `@Length` is
+  three, the identifiers included, since they are judged for their shape only after they are read.
+- **Task 261's parsers are bound to their method as well as their path**, on the Express instance (`post`, `patch`,
+  `put`), so the entity's archive and history and A-04's proposal, which share a prefix, keep 100 KiB; a case holds the
+  archive to it. Nest's adapter takes its own `RequestHandler` type, which `json()`'s does not satisfy, hence the
+  instance. The disclosure write's `use` was left as task 259 built it.
+- **The default-limit case moved** from `POST /entities`, which now reads 839 KiB, to `POST /periods`.
+
+### What it leaves
+
+- **A-05's rule publication has the same unbounded payload** (`PublishRulesRequestDto.payload`, `@IsObject()` alone),
+  which task 259's survey did not name. Its largest seeded artefact, the validation rule set, is 20,422 bytes, a fifth
+  of the default, so nothing fails today. Not decided here: it was outside the question the owner answered, and the rule
+  set grows with each rule.
+
+### Searched for the shape
+
+- Every request DTO under `apps/api/src/**/dto/` for a list with no `@ArrayMaxSize`, a string with no length or bounded
+  pattern, and an `@IsObject()`: past the three this task sized and A-05's above, what remains is bounded by a custom
+  validator (the passwords, the legal versions), a bounded pattern, or is a single short token.
+- Every statement of which routes keep the default: `request-body.constants.ts`, `wizard-step.dto.ts`'s limit
+  docblock, `configureHttpApp`'s comment and `apps/api/CLAUDE.md`'s pipeline note, each now naming the four.
+
+### Verified
+
+The close's rows for `apps/api` and `packages/contracts` — which reaches the web's and the admin's rows — one at a
+time: `pnpm lint`; `typecheck` in api, contracts, web and admin; `pnpm docs:check`; `pnpm openapi:check`, the contract
+changed by the key's `maxLength` and the draft payload's description (red until staged, since it diffs against the
+index, then green); the api unit suite (2,906 of 2,906), the web's (2,305) and the admin's (393); `pnpm routes:check`;
+`pnpm e2e` (2,357 of 2,357, the 2,347 before and this task's ten); and `pnpm e2e:web --project identity --project
+expansion --project admin`, 432 of 432. The browser run's server printed 27 *destination stream closed early* lines and
+nothing else under `⨯`; the api run's one `ERROR` is `schedule-ticker.service.spec.ts`'s own *connection lost* case.
+`pnpm e2e:worker` was not run: no consumer changed.
+
+Each guard was taken out in turn and the suite run without it, each file restored afterwards: the entity's `post`
+parser, its `patch` parser and the mapping's `put` parser (one failure each, the write at its bounds answering 413); the
+key's `@MaxLength` (one, the key past its bound reaching the use case); both limits doubled (three, each body past its
+limit read); the entity's parser on its prefix rather than its method (one, the archive reading past 100 KiB); a parser
+of its own for the draft (one); and the default one byte short, in the constant and in the parser apart (one each, once
+the draft case pinned the constant's value — before the pin, shortening the constant moved the case with it and nothing
+failed).

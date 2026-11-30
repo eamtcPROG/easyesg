@@ -14,6 +14,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { JSON_BYTES_PER_TEXT_UNIT } from '@api/app/constants/request-body.constants';
 import { Trim } from '@api/app/decorators/trim.decorator';
 import {
   CONSOLIDATION_BASIS,
@@ -30,6 +31,66 @@ const DECIMAL_DEGREES = /^-?\d{1,3}(\.\d{1,6})?$/u;
 /** CAEM Rev.2 / NACE Rev.2: a section letter, or a division, group or class. */
 const NACE_SHAPE = /^([A-U]|\d{2}(\.\d{1,2})?)$/u;
 
+/**
+ * Each text member's bound, in UTF-16 code units, as `@Length` measures them — named so that the request-body limit
+ * below is computed from the same numbers the validators hold (task 261).
+ */
+const NAME_MAX_LENGTH = 200;
+const ADDRESS_LINE_MAX_LENGTH = 200;
+const LOCALITY_MAX_LENGTH = 120;
+const POSTAL_CODE_MAX_LENGTH = 20;
+const LEGAL_FORM_MAX_LENGTH = 40;
+const IDNO_MAX_LENGTH = 13;
+const LEI_MAX_LENGTH = 20;
+const CONTACT_NAME_MAX_LENGTH = 200;
+const CONTACT_EMAIL_MAX_LENGTH = 320;
+
+/** The most activity codes, sites and subsidiaries one create or save carries. */
+const MAX_NACE_CODES = 50;
+const MAX_SITES = 200;
+const MAX_CONSOLIDATION_MEMBERS = 500;
+
+/** A site's members the DTO bounds by length: its name, its address's first line, its locality and its postal code. */
+const SITE_TEXT_UNITS = NAME_MAX_LENGTH + ADDRESS_LINE_MAX_LENGTH + LOCALITY_MAX_LENGTH + POSTAL_CODE_MAX_LENGTH;
+
+/** A subsidiary's: its name and its two identifiers, which are judged for their shape only after they are read. */
+const MEMBER_TEXT_UNITS = NAME_MAX_LENGTH + IDNO_MAX_LENGTH + LEI_MAX_LENGTH;
+
+/** The entity's own: its name, legal form, identifiers, registered address and report contact. */
+const ENTITY_TEXT_UNITS =
+  NAME_MAX_LENGTH +
+  LEGAL_FORM_MAX_LENGTH +
+  IDNO_MAX_LENGTH +
+  LEI_MAX_LENGTH +
+  2 * ADDRESS_LINE_MAX_LENGTH +
+  LOCALITY_MAX_LENGTH +
+  POSTAL_CODE_MAX_LENGTH +
+  CONTACT_NAME_MAX_LENGTH +
+  CONTACT_EMAIL_MAX_LENGTH;
+
+/**
+ * Every member of one site or one subsidiary but its texts, as a client writes them: the id, the country, a site's two
+ * coordinates — each a pattern confining it to ASCII — and the members' names and punctuation. Under 180 bytes for a
+ * site, allowed 256.
+ */
+const COLLECTION_MEMBER_ENVELOPE_BYTES = 256;
+
+/** The body's own braces, the members' names, the fifty activity codes and the consolidation basis — under a kibibyte, allowed two. */
+const ENTITY_ENVELOPE_BYTES = 2_048;
+
+/**
+ * **The largest body a legitimate create or save of a reporting entity takes, and the request-body limit on its two
+ * routes** (task 261; §12.5.6's task-261 row): `MAX_SITES` sites and `MAX_CONSOLIDATION_MEMBERS` subsidiaries, every
+ * text at its bound encoded at the widest a person's text encodes, and the entity's own texts alike — 858,747 bytes,
+ * about 839 KiB. So a save within its bounds is read and judged, never refused whole as too large; and a body past it
+ * is answered 413 rather than read.
+ */
+export const ENTITY_WRITE_BODY_LIMIT =
+  MAX_SITES * (SITE_TEXT_UNITS * JSON_BYTES_PER_TEXT_UNIT + COLLECTION_MEMBER_ENVELOPE_BYTES) +
+  MAX_CONSOLIDATION_MEMBERS * (MEMBER_TEXT_UNITS * JSON_BYTES_PER_TEXT_UNIT + COLLECTION_MEMBER_ENVELOPE_BYTES) +
+  ENTITY_TEXT_UNITS * JSON_BYTES_PER_TEXT_UNIT +
+  ENTITY_ENVELOPE_BYTES;
+
 export class SiteRequestDto {
   @ApiPropertyOptional({
     format: 'uuid',
@@ -41,34 +102,34 @@ export class SiteRequestDto {
   @IsUUID()
   id?: string;
 
-  @ApiProperty({ maxLength: 200 })
+  @ApiProperty({ maxLength: NAME_MAX_LENGTH })
   @Trim()
   @IsString()
-  @Length(1, 200)
+  @Length(1, NAME_MAX_LENGTH)
   name!: string;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 200 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: ADDRESS_LINE_MAX_LENGTH })
   @Trim()
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 200)
+  @Length(1, ADDRESS_LINE_MAX_LENGTH)
   addressLine1?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 120 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: LOCALITY_MAX_LENGTH })
   @Trim()
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 120)
+  @Length(1, LOCALITY_MAX_LENGTH)
   locality?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 20 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: POSTAL_CODE_MAX_LENGTH })
   @Trim()
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 20)
+  @Length(1, POSTAL_CODE_MAX_LENGTH)
   postalCode?: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true, example: 'MD' })
@@ -107,10 +168,10 @@ export class ConsolidationMemberRequestDto {
   @IsUUID()
   id?: string;
 
-  @ApiProperty({ maxLength: 200, description: 'The subsidiary’s legal name, as B1 publishes it.' })
+  @ApiProperty({ maxLength: NAME_MAX_LENGTH, description: 'The subsidiary’s legal name, as B1 publishes it.' })
   @Trim()
   @IsString()
-  @Length(1, 200)
+  @Length(1, NAME_MAX_LENGTH)
   name!: string;
 
   @ApiPropertyOptional({
@@ -125,7 +186,7 @@ export class ConsolidationMemberRequestDto {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 13)
+  @Length(1, IDNO_MAX_LENGTH)
   idno?: string | null;
 
   @ApiPropertyOptional({
@@ -141,7 +202,7 @@ export class ConsolidationMemberRequestDto {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 20)
+  @Length(1, LEI_MAX_LENGTH)
   lei?: string | null;
 
   @ApiPropertyOptional({ type: String, nullable: true, example: 'MD' })
@@ -159,7 +220,7 @@ class ReportingEntityFieldsDto {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 40)
+  @Length(1, LEGAL_FORM_MAX_LENGTH)
   legalForm?: string | null;
 
   @ApiPropertyOptional({
@@ -176,7 +237,7 @@ class ReportingEntityFieldsDto {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 13)
+  @Length(1, IDNO_MAX_LENGTH)
   idno?: string | null;
 
   @ApiPropertyOptional({
@@ -192,13 +253,13 @@ class ReportingEntityFieldsDto {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 20)
+  @Length(1, LEI_MAX_LENGTH)
   lei?: string | null;
 
   @ApiPropertyOptional({
     type: String,
     nullable: true,
-    maxLength: 200,
+    maxLength: ADDRESS_LINE_MAX_LENGTH,
     description:
       'The first line of the entity’s registered address, from the state register (FR-17 as amended; the ' +
       'organization’s until task 177). Null clears it.',
@@ -207,37 +268,37 @@ class ReportingEntityFieldsDto {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 200)
+  @Length(1, ADDRESS_LINE_MAX_LENGTH)
   registeredAddressLine1?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 200 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: ADDRESS_LINE_MAX_LENGTH })
   @Trim()
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 200)
+  @Length(1, ADDRESS_LINE_MAX_LENGTH)
   registeredAddressLine2?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 120, description: 'City, town or village.' })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: LOCALITY_MAX_LENGTH, description: 'City, town or village.' })
   @Trim()
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 120)
+  @Length(1, LOCALITY_MAX_LENGTH)
   registeredLocality?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 20 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: POSTAL_CODE_MAX_LENGTH })
   @Trim()
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 20)
+  @Length(1, POSTAL_CODE_MAX_LENGTH)
   registeredPostalCode?: string | null;
 
   @ApiPropertyOptional({
     type: String,
     nullable: true,
-    maxLength: 200,
+    maxLength: CONTACT_NAME_MAX_LENGTH,
     description:
       'The person a reader of this entity’s report contacts about its content, printed on its cover — ' +
       'FR-15’s report-cover contact, the entity’s since task 177. Distinct from the organization’s ' +
@@ -247,15 +308,15 @@ class ReportingEntityFieldsDto {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @Length(1, 200)
+  @Length(1, CONTACT_NAME_MAX_LENGTH)
   reportContactName?: string | null;
 
-  @ApiPropertyOptional({ type: String, nullable: true, format: 'email', maxLength: 320 })
+  @ApiPropertyOptional({ type: String, nullable: true, format: 'email', maxLength: CONTACT_EMAIL_MAX_LENGTH })
   @Trim()
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsEmail()
-  @Length(1, 320)
+  @Length(1, CONTACT_EMAIL_MAX_LENGTH)
   reportContactEmail?: string | null;
 
   @ApiPropertyOptional({
@@ -268,7 +329,7 @@ class ReportingEntityFieldsDto {
   })
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(50)
+  @ArrayMaxSize(MAX_NACE_CODES)
   @Matches(NACE_SHAPE, { each: true })
   naceCodes?: string[];
 
@@ -281,7 +342,7 @@ class ReportingEntityFieldsDto {
   })
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(200)
+  @ArrayMaxSize(MAX_SITES)
   @ValidateNested({ each: true })
   @Type(() => SiteRequestDto)
   sites?: SiteRequestDto[];
@@ -309,26 +370,26 @@ class ReportingEntityFieldsDto {
   })
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(500)
+  @ArrayMaxSize(MAX_CONSOLIDATION_MEMBERS)
   @ValidateNested({ each: true })
   @Type(() => ConsolidationMemberRequestDto)
   consolidationMembers?: ConsolidationMemberRequestDto[];
 }
 
 export class CreateReportingEntityRequestDto extends ReportingEntityFieldsDto {
-  @ApiProperty({ maxLength: 200, description: 'The entity’s name, as it is reported on.' })
+  @ApiProperty({ maxLength: NAME_MAX_LENGTH, description: 'The entity’s name, as it is reported on.' })
   @Trim()
   @IsString()
-  @Length(1, 200)
+  @Length(1, NAME_MAX_LENGTH)
   name!: string;
 }
 
 export class UpdateReportingEntityRequestDto extends ReportingEntityFieldsDto {
-  @ApiPropertyOptional({ maxLength: 200 })
+  @ApiPropertyOptional({ maxLength: NAME_MAX_LENGTH })
   @Trim()
   @IsOptional()
   @IsString()
-  @Length(1, 200)
+  @Length(1, NAME_MAX_LENGTH)
   name?: string;
 }
 

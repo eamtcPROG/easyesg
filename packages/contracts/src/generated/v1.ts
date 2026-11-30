@@ -6655,7 +6655,7 @@ export interface components {
             registration: components["schemas"]["LocaleRegistrationResponseDto"];
         };
         SaveContentDraftRequestDto: {
-            /** @description The whole item, every locale it carries. */
+            /** @description The whole item, every locale it carries. The request carrying it is at most 100 KiB of JSON; a larger one is refused as too large (problem type payload-too-large) and nothing in it is saved. */
             payload: {
                 [key: string]: unknown;
             };

@@ -1199,14 +1199,19 @@ Traps:
   fails to find it and throws before destroying anything — a failed SIGTERM, since `main.http.ts`
   enables shutdown hooks.
 - **`rawBody: true`** on `NestFactory.create`. Webhook HMAC breaks if the body is re-serialised.
-- **A request body's limit is per route, and both parsers are `configureHttpApp`'s** (task 259; §12.5.6's task-259
-  row). The disclosure write reads up to `VALUES_WRITE_BODY_LIMIT` through a parser on its own path; every other JSON
-  route reads up to `DEFAULT_JSON_BODY_LIMIT` through `app.useBodyParser`. **The second call is not optional**: Nest
-  adds its default JSON parser at `init` only where no layer named `jsonParser` is already on the stack, so the path's
-  parser alone would leave every other route reading no body at all. A body past its limit is body-parser's
-  `entity.too.large`, which `ProblemDetailsFilter` answers 413 `payload-too-large`; the parser's other refusals still
-  reach it as unexpected errors. A route whose legitimate body can pass 100 KiB gets a parser of its own, sized from its
-  DTO's bounds — the write's is the shape, and `test/request-body-limit.e2e-spec.ts` holds it.
+- **A request body's limit is per route, and every parser is `configureHttpApp`'s** (tasks 259, 261; §12.5.6's
+  task-259 and task-261 rows). Four writes read past 100 KiB through a parser of their own, each sized from its DTO's
+  bounds: the disclosure write (`VALUES_WRITE_BODY_LIMIT`, on its path), a reporting entity's create and save
+  (`ENTITY_WRITE_BODY_LIMIT`) and A-04's mapping publication (`MAPPING_WRITE_BODY_LIMIT`), the last three bound to their
+  method as well as their path so their prefixes' other routes keep the default. Every other JSON route reads up to
+  `DEFAULT_JSON_BODY_LIMIT` through `app.useBodyParser`, A-03's draft save included, for which it is the bound. **The
+  last call is not optional**: Nest adds its default JSON parser at `init` only where no layer named `jsonParser` is
+  already on the stack, so the routes' parsers alone would leave every other route reading no body at all. A body past
+  its limit is body-parser's `entity.too.large`, which `ProblemDetailsFilter` answers 413 `payload-too-large`; the
+  parser's other refusals still reach it as unexpected errors. **A bound the limit is computed from is a named constant
+  the validator reads too**, so moving one moves both; a DTO gaining a collection or a text bound that could pass its
+  limit moves the limit in the same change, and `test/request-body-limit.e2e-spec.ts` holds each route's write at its
+  bounds to it.
 - **`app.use(...)`, not `MiddlewareConsumer.forRoutes('*')`** — the middleware must wrap the guards,
   and Express 5 changed wildcard path matching.
 

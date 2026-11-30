@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsIn, IsInt, IsString, Matches, Min, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsIn, IsInt, IsString, Matches, MaxLength, Min, ValidateNested } from 'class-validator';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { COMPATIBILITY, FIELD_CHANGE, type Compatibility, type FieldChange, type VersionMapping } from '../domain/version-mapping';
 import {
@@ -37,9 +37,34 @@ export class AdoptionWindowResponseDto {
   @ApiProperty({ description: 'The revision a change to the open window is made against.' }) readonly revision!: number;
 }
 
+/**
+ * An element key's bound (task 261; §12.5.6's task-261 row (2)): the 255 characters the disclosure write's `elementKey`
+ * carries for the same key. The longest key either registered version holds is 173.
+ */
+const ELEMENT_KEY_MAX_LENGTH = 255;
+
+/** The most fields one mapping states — each added, removed or altered. */
+const MAX_MAPPED_FIELDS = 1_000;
+
+/** One field's members but its key: the change, the members' names and the punctuation — under 40 bytes, allowed 64. */
+const MAPPED_FIELD_ENVELOPE_BYTES = 64;
+
+/** The body's own braces, the determination and the revision — allowed a kibibyte. */
+const MAPPING_ENVELOPE_BYTES = 1_024;
+
+/**
+ * **The largest body a legitimate mapping publication takes, and the request-body limit on its route** (task 261;
+ * §12.5.6's task-261 row): `MAX_MAPPED_FIELDS` fields, each key at its bound — one byte a character, since the key's
+ * pattern admits ASCII alone — 320,024 bytes, about 313 KiB. So a mapping within its bounds is read and judged, and a
+ * body past it is answered 413 rather than read.
+ */
+export const MAPPING_WRITE_BODY_LIMIT =
+  MAX_MAPPED_FIELDS * (ELEMENT_KEY_MAX_LENGTH + MAPPED_FIELD_ENVELOPE_BYTES) + MAPPING_ENVELOPE_BYTES;
+
 export class MappedFieldDto {
-  @ApiProperty({ example: 'TotalEnergyConsumption' })
+  @ApiProperty({ example: 'TotalEnergyConsumption', maxLength: ELEMENT_KEY_MAX_LENGTH })
   @IsString()
+  @MaxLength(ELEMENT_KEY_MAX_LENGTH)
   @Matches(/^[A-Za-z][A-Za-z0-9_]*$/u)
   element!: string;
 
@@ -86,9 +111,9 @@ export class PublishVersionMappingRequestDto {
   @IsIn(Object.values(COMPATIBILITY))
   determination!: Compatibility;
 
-  @ApiProperty({ type: [MappedFieldDto], maxItems: 1000, description: 'Each field added, removed or altered — nothing more.' })
+  @ApiProperty({ type: [MappedFieldDto], maxItems: MAX_MAPPED_FIELDS, description: 'Each field added, removed or altered — nothing more.' })
   @IsArray()
-  @ArrayMaxSize(1000)
+  @ArrayMaxSize(MAX_MAPPED_FIELDS)
   @ValidateNested({ each: true })
   @Type(() => MappedFieldDto)
   fields!: MappedFieldDto[];

@@ -18,6 +18,7 @@ import {
 import { LABEL_STANDING, LOCALES, type LabelStanding, type Locale } from '@easyesg/i18n';
 import { ANSWER_MAX_LENGTH } from '@easyesg/validation';
 import { DISCLOSURE_KIND } from '@easyesg/vsme';
+import { JSON_BYTES_PER_TEXT_UNIT } from '@api/app/constants/request-body.constants';
 import { fieldChangeKey } from '@api/contracts/field-change-counts.port';
 import { PERIOD_TYPE } from '@api/contracts/taxonomy-registry.port';
 import type { EpochMillis } from '@api/contracts/types/time';
@@ -75,14 +76,6 @@ const ANSWER_LENGTH =
 export const MAX_VALUES_PER_WRITE = 143;
 
 /**
- * The most bytes JSON spends on one UTF-16 code unit of a text a person writes: three, for a character from U+0800 up
- * in UTF-8 — Romanian's and Russian's typographic quotes and dashes among them. Cyrillic and the Romanian diacritics
- * take two, a character outside the Basic Multilingual Plane four for its two units, and a quote, a backslash or a line
- * break two as escaped. Only the other control characters take six, as `\u00XX`, and no answer is written in them.
- */
-const JSON_BYTES_PER_TEXT_UNIT = 3;
-
-/**
  * Every member of one value but its text, as a client writes them: two keys at their 255 characters, a decimal, a unit
  * code, a date, the state, the flags, and the members' names — under a kibibyte, allowed two.
  */
@@ -96,7 +89,7 @@ const BODY_ENVELOPE_BYTES = 1_024;
  * task-259 row): `MAX_VALUES_PER_WRITE` values, each with a text answer or a not-available reason at the template's
  * bound, encoded at the widest a person's text encodes — 14,350,931 bytes, about 13.7 MiB. So a write whose every value
  * is within its bounds is parsed and judged per value, never refused whole as too large; and a body past it is answered
- * 413 rather than read. Every other route keeps Express's default (`DEFAULT_JSON_BODY_LIMIT`).
+ * 413 rather than read. A route stating no limit of its own keeps Express's default (`DEFAULT_JSON_BODY_LIMIT`).
  */
 export const VALUES_WRITE_BODY_LIMIT =
   MAX_VALUES_PER_WRITE * (ANSWER_MAX_LENGTH * JSON_BYTES_PER_TEXT_UNIT + VALUE_ENVELOPE_BYTES) + BODY_ENVELOPE_BYTES;

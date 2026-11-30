@@ -131,8 +131,19 @@ export class ContentConsoleResponseDto {
   }
 }
 
+/**
+ * A draft's whole item, as the store will hold it. **Its bound is the request body's**, `DEFAULT_JSON_BODY_LIMIT`
+ * (task 261; §12.5.6's task-261 row (3)): no kind's reader bounds a text or a count, so the 100 KiB every route reads
+ * is what a draft may be — about sixteen times the largest seeded article, with its three locales. A larger draft is
+ * answered 413 and nothing in it saved.
+ */
 export class SaveContentDraftRequestDto {
-  @ApiProperty({ ...PAYLOAD, description: 'The whole item, every locale it carries.' })
+  @ApiProperty({
+    ...PAYLOAD,
+    description:
+      'The whole item, every locale it carries. The request carrying it is at most 100 KiB of JSON; a larger one is ' +
+      'refused as too large (problem type payload-too-large) and nothing in it is saved.',
+  })
   @IsObject()
   payload!: Record<string, unknown>;
 }
