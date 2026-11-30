@@ -36621,8 +36621,8 @@ tasks 54 and 62, each of whose Stage-3 sub-steps had closed (54.1 … 54.3; 62.1
 sub-step was Stage 9's, so both moved there (project owner, at task 252's close), a group sitting in the Stage of its
 earliest open sub-step.
 
-**The Stage diff** runs from `0da895ed`, the commit that carried task 189 and ended Stage 2, to the commit that carries
-this entry; the next Stage's diff starts there. 120 commits before it, about 2,085 files — the export (43 … 47), the
+**The Stage diff** runs from `0da895ed`, the commit that carried task 189 and ended Stage 2, to `9c256ef4`, the
+commit that carries this entry; the next Stage's diff starts there. 120 commits before it, about 2,085 files — the export (43 … 47), the
 legal set and the public tier (74 … 77, 195, 223, 226, 227), staging (71.3, 72.2, 72.3), the Comprehensive Module
 (78 … 80), the console's platform half (67), the documents condensed, tasks 192 and 210 … 261, the entitlement seams
 (54.1 … 54.3), the metering stream and A-06 (62, 69) and task 252.
