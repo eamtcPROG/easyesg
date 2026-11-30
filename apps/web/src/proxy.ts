@@ -2,6 +2,8 @@ import createMiddleware from 'next-intl/middleware';
 import { NextResponse, type NextRequest } from 'next/server';
 import { ACCOUNT_STATUS } from '@easyesg/contracts';
 import { toLocale, type Locale } from '@easyesg/i18n';
+import { offeredLocales } from '@/server/data/locale-offer';
+import { withdrawnLocaleAddress } from '@/lib/withdrawn-locale-address';
 import { routing } from '@/i18n/routing';
 import { REFRESH_COOKIE } from '@/lib/session-cookie';
 import { REQUESTED_PATH_HEADER } from '@/lib/requested-path';
@@ -40,8 +42,29 @@ import { completeAccountRoute, ROUTES } from '@/lib/routes';
  * **Since task 155, a fourth: an account still completing its setup is sent to S-36** from every
  * address that needs a session but S-36's own (§12.5.6's task-155 row). The API refuses such an
  * account everything but its setup routes, so rendering the address would only draw refusals.
+ *
+ * **Since task 252, the locales are the platform's offer**, read through `GET /locales` and held five seconds per
+ * process (§12.5.6's task-252 row (2)): next-intl routes over them alone, and an address in a built locale that is not
+ * offered is sent to the source locale's.
  */
-const handleI18nRouting = createMiddleware(routing);
+/**
+ * **next-intl over the offered locales, never every built one** (task 252; `architecture.md` §12.5.6's task-252 row
+ * (2)). Restricted to the offer, its negotiation cannot land on a withdrawn locale — a `NEXT_LOCALE` cookie naming one is
+ * ignored and rewritten on the next document request, an `Accept-Language` preferring one falls through to the next —
+ * and its hreflang alternates name only what is offered. One middleware per distinct offer, built once: the offer
+ * changes when an operator publishes, which is rare, and a process holds at most one per registration it has seen.
+ */
+const routingByOffer = new Map<string, ReturnType<typeof createMiddleware>>();
+
+function routingFor(offered: readonly Locale[]): ReturnType<typeof createMiddleware> {
+  const key = offered.join(',');
+  let handler = routingByOffer.get(key);
+  if (handler === undefined) {
+    handler = createMiddleware({ ...routing, locales: [...offered] });
+    routingByOffer.set(key, handler);
+  }
+  return handler;
+}
 
 /** The locale a path is in — the prefix when there is one, the source locale when there is not
  *  (`localePrefix: 'as-needed'` serves the source locale unprefixed). */
@@ -64,7 +87,7 @@ function localePath(locale: Locale, path: string): string {
  * underlying `Cookie` header, and next-intl's middleware clones `request.headers` into
  * `NextResponse.next({ request: { headers } })` (read from its source, not assumed) — so the
  * mutation is forwarded downstream and the Server Component reads the rotated token. Reordering
- * this to run after `handleI18nRouting` would silently restore the defect.
+ * this to run after the locale routing (`routingFor`) would silently restore the defect.
  *
  * Only for routes that read the session — the gated ones, and since task 112 the two that issue
  * one. An address that does neither pays nothing, not even an unseal. A failed refresh is not an
@@ -111,6 +134,15 @@ function carryRenewal(response: NextResponse, rotated: RotationOutcome | null): 
 
 export default async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
+  // **Task 252: an address in a locale the platform does not offer is the source locale's address** (§12.5.6's task-252
+  // row (2)), its query kept. First, and before any session is read: the redirect needs none, and a rotation spent on a
+  // request that is only turned around would be a single-use token spent for nothing.
+  const offered = await offeredLocales();
+  const sourceAddress = withdrawnLocaleAddress({ pathname, offered });
+  if (sourceAddress !== null) {
+    return NextResponse.redirect(new URL(sourceAddress + request.nextUrl.search, request.url));
+  }
+
   // **Read before rotation, because rotation may delete it.** A refused refresh clears the cookie
   // from `request.cookies` so the render sees no session, which also erases the fact the gate below
   // needs — *did this request arrive carrying one* — and that is the difference between clearing a
@@ -133,7 +165,7 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
 
   // Locale first: it may return a redirect (bare path → negotiated locale) or a rewrite, and
   // either way it establishes the locale the sign-in redirect below has to preserve.
-  const response = handleI18nRouting(request);
+  const response = routingFor(offered)(request);
   carryRenewal(response, rotated);
   if (rotated?.kind === ROTATION.Ended) response.cookies.delete(REFRESH_COOKIE);
 

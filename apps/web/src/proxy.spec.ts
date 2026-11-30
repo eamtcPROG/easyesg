@@ -31,6 +31,14 @@ vi.mock('next/headers', () => ({
   cookies: () => Promise.reject(new Error('the proxy has no request scope — that is the point')),
 }));
 
+/**
+ * The offer is its own module's read, held per process (task 252) — mocked here so `fetchMock` stays the rotation's alone,
+ * and so a case can withdraw a locale. Every built locale unless a case says otherwise: what the proxy did before.
+ */
+const offered = vi.fn<() => Promise<readonly string[]>>();
+vi.mock('@/server/data/locale-offer', () => ({ offeredLocales: () => offered() }));
+
+import { LOCALES } from '@easyesg/i18n';
 import { REQUESTED_PATH_HEADER } from '@/lib/requested-path';
 import { REFRESH_COOKIE } from '@/lib/session-cookie';
 import { sealSession, unsealSession, type SessionPayload } from '@/server/session/session-codec';
@@ -99,6 +107,7 @@ beforeEach(() => {
   vi.stubEnv('API_BASE_URL', 'http://api.test/api/v1');
   vi.stubEnv('SESSION_SECRET', SECRET);
   fetchMock.mockReset();
+  offered.mockResolvedValue(LOCALES);
 });
 
 afterEach(() => {
@@ -395,5 +404,54 @@ describe('proxy · an account completing its setup', () => {
     );
 
     expect(response.headers.get('location')).toBeNull();
+  });
+});
+
+/**
+ * Task 252 (§12.5.6's task-252 row (2)): the proxy keeps every address inside the platform's offer. With Russian
+ * withdrawn, its addresses are the source locale's, a cookie or a browser preference naming it is not negotiated to, and
+ * the alternates stop naming it — each case beside its control, the same request with every locale offered.
+ */
+describe('proxy · the locales offered', () => {
+  const withoutRussian = () => offered.mockResolvedValue(['ro', 'en']);
+  const withCookie = (pathname: string, cookie: string) =>
+    new NextRequest(`http://web.test${pathname}`, { headers: { cookie } });
+
+  it('sends a withdrawn locale’s address to the source locale’s, its query kept, spending no rotation', async () => {
+    withoutRussian();
+
+    const response = await proxy(requestFor('/ru/organization/users?page=2', staleSession()));
+
+    expect(response.headers.get('location')).toBe('http://web.test/organization/users?page=2');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('serves an offered locale’s address as before', async () => {
+    withoutRussian();
+
+    const response = await proxy(requestFor('/en/legal/terms', null));
+
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('does not follow a cookie naming a withdrawn locale', async () => {
+    const control = await proxy(withCookie('/legal/terms', 'NEXT_LOCALE=ru'));
+    expect(control.headers.get('location')).toBe('http://web.test/ru/legal/terms');
+
+    withoutRussian();
+    const response = await proxy(withCookie('/legal/terms', 'NEXT_LOCALE=ru'));
+
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('names only the offered locales among the alternates', async () => {
+    const alternates = async () => (await proxy(requestFor('/legal/terms', null))).headers.get('link') ?? '';
+    expect(await alternates()).toContain('hreflang="ru"');
+
+    withoutRussian();
+
+    const link = await alternates();
+    expect(link).toContain('hreflang="en"');
+    expect(link).not.toContain('hreflang="ru"');
   });
 });

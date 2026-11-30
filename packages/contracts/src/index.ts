@@ -172,6 +172,10 @@ export type SupportRequestReceipt = components['schemas']['SupportRequestReceipt
 /** Support's mailbox as `GET /support/channel` names it to the help centre, with no session (task 227). */
 export type SupportChannel = components['schemas']['SupportChannelResponseDto'];
 
+// platform — the locales offered (task 252; FR-63): built and registered, read with no session by the web's proxy and
+// its language choices.
+export type OfferedLocales = components['schemas']['OfferedLocalesResponseDto'];
+
 // core — the organization (FR-13 … FR-16; task 29). `Organization` is the whole profile; S-04
 // creates it with four of those fields and S-15 fills in the rest, so the create request is its
 // own shape rather than a `Partial<Organization>` — the fields a founding screen may set are a

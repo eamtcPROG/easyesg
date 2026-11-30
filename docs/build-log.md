@@ -36545,3 +36545,71 @@ defines compiles, lints and renders; a check would read the same pair of sets th
 
 **Verified**: `pnpm lint`, the console's typecheck and unit suite, `pnpm routes:check` and `pnpm e2e:web --project
 admin` — all green: the unit suite 414, the browser project 32.
+
+## Task 252 — The interface's language choices and addresses read the platform's offer · 2026-11-30
+
+Task 67.16 made a locale offered only when it is built **and** registered, and its one reader was the export dialogue;
+the tenant interface still listed every built locale, because the root layout its choices share is the one the
+marketing home is prerendered under. The four questions went to the owner in one batch and each took the recommended
+option (`architecture.md` §12.5.6's task-252 row): a public `GET /locales`; the redirect in the proxy, which alone can
+keep a cookie from bouncing a reader between two addresses; the prerendered home keeping every built locale; S-27's
+three selects listing the offer while the profile write still admits any built locale.
+
+### What landed
+
+- **`GET /locales`** — `platform/localization`'s first route, HTTP only, `@Public()`'s fourth kind, answering
+  `LOCALE_OFFER`, so it fails to the source locale alone exactly as the port does. The contract gains
+  `OfferedLocales` (169 paths).
+- **The proxy reads the offer first** (`server/data/locale-offer.ts`, held five seconds — the store's replica poll —
+  one read in flight at a time, a failure offering every built locale and not held). An address in a
+  built locale not offered is redirected to the source locale's, its query kept, before any session is read, so no
+  single-use refresh token is spent on a request that is only turned around. next-intl now routes over the offer
+  alone (one middleware per distinct offer, memoized), so a `NEXT_LOCALE` cookie or an `Accept-Language` naming a
+  withdrawn locale is never negotiated to — next-intl's own `getLocaleFromCookie` ignores a value outside its list and
+  `syncCookie` rewrites it on the next document request, read from its source — and the hreflang alternates stop
+  naming it. `detachedApi` gained `get` for this one public read.
+- **The dynamic groups carry it down**: `OfferedLocalesScope` in `(app)`, `(help)` and `(identity)` reads the offer and
+  provides it through `shared/offered-locales.tsx`'s context, which `useLocaleNames` reads; its default is every built
+  locale, which is what the public zone gets. S-27's three selects list the offer plus the value each has stored
+  (`languageChoices`).
+
+### Considered and declined
+
+- **`server-parallel-fetching`**: the scope awaits the offer before the chrome renders, a waterfall in the rule's
+  terms. Declined: the proxy and the app routes are separate bundles, so the hold is not shared between them, but a
+  layout's read is at most one call per five seconds per process to an answer the api serves from its in-memory store;
+  making it parallel would mean passing a promise to the client and suspending every language choice behind a boundary.
+- **`server-no-shared-module-state`**: the hold is module state, on purpose — the offer is the same for every request,
+  which is the rule's own `server-cache-lru` case, not request state leaking between readers.
+
+### Searched for the shape
+
+Every reader of `LOCALES` in `apps/web/src` that draws a choice: the four chrome controls already went through
+`useLocaleNames`, and S-27's section was the fifth. `generateStaticParams` and `routing.locales` keep the build's
+registry on purpose — what is prerendered and what `[locale]` admits are the build's, and the proxy decides what is
+offered. `apps/admin` ships Romanian only (OQ-42), so it has no choice to narrow.
+
+### Verified
+
+The change reaches `apps/api` (a controller and its DTO), `apps/web`, `packages/contracts` and, through the contract,
+`apps/admin`, so the close ran those rows in one chain, one suite at a time: `pnpm lint`, `pnpm typecheck`, the
+contracts, api (2,962), web (2,326) and console (414) unit suites, `pnpm openapi:check` — red until the regenerated
+contract was staged, since it diffs against the index, as at task 69 — `pnpm routes:check`, `pnpm docs:check`,
+`pnpm e2e` (2,409 in 93 suites) and `pnpm e2e:web` across all three projects. The api run printed only the three known
+*Message catalogue used before initialiseCatalogue()* errors (task 79.1).
+
+**The browser suite's first run failed two of 434, and the first failure was a claim of mine, not a defect.**
+`locale-offer.spec.ts` found the signed-in submenu still listing Russian after the proxy had begun redirecting it: the
+proxy and the pages are separate bundles, each holding the offer five seconds, so the legal page's footer prefetches
+had refreshed the pages' hold out of phase with the proxy's. The row, the read's docblock and `apps/web/CLAUDE.md` had
+said a publication reached a reader *no later than* the api; they now say *within five seconds*, and that the two
+holds may disagree for that long, a choice made in the window landing on the source locale's address. The spec waits
+for the chrome in its own right. The second failure, `/ru` on the marketing home served in Romanian, followed from the
+first: the spec's wait for Russian to be served again sat after its `finally`, so a failure left the withdrawal in
+force for the next suite; it is inside the `finally` now. The two specs and `static-rendering.spec.ts` then passed
+(20), the home still prerendered.
+
+**Each new check fails on its subject.** The proxy spec's cookie and alternates cases failed with next-intl routed over
+every built locale (the file restored), each beside a control that shows the same request negotiated to Russian when
+it is offered; the redirect case fails without the redirect by construction; the browser journey's first run is the
+proof its submenu assertion reads the offer.

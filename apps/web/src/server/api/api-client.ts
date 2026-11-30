@@ -100,7 +100,8 @@ type Method = (typeof METHOD)[keyof typeof METHOD];
  * there — and the single call it makes, the refresh exchange, wants neither. It authenticates by
  * the token in its own body (task 21: possession is the proof, and it works after the access token
  * has expired), and its answer is read by machinery rather than rendered to a person, so no
- * `Accept-Language` changes what happens.
+ * `Accept-Language` changes what happens. **Since task 252 its second call is `GET /locales`**, a public read the proxy
+ * routes by, which is bound to no one and worded in no language — the same two properties.
  *
  * Anything else reaching for `Detached` is a call that has quietly dropped the caller's language
  * and identity, which is exactly the drift the seam exists to prevent.
@@ -351,11 +352,16 @@ export const observingApi = {
 /**
  * The same client with the ambient context withheld — see `REQUEST_CONTEXT`.
  *
- * One caller, and it is named rather than general on purpose: `proxy.ts`'s page-load rotation
- * (architecture.md §12.5.6, task 26.4). `post` is the only verb because refresh is the only call
- * that can honestly be made this way; a `get` here would be a read whose tenant nobody bound.
+ * Two callers, each named rather than general on purpose: `proxy.ts`'s page-load rotation
+ * (architecture.md §12.5.6, task 26.4), and since task 252 the locales offered
+ * (`server/data/locale-offer.ts`), which the proxy routes by before any request scope exists. `get`
+ * is for that read alone — a public one, bound to no tenant and worded in no language; any other
+ * `get` here would be a read whose tenant nobody bound.
  */
 export const detachedApi = {
+  get: <TObject>(path: string): Promise<ApiOutcome<TObject>> =>
+    requestObject<TObject>(METHOD.Get, path, undefined, REQUEST_CONTEXT.Detached),
+
   post: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<TObject>> =>
     requestObject<TObject>(METHOD.Post, path, body, REQUEST_CONTEXT.Detached),
 } as const;

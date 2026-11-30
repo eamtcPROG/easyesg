@@ -1355,6 +1355,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the offered locales
+         * @description FR-63. The locales whose catalogue is built and whose registration is published, in the build’s order. Changed without a deploy; a change is served within seconds. Where no registration is readable, the source locale alone.
+         */
+        get: operations["LocalesController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -5325,6 +5345,17 @@ export interface components {
             migratedAt: number;
             /** @description The fields the version change touches, by label. */
             fields: components["schemas"]["ReviewedFieldResponseDto"][];
+        };
+        OfferedLocalesResponseDto: {
+            /**
+             * @description Every offered locale, the source locale always among them.
+             * @example [
+             *       "ro",
+             *       "en",
+             *       "ru"
+             *     ]
+             */
+            locales: ("ro" | "en" | "ru")[];
         };
         NotificationItemResponseDto: {
             /**
@@ -10298,6 +10329,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    LocalesController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The offered locales. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["OfferedLocalesResponseDto"];
+                    };
+                };
             };
         };
     };

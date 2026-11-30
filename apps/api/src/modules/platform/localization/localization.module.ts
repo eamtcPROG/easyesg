@@ -49,6 +49,8 @@ import { PresentationPrecisionService } from './services/presentation-precision.
  * for a finding a rule now raises on one.
  * **Since task 260 the names of countries** (`COUNTRY_NAMES`), the shared catalogue's, which the step read names a
  * country option with, so the PDF prints a country as S-07 shows it.
+ * **Since task 252 its first route**, `GET /locales` (`LocalesController`, HTTP only): the offer `LOCALE_OFFER` answers,
+ * read with no session by `apps/web`'s proxy and its language choices (§12.5.6's task-252 row (1)).
  */
 const { mode } = configuration();
 
@@ -61,8 +63,10 @@ const fallbackQueue: Provider[] = [
 
 import { LOCALE_OFFER } from '@api/contracts/locale-offer.port';
 import { LocaleOfferService } from './services/locale-offer.service';
+import { LocalesController } from './controllers/locales.controller';
 
 @Module({
+  controllers: mode === APP_MODE.WORKER ? [] : [LocalesController],
   providers: [
     { provide: DISCLOSURE_LABELS, useClass: DisclosureLabelService },
     { provide: PRESENTATION_PRECISION, useClass: PresentationPrecisionService },

@@ -1,11 +1,13 @@
 import type { Locale } from '@easyesg/i18n';
-import { LOCALES } from '@easyesg/i18n';
 import type { SwitcherLocale } from '@easyesg/ui';
 import { useLocale, useTranslations } from 'next-intl';
+import { useOfferedLocales } from './offered-locales';
 
 /**
- * The locale this page is read in, and every registered locale named in its own language — what each
- * of the chrome's language choices draws (task 158).
+ * The locale this page is read in, and every offered locale named in its own language — what each
+ * of the chrome's language choices draws (task 158). **Offered since task 252**: the locales a dynamic
+ * group read from the platform's registration, or every built one in the public zone (`offered-locales.tsx`;
+ * §12.5.6's task-252 row (3)).
  *
  * **In `shared/` because more than one sibling reads it**: `account-corner.tsx`, `workspace-drawer.tsx`,
  * `public-drawer.tsx` and `locale-choice.tsx`. Each took the pair as props, resolved by the component
@@ -23,5 +25,5 @@ export function useLocaleNames(): {
   readonly locales: readonly SwitcherLocale<Locale>[];
 } {
   const t = useTranslations('chrome.locales');
-  return { locale: useLocale(), locales: LOCALES.map((code) => ({ code, label: t(code) })) };
+  return { locale: useLocale(), locales: useOfferedLocales().map((code) => ({ code, label: t(code) })) };
 }

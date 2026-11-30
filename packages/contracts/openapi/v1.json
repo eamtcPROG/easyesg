@@ -3900,6 +3900,40 @@
         ]
       }
     },
+    "/api/v1/locales": {
+      "get": {
+        "description": "FR-63. The locales whose catalogue is built and whose registration is published, in the build’s order. Changed without a deploy; a change is served within seconds. Where no registration is readable, the source locale alone.",
+        "operationId": "LocalesController_read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The offered locales.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/OfferedLocalesResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Read the offered locales",
+        "tags": [
+          "localization"
+        ]
+      }
+    },
     "/api/v1/notifications": {
       "get": {
         "description": "The notices addressed to the caller that are still in their centre — not dismissed, not withdrawn — each with its title and text in the negotiated language and a link to what raised it. Read state is the caller’s own: a colleague reading the same notice leaves it unread here.",
@@ -15203,6 +15237,31 @@
           "to",
           "migratedAt",
           "fields"
+        ]
+      },
+      "OfferedLocalesResponseDto": {
+        "type": "object",
+        "properties": {
+          "locales": {
+            "type": "array",
+            "example": [
+              "ro",
+              "en",
+              "ru"
+            ],
+            "description": "Every offered locale, the source locale always among them.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ]
+            }
+          }
+        },
+        "required": [
+          "locales"
         ]
       },
       "NotificationItemResponseDto": {

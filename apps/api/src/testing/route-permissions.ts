@@ -212,6 +212,8 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'GET /content/help/articles': PERMISSION.PUBLIC,
   'GET /content/help/articles/:key': PERMISSION.PUBLIC,
   'GET /content/plans': PERMISSION.PUBLIC,
+  // Task 252: the locales offered — a visitor chooses a language too, so the same fourth kind.
+  'GET /locales': PERMISSION.PUBLIC,
   // Task 223: the cookie banner's answer — a visitor's with no session, a member's with theirs.
   'POST /legal/cookie-choices': PERMISSION.VISITOR,
   // Task 77: a request to support — a visitor's with no session, a member's naming their account and organization.

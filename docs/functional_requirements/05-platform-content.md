@@ -103,7 +103,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 
 ### FR-63 — A locale is registered by authoring its catalogue
 
-**Status.** Partial — delivered 6 (the registry, the three catalogues, the +40% harness), 67.5 (A-03's registration control), 67.16 (the offer reads the registration; the export dialogue honours it) · remaining 252 (the interface's language choices honour it), 73.8 (the fourth-locale rehearsal)
+**Status.** Partial — delivered 6 (the registry, the three catalogues, the +40% harness), 67.5 (A-03's registration control), 67.16 (the offer reads the registration; the export dialogue honours it), 252 (the interface's language choices and addresses honour it) · remaining 73.8 (the fourth-locale rehearsal)
 
 **Obligation.** The system shall allow an additional interface and export locale to be registered and populated without redesigning any screen, route or schema, with **Romanian (source), English and Russian live at MVP**, each separately authored and never machine-translated, and no architectural limit. A new locale is a catalogue file plus a build.
 
@@ -111,7 +111,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 |---|---|
 | **Actors** | PA registers (A-03). A translator authors the catalogue. |
 | **Traces** | UC-73, UC-14, UC-48 · NFR-4, NFR-23, NFR-25 · OQ-42, OQ-43 · entity *Locale registration* |
-| **Surfaces** | A-03 · `apps/web`'s `[locale]` segment · `packages/i18n`'s registry (`LOCALES`) · the `locale_registration` artefact |
+| **Surfaces** | A-03 · `apps/web`'s `[locale]` segment and its language choices · `GET /locales` · `packages/i18n`'s registry (`LOCALES`) · the `locale_registration` artefact |
 
 **Behaviour.**
 1. Three locales are live: `ro` (the source), `en` and `ru` (NFR-23, ratified 18 Aug 2026).
@@ -120,6 +120,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 4. A registration records which locales are offered for interface and export. The registry itself is `packages/i18n` (§6, *Locale registration*; AD-4's artefact table).
 5. Whether EFRAG publishes a translation of a VSME label is a property of each `(taxonomy version, locale)` and not of a locale alone (task-33.2 rows).
 6. A locale is offered only when both hold: its catalogue is in the build (`packages/i18n`'s registry) and its registration is published in the store. A built locale with no published registration is not offered, and a registration with no catalogue behind it is not offered either (the parity suite also fails, AC-5). Whether EFRAG translates a VSME label is `standing.json`'s, per taxonomy version and locale (item 5), so the registration carries no flag for it (182/46).
+7. The tenant interface reads the offer through `GET /locales`, with no session. An address in a built locale that is not offered is the same address in the source locale, and the language choices of every screen rendered per request list the offered locales; the prerendered marketing home and the legal pages that share its layout list every built locale, and a choice not offered lands on the source locale (§12.5.6's task-252 row).
 
 **Configuration-held values.** `locale-registration.global.json`: `ro` (source), `en` and `ru`, each `{ code, source }` — the `efragTranslation` flag that duplicated `standing.json` was removed by 67.16. `LOCALE_OFFER` reads it; publication refuses a registration it could not read.
 
@@ -131,13 +132,14 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 - **AC-3** Given the English or Russian text of any publication, then it is separately authored and signed off, not machine-translated. *(source: FR text; NFR-23)*
 - **AC-4** Given the console, then it renders in Romanian with no locale in its URLs. *(source: OQ-42)*
 - **AC-5** Given a locale added to the registry with no catalogue behind it, then the parity suite fails. *(source: FR-64; OQ-43)*
-- **AC-6** Given a locale whose catalogue is in the build and whose registration is published, then it is offered. Given either one missing, then it is not. *(source: §12.5.6 task-182 content row, 182/46)* Met for the export dialogue's languages by 67.16; for the interface's own language choices, unmet until 252.
+- **AC-6** Given a locale whose catalogue is in the build and whose registration is published, then it is offered. Given either one missing, then it is not. *(source: §12.5.6 task-182 content row, 182/46)* Met for the export dialogue's languages by 67.16, and by 252 for the interface's language choices on every screen rendered per request and for its addresses; the prerendered public zone lists every built locale by decision (§12.5.6's task-252 row (3)).
 
 **History.**
 - 18 Aug 2026 · project owner · Romanian, English and Russian live at MVP, Russian separately authored · `architecture.md` §17.1 and OQ-3; NFR-23; `actors.md` OQ-9
 - 19 Aug 2026 · architecture.md OQ-43 · a new locale is a catalogue file plus a build, not a pure configuration task; the property NFR-4 protects is kept · `architecture.md` OQ-43; FR-63 row; NFR-25 amended
 - 19 Aug 2026 · architecture.md OQ-42 · the console ships Romanian only, i18n-ready · `architecture.md` OQ-42
 - 5 Oct 2026 · project owner · a locale is offered when its catalogue is built and its registration published; the `efragTranslation` flag is dropped; the fourth-locale rehearsal gets a task row · §12.5.6 task-182 content row (182/46)
+- 30 Nov 2026 · project owner · the offer is read with no session at `GET /locales`; the proxy keeps addresses inside it; the dynamic groups' language choices and S-27's three list it; the public zone keeps every built locale · §12.5.6 task-252 row
 - 18 Nov 2026 · project owner · one function decides the offer and reads the registration; it fails to the source locale alone; the interface's language choices are a task of their own (252) · §12.5.6 task-67.16 row
 
 ### FR-64 — No untranslated key reaches a user

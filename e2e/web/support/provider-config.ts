@@ -4,7 +4,7 @@ import { Client } from 'pg';
 
 /**
  * Publishes a configuration entry for the browser e2e (task 24) — an `identity_provider`'s, since task 67.10 a
- * `notification_category`'s, and since task 75 the `legal_controller` — the
+ * `notification_category`'s, since task 75 the `legal_controller`, and since task 252 the `locale_registration` — the
  * same three statements `ConfigurationPublisher.publish` runs, restated here because the api
  * under test is a separate process whose publisher has no route until A-18 (task 67). Wire
  * literals are pinned on purpose, as everywhere in the suites: a renamed table or kind must
@@ -26,6 +26,7 @@ const KIND = {
   IDENTITY_PROVIDER: 'identity_provider',
   NOTIFICATION_CATEGORY: 'notification_category',
   LEGAL_CONTROLLER: 'legal_controller',
+  LOCALE_REGISTRATION: 'locale_registration',
 } as const;
 type Kind = (typeof KIND)[keyof typeof KIND];
 /** The publisher's unbounded validity literal — PostgreSQL canonicalises it to `(,)`. */
@@ -144,11 +145,25 @@ export const snapshotNotificationCategory = (scope: string): Promise<SlotSnapsho
 /** The platform operator the legal documents name (task 75), which A-21 publishes and S-30 reads. */
 export const snapshotLegalController = (): Promise<SlotSnapshot> => snapshotEntry(KIND.LEGAL_CONTROLLER, 'global');
 
+/** Which built locales the platform offers (task 252), which the proxy and every dynamic group's language choice read. */
+export const snapshotLocaleRegistration = (): Promise<SlotSnapshot> =>
+  snapshotEntry(KIND.LOCALE_REGISTRATION, 'global');
+
+/** Offers exactly these locales, Romanian the source — `readLocaleRegistration`'s shape (task 67.16). */
+export async function publishLocaleRegistration(codes: readonly string[]): Promise<void> {
+  await publishEntry({
+    kind: KIND.LOCALE_REGISTRATION,
+    scope: 'global',
+    payload: { locales: codes.map((code) => ({ code, source: code === 'ro' })) },
+  });
+}
+
 /** The seed file a kind's scope is published from — `<kind with dashes>.<scope>.json`, as the loader reads it. */
 const SEED_FILE_PREFIX = {
   [KIND.IDENTITY_PROVIDER]: 'identity-provider',
   [KIND.NOTIFICATION_CATEGORY]: 'notification-category',
   [KIND.LEGAL_CONTROLLER]: 'legal-controller',
+  [KIND.LOCALE_REGISTRATION]: 'locale-registration',
 } as const satisfies Record<Kind, string>;
 
 /** Puts a snapshot back under its original publisher; the committed seed only where nothing was in force. */

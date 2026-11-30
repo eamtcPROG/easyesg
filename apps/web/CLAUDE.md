@@ -83,7 +83,7 @@ Two rules hold around that seam (post-close review, 20 Aug 2026 — iftamaster's
 - **Ambient request context is assembled at the seam, never at call sites.** the seam (`send` in `api-client.ts`) resolves the locale itself and puts it on `Accept-Language`; an action repeating
   `await getLocale()` is the violation. Since task 22 the access token is the second piece:
   read from the sealed session cookie inside the seam, attached as the bearer whenever a
-  session exists — and **never rotated there** (see the session trap below) — `detachedApi`, which withholds both, has one caller, `proxy.ts`'s refresh exchange, which runs before a request scope exists.
+  session exists — and **never rotated there** (see the session trap below) — `detachedApi`, which withholds both, has two callers, each running before a request scope exists: `proxy.ts`'s refresh exchange, and since task 252 the offered locales (`server/data/locale-offer.ts`), a public read the proxy routes by.
 - **A response body is validated, never cast.** `readResultObject` / `readResultList` / `readProblemDocument` — `@easyesg/contracts`'s `outcome.ts` since task 23, read by `api-client.ts` — check the members they return, the way
   `VerificationEmailHandler.readEvent` does on the worker. A blind `as` reads a missing `object`
   as `undefined` and a screen renders that as *empty* — a silent wrong answer, not an error. An
@@ -517,6 +517,15 @@ conditional render, which is how it ends up half-suppressed on one screen.
   static page nobody is heading for should do the same; a link to a dynamic page is unaffected, its prefetch aborting
   cleanly.
 
+- **The locales offered are the platform's, and the proxy keeps every address inside them** (task 252; `architecture.md`
+  §12.5.6's task-252 row). `server/data/locale-offer.ts` reads `GET /locales` and holds it five seconds — per bundle, so the proxy and the pages each hold their own and may disagree for that long; the
+  proxy redirects a withdrawn locale's address to the source locale's and routes next-intl over the offer alone, so a
+  cookie or a browser preference naming a withdrawn locale is never negotiated to. **The language choices read it
+  through `shared/offered-locales.tsx`'s context**, which `OfferedLocalesScope` provides in `(app)`, `(help)` and
+  `(identity)`; anywhere else — the prerendered home and the legal pages — the context's default is every built locale,
+  by decision. **A new dynamic group with a language choice wraps its chrome in `OfferedLocalesScope`**, or it lists
+  every built locale and the proxy turns a withdrawn one back. A read failure offers every built locale and is not held.
+
 - **`proxy.ts` has two jobs and only one file.** Next accepts one proxy module; AD-9 needs the
   session tier there and next-intl needs locale negotiation there. They compose in one exported
   `proxy` function, locale first. The matcher excludes `api` — `src/app/api/[...path]` is the
@@ -548,9 +557,9 @@ conditional render, which is how it ends up half-suppressed on one screen.
     (read from its source, not assumed), so mutating the request first is what forwards it.
     `proxy.spec.ts` fails on exactly this reordering and on nothing else — verified by doing it.
   - **`detachedApi`, not `api`.** The proxy runs before Next establishes a request scope, so
-    `cookies()` and `getLocale()` have nothing to read. `REQUEST_CONTEXT.Detached` names that one
-    caller; anything else reaching for it is a call that has silently dropped the user's language
-    and identity.
+    `cookies()` and `getLocale()` have nothing to read. `REQUEST_CONTEXT.Detached` names its two
+    callers — this one and task 252's offer read; anything else reaching for it is a call that has
+    silently dropped the user's language and identity.
   - **The write is a `SessionJar`** because Next's two cookie-writing surfaces share no API. Only
     the jar differs between the proxy and an action — deciding whether to refresh, spending the
     single-use token exactly once, and reading a failure are one implementation in `session.ts`.
@@ -938,7 +947,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **264 files here are Client Components**, so the three
+  **265 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and
