@@ -745,7 +745,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   1. The invited person opens the link.
   2. They either create an account — by password or social provider — or link an existing one.
   3. On acceptance they gain the role the inviting Organization Administrator assigned, edit or view-only, scoped to that organization's reports.
-- **Exception flows:** Invitations are single-use and expire if unaccepted; a revoked invitation's link is invalid immediately (UC-61). **Added 13 Sep 2026 (task 142):** acceptance is refused, and the invitation left pending, where the organization is already over its seat ceiling or the ceiling cannot be read (FR-11's note).
+- **Exception flows:** Invitations are single-use and expire if unaccepted; a revoked invitation's link is invalid immediately (UC-61). **Added 13 Sep 2026 (task 142):** acceptance is refused, and the invitation left pending, where the organization is already over its seat ceiling or the ceiling cannot be read (FR-11's note). *Amended 30 Nov 2026 (task 54.2): the ceiling is the plan's, asked of the entitlement service, and the unreadable case is withdrawn (`architecture.md` §12.5.6's task-54.2 row (1)).*
 - **Business rules:** The invitation binds to the invited email address, so a social sign-in is accepted only where the provider asserts that same address.
 - **Related FRs:** FR-11
 - **Related UCs:** UC-01, UC-02, UC-60, UC-61
@@ -2851,6 +2851,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Business rules:** Reporting work already in progress is never lost to a quota block, and a report already started can always be finished and exported.
 - **Related FRs:** FR-102
 - **Note (13 Sep 2026, task 142):** the interim seat ceiling's block offers no upgrade path while no plan exists to upgrade to — step 3 deferred for that ceiling, recorded on FR-102.
+- **Note (30 Nov 2026, task 54.2):** the interim ceiling is deleted; every quota block — the seat gate included — is answered by the entitlement service, and step 3 stays deferred until a plan exists to upgrade to (task 63.1; `architecture.md` §12.5.6's task-54.2 row (4)).
 - **Related UCs:** UC-60, UC-100, UC-148
 
 ### UC-151 — Apply the downgrade data-retention rule

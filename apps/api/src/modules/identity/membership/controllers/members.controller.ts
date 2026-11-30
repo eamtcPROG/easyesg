@@ -1,5 +1,11 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Req, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { DEFAULT_ON_PAGE, MAX_ON_PAGE } from '@api/app/constants/pagination.constants';
+import { RequestListDto } from '@api/app/dto/request-list.dto';
+import { ResultListDto } from '@api/app/dto/result-list.dto';
+import { listWindowOf, pageCountOf } from '@api/app/dto/list-window';
+import { ListQueryInterceptor } from '@api/app/interceptors/list-query.interceptor';
+import type { Request } from 'express';
 import { ApiListResponse } from '@api/app/decorators/api-envelope.decorator';
 import { NO_CONTENT_RESPONSE } from '@api/app/interceptors/global-response.interceptor';
 import { ChangeMemberRoleRequestDto } from '../dto/change-member-role.request.dto';
@@ -40,15 +46,26 @@ export class MembersController {
   constructor(private readonly membershipService: MembershipService) {}
 
   @Get()
+  // An instance, not the class: see `AccessController` for what the class does to the application's boot.
+  @UseInterceptors(new ListQueryInterceptor())
   @ApiOperation({
     summary: 'List everyone with access to the active organization',
     description:
       'Answers "who can see our ESG data": every active member with their role, status and last ' +
-      'activity. Unpaginated by design — the collection is bounded by the organization’s seat ' +
-      'ceiling, which counts every member listed here. Pending invitations are a separate resource ' +
-      'and do not appear here.',
+      'activity, in the order they joined, one page at a time (task 54.2: no plan need bound the ' +
+      'collection). Pending invitations are a separate resource and do not appear here.',
   })
-  @ApiListResponse(MemberResponseDto, { status: 200, description: 'The organization’s members.' })
+  @ApiQuery({ name: 'page', required: false, type: Number, description: '1-based.' })
+  @ApiQuery({
+    name: 'onpage',
+    required: false,
+    type: Number,
+    description: `Rows per page, ${DEFAULT_ON_PAGE} unless given, at most ${MAX_ON_PAGE}. \`-1\` (all rows) is refused on this route.`,
+  })
+  @ApiListResponse(MemberResponseDto, {
+    status: 200,
+    description: 'One page of the organization’s members; `total` counts them all.',
+  })
   @ApiResponse({
     status: 403,
     description:
@@ -57,8 +74,14 @@ export class MembersController {
       '(problem type insufficient-role).',
     content: { 'application/problem+json': {} },
   })
-  async list(): Promise<MemberResponseDto[]> {
-    return (await this.membershipService.list()).map((member) => new MemberResponseDto(member));
+  async list(@Req() request: Request): Promise<ResultListDto<MemberResponseDto>> {
+    const window = listWindowOf(request.requestList ?? new RequestListDto());
+    const page = await this.membershipService.list(window);
+    return new ResultListDto({
+      objects: page.rows.map((member) => new MemberResponseDto(member)),
+      total: page.total,
+      totalpages: pageCountOf({ total: page.total, take: window.take }),
+    });
   }
 
   @Patch(':membershipId')

@@ -8,7 +8,8 @@ import { ACCESS_MESSAGES } from '../shared/access-messages';
  *
  * **The words carry the standing, not only the mark** (UX-102): *one left* and *none left* are in the
  * sentence, because `UsageCounter` marks the row and owns no text. No plan is named and no path is
- * linked — there is no plan until task 53 and nothing to upgrade to, which UX-50 permits to be absent.
+ * linked — nothing to upgrade to until task 63.1. Where the plan sets no ceiling (task 54.2) the counter
+ * states the seats held alone.
  *
  * A Server Component: it renders once per read and holds no state, so its catalogue stays out of the
  * bundle.
@@ -16,11 +17,13 @@ import { ACCESS_MESSAGES } from '../shared/access-messages';
 export async function SeatCounter({ region }: { readonly region: SeatRegion }) {
   const t = await getTranslations(`${ACCESS_MESSAGES}.seats`);
 
+  // No ceiling (task 54.2): the count alone, with nothing to warn about and no limit to state.
+  if (!region.bounded) {
+    return <UsageCounter standing={region.standing}>{t('counterUnbounded', { used: region.used })}</UsageCounter>;
+  }
+
   let text: string;
   switch (region.standing) {
-    case USAGE_STANDING.UNKNOWN:
-      text = t('counterUnknown');
-      break;
     case USAGE_STANDING.REACHED:
       text = t('counterReached', { used: region.used, limit: region.limit });
       break;

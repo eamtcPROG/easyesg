@@ -2,9 +2,10 @@ import { USAGE_STANDING } from '@easyesg/ui';
 import { describe, expect, it } from 'vitest';
 import { seatRegion } from './seats';
 
-describe('seatRegion (task 142; UX-50, UX-52)', () => {
+describe('seatRegion (tasks 142, 54.2; UX-50, UX-52)', () => {
   it('is within the ceiling while more than one seat remains', () => {
     expect(seatRegion({ allowance: 10, used: 4 })).toEqual({
+      bounded: true,
       standing: USAGE_STANDING.WITHIN,
       used: 4,
       limit: 10,
@@ -37,10 +38,8 @@ describe('seatRegion (task 142; UX-50, UX-52)', () => {
     expect(seatRegion({ allowance: 1, used: 1 }).standing).toBe(USAGE_STANDING.REACHED);
   });
 
-  it('reads an unreadable ceiling as unknown, keeping the count', () => {
-    expect(seatRegion({ allowance: null, used: 4 })).toEqual({
-      standing: USAGE_STANDING.UNKNOWN,
-      used: 4,
-    });
+  /** Task 54.2: a plan setting no ceiling — the null implementation's answer — leaves the count alone, with room. */
+  it('reads no allowance as no ceiling, keeping the count', () => {
+    expect(seatRegion({ used: 40 })).toEqual({ bounded: false, standing: USAGE_STANDING.WITHIN, used: 40 });
   });
 });

@@ -662,7 +662,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 3. Acceptance needs a session. The signed-in account's address must be the invited one; a social sign-in as any other address, and an existing session for any other address, are the same refusal (`design_spec.md` S-03; UC-15).
 4. On acceptance the membership is created at the invited role, scoped to that organization, and the session's `active_organization_id` is written to it (task-26.2 row).
 5. An address that is already an **active** member consumes the invitation, leaves the member's role untouched, and succeeds. A **removed** member's row is reactivated at the invited role (task-26.2 row; §6.5, task 25.1).
-6. The seat ceiling is checked only where acceptance creates or restores a membership. It refuses only an organization already over its ceiling — one that lowered the value after issuing — and rolls the acceptance back whole, so the invitation stays pending and the same link works afterwards. The invitee's refusal carries no `limit` or `used` (task-142 row).
+6. The seat gate is checked only where acceptance creates or restores a membership, through the entitlement service's `org.seats.max` with the seats the invitation's organization holds as `held`, asked from the use case because the session is bound to the acceptor's current organization (FR-102; §12.5.6's task-54.2 row (2)). It refuses only an organization already over its ceiling — one whose plan was reduced after issuing — and rolls the acceptance back whole, so the invitation stays pending and the same link works afterwards. The invitee's refusal carries no `limit` or `used` (task-142 row (a)).
 7. Acceptance is throttled at 5 attempts per 15 minutes per (IP, account); a sixth is 429 while the person the invitation names is unaffected. The refusals are thrown after the commit so the attempt row survives (task-26.2 row; task-141 row).
 8. A signed-in reader is never told to sign in. The remedy under an unusable link is their own home page, or, where the session ended while accepting, sign-in carrying the way back to the invitation (task-114 row).
 9. An invitee who registers through a provider completes setup first and returns to the invitation (FR-2).
@@ -671,13 +671,12 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - Signed in as another address → 403 `invitation-address-mismatch`
 - Spent, withdrawn, lapsed or unmatched → 410 `invitation-not-acceptable`, carrying `standing` (expired · consumed · revoked · unknown)
 - Organization over its seat ceiling → 409 `entitlement-quota-exceeded`
-- Seat ceiling unreadable → 503 `seat-allowance-unavailable`
 - Too many attempts → 429 `rate-limited`
 - No session → 401 `authentication-required`
 
 **Effects.** A `membership` row (or a reactivated one), the invitation marked consumed, and the session's active organization changed.
 
-**Configuration-held values.** The seat ceiling is `seat-allowance.global.json` (FR-57). The invitation's 7 days is a §12.5.6 value.
+**Configuration-held values.** The seat ceiling is plan data under `org.seats.max` (FR-85, FR-102); the configured `seat-allowance.global.json` was deleted by task 54.2. The invitation's 7 days is a §12.5.6 value.
 
 **Boundaries.** Issuing, resending and revoking is FR-57. The membership's role changes are FR-58.
 
@@ -699,6 +698,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - 13 Sep 2026 · project owner · acceptance is refused, and the invitation left pending, over the seat ceiling or where it cannot be read · §12.5.6 task-142 row; UC-15
 - 14 Sep 2026 · project owner · a provider-registered invitee completes setup first · §12.5.6 task-155 row (5)
 - 16 Sep 2026 · project owner · S-03's remedies fit the reader · §12.5.6 task-114 row
+- 30 Nov 2026 · project owner (task 54.2's batch) · the seat gate asks the entitlement service with the core's count; the unreadable-ceiling refusal is withdrawn · §12.5.6's task-54.2 row (1), (2)
 
 ### FR-12 — Several memberships, one active organization
 
@@ -767,8 +767,9 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 5. **Last activity** is recorded by the guard: once it has resolved the active membership and passed every refusal, it writes the request's instant to that member's row unless what is recorded is within five minutes of it, in its own short transaction. Any signed-in request in that organization counts, a poll included; a request acting for no organization, and a refused one, record nothing (§12.5.6, *A member's last activity*). A member who has never been active shows as not signed in yet.
 6. The person's name is the derived display name (UX-137), derived a second time in SQL so the sorted value is the rendered value (task-140 row).
 7. Removed members are not listed (`design_spec.md` S-16, the prototype's *Restore* declined).
+8. `GET /members` and `GET /invitations`, the two collections behind the union, are pages too — §6.8's `page` and `onpage`, 25 by default, at most 100, all rows refused — each in the order it already had (§12.5.6's task-54.2 row (1)). The seat ceiling once bounded them and no longer does.
 
-**Refusals.** Not OA → 403 `insufficient-role`; no active membership → 403 `membership-required`; all rows requested → 400.
+**Refusals.** Not OA → 403 `insufficient-role`; no active membership → 403 `membership-required`; all rows requested → 400, on all three lists.
 
 **Boundaries.** Seat counts are FR-57's. Changing a role is FR-58, removal FR-59, promotion FR-60.
 
@@ -786,10 +787,11 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - 12 Sep 2026 · project owner · the person column is the derived name · task 139, 140 rows
 - 28 Sep 2026 · project owner · the guard records last activity at a five-minute grain · §12.5.6 *A member's last activity* row
 - 5 Oct 2026 · project owner · the recording is cited to a closed row appended after the fact, as task 130 was, and not to task 28 · §12.5.6 task-182 tracking row (182/157)
+- 30 Nov 2026 · project owner (task 54.2's batch) · `GET /members` and `GET /invitations` paginated, the seat ceiling no longer bounding them · §12.5.6's task-54.2 row (1)
 
 ### FR-57 — Invite, resend and revoke
 
-**Status.** Partial — delivered 26.1, 26.4, 141, 142 · remaining 54.2 (the ceiling becomes the plan's seat entitlement, with the upgrade path in its gate)
+**Status.** Built — delivered 26.1, 26.4, 141, 142, 54.2 (the ceiling is the plan's seat entitlement; the collection paginated). The upgrade path in its gate is FR-102's.
 
 **Obligation.** The system shall allow a user to be invited by email with an edit or view-only role, an unacted invitation to be resent, and an invitation to be revoked, with revocation invalidating the outstanding link immediately.
 
@@ -797,7 +799,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 |---|---|
 | **Actors** | OA alone. The invitee acts through FR-11. |
 | **Traces** | UC-60, UC-61 · UC-148, UC-150 (the quota path) · BR-ACC-2 · UX-50, UX-52 · `architecture.md` AD-5, OQ-30 and §12.5.6's task-26.1, task-141, task-142 rows · NFR-64, NFR-79 · entity *Invitation* |
-| **Surfaces** | S-16 (the invitation dialogue, `?panel=invite`; the seat region; the gate) · `GET /invitations` · `POST /invitations` (201 · 400 · 409 · 429 · 503) · `POST /invitations/{id}/email` (204 · 404 · 429) · `DELETE /invitations/{id}` (204 · 404) · `GET /access/seats` |
+| **Surfaces** | S-16 (the invitation dialogue, `?panel=invite`; the seat region; the gate) · `GET /invitations` · `POST /invitations` (201 · 400 · 409 · 429) · `POST /invitations/{id}/email` (204 · 404 · 429) · `DELETE /invitations/{id}` (204 · 404) · `GET /access/seats` |
 
 **Inputs.** An address and a role, `editor` or `viewer`. Organization Administrator is not invitable: it is granted to an existing member (FR-60).
 
@@ -808,24 +810,25 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 4. An address held by an **active member** is refused with 409 `already-member`; one holding a **pending invitation**, lapsed included, with 409 `invitation-outstanding`. A partial unique index on (organization, lower(address)) where pending makes it the database's rule. A duplicate is never a silent resend (task-26.1 rows).
 5. The invitation email is written in the invited address's account email language where one exists, and in the inviting administrator's negotiated locale otherwise, resolved once at issue and stored (task-26.1 rows; task 52.3).
 6. Issue and resend draw on **one** allowance: 5 mails per 15 minutes to one address from one organization. A refusal costs nothing and a refused issue rolls its own attempt back. The key is (organization, address) with no IP, because the caller is a named administrator and what is rationed is a mailbox (task-141 row).
-7. A **seat ceiling** is counted over active members plus pending invitations, lapsed ones included. It is enforced at issue and at membership creation. The check follows the insert, so an address already outstanding is still refused as the collision it is, and a transaction-scoped advisory lock per organization keeps two invitations at the last seat from both committing. An absent or malformed ceiling refuses with 503 and S-16 says invitations are paused (task-142 row).
-8. At the ceiling the invitation form is not offered; the dialogue carries the gate in its place, naming revoking an invitation or removing someone as the way out. One seat left shows the approaching-limit warning against the counter (`design_spec.md` S-16; UX-52).
+7. A **seat** is an active member or a pending invitation, lapsed ones included, and the seats held are counted by the core and passed to the entitlement service's `org.seats.max` as `held` (FR-102; §12.5.6's task-54.2 row (2)). It is checked at issue and at membership creation. The check follows the insert, so an address already outstanding is still refused as the collision it is, and a transaction-scoped advisory lock per organization keeps two invitations at the last seat from both committing. With no ceiling answered — billing off, and billing on until task 54.5 — no seat block is reachable. The configured ceiling and its 503 when unreadable were deleted by task 54.2 (row (1)).
+8. `GET /invitations` is a page, §6.8's `page` and `onpage` — 25 a page by default, at most 100, `-1` refused — in issuance order, lapsed invitations included; so is `GET /members` (FR-56). The ceiling once bounded both and no longer does (§12.5.6's task-54.2 row (1)).
+9. At the ceiling the invitation form is not offered; the dialogue carries the gate in its place, naming revoking an invitation or removing someone as the way out. One seat left shows the approaching-limit warning against the counter (`design_spec.md` S-16; UX-52).
 
 **Refusals.**
 - Malformed address, or a role not invitable → 400 `validation-failed`
 - Address already an active member → 409 `already-member`
 - Invitation already outstanding → 409 `invitation-outstanding`
 - Ceiling reached → 409 `entitlement-quota-exceeded`, carrying `limit` and `used`
-- Ceiling unreadable → 503 `seat-allowance-unavailable`
+- `onpage=-1` on the list → 400
 - Mail budget spent → 429 `rate-limited`
 - Invitation not outstanding (accepted or revoked) → 404 `not-found`
 - Not OA → 403 `insufficient-role`
 
 **Effects.** One `invitation` row per invitation, an outbox event per mail, and a field-change row for each issue and resend.
 
-**Configuration-held values.** `seat-allowance.global.json`: `seats` 10, an interim operational bound and not the Free plan's cap, which stays a commercial decision (`use_cases.md` OQ-8). One `global` scope, no per-organization override. Task 54.2 deletes the artefact (§12.5.6 task-142 row).
+**Catalogue-held values.** The seat ceiling is plan data under `org.seats.max` (FR-85); its value is a commercial decision (`use_cases.md` OQ-8). The interim `seat-allowance.global.json` (10) was deleted by task 54.2 (§12.5.6's task-54.2 row (1)).
 
-**Boundaries.** Accepting is FR-11. The Free plan's cap on users and the upgrade path of the gate are FR-102's, with the upgrade path deferred until a plan exists (§12.5.6 task-142 row (b)). The seat meter on S-17 counts differently and is reconciled by 54.2.
+**Boundaries.** Accepting is FR-11. The Free plan's cap on users and the upgrade path of the gate are FR-102's, with the upgrade path deferred until a plan exists (§12.5.6 task-142 row (b)). S-17's seat meter keeps this definition of a seat (§12.5.6's task-54.2 row (2)).
 
 **Acceptance criteria.**
 - **AC-1** Given an address that is not a member or invited, when an invitation is issued with role editor or viewer, then it is created, a mail is queued and the invitation appears on S-16. *(source: FR text; UC-60)*
@@ -835,13 +838,15 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - **AC-5** Given a role of organization_administrator, then issue is refused with 400. *(source: `design_spec.md` S-16; UC-64)*
 - **AC-6** Given a 6th issue or resend to one address from one organization in 15 minutes, then 429 is answered, and another organization inviting that address is unaffected. *(source: §12.5.6 task-141 row)*
 - **AC-7** Given members plus pending invitations at the ceiling, then issue is 409 with `limit` and `used`, and a lapsed invitation counts. *(source: §12.5.6 task-142 row)*
-- **AC-8** Given an absent or malformed ceiling, then issue is 503 and S-16 says invitations are paused. *(source: §12.5.6 task-142 row (3))*
-- **AC-9** Given a plan seat entitlement, then the ceiling is that entitlement and the gate offers the upgrade path. *(source: UX-50; FR-102)* Unmet until 54.2.
+- **AC-8** ~~Given an absent or malformed ceiling, then issue is 503 and S-16 says invitations are paused.~~ *Struck 30 Nov 2026: the configured ceiling and its fail-closed refusal are deleted (§12.5.6's task-54.2 row (1)).*
+- **AC-9** Given a plan seat entitlement, then the ceiling is that entitlement and the gate offers the upgrade path. *(source: UX-50; FR-102)* The ceiling since 54.2; the upgrade path unmet until 63.1.
+- **AC-10** Given more pending invitations than one page holds, then `GET /invitations` answers a page and the total, and `onpage=-1` is refused. *(source: §12.5.6's task-54.2 row (1))*
 
 **History.**
 - 25 Aug 2026 · project owner · a resend rotates the token; the email language; both collisions refused with their resolving action · §12.5.6 task-26.1 rows
 - 12–13 Sep 2026 · project owner · the mail throttle, keyed (organization, address) over both routes · §12.5.6 task-141 row; FR-57's index note
 - 12–13 Sep 2026 · project owner · the seat ceiling as configuration, a lapsed invitation holds a seat, fail closed · §12.5.6 task-142 row
+- 30 Nov 2026 · project owner (task 54.2's batch) · the configured ceiling deleted and the collection paginated; a seat counted by the core and passed to the entitlement service · §12.5.6's task-54.2 row (1), (2)
 
 ### FR-58 — Change a member's role
 

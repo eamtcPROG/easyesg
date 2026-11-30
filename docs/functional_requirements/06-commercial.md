@@ -12,7 +12,7 @@ Part 6 of the twelve parts of [`functional_requirements.md`](../functional_requi
 
 Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1 (§6 of this part). Entities held here: §7 of this part.
 
-**Where this part stands.** Billing is scheduled last in `task.md`, after the free-tier pilot (task 48). The only sub-steps of this part's tasks scheduled before the pilot are 54.1 … 54.3 (the entitlement port, its null implementation, the checks at the seams, the billing-off job) and 62.1 and 62.4 (the metering table and the events the adoption metrics read), and almost none of billing is built. What exists is a port and one interim ceiling: the entitlement port's interface (`apps/api/src/contracts/entitlement.port.ts`) with no implementation, the thirteen empty `modules/billing/*` modules, and task 142's seat ceiling, which is configuration and deliberately not an entitlement (`architecture.md` §12.5.6's task-142 row). Every block below says which of its behaviour is built. Where a block names no wire outcome, none is built, and the block states only what a source states. Everything a tester needs that no source decided was settled by the owner on 5 Oct 2026, and each block cites the task-182 row that records it.
+**Where this part stands.** Billing is scheduled last in `task.md`, after the free-tier pilot (task 48). The only sub-steps of this part's tasks scheduled before the pilot are 54.1 … 54.3 (the entitlement port, its null implementation, the checks at the seams, the billing-off job) and 62.1 and 62.4 (the metering table and the events the adoption metrics read), and almost none of billing is built. What exists is the entitlement port (`apps/api/src/contracts/entitlement.port.ts`) with its null implementation, bound in both billing modes until 54.5 (task 54.1), the checks at its seams with `EntitlementGuard` (task 54.2), and otherwise empty `modules/billing/*` modules. Task 142's interim seat ceiling is deleted: a seat is now checked through the port (`architecture.md` §12.5.6's task-54.2 row). Every block below says which of its behaviour is built. Where a block names no wire outcome, none is built, and the block states only what a source states. Everything a tester needs that no source decided was settled by the owner on 5 Oct 2026, and each block cites the task-182 row that records it.
 
 **Who acts.** The Billing Operator (BO) defines the catalogue in A-09 (`actors.md` §5). The Organization Administrator (OA) alone runs the commercial side of a tenant: plan and usage status, the subscription lifecycle, orders, the billing account and invoices. The editor and view-only roles hold no commercial authority (`actors.md` §5: the RC column is empty for every commercial row). The system (SYS) evaluates entitlements, emits metering events and reduces entitlement. The Platform Administrator has no authority over the catalogue or any subscription (`actors.md` §5).
 
@@ -70,12 +70,12 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 1. An entitlement is a **key** held as catalogue data in `billing` (182/59, 182/68), not a TypeScript list and not a method per feature (AD-5). The keys named in the sources are `report.export.pdf`, `org.entities.max`, `org.seats.max`, `api.calls.monthly` and `module.comprehensive` (`architecture.md` §4.6).
 2. Adding a gated capability later is adding a key, not changing plan logic (UC-90, NFR-17).
 3. The structure supports concurrent pricing units: per-seat, per-report, per-API-call, per-managed-supplier (NFR-10). Only the first three are among the seven named entitlements.
-4. Keys follow the dotted pattern of the keys above. The names of the keys for *reports in total*, the other export formats and *support tier* are settled in task 53.2's batch, and a key holds one of three kinds of value: a **switch**, a **ceiling** or a **tier** (182/68). The five-key TypeScript list in `entitlement.port.ts` (`ENTITLEMENT_KEYS`) contradicts keys being data and is deleted by task 54.1.
+4. Keys follow the dotted pattern of the keys above. *Reports in total* is `org.reports.max` and the Excel export `report.export.xlsx`, named by task 54.2 for its seams and adopted by task 53.2 (`architecture.md` §12.5.6's task-54.2 row (3)); the names of the keys for the other export formats and *support tier* are settled in task 53.2's batch, and a key holds one of three kinds of value: a **switch**, a **ceiling** or a **tier** (182/68). The five-key TypeScript list in `entitlement.port.ts` (`ENTITLEMENT_KEYS`) contradicts keys being data and is deleted by task 54.1.
 5. The entitlements an organization actually holds are the plan version's plus its subscription's additive overrides (AD-5, FR-145). An organization with no subscription holds the Free plan's currently published version (FR-90; 182/57).
 6. **Reports in total** (182/79). The entitlement counts the reports the organization holds, in total: not per fiscal year and not per billing cycle. A report deleted under FR-210 no longer counts, having left every list and route (an assumption recorded in the task-182 row).
 7. **A ceiling carries a warning band**: data on the entitlement, defaulting to one unit remaining (182/70; FR-99 item 8).
 
-**Catalogue-held values.** Entitlements are plan-version data, as item 1 states (182/59). The interim seat ceiling (`config/seed/seat-allowance.global.json`, 10) is *not* an entitlement and is deleted by task 54.2 (FR-102).
+**Catalogue-held values.** Entitlements are plan-version data, as item 1 states (182/59). The interim seat ceiling (`config/seed/seat-allowance.global.json`, 10) was deleted by task 54.2: a seat is now `org.seats.max`'s (FR-102).
 
 **Boundaries.** There is no customer-facing API product at MVP, though `api.calls.monthly` exists as a key (`architecture.md` OQ-23). Free-plan seat and Standard quota values are an open commercial decision (`use_cases.md` OQ-8).
 
@@ -88,6 +88,7 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 
 **History.**
 - 5 Oct 2026 · project owner · keys are catalogue data holding a switch, a ceiling or a tier; *reports per period* renamed *reports in total* and counted in total · §12.5.6 task-182 billing-catalogue row (182/68, 79)
+- 30 Nov 2026 · project owner (task 54.2's batch) · `org.reports.max` and `report.export.xlsx` named for the seams, task 53.2 adopting them · §12.5.6's task-54.2 row (3)
 
 ### FR-86 — Prices per plan version, currency and billing cycle
 
@@ -513,7 +514,7 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 
 ### FR-99 — One central entitlement service
 
-**Status.** Not started — remaining 54.1 (the port and its null implementation), 54.2, 54.3. The port's interface exists in `apps/api/src/contracts/entitlement.port.ts` and `EntitlementGuard` is not registered (`apps/api/src/app.module.ts:39`).
+**Status.** Partial — delivered 54.1 (the port's null implementation, bound in both billing modes until 54.5), 54.2 (`EntitlementGuard` and the checks at the seams), 54.3 (the billing-off job green across the core suite) · remaining 54.5 (the billing implementation).
 
 **Obligation.** The system shall answer every gated action through a central entitlement service returning allow, deny or allow-with-warning.
 
@@ -534,14 +535,14 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 4. The decision is served from an in-process cache per `api` container, keyed by organization and an entitlement snapshot version. Invalidation is a version poll of a single-row table with Redis pub/sub as the fast path (§11.4).
 5. **Billing unreachable:** the last-known-good snapshot serves. It is open for keys already granted and closed for new purchases (AD-5; NFR-49).
 6. **`BILLING_ENABLED=false`:** the null implementation grants everything (AD-5; §11.4).
-7. How "grants everything" is represented in a decision, and what then bounds the unpaginated member and invitation lists, is task 54.2's, recorded by the sources as its decision (`architecture.md` §12.5.6's task-142 row (c)).
+7. "Grants everything" is a decision of the kind *allow* and nothing else: no `limit` stands for *unbounded*. The member and invitation lists it no longer bounds are paginated (`architecture.md` §12.5.6's task-54.2 row (1), answering the task-142 row's point (c)).
 8. A decision is `allow_with_warning` when consumption of a ceiling key is inside the key's **warning band** and short of the ceiling. The band is data on the entitlement, defaulting to one unit remaining (the S-16 precedent), and its numbers are set in task 53.2 (182/70).
 
 **Refusals.** A `deny` blocks the gated action. For a quota key the built precedent is 409 `entitlement-quota-exceeded` (FR-102).
 
 **Configuration-held values.** The entitlement keys and their values are plan-version data (FR-85).
 
-**Boundaries.** The interim seat ceiling is not routed through this service until task 54.2 (BR-ENT-1 note, §4). The call sites are enumerated by task 54.2. The decision latency is NFR-41.
+**Boundaries.** The seat gate is routed through this service since task 54.2, with the seats counted by the core and passed as `held` (`architecture.md` §12.5.6's task-54.2 row (2)). The call sites are enumerated in `apps/api/src/testing/entitlement-seams.ts` (row (3)). The decision latency is NFR-41.
 
 **Acceptance criteria.**
 - **AC-1** Given any gated action, then it resolves through the one service and the service returns exactly one of the three outcomes. *(source: FR text; BR-ENT-1)*
@@ -549,16 +550,18 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 - **AC-3** Given a decision from cache, then p95 is at most 20 ms, and at most 100 ms on a cache miss. *(source: NFR-41)*
 - **AC-4** Given `BILLING_ENABLED=false`, then every check allows and UC-17 … UC-48 pass. *(source: AD-5; NFR-1)*
 - **AC-5** Given the billing context unreachable mid-session, then keys already granted still allow and a new purchase is refused. *(source: NFR-49, whose chaos test this is)*
-- **AC-6** Given a ceiling key with consumption inside its warning band and short of the ceiling, then the decision is allow-with-warning. *(source: §12.5.6 task-182 billing-catalogue row, 182/70)* Unmet until 53.2 and 54.2.
+- **AC-6** Given a ceiling key with consumption inside its warning band and short of the ceiling, then the decision is allow-with-warning. *(source: §12.5.6 task-182 billing-catalogue row, 182/70)* Unmet until 53.2 sets the bands; since 54.2 an `allow_with_warning` admits the request and adds §6.8's `WARNING` message (§12.5.6's task-54.2 row (4)).
 - **AC-7** Given an organization with no subscription, then decisions are computed from the Free plan's currently published version. *(source: §12.5.6 task-182 billing-catalogue row, 182/57)* Unmet until 54.5.
 
 **History.**
 - 5 Oct 2026 · project owner · a warning band is data on the entitlement; an organization with no subscription is answered from Free · §12.5.6 task-182 billing-catalogue row (182/57, 70)
+- 30 Nov 2026 · project owner (task 54.1's question) · the null implementation is bound in both billing modes until 54.5 · §12.5.6's task-54.1 row
+- 30 Nov 2026 · project owner (task 54.2's batch) · grants everything is *allow* alone, and the lists it no longer bounds are paginated; a seat is counted by the core and passed to the port · §12.5.6's task-54.2 row (1), (2)
 
 
 ### FR-100 — Gating logic lives outside the gated capability
 
-**Status.** Not started — remaining 54.1, 54.2
+**Status.** Built — delivered 54.1, 54.2
 
 **Obligation.** The system shall hold gating logic outside the gated capability, so that a new plan or a changed quota never requires a change to the feature being gated.
 
@@ -571,15 +574,16 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 **Behaviour.**
 1. A gated handler carries the decorator and nothing else about plans: the capability contains no gating logic (§6.2).
 2. The guard runs after the tenant binding is made, since it reads per-organization subscription state (`apps/api/src/app/guards/tenant-transaction.guard.ts` docblock).
-3. The seams at which a quota bites — report creation, export, entity count, user count — are enumerated by task 54.2. Enumerating them is that task's deliverable, so a plan limit cannot become advisory by omission. Inline comparatives are not a seam: they are free on every plan (FR-45; 182/67).
+3. The seams at which a quota bites are enumerated (task 54.2; `architecture.md` §12.5.6's task-54.2 row (3)): `POST /reports` under `org.reports.max`, `POST /entities` under `org.entities.max`, `POST /reports/{id}/exports` under `report.export.pdf` or `report.export.xlsx` by the format asked, and the invitation's issue and acceptance under `org.seats.max`. A route's key is declared with `@RequiresEntitlement` and listed in `apps/api/src/testing/entitlement-seams.ts`, which a hermetic spec holds equal to the decorated surface, so a plan limit cannot become advisory by omission. **Not seams at MVP:** organization creation (182/13), the manual reminder (task 50.3), and inline comparatives, which are free on every plan (FR-45; 182/67).
 
 **Acceptance criteria.**
 - **AC-1** Given a new plan, or a changed quota, then no code in any gated feature changes. *(source: FR text; NFR-17)*
 - **AC-2** Given a gated route, then the capability's own code names an entitlement key and no plan, price or quota. *(source: FR text; §6.2)*
-- **AC-3** Given the seams task 54.2 enumerates, then the prior-period read is not among them. *(source: §12.5.6 task-182 billing-catalogue row, 182/67)* Unmet until 54.2.
+- **AC-3** Given the seams task 54.2 enumerates, then the prior-period read is not among them. *(source: §12.5.6 task-182 billing-catalogue row, 182/67)* Met by task 54.2.
 
 **History.**
 - 5 Oct 2026 · project owner · inline comparatives are not gated by any plan · §12.5.6 task-182 billing-catalogue row (182/67)
+- 30 Nov 2026 · project owner (task 54.2's batch) · the seams and their keys enumerated; organization creation and the manual reminder are not seams · §12.5.6's task-54.2 row (3)
 
 
 ### FR-101 — Warn before a limit is reached
@@ -613,49 +617,52 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 
 ### FR-102 — A quota block informs, offers a way out, and never loses work
 
-**Status.** Partial — delivered 142.1 (the seat ceiling enforced), 142.2 (the entitlement gate and counter components), 142.3 (S-16's seat region and gate) · remaining 54.2 (the general quota path; the seat block's upgrade path), 63.1 (the path's destination)
+**Status.** Partial — delivered 142.1 (the seat gate), 142.2 (the entitlement gate and counter components), 142.3 (S-16's seat region and gate), 54.2 (the seat gate through the entitlement service; the general quota path) · remaining 63.1 (the upgrade path's destination)
 
-**Obligation.** On a quota-exceeded action the system shall block it, state which limit was reached and what the current plan allows, offer the upgrade path, and shall never discard reporting work in progress or prevent a started report from being finished and exported. **For the interim seat ceiling the upgrade-path clause is deferred, not met:** no plan exists to upgrade to until tasks 53 and 63, so the block names a way out the reader can take instead (withdraw an invitation, or remove someone's access).
+**Obligation.** On a quota-exceeded action the system shall block it, state which limit was reached and what the current plan allows, offer the upgrade path, and shall never discard reporting work in progress or prevent a started report from being finished and exported. **The upgrade-path clause is deferred, not met:** no plan exists to upgrade to until tasks 53 and 63, so the seat block names a way out the reader can take instead (withdraw an invitation, or remove someone's access), and every other block offers a path only when the decision carries one.
 
 | | |
 |---|---|
-| **Actors** | SYS blocks. OA meets the seat block (the organization-administrator role alone invites). The invitee meets the acceptance refusal. |
+| **Actors** | SYS blocks. OA meets the seat block (the organization-administrator role alone invites). The invitee meets the acceptance refusal. An editor or OA meets a block at report creation or export; an OA at entity creation. |
 | **Traces** | UC-150, UC-60, UC-15 · UX-50, UX-51 · BR-ENT-2 · D-12 · `use_cases.md` OQ-8 |
-| **Surfaces** | S-16's seat region and gate · `POST /invitations` · `POST /invitations/acceptance` · `GET /access/seats` |
+| **Surfaces** | S-16's seat region and gate · `POST /invitations` · `POST /invitations/acceptance` · `GET /access/seats` · `POST /reports` · `POST /entities` · `POST /reports/{id}/exports` |
 
 **Behaviour.**
-1. *The seat ceiling (built).* It is the `seat_allowance` artefact in the configuration store, one `global` scope, value 10 (`config/seed/seat-allowance.global.json`). 10 is an interim operational bound and **not** the Free plan's cap (`architecture.md` §12.5.6's task-142 row (1); `use_cases.md` OQ-8 stays open).
-2. A seat is an active membership or a pending invitation, **lapsed invitations included**. The count is the union S-16 lists, so the screen and the gate cannot disagree (task-142 row (2)).
-3. The issue gate checks after the insert, serialised per organization by a transaction-scoped advisory lock, so two simultaneous invitations at the last seat cannot both commit. `held` includes the invitation just inserted; the refusal's `used` excludes it (`issue-invitation.use-case.ts:140-146`).
-4. Acceptance checks only where it creates or restores a membership. It converts a counted invitation into a counted member, so it refuses only an organization already over its ceiling, for example one that lowered the value after issuing (task-142 row, consequences).
-5. **Fail closed.** An absent or malformed artefact (not a whole number of at least one) refuses both writes (task-142 row (3); `seat-ceiling.ts` `readSeatAllowance`).
+1. *The seat gate.* It is the `org.seats.max` key, asked of the entitlement service (FR-99) with the seats the core has counted as `held` (`architecture.md` §12.5.6's task-54.2 row (2)). Task 142's configured ceiling (`seat_allowance`, 10) is deleted (row (1)). With billing off, and with billing on until task 54.5, the null implementation answers every key with *allow* and no ceiling, so no seat block is reachable; the plan's value is `use_cases.md` OQ-8, which stays open.
+2. A seat is an active membership or a pending invitation, **lapsed invitations included**. The count is the union S-16 lists, so the screen and the gate cannot disagree, and S-17 and the metered seat count keep this definition (task-142 row (2); task-54.2 row (2)).
+3. The issue gate checks after the insert, serialised per organization by a transaction-scoped advisory lock, so two simultaneous invitations at the last seat cannot both commit. `held` includes the invitation just inserted; the refusal's `used` excludes it.
+4. Acceptance checks only where it creates or restores a membership, and asks about the **invitation's** organization from its use case, not through `EntitlementGuard`, whose bound organization is the acceptor's current one (task-54.2 row (2)). It converts a counted invitation into a counted member, so it refuses only an organization already over its ceiling, for example one whose plan was reduced after the invitation was issued.
+5. *Fail closed is withdrawn* (task-54.2 row (1)): an in-process port has no unreadable state, so the `seat-allowance-unavailable` refusal and S-16's *invitations paused* arm are deleted. An unreachable billing context is FR-99 behaviour 5's, AD-5's degradation rule.
 6. The block states the limit reached, what the organization is allowed and the current consumption, and names a way out (UX-50; task-142 row (b)). The invitee's refusal carries no `limit` or `used`: a link holder is not a member (task-142 row (a)).
-7. *The general quota path (unbuilt).* A deny on any other gated action blocks it, states the limit and what the plan allows, and offers the upgrade path (UC-150).
+7. *The general quota path (built, task 54.2).* A gated route carries `@RequiresEntitlement` and `EntitlementGuard` asks the service before the handler runs (FR-100). A ceiling denied blocks with 409 `entitlement-quota-exceeded`, carrying `limit` and `used`; a switch denied — a capability the plan does not include — blocks with 403 `entitlement-not-granted`. Either carries the upgrade path's key when the decision has one, which none does until 63.1 (task-54.2 row (4)).
 8. Reporting work in progress is never lost to a quota block, and a started report can always be finished and exported. Quota gates apply at creation boundaries, never mid-task (UX-51; BR-ENT-2).
-9. `GET /access/seats` answers the ceiling in force (`allowance`, null when it cannot be read) and the seats held, to the organization-administrator role only.
+9. `GET /access/seats` answers the seats held and, where the service answers a ceiling, the ceiling as `allowance`; with no ceiling the member is absent, and S-16 states the seats held with no limit. It answers the organization-administrator role only.
 
 **Refusals.**
-- Invitation beyond the ceiling → 409 `entitlement-quota-exceeded`, with `limit` and `used` extension members (`seat.errors.ts:36`, message key `identity.seats.allowance_reached`)
-- Acceptance into an organization already over its ceiling → 409 `entitlement-quota-exceeded`, no extension members; the invitation stays pending and the same link works once a seat is freed (`seat.errors.ts:60`, `identity.seats.acceptance_refused`)
-- The ceiling cannot be read → 503 `seat-allowance-unavailable`, on both gates (`seat.errors.ts:78`, `identity.seats.unavailable`)
+- Invitation beyond the ceiling → 409 `entitlement-quota-exceeded`, with `limit` and `used` extension members (message key `identity.seats.allowance_reached`)
+- Acceptance into an organization already over its ceiling → 409 `entitlement-quota-exceeded`, no extension members; the invitation stays pending and the same link works once a seat is freed (`identity.seats.acceptance_refused`)
+- Another gated action past its ceiling → 409 `entitlement-quota-exceeded`, with `limit` and `used`
+- A gated action the plan does not include → 403 `entitlement-not-granted`
 - `GET /access/seats` by another role → 403 `insufficient-role`; no membership → 403 `membership-required`
 
-**Configuration-held values.** `config/seed/seat-allowance.global.json`: `{ "seats": 10 }`, kind `seat_allowance`, scope `global`. **Task 54.2 deletes it** with its constants, and replaces its source with an `org.seats.max` check; `SeatAllowanceUnavailableError`, its problem type and S-16's paused arm go with it if AD-5's degradation rule replaces fail-closed.
+**Catalogue-held values.** The ceilings and switches are plan-version data (FR-85). `config/seed/seat-allowance.global.json` was deleted by task 54.2 (task-54.2 row (1)).
 
-**Boundaries.** A seat is not yet what S-17's counter counts (*active users* from the metering stream; the artboard draws a pending invitation among the free seats). The disagreement is recorded and is task 54.2's with S-17 (`design_spec.md` S-17 note, 13 Sep 2026). The Free plan's seat cap and Standard's quotas are `use_cases.md` OQ-8. The invitation use cases are FR-57's.
+**Boundaries.** The Free plan's seat cap and Standard's quotas are `use_cases.md` OQ-8. The invitation use cases are FR-57's. The member and invitation lists the ceiling once bounded are paginated (FR-57).
 
 **Acceptance criteria.**
-- **AC-1** Given an organization holding as many seats as its ceiling, when an Organization Administrator issues an invitation, then it is refused with 409 `entitlement-quota-exceeded` carrying `limit` and `used`, and no invitation is stored. *(source: §12.5.6 task-142 row; archived task 142.1)*
+- **AC-1** Given an organization holding as many seats as its ceiling, when an Organization Administrator issues an invitation, then it is refused with 409 `entitlement-quota-exceeded` carrying `limit` and `used`, and no invitation is stored. *(source: §12.5.6 task-142 row; archived task 142.1; task-54.2 row (2))*
 - **AC-2** Given a lapsed invitation, then it still holds a seat until it is revoked. *(source: §12.5.6 task-142 row (2))*
 - **AC-3** Given an organization over its ceiling, when an invitee accepts, then it is refused with 409 `entitlement-quota-exceeded` with no `limit` or `used`, and the invitation is still usable once a seat is freed. *(source: task-142 row (a); archived 142.1)*
-- **AC-4** Given the ceiling cannot be read, then an invitation and an acceptance are each refused with 503 `seat-allowance-unavailable`. *(source: task-142 row (3))*
+- **AC-4** ~~Given the ceiling cannot be read, then an invitation and an acceptance are each refused with 503 `seat-allowance-unavailable`.~~ *Struck 30 Nov 2026: fail closed is withdrawn with the configured ceiling (task-54.2 row (1)).*
 - **AC-5** Given two simultaneous invitations at the last seat, then exactly one commits. *(source: task-142 row, consequences)*
 - **AC-6** Given the seat block, then it states the limit, what the organization is allowed and the current consumption, offers **no** upgrade path, and names revoking an invitation or removing someone's access. *(source: FR-102 note of 13 Sep 2026; task-142 row (b))*
-- **AC-7** Given any quota block, then no reporting work in progress is discarded and a started report can be finished and exported. *(source: FR text; BR-ENT-2; UX-51)* Unmet until 54.2 for gated actions other than seats.
-- **AC-8** Given a quota block on a gated action other than the seat ceiling, then it states the limit reached, what the plan allows and the upgrade path. *(source: FR text; UX-50)* Unmet until 54.2 and 63.1.
+- **AC-7** Given any quota block, then no reporting work in progress is discarded and a started report can be finished and exported. *(source: FR text; BR-ENT-2; UX-51)* Met since 54.2: the gates sit at creation boundaries alone.
+- **AC-8** Given a quota block on a gated action other than the seat gate, then it states the limit reached, what the plan allows and the upgrade path. *(source: FR text; UX-50)* The limit and the allowance since 54.2; the upgrade path unmet until 63.1.
+- **AC-9** Given a gated action the plan does not include, then it is refused with 403 `entitlement-not-granted`. *(source: §12.5.6's task-54.2 row (4))*
 
 **History.**
 - 13 Sep 2026 · project owner (task 142's batch; the S-16 decision of 12 Sep 2026) · the upgrade-path clause is deferred for the interim seat ceiling, not met; UX-50 does not itself permit its absence · `architecture.md` §12.5.6's task-142 row (b); `design_spec.md` S-16; `use_cases.md` UC-150 note
+- 30 Nov 2026 · project owner (task 54.2's batch) · the configured ceiling and its fail-closed refusal deleted, the lists it bounded paginated; a seat keeps S-16's definition, counted by the core and passed to the service; a switch denied is 403 `entitlement-not-granted` · `architecture.md` §12.5.6's task-54.2 row (1), (2), (4)
 
 ### FR-103 — Which content falls outside a reduced entitlement
 
@@ -1016,7 +1023,7 @@ These are the index §4.3 rules for this part, with their identifiers unchanged 
 
 | Rule | Statement | Held in |
 |---|---|---|
-| BR-ENT-1 | An entitlement check returns exactly one of allow, deny, allow-with-warning, and is answered by the central service. *(Until task 54.2, the interim seat ceiling is answered by a configured artefact and deliberately not by the service: `architecture.md` §12.5.6's task-142 row.)* | FR-99, FR-100 |
+| BR-ENT-1 | An entitlement check returns exactly one of allow, deny, allow-with-warning, and is answered by the central service. *(Since task 54.2 the seat gate is answered by the service too, the core counting the seats it passes: `architecture.md` §12.5.6's task-54.2 row (2).)* | FR-99, FR-100 |
 | BR-ENT-2 | A quota block never discards work in progress, and a started report can always be finished and exported. | FR-102 |
 | BR-ENT-3 | On reduced entitlement, the entities and reports retained are selected deterministically — most recently active retained — and the outcome is shown before the change takes effect. | FR-103 |
 | BR-ENT-4 | No disclosure content is deleted on lapse, downgrade, suspension or entitlement reversal; out-of-entitlement content becomes read-only and previously generated documents stay downloadable. | FR-104, FR-136, FR-141, D-13 |

@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import { Injectable } from '@nestjs/common';
 import { toLocale, type Locale } from '@easyesg/i18n';
 import { emailIdentityKey } from '@api/modules/identity/account/domain/email-address';
@@ -62,27 +63,37 @@ export class InvitationStoreRepository
 {
   protected readonly entity = 'identity.invitation' as never;
 
-  async listPending(): Promise<PendingInvitation[]> {
+  async listPending(window: ListWindow): Promise<ListPage<PendingInvitation>> {
     // Ordered by issuance so S-16's list is stable across a resend — which moves `issued_at`, and
     // would reorder the list under the reader if this ordered by that instead. `id` breaks the tie
-    // deterministically, as `listActiveMembers` does.
+    // deterministically, as `listActiveMembers` does, so a page boundary never shows a row twice.
     //
     // No expiry predicate, deliberately: this collection must publish exactly what
     // `invitation_pending_address_key` constrains, or an administrator gets a 409 for a row they
-    // cannot see.
-    const rows = await this.manager.query<InvitationRow[]>(
-      `SELECT ${INVITATION_COLUMNS} FROM identity.invitation
-        WHERE status = $1 ORDER BY created_at, id`,
-      [INVITATION_STATUS.PENDING],
-    );
+    // cannot see. Paged since task 54.2 (§12.5.6's task-54.2 row (1)), the count beside the window
+    // so an empty page past the end still says how many there are.
+    const [rows, counts] = await Promise.all([
+      this.manager.query<InvitationRow[]>(
+        `SELECT ${INVITATION_COLUMNS} FROM identity.invitation
+          WHERE status = $1 ORDER BY created_at, id LIMIT $2 OFFSET $3`,
+        [INVITATION_STATUS.PENDING, window.take, window.skip],
+      ),
+      this.manager.query<{ total: number }[]>(
+        `SELECT count(*)::int AS total FROM identity.invitation WHERE status = $1`,
+        [INVITATION_STATUS.PENDING],
+      ),
+    ]);
 
-    return rows.map((row) => ({
-      id: row.id,
-      invitedEmail: row.invited_email,
-      role: row.role,
-      issuedAt: row.issued_at,
-      expiresAt: row.expires_at,
-    }));
+    return {
+      rows: rows.map((row) => ({
+        id: row.id,
+        invitedEmail: row.invited_email,
+        role: row.role,
+        issuedAt: row.issued_at,
+        expiresAt: row.expires_at,
+      })),
+      total: counts[0].total,
+    };
   }
 
   async findInvitation(invitationId: string): Promise<Invitation | null> {

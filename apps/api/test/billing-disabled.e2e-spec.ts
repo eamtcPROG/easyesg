@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 import { AppModule } from '../src/app.module';
+import { ENTITLEMENT_PORT, type EntitlementPort } from '../src/contracts/entitlement.port';
 import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import {
   BILLING_DATA_SOURCE,
@@ -55,6 +56,19 @@ describe(`billing context, BILLING_ENABLED=${String(billingEnabled)} (DR-1, NFR-
       // entity relation impossible to declare rather than merely forbidden.
       expect(resolveBilling).toThrow();
     }
+  });
+
+  /**
+   * AD-5's port answers in both modes (task 54.1). With billing off the null implementation is its answer for good
+   * (§11.4 step 6); with billing on it stands in until task 54.5 — at which point this case's billing-on arm changes
+   * with the binding, and the billing-off arm must not. A seam injecting the port resolves it from `contracts/` alone,
+   * so this is the boot that says the core can, in each mode.
+   */
+  it('answers the entitlement port, granting every key', async () => {
+    const entitlement = app.get<EntitlementPort>(ENTITLEMENT_PORT, { strict: false });
+    await expect(
+      entitlement.check({ organizationId: '0b6f3c1e-5a2d-4c8e-9f17-2d4b8a6e1c30', key: 'org.seats.max' }),
+    ).resolves.toEqual({ kind: 'allow' });
   });
 
   it('serves the compliance core’s own storage regardless', async () => {

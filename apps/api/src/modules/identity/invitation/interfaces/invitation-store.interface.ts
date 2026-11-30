@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import type { Locale } from '@easyesg/i18n';
 import type { AuthAttemptRecorder } from '@api/modules/identity/account/domain/auth-throttle';
 import type { Invitation, InvitedRole, PendingInvitation } from '../models/invitation.model';
@@ -39,7 +40,7 @@ export interface InvitationStore extends AuthAttemptRecorder {
    * re-invite for a row they cannot see and therefore cannot resend or revoke, which is a dead end
    * assembled from two individually reasonable decisions.
    */
-  listPending(): Promise<PendingInvitation[]>;
+  listPending(window: ListWindow): Promise<ListPage<PendingInvitation>>;
 
   /** By the invitation's own id. Null when it is another tenant's, which RLS makes the same thing. */
   findInvitation(invitationId: string): Promise<Invitation | null>;

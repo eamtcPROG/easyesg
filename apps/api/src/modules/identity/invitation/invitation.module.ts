@@ -3,9 +3,8 @@ import { PushHintOutboxRepository } from '@api/infrastructure/persistence/platfo
 import { Module, type Provider } from '@nestjs/common';
 import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
-import { SEAT_ALLOWANCE, type SeatAllowance } from '@api/contracts/seat-allowance.port';
+import { ENTITLEMENT_PORT, type EntitlementPort } from '@api/contracts/entitlement.port';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
-import { AccessModule } from '@api/modules/identity/access/access.module';
 import { InvitationBearerStoreRepository } from '@api/infrastructure/persistence/identity/invitation-bearer-store.repository';
 import { InvitationStoreRepository } from '@api/infrastructure/persistence/identity/invitation-store.repository';
 import { InvitationEmailHandler } from './consumers/invitation-email.handler';
@@ -69,9 +68,9 @@ const httpProviders: Provider[] = [
   },
   {
     provide: IssueInvitation,
-    inject: [INVITATION_STORE, SEAT_ALLOWANCE, CLOCK],
-    useFactory: (store: InvitationStore, seats: SeatAllowance, now: Clock) =>
-      new IssueInvitation(store, seats, now),
+    inject: [INVITATION_STORE, ENTITLEMENT_PORT, CLOCK],
+    useFactory: (store: InvitationStore, entitlement: EntitlementPort, now: Clock) =>
+      new IssueInvitation(store, entitlement, now),
   },
   {
     provide: ResendInvitation,
@@ -90,9 +89,9 @@ const httpProviders: Provider[] = [
   },
   {
     provide: AcceptInvitation,
-    inject: [INVITATION_BEARER_STORE, SEAT_ALLOWANCE, CLOCK],
-    useFactory: (store: InvitationBearerStore, seats: SeatAllowance, now: Clock) =>
-      new AcceptInvitation(store, seats, now),
+    inject: [INVITATION_BEARER_STORE, ENTITLEMENT_PORT, CLOCK],
+    useFactory: (store: InvitationBearerStore, entitlement: EntitlementPort, now: Clock) =>
+      new AcceptInvitation(store, entitlement, now),
   },
 ];
 
@@ -100,9 +99,9 @@ const httpProviders: Provider[] = [
 const workerProviders: Provider[] = [InvitationEmailHandler];
 
 @Module({
-  // `AccessModule` on the HTTP side for `SEAT_ALLOWANCE` (task 142): the issue and acceptance gates are HTTP writes, and
-  // the worker's one job here — sending the invitation email — takes no seat.
-  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [AccessModule],
+  // The seat gates reach `ENTITLEMENT_PORT`, which `billing/entitlement` provides application-wide (task 54.2), so the
+  // HTTP side imports nothing for them; the worker's one job here — sending the invitation email — takes no seat.
+  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [],
   controllers:
     mode === APP_MODE.WORKER ? [] : [InvitationsController, InvitationAcceptanceController],
   providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,

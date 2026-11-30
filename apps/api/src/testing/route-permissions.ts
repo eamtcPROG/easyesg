@@ -8,6 +8,7 @@ import {
   REQUIRES_ACCOUNT,
 } from '@api/modules/identity/membership/constants/membership.constants';
 import { IS_PUBLIC } from '@api/app/decorators/public.decorator';
+import { REQUIRED_ENTITLEMENT, type RequiredEntitlement } from '@api/app/constants/entitlement.constants';
 import { ADMITS_ACCOUNT_IN_SETUP } from '@api/modules/identity/session/constants/account-setup-gate.constants';
 import { ADMITS_PENDING_LEGAL_ACCEPTANCE } from '@api/modules/identity/session/constants/legal-acceptance-gate.constants';
 import { ADMITS_VISITOR } from '@api/modules/identity/session/constants/visitor-gate.constants';
@@ -47,11 +48,11 @@ import { ADMIN_ROLE } from '@api/modules/platform/admin/models/admin-session.mod
  * application; this needs even less, since it never builds the graph at all. Eight of the ten gates
  * run with no Docker and this one keeps that true.
  *
- * **What it deliberately does not check** is the *entitlement* axis (`@RequiresEntitlement`, task
- * 54's guard). Decided 27 Aug 2026 with the project owner: requiring an annotation before the guard
- * that reads it exists would put thirty-one assertions on the surface that nothing can verify, most
- * of them exemptions, and unverifiable annotations decay before their reader arrives. Authorization
- * and entitlement are two questions with two guards and two tasks.
+ * **What it deliberately does not check** is the *entitlement* axis — a second question with its own
+ * guard and its own table: `testing/entitlement-seams.ts` enumerates the routes that consume an
+ * entitlement (task 54.2), and `computeEntitlements` below is the walk its spec reads. Decided 27 Aug
+ * 2026 with the project owner, and still the shape: a key, or an exemption, on every row here would put
+ * assertions on the surface that say nothing, most of them exemptions.
  *
  * **This module is the table and the walk; the two gates over it live elsewhere.**
  * `route-permissions.spec.ts` is the hermetic one — it asserts that the surface *declares* what this
@@ -672,6 +673,18 @@ export function computeAuditActions(): Record<string, string | null> {
       | AuditDeclaration
       | undefined;
     return declaration?.action ?? null;
+  });
+}
+
+/**
+ * `method path` for every handler, mapped to the entitlement it declares with `@RequiresEntitlement`, or null (task
+ * 54.2; FR-100). Method-level only, as the guard reads it: a key names one action's consumption, and a class-level key
+ * would put it on a controller's reads too. `entitlement-seams.spec.ts` holds this equal to `ENTITLEMENT_SEAMS`.
+ */
+export function computeEntitlements(): Record<string, RequiredEntitlement | null> {
+  return mapSurface(({ handler }) => {
+    const required = Reflect.getMetadata(REQUIRED_ENTITLEMENT, handler) as RequiredEntitlement | undefined;
+    return required ?? null;
   });
 }
 

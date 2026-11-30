@@ -136,11 +136,11 @@
     "report-not-editable": {
       "title": "Raport blocat"
     },
+    "entitlement-not-granted": {
+      "title": "Nu este inclus în planul dumneavoastră"
+    },
     "entitlement-quota-exceeded": {
       "title": "Limită atinsă"
-    },
-    "seat-allowance-unavailable": {
-      "title": "Locurile nu pot fi verificate acum"
     },
     "validation-rules-unavailable": {
       "title": "Regulile de validare nu pot fi citite acum"
@@ -299,8 +299,7 @@
     },
     "seats": {
       "allowance_reached": "{limit, plural, =1 {Singurul loc al organizației este ocupat} one {Toate cele # locuri ale organizației sunt ocupate} few {Toate cele # locuri ale organizației sunt ocupate} other {Toate cele # de locuri ale organizației sunt ocupate}}, așa că invitația nu a fost trimisă. O invitație în așteptare ocupă un loc până este acceptată sau anulată, chiar dacă linkul ei a expirat — anulați o invitație sau retrageți accesul cuiva, apoi trimiteți din nou invitația.",
-      "acceptance_refused": "Organizația nu mai are locuri libere, așa că nu ați fost adăugat, iar invitația dumneavoastră rămâne valabilă. Cereți administratorului organizației să elibereze un loc, apoi deschideți din nou linkul din e-mail.",
-      "unavailable": "Nu am putut verifica acum câte locuri sunt ocupate în organizație, așa că nimic nu a fost trimis sau schimbat. Încercați din nou peste câteva minute."
+      "acceptance_refused": "Organizația nu mai are locuri libere, așa că nu ați fost adăugat, iar invitația dumneavoastră rămâne valabilă. Cereți administratorului organizației să elibereze un loc, apoi deschideți din nou linkul din e-mail."
     },
     "totp": {
       "reauthentication_failed": "Parola actuală nu este corectă, așa că schimbarea nu a fost făcută. Introduceți parola cu care vă autentificați acum și încercați din nou.",
@@ -1015,6 +1014,10 @@
       "payload_refused": "Conținutul nu poate fi citit de platformă — o regulă sau un factor are o formă pe care calculul ori verificarea n-ar înțelege-o —, așa că nimic nu a fost publicat. Corectați conținutul și publicați din nou.",
       "changed": "Un coleg a publicat o schimbare după ce ați deschis-o, așa că a dumneavoastră nu a fost salvată. Reîncărcați consola și refaceți schimbarea.",
       "family_unknown": "Nu există o asemenea familie de reguli, așa că nimic nu a fost publicat. Reîncărcați consola și alegeți una dintre familiile afișate."
+    },
+    "entitlement": {
+      "quota_exceeded": "Organizația a atins limita planului său, de {limit}, așa că nu s-a creat nimic. Eliminați ceva de care nu mai aveți nevoie sau întrebați administratorul organizației despre plan.",
+      "not_granted": "Planul organizației nu include această funcție, așa că acțiunea nu a fost efectuată. Întrebați administratorul organizației despre plan."
     }
   },
   "vocabulary": {

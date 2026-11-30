@@ -358,9 +358,9 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   collection must publish exactly what the index constrains or an administrator gets a 409 on a row
   they cannot see; and **nothing in 26.1 consults the clock** — expiry is derived at the point of
   use. `TenantRepository` gained a `protected get runner()`, because `writeOutboxEvent` needs the
-  request's `QueryRunner` and an `EntityManager` cannot express P-8. **The seat precondition is task
-  142's interim ceiling** (below), not an entitlement gate — that is task 54.2's, and it swaps the
-  source rather than adding a guard. **Since task 141** (13 Sep 2026) the two write routes share **one window over both**, keyed `invitation-mail:<organization>:<address>` at 5 per 15 min; without it they are an authenticated mail amplifier bounded only by task 71's edge limit. The address is the key because the
+  request's `QueryRunner` and an `EntityManager` cannot express P-8. **The seat precondition is the
+  seat gate** (below), checked in the use case through the entitlement port since task 54.2, not by
+  `EntitlementGuard`. **Since task 141** (13 Sep 2026) the two write routes share **one window over both**, keyed `invitation-mail:<organization>:<address>` at 5 per 15 min; without it they are an authenticated mail amplifier bounded only by task 71's edge limit. The address is the key because the
   mailbox is what is rationed — keyed per invitation id, a revoke-and-reinvite cycle would buy a fresh
   budget every time. A **success** spends it, like sign-in; a collision-refused issue rolls its own
   row back with the request and costs nothing, because no mail left (§12.5.6's task-26.1 row).
@@ -405,21 +405,36 @@ their second client's invitation with a tenant already bound.
   compact list format — `@UseInterceptors(new ListQueryInterceptor())`, and **the `new` is
   required**: passing the class makes Nest inject its `(bounded, maxOnPage)` primitives and the
   application does not boot.
-- **The interim seat ceiling** (task 142; §12.5.6's task-142 row): `config/seed/seat-allowance.global.json`
-  read through `SEAT_ALLOWANCE` in `contracts/`, provided by `identity/access` and imported by
-  `identity/invitation`, whose two writes are the gates. Three things to know before touching it.
+- **The seat gate** (task 142, through the entitlement port since task 54.2; §12.5.6's task-54.2 row (2)).
   **A seat is an active member or a pending invitation, lapsed ones included**, counted by one
   statement (`persistence/identity/seat.queries.ts`) that the issue gate, the acceptance gate and
   `GET /access/seats` all call — `test/seats.e2e-spec.ts` holds it equal to `GET /access`'s
-  unfiltered total. **Both gates check after their write with one predicate**
-  (`withinSeatAllowance`): the issue counts its own insert under a transaction-scoped advisory lock,
-  so two invitations at the last seat cannot both commit; the acceptance moves no count, so it
-  refuses only an organization already over its ceiling, and it **throws inside the bearer
-  transaction on purpose** — the consume and the grant must roll back, and a seat refusal is not a
-  guess, so it must spend no throttle budget. **It fails closed**: an absent or malformed artefact
-  answers both writes `503 seat-allowance-unavailable`, while the read answers `allowance: null`.
-  The refusal is `entitlement-quota-exceeded`, the type task 54.2 will raise — which, with the
-  port, is what makes that task a change of source that deletes the artefact rather than extends it.
+  unfiltered total. **Both gates count after their write and pass the count to `ENTITLEMENT_PORT`
+  as `held`** under `org.seats.max`; the port compares it with the plan's ceiling and counts
+  nothing itself. The issue counts its own insert under a transaction-scoped advisory lock, so two
+  invitations at the last seat cannot both commit; the acceptance moves no count, so it refuses only
+  an organization already over its ceiling, asks about the **invitation's** organization from its
+  use case — the session is bound to the acceptor's current one, which `EntitlementGuard` would read
+  — and it **throws inside the bearer transaction on purpose**: the consume and the grant must roll
+  back, and a seat refusal is not a guess, so it must spend no throttle budget. A deny is 409
+  `entitlement-quota-exceeded` with `limit` and `used` from the decision. `GET /access/seats`
+  answers `allowance` only where the port answers a ceiling; with the null implementation there is
+  none and no seat block is reachable. The configured `seat_allowance` artefact and its fail-closed
+  503 were deleted with task 54.2 (row (1)).
+- **`EntitlementGuard` and `@RequiresEntitlement`** (task 54.2; §12.5.6's task-54.2 row (3) … (5)):
+  applied by the decorator at the route, never as an `APP_GUARD`, so it runs after the tenant binding **and after
+  the role gate** — put `@RequiresEntitlement` above `@RequiresRole` on a method, since the lower decorator's guard
+  runs first; a viewer refused by role is never told about the plan. Its key is a constant in the seam's own module,
+  or `{ byBody, keys }` where a body field chooses it (the export's format), read before validation.
+  The gated routes are `POST /reports` (`org.reports.max`), `POST /entities` (`org.entities.max`)
+  and `POST /reports/{id}/exports` (`report.export.pdf` or `report.export.xlsx` by the format
+  asked), **enumerated in `src/testing/entitlement-seams.ts`**, which a hermetic spec holds equal to
+  the decorated surface. A ceiling denied is 409 `entitlement-quota-exceeded` with `limit` and
+  `used`; a switch denied is 403 `entitlement-not-granted`; `allow_with_warning` admits the request
+  and adds §6.8's `WARNING` message. Organization creation and the manual reminder are not seams. A suite needing a
+  deny or a warning overrides `ENTITLEMENT_PORT` through `Test.createTestingModule` — `test/entitlement-seams.e2e-spec.ts`
+  scripts one, `test/seats.e2e-spec.ts` uses `src/testing/fake-entitlement.ts`'s ceiling — because the shipped null
+  implementation never denies.
 
 **Reporting core**
 
@@ -996,9 +1011,7 @@ FR-55 requires be retained. `core.field_change.actor_id` set the precedent at ta
 
 **A schema gate over a migration that did not apply is a false green.** A migration that fails to compile (a backtick inside a SQL comment is enough) leaves `db:invariants` passing, because the table is not there to fail on. Check the table exists before believing the invariants. 
 
-**Not built yet, and do not assume otherwise**: **one of the four edge
-guards** — `EntitlementGuard` (task 54; `AdminRealmGuard` shipped with task 67.3 and `AuditInterceptor` with task 67.4,
-both under Identity above) — no `billing` body, and `platform/metering` a module shell, `platform/audit` holding only
+**Not built yet, and do not assume otherwise**: no `billing` body beyond AD-5's null implementation (`billing/entitlement`, task 54.1 — bound in both billing modes until 54.5, `@Global` so the core reaches it by its token), and `platform/metering` a module shell, `platform/audit` holding only
 the log's vocabulary.
 
 **Read the module tree and `src/testing/route-permissions.ts` rather than a list here.** That table
@@ -1949,7 +1962,9 @@ that true: if you add or edit a rule, add its fixture in the same change. A rule
   *choice* reviewable in one place instead of inferred from a decorator three directories away.
   Since task 28.2 a route declaring none fails `route-permissions.spec.ts`, so "closed by default"
   is a gate rather than a review property.
-- Gate it with `@RequiresEntitlement(key)` or record why it needs no key.
+- Gate it with `@RequiresEntitlement(key)` or record why it needs no key. A gated route also takes its line in
+  `src/testing/entitlement-seams.ts`, whose spec fails a decorated route the list omits and a listed one that is not
+  decorated (task 54.2).
 - **No `default:` on a request DTO's `@ApiProperty`/`@ApiPropertyOptional`.** openapi-typescript
   treats a property carrying a default as always present and emits it **required**, so the generated
   client obliges every caller to send a field the schema's own `required` list omits. State the

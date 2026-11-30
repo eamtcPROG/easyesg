@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import type { MembershipStore } from '../interfaces/membership-store.interface';
 import {
   MEMBERSHIP_ROLE,
@@ -28,23 +29,23 @@ export class FakeMembershipStore implements MembershipStore {
     return this.rows;
   }
 
-  listActiveMembers(): Promise<OrganizationMember[]> {
-    return Promise.resolve(
-      this.rows
-        .filter((row) => row.status === MEMBERSHIP_STATUS.ACTIVE)
-        .map((row) => ({
-          membershipId: row.id,
-          accountId: row.accountId,
-          email: `${row.accountId}@example.md`,
-          givenName: null,
-          familyName: null,
-          role: row.role,
-          status: row.status,
-          lastActiveAt: row.lastActiveAt,
-          joinedAt: row.createdAt,
-        })),
-    );
+  listActiveMembers(window: ListWindow): Promise<ListPage<OrganizationMember>> {
+    const members: OrganizationMember[] = this.rows
+      .filter((row) => row.status === MEMBERSHIP_STATUS.ACTIVE)
+      .map((row) => ({
+        membershipId: row.id,
+        accountId: row.accountId,
+        email: `${row.accountId}@example.md`,
+        givenName: null,
+        familyName: null,
+        role: row.role,
+        status: row.status,
+        lastActiveAt: row.lastActiveAt,
+        joinedAt: row.createdAt,
+      }));
+    return Promise.resolve({ rows: members.slice(window.skip, window.skip + window.take), total: members.length });
   }
+
 
   findMembership(membershipId: string): Promise<Membership | null> {
     return Promise.resolve(this.rows.find((row) => row.id === membershipId) ?? null);

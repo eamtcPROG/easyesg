@@ -2,7 +2,9 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, P
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { NO_CONTENT_RESPONSE } from '@api/app/interceptors/global-response.interceptor';
+import { RequiresEntitlement } from '@api/app/decorators/requires-entitlement.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
+import { REPORTS_ENTITLEMENT_KEY } from '../constants/entitlement.constants';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   CreateReportRequestDto,
@@ -36,11 +38,9 @@ import { ReportService } from '../services/report.service';
  * moves a pin by an explicit migration run — so a field for one would make "never moves silently" a
  * convention. The database agrees: `esg_app` holds no `UPDATE` privilege on either column.
  *
- * **Recorded deferral: no entitlement gate until task 54.** `basic_and_comprehensive` is the paid
- * scope (`problem_overview.md` §6.1 row 15) and nothing here checks a plan for it; `apps/api
- * /CLAUDE.md` requires the key or the reason, and this is the reason. **The reminder route falls
- * under the same deferral** (task 50.3): whether any plan limits a reminder is task 54's to say, with
- * the rest of this controller's keys.
+ * **Creating a report consumes `org.reports.max`** (task 54.2; §12.5.6's task-54.2 row (3)), reports in total, and
+ * nothing else here takes a key: the reminder consumes nothing a plan sells, and `basic_and_comprehensive` as a sold
+ * scope is task 81.1's `module.comprehensive`.
  */
 @ApiTags('report')
 @Controller('reports')
@@ -85,6 +85,8 @@ export class ReportsController {
   }
 
   @Post()
+  // Above the role gate, so that gate runs first: a member refused by role is never told about the plan.
+  @RequiresEntitlement(REPORTS_ENTITLEMENT_KEY)
   @RequiresRole(MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.EDITOR)
   @ApiOperation({
     summary: 'Create the report for a reporting period (UC-18)',
@@ -96,8 +98,16 @@ export class ReportsController {
   @ApiObjectResponse(ReportResponseDto, { status: 201, description: 'The report created.' })
   @ApiResponse({ status: 404, description: 'No such reporting period in the active organization.' })
   @ApiResponse({
+    status: 403,
+    description: 'The organization’s plan does not include reports (problem type entitlement-not-granted).',
+    content: { 'application/problem+json': {} },
+  })
+  @ApiResponse({
     status: 409,
-    description: 'The period already has a report, its entity is archived, or the period is locked.',
+    description:
+      'The period already has a report, its entity is archived, or the period is locked. ' +
+      'Or the organization’s plan allows no more (problem type entitlement-quota-exceeded, with limit and used ' +
+      'members).',
   })
   async create(@Body() body: CreateReportRequestDto): Promise<ReportResponseDto> {
     // Passed through as it arrived, absent field included: the default is a statement about the

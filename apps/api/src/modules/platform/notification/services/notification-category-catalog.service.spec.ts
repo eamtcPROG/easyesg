@@ -14,7 +14,7 @@ import { NotificationCategoryCatalog } from './notification-category-catalog.ser
 /**
  * The category catalogue, read from configuration and failing closed (task 49.1; §12.5.6's task-49.1 row).
  *
- * Two halves, on `SeatAllowanceService`'s spec's reasoning: what the reader does with a payload an operator
+ * Two halves: what the reader does with a payload an operator
  * can publish by mistake, and whether the **shipped** catalogue reads at all — and says what the owner
  * decided it says.
  */

@@ -569,7 +569,7 @@ export interface paths {
         };
         /**
          * List everyone with access to the active organization
-         * @description Answers "who can see our ESG data": every active member with their role, status and last activity. Unpaginated by design — the collection is bounded by the organization’s seat ceiling, which counts every member listed here. Pending invitations are a separate resource and do not appear here.
+         * @description Answers "who can see our ESG data": every active member with their role, status and last activity, in the order they joined, one page at a time (task 54.2: no plan need bound the collection). Pending invitations are a separate resource and do not appear here.
          */
         get: operations["MembersController_list"];
         put?: never;
@@ -653,7 +653,7 @@ export interface paths {
         };
         /**
          * List the active organization’s outstanding invitations
-         * @description The other half of "who can see our ESG data": people invited but not yet joined. Unpaginated by design — the collection is bounded by the organization’s seat ceiling, which counts every invitation listed here. An invitation whose link has lapsed still appears, because it is what holds the invited address; resending it restores a working link.
+         * @description The other half of "who can see our ESG data": people invited but not yet joined, in the order they were invited, one page at a time (task 54.2: no plan need bound the collection). An invitation whose link has lapsed still appears, because it is what holds the invited address; resending it restores a working link.
          */
         get: operations["InvitationsController_list"];
         put?: never;
@@ -777,7 +777,7 @@ export interface paths {
         };
         /**
          * How many people the organization may have, and how many seats are taken
-         * @description The seat ceiling in force and the seats held against it: every active member and every pending invitation, including invitations whose link has lapsed, which hold their seat until revoked. Inviting beyond the ceiling is refused, so this is what tells an administrator whether an invitation can be sent before they write one. When the ceiling cannot be read, allowance is null and the count is still answered.
+         * @description The ceiling the organization’s plan sets on seats, and the seats held against it: every active member and every pending invitation, including invitations whose link has lapsed, which hold their seat until revoked. Inviting beyond the ceiling is refused, so this is what tells an administrator whether an invitation can be sent before they write one. Where the plan sets no ceiling — billing disabled — allowance is absent and the count is the answer.
          */
         get: operations["AccessController_seats"];
         put?: never;
@@ -4135,10 +4135,10 @@ export interface components {
         };
         SeatConsumptionResponseDto: {
             /**
-             * @description How many people the organization may have — active members and pending invitations together. Null when the ceiling cannot be read right now; inviting and accepting are refused while it is, and the count below is still true.
+             * @description How many people the organization may have — active members and pending invitations together — as its plan sets it. Absent when the plan sets no ceiling, as with billing disabled: every invitation is then admitted, and the count below is the whole answer.
              * @example 10
              */
-            allowance: number | null;
+            allowance?: number;
             /**
              * @description Seats held now: every active member plus every pending invitation, including invitations whose link has lapsed — they hold their seat until revoked. Equals the unfiltered total of GET /access, because it counts the same rows.
              * @example 4
@@ -8343,14 +8343,19 @@ export interface operations {
     };
     MembersController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Rows per page, 25 unless given, at most 100. `-1` (all rows) is refused on this route. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The organization’s members. */
+            /** @description One page of the organization’s members; `total` counts them all. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8525,14 +8530,19 @@ export interface operations {
     };
     InvitationsController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Rows per page, 25 unless given, at most 100. `-1` (all rows) is refused on this route. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The outstanding invitations. */
+            /** @description One page of the outstanding invitations; `total` counts them all. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8587,7 +8597,16 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description The address already belongs to a member of this organization (problem type already-member), or an invitation to it is already outstanding (problem type invitation-outstanding) — resend or revoke that one instead. Two problem types rather than one, because the two have different resolutions and a client should not have to read the wording to tell them apart. Or every seat is taken (problem type entitlement-quota-exceeded, with limit and used members): active members and pending invitations together, lapsed invitations included, have reached the organization’s ceiling — withdraw an invitation or remove someone’s access first. An address already outstanding is still reported as outstanding, even at the ceiling. */
+            /** @description The organization’s plan holds no seats to invite into (problem type entitlement-not-granted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The address already belongs to a member of this organization (problem type already-member), or an invitation to it is already outstanding (problem type invitation-outstanding) — resend or revoke that one instead. Two problem types rather than one, because the two have different resolutions and a client should not have to read the wording to tell them apart. Or every seat the organization’s plan allows is taken (problem type entitlement-quota-exceeded, with limit and used members): active members and pending invitations together, lapsed invitations included, have reached the plan’s ceiling — withdraw an invitation or remove someone’s access first. An address already outstanding is still reported as outstanding, even at the ceiling. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8598,15 +8617,6 @@ export interface operations {
             };
             /** @description Too much invitation mail to this address from this organization in the window (task 141). The budget is per (organization, address) rather than per caller, because what it rations is mail to one mailbox — so another organization inviting the same person is unaffected, and so is this organization inviting somebody else. **It is shared with the resend route**: issuing and resending to one address draw on one allowance, so a revoke-and-reinvite cycle buys no fresh budget. Only delivered mail spends it; a refusal costs nothing. */
             429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description The seat ceiling cannot be read right now (problem type seat-allowance-unavailable), so no invitation is sent until it can. Nothing was created; try again shortly. */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8742,7 +8752,7 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description The organization already has more people than its seat ceiling allows, so no one more can join (problem type entitlement-quota-exceeded). The invitation is not used up: the same link works once an administrator frees a seat. An ordinary invitation never meets this — it held its seat from the moment it was sent. */
+            /** @description The organization already has more people than its plan’s seat ceiling allows, so no one more can join (problem type entitlement-quota-exceeded). The invitation is not used up: the same link works once an administrator frees a seat. An ordinary invitation never meets this — it held its seat from the moment it was sent. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8762,15 +8772,6 @@ export interface operations {
             };
             /** @description Too many acceptance attempts for this account in the window (problem type rate-limited, task 26.2). Try again later. */
             429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description The seat ceiling cannot be read right now (problem type seat-allowance-unavailable), so nobody is added until it can. Nothing changed; try again shortly. */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8831,7 +8832,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The ceiling, or null where it cannot be read, and the seats held. */
+            /** @description The ceiling, absent where the plan sets none, and the seats held. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -9024,6 +9025,24 @@ export interface operations {
             };
             /** @description An activity code the organization’s country does not register (problem type nace-code-unknown) — the classifier is CAEM Rev.2 for Moldova, 1:1 with NACE Rev.2 — a legal form it does not register (legal-form-unknown), a consolidated basis with nothing inside the boundary (consolidation-boundary-empty), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization’s plan does not include another entity (problem type entitlement-not-granted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization’s plan allows no more entities (problem type entitlement-quota-exceeded, with limit and used members). */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9633,6 +9652,15 @@ export interface operations {
                     };
                 };
             };
+            /** @description The organization’s plan does not include reports (problem type entitlement-not-granted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
             /** @description No such reporting period in the active organization. */
             404: {
                 headers: {
@@ -9640,7 +9668,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The period already has a report, its entity is archived, or the period is locked. */
+            /** @description The period already has a report, its entity is archived, or the period is locked. Or the organization’s plan allows no more (problem type entitlement-quota-exceeded, with limit and used members). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -11016,6 +11044,15 @@ export interface operations {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
                         object?: components["schemas"]["ExportResponseDto"];
                     };
+                };
+            };
+            /** @description The organization’s plan does not include exports in this format (problem type entitlement-not-granted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
                 };
             };
             /** @description No such report in the active organization. */

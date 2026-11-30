@@ -14,7 +14,9 @@ import {
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { NO_CONTENT_RESPONSE } from '@api/app/interceptors/global-response.interceptor';
+import { RequiresEntitlement } from '@api/app/decorators/requires-entitlement.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
+import { ENTITIES_ENTITLEMENT_KEY } from '../constants/entitlement.constants';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   type ConsolidationMemberRequestDto,
@@ -44,9 +46,8 @@ import { EntityService } from '../services/entity.service';
  * **No `DELETE`.** FR-20 archives, and UC-55 exists because prior filings must stay retrievable
  * after an entity is sold, merged or dissolved. There is no route that removes one.
  *
- * **Recorded deferral: no entitlement gate until task 54.** `apps/api/CLAUDE.md` requires the key
- * or the reason; this is the reason, and the open question it leaves is how many entities a plan
- * admits — UC-151's entitlement-reduced read-only state on S-13 is where that surfaces.
+ * **Creating an entity consumes `org.entities.max`** (task 54.2; §12.5.6's task-54.2 row (3)); no other route here
+ * takes a key. What a reduced entitlement makes read-only is UC-151's, on S-13, and task 54.6's.
  */
 @ApiTags('entity')
 @Controller('entities')
@@ -163,6 +164,8 @@ export class EntitiesController {
 
   @Post()
   @HttpCode(201)
+  // Above the role gate, so that gate runs first: a member refused by role is never told about the plan.
+  @RequiresEntitlement(ENTITIES_ENTITLEMENT_KEY)
   @RequiresRole(MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR)
   @ApiOperation({
     summary: 'Create a reporting entity',
@@ -180,6 +183,18 @@ export class EntitiesController {
       'boundary (consolidation-boundary-empty), or an ' +
       'identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO ' +
       'or an LEI (identifier-check-digits).',
+    content: { 'application/problem+json': {} },
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'The organization’s plan does not include another entity (problem type entitlement-not-granted).',
+    content: { 'application/problem+json': {} },
+  })
+  @ApiResponse({
+    status: 409,
+    description:
+      'The organization’s plan allows no more entities (problem type entitlement-quota-exceeded, with limit and ' +
+      'used members).',
     content: { 'application/problem+json': {} },
   })
   async create(

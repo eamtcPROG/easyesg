@@ -2,7 +2,7 @@ import type { SeatConsumption } from '@easyesg/contracts';
 import { USAGE_STANDING, type UsageStanding } from '@easyesg/ui';
 
 /**
- * S-16's seat region, read off the two numbers the API answers (task 142; UX-50, UX-52).
+ * S-16's seat region, read off the numbers the API answers (task 142; UX-50, UX-52; task 54.2's plan ceiling).
  *
  * **Pure, and computed once, in the section** (`section-compute-once`): the counter in the heading
  * and the invitation dialogue must agree about whether the organization is full, and two derivations
@@ -14,23 +14,31 @@ import { USAGE_STANDING, type UsageStanding } from '@easyesg/ui';
  * invited from another tab.
  */
 
-/** The standings a readable ceiling can be in — derived, so a standing added to the vocabulary lands here. */
-export type KnownSeatStanding = Exclude<UsageStanding, typeof USAGE_STANDING.UNKNOWN>;
+/** The standings a ceiling can put the region in — derived, so a standing added to the vocabulary lands here. */
+export type BoundedSeatStanding = Exclude<UsageStanding, typeof USAGE_STANDING.UNKNOWN>;
 
 /**
- * **A union rather than a nullable `limit`**, for `AccessRow`'s reason: with no readable ceiling
- * there is no limit and nothing remaining — questions that do not apply, not values that are absent
- * — so the part that draws the gate cannot be handed a region it would have to null-check.
+ * **A union rather than a nullable `limit`**, for `AccessRow`'s reason: with no ceiling there is no limit and nothing
+ * remaining — questions that do not apply, not values that are absent — so the part that draws the gate cannot be
+ * handed a region it would have to null-check. **No ceiling is a plan setting none** (task 54.2; §12.5.6's task-54.2
+ * row (1)) — AD-5's null implementation with billing off — and never *unreadable*: an in-process port has no
+ * unreadable state, so the *invitations paused* arm task 142 drew is gone. Room always remains, so its standing is
+ * *within*, and the counter states the count alone.
  */
-export type SeatRegion =
-  | { readonly standing: typeof USAGE_STANDING.UNKNOWN; readonly used: number }
-  | KnownSeatRegion;
+export type SeatRegion = UnboundedSeatRegion | BoundedSeatRegion;
 
-export interface KnownSeatRegion {
-  readonly standing: KnownSeatStanding;
+export interface UnboundedSeatRegion {
+  readonly bounded: false;
+  readonly standing: typeof USAGE_STANDING.WITHIN;
+  readonly used: number;
+}
+
+export interface BoundedSeatRegion {
+  readonly bounded: true;
+  readonly standing: BoundedSeatStanding;
   readonly used: number;
   readonly limit: number;
-  /** Never negative: an organization over its ceiling — one that lowered it — has none left. */
+  /** Never negative: an organization over its ceiling — one whose plan shrank — has none left. */
   readonly remaining: number;
 }
 
@@ -41,12 +49,12 @@ export interface KnownSeatRegion {
 const APPROACHING_WHEN_REMAINING = 1;
 
 export const seatRegion = (seats: SeatConsumption): SeatRegion => {
-  if (seats.allowance === null) return { standing: USAGE_STANDING.UNKNOWN, used: seats.used };
+  if (seats.allowance === undefined) return { bounded: false, standing: USAGE_STANDING.WITHIN, used: seats.used };
 
   const remaining = Math.max(seats.allowance - seats.used, 0);
-  let standing: KnownSeatStanding = USAGE_STANDING.WITHIN;
+  let standing: BoundedSeatStanding = USAGE_STANDING.WITHIN;
   if (remaining === 0) standing = USAGE_STANDING.REACHED;
   else if (remaining === APPROACHING_WHEN_REMAINING) standing = USAGE_STANDING.APPROACHING;
 
-  return { standing, used: seats.used, limit: seats.allowance, remaining };
+  return { bounded: true, standing, used: seats.used, limit: seats.allowance, remaining };
 };

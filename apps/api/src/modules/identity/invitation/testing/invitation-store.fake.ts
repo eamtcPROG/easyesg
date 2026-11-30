@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import type { Locale } from '@easyesg/i18n';
 import { SOURCE_LOCALE } from '@easyesg/i18n';
 import { INVITATION_TOKEN_TTL_MS } from '../domain/invitation-token';
@@ -55,18 +56,17 @@ export class FakeInvitationStore implements InvitationStore {
     return this.rows;
   }
 
-  listPending(): Promise<PendingInvitation[]> {
-    return Promise.resolve(
-      this.rows
-        .filter((row) => row.status === INVITATION_STATUS.PENDING)
-        .map((row) => ({
-          id: row.id,
-          invitedEmail: row.invitedEmail,
-          role: row.role,
-          issuedAt: row.issuedAt,
-          expiresAt: row.expiresAt,
-        })),
-    );
+  listPending(window: ListWindow): Promise<ListPage<PendingInvitation>> {
+    const pending = this.rows
+      .filter((row) => row.status === INVITATION_STATUS.PENDING)
+      .map((row) => ({
+        id: row.id,
+        invitedEmail: row.invitedEmail,
+        role: row.role,
+        issuedAt: row.issuedAt,
+        expiresAt: row.expiresAt,
+      }));
+    return Promise.resolve({ rows: pending.slice(window.skip, window.skip + window.take), total: pending.length });
   }
 
   findInvitation(invitationId: string): Promise<Invitation | null> {

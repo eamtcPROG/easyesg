@@ -3,6 +3,9 @@ import { Observable, map } from 'rxjs';
 import type { Response } from 'express';
 import { ResultObjectDto } from '../dto/result-object.dto';
 import { ResultListDto } from '../dto/result-list.dto';
+import { MessageDto, MessageType } from '../dto/message.dto';
+import { translate } from '../messages/catalogue';
+import { requestContext, requestLocale } from '@api/infrastructure/persistence/request-context';
 
 /** Returned by a handler that must produce a real 204, not an envelope around null. */
 export const NO_CONTENT_RESPONSE = Symbol('NO_CONTENT_RESPONSE');
@@ -51,7 +54,12 @@ export class GlobalResponseInterceptor implements NestInterceptor {
         }
         if (status === 204 || data === undefined) return undefined;
         if (data instanceof StreamableFile || Buffer.isBuffer(data)) return data;
-        if (data instanceof ResultObjectDto || data instanceof ResultListDto) return data;
+
+        const messages = entitlementWarnings();
+        if (data instanceof ResultObjectDto || data instanceof ResultListDto) {
+          data.messages.push(...messages);
+          return data;
+        }
 
         if (isPaged(data)) {
           return new ResultListDto({
@@ -59,14 +67,29 @@ export class GlobalResponseInterceptor implements NestInterceptor {
             total: data.total,
             totalpages: data.totalpages,
             htmlcode: status,
+            messages,
           });
         }
         if (Array.isArray(data)) {
           // An unpaginated array is a complete set: one page containing all of it.
-          return new ResultListDto({ objects: data, total: data.length, totalpages: 1, htmlcode: status });
+          return new ResultListDto({ objects: data, total: data.length, totalpages: 1, htmlcode: status, messages });
         }
-        return new ResultObjectDto(data ?? null, status);
+        return new ResultObjectDto(data ?? null, status, messages);
       }),
     );
   }
+}
+
+/**
+ * §6.8's `WARNING` messages for the `allow_with_warning` decisions `EntitlementGuard` recorded on this request (task
+ * 54.2): the caller got what it asked for, and is told it is near a limit (FR-101 behaviour 3). The key is the
+ * decision's `reasonKey`, worded in the request's language with the decision's `limit` and `used`; one the catalogue
+ * does not word keeps its key and no text.
+ */
+function entitlementWarnings(): MessageDto[] {
+  const warnings = requestContext()?.entitlementWarnings ?? [];
+  const locale = requestLocale();
+  return warnings.map(
+    ({ key, params }) => new MessageDto(key, translate(locale, key, { ...params }), MessageType.WARNING),
+  );
 }

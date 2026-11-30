@@ -36268,3 +36268,140 @@ limit read); the entity's parser on its prefix rather than its method (one, the 
 of its own for the draft (one); and the default one byte short, in the constant and in the parser apart (one each, once
 the draft case pinned the constant's value — before the pin, shortening the constant moved the case with it and nothing
 failed).
+
+## Task 54.1 — The null entitlement implementation, bound in both billing modes · 2026-11-30
+
+`ENTITLEMENT_PORT` has a provider for the first time: `NullEntitlement` in `billing/entitlement`, answering
+`{ kind: 'allow' }` to every query. One question was put before any code and answered with the recommended option; the
+decision is `architecture.md` §12.5.6's task-54.1 row.
+
+### Decided (project owner)
+
+- **The null implementation is bound with billing on as well as off, until task 54.5.** On 30 Oct 2026 the owner
+  declined this binding as a pull-forward for task 81; since the 17 Nov re-cut 54.1 … 54.3 come before billing, and
+  54.2's seams will inject the port in both modes — the dev `.env` and CI's main gate jobs run with billing on, staging
+  with it off. Declined: leaving the port unprovided with billing on (that mode would stop booting at 54.2's first
+  seam), and making billing off the default for development and CI. Task 54.5's line now says it replaces the
+  billing-on binding.
+
+### Taken as routine, and why
+
+- **`EntitlementModule` is `@Global`.** `core-not-to-billing` refuses the import a consumer in `core/**` would need, so
+  the token is the only way the core reaches the port; the first `@Global` under `modules/`.
+- **The answer carries the kind alone.** A `limit` would have to be a sentinel for *unbounded*; how an unbounded answer
+  is represented is task 54.2's recorded question (the task-142 row's point (c)), left to it.
+- **`ENTITLEMENT_KEYS` deleted** (182/68); `EntitlementQuery.key` stays a `string`, its docblock saying why. No reader
+  of the list existed. AD-5's sentence naming the five keys in the sources is the sources' list, and stays.
+
+### Verified
+
+The close's rows for `apps/api`: `pnpm lint`; the api's `typecheck`; `pnpm docs:check`; `pnpm boundaries`; the api unit
+suite; `pnpm e2e`; `pnpm e2e:worker`, since the module is instantiated on the worker too; and
+`test/billing-disabled.e2e-spec.ts` with `test/entrypoint-boot.e2e-spec.ts` once more under `BILLING_ENABLED=false`,
+the arm CI's billing-off job runs. `openapi:check` was not run: no controller or DTO changed. No commit: a sub-step's
+close lands in task 54's.
+
+Unit suite 2,911 of 2,911; `pnpm e2e` 2,358 of 2,358; the worker's 25; the billing-off pair's 7. The api's printed
+`ERROR` lines are the specs' own provoked cases and task 79.1's *Message catalogue used before initialiseCatalogue()*,
+nothing new; no dependency warning. **The new case was proven to bite**: with `EntitlementModule`'s provider and export
+removed, `billing-disabled.e2e-spec.ts` failed its port case alone (1 failed, 3 passed), the file restored afterwards.
+
+## Task 54.2 — The entitlement checks at the seams, and the interim seat ceiling deleted · 2026-11-30
+
+Every action that consumes an entitlement now asks `ENTITLEMENT_PORT`, and the seat ceiling task 142 stood up as
+configuration is gone. One batch of four questions was put before any code, three answered with the recommended option
+and the first with another; the decisions are `architecture.md` §12.5.6's task-54.2 row (1) … (5).
+
+### Decided (project owner)
+
+- **The interim ceiling is deleted, and `GET /members` and `GET /invitations` are paginated** (row (1)) — chosen over
+  *no ceiling is no ceiling* and over a platform cap beside the entitlement. Fail closed went with the artefact: the
+  503, its message, S-16's *invitations paused* arm and `allowance: null`.
+- **A seat keeps S-16's definition and the core counts it** (row (2)): the gates pass the count as a new
+  `EntitlementQuery.held`, and S-17 adopts the definition.
+- **Five routes and two gates under four keys** (row (3)): `org.reports.max` and `report.export.xlsx` named here for
+  53.2 to adopt; founding and the manual reminder are not seams.
+- **A switch denied is 403 `entitlement-not-granted`** (row (4)).
+
+### Taken as routine, and why
+
+- **The guard is applied by `@RequiresEntitlement`, not registered globally** — row (5) was first written as an
+  `APP_GUARD` and corrected once the order was read: a method guard runs after the class's role gate, and below an
+  `@RequiresRole` on the same method only when the decorator sits above it. A global guard would have told a viewer
+  about the plan before their role.
+- **The key may be chosen by a body field** (`{ byBody, keys }`) for the export, read before validation; a value the
+  map does not hold is left to the DTO to refuse.
+- **`entitlement-denied` replaced**, declared and never raised, by the owner's `entitlement-not-granted`.
+- **Two pure readings of a decision**: `refusalOf` for the general path, `issueRefusal` / `acceptanceRefusal` for the
+  seats, each held by `fast-check` properties over every decision (NFR-88; the task-212 row (5)).
+- **`allow_with_warning` reaches the envelope** through `RequestContext.entitlementWarnings`, worded by its reason key
+  without parameters; a key that needs one travels as its key alone.
+- **S-05's attention list reads the first 100 invitations**, the api's largest page — recorded in row (1) as assumed.
+- **The browser suite's last-seat journey became a no-ceiling one**: the build it drives binds the null
+  implementation, which never denies, so the gate and the warning are only reachable in the unit specs and in the api
+  e2e suites that override the port (`test/seats.e2e-spec.ts` with `FakeEntitlement`'s ceiling,
+  `test/entitlement-seams.e2e-spec.ts` with a scripted port) — testing the build that ships, not one made for a test.
+
+### Searched for the shape
+
+- Every reader of `SEAT_ALLOWANCE`, `SeatAllowanceService`, `seat_allowance`, `readSeatAllowance`,
+  `withinSeatAllowance` and `seat-allowance-unavailable` across `apps/`, `packages/`, `e2e/` and the docs: the code is
+  rewritten or deleted, and five docblocks that cited the ceiling as a precedent (`LegalControllerService`,
+  `PresentationPrecisionService`, two error files, a notification spec) now stand on their own.
+- Every claim that the two collections are unpaginated or bounded by the ceiling: both controllers, `AccessController`,
+  `server/data/invitations.ts`, FR-56, FR-57, S-16.
+- Every route that creates something a plan could count: the five listed are the ones the sources name; the reads,
+  the prior period (182/67) and the reminder take no key.
+
+### Verified
+
+The close's rows for `apps/api`, `apps/web` and the two packages the change reaches (`packages/contracts`,
+`packages/i18n`), so the admin's row too, one at a time: `pnpm lint`; `pnpm typecheck`; `pnpm docs:check`;
+`pnpm boundaries`; the i18n suite (178), the contracts suite, the api unit suite (2,909), the admin's (393) and the
+web's (2,305); `pnpm openapi:check`, the contract changed by the two paged lists, the seat read's optional `allowance`
+and the seams' 403 and 409 (green once staged); `pnpm routes:check`; `pnpm e2e` (2,365 of 2,365 on the rerun);
+`pnpm e2e:worker` (25); and `pnpm e2e:web --project identity --project expansion --project admin` (432 of 432).
+
+**Two failures on the first run, both this task's, both fixed before the rerun.** `docs:check` caught `apps/web`'s
+client-module count one high, the paused arm being deleted. And the new warning case caught a real defect: the envelope
+worded a warning without the decision's figures, and ICU answered the pattern itself, so a reader would have been shown
+a literal `{limit}`. The warning now carries `limit` and `used` beside its key, and the case asserts the number is in
+the words and no brace is. The same run's chain did not stop at the first failure — the subshell's `set -e` did not
+hold — so its closing line read *all green* over two red gates; read the summary lines, not the last one.
+
+**Each new check was proven to fail on its subject**: `entitlement-seams.spec.ts` with `POST /entities`'s decorator
+removed (1 failed of 2, the file restored); the warning case on the defect above; the seat gates' edges across the
+port, unchanged from task 142, in `test/seats.e2e-spec.ts` against `FakeEntitlement`'s ceiling. What the runs printed
+at `error` was the specs' own provoked cases and task 79.1's *Message catalogue used before initialiseCatalogue()*,
+nothing new. No commit: a sub-step's close lands in task 54's, with 54.3 still open.
+
+## Task 54.3 — The billing-off job runs the whole core suite, the worker's boot included · 2026-11-30
+
+The `BILLING_ENABLED=false` job already ran every unit suite and the whole api e2e suite, green on the last pushed
+`dev` run; what the sub-step had to settle was what *the whole core suite* means. One question, answered with the
+recommended option: `architecture.md` §12.5.6's task-54.3 row.
+
+### Decided (project owner)
+
+- **The core suite with billing off is the unit suites, `pnpm e2e` and `pnpm e2e:worker`** (row (1)). The worker
+  chooses its data sources and binds the entitlement port when its modules are defined, so a boot in that mode is the
+  only proof it starts without billing. Declined: the browser suite as well (about fourteen minutes on a job near its
+  budget), and leaving the job as it was. The new step is skipped on a confined push, as `pnpm e2e` is (§12.5.4).
+
+### Taken as routine, and why
+
+- **The entitlement service's coverage floor is measured over `apps/api/src/modules/billing/entitlement/`** (row
+  (2)), owed at task 54's close by task 205's gate and filled in now: it is where task 54.5's billing implementation
+  will land, so the floor binds that code the day it arrives. `entitlement.module.spec.ts` loads the module and resolves
+  the port — under the floor, an unloaded module file would read as uncovered lines.
+- **Task 54 stays `IN PROGRESS`, and this commit carries 54.1 … 54.3**: 54.4 … 54.6 are scheduled in Stage 9, so the
+  task cannot close until then — task 202.1's precedent, a Stage-straddling task's first half committed on its own.
+
+### Verified
+
+`pnpm docs:check`, `pnpm lint` and `pnpm test:coverage` with billing on — the entitlement service measured for the
+first time, 100% of 59 lines and its one branch against 90/85 — then, with `BILLING_ENABLED=false` exported as the job
+sets it, the unit suites (2,910), `pnpm e2e` (2,365 of 2,365) and `pnpm e2e:worker` (25). That the flag held was
+checked rather than assumed: a process launched through the test-stack wrapper with `.env` and `.env.test` reads
+`false` with the export and `true` without it, since Node's `--env-file` never overrides a variable already set. The
+workflow change is CI's to prove, on the push. No browser run: nothing here reaches a page.

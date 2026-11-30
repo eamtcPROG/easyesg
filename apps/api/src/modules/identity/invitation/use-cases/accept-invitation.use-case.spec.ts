@@ -9,9 +9,8 @@ import { INVITATION_STATUS, INVITED_ROLE } from '../models/invitation.model';
 import { MEMBERSHIP_ROLE, MEMBERSHIP_STATUS } from '@api/modules/identity/membership/models/membership.model';
 import {
   AcceptanceBeyondSeatAllowanceError,
-  SeatAllowanceUnavailableError,
 } from '@api/modules/identity/access/errors/seat.errors';
-import { FakeSeatAllowance } from '@api/modules/identity/access/testing/seat-allowance.fake';
+import { FakeEntitlement } from '@api/testing/fake-entitlement';
 import { FakeInvitationBearerStore, bearerInvitation } from '../testing/invitation-bearer-store.fake';
 import { AcceptInvitation } from './accept-invitation.use-case';
 
@@ -35,7 +34,7 @@ describe('AcceptInvitation (UC-15, FR-11)', () => {
   ) => new FakeInvitationBearerStore(invitations, { [TOKEN]: invitations[0]?.id }, accounts);
 
   const accept = (store: FakeInvitationBearerStore) =>
-    new AcceptInvitation(store, new FakeSeatAllowance(ROOMY), () => NOW).execute({
+    new AcceptInvitation(store, new FakeEntitlement(ROOMY), () => NOW).execute({
       token: TOKEN,
       accountId: ACCOUNT,
       sessionId: SESSION,
@@ -266,18 +265,18 @@ describe('AcceptInvitation (UC-15, FR-11)', () => {
     expect(store.memberships).toHaveLength(1);
   });
 
-  // ── Task 142's seat ceiling ───────────────────────────────────────────────────────────────────
+  // ── The seat entitlement (tasks 142, 54.2) ───────────────────────────────────────────────────────────────────
 
   /**
-   * The gate at membership creation (`architecture.md` §12.5.6's task-142 row). **The fake cannot model
+   * The gate at membership creation (`architecture.md` §12.5.6's task-54.2 row (2)). **The fake cannot model
    * the rollback**, so these assert what the use case decides and what it spends; that the refusal
    * leaves the invitation pending and the link usable is `test/seats.e2e-spec.ts`'s, over the real
    * transaction.
    */
-  describe('the interim seat ceiling (task 142)', () => {
+  describe('the seat entitlement (tasks 142, 54.2)', () => {
     const CEILING = 10;
 
-    const acceptWithin = (store: FakeInvitationBearerStore, seats: FakeSeatAllowance) =>
+    const acceptWithin = (store: FakeInvitationBearerStore, seats: FakeEntitlement) =>
       new AcceptInvitation(store, seats, () => NOW).execute({
         token: TOKEN,
         accountId: ACCOUNT,
@@ -305,7 +304,7 @@ describe('AcceptInvitation (UC-15, FR-11)', () => {
       const store = storeWith([bearerInvitation({ id: 'a' })]);
       colleagues(store, CEILING - 1);
 
-      await expect(acceptWithin(store, new FakeSeatAllowance(CEILING))).resolves.toMatchObject({
+      await expect(acceptWithin(store, new FakeEntitlement(CEILING))).resolves.toMatchObject({
         grant: MEMBERSHIP_GRANT_KIND.CREATED,
       });
     });
@@ -315,7 +314,7 @@ describe('AcceptInvitation (UC-15, FR-11)', () => {
       const store = storeWith([bearerInvitation({ id: 'a' })]);
       colleagues(store, CEILING);
 
-      await expect(acceptWithin(store, new FakeSeatAllowance(CEILING))).rejects.toBeInstanceOf(
+      await expect(acceptWithin(store, new FakeEntitlement(CEILING))).rejects.toBeInstanceOf(
         AcceptanceBeyondSeatAllowanceError,
       );
       // Not a guess, so not a throttle attempt — the refusal throws out of `run` instead of going
@@ -333,14 +332,14 @@ describe('AcceptInvitation (UC-15, FR-11)', () => {
         status: MEMBERSHIP_STATUS.REMOVED,
       });
 
-      await expect(acceptWithin(store, new FakeSeatAllowance(CEILING))).rejects.toBeInstanceOf(
+      await expect(acceptWithin(store, new FakeEntitlement(CEILING))).rejects.toBeInstanceOf(
         AcceptanceBeyondSeatAllowanceError,
       );
     });
 
     /**
      * Someone already a member creates nothing, so there is no membership creation to gate — and the
-     * ceiling is not even read, which is why an unreadable one does not refuse them either.
+     * port is not even asked.
      */
     it('never gates someone already a member, whose acceptance frees a seat', async () => {
       const store = storeWith([bearerInvitation({ id: 'a' })]);
@@ -351,7 +350,7 @@ describe('AcceptInvitation (UC-15, FR-11)', () => {
         role: MEMBERSHIP_ROLE.VIEWER,
         status: MEMBERSHIP_STATUS.ACTIVE,
       });
-      const seats = new FakeSeatAllowance(null);
+      const seats = new FakeEntitlement(null);
 
       await expect(acceptWithin(store, seats)).resolves.toMatchObject({
         grant: MEMBERSHIP_GRANT_KIND.ALREADY_MEMBER,
@@ -359,22 +358,24 @@ describe('AcceptInvitation (UC-15, FR-11)', () => {
       expect(seats.asked).toHaveLength(0);
     });
 
-    it('refuses when the ceiling cannot be read, spending nothing', async () => {
+    /** The null implementation's answer with billing off: no ceiling, so an over-full organization admits. */
+    it('admits where the plan sets no ceiling, however many seats are held', async () => {
       const store = storeWith([bearerInvitation({ id: 'a' })]);
+      colleagues(store, CEILING * 3);
 
-      await expect(acceptWithin(store, new FakeSeatAllowance(null))).rejects.toBeInstanceOf(
-        SeatAllowanceUnavailableError,
-      );
-      expect(store.attempts).toHaveLength(0);
+      await expect(acceptWithin(store, new FakeEntitlement(null))).resolves.toMatchObject({
+        grant: MEMBERSHIP_GRANT_KIND.CREATED,
+      });
     });
 
-    it('asks for the ceiling of the organization the invitation names', async () => {
+    /** The invitation's organization, never the session's bound one (§12.5.6's task-54.2 row (2)). */
+    it('asks about the organization the invitation names', async () => {
       const store = storeWith([bearerInvitation({ id: 'a', organizationId: 'organization-beta' })]);
-      const seats = new FakeSeatAllowance(CEILING);
+      const seats = new FakeEntitlement(CEILING);
 
       await acceptWithin(store, seats);
 
-      expect(seats.asked).toEqual([{ organizationId: 'organization-beta' }]);
+      expect(seats.asked).toMatchObject([{ organizationId: 'organization-beta', key: 'org.seats.max' }]);
     });
   });
 });

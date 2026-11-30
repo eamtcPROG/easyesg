@@ -65,7 +65,7 @@ const emptyPage: AccessPage = {
   administrators: 1,
 };
 
-const screenWith = (seats: { allowance: number | null; used: number }) => (
+const screenWith = (seats: { allowance?: number; used: number }) => (
   <NextIntlClientProvider
     locale="ro"
     formats={formats}
@@ -131,13 +131,13 @@ describe('InviteMember — the seat region’s arms (task 142)', () => {
     expect(dialogue()).toBeInTheDocument();
   });
 
-  /** Fail closed, drawn: the API refuses invitations while the ceiling is unreadable, so none is offered. */
-  it('says invitations are paused, rather than offering a form, when the ceiling cannot be read', () => {
-    render(screenWith({ allowance: null, used: 4 }));
+  /** Task 54.2: a plan setting no ceiling offers the form, however many seats are held. */
+  it('offers the form where the plan sets no ceiling', () => {
+    render(screenWith({ used: 40 }));
 
-    expect(emailField()).toBeNull();
-    expect(screen.getByText('Invitațiile sunt oprite deocamdată')).toBeInTheDocument();
+    expect(emailField()).toBeInTheDocument();
   });
+
 });
 
 describe('InviteMember — the dialogue (28 Sep 2026)', () => {

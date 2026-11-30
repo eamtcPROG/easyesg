@@ -1,24 +1,22 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type { SeatConsumption } from '../models/seat-consumption.model';
 
 /**
  * S-16's seat region on the wire (task 142; UX-50, UX-52).
  *
- * **Two numbers and no plan.** No plan exists until task 53, so there is no plan name to publish and
- * no upgrade path to offer; what task 54.2 changes is where `allowance` comes from, and this shape
- * does not move when it does.
+ * **Two numbers and no plan.** No plan is named here and no upgrade path offered; the ceiling is the
+ * port's answer on `org.seats.max` (task 54.2), absent where the plan sets none.
  */
 export class SeatConsumptionResponseDto {
-  @ApiProperty({
+  @ApiPropertyOptional({
     type: Number,
-    nullable: true,
     example: 10,
     description:
       'How many people the organization may have — active members and pending invitations ' +
-      'together. Null when the ceiling cannot be read right now; inviting and accepting are ' +
-      'refused while it is, and the count below is still true.',
+      'together — as its plan sets it. Absent when the plan sets no ceiling, as with billing ' +
+      'disabled: every invitation is then admitted, and the count below is the whole answer.',
   })
-  allowance: number | null;
+  allowance?: number;
 
   @ApiProperty({
     type: Number,
@@ -31,7 +29,7 @@ export class SeatConsumptionResponseDto {
   used: number;
 
   constructor(consumption: SeatConsumption) {
-    this.allowance = consumption.allowance;
+    if (consumption.allowance !== undefined) this.allowance = consumption.allowance;
     this.used = consumption.used;
   }
 }

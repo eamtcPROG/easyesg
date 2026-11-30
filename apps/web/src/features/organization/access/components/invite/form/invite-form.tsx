@@ -32,8 +32,8 @@ interface InviteFields {
 /**
  * UC-60 — invite by email at an edit or view-only role.
  *
- * **Its own file since task 142**, which made the invitation choose its arm — this form, `SeatsFull`
- * or `InvitationsPaused` — and a file holding both the choice and one arm's form is two ideas
+ * **Its own file since task 142**, which made the invitation choose its arm — this form or `SeatsFull`
+ * — and a file holding both the choice and one arm's form is two ideas
  * (`file-one-idea`). **In a dialogue since 28 Sep 2026**, and it frames itself: its submit stands in
  * the dialogue's closing row, as the artboard draws *Cancel* and *Send invitation*, and belongs to the
  * form by its `form` attribute — so it is still the button implicit submission from the address presses.

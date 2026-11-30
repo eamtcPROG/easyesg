@@ -12,8 +12,8 @@ import { ProblemType, type ProblemTypeSlug } from '@api/app/filters/problem-type
  *
  * **503 and refused, never an evaluation against nothing**: a run with no rules finds nothing, and nothing outstanding
  * reads ready to file. A lock is refused the same way, since a lock pins the set in force (row (5)) and a lock with no
- * pin would leave its report's findings free to move. `seat-allowance-unavailable`'s shape: a configuration fault the
- * platform corrects, and nothing was changed.
+ * pin would leave its report's findings free to move. A configuration fault the platform corrects, and nothing was
+ * changed.
  */
 export class ValidationRulesUnavailableError extends DomainError {
   readonly problemType: ProblemTypeSlug = ProblemType.ValidationRulesUnavailable;

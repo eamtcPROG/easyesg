@@ -75,6 +75,14 @@ export interface RequestContext {
    * a read-only route opens, so no request that writes ever answers from it (`shared-reads.ts`).
    */
   sharedReads?: Map<string, Promise<unknown>>;
+  /**
+   * Every `allow_with_warning` this request's entitlement checks answered (task 54.2): the decision's reason key and the
+   * figures it is worded with. Written by `EntitlementGuard`, read once by `GlobalResponseInterceptor`, which turns each
+   * into §6.8's `WARNING` message on the success it accompanies — a guard cannot write the response body, and the
+   * interceptor sees no decision. **The figures travel with the key**: a reason worded with `{limit}` and resolved
+   * without it would put the placeholder itself in front of the reader.
+   */
+  entitlementWarnings?: { readonly key: string; readonly params: Readonly<Record<string, number>> }[];
 }
 
 const storage = new AsyncLocalStorage<RequestContext>();

@@ -1,5 +1,11 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Req, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { DEFAULT_ON_PAGE, MAX_ON_PAGE } from '@api/app/constants/pagination.constants';
+import { RequestListDto } from '@api/app/dto/request-list.dto';
+import { ResultListDto } from '@api/app/dto/result-list.dto';
+import { listWindowOf, pageCountOf } from '@api/app/dto/list-window';
+import { ListQueryInterceptor } from '@api/app/interceptors/list-query.interceptor';
+import type { Request } from 'express';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { NO_CONTENT_RESPONSE } from '@api/app/interceptors/global-response.interceptor';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
@@ -31,11 +37,10 @@ import { InvitationService } from '../services/invitation.service';
  * persistence answer is a status change, because FR-55 needs the record and no runtime role holds
  * `DELETE` on the table.
  *
- * **UC-60's seat precondition is task 142's interim ceiling, not a guard.** `EntitlementPort` has no
- * implementation until task 54, so `IssueInvitation` checks the configured `seat_allowance` through
- * `SEAT_ALLOWANCE` — after its insert and under a per-organization lock — and refuses past it with the
- * problem type task 54.2 will raise, which is what makes 54.2's swap a change of source rather than of
- * this route (`architecture.md` §12.5.6's task-142 row).
+ * **UC-60's seat precondition is the plan's `org.seats.max`, asked by the use case, not a guard.**
+ * `IssueInvitation` counts the seats after its insert and under a per-organization lock, and asks
+ * `ENTITLEMENT_PORT` with that count (`architecture.md` §12.5.6's task-54.2 row (2)); a guard could only
+ * ask before the insert, with no count of its own.
  */
 @ApiTags('identity')
 @Controller('invitations')
@@ -44,18 +49,26 @@ export class InvitationsController {
   constructor(private readonly invitationService: InvitationService) {}
 
   @Get()
+  // An instance, not the class: see `AccessController` for what the class does to the application's boot.
+  @UseInterceptors(new ListQueryInterceptor())
   @ApiOperation({
     summary: 'List the active organization’s outstanding invitations',
     description:
-      'The other half of "who can see our ESG data": people invited but not yet joined. ' +
-      'Unpaginated by design — the collection is bounded by the organization’s seat ceiling, ' +
-      'which counts every invitation listed here. An ' +
-      'invitation whose link has lapsed still appears, because it is what holds the invited ' +
+      'The other half of "who can see our ESG data": people invited but not yet joined, in the ' +
+      'order they were invited, one page at a time (task 54.2: no plan need bound the collection). ' +
+      'An invitation whose link has lapsed still appears, because it is what holds the invited ' +
       'address; resending it restores a working link.',
+  })
+  @ApiQuery({ name: 'page', required: false, type: Number, description: '1-based.' })
+  @ApiQuery({
+    name: 'onpage',
+    required: false,
+    type: Number,
+    description: `Rows per page, ${DEFAULT_ON_PAGE} unless given, at most ${MAX_ON_PAGE}. \`-1\` (all rows) is refused on this route.`,
   })
   @ApiListResponse(InvitationResponseDto, {
     status: 200,
-    description: 'The outstanding invitations.',
+    description: 'One page of the outstanding invitations; `total` counts them all.',
   })
   @ApiResponse({
     status: 403,
@@ -65,10 +78,14 @@ export class InvitationsController {
       '(problem type insufficient-role).',
     content: { 'application/problem+json': {} },
   })
-  async list(): Promise<InvitationResponseDto[]> {
-    return (await this.invitationService.list()).map(
-      (invitation) => new InvitationResponseDto(invitation),
-    );
+  async list(@Req() request: Request): Promise<ResultListDto<InvitationResponseDto>> {
+    const window = listWindowOf(request.requestList ?? new RequestListDto());
+    const page = await this.invitationService.list(window);
+    return new ResultListDto({
+      objects: page.rows.map((invitation) => new InvitationResponseDto(invitation)),
+      total: page.total,
+      totalpages: pageCountOf({ total: page.total, take: window.take }),
+    });
   }
 
   @Post()
@@ -95,17 +112,17 @@ export class InvitationsController {
       'or an invitation to it is already outstanding (problem type invitation-outstanding) — ' +
       'resend or revoke that one instead. Two problem types rather than one, because the two have ' +
       'different resolutions and a client should not have to read the wording to tell them apart. ' +
-      'Or every seat is taken (problem type entitlement-quota-exceeded, with limit and used members): ' +
-      'active members and pending invitations together, lapsed invitations included, have reached ' +
-      'the organization’s ceiling — withdraw an invitation or remove someone’s access first. An ' +
-      'address already outstanding is still reported as outstanding, even at the ceiling.',
+      'Or every seat the organization’s plan allows is taken (problem type entitlement-quota-exceeded, ' +
+      'with limit and used members): active members and pending invitations together, lapsed ' +
+      'invitations included, have reached the plan’s ceiling — withdraw an invitation or remove ' +
+      'someone’s access first. An address already outstanding is still reported as outstanding, even ' +
+      'at the ceiling.',
     content: { 'application/problem+json': {} },
   })
   @ApiResponse({
-    status: 503,
+    status: 403,
     description:
-      'The seat ceiling cannot be read right now (problem type seat-allowance-unavailable), so no ' +
-      'invitation is sent until it can. Nothing was created; try again shortly.',
+      'The organization’s plan holds no seats to invite into (problem type entitlement-not-granted).',
     content: { 'application/problem+json': {} },
   })
   @ApiResponse({

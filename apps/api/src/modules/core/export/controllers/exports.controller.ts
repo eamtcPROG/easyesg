@@ -9,8 +9,10 @@ import { ListQueryInterceptor } from '@api/app/interceptors/list-query.intercept
 import { LOCALES } from '@easyesg/i18n';
 import { SORT_DIRECTION } from '@api/contracts/types/list-query';
 import { NO_SUCH_REPORT } from '@api/modules/core/disclosure/errors/report.errors';
+import { RequiresEntitlement } from '@api/app/decorators/requires-entitlement.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { EXPORT_ENTITLEMENT_KEYS } from '../constants/entitlement.constants';
 import { EXPORT_FORMAT, EXPORT_MEDIA_TYPE, EXPORT_STATUS } from '../constants/export.constants';
 import { ExportResponseDto } from '../dto/export.dto';
 import { ExportLanguagesResponseDto } from '../dto/export-languages.dto';
@@ -29,8 +31,9 @@ const PROBLEM = { 'application/problem+json': {} };
  *
  * **Nothing renders here** (AD-10): a request writes the export's record and its job and answers 202 with the record,
  * whose id is the job's; the worker produces the file. **The file leaves as itself**, a `StreamableFile` past the
- * envelope (FR-53 behaviour 4), and is never gated by an entitlement (FR-104). **Recorded deferral: no entitlement gate
- * on the request until task 54** (row (e)).
+ * envelope (FR-53 behaviour 4), and is never gated by an entitlement (FR-104). **The request is**: each format is a
+ * switch, `report.export.pdf` or `report.export.xlsx`, chosen by the body's `format` (task 54.2; §12.5.6's task-54.2
+ * row (3)).
  */
 @ApiTags('export')
 @Controller()
@@ -40,6 +43,7 @@ export class ExportsController {
 
   @Post('reports/:id/exports')
   @HttpCode(202)
+  @RequiresEntitlement({ byBody: 'format', keys: EXPORT_ENTITLEMENT_KEYS })
   @ApiOperation({
     summary: 'Ask for an export of the report (UC-42, UC-43)',
     description:
@@ -50,6 +54,11 @@ export class ExportsController {
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiObjectResponse(ExportResponseDto, { status: 202, description: 'The export, requested; its id is its job’s.' })
   @ApiResponse({ status: 404, description: NO_SUCH_REPORT, content: PROBLEM })
+  @ApiResponse({
+    status: 403,
+    description: 'The organization’s plan does not include exports in this format (problem type entitlement-not-granted).',
+    content: PROBLEM,
+  })
   @ApiResponse({
     status: 409,
     description:

@@ -38,9 +38,24 @@ export type EntitlementDecisionKind =
  */
 export interface EntitlementQuery {
   readonly organizationId: string;
+  /**
+   * A key from the plan catalogue — `org.seats.max`, `report.export.pdf` — and deliberately a
+   * `string`, not a union. Keys are catalogue data in `billing` (§12.5.6's task-182 billing-catalogue
+   * row, 182/68): a union here would make a new key a code change, which is the NFR-17 breach AD-5
+   * exists to prevent, so the list of keys this file once held went with task 54.1.
+   */
   readonly key: string;
   /** Units the caller wants to consume, where the key is metered. */
   readonly requested?: number;
+  /**
+   * The consumption **the caller counted itself**, the write being judged included — for a ceiling
+   * whose count belongs to the core rather than to metering. A seat is the one (§12.5.6's task-54.2
+   * row (2)): members and pending invitations, lapsed included, counted inside the gating transaction
+   * under the organization's seat lock, so two invitations at the last seat cannot both pass. Where it
+   * is given, the implementation compares it with the ceiling instead of reading a counter, and the
+   * decision's `used` is the caller's own number back.
+   */
+  readonly held?: number;
 }
 
 export interface EntitlementDecision {
@@ -54,18 +69,6 @@ export interface EntitlementDecision {
   /** What the caller could buy to proceed. FR-102 requires the upgrade path be offered. */
   upgradePathKey?: string;
 }
-
-/**
- * Registered keys named in the sources (architecture.md §4.6). The set is open —
- * adding one is configuration, not code — but these are the ones the MVP gates on.
- */
-export const ENTITLEMENT_KEYS = [
-  'report.export.pdf',
-  'org.entities.max',
-  'org.seats.max',
-  'api.calls.monthly',
-  'module.comprehensive',
-] as const;
 
 export interface EntitlementPort {
   /**

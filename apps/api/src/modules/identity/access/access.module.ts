@@ -1,16 +1,16 @@
 import { Module, type Provider } from '@nestjs/common';
 import configuration, { APP_MODE } from '@api/config/configuration';
-import { SEAT_ALLOWANCE, type SeatAllowance } from '@api/contracts/seat-allowance.port';
+import { ENTITLEMENT_PORT, type EntitlementPort } from '@api/contracts/entitlement.port';
 import { AccessStoreRepository } from '@api/infrastructure/persistence/identity/access-store.repository';
 import { AccessController } from './controllers/access.controller';
 import { ACCESS_STORE, type AccessStore } from './interfaces/access-store.interface';
 import { AccessService } from './services/access.service';
-import { SeatAllowanceService } from './services/seat-allowance.service';
 import { ListAccess } from './use-cases/list-access.use-case';
 import { ReadSeatConsumption } from './use-cases/read-seat-consumption.use-case';
 
 /**
- * `identity/access` — FR-56, UC-59 (task 131), and the interim seat ceiling's source (task 142).
+ * `identity/access` — FR-56, UC-59 (task 131), and what a seat is (task 142; since task 54.2 counted against the
+ * plan's `org.seats.max`).
  *
  * **A module of its own rather than a second controller on `membership`.** Its subject is the
  * *union* of two collections, which is neither module's aggregate: putting it in `membership` would
@@ -21,11 +21,10 @@ import { ReadSeatConsumption } from './use-cases/read-seat-consumption.use-case'
  * It owns **no writes and no tables**. Every action a row offers belongs to the collection it came
  * from, and this module's store issues `SELECT` and nothing else.
  *
- * **It exports `SEAT_ALLOWANCE` since task 142**, because a seat is a row of this union: the ceiling's
- * rule, its refusals and its source live here, and `identity/invitation` — whose issue and acceptance
- * are the gates — imports this module to reach it. That direction is the honest one; the gates depend on the
- * definition of a seat, and the definition depends on nothing they own. Task 54.2 replaces the
- * provider below with an entitlement-backed one, and the export is what makes that one line.
+ * **A seat is a row of this union**, so its key, its refusals and what they read of a decision live here
+ * (`constants/seat.constants.ts`, `errors/seat.errors.ts`, `domain/seat-refusal.ts`), and `identity/invitation`
+ * — whose issue and acceptance are the gates — imports those files. The ceiling is `ENTITLEMENT_PORT`'s, which
+ * `billing/entitlement` provides application-wide (task 54.2); this module provides nothing for it any more.
  *
  * Wired as its siblings are: the use cases carry no `@Injectable()` — `domain-free-of-frameworks`
  * forbids a NestJS import in `use-cases/` — so they have no constructor metadata for Nest to read and
@@ -39,7 +38,6 @@ const { mode } = configuration();
 const httpProviders: Provider[] = [
   AccessService,
   { provide: ACCESS_STORE, useClass: AccessStoreRepository },
-  { provide: SEAT_ALLOWANCE, useClass: SeatAllowanceService },
   {
     provide: ListAccess,
     inject: [ACCESS_STORE],
@@ -47,14 +45,13 @@ const httpProviders: Provider[] = [
   },
   {
     provide: ReadSeatConsumption,
-    inject: [ACCESS_STORE, SEAT_ALLOWANCE],
-    useFactory: (store: AccessStore, seats: SeatAllowance) => new ReadSeatConsumption(store, seats),
+    inject: [ACCESS_STORE, ENTITLEMENT_PORT],
+    useFactory: (store: AccessStore, entitlement: EntitlementPort) => new ReadSeatConsumption(store, entitlement),
   },
 ];
 
 @Module({
   controllers: mode === APP_MODE.WORKER ? [] : [AccessController],
   providers: mode === APP_MODE.WORKER ? [] : httpProviders,
-  exports: mode === APP_MODE.WORKER ? [] : [SEAT_ALLOWANCE],
 })
 export class AccessModule {}

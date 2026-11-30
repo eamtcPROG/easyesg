@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import type { MembershipStore } from '../interfaces/membership-store.interface';
 import type { OrganizationMember } from '../models/membership.model';
 
@@ -18,7 +19,7 @@ import type { OrganizationMember } from '../models/membership.model';
 export class ListMembers {
   constructor(private readonly store: MembershipStore) {}
 
-  async execute(): Promise<OrganizationMember[]> {
-    return this.store.listActiveMembers();
+  execute(window: ListWindow): Promise<ListPage<OrganizationMember>> {
+    return this.store.listActiveMembers(window);
   }
 }

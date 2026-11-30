@@ -60,7 +60,7 @@ Business rules held here: BR-ACC-5 (§4). Entities held here: none (§5).
 
 ### FR-154 — The compliance core does not depend on plan, price or tenant type
 
-**Status.** Partial — delivered 2, 10, 17, 18 · remaining 54.1, 54.3 (the null entitlement implementation; the billing-off job green across the whole core suite)
+**Status.** Built — delivered 2, 10, 17, 18, 54.1 (the null entitlement implementation), 54.3 (the billing-off job green across the whole core suite, the worker's boot included)
 
 **Obligation.** The system shall keep the compliance core free of any dependency on plan, price or tenant type, such that disabling billing entirely leaves every reporting use case UC-17 … UC-48 functioning.
 
@@ -80,11 +80,11 @@ Business rules held here: BR-ACC-5 (§4). Entities held here: none (§5).
 **Boundaries.** The entitlement service and its seams are FR-99 … FR-105's. This requirement is only that the core does not need them.
 
 **Acceptance criteria.**
-- **AC-1** Given billing is disabled, when the suite for UC-17 … UC-48 runs, then every use case completes. *(source: FR text; NFR-1)* The job exists and the suite grows as the use cases land. Unmet in full until 54.3.
+- **AC-1** Given billing is disabled, when the suite for UC-17 … UC-48 runs, then every use case completes. *(source: FR text; NFR-1)* The job runs every unit suite, the whole api e2e suite and, since task 54.3, the worker's boot proof (`architecture.md` §12.5.6's task-54.3 row (1)).
 - **AC-2** Given a file under `modules/core/**` that imports from `modules/billing/**`, or the converse, other than through `contracts/`, then the boundary gate fails. *(source: AD-1; task 2 row)*
 - **AC-3** Given `BILLING_ENABLED=false`, then no billing connection exists in the process. Given `true`, one does. *(source: task 18 row)*
 - **AC-4** Given a foreign key from `billing` to `core` or the converse, then the migration check fails. *(source: DR-1; NFR-15; task 10 row)*
-- **AC-5** Given billing is disabled, when the core asks whether a capability is granted, then the answer is yes. *(source: AD-1; AD-5)* Unmet until 54.1.
+- **AC-5** Given billing is disabled, when the core asks whether a capability is granted, then the answer is yes. *(source: AD-1; AD-5)* `billing-disabled.e2e-spec.ts` holds it in each mode (task 54.1).
 
 ### FR-155 — Internal names and structure mirror the VSME taxonomy
 
