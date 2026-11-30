@@ -251,8 +251,8 @@ export class DisclosureOptionDto {
     nullable: true,
     type: String,
     description:
-      "The member's wording in the request's locale; null where the platform holds none — ISO " +
-      '3166 members, whose names the client resolves from its own catalogue.',
+      "The member's wording in the request's locale; null where the platform holds none — a " +
+      'country the shared catalogue does not word, which a reader names by its code.',
   })
   readonly label: string | null;
 
@@ -436,6 +436,16 @@ export class DisclosureFieldDto {
 
   @ApiProperty({
     nullable: true,
+    type: [DisclosureOptionDto],
+    description:
+      "The members this field's answer — stored, or the default it shows — names that options does not offer, " +
+      "each as an option is: a site's country pre-filled from the entity, outside the countries the picker offers. " +
+      'Named by a reader, never offered. Null where options is; empty where the answer names nothing else.',
+  })
+  readonly held: DisclosureOptionDto[] | null;
+
+  @ApiProperty({
+    nullable: true,
     type: DisclosureDefaultDto,
     description:
       'What the field would hold if the reporter accepted what the platform already knows — the ' +
@@ -588,6 +598,7 @@ export class DisclosureFieldDto {
     this.help = field.help;
     this.helpStanding = field.helpStanding;
     this.options = field.options === null ? null : field.options.map((option) => new DisclosureOptionDto(option));
+    this.held = field.held === null ? null : field.held.map((option) => new DisclosureOptionDto(option));
     this.defaultValue = field.defaultValue === null ? null : new DisclosureDefaultDto(field.defaultValue);
     this.valueNumeric = field.valueNumeric;
     this.valueText = field.valueText;

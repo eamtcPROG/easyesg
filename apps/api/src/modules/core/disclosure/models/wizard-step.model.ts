@@ -266,9 +266,16 @@ export interface DisclosureField {
    * The answers a choice field offers, for `enumeration` and `enumeration_set` kinds; `null` for
    * every other kind (task 91.1). Each `value` is the member's taxonomy-qualified name — what the
    * store holds and the export emits — and `label` its wording in the request's locale, `null`
-   * where none is held (ISO 3166 members, whose names the browser resolves from its own catalogue).
+   * where none is held (a country the shared catalogue does not word, task 260).
    */
   readonly options: readonly DisclosureOption[] | null;
+  /**
+   * The members this field's answer — stored, or the default it shows — names that `options` does not offer, each
+   * shaped as an option is (task 260; §12.5.6's task-260 row (1)): a site's country the step pre-filled from the
+   * entity, outside the countries the picker offers. `null` where `options` is, and empty where the answer names
+   * nothing else. Beside the options rather than among them, so a control is still drawn from what is offered.
+   */
+  readonly held: readonly DisclosureOption[] | null;
   /**
    * The entity record's answer where the store holds none (task 91.2; FR-27, D-2). **`null` the
    * moment a row exists for this key, in any state** — a field the reporter cleared is a decision,

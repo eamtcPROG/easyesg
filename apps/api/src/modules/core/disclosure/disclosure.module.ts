@@ -12,6 +12,7 @@ import {
   REPORTING_PERIOD_STORE,
   type ReportingPeriodStore,
 } from '@api/modules/core/period/interfaces/reporting-period-store.interface';
+import { COUNTRY_NAMES, type CountryNames } from '@api/contracts/country-names.port';
 import { DISCLOSURE_LABELS, type DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { ORGANIZATION_VOCABULARY } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
@@ -178,6 +179,7 @@ const evaluationProviders: Provider[] = [
       TEMPLATE_DEFAULTS,
       OMISSION_SECTIONS,
       OFFERED_MEMBERS,
+      COUNTRY_NAMES,
     ],
     useFactory: (
       reports: ReportStore,
@@ -192,6 +194,7 @@ const evaluationProviders: Provider[] = [
       templateDefaults: TemplateDefaults,
       omissionSections: OmissionSections,
       offeredMembers: OfferedMembers,
+      countryNames: CountryNames,
     ) =>
       new ReadWizardStep(
         reports,
@@ -207,6 +210,7 @@ const evaluationProviders: Provider[] = [
         new Logger(ReadWizardStep.name),
         omissionSections,
         offeredMembers,
+        countryNames,
       ),
   },
   { provide: DERIVATION_INPUT_STORE, useClass: DerivationInputStoreRepository },

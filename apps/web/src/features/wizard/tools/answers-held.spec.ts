@@ -33,6 +33,7 @@ const field = (over: Partial<DisclosureField>): DisclosureField => ({
   help: null,
   helpStanding: null,
   options: null,
+  held: null,
   defaultValue: null,
   valueNumeric: null,
   valueText: null,

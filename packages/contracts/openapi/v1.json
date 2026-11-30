@@ -13795,7 +13795,7 @@
           "label": {
             "type": "string",
             "nullable": true,
-            "description": "The member's wording in the request's locale; null where the platform holds none — ISO 3166 members, whose names the client resolves from its own catalogue."
+            "description": "The member's wording in the request's locale; null where the platform holds none — a country the shared catalogue does not word, which a reader names by its code."
           },
           "code": {
             "type": "string",
@@ -13975,6 +13975,14 @@
               "$ref": "#/components/schemas/DisclosureOptionDto"
             }
           },
+          "held": {
+            "nullable": true,
+            "description": "The members this field's answer — stored, or the default it shows — names that options does not offer, each as an option is: a site's country pre-filled from the entity, outside the countries the picker offers. Named by a reader, never offered. Null where options is; empty where the answer names nothing else.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DisclosureOptionDto"
+            }
+          },
           "defaultValue": {
             "nullable": true,
             "description": "What the field would hold if the reporter accepted what the platform already knows — the entity record, or the report’s own scope. Null once any row is stored for this key, and null for every field the platform cannot answer. Committed by the client on blur or step change; never stored by the read.",
@@ -14109,6 +14117,7 @@
           "help",
           "helpStanding",
           "options",
+          "held",
           "defaultValue",
           "valueNumeric",
           "valueText",

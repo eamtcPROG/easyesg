@@ -804,7 +804,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - *Data* — a label the api serves (OQ-58's disclosure labels, a field's or an axis's name), and
     every `packages/ui` prop, since that package owns no text (UX-79).
   - *Records keyed by a value the api supplies*, built on the server from `getMessages()` — countries,
-    legal forms, the wizard's `labelledOptions` — because a translator call cannot take a code the api
+    legal forms — because a translator call cannot take a code the api
     sends. Left as they are by the owner's scope for task 158. A record over a vocabulary known when
     the code is written is not this case, which is why `StepField` reads its markers by literal key.
 

@@ -15,11 +15,11 @@ const answers = (count: number, over: Partial<DisclosureOption> = {}): Disclosur
   }));
 
 const controlOf = (kind: (typeof DISCLOSURE_KIND)[keyof typeof DISCLOSURE_KIND], options: DisclosureOption[] | null) =>
-  choiceOf({ field: { kind, options }, words })?.control ?? null;
+  choiceOf({ field: { kind, options, held: [] }, words })?.control ?? null;
 
 describe('choiceOf', () => {
   it('draws every yes/no as two cards, in the reader’s words', () => {
-    expect(choiceOf({ field: { kind: DISCLOSURE_KIND.BOOLEAN, options: null }, words })).toEqual({
+    expect(choiceOf({ field: { kind: DISCLOSURE_KIND.BOOLEAN, options: null, held: null }, words })).toEqual({
       control: CHOICE_CONTROL.CARDS,
       answers: [
         { value: 'yes', label: 'Yes' },
@@ -49,6 +49,7 @@ describe('choiceOf', () => {
           { value: 'vsme:B', label: null, code: '10.71', hazardous: null },
           { value: 'vsme:C', label: null, code: null, hazardous: null },
         ],
+        held: [],
       },
       words,
     });
@@ -58,10 +59,23 @@ describe('choiceOf', () => {
   it('puts a member’s code under its words in a select, and draws no second line on a card', () => {
     const coded = answers(5, { code: '10.71' });
     expect(
-      choiceOf({ field: { kind: DISCLOSURE_KIND.ENUMERATION, options: coded }, words })?.answers[0]?.description,
+      choiceOf({ field: { kind: DISCLOSURE_KIND.ENUMERATION, options: coded, held: [] }, words })?.answers[0]?.description,
     ).toBe('10.71');
     expect(
-      choiceOf({ field: { kind: DISCLOSURE_KIND.ENUMERATION, options: coded.slice(0, 2) }, words })?.answers[0],
+      choiceOf({ field: { kind: DISCLOSURE_KIND.ENUMERATION, options: coded.slice(0, 2), held: [] }, words })?.answers[0],
     ).not.toHaveProperty('description');
+  });
+
+  it('answers what the field holds and does not offer after the offered ones, and keeps the offered count’s control (task 260)', () => {
+    const moldova = { value: 'country:MD', label: 'Republica Moldova', code: 'MD', hazardous: null };
+    const romania = { value: 'country:RO', label: null, code: 'RO', hazardous: null };
+    const choice = choiceOf({ field: { kind: DISCLOSURE_KIND.ENUMERATION, options: [moldova], held: [romania] }, words });
+
+    // One country offered is a select, and holding a second does not make it two cards.
+    expect(choice?.control).toBe(CHOICE_CONTROL.SELECT);
+    expect(choice?.answers).toEqual([
+      { value: 'country:MD', label: 'Republica Moldova', description: 'MD' },
+      { value: 'country:RO', label: 'RO' },
+    ]);
   });
 });

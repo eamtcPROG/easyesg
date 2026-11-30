@@ -32,6 +32,7 @@ import styles from '../styles/step.module.css';
  */
 export function ChoiceSet({
   options,
+  held,
   draft,
   onCommit,
   label,
@@ -40,6 +41,8 @@ export function ChoiceSet({
   describedBy,
 }: {
   readonly options: readonly DisclosureOption[];
+  /** What the answer holds that `options` does not offer (task 260) — named among the chosen, never offered. */
+  readonly held: readonly DisclosureOption[];
   /** The answer as stored: members separated by spaces. */
   readonly draft: string;
   readonly onCommit: (draft: string) => void;
@@ -60,8 +63,8 @@ export function ChoiceSet({
   // the domain runs to 1 047 members while this re-renders on every autosave tick — the *expensive
   // derivation recomputed per render* case `apps/web/CLAUDE.md` names.
   const wording = useMemo(
-    () => new Map(options.map((option) => [option.value, option] as const)),
-    [options],
+    () => new Map([...options, ...held].map((option) => [option.value, option] as const)),
+    [options, held],
   );
   // **Never the member itself.** `DisclosureOption.value` is the taxonomy-qualified name —
   // `vsme:IndividualMember` — which the root file's user-facing-text rule forbids a reader being
@@ -86,11 +89,11 @@ export function ChoiceSet({
   // keystroke, so the chained `filter().filter().slice().map()` it replaces walked the list four
   // times over (`js-combine-iterations`, `js-set-map-lookups`). It stops at the cap rather than
   // filtering everything and discarding the tail.
-  const held = new Set(chosen);
+  const picked = new Set(chosen);
   const offered: ComboboxOption[] = [];
   for (const option of options) {
     if (offered.length >= MAX_OFFERED) break;
-    if (held.has(option.value)) continue;
+    if (picked.has(option.value)) continue;
     if (
       needle !== '' &&
       !(option.label ?? '').toLocaleLowerCase().includes(needle) &&

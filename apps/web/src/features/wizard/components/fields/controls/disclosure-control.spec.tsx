@@ -40,6 +40,7 @@ const field = (over: Partial<DisclosureField> = {}): DisclosureField => ({
   help: null,
   helpStanding: null,
   options: null,
+  held: null,
   defaultValue: null,
   valueNumeric: null,
   valueText: null,
@@ -115,5 +116,36 @@ describe('DisclosureControl — the text bound (task 259)', () => {
     expect(screen.getByText(TOO_LONG)).toBeInTheDocument();
     fireEvent.blur(input);
     expect(onCommit).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * A site's country the step pre-filled from the entity and the picker does not offer (task 260; §12.5.6's task-260 row
+ * (1)) — served beside the options as `held`, and named as an option is: its words, else its ISO code, never as stored.
+ */
+describe('DisclosureControl — a country the picker does not offer (task 260)', () => {
+  const COUNTRY_LABEL = 'Țara amplasamentului';
+  const MOLDOVA = { value: 'country:MD', label: 'Republica Moldova', code: 'MD', hazardous: null };
+  const ROMANIA = { value: 'country:RO', label: null, code: 'RO', hazardous: null };
+  const countryField = (over: Partial<DisclosureField>) =>
+    field({ elementKey: 'CountryOfSite', kind: DISCLOSURE_KIND.ENUMERATION, label: COUNTRY_LABEL, options: [MOLDOVA], held: [ROMANIA], ...over });
+  const mount = (over: Partial<DisclosureField>, readOnly: boolean) =>
+    render(
+      <NextIntlClientProvider locale="ro" messages={{ organization: ro.organization }}>
+        <span id="field-label">{COUNTRY_LABEL}</span>
+        <DisclosureControl field={countryField(over)} readOnly={readOnly} labelledBy="field-label" describedBy="" onCommit={vi.fn()} />
+      </NextIntlClientProvider>,
+    );
+
+  it('names a stored foreign country by its code, read-only, rather than as no choice', () => {
+    mount({ valueText: 'country:RO' }, true);
+    expect(screen.getByText('RO')).toBeInTheDocument();
+    expect(screen.queryByText(ro.organization.wizard.field.unnamed)).toBeNull();
+  });
+
+  it('shows a pre-filled foreign country chosen in the select, which stays a select', () => {
+    mount({ defaultValue: { valueText: 'country:RO', valueNumeric: null, valueBoolean: null, valueDate: null } }, false);
+    expect(screen.getByRole('combobox', { name: COUNTRY_LABEL })).toHaveTextContent('RO');
+    expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 });

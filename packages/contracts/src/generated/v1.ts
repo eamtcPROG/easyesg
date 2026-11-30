@@ -4843,7 +4843,7 @@ export interface components {
              * @example vsme:IndividualMember
              */
             value: string;
-            /** @description The member's wording in the request's locale; null where the platform holds none — ISO 3166 members, whose names the client resolves from its own catalogue. */
+            /** @description The member's wording in the request's locale; null where the platform holds none — a country the shared catalogue does not word, which a reader names by its code. */
             label: string | null;
             /**
              * @description The classification's own code, where it has one.
@@ -4915,6 +4915,8 @@ export interface components {
             helpStanding: "official" | "platform_authored" | null;
             /** @description The answers a choice field offers; null for every kind that is not an enumeration. */
             options: components["schemas"]["DisclosureOptionDto"][] | null;
+            /** @description The members this field's answer — stored, or the default it shows — names that options does not offer, each as an option is: a site's country pre-filled from the entity, outside the countries the picker offers. Named by a reader, never offered. Null where options is; empty where the answer names nothing else. */
+            held: components["schemas"]["DisclosureOptionDto"][] | null;
             /** @description What the field would hold if the reporter accepted what the platform already knows — the entity record, or the report’s own scope. Null once any row is stored for this key, and null for every field the platform cannot answer. Committed by the client on blur or step change; never stored by the read. */
             defaultValue: components["schemas"]["DisclosureDefaultDto"] | null;
             /** @description Decimal as a string, never a float (NFR-58). */

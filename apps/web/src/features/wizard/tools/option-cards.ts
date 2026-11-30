@@ -40,9 +40,14 @@ export interface ChoiceWords {
  * choice. **A member is never named by its taxonomy name**: its words where the pinned version has them, else its
  * published code — a reference a reader can cite — else the neutral word; `option.value` is the member's qualified name
  * and may not reach a reader.
+ *
+ * **What the field holds and does not offer is an answer too, after the offered ones** (task 260; `architecture.md`
+ * §12.5.6's task-260 row (1)) — a site's country pre-filled from the entity, outside the countries the picker offers — so
+ * the select shows it chosen rather than empty. **The control is still the offered count's**: a one-country select
+ * holding Romania stays a select, rather than turning into two cards on the one row that holds it.
  */
 export function choiceOf(input: {
-  readonly field: Pick<DisclosureField, 'kind' | 'options'>;
+  readonly field: Pick<DisclosureField, 'kind' | 'options' | 'held'>;
   readonly words: ChoiceWords;
 }): { readonly control: ChoiceControl; readonly answers: readonly ChoiceAnswer[] } | null {
   const { field, words } = input;
@@ -64,7 +69,7 @@ export function choiceOf(input: {
       : CHOICE_CONTROL.SELECT;
   return {
     control,
-    answers: options.map((option) => ({
+    answers: [...options, ...(field.held ?? [])].map((option) => ({
       value: option.value,
       label: option.label ?? option.code ?? words.unnamed,
       // The code beside its words, in a select's menu — `Select`'s NACE anatomy. A card draws no second line: the

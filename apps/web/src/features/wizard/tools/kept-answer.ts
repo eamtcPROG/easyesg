@@ -81,7 +81,10 @@ function textOf(field: DisclosureField): KeptAnswer | null {
   if (field.kind !== DISCLOSURE_KIND.ENUMERATION && field.kind !== DISCLOSURE_KIND.ENUMERATION_SET) {
     return { kind: KEPT_ANSWER.TEXT, value: field.valueText };
   }
-  const named = new Map((field.options ?? []).map((option) => [option.value, option.label]));
+  // What the field offers and what it holds without offering it (task 260) — a site's country outside the picker's.
+  const named = new Map(
+    [...(field.options ?? []), ...(field.held ?? [])].map((option) => [option.value, option.label ?? option.code]),
+  );
   const labels = membersOf(field.valueText)
     .map((member) => named.get(member) ?? null)
     .filter((label): label is string => label !== null);

@@ -1,11 +1,13 @@
 import type { Locale } from '@easyesg/i18n';
 import { isAnswered } from '@easyesg/validation';
 import { MEMBER_SEPARATOR } from '@easyesg/vsme';
+import type { CountryNames } from '@api/contracts/country-names.port';
 import type { DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import type { RegisteredTaxonomy, TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import type { OrganizationVocabulary } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { VOCABULARY_COUNTRY } from '../constants/classification.constants';
+import { admittedMembers } from '../domain/admitted-members';
 import { evaluateApplicability, type MemberAncestry } from '../domain/applicability';
 import { moduleResolver, toCause } from '../domain/applicability-cause';
 import { stepDrivers } from '../domain/step-drivers';
@@ -152,6 +154,8 @@ export class ReadWizardStep {
     private readonly omissionSections: OmissionSections,
     /** Which members a choice element offers where that is narrower than its domain (task 79.7) — C7's rights. */
     private readonly offeredMembers: OfferedMembers,
+    /** What a country is called (task 260) — the shared catalogue's, so the PDF prints a country as S-07 shows it. */
+    private readonly countryNames: CountryNames,
   ) {}
 
   /** The persistent module list (UX-5), with how much of each module has been answered. */
@@ -201,6 +205,7 @@ export class ReadWizardStep {
     // Read once and shared: the same catalogue names a choice field's answers and a member-keyed
     // group's columns, and it is 181 entries at `2026-05-01`.
     const memberLabels = this.labels.memberLabels(at);
+    let admitted: ReadonlyMap<string, ReadonlySet<string>> | undefined;
     const options = new OptionResolver({
       registered,
       taxonomy: this.taxonomy,
@@ -208,6 +213,15 @@ export class ReadWizardStep {
       vocabulary: this.vocabulary,
       locale: query.locale,
       offered: this.offeredMembers.offered({ standard: registered.standard }),
+      countryName: (code) => this.countryNames.nameOf({ locale: query.locale, code }),
+      // Built only when a field holds a country the picker does not offer — the write's own question (task 258).
+      admits: ({ domain, member }) => {
+        admitted ??= admittedMembers({
+          registered,
+          axisOf: (key) => this.taxonomy.axis({ standard: registered.standard, version: registered.version, key }),
+        });
+        return admitted.get(domain)?.has(member) ?? false;
+      },
     });
     const members = new MemberResolver({
       registered,
@@ -274,6 +288,7 @@ export class ReadWizardStep {
           standing,
           help: this.labels.help({ ...at, key: element.key }),
           options: options.optionsFor(element),
+          heldOf: (answer: string | null) => options.heldFor({ element, answer }),
           // An element no rule names applies, always — the artefact holds conditions, not verdicts.
           applicable: verdict?.applicable ?? true,
           applicabilityCause: toCause(verdict, catalogue, moduleOf),

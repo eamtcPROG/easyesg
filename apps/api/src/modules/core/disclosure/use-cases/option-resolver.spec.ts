@@ -55,6 +55,7 @@ const resolver = (
     readonly locale?: Locale;
     readonly registry?: RecordingEnumerations;
     readonly offered?: ReadonlyMap<string, ReadonlySet<string>>;
+    readonly admitted?: readonly string[];
   } = {},
 ) =>
   new OptionResolver({
@@ -64,7 +65,12 @@ const resolver = (
     vocabulary,
     locale: over.locale ?? 'ro',
     offered: over.offered ?? new Map(),
+    countryName: (code) => COUNTRY_NAMES[code] ?? null,
+    admits: ({ domain, member }) => domain === COUNTRIES.key && (over.admitted ?? ['country:MD', 'country:RO']).includes(member),
   });
+
+/** The shared catalogue's Romanian names, as `CountryNames` answers them — Moldova and nothing else. */
+const COUNTRY_NAMES: Readonly<Record<string, string>> = { MD: 'Republica Moldova' };
 
 describe('OptionResolver', () => {
   it('offers nothing to a field that is not a choice, and an empty list to a choice with no domain', () => {
@@ -124,10 +130,51 @@ describe('OptionResolver', () => {
     });
   });
 
-  it('offers the countries the platform registers, by code, and leaves their names to the client', () => {
+  it('offers the countries the platform registers, by code, named by the shared catalogue (task 260)', () => {
     const country = anElement({ key: 'Country', kind: DISCLOSURE_KIND.ENUMERATION, domain: COUNTRIES.key });
 
-    expect(resolver().optionsFor(country)).toEqual([{ value: 'country:MD', label: null, code: 'MD', hazardous: null }]);
+    expect(resolver().optionsFor(country)).toEqual([
+      { value: 'country:MD', label: 'Republica Moldova', code: 'MD', hazardous: null },
+    ]);
+  });
+});
+
+/**
+ * Task 260 (§12.5.6's task-260 row (1)): what an answer holds and the field does not offer is served beside the options,
+ * so a reader can name it — a site's country the step pre-filled from the entity, outside the registered ones.
+ */
+describe('OptionResolver.heldFor', () => {
+  const country = anElement({ key: 'CountryOfSite', kind: DISCLOSURE_KIND.ENUMERATION, domain: COUNTRIES.key });
+
+  it('holds a country the write admits and the picker does not offer, by its code where the catalogue lacks a name', () => {
+    expect(resolver().heldFor({ element: country, answer: 'country:RO' })).toEqual([
+      { value: 'country:RO', label: null, code: 'RO', hazardous: null },
+    ]);
+    // What the picker offers is not held again, and the options are unchanged by what is held.
+    expect(resolver().heldFor({ element: country, answer: 'country:MD' })).toEqual([]);
+    expect(resolver().optionsFor(country)?.map((option) => option.value)).toEqual(['country:MD']);
+  });
+
+  it('holds nothing a domain does not admit — an answer stored before task 258 — and nothing for an empty answer', () => {
+    expect(resolver().heldFor({ element: country, answer: 'country:ADRefused' })).toEqual([]);
+    expect(resolver({ admitted: [] }).heldFor({ element: country, answer: 'country:RO' })).toEqual([]);
+    expect(resolver().heldFor({ element: country, answer: null })).toEqual([]);
+  });
+
+  it('answers null for a field that is not a choice', () => {
+    expect(
+      resolver().heldFor({ element: anElement({ key: 'Count', kind: DISCLOSURE_KIND.NUMERIC }), answer: '3' }),
+    ).toBeNull();
+  });
+
+  it('holds a member C7’s narrowing leaves out as the domain names it, each member of a set once', () => {
+    const domain = 'ListOfUndertakingsLegalFormsMember';
+    const narrowed = anElement({ key: 'Narrowed', kind: DISCLOSURE_KIND.ENUMERATION_SET, domain });
+    const options = resolver({ offered: new Map([['Narrowed', new Set(['PartnershipMember'])]]) });
+
+    expect(
+      options.heldFor({ element: narrowed, answer: 'vsme:CooperativeMember vsme:PartnershipMember vsme:CooperativeMember' }),
+    ).toEqual([{ value: 'vsme:CooperativeMember', code: null, hazardous: null, label: 'Cooperativă' }]);
   });
 });
 
@@ -155,6 +202,8 @@ describe('every option the shipped versions serve, the write admits (task 258)',
       vocabulary,
       locale: 'ro',
       offered,
+      countryName: () => null,
+      admits: ({ domain, member }) => domains.get(domain)?.has(member) ?? false,
     });
 
     const choices = registered.elements.filter((element) => isChoiceKind(element.kind));

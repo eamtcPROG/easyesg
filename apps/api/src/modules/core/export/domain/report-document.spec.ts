@@ -26,6 +26,7 @@ function field(overrides: Partial<DisclosureField> & Pick<DisclosureField, 'elem
     help: null,
     helpStanding: null,
     options: null,
+    held: null,
     defaultValue: null,
     valueNumeric: null,
     valueText: null,
@@ -485,6 +486,34 @@ describe('assembleReportDocument (task 43; FR-48, UX-119)', () => {
     expect(document.modules[0].rows.map((row) => row.value)).toEqual([
       { kind: DOCUMENT_VALUE.CHOICES, labels: ['MD'] },
       { kind: DOCUMENT_VALUE.CHOICES, labels: ['Glass', 'Paper and cardboard'] },
+    ]);
+  });
+
+  it('prints a country the field holds and does not offer by its words, else its code — never as stored (task 260)', () => {
+    const options = [{ value: 'country:MD', label: 'Republica Moldova', code: 'MD', hazardous: null }];
+    const document = assembleReportDocument(
+      sources({
+        steps: new Map([
+          [
+            'B3',
+            [
+              field({ elementKey: 'Here', kind: 'enumeration', options, held: [], valueText: 'country:MD' }),
+              field({
+                elementKey: 'Abroad',
+                kind: 'enumeration',
+                options,
+                held: [{ value: 'country:RO', label: null, code: 'RO', hazardous: null }],
+                valueText: 'country:RO',
+              }),
+            ],
+          ],
+        ]),
+        inScope: new Set(['Here', 'Abroad']),
+      }),
+    );
+    expect(document.modules[0].rows.map((row) => row.value)).toEqual([
+      { kind: DOCUMENT_VALUE.CHOICES, labels: ['Republica Moldova'] },
+      { kind: DOCUMENT_VALUE.CHOICES, labels: ['RO'] },
     ]);
   });
 

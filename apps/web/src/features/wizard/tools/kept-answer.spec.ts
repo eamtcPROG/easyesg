@@ -30,6 +30,7 @@ const field = (over: Partial<DisclosureField>): DisclosureField => ({
   help: null,
   helpStanding: null,
   options: null,
+  held: null,
   defaultValue: null,
   valueNumeric: null,
   valueText: null,
@@ -110,6 +111,16 @@ describe('keptAnswerOf', () => {
   it('says nothing of a choice the catalogue names none of, rather than quote an XBRL name', () => {
     const unnamed = field({ kind: DISCLOSURE_KIND.ENUMERATION, valueText: 'country:MD', options: [] });
     expect(keptAnswerOf(unnamed)).toBeNull();
+  });
+
+  it('names a country the field holds and does not offer, by its code where the catalogue has no name (task 260)', () => {
+    const abroad = field({
+      kind: DISCLOSURE_KIND.ENUMERATION,
+      valueText: 'country:RO',
+      options: [{ value: 'country:MD', label: 'Republica Moldova', code: 'MD', hazardous: null }],
+      held: [{ value: 'country:RO', label: null, code: 'RO', hazardous: null }],
+    });
+    expect(keptAnswerOf(abroad)).toEqual({ kind: 'choices', labels: ['RO'] });
   });
 
   it('reads the reporter’s own text, and nothing from an empty column', () => {

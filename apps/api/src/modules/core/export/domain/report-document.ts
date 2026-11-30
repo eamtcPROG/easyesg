@@ -293,7 +293,10 @@ function answerOf(field: DisclosureField, placesOf: (field: DisclosureField) => 
     case DISCLOSURE_KIND.ENUMERATION_SET: {
       const chosen = (text ?? '').split(MEMBER_SEPARATOR).filter((member) => member !== '');
       if (chosen.length === 0) return null;
-      const option = (value: string) => field.options?.find((candidate) => candidate.value === value);
+      // What the field offers, then what it holds and does not offer (task 260): a site's country outside the picker's,
+      // named as S-07 names it — its words, else its code — never the qualified name it stores.
+      const option = (value: string) =>
+        [...(field.options ?? []), ...(field.held ?? [])].find((candidate) => candidate.value === value);
       return {
         kind: DOCUMENT_VALUE.CHOICES,
         labels: chosen.map((value) => option(value)?.label ?? option(value)?.code ?? value),

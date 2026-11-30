@@ -36118,3 +36118,81 @@ back afterwards:
 
 Not run: `pnpm e2e:worker`, as no consumer changed. `gates:clean` and the three review agents run at Stage 3's end,
 whose diff this commit falls in.
+
+## Task 260 — A country the picker does not offer is named · 2026-11-30
+
+Task 258 raised it and left it: its row (2) admits ISO 3166's 256 codes at the write while the step's picker offers the
+countries the platform registers, so a B1 site the step pre-fills from an entity's site in Romania holds `country:RO`.
+S-07 read that as no choice — `enumerationWord`'s neutral word read-only, an empty select to edit — and the PDF printed
+`country:RO`, its fallback being the stored value. Appended to Stage 3 and closed in the same commit; four rows remain
+in the Stage. The decisions are `architecture.md` §12.5.6's task-260 row, which amends the task-91.1 row. Worked on the
+second Mac (the 2017 MacBook Pro), whose toolchain is on the PATH only through `~/.zprofile`.
+
+### Found before asking
+
+- **How the browser names a country**: from the shared catalogue's `vocabulary.countries` by ISO code
+  (`labelledOptions`, on the server), and that catalogue words **one** country, Moldova, in each locale. So option (a)
+  — the picker offering every country the write admits — was 255 names × three locales of authored content before it
+  read as anything but codes.
+- **The PDF never named a country at all.** The api served country options with `label: null` and only the browser
+  worded them, so the PDF's fallback reached the code: Moldova printed as `MD`. That made the second question.
+
+### Decided (project owner, one batch of two, each the recommended option)
+
+- **(b): a stored country outside the options is named by the catalogue's word, else its ISO code** (row (1)); the
+  picker still offers the registered countries. Declined: (a), for the content above and because it would part the
+  step from S-13's site picker (task 180.1).
+- **The api names every country from the same catalogue** (row (2)), so the PDF prints *Republica Moldova*.
+
+### Settled from the sources, without a question
+
+- **`held` beside `options`, not among them.** The task-179.2 row draws a single choice of two to four answers as
+  cards, so appending Romania to a one-country domain would turn the one row that holds it into two cards while the
+  other site rows stay selects. A field now carries the members its answer — stored, or the default it shows — names
+  that `options` does not offer; readers that *name* look in both (S-07's read-only word and select, `ChoiceSet`'s
+  chosen list, the kept answer, the PDF), readers that *offer* or *count* read `options` alone. A reader that forgets
+  `held` fails to today's behaviour rather than offering a member nobody may choose.
+- **Only an admitted member is held** (the task-258 row's `admittedMembers`, built lazily per step read, only when a
+  field holds a country the picker does not offer), or one the domain offers before C7's narrowing. An answer stored
+  before task 258 — `country:ADRefused` — is not held, still reads unnamed on S-07 and still prints as stored: the cost
+  task 258's row already names, now said in this row too.
+- **`COUNTRY_NAMES`, a port of its own** in `contracts/`, answered by `platform/localization` beside
+  `ENTITY_FIELD_NAMES` — not a method on `DisclosureLabelResolver`, whose every method is version-scoped and whose
+  subject is a taxonomy's wording; a country's name is neither.
+- **`labelledOptions` went** (`step-words.ts` and its spec), with the step section's `getMessages()` read: every option
+  now arrives named, from the same catalogue in the same locale, so it could no longer change a label.
+- **The kept answer names a choice by its code where it has no words** (`label ?? code`), as the option cards and the
+  PDF already did; it used to drop such a member, which would have dropped Romania.
+
+### What it leaves
+
+- **`NameFindings` still leaves a country member to the browser** (`apps/api/CLAUDE.md`'s validation bullet): a
+  finding's member label comes from the disclosure catalogue, not the option resolver. No finding names a country
+  member today; not changed here.
+
+### Searched for the shape
+
+- Every reader of `field.options` in `apps/web/src` and of `options` on a disclosure field in `apps/api/src`: the option
+  cards, `enumerationWord`, `ChoiceSet`, the kept answer, `labelledOptions` (removed), the PDF's choice, and the Excel
+  export's `optionLabel` — which needs nothing, writing the template's own list by member.
+- Every statement that the api leaves countries unnamed: the task-91.1 row (amended), the DTO's and the model's
+  `label` docs, the option resolver's header, the step read's e2e (`wizard.e2e-spec.ts`, now asserting the name), and
+  the task-158 row's and `apps/web/CLAUDE.md`'s mentions of `labelledOptions`.
+
+### Verified
+
+The close's rows for `apps/api`, `apps/web` and `packages/contracts` — which reaches the admin row too — one at a time:
+`pnpm lint`; `typecheck` in api, web, admin and contracts; `pnpm docs:check`; `pnpm openapi:check`, the contract
+changed by `held` and the option label's description; the api unit suite (2,906 of 2,906), the web's (2,305) and the
+admin's (393); `pnpm routes:check`; `pnpm e2e` (2,347 of 2,347; NFR-39's p95 219 ms, NFR-40's 230 ms); and `pnpm
+e2e:web --project identity --project expansion --project admin`, 431 of 432. The one failure was
+`notifications.expansion.spec.ts`'s teardown, `deadlock detected` on `cleanupNotifications`' `ALTER TABLE … NO FORCE
+ROW LEVEL SECURITY` — a helper this task does not touch, on tables it does not touch — and the spec passed alone
+against the same bundle, 6 of 6. Recorded, not fixed: an `ACCESS EXCLUSIVE` lock taken in a teardown while the bundle
+still serves the band's unread-count poll is the shape that can deadlock, and this is its first appearance in this
+log. The server printed 30 *destination stream closed early* lines, all one digest, and nothing else under `⨯`.
+`pnpm e2e:worker` was not run: no consumer changed.
+
+Each new case was run with its fix taken out: the option cards' held answer, and S-07's read-only word and select
+(three failures on the web), and on the api the PDF's lookup, the resolver's held country, its country name and the
+default `toField` asks about (four failures), each file restored afterwards.

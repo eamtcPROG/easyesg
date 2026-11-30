@@ -2,6 +2,7 @@
 
 import {
   DISCLOSURE_KIND,
+  type DisclosureOption,
   type DisclosureField as DisclosureFieldShape,
   type DisclosureValueWrite,
 } from '@easyesg/contracts';
@@ -123,6 +124,7 @@ export function DisclosureControl({
       return (
         <ChoiceSet
           options={field.options ?? []}
+          held={field.held ?? NOTHING_HELD}
           draft={draft}
           onCommit={() => undefined}
           readOnly
@@ -139,7 +141,7 @@ export function DisclosureControl({
     const figure = computedFigureOf(field, draft);
     const shown =
       field.kind === DISCLOSURE_KIND.ENUMERATION
-        ? enumerationWord(field.options, draft, t('unnamed'))
+        ? enumerationWord(field, draft, t('unnamed'))
         : column === VALUE_COLUMN.BOOLEAN
           ? booleanLabel(draft, { yes: t('yes'), no: t('no') })
           : figure !== null
@@ -177,6 +179,7 @@ export function DisclosureControl({
     return (
       <ChoiceSet
         options={field.options ?? []}
+        held={field.held ?? NOTHING_HELD}
         draft={draft}
         onCommit={commit}
         readOnly={false}
@@ -285,6 +288,9 @@ export function DisclosureControl({
  */
 const YEAR_INPUT = { inputMode: 'numeric', maxLength: 4 } as const;
 
+/** One empty list for every field holding nothing it does not offer — stable, since `ChoiceSet` memoizes over it. */
+const NOTHING_HELD: readonly DisclosureOption[] = [];
+
 interface ControlValues {
   readonly draft: string;
   readonly committed: string;
@@ -302,14 +308,15 @@ function booleanLabel(draft: string, words: { readonly yes: string; readonly no:
  *
  * The stored value is the member's taxonomy-qualified name, so falling back to it would print
  * `vsme:IndividualMember` at a reporter — the exact shape the user-facing-text rule forbids. The
- * classification's own code is the honest middle step; a neutral word is the floor.
+ * classification's own code is the honest middle step; a neutral word is the floor. **Found among what the field offers,
+ * then among what it holds and does not offer** (task 260) — a site's country outside the picker's.
  */
 function enumerationWord(
-  options: DisclosureFieldShape['options'],
+  field: Pick<DisclosureFieldShape, 'options' | 'held'>,
   draft: string,
   unnamed: string,
 ): string {
   if (draft === '') return '';
-  const chosen = (options ?? []).find((option) => option.value === draft);
+  const chosen = [...(field.options ?? []), ...(field.held ?? [])].find((option) => option.value === draft);
   return chosen?.label ?? chosen?.code ?? unnamed;
 }
