@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { MeteredReportAction, MeteringStream } from '@api/contracts/metering.port';
 import type { NotificationPort, RaiseNotificationCommand } from '@api/contracts/notification.port';
 import type { ReportDocument } from '@api/contracts/report-document.port';
 import type { TenantWork } from '@api/contracts/tenant-work.port';
@@ -34,6 +35,8 @@ function harness(options: { requested?: RequestedExport | null; print?: () => Pr
     },
     cancel: () => Promise.reject(new Error('An export never cancels a notice')),
   };
+  const metered: { event: MeteredReportAction; inside: boolean }[] = [];
+  const metering: MeteringStream = { record: (event) => Promise.resolve(void metered.push({ event, inside })) };
   let inside = false;
   const tenantWork: TenantWork = {
     inOrganization: async (scope, work) => {
@@ -85,9 +88,10 @@ function harness(options: { requested?: RequestedExport | null; print?: () => Pr
       },
     },
     notifications,
+    metering,
     () => NOW,
   );
-  return { produce, store, composed, stored, events, raised };
+  return { produce, store, composed, stored, events, raised, metered };
 }
 
 describe('ProducePdfExport (task 44.2; FR-49, FR-53, AD-10)', () => {
@@ -168,6 +172,27 @@ describe('ProducePdfExport (task 44.2; FR-49, FR-53, AD-10)', () => {
     });
     await expect(produce.execute({ ...COMMAND, attempt: 3 })).rejects.toThrow('504');
     expect(raised.map((command) => command.params?.outcome)).toEqual(['failed']);
+  });
+
+  it('meters the completed export inside the unit that settles it, with its format, report and requester (task 62.4)', async () => {
+    const { produce, metered } = harness();
+    await produce.execute(COMMAND);
+    expect(metered).toEqual([
+      {
+        event: { action: 'report.export_completed', subjectId: 'export-1', reportId: 'report-1', actorId: 'account-1', exportFormat: 'pdf' },
+        inside: true,
+      },
+    ]);
+  });
+
+  it('meters nothing for a failed export or one already settled', async () => {
+    const failed = harness({ print: () => Promise.reject(new Error('The renderer answered 504: killed')) });
+    await expect(failed.produce.execute({ ...COMMAND, attempt: 3 })).rejects.toThrow('504');
+    expect(failed.metered).toEqual([]);
+
+    const settled = harness({ requested: null });
+    await settled.produce.execute(COMMAND);
+    expect(settled.metered).toEqual([]);
   });
 
   it('records the last attempt’s failure, and still throws it', async () => {

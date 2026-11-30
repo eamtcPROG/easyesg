@@ -729,7 +729,7 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 
 ### FR-105 — The metering stream
 
-**Status.** Not started — remaining 62.1 (the table, its partitions, append-only), 62.2 (event capture), 62.3 (usage counters), 62.4 (the metering events the adoption metrics read), 63.10 (S-17), 69.1 (adoption metrics)
+**Status.** Partial — delivered 62.1 (the table, its partitions, append-only), 62.4 (the metering events the adoption metrics read) · remaining 62.2 (event capture), 62.3 (usage counters), 63.10 (S-17), 69.1 (adoption metrics)
 
 **Obligation.** The system shall emit an append-only metering event carrying organization, action type, quantity and timestamp for every billable-shaped action, including actions not currently billed, and shall serve organization usage counters, quota evaluation and adoption metrics from that single stream, presenting consumption against the entitlement limit rather than as a bare number.
 
@@ -749,6 +749,7 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 7. Events are retained 24 months (`architecture.md` §12.5.7). The volume to size for is at most 50,000 events a day at peak (`non_functional_requirements.md` §3).
 8. An instant is `timestamptz` in storage and an epoch-millisecond integer on the wire (OQ-50).
 9. The list of billable-shaped actions is task 54.2's list, emitted from by 62.2: one list, two consumers. The reports entitlement counts the reports the organization holds, in total (182/79; FR-85 item 6), not per fiscal year or billing cycle. Because events are kept 24 months (item 7), a lifetime total cannot be summed from them, so its counter is a maintained count (task 62.3).
+10. Since task 62.4 two actions are metered, neither yet billed: a report's first value saved through S-07, and a completed export with its format. Each event also records the segment FR-83 reads as it stood — the acting member's interface locale, the report's entity's legal form and the report's scope — and is written on the action's own transaction, appended once per event key under a lock on the key (`architecture.md` §12.5.6's task-62 row). Partitions are monthly.
 
 **Boundaries.** Whether a seat is the stream's *active user* is the recorded disagreement of FR-102's boundaries. Usage-based pricing is later; the stream is what makes it a pricing decision (`architecture.md` §15.1).
 
@@ -763,6 +764,7 @@ Business rules held here: BR-ENT-1 … BR-ENT-5, BR-SUB-1 … BR-SUB-7, BR-FIS-1
 
 **History.**
 - 5 Oct 2026 · project owner · the reports counter is a total, held as a maintained count · §12.5.6 task-182 billing-catalogue row (182/79)
+- 30 Nov 2026 · project owner · events are written on the action's own transaction and de-duplicated under a lock on the key; the segment is recorded on the event; partitions are monthly · §12.5.6's task-62 row
 
 
 ## 4. Billing account (index §3.20)

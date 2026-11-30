@@ -14,6 +14,7 @@ import { HttpPdfRenderer } from '../src/infrastructure/adapters/renderer/http-pd
 import { XlsxReportWorkbookWriter } from '../src/infrastructure/adapters/workbook/xlsx-report-workbook.writer';
 import { EntityIdentifiersRepository } from '../src/infrastructure/persistence/core/entity-identifiers.repository';
 import { ExportArtifactStoreRepository } from '../src/infrastructure/persistence/core/export-artifact-store.repository';
+import { MeteringStreamRepository } from '../src/infrastructure/persistence/platform/metering-stream.repository';
 import { WorkerTenantWork } from '../src/infrastructure/persistence/worker-tenant-work';
 import { configureHttpApp } from '../src/main.http';
 import { EXPORT_FORMAT, EXPORT_RETRY } from '../src/modules/core/export/constants/export.constants';
@@ -115,6 +116,7 @@ describe.each(corpus)('the golden report $name (task 46.4)', ({ name, report, ex
         new HttpPdfRenderer({ url: process.env.RENDERER_URL ?? '', timeoutMs: 180_000 }),
         exportStorage(),
         inertNotifications(),
+        new MeteringStreamRepository(),
         () => new Date(),
       ).execute({ organizationId: ORG, exportId, ...context(exportId) });
     } else {
@@ -126,6 +128,7 @@ describe.each(corpus)('the golden report $name (task 46.4)', ({ name, report, ex
         new XlsxReportWorkbookWriter(),
         exportStorage(),
         inertNotifications(),
+        new MeteringStreamRepository(),
         () => new Date(),
       ).execute({ organizationId: ORG, exportId, ...context(exportId) });
     }

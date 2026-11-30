@@ -5,6 +5,7 @@ import { DerivationInputStoreRepository } from '@api/infrastructure/persistence/
 import { DisclosureValueStoreRepository } from '@api/infrastructure/persistence/core/disclosure-value-store.repository';
 import { randomUUID } from 'node:crypto';
 import { NOTIFICATION_PORT, type NotificationPort } from '@api/contracts/notification.port';
+import { METERING_STREAM, type MeteringStream } from '@api/contracts/metering.port';
 import { ReminderPartiesRepository } from '@api/infrastructure/persistence/core/reminder-parties.repository';
 import { ReportStoreRepository } from '@api/infrastructure/persistence/core/report-store.repository';
 import { ReportingPeriodStoreRepository } from '@api/infrastructure/persistence/core/reporting-period-store.repository';
@@ -19,6 +20,7 @@ import { ORGANIZATION_VOCABULARY } from '@api/modules/core/organization/interfac
 import { OrganizationModule } from '@api/modules/core/organization/organization.module';
 import { LocalizationModule } from '@api/modules/platform/localization/localization.module';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
+import { MeteringModule } from '@api/modules/platform/metering/metering.module';
 import { TaxonomyModule } from '@api/modules/platform/taxonomy/taxonomy.module';
 import { TraceModule } from '../trace/trace.module';
 import { ReportsController } from './controllers/reports.controller';
@@ -70,6 +72,7 @@ import { WizardService } from './services/wizard.service';
 import { CreateReport } from './use-cases/create-report.use-case';
 import { ChangeReportScope } from './use-cases/change-report-scope.use-case';
 import { SendReportReminder } from './use-cases/send-report-reminder.use-case';
+import { MeterFirstValueSaved } from './use-cases/meter-first-value-saved.use-case';
 import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
 import { OpenReportDirectoryRepository } from '@api/infrastructure/persistence/core/open-report-directory.repository';
 import { ReportUpdateSubjectsRepository } from '@api/infrastructure/persistence/core/report-update-subjects.repository';
@@ -339,6 +342,12 @@ const httpProviders: Provider[] = [
     useFactory: (lastRun: LastRunOutstanding, reads: ReadWizardStep, notifications: NotificationPort) =>
       new ClearOutstandingNotice(lastRun, reads, notifications),
   },
+  // Task 62.4's first value saved, metered on the wizard write's own transaction (§12.5.6's task-62 row (1)).
+  {
+    provide: MeterFirstValueSaved,
+    inject: [METERING_STREAM],
+    useFactory: (metering: MeteringStream) => new MeterFirstValueSaved(metering),
+  },
   // Task 50.3's reminder: the first producer to raise through `NOTIFICATION_PORT`, which `NotificationModule`
   // exports on the HTTP side. Its two people are read by this module's own narrow adapter, for the reason
   // `REPORTING_PERIOD_STORE` is registered here — neither identity module exports its store.
@@ -404,7 +413,7 @@ const thresholdNoticeProviders: Provider[] = [
   // platform's own Romanian and Russian and offers the countries the platform registers.
   // `NotificationModule` for `NOTIFICATION_PORT` (task 50.3), which the reminder raises through.
   // `TraceModule` for `FIELD_CHANGE_COUNTS` (task 84), which the step read's field footers state.
-  imports: [TaxonomyModule, LocalizationModule, OrganizationModule, NotificationModule, TraceModule],
+  imports: [TaxonomyModule, LocalizationModule, OrganizationModule, NotificationModule, MeteringModule, TraceModule],
   controllers: mode === APP_MODE.WORKER ? [] : [ReportsController, ReportFilingController, WizardController, ReportMigrationController],
   providers: mode === APP_MODE.WORKER ? [...evaluationProviders, ...thresholdNoticeProviders] : httpProviders,
   // `ReportService` and `WizardService` since task 67.9: a read under a support-access grant runs exactly the

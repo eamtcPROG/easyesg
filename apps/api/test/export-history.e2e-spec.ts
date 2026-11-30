@@ -8,6 +8,7 @@ import { AppModule } from '../src/app.module';
 import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { NOTIFICATION_PORT, type NotificationPort } from '../src/contracts/notification.port';
 import { ExportArtifactStoreRepository } from '../src/infrastructure/persistence/core/export-artifact-store.repository';
+import { MeteringStreamRepository } from '../src/infrastructure/persistence/platform/metering-stream.repository';
 import { WorkerTenantWork } from '../src/infrastructure/persistence/worker-tenant-work';
 import { configureHttpApp } from '../src/main.http';
 import { EXPORT_FORMAT } from '../src/modules/core/export/constants/export.constants';
@@ -75,6 +76,7 @@ describe('the export request, its history and the filed mark (task 47)', () => {
       store: new ExportArtifactStoreRepository(),
       storage: exportStorage(),
       notifications: app.get<NotificationPort>(NOTIFICATION_PORT, { strict: false }),
+      metering: new MeteringStreamRepository(),
       now: () => new Date(),
       compose: () => Promise.resolve(null),
       produce: () => Promise.resolve(new Uint8Array(FILE)),
@@ -339,6 +341,7 @@ describe('the export request, its history and the filed mark (task 47)', () => {
       store: new ExportArtifactStoreRepository(),
       storage: exportStorage(),
       notifications: app.get<NotificationPort>(NOTIFICATION_PORT, { strict: false }),
+      metering: new MeteringStreamRepository(),
       now: () => new Date(),
       compose: () => Promise.resolve(null),
       produce: () => Promise.reject(new Error('the renderer did not answer')),

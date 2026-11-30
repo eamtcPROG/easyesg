@@ -192,7 +192,13 @@ const tablesMissingRowLevelSecurity = (x: Executor) =>
  * default-deny posture and each table declares itself, with the lists below forcing a decision
  * whenever a new audit table appears rather than letting it default to unprotected.
  */
-const APPEND_ONLY_TABLES = ['audit.system_audit_log', 'core.field_change', 'audit.support_access_log'];
+const APPEND_ONLY_TABLES = [
+  'audit.system_audit_log',
+  'core.field_change',
+  'audit.support_access_log',
+  // FR-105's stream (task 62.1): `audit.enforce_append_only` over the parent and its monthly partitions.
+  'audit.metering_event',
+];
 
 /** Named, with the reason, so task 15 did not have to rediscover why these are exempt. */
 const MUTABLE_AUDIT_TABLES = ['audit.outbox_event', 'audit.inbound_event'];
@@ -340,6 +346,12 @@ const UNAUDITED_TABLES = [
    * a record.
    */
   'audit.support_access_log',
+  /**
+   * `audit.metering_event` (task 62.1) is the argument once more: each row records that an action happened, counted
+   * once, and the table is append-only by `audit.enforce_append_only`, so a per-field trail of it would record the
+   * writing of a record.
+   */
+  'audit.metering_event',
   /**
    * `core.entity_snapshot` is immutable by grant — no runtime role holds UPDATE or DELETE, and it
    * carries no policy for either — so capturing per-field changes to it would record the writing of

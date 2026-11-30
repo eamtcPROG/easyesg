@@ -1,3 +1,4 @@
+import type { MeteredReportAction } from '@api/contracts/metering.port';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CELL_TARGET, CELL_VALUE_KIND } from '@easyesg/xlsx-patch';
@@ -65,6 +66,7 @@ function harness(options: { template?: DigitalTemplate | null } = {}) {
       return Promise.resolve();
     },
   };
+  const metered: MeteredReportAction[] = [];
   const composed: unknown[] = [];
   const asked: unknown[] = [];
   const written: ReportWorkbook[] = [];
@@ -100,9 +102,10 @@ function harness(options: { template?: DigitalTemplate | null } = {}) {
     },
     // Settled five seconds after the request: watched on S-11, so nothing is raised.
     { raise: () => Promise.reject(new Error('A quick export raises no notice')), cancel: () => Promise.resolve() },
+    { record: (event) => Promise.resolve(void metered.push(event)) },
     () => NOW,
   );
-  return { produce, store, composed, asked, written, stored };
+  return { produce, store, composed, asked, written, stored, metered };
 }
 
 /** UC-43's file (task 46.1): the report into the template its pin names, stored as an Excel file, its record settled. */
@@ -129,5 +132,10 @@ describe('ProduceXlsxExport', () => {
     await expect(produce.execute({ ...COMMAND, attempt: 3 })).rejects.toThrow('No Digital Template answers the report’s pin 1.3.0 / 2026-05-01.'.replace('’', "'"));
     expect(stored).toEqual([]);
     expect(store.failed).toEqual([{ exportId: 'export-7', failure: "No Digital Template answers the report's pin 1.3.0 / 2026-05-01." }]);
+  });
+  it('meters the completed export as an Excel file (task 62.4)', async () => {
+    const { produce, metered } = harness();
+    await produce.execute(COMMAND);
+    expect(metered.map((event) => [event.action, event.exportFormat])).toEqual([['report.export_completed', 'xlsx']]);
   });
 });

@@ -738,6 +738,20 @@ Four things to know before touching it:
   formats by the golden corpus (`config/golden-reports/`), whose expectation includes the template's own status per
   section.
 
+**Metering**
+
+- **FR-105's stream is `audit.metering_event`, written on the action's own transaction** (tasks 62.1, 62.4; §12.5.6's
+  task-62 row). `METERING_STREAM` (`contracts/metering.port.ts`) is a `TenantRepository` over the request's runner or
+  the worker's `TENANT_WORK`, so an event commits with what it counts, or not at all — the opposite of
+  `SYSTEM_AUDIT_LOG`'s own connection, on purpose. Two actions so far: `report.first_value_saved`, composed into both
+  `WizardService` writes once they stored something, and `report.export_completed`, recorded where `runExportAttempt`
+  settles the record. **Recording twice records once**: the writer takes an advisory lock on `<action>/<subject id>` and
+  appends only where no event carries the key — a unique index cannot, since one on a partitioned table must include
+  `occurred_at`. **The segment is read in the insert** (the actor's `locale`, the entity's `legal_form`, the report's
+  `scope`), so a caller passes ids, never attributes. **Monthly partitions through December 2028**, sealed by
+  `audit.enforce_append_only`; nothing makes later months or drops old ones until task 262. Events cannot be deleted,
+  by the owner either, so suites leave theirs in the test stack: key them by fresh ids, never fixed ones.
+
 **Push**
 
 - **AD-15's socket is the api's own, a Nest gateway on its HTTP server** (task 147; §12.5.6's task-147 rows).
@@ -1011,7 +1025,7 @@ FR-55 requires be retained. `core.field_change.actor_id` set the precedent at ta
 
 **A schema gate over a migration that did not apply is a false green.** A migration that fails to compile (a backtick inside a SQL comment is enough) leaves `db:invariants` passing, because the table is not there to fail on. Check the table exists before believing the invariants. 
 
-**Not built yet, and do not assume otherwise**: no `billing` body beyond AD-5's null implementation (`billing/entitlement`, task 54.1 — bound in both billing modes until 54.5, `@Global` so the core reaches it by its token), and `platform/metering` a module shell, `platform/audit` holding only
+**Not built yet, and do not assume otherwise**: no `billing` body beyond AD-5's null implementation (`billing/entitlement`, task 54.1 — bound in both billing modes until 54.5, `@Global` so the core reaches it by its token), `platform/metering` holding only the stream's writer (task 62.4 — no counters, 62.3, and no reader, 69.1), `platform/audit` holding only
 the log's vocabulary.
 
 **Read the module tree and `src/testing/route-permissions.ts` rather than a list here.** That table

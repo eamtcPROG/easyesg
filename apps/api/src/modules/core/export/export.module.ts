@@ -4,6 +4,8 @@ import configuration, { APP_MODE } from '@api/config/configuration';
 import { DIGITAL_TEMPLATE_REGISTRY, type DigitalTemplateRegistry } from '@api/contracts/digital-template-registry.port';
 import { DISCLOSURE_LABELS, type DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import { NOTIFICATION_PORT, type NotificationPort } from '@api/contracts/notification.port';
+import { METERING_STREAM, type MeteringStream } from '@api/contracts/metering.port';
+import { MeteringModule } from '@api/modules/platform/metering/metering.module';
 import { OBJECT_READER, OBJECT_STORAGE, type ObjectReader, type ObjectStorage } from '@api/contracts/object-storage.port';
 import { PDF_RENDERER, type PdfRenderer } from '@api/contracts/pdf-renderer.port';
 import {
@@ -128,6 +130,7 @@ const workerProviders: Provider[] = [
       PDF_RENDERER,
       OBJECT_STORAGE,
       NOTIFICATION_PORT,
+      METERING_STREAM,
     ],
     useFactory: (
       tenantWork: TenantWork,
@@ -137,7 +140,9 @@ const workerProviders: Provider[] = [
       printer: PdfRenderer,
       storage: ObjectStorage,
       notifications: NotificationPort,
-    ) => new ProducePdfExport(tenantWork, store, compose, documents, printer, storage, notifications, () => new Date()),
+      metering: MeteringStream,
+    ) =>
+      new ProducePdfExport(tenantWork, store, compose, documents, printer, storage, notifications, metering, () => new Date()),
   },
   {
     provide: ComposeReportWorkbook,
@@ -154,6 +159,7 @@ const workerProviders: Provider[] = [
       REPORT_WORKBOOK_WRITER,
       OBJECT_STORAGE,
       NOTIFICATION_PORT,
+      METERING_STREAM,
     ],
     useFactory: (
       tenantWork: TenantWork,
@@ -163,7 +169,9 @@ const workerProviders: Provider[] = [
       writer: ReportWorkbookWriter,
       storage: ObjectStorage,
       notifications: NotificationPort,
-    ) => new ProduceXlsxExport(tenantWork, store, compose, templates, writer, storage, notifications, () => new Date()),
+      metering: MeteringStream,
+    ) =>
+      new ProduceXlsxExport(tenantWork, store, compose, templates, writer, storage, notifications, metering, () => new Date()),
   },
   PdfExportRequestedHandler,
   XlsxExportRequestedHandler,
@@ -177,6 +185,8 @@ const workerProviders: Provider[] = [
     ValidationModule,
     // The completion notice the export's job raises on the worker (task 47.3).
     NotificationModule,
+    // The completed export's metering event, written where the job settles the record (task 62.4).
+    MeteringModule,
     LocalizationModule,
     DocumentModule,
     // Object storage in both modes since task 47.1: the worker stores a file, the request tier reads it back.

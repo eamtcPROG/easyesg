@@ -36405,3 +36405,63 @@ sets it, the unit suites (2,910), `pnpm e2e` (2,365 of 2,365) and `pnpm e2e:work
 checked rather than assumed: a process launched through the test-stack wrapper with `.env` and `.env.test` reads
 `false` with the export and `true` without it, since Node's `--env-file` never overrides a variable already set. The
 workflow change is CI's to prove, on the push. No browser run: nothing here reaches a page.
+
+## Tasks 62.1 and 62.4 — The metering stream, and the two events FR-83's metrics read · 2026-11-30
+
+`audit.metering_event` on task 13's substrate, and its first two writers: a report's first value saved and a completed
+export. One batch of four questions before any code, each answered with the recommended option — `architecture.md`
+§12.5.6's task-62 row, where the decisions live; FR-105's and FR-83's blocks gained a behaviour item and a history line.
+
+### Decided (project owner)
+
+- **The first value saved is a write through S-07** (row (1)): the disclosure write or the derivation inputs, whichever
+  stores something first. A calculator line or run does not start FR-83's completion clock.
+- **The segment is recorded on the event as it stood** (row (2)): beside 182/54's interface locale, the report's
+  entity's legal form and the report's scope, so the stream answers FR-83 alone and 69.1 joins no tenant table. The plan
+  is no column: it is the organization's current plan, read through 54.4's port.
+- **Monthly partitions** (row (3)), November 2026 through December 2028 plus a default, so 24 months is cut to the
+  month. Nothing makes later partitions or drops expired ones for either partitioned store; **task 262 is appended**
+  for that job, in Stage 7.
+- **An event is written on the action's own transaction** (row (4)), appended only where no event carries its key,
+  under a transaction-scoped advisory lock on the key — a unique index cannot de-duplicate, since one on a partitioned
+  table must include `occurred_at`.
+
+### Taken as routine, and why
+
+- **The writer reads the segment in its insert**, from the report, its period's entity and the actor's account, so a
+  caller passes ids and the five attributes have one spelling. A report the transaction cannot see — another
+  organization's, or deleted — appends nothing.
+- **The actions are `report.first_value_saved` and `report.export_completed`, keyed `<action>/<subject id>`**:
+  the report for the first value, the export for a completion. `METERED_ACTION` is the vocabulary; the table's `CHECK`s
+  are its frozen copy, and an export's event must carry its report, scope and format.
+- **The first value is recorded on every write that stores one**, and the key keeps the first — so no write asks
+  whether it was first. `MeterFirstValueSaved` is a use case of one call, `ClearOutstandingNotice`'s shape, composed in
+  `WizardService` beside it.
+- **The completion is recorded in the unit that settles the record**, after the slow-export notice, and only when the
+  attempt read a requested export; a failure records nothing. `runExportAttempt` takes the stream as one more input, so
+  the five e2e suites that build it by hand pass the real writer.
+- **Deferred to 62.2**, recorded in the row: whether a billed export is metered at its request, where 54.2's seam
+  checks it, or by this success event.
+
+### Searched for the shape
+
+- Every construction of `runExportAttempt`, `ProducePdfExport` and `ProduceXlsxExport` (two unit specs, five e2e
+  suites, the module) and every caller of `WizardService`'s writes (its controller; support access only reads).
+- The migration registry: the new file was first missing from `migrations/index.ts` — the run said *No migrations are
+  pending*, which is what `index.spec.ts` exists to catch; the unit suite would have failed on it.
+- The append-only lists in `schema-invariants.e2e-spec.ts`: the table is classified append-only and exempt from
+  per-field capture, with its reason, or `unclassifiedAuditTables` refuses it.
+
+### Verified
+
+The `apps/api` row, one suite at a time: `pnpm --filter @easyesg/api typecheck`; the api unit suite (2,914, 364
+suites); `pnpm migrations:check` (apply, revert, apply and 67 invariants on the test stack, then apply and the
+invariants on the dev stack); `pnpm e2e` (2,382 of 2,382, 92 suites, the new one among them); `pnpm e2e:worker` (25) — the export's job is a consumer;
+`pnpm lint`; `pnpm boundaries`; `pnpm docs:check`. No `openapi:check`: no controller or DTO changed. No browser run:
+nothing here reaches a page.
+
+**Each new check was proven to fail on its subject.** `test/metering.e2e-spec.ts`'s two-transaction case with the
+advisory lock removed received a second event and failed (the file restored); the first-value and completion cases
+assert exact rows, so a dropped call fails them; the privilege and trigger cases are task 13's, run against this table
+and its partitions by name. Task 62 stays `IN PROGRESS`: 62.2 and 62.3 are Stage 9's, and this commit carries 62.1 and
+62.4 — task 54's precedent.

@@ -939,7 +939,7 @@ The administrative console is a separate application on a separate host, a clien
 
 ### FR-83 — The adoption and usage dashboard
 
-**Status.** Not started — remaining 62.1 (the metering substrate), 62.4 (the events the metrics read), 69.1, 69.2
+**Status.** Partial — delivered 62.1 (the metering substrate), 62.4 (the events the metrics read) · remaining 69.1, 69.2
 
 **Obligation.** The system shall provide an adoption and usage dashboard covering the defined MVP success metrics (SMEs completing a full report, exports by format, average completion time, export-usage rate), filterable by period and segment, marking low-volume figures as low-confidence, and exportable for stakeholder reporting.
 
@@ -974,12 +974,13 @@ The administrative console is a separate application on a separate host, a clien
 - **AC-3** Given a figure below its metric's volume threshold, then it is marked low-confidence. Given a metric with no threshold set, then every figure of it is marked low-confidence. *(source: FR text; UC-83; §12.5.6 task-182 content row, 182/55)* Unmet until 69.
 - **AC-4** Given the dashboard, then the filtered figures export as a CSV that carries their confidence marks, and the export is recorded in the system audit log. *(source: FR text; UC-84; §12.5.6 task-182 content row, 182/56)* Unmet until 69.2.
 - **AC-5** Given the dashboard, then each figure derives from metering events and from no second counter. *(source: task 69.1 row)* Unmet until 69.1.
-- **AC-6** Given a Basic report with a first successful export in the period, then its organization counts once among the SMEs completing a full report, and a second export of the same report does not count again. *(source: §12.5.6 task-182 content row, 182/54)* Unmet until 62.4 and 69.1.
+- **AC-6** Given a Basic report with a first successful export in the period, then its organization counts once among the SMEs completing a full report, and a second export of the same report does not count again. *(source: §12.5.6 task-182 content row, 182/54)* Unmet until 69.1.
 - **AC-7** Given a segment filter, then it offers the plan, the interface locale and the legal form, and nothing read from report content. *(source: §12.5.6 task-182 content row, 182/54)* Unmet until 69.
 
 **History.**
 - 5 Oct 2026 · project owner · the four metrics are defined over metering events; a segment is account-level data; each metric has its own low-confidence threshold in configuration, each starting at 10 contributing organizations; the export is a CSV recorded in the audit log · §12.5.6 task-182 content row (182/54, 182/55, 182/56)
 - 5 Oct 2026 · project owner · every metric's threshold starts at 10 contributing organizations (182/55) · §12.5.6 task-182 starting-values row
+- 30 Nov 2026 · project owner · the first value saved is a write through S-07, its disclosure write or its derivation inputs, and a calculator line does not start the clock; the legal form is recorded on the event as it stood · §12.5.6's task-62 row
 
 ## 5. Business rules held in this part
 
