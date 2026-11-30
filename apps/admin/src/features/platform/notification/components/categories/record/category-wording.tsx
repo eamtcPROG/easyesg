@@ -26,7 +26,7 @@ export function CategoryWording({ wording }: { readonly wording: readonly Wordin
         <section
           key={entry.locale}
           aria-label={t(`locales.${entry.locale}`)}
-          className="flex flex-col gap-[var(--space-2)] border-t border-[var(--border-subtle)] pt-[var(--space-3)]"
+          className="flex flex-col gap-[var(--space-2)] border-t border-[var(--border-default)] pt-[var(--space-3)]"
         >
           <h4 className="t-label">{t(`locales.${entry.locale}`)}</h4>
           <dl className="t-body grid grid-cols-1 gap-y-[var(--space-1)] max-sm:[&>dt:not(:first-of-type)]:mt-[var(--space-3)] sm:grid-cols-[auto_1fr] sm:gap-x-[var(--space-4)] sm:gap-y-[var(--space-2)]">

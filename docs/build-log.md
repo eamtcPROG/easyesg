@@ -36528,3 +36528,20 @@ segment case alone (the file restored); `adoption-metrics.e2e-spec.ts` first fai
 the stream cannot be deleted and a fixed March accumulated every run's events — it now takes a year of its own past the
 partitions, held by the default. The section spec's Romanian plural expectation was wrong (12 is CLDR's *few*, no
 « de »), not the screen.
+
+## The console's category wording draws its divider again · 2026-11-30
+
+Task 69's entry recorded it found and not fixed; the project owner asked for the fix. `category-wording.tsx` drew each
+locale's block under `border-[var(--border-subtle)]`, a custom property nothing defines, so the declaration resolved to
+nothing and the divider had no colour. It now reads `--border-default`, which the other two `border-t` dividers in the
+two front ends read.
+
+**Searched for the shape**: every `var(--…)` read in `packages/ui/src`, `apps/admin/src` and `apps/web/src` against
+every custom property declared there — 185 names read, six undefined: three Radix sets at runtime
+(`--radix-popover-trigger-width`, `--radix-select-trigger-width`, `--radix-select-content-available-height`), two
+carry a fallback on purpose as a caller's hook (`--brand-ring-well`, `--consolenav-heading-font-size`), and `--a` is
+inside a comment in `tokens.css`. None is a defect of this kind. No gate holds it: a stylesheet reading a name nothing
+defines compiles, lints and renders; a check would read the same pair of sets the search did.
+
+**Verified**: `pnpm lint`, the console's typecheck and unit suite, `pnpm routes:check` and `pnpm e2e:web --project
+admin` — all green: the unit suite 414, the browser project 32.
