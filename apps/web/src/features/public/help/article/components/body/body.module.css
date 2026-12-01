@@ -41,6 +41,24 @@
   overflow-wrap: break-word;
 }
 
+/* Its reading time and the day its revision was published, parted by a dot (artboard 03). */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 13.5px/20px var(--font-text);
+  color: var(--text-muted);
+}
+
+.meta li + li::before {
+  content: '·';
+  margin-inline-end: var(--space-3);
+  color: var(--border-strong);
+}
+
 /* The answer above the explanation (artboard 03's note): the accent's rule and tint. */
 .shortAnswer {
   display: flex;
@@ -88,10 +106,10 @@
 }
 
 .disclosure > summary {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
+  gap: 2px var(--space-5);
   min-block-size: 44px;
   padding: var(--space-4) var(--space-5);
   cursor: pointer;
@@ -102,14 +120,24 @@
   display: none;
 }
 
+/* `<summary>` admits headings and phrasing alone, so the heading, its one line and *Show* are its own children, placed
+   by a grid: the name over its line, *Show* at the end of both. */
+.disclosureSummary {
+  grid-column: 1;
+  font: 400 13.5px/20px var(--font-text);
+  color: var(--text-muted);
+}
+
 .disclosureHeading {
+  grid-column: 1;
   margin: 0;
   font: 500 14.5px/20px var(--font-text);
   color: var(--text-default);
 }
 
 .show {
-  flex-shrink: 0;
+  grid-column: 2;
+  grid-row: 1 / span 2;
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-1);
@@ -145,4 +173,142 @@
   gap: var(--space-2);
   margin: 0;
   padding-inline-start: var(--space-6);
+}
+
+/* A table (task 229; artboard 03's worked example): a header row in the mono eyebrow on the sunken surface, rows parted
+   by a hairline, a column the delimiter sets to the end drawn in the mono face with tabular figures. The table takes the
+   card's width and its cells wrap, so it never scrolls a region of its own. */
+.table {
+  inline-size: 100%;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  font: 400 14.5px/21px var(--font-text);
+}
+
+.table th {
+  padding: var(--space-2) var(--space-4);
+  border-block-end: 1px solid var(--border-default);
+  background: var(--surface-sunken);
+  font: 400 11px/16px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-align: start;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--border-default);
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
+.table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.table td strong {
+  color: var(--text-default);
+}
+
+.table td.cellEnd {
+  text-align: end;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table th.cellEnd {
+  text-align: end;
+}
+
+.table .cellCenter {
+  text-align: center;
+}
+
+/* A quotation — artboard 03's note to write: the sunken surface, italic. */
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
+  font-style: italic;
+}
+
+/* A warning — the attention colour's rule and tint, as artboard 03 draws *Do not enter zero*, and its word, so the
+   colour is never the only sign (UX-102). */
+.warning {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-inline-start: 3px solid var(--state-attention);
+  border-radius: 0 var(--radius-1) var(--radius-1) 0;
+  background: var(--state-attention-tint);
+  color: var(--text-default);
+}
+
+.warning p {
+  font-size: 15px;
+  line-height: 24px;
+}
+
+.warning .warningWord {
+  font: 400 11px/16px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-default);
+}
+
+/* *Save as PDF* — the browser's print (task 229; `architecture.md` §12.5.6's task-229 row (4)). **Only the article
+   prints**: every element beside the path down to it is left out — the chrome, the bar, the contents and the right-hand
+   column — and every element on that path lets go of its frame, so a signed-in page's scroll region, a viewport-tall
+   column, does not clip the article to its first page. Each selector names the card, so this module keeps to its own
+   (a selector of globals alone is not a CSS module's to write). `!important` because the frame's own rules are other
+   modules', in no fixed order against these. The disclosed sections are opened by `SaveAsPdf` before any print. */
+@media print {
+  :global(body):has(.card) :global(*):not(:has(.card)):not(.card):not(.card :global(*)) {
+    display: none !important;
+  }
+
+  :global(body):has(.card),
+  :global(body):has(.card) :global(*):has(.card) {
+    display: block !important;
+    position: static !important;
+    inline-size: auto !important;
+    max-inline-size: none !important;
+    block-size: auto !important;
+    min-block-size: 0 !important;
+    max-block-size: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  .card {
+    border: 0;
+    padding: 0;
+  }
+
+  .show {
+    display: none;
+  }
+
+  .disclosure,
+  .table,
+  .warning,
+  .quote {
+    break-inside: avoid;
+  }
 }

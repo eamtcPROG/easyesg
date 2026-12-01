@@ -19,7 +19,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 
 ### FR-61 — Help-centre articles and plan copy as versioned data
 
-**Status.** Partial — delivered 76 (the published read path, its shape, and a starter help library seeded), 67.5 (A-03's editor) · remaining 53.3 (plan presentation copy seeded against 53.1's plans), 71.1 (the edge enforcing AC-5), 229 (an article's modules, fields, taxonomy version and reading time; §12.5.6's task-227 row (6)). The substrate is task 16's generic store, with immutable versions, publish and revert.
+**Status.** Partial — delivered 76 (the published read path, its shape, and a starter help library seeded), 67.5 (A-03's editor), 229 (an article's modules, fields, taxonomy version, reading time and published day, and the starter library rewritten to that shape; §12.5.6's task-229 row) · remaining 53.3 (plan presentation copy seeded against 53.1's plans), 71.1 (the edge enforcing AC-5). The substrate is task 16's generic store, with immutable versions, publish and revert.
 
 **Obligation.** The system shall hold help-centre articles and plan presentation copy, the text edited by people who cannot deploy, as versioned data editable through an administrative console, so that a wording correction by support or marketing reaches users without a release.
 
@@ -38,8 +38,8 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 4. Readers reach published content through the public API. `apps/web` does not read the store around it (DR-11, AD-9; task 76.3).
 5. The read side is a module of its own, `platform/content`, apart from `platform/configuration`, which owns the store mechanism and knows nothing of any artefact's meaning (OQ-44).
 6. The unauthenticated read of published content is limited as generic unauthenticated traffic: the unauthenticated budget of 60 requests a minute per IP at the edge, with 429 beyond it, named for the route in `architecture.md` §12.5.6's limits table. It is not an authentication path (the window of 5 attempts in 15 minutes), and it does not take the webhook bucket (182/45). The edge enforces it (task 71.1); the api does not, since it sees the proxy's address until task 71 (§12.5.6's task-76 row (6)).
-7. Three kinds of item are held, one slot each: a help topic, a help article and a plan's presentation copy. Each holds once what does not vary by language and a block per locale; Romanian is required, and English and Russian are each present whole or absent. An article is a title, a summary, the module it belongs to and ordered sections, each a heading, a body in a small Markdown subset and whether it is disclosed rather than shown. Plan copy is a name, a summary, highlights and an optional badge, and never a price (§12.5.6's task-76 row (2), 182/118).
-8. The store refuses an item with no Romanian, with a locale the build does not register, with a locale missing a field, or carrying an internal identifier or an HTML tag in its text (§12.5.6's task-76 row (3); UC-181).
+7. Three kinds of item are held, one slot each: a help topic, a help article and a plan's presentation copy. Each holds once what does not vary by language and a block per locale; Romanian is required, and English and Russian are each present whole or absent. An article is a title, a summary, the module it belongs to and ordered sections, each a heading, a body in a small Markdown subset and whether it is disclosed rather than shown. It may also name the standard's modules it is about as codes, the taxonomy version it was written for and that version's fields it is about, and a disclosed section a one-line summary; the read serves each field's label, the article's reading time and the day its revision was published (§12.5.6's task-229 row (1), (2)). Plan copy is a name, a summary, highlights and an optional badge, and never a price (§12.5.6's task-76 row (2), 182/118).
+8. The store refuses an item with no Romanian, with a locale the build does not register, with a locale missing a field, or carrying an internal identifier or an HTML tag in its text (§12.5.6's task-76 row (3); UC-181), and an article naming a module code outside the standard's, a taxonomy version the release does not label, a field that version's labels do not name, or a summary on a section that is shown (§12.5.6's task-229 row (1)).
 
 **Effects.** A content publication is a platform event for the system audit log (FR-81).
 
@@ -59,6 +59,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 - 24 Aug 2026 · project owner · the read side is `platform/content`, a module of its own · `architecture.md` OQ-44
 - 5 Oct 2026 · project owner · the public read is limited as generic unauthenticated traffic, 60 a minute per IP · §12.5.6 task-182 content row (182/45)
 - 30 Oct 2026 · project owner · the read's routes and the three kinds' shape — an article's sections in a Markdown subset, plan copy without a price; the store refuses what the reader would not read; a starter help library seeded, no plan copy; the rate limit enforced at the edge by 71.1 · §12.5.6's task-76 row
+- 1 Dec 2026 · project owner · an article gains its modules as codes, its taxonomy version and fields, a disclosed section's summary, a table, a warning and a quotation in its Markdown, and its reading time and published day on the read; A-03 edits them · §12.5.6's task-229 row
 
 ### FR-62 — Publish a reviewed content set, all tenants at once
 

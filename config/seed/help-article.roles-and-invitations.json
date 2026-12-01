@@ -7,12 +7,12 @@
   "locales": {
     "ro": {
       "title": "Ce poate face fiecare rol",
-      "summary": "Trei roluri — administratorul organizației, Editare și Doar vizualizare: cine invită, cine completează și cine doar citește.",
+      "summary": "Trei roluri: administratorul organizației invită oameni și blochează perioadele, Editare completează și exportă, iar Doar vizualizare citește.",
       "module": "Utilizatori și acces",
       "sections": [
         {
-          "heading": "Pe scurt",
-          "body": "- **Administratorul organizației** invită oameni, le schimbă rolul, gestionează entitățile și perioadele și blochează sau redeschide o perioadă. Poate face și tot ce face rolul Editare.\n- **Editare** completează și modifică rapoartele, folosește calculatorul și exportă.\n- **Doar vizualizare** vede rapoartele, dar nu le poate modifica și nici exporta.",
+          "heading": "Cine ce poate face",
+          "body": "| Rolul | Citește rapoartele | Completează și exportă | Invită, schimbă roluri, gestionează entitățile și perioadele, blochează |\n| --- | :---: | :---: | :---: |\n| **Administratorul organizației** | Da | Da | Da |\n| **Editare** | Da | Da | Nu |\n| **Doar vizualizare** | Da | Nu | Nu |\n\nRolul Editare folosește și calculatorul; Doar vizualizare vede rapoartele, dar nu le poate modifica și nici exporta.",
           "disclosed": false
         },
         {
@@ -23,18 +23,19 @@
         {
           "heading": "Un rol nou se aplică imediat",
           "body": "Când administratorul schimbă rolul cuiva, noul rol se aplică de la următoarea acțiune a persoanei, fără să fie nevoie să se deconecteze.",
-          "disclosed": true
+          "disclosed": true,
+          "summary": "De la următoarea acțiune, fără deconectare"
         }
       ]
     },
     "en": {
       "title": "What each role can do",
-      "summary": "Three roles — organisation administrator, Edit and View only: who invites, who fills in, and who only reads.",
+      "summary": "Three roles: the organisation administrator invites people and locks periods, Edit fills in and exports, and View only reads.",
       "module": "Users & access",
       "sections": [
         {
-          "heading": "In short",
-          "body": "- **The organisation administrator** invites people, changes their roles, manages entities and periods, and locks or reopens a period — and can do everything the Edit role can.\n- **Edit** fills in and changes reports, uses the calculator and exports.\n- **View only** reads reports but cannot change or export them.",
+          "heading": "Who can do what",
+          "body": "| Role | Reads reports | Fills in and exports | Invites, changes roles, manages entities and periods, locks |\n| --- | :---: | :---: | :---: |\n| **Organisation administrator** | Yes | Yes | Yes |\n| **Edit** | Yes | Yes | No |\n| **View only** | Yes | No | No |\n\nEdit uses the calculator too; View only reads reports but cannot change or export them.",
           "disclosed": false
         },
         {
@@ -45,18 +46,19 @@
         {
           "heading": "A new role applies at once",
           "body": "When the administrator changes someone's role, the new role applies from that person's next action, with no need to sign out.",
-          "disclosed": true
+          "disclosed": true,
+          "summary": "From the person's next action, with no sign-out"
         }
       ]
     },
     "ru": {
       "title": "Что может каждая роль",
-      "summary": "Три роли — администратор организации, «Редактирование» и «Только просмотр»: кто приглашает, кто заполняет, а кто только читает.",
+      "summary": "Три роли: администратор организации приглашает людей и блокирует периоды, «Редактирование» заполняет отчёты и делает экспорт, а «Только просмотр» читает.",
       "module": "Пользователи и доступ",
       "sections": [
         {
-          "heading": "Коротко",
-          "body": "- **Администратор организации** приглашает людей, меняет их роли, ведёт список организаций и периодов, блокирует и снова открывает период — и может всё, что доступно роли «Редактирование».\n- **«Редактирование»** позволяет заполнять и изменять отчёты, работать с калькулятором и делать экспорт.\n- **«Только просмотр»** позволяет читать отчёты, но не изменять и не экспортировать их.",
+          "heading": "Кто что может",
+          "body": "| Роль | Читает отчёты | Заполняет и экспортирует | Приглашает, меняет роли, ведёт организации и периоды, блокирует |\n| --- | :---: | :---: | :---: |\n| **Администратор организации** | Да | Да | Да |\n| **«Редактирование»** | Да | Да | Нет |\n| **«Только просмотр»** | Да | Нет | Нет |\n\nРоль «Редактирование» работает и с калькулятором; «Только просмотр» позволяет читать отчёты, но не изменять и не экспортировать их.",
           "disclosed": false
         },
         {
@@ -67,7 +69,8 @@
         {
           "heading": "Новая роль действует сразу",
           "body": "Когда администратор меняет роль сотрудника, новая роль действует с его следующего действия — выходить из системы не нужно.",
-          "disclosed": true
+          "disclosed": true,
+          "summary": "С его следующего действия, без выхода из системы"
         }
       ]
     }

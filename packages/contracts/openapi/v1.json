@@ -20069,6 +20069,25 @@
           "module": {
             "type": "string",
             "description": "The module the article belongs to, as the reader is told it."
+          },
+          "modules": {
+            "example": [
+              "B3"
+            ],
+            "description": "The standard’s modules it is about, as their codes — B1 … B11, C1 … C9; none for a general article.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "readingMinutes": {
+            "type": "number",
+            "description": "Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one."
+          },
+          "publishedAt": {
+            "type": "number",
+            "nullable": true,
+            "description": "When the revision served was published, in epoch milliseconds; `null` where the store kept no time."
           }
         },
         "required": [
@@ -20077,7 +20096,27 @@
           "locale",
           "title",
           "summary",
-          "module"
+          "module",
+          "modules",
+          "readingMinutes",
+          "publishedAt"
+        ]
+      },
+      "HelpArticleFieldDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The element’s key in the article’s taxonomy version — an address, never shown."
+          },
+          "label": {
+            "type": "string",
+            "description": "The field’s label, in the language the article’s text is in."
+          }
+        },
+        "required": [
+          "key",
+          "label"
         ]
       },
       "HelpArticleSectionDto": {
@@ -20088,17 +20127,23 @@
           },
           "body": {
             "type": "string",
-            "description": "A small Markdown subset — paragraphs, lists, emphasis and links. Never HTML: render it with raw HTML off."
+            "description": "A small Markdown subset — paragraphs, lists, emphasis, links, a table in pipe form, a quotation (`> `) and a warning (a quotation whose first line is `[!WARNING]`). Never HTML: render it with raw HTML off."
           },
           "disclosed": {
             "type": "boolean",
             "description": "Whether the section is disclosed for the reader to open rather than shown (UX-17)."
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "description": "A disclosed section’s one line, drawn on its row beneath the heading; `null` for a section shown."
           }
         },
         "required": [
           "heading",
           "body",
-          "disclosed"
+          "disclosed",
+          "summary"
         ]
       },
       "HelpArticleLinkDto": {
@@ -20114,16 +20159,26 @@
               "en",
               "ru"
             ],
-            "description": "The language its title is in."
+            "description": "The language its title and module are in."
           },
           "title": {
             "type": "string"
+          },
+          "module": {
+            "type": "string",
+            "description": "The module it belongs to, as the reader is told it."
+          },
+          "readingMinutes": {
+            "type": "number",
+            "description": "Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one."
           }
         },
         "required": [
           "key",
           "locale",
-          "title"
+          "title",
+          "module",
+          "readingMinutes"
         ]
       },
       "HelpArticleResponseDto": {
@@ -20156,6 +20211,38 @@
             "type": "string",
             "description": "The module the article belongs to, as the reader is told it."
           },
+          "modules": {
+            "example": [
+              "B3"
+            ],
+            "description": "The standard’s modules it is about, as their codes — B1 … B11, C1 … C9 — in its order; none for a general article.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "taxonomyVersion": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-05-01",
+            "description": "The taxonomy version it was written for, or `null`."
+          },
+          "fields": {
+            "description": "That version’s fields it is about, in its order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpArticleFieldDto"
+            }
+          },
+          "readingMinutes": {
+            "type": "number",
+            "description": "Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one."
+          },
+          "publishedAt": {
+            "type": "number",
+            "nullable": true,
+            "description": "When the revision served was published, in epoch milliseconds; `null` where the store kept no time."
+          },
           "sections": {
             "description": "In order; at least one.",
             "type": "array",
@@ -20178,6 +20265,11 @@
           "title",
           "summary",
           "module",
+          "modules",
+          "taxonomyVersion",
+          "fields",
+          "readingMinutes",
+          "publishedAt",
           "sections",
           "related"
         ]

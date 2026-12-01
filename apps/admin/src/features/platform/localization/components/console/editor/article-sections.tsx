@@ -11,8 +11,8 @@ import {
 
 /**
  * An article's sections in one locale (task 67.5; task 76's anatomy): each a heading, a body in the help centre's small
- * Markdown subset, and whether the reader opens it — added, edited and removed in place. An article keeps at least
- * one, which its reader requires.
+ * Markdown subset, whether the reader opens it, and — for one the reader opens — the line its row shows beneath the
+ * heading (task 229) — added, edited and removed in place. An article keeps at least one, which its reader requires.
  */
 export function ArticleSections({
   payload,
@@ -71,6 +71,15 @@ export function ArticleSections({
             disabled={disabled}
             onChange={(event) => edit(index, { disclosed: event.currentTarget.checked })}
           />
+          {section.disclosed ? (
+            <TextField
+              label={t('summary')}
+              help={t('summaryHelp')}
+              value={section.summary}
+              disabled={disabled}
+              onChange={(event) => edit(index, { summary: event.currentTarget.value })}
+            />
+          ) : null}
         </Fieldset>
       ))}
       {disabled ? null : (

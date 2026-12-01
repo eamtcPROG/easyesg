@@ -1,0 +1,7 @@
+/* S-33's right-hand column (task 229; artboard 03): a *Read next* row's module and reading time, parted by a dot the
+   stylesheet draws, so the separator is no word of any language. */
+
+.linkMeta > * + *::before {
+  content: '·';
+  margin-inline: var(--space-2);
+}

@@ -1,7 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { LOCALES, type Locale } from '@easyesg/i18n';
-import type { HelpArticleSection } from '../domain/help-article';
-import type { ServedHelpArticle } from '../services/content.service';
+import type { HelpArticle, HelpArticleSection, HelpArticleText } from '../domain/help-article';
+import { readingMinutes } from '../domain/reading-minutes';
+import type { ServedItem } from '../domain/served-items';
+import type { ServedArticleField, ServedHelpArticle } from '../services/content.service';
 
 /** One section of an article: S-33's *On this page* lists the headings. */
 export class HelpArticleSectionDto {
@@ -10,17 +12,40 @@ export class HelpArticleSectionDto {
 
   @ApiProperty({
     description:
-      'A small Markdown subset — paragraphs, lists, emphasis and links. Never HTML: render it with raw HTML off.',
+      'A small Markdown subset — paragraphs, lists, emphasis, links, a table in pipe form, a quotation (`> `) and a ' +
+      'warning (a quotation whose first line is `[!WARNING]`). Never HTML: render it with raw HTML off.',
   })
   readonly body: string;
 
   @ApiProperty({ description: 'Whether the section is disclosed for the reader to open rather than shown (UX-17).' })
   readonly disclosed: boolean;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'A disclosed section’s one line, drawn on its row beneath the heading; `null` for a section shown.',
+  })
+  readonly summary: string | null;
+
   constructor(section: HelpArticleSection) {
     this.heading = section.heading;
     this.body = section.body;
     this.disclosed = section.disclosed;
+    this.summary = section.summary;
+  }
+}
+
+/** A field of the taxonomy an article is about — S-33's *Applies to*. */
+export class HelpArticleFieldDto {
+  @ApiProperty({ description: 'The element’s key in the article’s taxonomy version — an address, never shown.' })
+  readonly key: string;
+
+  @ApiProperty({ description: 'The field’s label, in the language the article’s text is in.' })
+  readonly label: string;
+
+  constructor(field: ServedArticleField) {
+    this.key = field.key;
+    this.label = field.label;
   }
 }
 
@@ -29,16 +54,24 @@ export class HelpArticleLinkDto {
   @ApiProperty()
   readonly key: string;
 
-  @ApiProperty({ enum: LOCALES, description: 'The language its title is in.' })
+  @ApiProperty({ enum: LOCALES, description: 'The language its title and module are in.' })
   readonly locale: Locale;
 
   @ApiProperty()
   readonly title: string;
 
-  constructor(link: { readonly key: string; readonly locale: Locale; readonly title: string }) {
+  @ApiProperty({ description: 'The module it belongs to, as the reader is told it.' })
+  readonly module: string;
+
+  @ApiProperty({ description: 'Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one.' })
+  readonly readingMinutes: number;
+
+  constructor(link: ServedItem<HelpArticle, HelpArticleText>) {
     this.key = link.key;
-    this.locale = link.locale;
-    this.title = link.title;
+    this.locale = link.served.locale;
+    this.title = link.served.text.title;
+    this.module = link.served.text.module;
+    this.readingMinutes = readingMinutes(link.served.text);
   }
 }
 
@@ -67,6 +100,34 @@ export class HelpArticleResponseDto {
   @ApiProperty({ description: 'The module the article belongs to, as the reader is told it.' })
   readonly module: string;
 
+  @ApiProperty({
+    type: [String],
+    example: ['B3'],
+    description: 'The standard’s modules it is about, as their codes — B1 … B11, C1 … C9 — in its order; none for a general article.',
+  })
+  readonly modules: string[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: '2026-05-01',
+    description: 'The taxonomy version it was written for, or `null`.',
+  })
+  readonly taxonomyVersion: string | null;
+
+  @ApiProperty({ type: [HelpArticleFieldDto], description: 'That version’s fields it is about, in its order.' })
+  readonly fields: HelpArticleFieldDto[];
+
+  @ApiProperty({ description: 'Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one.' })
+  readonly readingMinutes: number;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'When the revision served was published, in epoch milliseconds; `null` where the store kept no time.',
+  })
+  readonly publishedAt: number | null;
+
   @ApiProperty({ type: [HelpArticleSectionDto], description: 'In order; at least one.' })
   readonly sections: HelpArticleSectionDto[];
 
@@ -76,16 +137,19 @@ export class HelpArticleResponseDto {
   })
   readonly related: HelpArticleLinkDto[];
 
-  constructor({ article, related }: ServedHelpArticle) {
+  constructor({ article, fields, related }: ServedHelpArticle) {
     this.key = article.key;
     this.topic = article.item.topic;
     this.locale = article.served.locale;
     this.title = article.served.text.title;
     this.summary = article.served.text.summary;
     this.module = article.served.text.module;
+    this.modules = [...article.item.modules];
+    this.taxonomyVersion = article.item.taxonomyVersion;
+    this.fields = fields.map((field) => new HelpArticleFieldDto(field));
+    this.readingMinutes = readingMinutes(article.served.text);
+    this.publishedAt = article.publishedAt?.getTime() ?? null;
     this.sections = article.served.text.sections.map((section) => new HelpArticleSectionDto(section));
-    this.related = related.map(
-      (link) => new HelpArticleLinkDto({ key: link.key, locale: link.served.locale, title: link.served.text.title }),
-    );
+    this.related = related.map((link) => new HelpArticleLinkDto(link));
   }
 }

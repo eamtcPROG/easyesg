@@ -14,11 +14,12 @@ const note = (order: number, byLocale: Localized<string>['byLocale']): Note => (
 const read = (stored: { readonly payload: unknown }): Note | null => stored.payload as Note | null;
 
 describe('serveItems', () => {
+  const published = new Date(Date.UTC(2026, 7, 4, 9));
   const stored = [
-    { key: 'c', revision: 1, payload: note(2, { ro: 'C' }) },
-    { key: 'b', revision: 1, payload: note(1, { ro: 'B', en: 'B (en)' }) },
-    { key: 'a', revision: 3, payload: note(2, { ro: 'A', en: 'A (en)' }) },
-    { key: 'broken', revision: 4, payload: null },
+    { key: 'c', revision: 1, payload: note(2, { ro: 'C' }), publishedAt: null },
+    { key: 'b', revision: 1, payload: note(1, { ro: 'B', en: 'B (en)' }), publishedAt: published },
+    { key: 'a', revision: 3, payload: note(2, { ro: 'A', en: 'A (en)' }), publishedAt: null },
+    { key: 'broken', revision: 4, payload: null, publishedAt: null },
   ];
 
   it('serves each item in the locale asked for or the source’s, in order with ties broken by key', () => {
@@ -30,10 +31,19 @@ describe('serveItems', () => {
     ]);
   });
 
+  it('carries each item’s publication time, which S-33 words as its *Updated* day (task 229)', () => {
+    const { items } = serveItems<Note, string>({ stored, read, locale: 'ro' });
+    expect(items.map((item) => [item.key, item.publishedAt])).toEqual([
+      ['b', published],
+      ['a', null],
+      ['c', null],
+    ]);
+  });
+
   it('leaves out an item the reader refuses, and hands it back to be said', () => {
     const { items, unreadable } = serveItems<Note, string>({ stored, read, locale: 'ro' });
     expect(items.map((item) => item.key)).not.toContain('broken');
-    expect(unreadable).toEqual([{ key: 'broken', revision: 4, payload: null }]);
+    expect(unreadable).toEqual([{ key: 'broken', revision: 4, payload: null, publishedAt: null }]);
   });
 });
 
@@ -41,8 +51,8 @@ describe('itemsNamed', () => {
   it('answers the items named, in the order named, leaving out a name not among them', () => {
     const { items } = serveItems<Note, string>({
       stored: [
-        { key: 'a', revision: 1, payload: note(1, { ro: 'A' }) },
-        { key: 'b', revision: 1, payload: note(2, { ro: 'B' }) },
+        { key: 'a', revision: 1, payload: note(1, { ro: 'A' }), publishedAt: null },
+        { key: 'b', revision: 1, payload: note(2, { ro: 'B' }), publishedAt: null },
       ],
       read,
       locale: 'ro',

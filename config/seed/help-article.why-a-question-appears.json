@@ -4,70 +4,69 @@
   "related": [
     "what-the-report-asks"
   ],
+  "modules": [
+    "B5",
+    "B6",
+    "B8",
+    "B10"
+  ],
+  "taxonomyVersion": "2026-05-01",
+  "fields": [
+    "EmployeeTurnoverRate",
+    "PercentageGapInPayBetweenFemaleAndMaleEmployees"
+  ],
   "locales": {
     "ro": {
       "title": "De ce o întrebare apare sau dispare",
-      "summary": "Unele întrebări depind de ce ați răspuns mai devreme. Iată care și de ce.",
+      "summary": "Standardul VSME nu cere aceleași informații de la toate companiile. Când un răspuns anterior face ca o întrebare să fie aplicabilă, întrebarea apare în secțiunea ei; când acel răspuns se schimbă, întrebarea dispare din nou.",
       "module": "B1 – B11 · Modulul de bază",
       "sections": [
         {
-          "heading": "Pe scurt",
-          "body": "Standardul VSME nu cere aceleași informații de la toate companiile. Când un răspuns face ca o întrebare să fie aplicabilă, întrebarea apare în secțiunea ei; când acel răspuns se schimbă, întrebarea dispare din nou.",
-          "disclosed": false
-        },
-        {
           "heading": "Exemple",
-          "body": "- **rata de fluctuație a personalului** (B8) se cere companiilor cu cel puțin 50 de angajați;\n- **diferența de remunerare dintre femei și bărbați** (B10) se cere companiilor cu cel puțin 150 de angajați;\n- **întrebările despre biodiversitate** (B5) apar după ce ați indicat în B1 cel puțin o locație;\n- **întrebările despre apă** (B6) li se pun companiilor din agricultură, industria extractivă, industria prelucrătoare, producția și furnizarea de energie, distribuția apei și gestionarea deșeurilor.",
+          "body": "| Întrebarea | Secțiunea | Se cere când |\n| --- | --- | --- |\n| Rata de fluctuație a personalului | B8 | Compania are cel puțin 50 de angajați |\n| Diferența de remunerare dintre femei și bărbați | B10 | Compania are cel puțin 150 de angajați |\n| Întrebările despre biodiversitate | B5 | Ați indicat în B1 cel puțin o locație |\n| Întrebările despre apă | B6 | Compania lucrează în agricultură, industria extractivă, industria prelucrătoare, producția și furnizarea de energie, distribuția apei sau gestionarea deșeurilor |",
           "disclosed": false
         },
         {
           "heading": "De unde vin pragurile",
           "body": "Pragurile sunt cele ale standardului VSME. Platforma nu adaugă praguri proprii.",
-          "disclosed": true
+          "disclosed": true,
+          "summary": "Din standardul VSME; platforma nu adaugă niciunul"
         }
       ]
     },
     "en": {
       "title": "Why a question appears or goes away",
-      "summary": "Some questions depend on what you answered earlier. Which ones, and why.",
+      "summary": "The VSME standard does not ask every company for the same things. When an earlier answer makes a question apply, the question appears in its section; when that answer changes, the question goes away again.",
       "module": "B1 – B11 · Basic Module",
       "sections": [
         {
-          "heading": "In short",
-          "body": "The VSME standard does not ask every company for the same things. When an answer makes a question apply, the question appears in its section; when that answer changes, the question goes away again.",
-          "disclosed": false
-        },
-        {
           "heading": "Examples",
-          "body": "- **staff turnover rate** (B8) is asked of companies with at least 50 employees;\n- **the pay gap between women and men** (B10) is asked of companies with at least 150 employees;\n- **the biodiversity questions** (B5) appear once you have entered at least one site in B1;\n- **the water questions** (B6) are put to companies in farming, mining, manufacturing, energy supply, and water or waste.",
+          "body": "| Question | Section | Asked when |\n| --- | --- | --- |\n| Staff turnover rate | B8 | The company employs at least 50 people |\n| The pay gap between women and men | B10 | The company employs at least 150 people |\n| The biodiversity questions | B5 | You have entered at least one site in B1 |\n| The water questions | B6 | The company works in farming, mining, manufacturing, energy supply, or water or waste |",
           "disclosed": false
         },
         {
           "heading": "Where the thresholds come from",
           "body": "The thresholds are the VSME standard's own. The platform sets none of its own.",
-          "disclosed": true
+          "disclosed": true,
+          "summary": "From the VSME standard; the platform adds none"
         }
       ]
     },
     "ru": {
       "title": "Почему вопрос появляется или исчезает",
-      "summary": "Некоторые вопросы зависят от ваших предыдущих ответов. Какие именно и почему.",
+      "summary": "Стандарт VSME спрашивает разные компании о разном. Когда предыдущий ответ делает вопрос применимым, вопрос появляется в своём разделе; если этот ответ меняется, вопрос снова исчезает.",
       "module": "B1 – B11 · Базовый модуль",
       "sections": [
         {
-          "heading": "Коротко",
-          "body": "Стандарт VSME спрашивает разные компании о разном. Когда ответ делает вопрос применимым, вопрос появляется в своём разделе; если этот ответ меняется, вопрос снова исчезает.",
-          "disclosed": false
-        },
-        {
           "heading": "Примеры",
-          "body": "- **текучесть кадров** (B8) спрашивают у компаний, где работает не менее 50 человек;\n- **разрыв в оплате труда женщин и мужчин** (B10) — у компаний, где не менее 150 сотрудников;\n- **вопросы о биоразнообразии** (B5) появляются, когда в B1 указана хотя бы одна площадка;\n- **вопросы о воде** (B6) задают компаниям из сельского хозяйства, добычи полезных ископаемых, обрабатывающей промышленности, энергоснабжения, водоснабжения и обращения с отходами.",
+          "body": "| Вопрос | Раздел | Задаётся, когда |\n| --- | --- | --- |\n| Текучесть кадров | B8 | В компании работает не менее 50 человек |\n| Разрыв в оплате труда женщин и мужчин | B10 | В компании не менее 150 сотрудников |\n| Вопросы о биоразнообразии | B5 | В B1 указана хотя бы одна площадка |\n| Вопросы о воде | B6 | Компания работает в сельском хозяйстве, добыче полезных ископаемых, обрабатывающей промышленности, энергоснабжении, водоснабжении или обращении с отходами |",
           "disclosed": false
         },
         {
           "heading": "Откуда берутся пороги",
           "body": "Пороги взяты из самого стандарта VSME. Собственных порогов платформа не вводит.",
-          "disclosed": true
+          "disclosed": true,
+          "summary": "Из стандарта VSME; своих платформа не добавляет"
         }
       ]
     }

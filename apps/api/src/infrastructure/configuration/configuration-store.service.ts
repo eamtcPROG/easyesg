@@ -14,6 +14,7 @@ interface ScheduledEntry {
   validFrom: string | null;
   /** Exclusive, or null for an unbounded artefact such as a locale registration. */
   validTo: string | null;
+  publishedAt: Date | null;
 }
 
 export interface ConfigEntry<T = Record<string, unknown>> {
@@ -21,6 +22,11 @@ export interface ConfigEntry<T = Record<string, unknown>> {
   scope: string;
   revision: number;
   payload: T;
+  /**
+   * When the version in force was published — an instant, `config.entry_version.published_at` (task 229: S-33's *Updated*
+   * day). Every publication writes it; the column admits `null` only for a draft, which no schedule holds.
+   */
+  publishedAt: Date | null;
 }
 
 /**
@@ -91,6 +97,7 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
       scope: found.scope,
       revision: found.revision,
       payload: found.payload as T,
+      publishedAt: found.publishedAt,
     };
   }
 
@@ -122,6 +129,7 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
         scope: entry.scope,
         revision: entry.revision,
         payload: entry.payload as T,
+        publishedAt: entry.publishedAt,
       }));
   }
 
@@ -155,11 +163,13 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
         payload: Record<string, unknown>;
         valid_from: string | null;
         valid_to: string | null;
+        published_at: Date | null;
       }[]
     >(
       `SELECT s.kind, s.scope, v.revision, v.payload,
               lower(s.validity)::text AS valid_from,
-              upper(s.validity)::text AS valid_to
+              upper(s.validity)::text AS valid_to,
+              v.published_at
          FROM config.entry_schedule s
          JOIN config.entry_version  v ON v.id = s.version_id
         ORDER BY s.kind, s.scope, lower(s.validity)`,
@@ -174,6 +184,7 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
       payload: row.payload,
       validFrom: row.valid_from,
       validTo: row.valid_to,
+      publishedAt: row.published_at,
     }));
     this.version = current;
     return true;

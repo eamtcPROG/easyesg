@@ -6,6 +6,8 @@ export interface StoredItem {
   readonly key: string;
   readonly revision: number;
   readonly payload: unknown;
+  /** When the revision was published, or `null` where the store kept no time (task 229). */
+  readonly publishedAt: Date | null;
 }
 
 /** What every content kind reads into: a place among its kind, and its text per locale. */
@@ -19,6 +21,8 @@ export interface ServedItem<Item extends ContentItem<Text>, Text> {
   readonly key: string;
   readonly item: Item;
   readonly served: Served<Text>;
+  /** When the revision served was published — S-33's *Updated* day (task 229). */
+  readonly publishedAt: Date | null;
 }
 
 export interface Serving<Item extends ContentItem<Text>, Text> {
@@ -44,7 +48,13 @@ export const serveItems = <Item extends ContentItem<Text>, Text>(input: {
   for (const stored of input.stored) {
     const item = input.read(stored);
     if (item === null) unreadable.push(stored);
-    else items.push({ key: stored.key, item, served: servedIn({ localized: item.text, locale: input.locale }) });
+    else
+      items.push({
+        key: stored.key,
+        item,
+        served: servedIn({ localized: item.text, locale: input.locale }),
+        publishedAt: stored.publishedAt,
+      });
   }
   // Keys are slugs, not prose, so a code-unit comparison is the whole of their order.
   items.sort((a, b) => a.item.order - b.item.order || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));

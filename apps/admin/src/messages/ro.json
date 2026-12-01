@@ -1129,6 +1129,18 @@
           "label": "De citit în continuare",
           "help": "Cheile articolelor recomandate după acesta, câte una pe rând."
         },
+        "modules": {
+          "label": "Modulele",
+          "help": "Codurile modulelor standardului de care ține articolul, câte unul pe rând — de exemplu B3 sau C1. Lăsați gol pentru un articol general."
+        },
+        "taxonomyVersion": {
+          "label": "Versiunea taxonomiei",
+          "help": "Versiunea pentru care a fost scris articolul, de exemplu 2026-05-01. Necesară dacă numiți câmpuri."
+        },
+        "fields": {
+          "label": "Câmpurile",
+          "help": "Cheile câmpurilor din acea versiune de care ține articolul, câte una pe rând. Cititorul vede denumirea lor, nu cheia."
+        },
         "title": {
           "label": "Titlul",
           "help": "Cum este numit elementul în centrul de ajutor."
@@ -1158,9 +1170,11 @@
         "legend": "Secțiunea {number}",
         "heading": "Titlul secțiunii",
         "body": "Textul secțiunii",
-        "bodyHelp": "Paragrafe, liste, evidențieri și linkuri, în formatul simplu al centrului de ajutor.",
+        "bodyHelp": "Paragrafe, liste, evidențieri și linkuri, în formatul simplu al centrului de ajutor; un tabel cu bare verticale, un citat cu „> ” și un avertisment cu „> [!WARNING]” pe primul rând.",
         "disclosed": "Se deschide la cerere",
         "disclosedHelp": "Cititorul vede doar titlul până când deschide secțiunea.",
+        "summary": "Rândul de sub titlu",
+        "summaryHelp": "Un singur rând pe care cititorul îl vede înainte să deschidă secțiunea. Opțional.",
         "add": "Adăugați o secțiune",
         "remove": "Eliminați secțiunea {number}"
       },

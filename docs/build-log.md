@@ -36786,3 +36786,88 @@ order admitted (2) and a repeated holiday admitted (1); the web tool's with the 
 the hours are not a whole number of them (2) and the week's edge moved (1). The api e2e's publication case cannot pass
 on the seed — its bound, two hours and a minute after the read, is one nine working hours never meet — and its refusal
 case fails if the kind's rule stops refusing, since the publication would then resolve.
+
+## Task 229 — Articles that name their place · 2026-12-01
+
+The task-227 row (6) had settled the shape: modules as codes, the taxonomy fields an article is about, the version it was
+written for, a disclosed section's one line, a table, a warning and a quotation, a reading time at 200 words a minute and
+the day a revision was published, *Save as PDF* through the browser's print. Two things it left were the owner's, asked
+in one batch before anything was built, each answered with the recommended option (`architecture.md` §12.5.6's task-229
+row): **A-03 edits the new fields in this task** — its section editor would otherwise have dropped a disclosed section's
+summary on every save — and **a warning is GitHub's alert form**, `> [!WARNING]`, read elsewhere as a plain quotation.
+
+### What landed
+
+- **The article's reader, which is its publication rule** (`domain/help-article.ts`): `modules` (the standard's twenty
+  codes, each once), `taxonomyVersion` (one the release labels), `fields` (element keys that version's catalogue names,
+  so a field requires a version), and on a disclosed section a one-line `summary`, refused on a section shown. All four
+  optional — a required field would leave every revision published before it unreadable. The catalogues are read
+  directly (`domain/release-labelling.ts`), as the validation rule set's rule reads its wording, because the seed loader
+  starts no container; A-03's preview, the kind rule and the read stay one function.
+- **The read** — each field labelled through `DISCLOSURE_LABELS` in the language the article is served in (the browser
+  carries no taxonomy labels), `readingMinutes` on the article, the library and *Read next* (`domain/reading-minutes.ts`:
+  summary and every section's heading, body and summary, disclosed included, the Markdown's marks not words, at least
+  one), and `publishedAt` — the store's cache now carries each version's `published_at`, threaded through `ConfigEntry`,
+  `StoredItem` and `ServedItem`.
+- **The Markdown** (`tools/article-markdown.ts`): a table in pipe form — its delimiter row setting each column's
+  alignment, figures to the end in the mono face — a quotation, and a warning; anything malformed still reads as the
+  characters it is. The warning is the body's own block, not `Callout`, which announces as an alert and needs a title;
+  it carries its word, so colour is never its only sign (UX-102).
+- **S-33** — *Applies to* (each module by its code and the name the exported report gives it, `reportModules`; the
+  fields; the version; the article's own module line where it names no code), the meta line (minutes, and the day in
+  Chișinău through the request's formatter), a disclosed row's one line beneath its heading (a grid of `<summary>`'s own
+  children, since it admits no wrapper around a heading), *Read next* with module and minutes, and *Save as PDF* — a
+  client button calling `window.print()`, opening every closed disclosed section on `beforeprint` and closing them on
+  `afterprint`, over a print stylesheet that hides everything beside the path to the article and releases the frame's
+  scroll regions. **S-32's result rows** carry the day and the minutes, as artboard 01's rows draw them.
+- **A-03** — three shared fields (modules and fields one per line, the version a line, each optional) and, on a
+  disclosed section, its summary; `withSections` drops a summary on a section shown, so unticking *disclosed* cannot
+  leave an unpublishable draft.
+- **The starter library rewritten** in each language on its own: *In short* folded into the summary, which is now the
+  short answer; tables in four articles, a warning in three, a quotation in one; modules and fields on the two articles
+  about parts of the report, a version on three; every disclosed section given its line. Titles kept, since the
+  library's search and the browser suite read them.
+- `FR-61`'s status and behaviours 7 and 8, `design_spec.md` S-33 and the three `CLAUDE.md` notes amended.
+
+### Considered and declined
+
+- **The codes replacing the module text**: the row says the article *gains* codes, and artboard 01's rows draw lines no
+  code yields (*Validation · applies to every module*).
+- **Labelling fields in the browser**: the web carries no taxonomy catalogue and the api already resolves every label.
+- **Reading time on S-32's topic cards**: artboard 01 draws none there; its rows carry it, and so do ours.
+- **A scroll wrapper for a wide table**: it would need a focusable region; the cells wrap instead.
+
+### Searched for the shape
+
+Every constructor of `ConfigEntry`, `StoredItem` and `HelpArticleSection` across the api and both front ends (two
+specs and the seeded store's double took the new members); every reader of an article's `module` (S-32's search, its
+rows, the card, *Applies to*); every place an article's Markdown is written (the seed and A-03); and the browser suite's
+assertions on seeded words, which moved only where the factors section moved from second to third.
+
+### Verified
+
+The change reaches `apps/api` (DTOs, a service, the store's cache), `apps/web`, `apps/admin`, `config/seed` and, through
+the regenerated contract, `packages/contracts`, so the close ran those rows in one chain, one suite at a time, dev
+servers stopped: `pnpm lint`, `pnpm docs:check` (the client modules 265 → 266, the plan files' counts), `pnpm typecheck`
+across the workspace, `pnpm boundaries`, `pnpm openapi:check` — red until the regenerated contract was staged, since it
+diffs against the index, as at tasks 69, 228 and 252 — the contracts, api (3,019), web (2,364) and console (453) unit
+suites, `pnpm routes:check`, `pnpm e2e`, `pnpm e2e:worker` (25; the store's cache, which the worker reads too, gained
+a column) and `pnpm e2e:web` across `identity`, `expansion` and `admin` (436). Skipped: `migrations:check` — no
+migration; `published_at` was already a column.
+
+**`pnpm e2e` failed one of 2,463, on my assertion and not the read**: the new case computed the expected instant as
+`(extract(epoch …) * 1000)::bigint`, which *rounds* the column's microseconds, while the api serves the `Date` the driver
+built, which *cuts* them — one millisecond apart. The read is the convention (an epoch-millisecond integer from the
+instant); the case now takes `floor`, and `content.e2e-spec.ts` passed whole (12). The other 93 suites had passed.
+
+The browser log's 29 `⨯` lines are all *The destination stream closed early* under one digest, the abandoned stream
+this app's notes document. **Each new check fails on its subject**: the starter library's Markdown guard failed with one
+cell dropped from a seeded table (then restored); the article reader's cases each name the refusal they expect; the
+print journey fails if the button does not open every disclosed section or the stylesheet leaves the chrome or the
+contents in print; the api e2e's read case cannot pass on a seed without the article's fields, and its refusal case
+fails if the kind's rule stops refusing a field its version does not label, since the publication would then resolve.
+
+**Read against the diff**: this app's and the console's traps and "Before you call it done" lists, `one-idea-per-file`
+and `one-kind-per-folder` by their rules (each new file one idea; `bar/`, `rail/`, the help's `shared/` stay files only,
+and `folder-shape.spec.ts` passes in both apps). `vercel-react-best-practices` was not loaded for this close: the client
+code added is one button with one effect over `window` events, with nothing memoized for a child to observe.

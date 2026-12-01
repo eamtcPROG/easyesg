@@ -175,7 +175,11 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   revision once. A locale an item lacks is served in Romanian with no marker and reported through
   `CONTENT_FALLBACK_REPORTER`; the queue, `config.content_fallback`, gathers in the process and writes every five seconds,
   and `ContentTranslationWatch` clears what is translated whenever the store's version moves — so **a suite calls the
-  queue's `write()` and the watch's `settleIfMoved()`** rather than waiting out either (§12.5.6's task-76 row).
+  queue's `write()` and the watch's `settleIfMoved()`** rather than waiting out either (§12.5.6's task-76 row). **Since task 229
+  an article may name its modules, a taxonomy version and that version's fields**, judged at publication against the
+  committed catalogues (`domain/release-labelling.ts`, so the seed loader needs no container), and the read serves each
+  field's label, `readingMinutes` and `publishedAt` — the latter from the store's cache, which now carries each version's
+  `published_at` (§12.5.6's task-229 row).
 - **Support** (`platform/support`; tasks 77, 227): UC-182's request, `POST /support/requests` — `@AdmitsVisitor`'s second
   route — recorded in `identity.support_request` under a reference, `SR-` and six digits from its own sequence, with its
   mail queued on the same transaction (`support.request_received`). The worker hands that mail to `NOTIFICATION_DELIVERY`

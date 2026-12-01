@@ -2905,7 +2905,10 @@
         "body": "Write to us in your own words. A person replies, in the language you choose.",
         "action": "Write to support"
       },
-      "back": "Back to the help centre"
+      "back": "Back to the help centre",
+      "warning": "Warning",
+      "savePdf": "Save as PDF",
+      "taxonomy": "VSME taxonomy {version}"
     },
     "contact": {
       "metaTitle": "Write to support",
@@ -3008,6 +3011,11 @@
       "hours": "{days}, {opens}–{closes}",
       "hoursLabel": "Office hours, Chișinău time",
       "inZone": "{hours}, Chișinău time"
+    },
+    "reading": {
+      "minutes": "{minutes} min",
+      "read": "{minutes} min read",
+      "updated": "Updated {day}"
     }
   },
   "history": {

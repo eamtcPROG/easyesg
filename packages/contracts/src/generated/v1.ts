@@ -7198,22 +7198,45 @@ export interface components {
             summary: string;
             /** @description The module the article belongs to, as the reader is told it. */
             module: string;
+            /**
+             * @description The standard’s modules it is about, as their codes — B1 … B11, C1 … C9; none for a general article.
+             * @example [
+             *       "B3"
+             *     ]
+             */
+            modules: string[];
+            /** @description Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one. */
+            readingMinutes: number;
+            /** @description When the revision served was published, in epoch milliseconds; `null` where the store kept no time. */
+            publishedAt: number | null;
+        };
+        HelpArticleFieldDto: {
+            /** @description The element’s key in the article’s taxonomy version — an address, never shown. */
+            key: string;
+            /** @description The field’s label, in the language the article’s text is in. */
+            label: string;
         };
         HelpArticleSectionDto: {
             heading: string;
-            /** @description A small Markdown subset — paragraphs, lists, emphasis and links. Never HTML: render it with raw HTML off. */
+            /** @description A small Markdown subset — paragraphs, lists, emphasis, links, a table in pipe form, a quotation (`> `) and a warning (a quotation whose first line is `[!WARNING]`). Never HTML: render it with raw HTML off. */
             body: string;
             /** @description Whether the section is disclosed for the reader to open rather than shown (UX-17). */
             disclosed: boolean;
+            /** @description A disclosed section’s one line, drawn on its row beneath the heading; `null` for a section shown. */
+            summary: string | null;
         };
         HelpArticleLinkDto: {
             key: string;
             /**
-             * @description The language its title is in.
+             * @description The language its title and module are in.
              * @enum {string}
              */
             locale: "ro" | "en" | "ru";
             title: string;
+            /** @description The module it belongs to, as the reader is told it. */
+            module: string;
+            /** @description Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one. */
+            readingMinutes: number;
         };
         HelpArticleResponseDto: {
             /** @example what-vsme-asks */
@@ -7229,6 +7252,24 @@ export interface components {
             summary: string;
             /** @description The module the article belongs to, as the reader is told it. */
             module: string;
+            /**
+             * @description The standard’s modules it is about, as their codes — B1 … B11, C1 … C9 — in its order; none for a general article.
+             * @example [
+             *       "B3"
+             *     ]
+             */
+            modules: string[];
+            /**
+             * @description The taxonomy version it was written for, or `null`.
+             * @example 2026-05-01
+             */
+            taxonomyVersion: string | null;
+            /** @description That version’s fields it is about, in its order. */
+            fields: components["schemas"]["HelpArticleFieldDto"][];
+            /** @description Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one. */
+            readingMinutes: number;
+            /** @description When the revision served was published, in epoch milliseconds; `null` where the store kept no time. */
+            publishedAt: number | null;
             /** @description In order; at least one. */
             sections: components["schemas"]["HelpArticleSectionDto"][];
             /** @description The articles it names to read next, in order — each in force; one that is not is left out. */

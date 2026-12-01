@@ -26,6 +26,8 @@ export interface SeedEntry {
   /** The window this entry is in force over, where its file scheduled one (task 33.3). */
   readonly validFrom?: string | null;
   readonly validTo?: string | null;
+  /** When the store would say it was published; none unless a spec gives one (task 229). */
+  readonly publishedAt?: Date | null;
 }
 
 /**
@@ -97,20 +99,23 @@ export function readSeedEntries(directory = resolve(process.cwd(), '../../config
  * remains, where a consumer's constructor asks for the whole class.
  */
 export function seedConfigurationStore(entries: readonly SeedEntry[]): ConfigurationStore {
+  const asEntry = (e: SeedEntry) => ({ ...e, publishedAt: e.publishedAt ?? null });
   const reads: Pick<ConfigurationStore, 'get' | 'list'> = {
     // `on` defaults to today, as the real store's does: an unqualified read asks what is in force
     // now, and with a scheduled artefact that is a different answer from "the first one on disk".
-    get: (query) =>
-      entries.find(
+    get: (query) => {
+      const found = entries.find(
         (e) =>
           e.kind === query.kind &&
           e.scope === query.scope &&
           coversDate(e, query.on ?? new Date().toISOString().slice(0, 10)),
-      ),
+      );
+      return found === undefined ? undefined : asEntry(found);
+    },
     list: (query) =>
-      entries.filter(
-        (e) => e.kind === query.kind && coversDate(e, query.on ?? new Date().toISOString().slice(0, 10)),
-      ),
+      entries
+        .filter((e) => e.kind === query.kind && coversDate(e, query.on ?? new Date().toISOString().slice(0, 10)))
+        .map(asEntry),
   } as Pick<ConfigurationStore, 'get' | 'list'>;
   return reads as ConfigurationStore;
 }

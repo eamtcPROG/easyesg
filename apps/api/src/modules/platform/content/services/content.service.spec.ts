@@ -1,5 +1,5 @@
 import { Logger } from '@nestjs/common';
-import type { FallbackReport } from '@easyesg/i18n';
+import { LABEL_STANDING, type FallbackReport } from '@easyesg/i18n';
 import { type SeedEntry, seedConfigurationStore } from '@api/testing/seed-configuration-store';
 import { CONTENT_KIND } from '../constants/content.constants';
 import { HelpArticleNotFoundError } from '../errors/content.errors';
@@ -40,10 +40,20 @@ const ENTRIES: SeedEntry[] = [
 
 const serviceOver = (entries: readonly SeedEntry[]) => {
   const reported: FallbackReport[] = [];
-  const service = new ContentService(new PublishedContentReader(seedConfigurationStore(entries)), {
-    report: (report) => reported.push(report),
-  });
-  return { service, reported };
+  const asked: unknown[] = [];
+  const service = new ContentService(
+    new PublishedContentReader(seedConfigurationStore(entries)),
+    { report: (report) => reported.push(report) },
+    {
+      label: (query) => {
+        asked.push(query);
+        return query.key === 'EnergyConsumptionFromFuels'
+          ? { text: `${query.key} in ${query.locale}`, standing: LABEL_STANDING.OFFICIAL }
+          : null;
+      },
+    },
+  );
+  return { service, reported, asked };
 };
 
 describe('ContentService (FR-61, FR-64; task 76)', () => {
@@ -78,6 +88,32 @@ describe('ContentService (FR-61, FR-64; task 76)', () => {
     expect(served.served).toMatchObject({ locale: 'en', fellBack: false });
     expect(related.map((item) => [item.key, item.served.locale])).toEqual([['what-vsme-asks', 'ro']]);
     expect(reported).toEqual([{ key: 'help_article/what-vsme-asks', locale: 'en' }]);
+  });
+
+  it('names the fields an article is about from its version’s labels, in the language its text is served in (task 229)', () => {
+    const { service, asked } = serviceOver([
+      ...ENTRIES,
+      entry(CONTENT_KIND.HELP_ARTICLE, 'electricity', {
+        topic: 'first-report',
+        order: 3,
+        taxonomyVersion: '2026-05-01',
+        fields: ['EnergyConsumptionFromFuels', 'TotalEnergyConsumption'],
+        locales: { ro: article('Electricitate') },
+      }),
+    ]);
+    const { fields } = service.helpArticle({ key: 'electricity', locale: 'en' });
+    expect(asked).toEqual([
+      { version: '2026-05-01', locale: 'ro', key: 'EnergyConsumptionFromFuels' },
+      { version: '2026-05-01', locale: 'ro', key: 'TotalEnergyConsumption' },
+    ]);
+    // A label the resolver cannot give is left out, never shown as a key.
+    expect(fields).toEqual([{ key: 'EnergyConsumptionFromFuels', label: 'EnergyConsumptionFromFuels in ro' }]);
+  });
+
+  it('names no field for an article that names no version', () => {
+    const { service, asked } = serviceOver(ENTRIES);
+    expect(service.helpArticle({ key: 'locking', locale: 'en' }).fields).toEqual([]);
+    expect(asked).toEqual([]);
   });
 
   it('answers not found for a key with no article in force — a draft has no address', () => {

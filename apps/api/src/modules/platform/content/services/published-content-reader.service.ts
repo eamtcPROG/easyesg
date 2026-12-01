@@ -85,6 +85,11 @@ export class PublishedContentReader {
   private stored(kind: ContentKind): StoredItem[] {
     return this.configurationStore
       .list({ kind })
-      .map((entry) => ({ key: entry.scope, revision: entry.revision, payload: entry.payload }));
+      .map((entry) => ({
+        key: entry.scope,
+        revision: entry.revision,
+        payload: entry.payload,
+        publishedAt: entry.publishedAt,
+      }));
   }
 }

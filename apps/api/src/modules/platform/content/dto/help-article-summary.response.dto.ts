@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import type { HelpArticle, HelpArticleText } from '../domain/help-article';
+import { readingMinutes } from '../domain/reading-minutes';
 import type { ServedItem } from '../domain/served-items';
 
 /** `GET /api/v1/content/help/articles` (task 76; UC-180): one article of S-32's library, without its sections. */
@@ -30,6 +31,23 @@ export class HelpArticleSummaryResponseDto {
   @ApiProperty({ description: 'The module the article belongs to, as the reader is told it.' })
   readonly module: string;
 
+  @ApiProperty({
+    type: [String],
+    example: ['B3'],
+    description: 'The standard’s modules it is about, as their codes — B1 … B11, C1 … C9; none for a general article.',
+  })
+  readonly modules: string[];
+
+  @ApiProperty({ description: 'Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one.' })
+  readonly readingMinutes: number;
+
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'When the revision served was published, in epoch milliseconds; `null` where the store kept no time.',
+  })
+  readonly publishedAt: number | null;
+
   constructor(article: ServedItem<HelpArticle, HelpArticleText>) {
     this.key = article.key;
     this.topic = article.item.topic;
@@ -37,5 +55,8 @@ export class HelpArticleSummaryResponseDto {
     this.title = article.served.text.title;
     this.summary = article.served.text.summary;
     this.module = article.served.text.module;
+    this.modules = [...article.item.modules];
+    this.readingMinutes = readingMinutes(article.served.text);
+    this.publishedAt = article.publishedAt?.getTime() ?? null;
   }
 }

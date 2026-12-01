@@ -67,7 +67,7 @@ export async function HelpArticle({
               sections={article.sections.map((section, index) => ({ id: sectionId(index), label: section.heading }))}
               lang={lang}
             />
-            <ArticleAppliesTo module={article.module} lang={lang} />
+            <ArticleAppliesTo article={article} lang={lang} />
           </div>
           <ArticleCard article={article} lang={lang} />
           <div className={pageStyles.rail}>

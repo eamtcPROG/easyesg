@@ -47,7 +47,7 @@ rather than asked — under the chrome the session calls for, `(help)`'s layout 
 help the first action in every chrome (UX-109) — and since task 227 drawn as `EasyESG Help Centre.dc.html`'s four artboards: S-32's opening — the
 visitor's in the band's pine, a member greeted by name under the workspace tier (`(help)/(centre)`) — its search, the topic cards,
 the visitor's first-report questions and the right-hand column; S-33's trail bar, contents marking the section in view, the short
-answer above the sections and *Read next*; S-34's form as a card with the topic as six choices and support's mailbox at its foot, and since task 228 support's promise — its office hours on S-32's two cards, and S-34's *When you will hear back* with the reply to expect if sent now, worded by `help/shared/support-words.ts`;
+answer above the sections and *Read next*; S-34's form as a card with the topic as six choices and support's mailbox at its foot, and since task 228 support's promise — its office hours on S-32's two cards, and S-34's *When you will hear back* with the reply to expect if sent now, worded by `help/shared/support-words.ts`; since task 229 an article naming its place — *Applies to*'s modules by the exported report's names, its fields as the api labels them and its taxonomy version — its reading time and *Updated* day on S-33's meta line, *Read next* and S-32's rows, a disclosed row's one line, its Markdown's table, quotation and warning, and *Save as PDF*, the browser's print over a stylesheet that prints the article alone with every disclosed section opened;
 the help's language chosen apart from the interface's (`content` in the address) on S-32 and S-33, and *Help centre* marked
 current in both bands; S-31 the cookie choice since task 223 — a banner on a first visit to any screen, fixed at the foot of the
 viewport with its height reserved beneath the page, *Cookie settings* in every footer and on the cookie policy, each
@@ -947,7 +947,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **265 files here are Client Components**, so the three
+  **266 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

@@ -162,6 +162,8 @@ export type HelpArticleSummary = components['schemas']['HelpArticleSummaryRespon
 export type HelpArticle = components['schemas']['HelpArticleResponseDto'];
 export type HelpArticleSection = components['schemas']['HelpArticleSectionDto'];
 export type HelpArticleLink = components['schemas']['HelpArticleLinkDto'];
+/** A taxonomy field an article is about, labelled in its text's language — S-33's *Applies to* (task 229). */
+export type HelpArticleField = components['schemas']['HelpArticleFieldDto'];
 /** No price: the billing catalogue's, versioned on purpose (182/118). */
 export type PlanCopy = components['schemas']['PlanCopyResponseDto'];
 

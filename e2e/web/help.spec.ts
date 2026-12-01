@@ -163,7 +163,7 @@ test.describe('S-33, an article', () => {
     await expect(contents).toHaveCount(1);
     await expect(contents.getByRole('link').first()).toHaveText('Răspunsul pe scurt');
     await contents.getByRole('link', { name: 'Factorii folosiți' }).click();
-    await expect(page).toHaveURL(/#section-2$/);
+    await expect(page).toHaveURL(/#section-3$/);
     await expect(page.getByRole('heading', { level: 2, name: 'Factorii folosiți' })).toBeInViewport();
 
     await page.goto('/ru/help/electricity-and-fuel');
@@ -171,6 +171,57 @@ test.describe('S-33, an article', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
     // Written in Russian, so nothing in it is marked as another language.
     await expect(page.getByRole('main').locator('[lang]')).toHaveCount(0);
+  });
+
+  test('names its place and draws its blocks as artboard 03 does (the task-229 row)', async ({ page }) => {
+    await page.goto('/help/electricity-and-fuel');
+
+    // *Applies to*: the module by its code and the report's own name for it, the fields by their labels, the version.
+    const applies = page.getByRole('region', { name: 'Se aplică la' });
+    await expect(applies).toContainText('B3 · Energie și emisii de gaze cu efect de seră');
+    await expect(applies).toContainText('Emisii brute de gaze cu efect de seră din domeniul de aplicare 1');
+    await expect(applies).toContainText('Taxonomia VSME 2026-05-01');
+    // The meta line: its reading time, and the day it was published — today's, since the suite's stack seeds it.
+    const article = page.getByRole('article', { name: ENERGY });
+    await expect(article.getByText(/^\d+ min de citit$/)).toBeVisible();
+    await expect(article.getByText(/^Actualizat la \d{1,2} \p{L}+ \d{4}$/u)).toBeVisible();
+    // A table with its header row, a warning named by its word, and a disclosed row with its one line.
+    await expect(article.getByRole('columnheader')).toHaveText(['Ce cere', 'Unde îl găsiți']);
+    await expect(article.getByText('Atenție', { exact: true })).toBeVisible();
+    await expect(article.locator('summary').filter({ hasText: 'Factorii folosiți' })).toContainText(
+      'Cei în vigoare la începutul perioadei, păstrați cu fiecare calcul',
+    );
+    // *Read next*: each article's module and reading time.
+    await expect(page.getByRole('region', { name: 'Citiți în continuare' }).getByRole('link')).toContainText(/Export\s*\d+ min/);
+  });
+
+  test('prints the article alone, every disclosed section open, through the browser’s print (the task-229 row (4))', async ({
+    page,
+  }) => {
+    await page.goto('/help/electricity-and-fuel');
+    const save = page.getByRole('button', { name: 'Salvați ca PDF' });
+    await expect(save).toBeEnabled();
+    // The browser's print, observed rather than opened: the dialogue is the browser's, not the page's.
+    await page.evaluate(() => {
+      (window as unknown as { printed: number }).printed = 0;
+      window.print = () => {
+        window.dispatchEvent(new Event('beforeprint'));
+        (window as unknown as { printed: number }).printed += 1;
+      };
+    });
+    await save.click();
+    expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
+    const article = page.getByRole('article', { name: ENERGY });
+    await expect(article.locator('details:not([open])')).toHaveCount(0);
+    // Once printed, the sections it opened are closed again.
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(article.locator('details[open]')).toHaveCount(0);
+
+    await page.emulateMedia({ media: 'print' });
+    await expect(article).toBeVisible();
+    for (const hidden of [page.getByRole('banner'), page.getByRole('navigation', { name: 'Pe această pagină' }), save]) {
+      await expect(hidden).toBeHidden();
+    }
   });
 
   test('reads in the help’s language the address chose, marked as written in it (the task-227 row (2))', async ({

@@ -2905,7 +2905,10 @@
         "body": "Scrieți-ne cu cuvintele dumneavoastră. Vă răspunde o persoană, în limba aleasă.",
         "action": "Scrieți asistenței"
       },
-      "back": "Înapoi la centrul de ajutor"
+      "back": "Înapoi la centrul de ajutor",
+      "warning": "Atenție",
+      "savePdf": "Salvați ca PDF",
+      "taxonomy": "Taxonomia VSME {version}"
     },
     "contact": {
       "metaTitle": "Scrieți asistenței",
@@ -3008,6 +3011,11 @@
       "hours": "{days}, {opens}–{closes}",
       "hoursLabel": "Program, ora Chișinăului",
       "inZone": "{hours}, ora Chișinăului"
+    },
+    "reading": {
+      "minutes": "{minutes} min",
+      "read": "{minutes} min de citit",
+      "updated": "Actualizat la {day}"
     }
   },
   "history": {

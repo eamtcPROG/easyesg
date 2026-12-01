@@ -4,6 +4,9 @@
  * Component as `undefined` (the root `CLAUDE.md`'s vocabulary rule).
  */
 
+/** The article itself — what *Save as PDF* prints, and whose disclosed sections it opens first (task 229). */
+export const ARTICLE_ID = 'article';
+
 /** The anchor of *the short answer*, which leads every article and the list. */
 export const SHORT_ANSWER_ID = 'short-answer';
 
