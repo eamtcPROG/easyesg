@@ -10473,6 +10473,93 @@
         ]
       }
     },
+    "/api/v1/content/help/articles/{key}/readings": {
+      "post": {
+        "description": "UC-181. The article was opened in a browser — posted once the page has loaded, so a prefetch or a crawler counts nothing. The reading names no reader: it adds one to the article’s count for the day, which ranks the articles asked most. Counted within seconds rather than in the request.",
+        "operationId": "ContentController_countReading",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "description": "The article’s key, as the library lists it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The reading will be counted."
+          },
+          "404": {
+            "description": "No article is in force under that key; nothing is counted (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Count a reading of a help article",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/help/most-read": {
+      "get": {
+        "description": "UC-180. Up to five articles in force, read most over the last 30 days in Chișinău, most first — ties in the library’s order — each as the library lists it. An article nobody read in that time is not listed, so the list may be shorter, or empty.",
+        "operationId": "ContentController_mostRead",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "description": "The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`.",
+            "schema": {
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The articles, most read first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/HelpArticleSummaryResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No language, or one the platform does not publish in, was asked for."
+          }
+        },
+        "summary": "The help articles read most this month",
+        "tags": [
+          "content"
+        ]
+      }
+    },
     "/api/v1/content/plans": {
       "get": {
         "description": "FR-204. What the home’s pricing section says of each plan, in order. No price: read prices from the billing catalogue, which versions them.",

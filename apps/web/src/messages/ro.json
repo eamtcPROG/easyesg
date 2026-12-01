@@ -2858,6 +2858,10 @@
         "title": "Răsfoiți după ce aveți de făcut",
         "total": "{count, plural, one {# articol} few {# articole} other {# de articole}}"
       },
+      "mostRead": {
+        "title": "Întrebate cel mai des luna aceasta",
+        "aside": "Ordonate după citiri, nu alese de noi"
+      },
       "results": {
         "words": "{count, plural, one {# articol} few {# articole} other {# de articole}} pentru „{query}”",
         "all": "Arătați toată biblioteca"

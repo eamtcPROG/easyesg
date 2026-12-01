@@ -3,7 +3,10 @@ import { LABEL_STANDING, type FallbackReport } from '@easyesg/i18n';
 import { type SeedEntry, seedConfigurationStore } from '@api/testing/seed-configuration-store';
 import { CONTENT_KIND } from '../constants/content.constants';
 import { HelpArticleNotFoundError } from '../errors/content.errors';
+import type { CountedReading } from '../domain/most-read';
+import type { GatheredReading } from '../domain/reading-gathering';
 import { ContentService } from './content.service';
+import { HelpReadings } from './help-readings.service';
 import { PublishedContentReader } from './published-content-reader.service';
 
 const section = (heading: string) => ({ heading, body: `${heading}.`, disclosed: false });
@@ -38,9 +41,27 @@ const ENTRIES: SeedEntry[] = [
   }),
 ];
 
-const serviceOver = (entries: readonly SeedEntry[]) => {
+/** 1 Dec 2026, 23:30 in Chișinău — still the 1st there, the 1st in UTC too. */
+const NOW = new Date('2026-12-01T21:30:00Z');
+
+const serviceOver = (entries: readonly SeedEntry[], counted: readonly CountedReading[] = []) => {
   const reported: FallbackReport[] = [];
   const asked: unknown[] = [];
+  const recorded: GatheredReading[] = [];
+  const since: string[] = [];
+  const readings = new HelpReadings(
+    {
+      record: ({ gathered }) => {
+        recorded.push(...gathered);
+        return Promise.resolve();
+      },
+      countedSince: ({ from }) => {
+        since.push(from);
+        return Promise.resolve([...counted]);
+      },
+    },
+    () => NOW,
+  );
   const service = new ContentService(
     new PublishedContentReader(seedConfigurationStore(entries)),
     { report: (report) => reported.push(report) },
@@ -52,8 +73,9 @@ const serviceOver = (entries: readonly SeedEntry[]) => {
           : null;
       },
     },
+    readings,
   );
-  return { service, reported, asked };
+  return { service, reported, asked, readings, recorded, since };
 };
 
 describe('ContentService (FR-61, FR-64; task 76)', () => {
@@ -128,5 +150,36 @@ describe('ContentService (FR-61, FR-64; task 76)', () => {
     expect(service.helpTopics({ locale: 'ro' }).map((item) => item.key)).toEqual(['first-report']);
     expect(logged).toHaveBeenCalledWith(expect.stringContaining('help_topic/broken (revision 1) is not readable'));
     logged.mockRestore();
+  });
+
+  it('counts a reading of an article in force under its day in Chișinău, written on the next write (task 230)', async () => {
+    const { service, readings, recorded } = serviceOver(ENTRIES);
+    service.countReading({ key: 'locking' });
+    service.countReading({ key: 'locking' });
+    expect(recorded).toEqual([]);
+    await readings.write();
+    expect(recorded).toEqual([{ key: 'locking', day: '2026-12-01', readings: 2 }]);
+  });
+
+  it('refuses a reading of a key with no article in force, and counts nothing', async () => {
+    const { service, readings, recorded } = serviceOver(ENTRIES);
+    expect(() => service.countReading({ key: 'draft-only' })).toThrow(HelpArticleNotFoundError);
+    await readings.write();
+    expect(recorded).toEqual([]);
+  });
+
+  it('serves the articles read most over thirty days in the language asked for, and reports what fell back', async () => {
+    const { service, since, reported } = serviceOver(ENTRIES, [
+      { key: 'what-vsme-asks', readings: 7 },
+      { key: 'locking', readings: 3 },
+      { key: 'withdrawn', readings: 40 },
+    ]);
+    const shown = await service.mostRead({ locale: 'en' });
+    expect(since).toEqual(['2026-11-02']);
+    expect(shown.map((item) => [item.key, item.served.locale])).toEqual([
+      ['what-vsme-asks', 'ro'],
+      ['locking', 'en'],
+    ]);
+    expect(reported).toEqual([{ key: 'help_article/what-vsme-asks', locale: 'en' }]);
   });
 });

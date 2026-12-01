@@ -21,3 +21,8 @@ export const readHelpArticles = cache((locale: Locale) =>
 export const readHelpArticle = cache((key: string, locale: Locale) =>
   api.get<HelpArticle>(`/content/help/articles/${encodeURIComponent(key)}?locale=${locale}`),
 );
+
+/** S-32's *Asked most this month* (task 230): up to five articles, most read over the last thirty days first. */
+export const readMostReadArticles = cache((locale: Locale) =>
+  api.getList<HelpArticleSummary>(`/content/help/most-read?locale=${locale}`),
+);

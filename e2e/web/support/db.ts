@@ -143,6 +143,25 @@ export async function supportRequestsFrom(email: string): Promise<
   }
 }
 
+/**
+ * Each article's readings over *Asked most this month*'s thirty days — today in Chișinău and the 29 before it (task 230;
+ * §12.5.6's task-230 row (3)) — as the api sums them. Read as the owner, as the suite reads every table it checks.
+ */
+export async function helpReadingCounts(): Promise<Map<string, number>> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ article_key: string; readings: string }>(
+      `SELECT article_key, sum(readings)::text AS readings FROM config.help_reading
+        WHERE day >= (now() AT TIME ZONE 'Europe/Chisinau')::date - 29
+        GROUP BY article_key`,
+    );
+    return new Map(rows.map((row) => [row.article_key, Number(row.readings)]));
+  } finally {
+    await client.end();
+  }
+}
+
 /** Every support request a run sent or recorded, by its sender's prefix, and the mail each queued (task 77). */
 export async function cleanupSupportRequests(prefix: string): Promise<void> {
   const client = new Client(asOwner());

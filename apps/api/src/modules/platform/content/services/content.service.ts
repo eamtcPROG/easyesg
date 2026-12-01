@@ -1,13 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Locale } from '@easyesg/i18n';
+import { SOURCE_LOCALE, type Locale } from '@easyesg/i18n';
 import { CONTENT_FALLBACK_REPORTER, type ContentFallbackReporter } from '@api/contracts/content-fallback.port';
 import { DISCLOSURE_LABELS, type DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import { CONTENT_KIND, type ContentKind, contentKey } from '../constants/content.constants';
+import { MOST_READ_DAYS, MOST_READ_LIMIT } from '../constants/help-reading.constants';
 import type { HelpArticle, HelpArticleText } from '../domain/help-article';
 import type { HelpTopic, HelpTopicText } from '../domain/help-topic';
+import { mostRead, mostReadFrom } from '../domain/most-read';
 import type { PlanCopy, PlanCopyText } from '../domain/plan-copy';
 import { type ContentItem, type ServedItem, itemsNamed } from '../domain/served-items';
 import { HelpArticleNotFoundError } from '../errors/content.errors';
+import { HelpReadings } from './help-readings.service';
 import { PublishedContentReader } from './published-content-reader.service';
 
 /** A field an article is about, named in the language the article is served in (task 229). */
@@ -38,6 +41,7 @@ export class ContentService {
     private readonly published: PublishedContentReader,
     @Inject(CONTENT_FALLBACK_REPORTER) private readonly fallbacks: ContentFallbackReporter,
     @Inject(DISCLOSURE_LABELS) private readonly labels: Pick<DisclosureLabelResolver, 'label'>,
+    private readonly readings: HelpReadings,
   ) {}
 
   helpTopics(input: { readonly locale: Locale }): readonly ServedItem<HelpTopic, HelpTopicText>[] {
@@ -59,6 +63,32 @@ export class ContentService {
     const related = itemsNamed({ keys: article.item.related, items });
     this.report({ kind: CONTENT_KIND.HELP_ARTICLE, shown: [article, ...related], locale: input.locale });
     return { article, fields: this.fieldsOf(article), related };
+  }
+
+  /**
+   * S-33's reading, counted (task 230; §12.5.6's task-230 row (2)) — **only for an article in force**, so a caller with no
+   * session cannot add a row for a key nobody publishes. Any language's library holds every article in force, so the
+   * source locale's is asked; nothing is shown, so nothing is reported to the translation queue.
+   */
+  countReading(input: { readonly key: string }): void {
+    const { items } = this.published.helpArticles({ locale: SOURCE_LOCALE });
+    if (!items.some((item) => item.key === input.key)) throw new HelpArticleNotFoundError();
+    this.readings.count(input);
+  }
+
+  /**
+   * S-32's *Asked most this month* (task 230; row (3)): the articles in force read most over the last thirty days in
+   * Chișinău, most first, at most five, each as the library serves it in the language asked for — and reported like any
+   * library item shown, since it is one.
+   */
+  async mostRead(input: { readonly locale: Locale }): Promise<readonly ServedItem<HelpArticle, HelpArticleText>[]> {
+    const counted = await this.readings.countedSince({
+      from: mostReadFrom({ today: this.readings.today(), days: MOST_READ_DAYS }),
+    });
+    const { items } = this.published.helpArticles(input);
+    const shown = mostRead({ counted, library: items, limit: MOST_READ_LIMIT });
+    this.report({ kind: CONTENT_KIND.HELP_ARTICLE, shown, locale: input.locale });
+    return shown;
   }
 
   /**

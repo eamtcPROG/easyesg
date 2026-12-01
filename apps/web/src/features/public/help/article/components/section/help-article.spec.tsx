@@ -26,6 +26,9 @@ vi.mock('../rail/article-read-next', () => ({ ArticleReadNext: () => null }));
 vi.mock('../rail/still-not-sure', () => ({ StillNotSure: () => null }));
 vi.mock('../../../shared/help-account-card', () => ({ HelpAccountCard: () => <p>account card</p> }));
 vi.mock('../states/article-unavailable', () => ({ ArticleUnavailable: () => <p>unavailable</p> }));
+vi.mock('../reading/article-reading', () => ({
+  ArticleReading: ({ articleKey }: { articleKey: string }) => <p>reading {articleKey}</p>,
+}));
 
 const readArticle = vi.mocked(readHelpArticle);
 const readTopics = vi.mocked(readHelpTopics);
@@ -66,6 +69,8 @@ describe('HelpArticle (S-33; tasks 77, 227)', () => {
 
     expect(readArticle).toHaveBeenCalledWith('energy', 'ro');
     expect(screen.getByRole('article')).toHaveTextContent('card ro');
+    // Task 230: a read article mounts its reading, under its own key.
+    expect(screen.getByText('reading energy')).toBeInTheDocument();
   });
 
   it('reads it in the page’s language where the address names none, or one not published', async () => {
@@ -99,5 +104,7 @@ describe('HelpArticle (S-33; tasks 77, 227)', () => {
     readTopics.mockResolvedValue({ status: API_OUTCOME.Unreachable });
     await draw({});
     expect(screen.getByText('unavailable')).toBeInTheDocument();
+    // An article nobody could read is not counted as read (task 230).
+    expect(screen.queryByText(/^reading /)).toBeNull();
   });
 });

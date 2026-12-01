@@ -106,3 +106,13 @@ export const calendarDateIn = (input: { readonly instant: Date; readonly timezon
   const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((p) => p.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}`;
 };
+
+const DAY_MS = 86_400_000;
+
+/**
+ * The calendar day `days` before a calendar day, as `YYYY-MM-DD` (tasks 69, 230). **Calendar arithmetic, not instant
+ * arithmetic**: both ends are days, read at UTC midnight so no zone's clock change can move one by an hour into the day
+ * beside it. A-06's rolling period and S-32's thirty days of readings both count back with it.
+ */
+export const calendarDaysBefore = (input: { readonly date: string; readonly days: number }): string =>
+  new Date(new Date(`${input.date}T00:00:00Z`).getTime() - input.days * DAY_MS).toISOString().slice(0, 10);

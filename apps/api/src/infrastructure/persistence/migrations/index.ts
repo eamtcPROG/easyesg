@@ -89,6 +89,7 @@ import { LapsedAccountSweep1794355200000 } from './1794355200000-lapsed-account-
 import { MeteringEvent1794441600000 } from './1794441600000-metering-event';
 import { MeteringProgress1794528000000 } from './1794528000000-metering-progress';
 import { SupportRequestModule1794614400000 } from './1794614400000-support-request-module';
+import { HelpReading1794700800000 } from './1794700800000-help-reading';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -198,4 +199,5 @@ export const migrations = [
   MeteringEvent1794441600000,
   MeteringProgress1794528000000,
   SupportRequestModule1794614400000,
+  HelpReading1794700800000,
 ];

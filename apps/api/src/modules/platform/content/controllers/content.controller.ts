@@ -1,4 +1,4 @@
-import { Controller, Get, Param, ParseEnumPipe, Query } from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, ParseEnumPipe, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { LOCALE_ENUM } from '@api/app/constants/locale.constants';
@@ -31,6 +31,10 @@ const NO_LOCALE = { status: 400, description: 'No language, or one the platform 
  *
  * **Limited as generic unauthenticated traffic** at the edge (182/45; §12.5.6's limits table), which task 71.1
  * enforces; nothing here keys a window by address, since until task 71 the address is the proxy's.
+ *
+ * **One write, since task 230**: S-33's reading, which names no reader and so reads no session either — `@Public()` is
+ * the right marker for it, not `@AdmitsVisitor` (§12.5.6's task-230 row (2)). Not throttled here, for the cookie
+ * choice's reason: the web posts from its own server, so every reader arrives from one address.
  *
  * **No entitlement key**: an entitlement is an organization's (AD-5), and a reader of published content may have none —
  * the help centre is the same for a visitor and for a member on any plan (S-32).
@@ -86,6 +90,43 @@ export class ContentController {
     @Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale,
   ): HelpArticleResponseDto {
     return new HelpArticleResponseDto(this.content.helpArticle({ key, locale }));
+  }
+
+  @Post('help/articles/:key/readings')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Count a reading of a help article',
+    description:
+      'UC-181. The article was opened in a browser — posted once the page has loaded, so a prefetch or a crawler counts ' +
+      'nothing. The reading names no reader: it adds one to the article’s count for the day, which ranks the articles ' +
+      'asked most. Counted within seconds rather than in the request.',
+  })
+  @ApiParam({ name: 'key', description: 'The article’s key, as the library lists it.' })
+  @ApiResponse({ status: 204, description: 'The reading will be counted.' })
+  @ApiResponse({
+    status: 404,
+    description: 'No article is in force under that key; nothing is counted (problem type not-found).',
+    content: { 'application/problem+json': {} },
+  })
+  countReading(@Param('key') key: string): void {
+    this.content.countReading({ key });
+  }
+
+  @Get('help/most-read')
+  @ApiOperation({
+    summary: 'The help articles read most this month',
+    description:
+      'UC-180. Up to five articles in force, read most over the last 30 days in Chișinău, most first — ties in the ' +
+      'library’s order — each as the library lists it. An article nobody read in that time is not listed, so the list ' +
+      'may be shorter, or empty.',
+  })
+  @ApiQuery(LOCALE_QUERY)
+  @ApiListResponse(HelpArticleSummaryResponseDto, { status: 200, description: 'The articles, most read first.' })
+  @ApiResponse(NO_LOCALE)
+  async mostRead(
+    @Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale,
+  ): Promise<HelpArticleSummaryResponseDto[]> {
+    return (await this.content.mostRead({ locale })).map((article) => new HelpArticleSummaryResponseDto(article));
   }
 
   @Get('plans')

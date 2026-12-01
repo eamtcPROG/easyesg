@@ -9,6 +9,7 @@ import pageStyles from '../../../shared/help-page.module.css';
 import { ArticleBar } from '../bar/article-bar';
 import { ArticleCard } from '../body/article-card';
 import { ArticleReadNext } from '../rail/article-read-next';
+import { ArticleReading } from '../reading/article-reading';
 import { StillNotSure } from '../rail/still-not-sure';
 import { sectionId } from '../shared/article-anchors';
 import { ArticleAppliesTo } from '../side/article-applies-to';
@@ -25,7 +26,8 @@ import styles from './help-article.module.css';
  *
  * Three columns at the widest frame: the contents and *Applies to*, the article, and the right-hand column — the
  * account card for a visitor (artboard 03's note), *Read next*, and the way to a person. **It reads no session**: the
- * route says whether the reader is signed in.
+ * route says whether the reader is signed in. And since task 230 the reading, posted from the browser once the page has
+ * loaded — an article that answered 404 or failed to read is not counted, since neither arm renders the island.
  */
 export async function HelpArticle({
   articleKey,
@@ -53,6 +55,7 @@ export async function HelpArticle({
 
   return (
     <>
+      <ArticleReading articleKey={article.key} />
       <ArticleBar
         articleKey={article.key}
         title={lang === undefined ? article.title : <span lang={lang}>{article.title}</span>}

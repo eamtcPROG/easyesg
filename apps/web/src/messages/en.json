@@ -2858,6 +2858,10 @@
         "title": "Browse by what you are doing",
         "total": "{count, plural, one {# article} other {# articles}}"
       },
+      "mostRead": {
+        "title": "Asked most this month",
+        "aside": "Ranked by readings, not chosen by us"
+      },
       "results": {
         "words": "{count, plural, one {# article} other {# articles}} for “{query}”",
         "all": "Show the whole library"

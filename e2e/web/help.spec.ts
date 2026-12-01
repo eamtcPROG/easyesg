@@ -4,6 +4,7 @@ import {
   cleanupOrganizations,
   cleanupSupportRequests,
   grantMembership,
+  helpReadingCounts,
   supportRequestsFrom,
   verificationTokenFor,
 } from './support/db';
@@ -19,7 +20,9 @@ import { REGISTERED_DISPLAY_NAME, accountTrigger } from './support/session';
  * reads the help centre under the public band and footer, a member under the global tier — the same library either way,
  * and S-34 names a member from the account rather than asking. Each journey says which it is.
  *
- * Reads task 76's seeded library: six topics, an article in each, every one in all three languages. An article that
+ * Reads task 76's seeded library: six topics, an article in each, every one in all three languages. Since task 230 an
+ * article opened here is a reading the api counts, kept with no limit, so a member's *Asked most this month* is drawn
+ * by the time S-34's member journey reaches S-32 — S-33's journeys have read articles by then. An article that
  * fell back to Romanian is `article-card.spec.tsx`'s, since no seeded article can.
  */
 const RUN_PREFIX = `e2e-web-help-${process.pid}-${Date.now()}`;
@@ -38,6 +41,9 @@ const ENERGY_RU = 'Как счета за энергию превращаютс�
 const ASKS = 'Ce vă cere raportul și ce să pregătiți';
 const ROLES = 'Ce poate face fiecare rol';
 const HELP = 'Centrul de ajutor';
+const ASKED_MOST = 'Întrebate cel mai des luna aceasta';
+/** The api writes the readings it gathered every five seconds (§12.5.6's task-230 row (1)); a little past one interval. */
+const READINGS_WRITTEN_MS = 6_500;
 
 const organizations: string[] = [];
 
@@ -173,6 +179,29 @@ test.describe('S-33, an article', () => {
     await expect(page.getByRole('main').locator('[lang]')).toHaveCount(0);
   });
 
+  test('counts one reading once the page has loaded, and a prefetch of it counts nothing (the task-230 row (2))', async ({
+    page,
+  }) => {
+    const article = 'what-the-report-asks';
+    // A visitor's *Asked before signing up* links it — the visitor's topic cards name no articles. Hovering prefetches
+    // it, which renders it on the server and mounts nothing.
+    await page.goto('/help');
+    const link = page.getByRole('region', { name: 'Întrebări de dinainte de înregistrare' }).locator(`a[href="/help/${article}"]`);
+    await expect(link).toHaveCount(1);
+    const before = (await helpReadingCounts()).get(article) ?? 0;
+    await link.hover();
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(READINGS_WRITTEN_MS);
+    expect((await helpReadingCounts()).get(article) ?? 0).toBe(before);
+
+    // Opened, it is read once — and only once, however long the reader stays.
+    await page.goto(`/help/${article}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect.poll(async () => (await helpReadingCounts()).get(article) ?? 0, { timeout: 15_000 }).toBe(before + 1);
+    await page.waitForTimeout(READINGS_WRITTEN_MS);
+    expect((await helpReadingCounts()).get(article) ?? 0).toBe(before + 1);
+  });
+
   test('names its place and draws its blocks as artboard 03 does (the task-229 row)', async ({ page }) => {
     await page.goto('/help/electricity-and-fuel');
 
@@ -303,10 +332,23 @@ test.describe('S-34, writing to support', () => {
     await page.waitForURL('**/help');
     // Artboard 01: the library greets the member by name under the global and workspace tiers, help marked current.
     await expect(page.getByRole('heading', { level: 1, name: `Cu ce vă putem ajuta, ${REGISTERED_DISPLAY_NAME}?` })).toBeVisible();
-    await expect(sectionHeadings(page)).toHaveText(['Răsfoiți după ce aveți de făcut', 'Întrebați o persoană']);
+    // S-33's journeys above have read articles, so *Asked most this month* is drawn beneath the topics (task 230).
+    await expect(sectionHeadings(page)).toHaveText(['Răsfoiți după ce aveți de făcut', ASKED_MOST, 'Întrebați o persoană']);
     await expect(page.getByRole('region', { name: 'Răsfoiți după ce aveți de făcut' }).getByRole('heading', { level: 3 })).toHaveText(
       TOPICS,
     );
+    // At most five, ranked as the readings over thirty days rank them, most first (the task-230 row (3)).
+    const ranked = await page
+      .getByRole('region', { name: ASKED_MOST })
+      .getByRole('listitem')
+      .locator('a')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')?.replace(/^\/help\//, '') ?? ''));
+    const counted = await helpReadingCounts();
+    expect(ranked.length).toBeGreaterThan(0);
+    expect(ranked.length).toBeLessThanOrEqual(5);
+    const readings = ranked.map((key) => counted.get(key) ?? 0);
+    expect(readings.every((count) => count > 0)).toBe(true);
+    expect(readings).toEqual([...readings].sort((a, b) => b - a));
     await expect(accountTrigger(page, { email })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Secțiunile organizației' })).toBeVisible();
     await expect(page.getByRole('banner').getByRole('link', { name: HELP })).toHaveAttribute('aria-current', 'page');

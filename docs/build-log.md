@@ -36871,3 +36871,86 @@ fails if the kind's rule stops refusing a field its version does not label, sinc
 and `one-kind-per-folder` by their rules (each new file one idea; `bar/`, `rail/`, the help's `shared/` stay files only,
 and `folder-shape.spec.ts` passes in both apps). `vercel-react-best-practices` was not loaded for this close: the client
 code added is one button with one effect over `window` events, with nothing memoized for a child to observe.
+
+## Task 230 — Readings, and what is asked most · 2026-12-01
+
+The task-227 row (7) had settled the mechanism in a sentence: a reading counted per article per day, naming no reader,
+posted by S-33 once it has loaded in a browser, and *Asked most this month* the five read most in the last 30 days. Two
+things it left were the owner's, asked in one batch before anything was built (`architecture.md` §12.5.6's task-230
+row): **how long the daily counts are kept — with no limit**, the owner choosing it over the recommended thirty days,
+since the rows hold nothing personal and grow by the library's size a day at most; and **whether a reload counts — it
+does**, the recommended option, since nothing is kept in the browser, as row (8)'s votes keep nothing.
+
+### What landed
+
+- **`config.help_reading`** (`1794700800000-help-reading.ts`): one row per article key and Chișinău day with a count,
+  beside `config.content_fallback` and in its shape — no organization, no row security, no account. `esg_app` holds
+  `SELECT`, `INSERT` and `UPDATE` and no `DELETE`, which is what *kept with no limit* means in a grant; an index on `day`
+  serves the thirty days' sum.
+- **`HelpReadings`** (`platform/content`): the fallback queue's shape — `count` gathers under today's day in Chișinău,
+  read from an injected clock, and a timer writes the gathered rows every five seconds as one `unnest` upsert; a failed
+  write is logged and dropped, and the process writes once more before it stops. `ReadingGathering` and `mostRead` are
+  pure, each with its spec: the ranking keeps only articles in the library it is given, breaks a tie by the library's
+  order, lists nothing with no reading and stops at five.
+- **Two routes**, `@Public()`'s fourth kind: `POST /content/help/articles/{key}/readings`, 204, or 404 for an article
+  not in force so a caller with no session cannot add a row for a key nobody publishes; and `GET
+  /content/help/most-read?locale=`, the library's own summaries, so each row carries its module, its day and its
+  reading time, and an article served in Romanian is reported to the translation queue as any library item shown is.
+- **`calendarDaysBefore`** moved into `contracts/types/time.ts`, where A-06's period had kept a private copy; both now
+  count back with it.
+- **S-33** mounts `ArticleReading`, a client island that calls a Server Action from its effect — a prefetch renders the
+  article on the server and mounts nothing, and a crawler runs no script. A ref keeps one article to one reading per
+  mount, strict mode's second effect included, while *Read next* to another article counts that one. Neither the
+  not-found nor the unavailable arm renders it.
+- **S-32** reads the ranking beside its other three reads, for a member only, and draws *Asked most this month* beneath
+  the topic cards on the whole library, as artboard 01 draws it: an ordered list of ranked rows — the rank in the mono
+  face and hidden from a screen reader, which announces the list's numbering already; title; module and day; minutes —
+  with no summary, which the artboard's rows do not draw. The row's module-and-day line became `shared/article-place.tsx`,
+  read by the library's rows too. A read that fails, or answers nothing, leaves the block out.
+- **The line beside the heading reads *Ranked by readings, not chosen by us***, where the artboard's says *from search*,
+  which would be false here — derived from row (7) and said so in the row. Its words in each language on their own.
+- `design_spec.md` S-32 amended, and the three `CLAUDE.md` notes.
+
+### Considered and declined
+
+- **Counting through `detachedApi`, so no bearer travels at all**: the client names its two callers and a third would
+  be the defect its docblock describes; the route is `@Public()` and never reads one.
+- **`@AdmitsVisitor`, the cookie choice's marker**: it reads a bearer when one comes, and a reading must name nobody.
+- **A throttle in the api**: the web posts from its own server, so every reader shares one address until task 71 — the
+  cookie choice's recorded gap, and task 71's edge budget is what bounds one person reloading an article up the list.
+- **The block for a visitor**: artboard 02 draws none.
+
+### Searched for the shape
+
+Every private calendar-day subtraction in `apps/api` (A-06's `daysBefore`, now the shared helper); every reader of
+`ArticleRow`'s meta line (the library's rows, now `ArticlePlace`); every browser assertion that counts S-32's section
+headings for a member (`help.spec.ts`'s member journey, which now expects the block, and states why it is drawn by
+then).
+
+### Verified
+
+The change reaches `apps/api` (a migration, a controller, a module), `apps/web`, and through the regenerated contract
+`packages/contracts` and so `apps/admin`; the close ran those rows in one chain, one suite at a time, dev servers
+stopped: `pnpm lint`, `pnpm docs:check` (the client modules 266 → 267, the plan files' counts, the contract's paths 169 →
+171), the four workspaces' `typecheck`, the contracts, api (3,031), web (2,368) and console (453) unit suites, `pnpm
+openapi:check` (the contract staged first, as at task 229), `pnpm routes:check`, `pnpm migrations:check`, `pnpm e2e`
+and `pnpm e2e:web` across all three projects. Skipped: `pnpm e2e:worker` — the content module registers nothing on the
+worker, and the change adds no consumer.
+
+**The first chain reported green over three failures, and the runner was the reason**: `set -e` inside the loop's
+subshell did not stop it, so each step printed its *OK* whatever it returned. Read from the log rather than the summary:
+
+- **`schema-invariants` failed three cases**, in `migrations:check` and `pnpm e2e` alike — §7.9's pairing rule found
+  `config.help_reading.day` with no `_tz`. It is not a legal date by NFR-34's own test, so it joined the invariant's
+  list of dates that are not, beside task 34.1's `value_date`, with its reason; the §12.5.6 row and the migration say
+  so. The three cases are the rule's own proof that it bites, and they did.
+- **One browser case, the new one**, looked for `locking-a-period` among a visitor's links on S-32 — but the visitor's
+  topic cards name no articles (task 227), so the only article a visitor's S-32 links is *Asked before signing up*'s.
+  It reads that one now.
+
+Re-run with `&&` between the steps: `migrations:check` (69 invariants, both stacks), the schema and readings suites
+(74), and `pnpm e2e:web --project identity` — whose file filter did not narrow it, so the whole project ran, 346
+passed. The first run's other 436 browser cases and 2,479 api e2e cases had passed. The browser runs printed 56 `⨯
+The destination stream closed early.` lines, every one digest `3090537951`, the abandoned-prefetch shape `apps/web`'s
+notes describe. The window's edge was proven to bite once by hand: counting thirty-one days back turned the edge case
+red.

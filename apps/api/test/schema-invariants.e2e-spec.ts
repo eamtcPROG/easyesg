@@ -104,8 +104,13 @@ const columnsOfType = (x: Executor, types: string[]) =>
  * Contrast the dates NFR-34 exists for, all determined by something: an invoice date fixes a fiscal
  * year and a VAT period, a period's start and end fix which year is filed, the BNM rate date fixes
  * the rate applied.
+ *
+ * `config.help_reading.day` is the day a help-centre reading is counted on (task 230; §12.5.6's task-230 row (1)) — a
+ * bucket of a ranking. Its zone is fixed, Chișinău's, by the code that fills it, and no legal or regulatory question turns
+ * on which day a reading fell: a reading a minute either side of midnight moves *Asked most this month* by nothing anyone
+ * could act on.
  */
-const LEGAL_DATE_EXEMPT_COLUMNS = ['core.report_disclosure_value.value_date'];
+const LEGAL_DATE_EXEMPT_COLUMNS = ['core.report_disclosure_value.value_date', 'config.help_reading.day'];
 
 /**
  * NFR-34's other half, which is a pairing rather than a type. A legal date must carry the timezone
