@@ -13,6 +13,7 @@ import {
   supportRequestsFrom,
   verificationTokenFor,
 } from './support/db';
+import { publishPlatformStatus, restoreSlot, snapshotPlatformStatus } from './support/provider-config';
 import { REGISTERED_DISPLAY_NAME, accountTrigger } from './support/session';
 
 /**
@@ -48,6 +49,7 @@ const ROLES = 'Ce poate face fiecare rol';
 const HELP = 'Centrul de ajutor';
 const ASKED_MOST = 'Întrebate cel mai des luna aceasta';
 const NOTHING_ANSWERED = 'Nimic de aici nu v-a răspuns?';
+const PLATFORM_STATUS = 'Starea platformei';
 /** The api writes the readings it gathered every five seconds (§12.5.6's task-230 row (1)); a little past one interval. */
 const READINGS_WRITTEN_MS = 6_500;
 
@@ -226,6 +228,45 @@ test.describe('S-32, the library', () => {
         .toEqual([{ kind: 'search', words: `energie ${RUN_PREFIX}`, locale: 'ro', matched: 0 }]);
     } finally {
       await replaceHelpSearchChips('ro', kept);
+    }
+  });
+});
+
+test.describe('S-32, the platform’s status', () => {
+  test('reports to a member what an operator published, its window in Chișinău time, and nothing to a visitor (the task-233 row)', async ({
+    page,
+  }) => {
+    const slot = await snapshotPlatformStatus();
+    const message = `Exporturile întârzie ${RUN_PREFIX}.`;
+    // Two days on, so the window is still to come and names its day rather than *today*.
+    const startsAt = Date.now() + 2 * 86_400_000;
+    try {
+      await publishPlatformStatus({
+        state: 'degraded',
+        message: { ro: message },
+        maintenance: { startsAt, endsAt: startsAt + 2 * 3_600_000 },
+      });
+
+      // Artboard 02 draws no status for a visitor — asked once the visitor's right-hand column has arrived, so the count
+      // is of a column that streamed rather than of one not yet there.
+      await page.goto('/help');
+      await expect(page.getByRole('region', { name: 'Întrebați-ne direct' })).toBeVisible();
+      await expect(page.getByRole('region', { name: PLATFORM_STATUS })).toHaveCount(0);
+
+      await signedIn(page, 'status');
+      // The api's store polls every five seconds (AD-4), so the publication reaches the page within one poll. Each
+      // load is waited on as it streams — a count taken as navigation ends can run before the right-hand column arrives.
+      const status = page.getByRole('region', { name: PLATFORM_STATUS });
+      await expect(async () => {
+        await page.goto('/help');
+        await expect(status.getByText(message, { exact: true })).toHaveCount(1, { timeout: 4_000 });
+      }).toPass({ timeout: 20_000 });
+      await expect(
+        status.getByText('Unele servicii merg mai lent decât de obicei sau sunt parțial indisponibile', { exact: true }),
+      ).toHaveCount(1);
+      await expect(status.getByText(/Mentenanță planificată: .+, ora Chișinăului\.$/u)).toHaveCount(1);
+    } finally {
+      await restoreSlot(slot);
     }
   });
 });
@@ -442,7 +483,17 @@ test.describe('S-34, writing to support', () => {
     // Artboard 01: the library greets the member by name under the global and workspace tiers, help marked current.
     await expect(page.getByRole('heading', { level: 1, name: `Cu ce vă putem ajuta, ${REGISTERED_DISPLAY_NAME}?` })).toBeVisible();
     // S-33's journeys above have read articles, so *Asked most this month* is drawn beneath the topics (task 230).
-    await expect(sectionHeadings(page)).toHaveText(['Răsfoiți după ce aveți de făcut', ASKED_MOST, 'Întrebați o persoană', NOTHING_ANSWERED]);
+    await expect(sectionHeadings(page)).toHaveText([
+      'Răsfoiți după ce aveți de făcut',
+      ASKED_MOST,
+      'Întrebați o persoană',
+      PLATFORM_STATUS,
+      NOTHING_ANSWERED,
+    ]);
+    // The seeded status, which no operator has published over (task 233): the state's words, and when it was published.
+    const status = page.getByRole('region', { name: PLATFORM_STATUS });
+    await expect(status.getByText('Toate serviciile funcționează normal', { exact: true })).toHaveCount(1);
+    await expect(status.getByText(/^Publicat (azi la \d{2}:\d{2}|pe \d{1,2} \p{L}+)\.$/u)).toHaveCount(1);
     await expect(page.getByRole('region', { name: 'Răsfoiți după ce aveți de făcut' }).getByRole('heading', { level: 3 })).toHaveText(
       TOPICS,
     );

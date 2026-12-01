@@ -1,6 +1,7 @@
 import { ADMIN_PERMISSION, ADMIN_ROLE, type AdminPermission, type AdminRole } from '@easyesg/contracts';
 import type { ConsoleNavIcon } from '@easyesg/ui';
 import {
+  Activity,
   Bell,
   Building2,
   ChartColumn,
@@ -133,6 +134,13 @@ export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
       label: 'destinations.legalController',
       icon: Landmark,
       permission: ADMIN_PERMISSION.LEGAL_CONTROLLER_MANAGE,
+    },
+    // A-24, since task 233 — after A-21, the platform's other published facts; no artboard places it.
+    {
+      href: '/platform-status',
+      label: 'destinations.platformStatus',
+      icon: Activity,
+      permission: ADMIN_PERMISSION.PLATFORM_STATUS_PUBLISH,
     },
   ],
   [CONSOLE_SECTION.BILLING]: [],

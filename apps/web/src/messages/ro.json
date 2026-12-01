@@ -2890,6 +2890,12 @@
         "body": "Dacă platforma se potrivește companiei dumneavoastră vă spune o persoană.",
         "languages": "În română, rusă și engleză"
       },
+      "status": {
+        "title": "Starea platformei",
+        "state": "{state, select, operational {Toate serviciile funcționează normal} degraded {Unele servicii merg mai lent decât de obicei sau sunt parțial indisponibile} outage {Platforma nu este disponibilă} other {}}",
+        "published": "{day, select, today {Publicat azi la {time}.} other {Publicat pe {date}.}}",
+        "maintenance": "{phase, select, ongoing {Mentenanța este în desfășurare până la {end}, ora Chișinăului.} other {Mentenanță planificată: {window}, ora Chișinăului.}}"
+      },
       "others": "Alții au căutat",
       "unanswered": {
         "title": "Nimic de aici nu v-a răspuns?",

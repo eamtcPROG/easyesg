@@ -2863,6 +2863,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/platform-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the platform’s status
+         * @description The state, the message per language and the maintenance window in force, the revision a change is made against, and who published them.
+         */
+        get: operations["AdminPlatformStatusController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform-status/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish the platform’s status
+         * @description Publishes a new revision, which the help centre reports within seconds and with no release. Recorded in the system audit log.
+         */
+        post: operations["AdminPlatformStatusController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/content": {
         parameters: {
             query?: never;
@@ -3589,6 +3629,26 @@ export interface paths {
          * @description UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference. A signed-in reader is not asked their name or address — the account’s, and the active organization’s name, travel with the request. A visitor gives both.
          */
         post: operations["SupportRequestsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the platform’s status
+         * @description UC-180. What an operator published about the platform — its state, a message and planned maintenance — and when. Changed without a deploy; a change is served within seconds.
+         */
+        get: operations["PlatformStatusController_read"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6254,7 +6314,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish")[];
         };
         AdminFactorRequestDto: {
             /**
@@ -6273,7 +6333,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish")[];
             /** @description Unspent recovery codes left after the one this sign-in used. Zero is a real answer: the operator should issue a new set before they need one. */
             recoveryCodesRemaining: number;
         };
@@ -6480,7 +6540,7 @@ export interface components {
              * @description What happened.
              * @enum {string}
              */
-            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed";
+            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published";
             /**
              * Format: uuid
              * @description The operator who acted. Null for the provisioning command, and for a sign-in attempt against an address that matches no account.
@@ -6917,6 +6977,62 @@ export interface components {
             /** @description Where questions about personal data are sent. */
             dataProtectionEmail: string;
             /** @description The revision this change was made against — the one the reading answered. A newer one in force refuses the change (problem type legal-controller-changed). */
+            revision: number;
+        };
+        PlatformStatusMessagesDto: {
+            /** @description The message in Romanian. */
+            ro?: string;
+            /** @description The message in English. */
+            en?: string;
+            /** @description The message in Russian. */
+            ru?: string;
+        };
+        PlatformMaintenanceDto: {
+            /** @description Unix epoch milliseconds when the maintenance starts. */
+            startsAt: number;
+            /** @description Unix epoch milliseconds when it ends — after it starts. */
+            endsAt: number;
+        };
+        PlatformStatusRecordResponseDto: {
+            /**
+             * @description The state in force; null where no readable status is, which a publication replaces.
+             * @enum {string|null}
+             */
+            state: "operational" | "degraded" | "outage" | null;
+            /** @description The message per language written; empty for none. */
+            messages: components["schemas"]["PlatformStatusMessagesDto"];
+            /** @description The window published, or null for none. */
+            maintenance: components["schemas"]["PlatformMaintenanceDto"] | null;
+            /** @description The configuration revision in force, sent back with a change. 0 before anything was published. */
+            revision: number;
+            /**
+             * Format: email
+             * @description The operator who published the status in force. Null for the platform’s starting status.
+             */
+            changedByEmail: string | null;
+            /** @description Unix epoch milliseconds when it was published. */
+            changedAt: number | null;
+        };
+        PlatformStatusPublicationResponseDto: {
+            /**
+             * Format: uuid
+             * @description The configuration version now in force.
+             */
+            id: string;
+            /** @description Its revision — what the next change is made against. */
+            revision: number;
+        };
+        PublishPlatformStatusRequestDto: {
+            /**
+             * @description What the platform is doing.
+             * @enum {string}
+             */
+            state: "operational" | "degraded" | "outage";
+            /** @description The message readers see beneath the state, per language; an empty object for none. */
+            messages: components["schemas"]["PlatformStatusMessagesDto"];
+            /** @description Planned maintenance, or null for none. */
+            maintenance: components["schemas"]["PlatformMaintenanceDto"] | null;
+            /** @description The revision this change was made against — the one the reading answered. A newer one in force refuses the change (problem type platform-status-changed). */
             revision: number;
         };
         ContentVersionInForceResponseDto: {
@@ -7657,6 +7773,30 @@ export interface components {
              * @example B3
              */
             module?: string;
+        };
+        MaintenanceWindowDto: {
+            /** @description Unix epoch milliseconds when the maintenance starts. */
+            startsAt: number;
+            /** @description Unix epoch milliseconds when the maintenance ends — after it starts. */
+            endsAt: number;
+        };
+        PlatformStatusResponseDto: {
+            /**
+             * @description What the platform is doing, as an operator stated it.
+             * @enum {string}
+             */
+            state: "operational" | "degraded" | "outage";
+            /** @description The operator’s message in the language asked, or in Romanian where none was written in it; null for none. */
+            message: string | null;
+            /**
+             * @description The language `message` is in — Romanian where the one asked was not written; null with no message.
+             * @enum {string|null}
+             */
+            messageLocale: "ro" | "en" | "ru" | null;
+            /** @description Planned maintenance, until its end passes; null for none. */
+            maintenance: components["schemas"]["MaintenanceWindowDto"] | null;
+            /** @description Unix epoch milliseconds when the status in force was published. */
+            publishedAt: number;
         };
         SocketTicketResponseDto: {
             /** @description Single-use and opaque; carries no personal data. Present it as the `ticket` query parameter of the socket upgrade within thirty seconds. */
@@ -13424,7 +13564,7 @@ export interface operations {
                 /** @description Unix epoch milliseconds; only events at or after it. */
                 from?: number;
                 /** @description Only this kind of event. */
-                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed";
+                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published";
                 /** @description Only what this operator account did (uuid). */
                 operator?: unknown;
             };
@@ -14429,6 +14569,108 @@ export interface operations {
                 };
             };
             /** @description A newer revision is in force (problem type legal-controller-changed), or the values are those in force (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminPlatformStatusController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The status in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["PlatformStatusRecordResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required), or its lifetimes ran out (problem type session-expired). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a platform_administrator or holds no role granting platform_status.publish (problem type insufficient-role), or the request came from an origin other than the console’s. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminPlatformStatusController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishPlatformStatusRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The configuration revision now in force. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["PlatformStatusPublicationResponseDto"];
+                    };
+                };
+            };
+            /** @description The state is not one reported, a message has no Romanian text or runs past 500 characters, or the window ends before it starts or has ended (problem type validation-failed, with the fault as `fault`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required), or its lifetimes ran out (problem type session-expired). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a platform_administrator or holds no role granting platform_status.publish (problem type insufficient-role), or the request came from an origin other than the console’s. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A newer revision is in force (problem type platform-status-changed), or the status is the one in force (problem type conflict). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -16342,6 +16584,47 @@ export interface operations {
                 };
             };
             /** @description No support address is in force (support-channel-unavailable); nothing was recorded. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    PlatformStatusController_read: {
+        parameters: {
+            query: {
+                /** @description The language to read the message in. One not written is served in Romanian, and says so. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The platform status in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["PlatformStatusResponseDto"];
+                    };
+                };
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No readable platform status is in force (problem type platform-status-unavailable). */
             503: {
                 headers: {
                     [name: string]: unknown;

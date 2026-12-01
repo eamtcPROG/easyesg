@@ -70,6 +70,11 @@ export const formats = {
     supportClock: { timeStyle: 'short', timeZone: SUPPORT_TIME_ZONE },
     supportWeekday: { weekday: 'long', timeZone: SUPPORT_TIME_ZONE },
     supportDay: { day: 'numeric', month: 'long', timeZone: SUPPORT_TIME_ZONE },
+    /**
+     * The platform's status (task 233): a maintenance window as a range in Chișinău — *23 August, 02:00–04:00*, the day
+     * named twice only where the window crosses midnight — which `dateTimeRange` collapses from these fields.
+     */
+    statusWindow: { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: SUPPORT_TIME_ZONE },
   },
   number: {
     // Headcount, site counts, anything countable.

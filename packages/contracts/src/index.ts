@@ -184,6 +184,23 @@ export type SupportRequestReceipt = components['schemas']['SupportRequestReceipt
 /** Support's mailbox as `GET /support/channel` names it to the help centre, with no session (task 227). */
 export type SupportChannel = components['schemas']['SupportChannelResponseDto'];
 
+// platform — the platform's status (task 233; S-32, A-24): what an operator published, read with no session, and A-24's
+// reading and publication, which publishes a new revision.
+export {
+  PLATFORM_STATE,
+  PLATFORM_STATE_MIRRORS_PUBLICATION,
+  PLATFORM_STATE_MIRRORS_WIRE,
+  isPlatformState,
+  type PlatformState,
+} from './platform-status';
+/** The status as `GET /platform-status` reports it to the help centre — the message in the language asked. */
+export type PlatformStatus = components['schemas']['PlatformStatusResponseDto'];
+/** The status as A-24 shows it — every language's message, the revision a change is made against, who published it. */
+export type PlatformStatusRecord = components['schemas']['PlatformStatusRecordResponseDto'];
+export type PublishPlatformStatusRequest = components['schemas']['PublishPlatformStatusRequestDto'];
+/** The configuration revision a publication just put in force. */
+export type PlatformStatusPublication = components['schemas']['PlatformStatusPublicationResponseDto'];
+
 // platform — the locales offered (task 252; FR-63): built and registered, read with no session by the web's proxy and
 // its language choices.
 export type OfferedLocales = components['schemas']['OfferedLocalesResponseDto'];

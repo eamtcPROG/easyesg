@@ -49,6 +49,8 @@ export const ADMIN_PERMISSION = {
   RULES_MANAGE: 'rules.manage',
   /** A-06's adoption metrics and their CSV export (task 69; §12.5.6's task-69 row (6)). */
   METRICS_READ: 'metrics.read',
+  /** A-24's platform status, which S-32 reports (task 233; §12.5.6's task-233 row (6)). */
+  PLATFORM_STATUS_PUBLISH: 'platform_status.publish',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSION)[keyof typeof ADMIN_PERMISSION];
@@ -98,6 +100,7 @@ export const CONSOLE_ROLE_PERMISSIONS: Readonly<Record<ConsoleRole, readonly Adm
     ADMIN_PERMISSION.MIGRATION_RUNS_MANAGE,
     ADMIN_PERMISSION.RULES_MANAGE,
     ADMIN_PERMISSION.METRICS_READ,
+    ADMIN_PERMISSION.PLATFORM_STATUS_PUBLISH,
   ],
   [CONSOLE_ROLE.CONTENT_AUTHOR]: [ADMIN_PERMISSION.CONTENT_EDIT],
   [CONSOLE_ROLE.CONTENT_PUBLISHER]: [ADMIN_PERMISSION.CONTENT_EDIT, ADMIN_PERMISSION.CONTENT_PUBLISH],

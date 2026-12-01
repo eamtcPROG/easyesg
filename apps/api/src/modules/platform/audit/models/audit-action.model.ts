@@ -154,6 +154,11 @@ export const AUDIT_ACTION = {
   ADMIN_HELP_SEARCH_CHIP_CHOSEN: 'admin.help_search.chip_chosen',
   /** A chip taken off S-32 on A-23 (task 232). The target is the chip. */
   ADMIN_HELP_SEARCH_CHIP_REMOVED: 'admin.help_search.chip_removed',
+  /**
+   * A Platform Administrator published the platform's status on A-24 — its state, message and maintenance window, which
+   * S-32 reports (task 233; §12.5.6's task-233 row (6)). The target is the configuration version put in force.
+   */
+  ADMIN_PLATFORM_STATUS_PUBLISHED: 'admin.platform_status.published',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];

@@ -113,7 +113,8 @@
         "taxonomy": "Versiuni ale taxonomiei",
         "rules": "Factori și reguli",
         "metrics": "Adopție",
-        "helpSearches": "Căutări în centrul de ajutor"
+        "helpSearches": "Căutări în centrul de ajutor",
+        "platformStatus": "Starea platformei"
       },
       "account": "Contul dumneavoastră",
       "signOut": "Ieșiți din consolă",
@@ -547,7 +548,8 @@
           "rulesPublished": "A publicat factori, praguri sau reguli de verificare",
           "metricsExported": "A exportat indicatorii de adopție (CSV)",
           "helpSearchChipChosen": "A arătat o căutare cititorilor centrului de ajutor",
-          "helpSearchChipRemoved": "A încetat să arate o căutare cititorilor centrului de ajutor"
+          "helpSearchChipRemoved": "A încetat să arate o căutare cititorilor centrului de ajutor",
+          "platformStatusPublished": "A publicat starea platformei"
         }
       },
       "consoleRoles": {
@@ -564,7 +566,7 @@
           },
           "operations": {
             "name": "Operațiuni",
-            "opens": "Configurează furnizorii de identitate, categoriile de notificări, datele operatorului platformei, taxonomia, migrările și regulile."
+            "opens": "Configurează furnizorii de identitate, categoriile de notificări, datele operatorului platformei, starea platformei, taxonomia, migrările și regulile."
           },
           "contentAuthor": {
             "name": "Autor de conținut",
@@ -1621,6 +1623,62 @@
         "cancel": "Anulați",
         "problemTitle": "Căutarea nu a fost arătată",
         "problemBody": "Consola nu a putut salva alegerea. Reîncărcați pagina și încercați din nou."
+      }
+    },
+    "platformStatus": {
+      "title": "Starea platformei",
+      "lede": "Ce văd cititorii autentificați ai centrului de ajutor despre funcționarea platformei: starea, un mesaj și mentenanța planificată. Este o declarație a echipei, nu o măsurare automată.",
+      "loading": "Se încarcă starea platformei.",
+      "unavailable": {
+        "title": "Starea platformei nu poate fi afișată acum",
+        "body": "Consola nu a primit un răspuns, așa că starea în vigoare nu poate fi afișată. Încercați din nou peste câteva momente.",
+        "action": "Încercați din nou"
+      },
+      "forbidden": {
+        "title": "Starea platformei este publicată de echipa de operațiuni",
+        "body": "Rolurile dumneavoastră nu includ această pagină, așa că starea nu este afișată. Dacă trebuie anunțat ceva, cereți unui administrator cu rolul de operațiuni."
+      },
+      "attribution": {
+        "label": "Ultima publicare",
+        "by": "{email}, {time}",
+        "seeded": "Starea de pornire a platformei — niciun administrator nu a publicat încă una.",
+        "never": "Nu este în vigoare nicio stare care poate fi citită, așa că centrul de ajutor nu afișează niciuna. Publicați o stare."
+      },
+      "form": {
+        "title": "Ce văd cititorii",
+        "summaryTitle": "Starea nu poate fi publicată încă",
+        "stateLabel": "Starea",
+        "stateHelp": "Titlul cardului din centrul de ajutor, cu culoarea lui alături.",
+        "stateMissing": "Nu este aleasă nicio stare, așa că cardul nu ar avea titlu. Alegeți una dintre cele trei.",
+        "stateOption": "{state, select, operational {Funcționare normală} degraded {Funcționare afectată} outage {Întrerupere} other {}}",
+        "stateOptionHelp": "{state, select, operational {Cititorii văd „Toate serviciile funcționează normal”.} degraded {Cititorii văd că unele servicii merg mai lent sau sunt parțial indisponibile.} outage {Cititorii văd că platforma nu este disponibilă.} other {}}",
+        "messageLabel": "{locale, select, ro {Mesajul în română} en {Mesajul în engleză} ru {Mesajul în rusă} other {}}",
+        "messageHelp": "{locale, select, ro {Opțional. Apare sub stare; necesar dacă scrieți mesajul într-o altă limbă.} other {Opțional. Lăsat gol, cititorii acestei limbi văd mesajul în română.}}",
+        "messageTooLong": "Mesajul depășește 500 de caractere, așa că nu încape în card. Scurtați-l la una-două propoziții.",
+        "messageRomanianMissing": "Mesajul în română lipsește, deși ați scris unul în altă limbă, așa că cititorii în română nu ar avea niciunul. Scrieți-l sau goliți celelalte.",
+        "announceLabel": "Anunțați o mentenanță planificată",
+        "announceHelp": "Un singur interval. Cititorii îl văd până la sfârșitul lui.",
+        "startDayLabel": "Începe în ziua",
+        "startDayMissing": "Ziua de început lipsește, așa că intervalul nu poate fi anunțat. Alegeți ziua.",
+        "startTimeLabel": "Începe la ora",
+        "startTimeMissing": "Ora de început lipsește, așa că intervalul nu poate fi anunțat. Introduceți ora.",
+        "endDayLabel": "Se încheie în ziua",
+        "endDayMissing": "Ziua de sfârșit lipsește, așa că intervalul nu poate fi anunțat. Alegeți ziua.",
+        "endTimeLabel": "Se încheie la ora",
+        "endTimeMissing": "Ora de sfârșit lipsește, așa că intervalul nu poate fi anunțat. Introduceți ora.",
+        "timeHelp": "Ora Chișinăului, în format de 24 de ore.",
+        "timeMalformed": "Ora nu este în formatul de 24 de ore, așa că nu poate fi citită. Introduceți-o ca 02:00 sau 18:30.",
+        "effect": "Centrul de ajutor afișează starea publicată în câteva secunde, iar publicarea apare în jurnalul de audit.",
+        "save": "Publicați starea",
+        "reset": "Renunțați la modificări"
+      },
+      "notice": {
+        "doneTitle": "Starea platformei a fost publicată",
+        "doneBody": "Centrul de ajutor o afișează în câteva secunde.",
+        "changedTitle": "Alt administrator a publicat între timp",
+        "changedBody": "Formularul arată acum starea în vigoare, iar modificarea dumneavoastră nu a fost aplicată. Verificați-o și publicați din nou, dacă este încă nevoie.",
+        "refusedTitle": "Starea platformei nu a fost publicată",
+        "refusedBody": "Consola nu a primit un răspuns, așa că nu se știe dacă starea a fost publicată. Reîncărcați pagina și verificați starea în vigoare."
       }
     }
   }

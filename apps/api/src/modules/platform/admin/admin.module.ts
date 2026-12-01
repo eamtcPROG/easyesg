@@ -24,6 +24,7 @@ import { AuditModule } from '@api/modules/platform/audit/audit.module';
 import { AdminSessionStoreRepository } from '@api/infrastructure/persistence/platform/admin-session-store.repository';
 import { IdentityProviderConfigurationStoreRepository } from '@api/infrastructure/persistence/platform/identity-provider-configuration-store.repository';
 import { LegalControllerStoreRepository } from '@api/infrastructure/persistence/platform/legal-controller-store.repository';
+import { PlatformStatusStoreRepository } from '@api/infrastructure/persistence/platform/platform-status-store.repository';
 import { ConfigProviderEnvironment } from '@api/infrastructure/adapters/provider-environment/config-provider-environment.adapter';
 import { OrganizationEntitiesStoreRepository } from '@api/infrastructure/persistence/platform/organization-entities-store.repository';
 import { ConsoleRoleStoreRepository } from '@api/infrastructure/persistence/platform/console-role-store.repository';
@@ -41,6 +42,7 @@ import { AdminAccountsController } from './controllers/admin-accounts.controller
 import { AdminCredentialsController } from './controllers/admin-credentials.controller';
 import { AdminIdentityProvidersController } from './controllers/admin-identity-providers.controller';
 import { AdminLegalControllerController } from './controllers/admin-legal-controller.controller';
+import { AdminPlatformStatusController } from './controllers/admin-platform-status.controller';
 import { AdminInvitationAcceptanceController } from './controllers/admin-invitation-acceptance.controller';
 import { AdminNotificationCategoriesController } from './controllers/admin-notification-categories.controller';
 import { AdminInvitationsController } from './controllers/admin-invitations.controller';
@@ -74,6 +76,7 @@ import {
 } from './interfaces/identity-provider-configuration-store.interface';
 import { PROVIDER_ENVIRONMENT, type ProviderEnvironment } from './interfaces/provider-environment.interface';
 import { LEGAL_CONTROLLER_STORE, type LegalControllerStore } from './interfaces/legal-controller-store.interface';
+import { PLATFORM_STATUS_STORE, type PlatformStatusStore } from './interfaces/platform-status-store.interface';
 import {
   ORGANIZATION_REGISTER_STORE,
   type OrganizationRegisterStore,
@@ -95,6 +98,7 @@ import { ConsolePermissionsService } from './services/console-permissions.servic
 import { CONSOLE_ROLE_STORE } from './interfaces/console-role-store.interface';
 import { IdentityProvidersService } from './services/identity-providers.service';
 import { LegalControllerConsoleService } from './services/legal-controller-console.service';
+import { PlatformStatusConsoleService } from './services/platform-status-console.service';
 import { OrganizationEntitiesService } from './services/organization-entities.service';
 import { OrganizationMembersService } from './services/organization-members.service';
 import { OrganizationRegisterService } from './services/organization-register.service';
@@ -114,6 +118,8 @@ import { ListAdminRoster } from './use-cases/list-admin-roster.use-case';
 import { ListIdentityProviders } from './use-cases/list-identity-providers.use-case';
 import { PublishLegalController } from './use-cases/publish-legal-controller.use-case';
 import { ReadLegalController } from './use-cases/read-legal-controller.use-case';
+import { PublishPlatformStatus } from './use-cases/publish-platform-status.use-case';
+import { ReadPlatformStatus } from './use-cases/read-platform-status.use-case';
 import { ListOrganizationRegister } from './use-cases/list-organization-register.use-case';
 import { ListSystemAuditLog } from './use-cases/list-system-audit-log.use-case';
 import { PreviewAdminInvitation } from './use-cases/preview-admin-invitation.use-case';
@@ -341,6 +347,19 @@ const httpProviders: Provider[] = [
     inject: [LEGAL_CONTROLLER_STORE],
     useFactory: (store: LegalControllerStore) => new PublishLegalController(store),
   },
+  // A-24 (task 233): the platform's status S-32 reports, published into the store as A-21's operator is.
+  { provide: PLATFORM_STATUS_STORE, useClass: PlatformStatusStoreRepository },
+  PlatformStatusConsoleService,
+  {
+    provide: ReadPlatformStatus,
+    inject: [PLATFORM_STATUS_STORE],
+    useFactory: (store: PlatformStatusStore) => new ReadPlatformStatus(store),
+  },
+  {
+    provide: PublishPlatformStatus,
+    inject: [PLATFORM_STATUS_STORE, CLOCK],
+    useFactory: (store: PlatformStatusStore, now: Clock) => new PublishPlatformStatus(store, now),
+  },
   // A-19 (task 144): the operator's own credentials, over a store of their own that seals the staged factor.
   { provide: ADMIN_CREDENTIAL_STORE, useClass: AdminCredentialStoreRepository },
   AdminCredentialsService,
@@ -478,6 +497,7 @@ const workerProviders: Provider[] = [AdminInvitationEmailHandler];
           AdminIdentityProvidersController,
           AdminNotificationCategoriesController,
           AdminLegalControllerController,
+          AdminPlatformStatusController,
           AdminContentController,
           AdminHelpSearchesController,
           AdminTaxonomyController,

@@ -122,6 +122,8 @@ export const SYSTEM_AUDIT_ACTION = {
   /** Task 232 — a search chosen for S-32's *Others searched for* on A-23, and one taken off. */
   ADMIN_HELP_SEARCH_CHIP_CHOSEN: 'admin.help_search.chip_chosen',
   ADMIN_HELP_SEARCH_CHIP_REMOVED: 'admin.help_search.chip_removed',
+  /** Task 233 — the platform's status published on A-24. */
+  ADMIN_PLATFORM_STATUS_PUBLISHED: 'admin.platform_status.published',
 } as const;
 
 export type SystemAuditAction = (typeof SYSTEM_AUDIT_ACTION)[keyof typeof SYSTEM_AUDIT_ACTION];
@@ -178,6 +180,7 @@ export const ADMIN_PERMISSION = {
   MIGRATION_RUNS_MANAGE: 'taxonomy.migration_runs.manage',
   RULES_MANAGE: 'rules.manage',
   METRICS_READ: 'metrics.read',
+  PLATFORM_STATUS_PUBLISH: 'platform_status.publish',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSION)[keyof typeof ADMIN_PERMISSION];

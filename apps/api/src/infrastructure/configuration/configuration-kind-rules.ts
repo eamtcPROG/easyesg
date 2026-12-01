@@ -28,6 +28,8 @@ import { helpTopicRefusal } from '@api/modules/platform/content/domain/help-topi
 import { planCopyRefusal } from '@api/modules/platform/content/domain/plan-copy';
 import { SUPPORT_CHANNEL_CONFIG_KIND } from '@api/modules/platform/support/constants/support.constants';
 import { supportChannelRefusal } from '@api/modules/platform/support/domain/support-channel';
+import { PLATFORM_STATUS_CONFIG_KIND } from '@api/modules/platform/support/constants/platform-status.constants';
+import { platformStatusRefusal } from '@api/modules/platform/support/domain/platform-status';
 import { LOCALE_REGISTRATION_CONFIG_KIND } from '@api/contracts/locale-offer.port';
 import { versionMappingRefusal } from '@api/modules/platform/taxonomy/domain/version-mapping';
 import { readLocaleRegistration } from '@easyesg/i18n';
@@ -86,6 +88,8 @@ const RULES: Readonly<Record<string, ConfigurationKindRule>> = {
   [CONTENT_KIND.PLAN_COPY]: { refusal: planCopyRefusal },
   // A support address that is not one is refused where it can be corrected, not found by a request refused (task 77).
   [SUPPORT_CHANNEL_CONFIG_KIND]: { refusal: supportChannelRefusal },
+  // Task 233: the platform's status A-24 publishes, read whole or not at all (§12.5.6's task-233 row (2)).
+  [PLATFORM_STATUS_CONFIG_KIND]: { refusal: platformStatusRefusal },
   // A registration the offer could not read — a malformed or repeated code, or no Romanian as its one source — is
   // refused before every reader is offered Romanian alone (task 67.16).
   // A mapping the registry would not read, or one that calls a pair compatible while it removes or alters a field, is

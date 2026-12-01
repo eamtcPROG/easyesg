@@ -951,6 +951,15 @@
         "address_missing": "The registered address is missing, so the legal documents could not say where the operator is registered. Enter the address as it appears in the state register.",
         "email_missing": "The data-protection contact is missing, so nobody would know where to send a question about their data. Enter an email address.",
         "email_malformed": "The data-protection contact is not shaped like an email address, so questions would go nowhere. Check the address and correct it."
+      },
+      "platform_status_changed": "Another administrator published the platform’s status after you opened it, so your change was not applied. Check the status now in force and publish again if it is still needed.",
+      "platform_status_unchanged": "What you sent is the status in force, so nothing new was published. Change the state, a message or the maintenance before publishing.",
+      "platform_status_invalid": {
+        "state_unknown": "The state is not one the platform reports, so nothing was published. Choose operating normally, degraded or outage.",
+        "message_source_missing": "A message was written without its Romanian text, so readers in Romanian would have none. Write the Romanian message, or clear the others.",
+        "message_too_long": "A message is longer than 500 characters, so it would not fit the card readers see. Shorten it to a sentence or two.",
+        "maintenance_order": "The maintenance ends before it starts, so the window could not be stated. Set an end after the start.",
+        "maintenance_over": "The maintenance has already ended, so readers would be told of something past. Set a window still to come, or remove it."
       }
     },
     "support_access": {
@@ -966,7 +975,8 @@
       "channel_unavailable": "The request cannot be sent right now because the support address is unavailable, so it was not recorded. Try again a little later.",
       "throttled": "You have already sent several requests in the last 15 minutes, so this one was not sent. Wait a little and send it again.",
       "sender_required": "The request has no name or email address for us to reply to, so it was not sent. Fill them in and send it again.",
-      "module_unknown": "The module you chose is not part of the standard, so the request was not sent. Choose a module from the list, or leave the field empty."
+      "module_unknown": "The module you chose is not part of the standard, so the request was not sent. Choose a module from the list, or leave the field empty.",
+      "status_unavailable": "The platform’s status cannot be read right now, so the help centre does not report it. Check again a little later."
     },
     "notification": {
       "not_found": "This notification is not among yours, so nothing changed. Reload the page to see your current notifications.",

@@ -37123,3 +37123,101 @@ went red. Both restored.
 
 The api suite's `ScheduleTicker` *Scheduling failed* lines are that spec's own *connection lost* case; the browser
 run's `The destination stream closed early.` lines are the abandoned-prefetch shape `apps/web/CLAUDE.md` describes.
+
+## Task 233 — The platform's status · 2026-12-01
+
+The task-227 row (10) had settled the shape: a store artefact holding the state, a message in each language and planned
+maintenance, published on a console screen, A-24, and S-32's card saying when it was published rather than when it was
+*checked*. Four things it left were the owner's, asked in one batch before anything was built, each answered with the
+recommended option (`architecture.md` §12.5.6's task-233 row): **three states** — operating normally, degraded, an
+outage — with maintenance a window rather than a fourth; **Operations publishes**, through a new permission,
+`platform_status.publish`, the operations role's; **a message is optional, and Romanian whenever any is**, a missing
+language served in Romanian and marked; and **one maintenance window**, typed and shown in Chișinău time, not refused in
+the filing season, since announcing a window is not scheduling one.
+
+### What landed
+
+- **`platform_status`** (`config/seed/platform-status.global.json`, seeded *operational* with neither message nor
+  window) and its reader in `platform/support` (`domain/platform-status.ts`) — read whole or not at all, which the kind's
+  publication rule is too, so the seed and A-24 meet one judgement. The 53rd artefact.
+- **`GET /platform-status?locale=`** (`@Public()`'s fourth kind): the state, the message in the language asked or
+  Romanian's with the language it is in, the window until its end passes, and `publishedAt` from the store's cache; 503
+  `platform-status-unavailable` with none readable.
+- **A-24's api**, A-21's shape: `GET /admin/platform-status` and `POST /admin/platform-status/publication` in
+  `AdminModule`, a store over `config.entry_*` publishing with the revision read, 409 `platform-status-changed` on a
+  colleague's newer revision, 409 `conflict` on a publication that changes nothing, 400 `validation-failed` naming the
+  fault — including `maintenance_over`, the use case's alone since it needs the clock — and `admin.platform_status.published`
+  on the system audit log.
+- **`@easyesg/i18n`'s `wall-clock.ts`**: a wall-clock time in a zone as an instant and back. The api's expected reply
+  (task 228) had the one copy, privately; A-24 needed it, so it moved, and `expected-reply.ts` reads it now.
+- **`packages/contracts`**: `PLATFORM_STATE` with `isPlatformState`, held to both enums; four aliases; the log's action;
+  the two problem types.
+- **S-32**: a member's *Platform status* after *Ask a person*, where artboard 01 draws it — the state's words with its
+  colour beside them, *Published* with the time today or the day, the window in Chișinău time as a range or *under way
+  until*, and the message, `lang` set where it fell back. Read in the interface's language, as the right-hand column's
+  other words are; left out where it cannot be read.
+- **A-24** (`apps/admin`, `features/platform/admin/platform-status/`): A-21's record — attribution, notice, one form keyed
+  by the revision it opened on — with the state as §11.5's radio group bound through `useBoundField`, three message
+  fields, and the window's day and time pairs behind *Anunțați o mentenanță planificată*. In the navigation after A-21;
+  A-08's log names the publication.
+- `design_spec.md`: A-24's specification and its rows in the inventory, the navigation, the patterns table and the
+  traceability table, the count 71 → 72, and S-32's amendment. The root, api, web, admin and ui `CLAUDE.md`.
+
+### Derived, and said so in the row
+
+The artefact's owner (`platform/support`, beside the channel); the 500 characters; no report to FR-64's queue; the
+window shown until it ends and *under way* once started; A-24 refusing a window already over; the card for a member
+alone, after *Ask a person*; *Published* for *Checked*; the card in the interface's language rather than the help's,
+amended in the row before the code once the right-hand column's other cards showed which it reads. **A-24 traces to no
+requirement**, as A-23 does not.
+
+### Found on the way
+
+- **The lint's one `Intl` carve-out is a single path on purpose** (`prove-eslint.mjs` fails if it is widened), and
+  A-24 had to turn Chișinău's wall clock into an instant in the browser. Widening it was the cheap answer; the api
+  already held the arithmetic privately, so the arithmetic moved to `@easyesg/i18n` — `roundHalfUp`'s standing there,
+  arithmetic rather than a format — and the lint was left alone.
+- **Chișinău's clock moves at 03:00 local, not 02:00** (01:00 UTC, in the zone data Node 26.7.0 carries): the first draft of the wall-clock spec assumed 02:00 and went red. The spec now pins both the hour after the
+  change and a time the clock skips.
+
+### Searched for the shape
+
+Every reader of a Chișinău wall clock written by hand (`expected-reply.ts`'s, now the package's; the web's `todayIn`
+answers a day and stays); every exact list of S-32's level-two headings in the browser suite (one, the member's, now
+with *Starea platformei*); every list of the console's destinations in a spec (`console-sections.spec.ts`;
+`admin-accounts.spec.ts`'s colleague is a content role and gains nothing).
+
+### Read against
+
+`one-idea-per-file` and `one-kind-per-folder` for every new file: A-24 is A-21's tree, `components/ · queries/ ·
+tools/`, its record split `section/ · board/ · notice/ · states/`; the state's choice is a part inside the form because
+the form is its one reader. `vercel-react-best-practices`' `rerender-` rules: the board's `save` is memoised as A-21's
+is, the form watches `announce` alone rather than the whole form, and the message rules read the values react-hook-form
+hands them. `vercel-composition-patterns` was not needed: no component grew a prop per screen. The save reducer is
+A-21's in A-24's names — the two differ in the conflict's problem type, and folding them is a refactor of A-21 this task
+did not need.
+
+### Verified
+
+The change reaches `apps/api` (two controllers, their DTOs), `apps/web`, `apps/admin`, `packages/i18n` and
+`packages/contracts`, so every app's row ran, one suite at a time with the dev servers stopped: `pnpm lint`,
+`pnpm docs:check` (the contract's paths 178 → 181, the seed's artefacts 52 → 53, the binding's import sites 56 → 57, the
+plan files' counts), the five workspaces' `typecheck`, the i18n (186), api (3,074), web (2,383) and console (491) unit
+suites, `pnpm openapi:check` and `pnpm routes:check` (the contract and the route tree staged first), `pnpm e2e` (98
+suites, 2,564 tests), `pnpm e2e:worker` (26) and `pnpm e2e:web --project identity --project expansion --project admin`
+(443). No migration, so no `migrations:check`. `packages/contracts` has no unit suite of its own.
+
+**Two checks went red on the first run, both this task's own.** The web catalogue's identifier check read the window's
+ICU select key `under_way` as a snake_case token in a reader's text; the phase's value is `ongoing` now, in the tool and
+the three catalogues. And the new S-32 journey counted the card's message straight after each navigation, while the
+right-hand column was still streaming, so it read nothing for twenty seconds; a dump of the page after three seconds
+showed the card drawn as specified. The count now waits inside a `toPass` retry, and the visitor's *no card* check waits
+for the visitor's own column first — as written it would have passed against a card that had not yet streamed. Both
+re-ran green (2,383 web tests; S-32's five journeys).
+
+**A-24's fields spec was proven to bite**: this machine keeps Chișinău's zone, so a conversion reading the browser's
+clock would pass here; the spec runs in Auckland's, and with the conversion replaced by `new Date` over the typed day
+and time it went red. Restored.
+
+The browser run's `The destination stream closed early.` lines are the abandoned-prefetch shape `apps/web/CLAUDE.md`
+describes.

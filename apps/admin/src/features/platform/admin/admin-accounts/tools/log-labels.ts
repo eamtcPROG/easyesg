@@ -59,6 +59,7 @@ export const LOG_ACTION_LABEL = {
   [SYSTEM_AUDIT_ACTION.ADMIN_METRICS_EXPORTED]: 'metricsExported',
   [SYSTEM_AUDIT_ACTION.ADMIN_HELP_SEARCH_CHIP_CHOSEN]: 'helpSearchChipChosen',
   [SYSTEM_AUDIT_ACTION.ADMIN_HELP_SEARCH_CHIP_REMOVED]: 'helpSearchChipRemoved',
+  [SYSTEM_AUDIT_ACTION.ADMIN_PLATFORM_STATUS_PUBLISHED]: 'platformStatusPublished',
 } as const satisfies Record<SystemAuditAction, string>;
 
 export const LOG_OBJECT = {

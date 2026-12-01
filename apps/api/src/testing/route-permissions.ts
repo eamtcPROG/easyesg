@@ -229,6 +229,8 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // Task 77: a request to support — a visitor's with no session, a member's naming their account and organization.
   'GET /support/channel': PERMISSION.PUBLIC,
   'POST /support/requests': PERMISSION.VISITOR,
+  // Task 233: the platform's status S-32 reports — the help centre reads no session.
+  'GET /platform-status': PERMISSION.PUBLIC,
   'POST /auth/social/:provider/challenge': PERMISSION.PUBLIC,
   'POST /auth/social/:provider/session': PERMISSION.PUBLIC,
   // The confirmation link's first password (task 155). Public for the funnel's reason: the account
@@ -309,6 +311,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // configuration revision and declares an audit action naming it. A Platform Administrator's, as A-18's are.
   'GET /admin/legal-controller': platformAdministratorsWith(ADMIN_PERMISSION.LEGAL_CONTROLLER_MANAGE),
   'POST /admin/legal-controller/publication': platformAdministratorsWith(ADMIN_PERMISSION.LEGAL_CONTROLLER_MANAGE),
+  // ── A-24 (task 233): the platform's status, Operations' to publish.
+  'GET /admin/platform-status': platformAdministratorsWith(ADMIN_PERMISSION.PLATFORM_STATUS_PUBLISH),
+  'POST /admin/platform-status/publication': platformAdministratorsWith(ADMIN_PERMISSION.PLATFORM_STATUS_PUBLISH),
   // ── A-19 (task 144): the operator's own credentials — both roles, because every operator holds a
   // password and a second factor, and each write declares an action naming the operator's own account.
   // ── A-03 (task 67.5): FR-61's content — drafts, review, publication with sign-off, revert — and the registration.

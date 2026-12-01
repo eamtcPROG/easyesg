@@ -3,6 +3,7 @@ import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import type { ReactNode } from 'react';
 import { readChosenSearches, readHelpArticles, readHelpTopics, readMostReadArticles } from '@/server/data/help-content';
+import { readPlatformStatus } from '@/server/data/platform-status';
 import { readSupportChannel } from '@/server/data/support-channel';
 import { HelpAccountCard } from '../../../shared/help-account-card';
 import { helpLanguageOf, helpLanguageQuery } from '../../../shared/help-language';
@@ -24,6 +25,7 @@ import { VisitorOpening } from '../opening/visitor-opening';
 import { AskAPerson } from '../rail/ask-a-person';
 import { AskDirectly } from '../rail/ask-directly';
 import { NothingAnswered } from '../rail/nothing-answered';
+import { PlatformStatus } from '../rail/platform-status';
 import { CentreUnavailable } from '../states/centre-unavailable';
 import { LibraryEmpty } from '../states/library-empty';
 import { LibraryNoMatch } from '../states/library-no-match';
@@ -32,8 +34,8 @@ import { LibraryNoMatch } from '../states/library-no-match';
  * S-32 — UC-180 (tasks 77, 227; FR-61; `design_spec.md` S-32, as `EasyESG Help Centre.dc.html`'s artboards 01 and 02
  * draw it — `architecture.md` §12.5.6's task-227 row (1)). **The section reads; the parts render**: the topics and the
  * library in the help's language (row (2)), and the support channel — its mailbox a visitor is shown (row (4)), its
- * promise both readers are (task 228; row (5)) — and for a member the articles asked most this month (task 230) and the
- * searches an operator chose (task 232); then it narrows by what the address holds (UX-4) and picks the arm —
+ * promise both readers are (task 228; row (5)) — and for a member the articles asked most this month (task 230), the
+ * searches an operator chose (task 232) and the platform's status an operator published (task 233); then it narrows by what the address holds (UX-4) and picks the arm —
  * the topic cards, what a topic or a search kept, the first-use state, *nothing matches*, or the read failed.
  *
  * **Two artboards, one screen** (S-32's one screen with a session-dependent shell): a signed-in reader, named by the
@@ -59,18 +61,21 @@ export async function HelpCentre({
   readonly reader: { readonly name: string } | null;
 }) {
   const content = helpLanguageOf({ requested: requestedContent, page });
-  const [topics, articles, channel, mostRead, chosenSearches] = await Promise.all([
+  const [topics, articles, channel, mostRead, chosenSearches, platformStatus] = await Promise.all([
     readHelpTopics(content),
     readHelpArticles(content),
     readSupportChannel(),
-    // Tasks 230 and 232: drawn for a member alone (artboard 01), so a visitor's page asks nothing of either.
+    // Tasks 230, 232 and 233: drawn for a member alone (artboard 01), so a visitor's page asks nothing of them.
     reader === null ? null : readMostReadArticles(content),
     reader === null ? null : readChosenSearches(content),
+    // The status is the right-hand column's, so in the interface's language, as the column's other words are.
+    reader === null ? null : readPlatformStatus(page),
   ]);
   // A read that failed leaves the block out, as one that answered nothing does: each suggests, neither informs.
   const asked = mostRead?.status === API_OUTCOME.Ok ? mostRead.value.items : [];
   const chosen = chosenSearches?.status === API_OUTCOME.Ok ? chosenSearches.value.items.map((search) => search.label) : [];
   const published = channel.status === API_OUTCOME.Ok ? channel.value : null;
+  const status = platformStatus?.status === API_OUTCOME.Ok ? platformStatus.value : null;
   const words = query.trim();
   const linkQuery = helpLanguageQuery({ content, page });
   const library =
@@ -106,6 +111,8 @@ export async function HelpCentre({
     ) : (
       <>
         <AskAPerson channel={published} />
+        {/* Task 233: left out where it cannot be read — a status is not guessed. */}
+        {status === null ? null : <PlatformStatus status={status} page={page} />}
         <NothingAnswered content={content} words={words} />
       </>
     );

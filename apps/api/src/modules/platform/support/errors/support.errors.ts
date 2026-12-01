@@ -50,3 +50,16 @@ export class SupportModuleUnknownError extends DomainError {
     super('platform.support.module_unknown');
   }
 }
+
+/**
+ * No readable platform status is in force (task 233; §12.5.6's task-233 row (5)). S-32 leaves its card out rather than
+ * guess one; the way out is an operator's, publishing a status on A-24.
+ */
+export class PlatformStatusUnavailableError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.PlatformStatusUnavailable;
+  readonly status = 503;
+
+  constructor() {
+    super('platform.support.status_unavailable');
+  }
+}

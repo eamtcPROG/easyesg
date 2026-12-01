@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ADMIN_PERMISSION, ADMIN_ROLE } from '@easyesg/contracts';
 
 const EVERY_PERMISSION = Object.values(ADMIN_PERMISSION);
-import { Bell, Building2, ChartColumn, KeyRound, Landmark, Languages, Layers, LifeBuoy, Search, SlidersHorizontal, UserCog } from 'lucide-react';
+import { Activity, Bell, Building2, ChartColumn, KeyRound, Landmark, Languages, Layers, LifeBuoy, Search, SlidersHorizontal, UserCog } from 'lucide-react';
 import { CONSOLE_DESTINATIONS, consoleSectionsFor, type ConsoleDestinations } from './console-sections';
 
 /**
@@ -94,6 +94,12 @@ describe('consoleSectionsFor (§5.2)', () => {
             label: 'destinations.legalController',
             icon: Landmark,
             permission: 'legal_controller.manage',
+          },
+          {
+            href: '/platform-status',
+            label: 'destinations.platformStatus',
+            icon: Activity,
+            permission: 'platform_status.publish',
           },
         ],
       },

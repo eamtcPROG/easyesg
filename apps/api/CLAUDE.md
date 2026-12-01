@@ -212,12 +212,18 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   row (4)). **Since task 228 with its promise** — working days, office hours, holidays and a reply-within, all on the
   artefact and refused at publication unless whole — and `replyExpectedBy`, computed at the read by
   `domain/expected-reply.ts` on Chișinău's wall clock and rounded up to the hour; `SUPPORT_CHANNEL_READER` stays the
-  mailbox alone (§12.5.6's task-228 row).
+  mailbox alone (§12.5.6's task-228 row). **Since task 233 the platform's status**, the `platform_status` artefact —
+  a state, a message per language with Romanian whenever any, one maintenance window as epoch milliseconds — read whole
+  or not at all (`domain/platform-status.ts`, the kind's rule too), served with no session by `GET /platform-status?locale=`,
+  the message in the language asked or Romanian's and the window until it ends, or 503 `platform-status-unavailable`;
+  A-24's two routes are the realm's, A-21's shape — `AdminPlatformStatusController` under `platform_status.publish`, the
+  operations role's, its store reading `config.entry_*` and publishing with the revision read (§12.5.6's task-233 row).
+  The wall clock the expected reply counts by is `@easyesg/i18n`'s `instantOfWallClock` since, which A-24 shares.
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).
 - **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`).
-- **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19 and A-21 (68, 70), the production edge and
+- **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19, A-21, A-23 and A-24 (68, 70), the production edge and
   deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain
   (116 … 121).
 

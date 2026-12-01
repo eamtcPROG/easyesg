@@ -951,6 +951,15 @@
         "address_missing": "Adresa juridică lipsește, așa că documentele juridice nu ar putea spune unde este înregistrat operatorul. Introduceți adresa așa cum apare în registrul de stat.",
         "email_missing": "Adresa de contact pentru protecția datelor lipsește, așa că nimeni nu ar ști unde să trimită o întrebare despre datele sale. Introduceți o adresă de e-mail.",
         "email_malformed": "Contactul pentru protecția datelor nu are forma unei adrese de e-mail, așa că întrebările nu ar ajunge nicăieri. Verificați adresa și corectați-o."
+      },
+      "platform_status_changed": "Alt administrator a publicat starea platformei după ce ați deschis-o, așa că modificarea dvs. nu a fost aplicată. Verificați starea în vigoare și publicați din nou dacă mai este necesar.",
+      "platform_status_unchanged": "Ați trimis chiar starea în vigoare, așa că nu s-a publicat nimic nou. Schimbați starea, un mesaj sau mentenanța înainte de a publica.",
+      "platform_status_invalid": {
+        "state_unknown": "Starea aleasă nu este una pe care platforma o raportează, așa că nu s-a publicat nimic. Alegeți funcționare normală, funcționare afectată sau întrerupere.",
+        "message_source_missing": "Un mesaj a fost scris fără textul în română, așa că cititorii în română nu ar avea niciunul. Scrieți mesajul în română sau ștergeți-le pe celelalte.",
+        "message_too_long": "Un mesaj depășește 500 de caractere, așa că nu încape în cardul pe care îl văd cititorii. Scurtați-l la una-două propoziții.",
+        "maintenance_order": "Mentenanța se încheie înainte să înceapă, așa că intervalul nu poate fi anunțat. Alegeți un sfârșit după început.",
+        "maintenance_over": "Mentenanța s-a încheiat deja, așa că cititorii ar fi anunțați despre ceva trecut. Alegeți un interval care urmează sau eliminați-l."
       }
     },
     "support_access": {
@@ -966,7 +975,8 @@
       "channel_unavailable": "Cererea nu poate fi trimisă acum, pentru că adresa asistenței nu este disponibilă, așa că nu a fost înregistrată. Încercați din nou puțin mai târziu.",
       "throttled": "Ați trimis deja mai multe cereri în ultimele 15 minute, așa că aceasta nu a fost trimisă. Așteptați puțin și trimiteți-o din nou.",
       "sender_required": "Cererea nu are numele sau adresa de e-mail la care să vă răspundem, așa că nu a fost trimisă. Completați-le și trimiteți din nou.",
-      "module_unknown": "Modulul ales nu face parte din standard, așa că cererea nu a fost trimisă. Alegeți un modul din listă sau lăsați câmpul gol."
+      "module_unknown": "Modulul ales nu face parte din standard, așa că cererea nu a fost trimisă. Alegeți un modul din listă sau lăsați câmpul gol.",
+      "status_unavailable": "Starea platformei nu poate fi citită acum, așa că centrul de ajutor nu o afișează. Verificați din nou puțin mai târziu."
     },
     "notification": {
       "not_found": "Această notificare nu se află printre notificările dumneavoastră, așa că nu a fost modificat nimic. Reîncărcați pagina pentru a vedea notificările actuale.",

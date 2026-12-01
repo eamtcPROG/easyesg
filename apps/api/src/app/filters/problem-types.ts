@@ -152,6 +152,12 @@ export const ProblemType = {
   /** Task 77: no readable support address is in force, so a request to support is refused and nothing recorded
    *  (§12.5.6's task-77 row (5)) — a configuration fault the platform corrects, and the reader's way out is to wait. */
   SupportChannelUnavailable: 'support-channel-unavailable',
+  /** Task 233: no readable platform status is in force (§12.5.6's task-233 row (5)) — S-32 leaves its card out rather
+   *  than guess one, and the way out is the operator's: publish a status on A-24. */
+  PlatformStatusUnavailable: 'platform-status-unavailable',
+  /** Task 233: A-24 published the platform's status against a revision no longer in force — another operator saved
+   *  first. Its own slug for `IdentityProviderChanged`'s reason: the console redraws what is in force. */
+  PlatformStatusChanged: 'platform-status-changed',
   /** Task 77: A-07's ticket reference names no support request on record (§12.5.6's task-77 row (9), revisiting 182/7).
    *  Its own slug so A-07 can say it at the field, beside the reference typed. */
   TicketReferenceUnknown: 'ticket-reference-unknown',

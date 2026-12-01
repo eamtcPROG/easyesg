@@ -92,6 +92,10 @@ export const PROBLEM_TYPE = {
   TicketReferenceUnknown: 'https://easyesg.md/problems/ticket-reference-unknown',
   /** Task 77: no support address is in force, so S-34 says to try later rather than drawing the form's failure. */
   SupportChannelUnavailable: 'https://easyesg.md/problems/support-channel-unavailable',
+  /** Task 233: no platform status is readable, so S-32 leaves its *Platform status* card out. */
+  PlatformStatusUnavailable: 'https://easyesg.md/problems/platform-status-unavailable',
+  /** Task 233: A-24 published against a revision no longer in force; the console redraws what is. */
+  PlatformStatusChanged: 'https://easyesg.md/problems/platform-status-changed',
   /** An account still completing its setup reached a route other than its setup routes (task 155). The web tier's proxy
    *  sends an account its session cookie calls in setup to S-36 before any route is asked; a cookie sealed before that
    *  task reads as active and meets this refusal on screen until its next rotation (architecture.md's web cookie row). */

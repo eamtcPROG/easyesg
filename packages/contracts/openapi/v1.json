@@ -7443,7 +7443,8 @@
                 "admin.rules.published",
                 "admin.metrics.exported",
                 "admin.help_search.chip_chosen",
-                "admin.help_search.chip_removed"
+                "admin.help_search.chip_removed",
+                "admin.platform_status.published"
               ],
               "type": "string"
             }
@@ -8722,6 +8723,120 @@
           }
         },
         "summary": "Save the platform operator the legal documents name",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/platform-status": {
+      "get": {
+        "description": "The state, the message per language and the maintenance window in force, the revision a change is made against, and who published them.",
+        "operationId": "AdminPlatformStatusController_read",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The status in force.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/PlatformStatusRecordResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required), or its lifetimes ran out (problem type session-expired).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a platform_administrator or holds no role granting platform_status.publish (problem type insufficient-role), or the request came from an origin other than the console’s.",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Read the platform’s status",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/platform-status/publication": {
+      "post": {
+        "description": "Publishes a new revision, which the help centre reports within seconds and with no release. Recorded in the system audit log.",
+        "operationId": "AdminPlatformStatusController_publish",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishPlatformStatusRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The configuration revision now in force.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/PlatformStatusPublicationResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The state is not one reported, a message has no Romanian text or runs past 500 characters, or the window ends before it starts or has ended (problem type validation-failed, with the fault as `fault`).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required), or its lifetimes ran out (problem type session-expired).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a platform_administrator or holds no role granting platform_status.publish (problem type insufficient-role), or the request came from an origin other than the console’s.",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "A newer revision is in force (problem type platform-status-changed), or the status is the one in force (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Publish the platform’s status",
         "tags": [
           "platform"
         ]
@@ -11121,6 +11236,64 @@
           }
         },
         "summary": "Write to support",
+        "tags": [
+          "support"
+        ]
+      }
+    },
+    "/api/v1/platform-status": {
+      "get": {
+        "description": "UC-180. What an operator published about the platform — its state, a message and planned maintenance — and when. Changed without a deploy; a change is served within seconds.",
+        "operationId": "PlatformStatusController_read",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "description": "The language to read the message in. One not written is served in Romanian, and says so.",
+            "schema": {
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The platform status in force.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/PlatformStatusResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No language, or one the platform does not publish in, was asked for."
+          },
+          "503": {
+            "description": "No readable platform status is in force (problem type platform-status-unavailable).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Read the platform’s status",
         "tags": [
           "support"
         ]
@@ -17476,7 +17649,8 @@
                 "taxonomy.manage",
                 "taxonomy.migration_runs.manage",
                 "rules.manage",
-                "metrics.read"
+                "metrics.read",
+                "platform_status.publish"
               ]
             }
           }
@@ -17549,7 +17723,8 @@
                 "taxonomy.manage",
                 "taxonomy.migration_runs.manage",
                 "rules.manage",
-                "metrics.read"
+                "metrics.read",
+                "platform_status.publish"
               ]
             }
           },
@@ -18068,7 +18243,8 @@
               "admin.rules.published",
               "admin.metrics.exported",
               "admin.help_search.chip_chosen",
-              "admin.help_search.chip_removed"
+              "admin.help_search.chip_removed",
+              "admin.platform_status.published"
             ],
             "description": "What happened."
           },
@@ -19237,6 +19413,162 @@
           "idno",
           "registeredAddress",
           "dataProtectionEmail",
+          "revision"
+        ]
+      },
+      "PlatformStatusMessagesDto": {
+        "type": "object",
+        "properties": {
+          "ro": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The message in Romanian."
+          },
+          "en": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The message in English."
+          },
+          "ru": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "The message in Russian."
+          }
+        }
+      },
+      "PlatformMaintenanceDto": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Unix epoch milliseconds when the maintenance starts."
+          },
+          "endsAt": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Unix epoch milliseconds when it ends — after it starts."
+          }
+        },
+        "required": [
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "PlatformStatusRecordResponseDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage"
+            ],
+            "nullable": true,
+            "description": "The state in force; null where no readable status is, which a publication replaces."
+          },
+          "messages": {
+            "description": "The message per language written; empty for none.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlatformStatusMessagesDto"
+              }
+            ]
+          },
+          "maintenance": {
+            "nullable": true,
+            "description": "The window published, or null for none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlatformMaintenanceDto"
+              }
+            ]
+          },
+          "revision": {
+            "type": "number",
+            "description": "The configuration revision in force, sent back with a change. 0 before anything was published."
+          },
+          "changedByEmail": {
+            "type": "string",
+            "nullable": true,
+            "format": "email",
+            "description": "The operator who published the status in force. Null for the platform’s starting status."
+          },
+          "changedAt": {
+            "type": "number",
+            "nullable": true,
+            "description": "Unix epoch milliseconds when it was published."
+          }
+        },
+        "required": [
+          "state",
+          "messages",
+          "maintenance",
+          "revision",
+          "changedByEmail",
+          "changedAt"
+        ]
+      },
+      "PlatformStatusPublicationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The configuration version now in force."
+          },
+          "revision": {
+            "type": "number",
+            "description": "Its revision — what the next change is made against."
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ]
+      },
+      "PublishPlatformStatusRequestDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage"
+            ],
+            "description": "What the platform is doing."
+          },
+          "messages": {
+            "description": "The message readers see beneath the state, per language; an empty object for none.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlatformStatusMessagesDto"
+              }
+            ]
+          },
+          "maintenance": {
+            "nullable": true,
+            "description": "Planned maintenance, or null for none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlatformMaintenanceDto"
+              }
+            ]
+          },
+          "revision": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The revision this change was made against — the one the reading answered. A newer one in force refuses the change (problem type platform-status-changed)."
+          }
+        },
+        "required": [
+          "state",
+          "messages",
+          "maintenance",
           "revision"
         ]
       },
@@ -21211,6 +21543,73 @@
           "topic",
           "question",
           "replyLocale"
+        ]
+      },
+      "MaintenanceWindowDto": {
+        "type": "object",
+        "properties": {
+          "startsAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds when the maintenance starts."
+          },
+          "endsAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds when the maintenance ends — after it starts."
+          }
+        },
+        "required": [
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "PlatformStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "operational",
+              "degraded",
+              "outage"
+            ],
+            "description": "What the platform is doing, as an operator stated it."
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "description": "The operator’s message in the language asked, or in Romanian where none was written in it; null for none."
+          },
+          "messageLocale": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ],
+            "nullable": true,
+            "description": "The language `message` is in — Romanian where the one asked was not written; null with no message."
+          },
+          "maintenance": {
+            "nullable": true,
+            "description": "Planned maintenance, until its end passes; null for none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaintenanceWindowDto"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds when the status in force was published."
+          }
+        },
+        "required": [
+          "state",
+          "message",
+          "messageLocale",
+          "maintenance",
+          "publishedAt"
         ]
       },
       "SocketTicketResponseDto": {

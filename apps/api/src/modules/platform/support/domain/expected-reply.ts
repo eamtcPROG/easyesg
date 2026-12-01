@@ -1,3 +1,4 @@
+import { instantOfWallClock } from '@easyesg/i18n';
 import { calendarDateIn } from '@api/contracts/types/time';
 import { SUPPORT_TIMEZONE } from '../constants/support.constants';
 import { wallClockMinutes, type SupportChannel } from './support-channel';
@@ -58,28 +59,9 @@ const nextDay = (day: string): string => {
   return date.toISOString().slice(0, 10);
 };
 
-/** How far Chișinău's wall clock runs ahead of UTC at `instant`, in milliseconds. */
-const offsetAt = (instant: number): number => {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: SUPPORT_TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  }).formatToParts(new Date(instant));
-  const part = (type: Intl.DateTimeFormatPartTypes): number => Number(parts.find((p) => p.type === type)?.value);
-  const wall = Date.UTC(part('year'), part('month') - 1, part('day'), part('hour'), part('minute'));
-  return wall - Math.floor(instant / 60_000) * 60_000;
-};
-
 /**
- * The instant a Chișinău wall-clock time names — the offset read at a first guess and read again where the guess
- * crossed a clock change. `minutes` may be 1,440, the next midnight.
+ * The instant a Chișinău wall-clock time names — `@easyesg/i18n`'s one copy, which A-24 counts its maintenance window by
+ * too (task 233). `minutes` may be 1,440, the next midnight.
  */
-const wallClockInstant = (input: { readonly day: string; readonly minutes: number }): Date => {
-  const wall = Date.parse(`${input.day}T00:00:00Z`) + input.minutes * 60_000;
-  const guess = wall - offsetAt(wall);
-  return new Date(wall - offsetAt(guess));
-};
+const wallClockInstant = (input: { readonly day: string; readonly minutes: number }): Date =>
+  instantOfWallClock({ ...input, timeZone: SUPPORT_TIMEZONE });

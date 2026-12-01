@@ -4,7 +4,8 @@ import { Client } from 'pg';
 
 /**
  * Publishes a configuration entry for the browser e2e (task 24) — an `identity_provider`'s, since task 67.10 a
- * `notification_category`'s, since task 75 the `legal_controller`, and since task 252 the `locale_registration` — the
+ * `notification_category`'s, since task 75 the `legal_controller`, since task 252 the `locale_registration`, and since
+ * task 233 the `platform_status` — the
  * same three statements `ConfigurationPublisher.publish` runs, restated here because the api
  * under test is a separate process whose publisher has no route until A-18 (task 67). Wire
  * literals are pinned on purpose, as everywhere in the suites: a renamed table or kind must
@@ -27,6 +28,7 @@ const KIND = {
   NOTIFICATION_CATEGORY: 'notification_category',
   LEGAL_CONTROLLER: 'legal_controller',
   LOCALE_REGISTRATION: 'locale_registration',
+  PLATFORM_STATUS: 'platform_status',
 } as const;
 type Kind = (typeof KIND)[keyof typeof KIND];
 /** The publisher's unbounded validity literal — PostgreSQL canonicalises it to `(,)`. */
@@ -149,6 +151,14 @@ export const snapshotLegalController = (): Promise<SlotSnapshot> => snapshotEntr
 export const snapshotLocaleRegistration = (): Promise<SlotSnapshot> =>
   snapshotEntry(KIND.LOCALE_REGISTRATION, 'global');
 
+/** The platform's status (task 233), which A-24 publishes and a member's S-32 reports. */
+export const snapshotPlatformStatus = (): Promise<SlotSnapshot> => snapshotEntry(KIND.PLATFORM_STATUS, 'global');
+
+/** Puts a status in force as A-24 would — `readPlatformStatus`'s shape, its window's instants epoch milliseconds. */
+export async function publishPlatformStatus(payload: Record<string, unknown>): Promise<void> {
+  await publishEntry({ kind: KIND.PLATFORM_STATUS, scope: 'global', payload });
+}
+
 /** Offers exactly these locales, Romanian the source — `readLocaleRegistration`'s shape (task 67.16). */
 export async function publishLocaleRegistration(codes: readonly string[]): Promise<void> {
   await publishEntry({
@@ -164,6 +174,7 @@ const SEED_FILE_PREFIX = {
   [KIND.NOTIFICATION_CATEGORY]: 'notification-category',
   [KIND.LEGAL_CONTROLLER]: 'legal-controller',
   [KIND.LOCALE_REGISTRATION]: 'locale-registration',
+  [KIND.PLATFORM_STATUS]: 'platform-status',
 } as const satisfies Record<Kind, string>;
 
 /** Puts a snapshot back under its original publisher; the committed seed only where nothing was in force. */
