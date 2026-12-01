@@ -167,6 +167,13 @@ export type HelpArticleField = components['schemas']['HelpArticleFieldDto'];
 /** S-33's *Did this answer your question?* — the answer given, and the month's counts, `null` until 20 (task 231). */
 export type VoteHelpArticleRequest = components['schemas']['VoteHelpArticleDto'];
 export type HelpArticleVotes = components['schemas']['HelpArticleVotesResponseDto'];
+/**
+ * S-32's search, posted once its results loaded, and *Nothing here answered it?* — neither names the reader; and a search
+ * an operator chose for *Others searched for*, as its chip reads (task 232).
+ */
+export type RecordHelpSearchRequest = components['schemas']['RecordHelpSearchDto'];
+export type ReportUnansweredSearchRequest = components['schemas']['ReportUnansweredSearchDto'];
+export type ChosenHelpSearch = components['schemas']['ChosenHelpSearchResponseDto'];
 /** No price: the billing catalogue's, versioned on purpose (182/118). */
 export type PlanCopy = components['schemas']['PlanCopyResponseDto'];
 
@@ -490,6 +497,13 @@ export type SaveContentDraftRequest = components['schemas']['SaveContentDraftReq
 export type ContentItemsRequest = components['schemas']['ContentItemsRequestDto'];
 export type PublishContentRequest = components['schemas']['PublishContentRequestDto'];
 export type LocaleRegistrationRequest = components['schemas']['LocaleRegistrationRequestDto'];
+// platform — A-23, what readers of the help centre search for (task 232): one language's frequent and unanswered
+// searches over thirty days, and the chips chosen from them.
+export type HelpSearchConsole = components['schemas']['HelpSearchConsoleResponseDto'];
+export type FrequentSearch = components['schemas']['FrequentSearchDto'];
+export type UnansweredSearch = components['schemas']['UnansweredSearchDto'];
+export type HelpSearchChip = components['schemas']['HelpSearchChipDto'];
+export type ChooseHelpSearchChipRequest = components['schemas']['ChooseHelpSearchChipRequestDto'];
 /** Task 67.13 — the whole set of console roles an account holds after a change on A-08. */
 export type ChangeConsoleRolesRequest = components['schemas']['ChangeConsoleRolesRequestDto'];
 /** An invitation just sent — never its link, which exists only in the email. */

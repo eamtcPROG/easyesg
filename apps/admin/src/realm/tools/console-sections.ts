@@ -1,6 +1,18 @@
 import { ADMIN_PERMISSION, ADMIN_ROLE, type AdminPermission, type AdminRole } from '@easyesg/contracts';
 import type { ConsoleNavIcon } from '@easyesg/ui';
-import { Bell, Building2, ChartColumn, KeyRound, Landmark, Languages, Layers, LifeBuoy, SlidersHorizontal, UserCog } from 'lucide-react';
+import {
+  Bell,
+  Building2,
+  ChartColumn,
+  KeyRound,
+  Landmark,
+  Languages,
+  Layers,
+  LifeBuoy,
+  Search,
+  SlidersHorizontal,
+  UserCog,
+} from 'lucide-react';
 import type ro from '~/messages/ro.json';
 
 /**
@@ -51,7 +63,8 @@ export const SECTION_OF_ROLE = {
 
 /**
  * Every destination with a screen that renders — A-02's register (67.3), A-08's accounts (67.4), A-07's support
- * access (67.9), A-18's identity providers (67.11), A-17's notification categories (67.10), A-21's platform operator (75).
+ * access (67.9), A-18's identity providers (67.11), A-17's notification categories (67.10), A-21's platform operator (75),
+ * A-23's help-centre searches (232).
  */
 export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
   [CONSOLE_SECTION.PLATFORM]: [
@@ -66,6 +79,13 @@ export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
       href: '/content',
       label: 'destinations.content',
       icon: Languages,
+      permission: ADMIN_PERMISSION.CONTENT_EDIT,
+    },
+    // A-23, since task 232 — beside A-03, whose content its searches are about; no artboard places it.
+    {
+      href: '/help-searches',
+      label: 'destinations.helpSearches',
+      icon: Search,
       permission: ADMIN_PERMISSION.CONTENT_EDIT,
     },
     // A-04, since tasks 67.6 and 67.7 — after A-03, as the artboard's navigation draws it.

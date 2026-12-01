@@ -4,12 +4,13 @@ import { ROUTES } from '@/lib/routes';
 import { HelpLanguageChoice } from '../../../shared/help-language-choice';
 import { HELP_CENTRE_MESSAGES } from '../shared/help-centre-messages';
 import { HelpSearch, SEARCH_TONE } from './help-search';
+import { OthersSearchedFor } from './others-searched-for';
 import styles from './opening.module.css';
 
 /**
  * S-32's opening for a signed-in reader (task 227; artboard 01) — a white band beneath the workspace tier: the question
  * asked by name, the lede, the help's language at the right (the task-227 row (2)) with what it changes, and the search
- * across the main column. **The reader's name is handed down by the route**, which reads it beside the session, since
+ * across the main column, with *Others searched for* beneath it (task 232). **The reader's name is handed down by the route**, which reads it beside the session, since
  * nothing under `features/public` reads one (§5.1b as amended).
  */
 export async function MemberOpening({
@@ -19,6 +20,7 @@ export async function MemberOpening({
   content,
   page,
   fallbackCount,
+  chosen,
 }: {
   /** The reader's name, as the account holds it. */
   readonly name: string;
@@ -29,6 +31,8 @@ export async function MemberOpening({
   readonly page: Locale;
   /** How many articles the chosen language lacks. */
   readonly fallbackCount: number;
+  /** The searches an operator chose for this language (task 232), in order — none where the read failed. */
+  readonly chosen: readonly string[];
 }) {
   const [t, tLanguage] = await Promise.all([getTranslations(HELP_CENTRE_MESSAGES), getTranslations('help.language')]);
 
@@ -50,6 +54,7 @@ export async function MemberOpening({
           </div>
         </div>
         <HelpSearch query={query} total={total} content={content} page={page} tone={SEARCH_TONE.PAGE} />
+        <OthersSearchedFor labels={chosen} content={content} page={page} />
       </div>
     </div>
   );

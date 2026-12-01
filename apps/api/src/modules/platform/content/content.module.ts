@@ -3,15 +3,22 @@ import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { AdminReadOnly } from '@api/infrastructure/persistence/admin-readonly';
 import { ContentConsoleStoreRepository } from '@api/infrastructure/persistence/platform/content-console-store.repository';
 import { HelpReadingStoreRepository } from '@api/infrastructure/persistence/platform/help-reading-store.repository';
+import { HelpSearchStoreRepository } from '@api/infrastructure/persistence/platform/help-search-store.repository';
 import { HelpVoteStoreRepository } from '@api/infrastructure/persistence/platform/help-vote-store.repository';
 import {
   CONTENT_CONSOLE_STORE,
   type ContentConsoleStore,
 } from './interfaces/content-console-store.interface';
 import { HELP_READING_STORE } from './interfaces/help-reading-store.interface';
+import { HELP_SEARCH_STORE, type HelpSearchStore } from './interfaces/help-search-store.interface';
 import { HELP_VOTE_STORE } from './interfaces/help-vote-store.interface';
 import { ContentConsoleService } from './services/content-console.service';
+import { HelpSearchPurgeHandler } from './consumers/help-search-purge.handler';
+import { ChooseHelpSearchChip } from './use-cases/choose-help-search-chip.use-case';
 import { DiscardContentDraft } from './use-cases/discard-content-draft.use-case';
+import { ListHelpSearches } from './use-cases/list-help-searches.use-case';
+import { PurgeHelpSearches } from './use-cases/purge-help-searches.use-case';
+import { RemoveHelpSearchChip } from './use-cases/remove-help-search-chip.use-case';
 import { ListContentConsole } from './use-cases/list-content-console.use-case';
 import { PreviewContentPublication } from './use-cases/preview-content-publication.use-case';
 import { PublishContentSet } from './use-cases/publish-content-set.use-case';
@@ -25,6 +32,8 @@ import { ContentController } from './controllers/content.controller';
 import { ContentTranslationWatch } from './services/content-translation-watch.service';
 import { ContentService } from './services/content.service';
 import { HelpReadings } from './services/help-readings.service';
+import { HelpSearchConsoleService } from './services/help-search-console.service';
+import { HelpSearches } from './services/help-searches.service';
 import { HelpVotes } from './services/help-votes.service';
 import { PublishedContentReader } from './services/published-content-reader.service';
 
@@ -38,7 +47,8 @@ import { PublishedContentReader } from './services/published-content-reader.serv
  * A-03's editor is `platform/admin`'s (67.5). FR-64's queue is `platform/localization`'s (§6.6): this module reports into
  * it and tells it what is translated. Each kind's publication rule is its reader's (`configuration-kind-rules.ts`).
  *
- * **Request tier only.** Nothing on the worker reads FR-61 content.
+ * **Request tier only, but for one job.** Nothing on the worker reads FR-61 content; since task 232 the worker purges
+ * S-32's searches past their twelve months, the module's one worker half (`searchWorkerProviders`).
  */
 const { mode } = configuration();
 
@@ -79,19 +89,43 @@ const readingProviders: Provider[] = [
   HelpVotes,
 ];
 
+/**
+ * S-32's searches and A-23's chips (task 232; §12.5.6's task-232 row) — recorded and read on the request tier, the chips
+ * chosen through `HelpSearchConsoleService`, which the admin realm's controller calls; purged on the worker.
+ */
+const searchStore: Provider = { provide: HELP_SEARCH_STORE, useClass: HelpSearchStoreRepository };
+const searchUseCase = (factory: (store: HelpSearchStore) => unknown) => ({
+  inject: [HELP_SEARCH_STORE],
+  useFactory: factory,
+});
+const searchProviders: Provider[] = [
+  searchStore,
+  HelpSearches,
+  { provide: ListHelpSearches, ...searchUseCase((s) => new ListHelpSearches(s)) },
+  { provide: ChooseHelpSearchChip, ...searchUseCase((s) => new ChooseHelpSearchChip(s)) },
+  { provide: RemoveHelpSearchChip, ...searchUseCase((s) => new RemoveHelpSearchChip(s)) },
+  HelpSearchConsoleService,
+];
+const searchWorkerProviders: Provider[] = [
+  searchStore,
+  { provide: PurgeHelpSearches, ...searchUseCase((s) => new PurgeHelpSearches(s)) },
+  HelpSearchPurgeHandler,
+];
+
 @Module({
   imports: [LocalizationModule],
   controllers: mode === APP_MODE.WORKER ? [] : [ContentController],
   providers:
     mode === APP_MODE.WORKER
-      ? []
+      ? searchWorkerProviders
       : [
           PublishedContentReader,
           ContentService,
           ContentTranslationWatch,
           ...readingProviders,
+          ...searchProviders,
           ...consoleProviders,
         ],
-  exports: mode === APP_MODE.WORKER ? [] : [ContentConsoleService],
+  exports: mode === APP_MODE.WORKER ? [] : [ContentConsoleService, HelpSearchConsoleService],
 })
 export class ContentModule {}

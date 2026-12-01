@@ -23,6 +23,7 @@ import { APPLICABILITY_REPLACED } from '../src/modules/core/disclosure/constants
 import { EXPORT_PDF_REQUESTED, EXPORT_XLSX_REQUESTED } from '../src/modules/core/export/constants/export.constants';
 import { REPORT_NOTICE_CHECK, REPORT_NOTICE_SWEEP } from '../src/modules/core/validation/constants/validation.constants';
 import { COOKIE_CHOICE_PURGE } from '../src/modules/platform/legal/constants/cookie-choice.constants';
+import { HELP_SEARCH_PURGE } from '../src/modules/platform/content/constants/help-search.constants';
 import {
   SUPPORT_REQUEST_PURGE,
   SUPPORT_REQUEST_RECEIVED,
@@ -106,6 +107,7 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       await deleteScheduledRuns({ owner, eventType: SUPPORT_REQUEST_PURGE, since });
       await deleteScheduledRuns({ owner, eventType: NOTIFICATION_RETENTION_PURGE, since });
       await deleteScheduledRuns({ owner, eventType: LAPSED_ACCOUNT_SWEEP, since });
+      await deleteScheduledRuns({ owner, eventType: HELP_SEARCH_PURGE, since });
       await owner.destroy();
     }
   });
@@ -162,6 +164,8 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       NOTIFICATION_RETENTION_PURGE,
       // Task 200: the night's sweep of accounts past OQ-52's seven days.
       LAPSED_ACCOUNT_SWEEP,
+      // Task 232: the night's purge of help-centre searches past twelve months.
+      HELP_SEARCH_PURGE,
     ])('routes %s to its handler', async (name) => {
       const job = { id: 'boot-probe', name, data: {}, attemptsMade: 0, opts: {} } as unknown as Job<
         Record<string, unknown>
@@ -198,12 +202,13 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
      * **Every daily job is scheduled** (task 51.2): the routing probe above proves a job reaches its handler once its
      * row exists, and this proves the row is written — a `@RunsDaily` line deleted resolves everything and starts nothing.
      */
-    it('schedules the notices’ sweep at 07:00, the purges of cookie answers at 03:00, support requests at 03:30 and expired notices at 04:00, and the lapsed accounts’ sweep at 04:30, daily in Chișinău', () => {
+    it('schedules the notices’ sweep at 07:00, the purges of cookie answers at 03:00, support requests at 03:30 and expired notices at 04:00, the lapsed accounts’ sweep at 04:30 and the help-centre searches’ purge at 05:00, daily in Chișinău', () => {
       // Sorted by name, since discovery order is the module graph's and says nothing about the schedule.
       const scheduled = [...app.get(ScheduleTicker, { strict: false }).scheduled()].sort((a, b) =>
         a.jobName.localeCompare(b.jobName),
       );
       expect(scheduled).toEqual([
+        { jobName: HELP_SEARCH_PURGE, slot: { at: '05:00', timezone: 'Europe/Chisinau' } },
         { jobName: LAPSED_ACCOUNT_SWEEP, slot: { at: '04:30', timezone: 'Europe/Chisinau' } },
         { jobName: COOKIE_CHOICE_PURGE, slot: { at: '03:00', timezone: 'Europe/Chisinau' } },
         { jobName: NOTIFICATION_RETENTION_PURGE, slot: { at: '04:00', timezone: 'Europe/Chisinau' } },

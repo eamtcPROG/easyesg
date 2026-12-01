@@ -112,7 +112,8 @@
         "legalController": "Operatorul platformei",
         "taxonomy": "Versiuni ale taxonomiei",
         "rules": "Factori și reguli",
-        "metrics": "Adopție"
+        "metrics": "Adopție",
+        "helpSearches": "Căutări în centrul de ajutor"
       },
       "account": "Contul dumneavoastră",
       "signOut": "Ieșiți din consolă",
@@ -544,7 +545,9 @@
           "migrationRunRetried": "A repornit rapoartele eșuate ale unei mutări",
           "migrationRunReverted": "A anulat mutarea rapoartelor",
           "rulesPublished": "A publicat factori, praguri sau reguli de verificare",
-          "metricsExported": "A exportat indicatorii de adopție (CSV)"
+          "metricsExported": "A exportat indicatorii de adopție (CSV)",
+          "helpSearchChipChosen": "A arătat o căutare cititorilor centrului de ajutor",
+          "helpSearchChipRemoved": "A încetat să arate o căutare cititorilor centrului de ajutor"
         }
       },
       "consoleRoles": {
@@ -1546,6 +1549,78 @@
         "title": "Indicatorii nu au putut fi citiți",
         "body": "Serviciul nu a răspuns, așa că nu se afișează nicio cifră. Încercați din nou peste câteva momente.",
         "action": "Încercați din nou"
+      }
+    },
+    "helpSearches": {
+      "title": "Căutări în centrul de ajutor",
+      "lede": "Ce au căutat cititorii centrului de ajutor și ce nu au găsit. Nicio căutare nu numește persoana care a făcut-o, iar fiecare se șterge după douăsprezece luni.",
+      "window": "Ultimele 30 de zile, {from} – {to}, ora Chișinăului",
+      "language": "Limba centrului de ajutor",
+      "locales": {
+        "ro": "Română",
+        "en": "English",
+        "ru": "Русский"
+      },
+      "loading": "Se încarcă căutările.",
+      "unavailable": {
+        "title": "Căutările nu pot fi afișate acum",
+        "body": "Consola nu a primit un răspuns, așa că listele nu pot fi afișate. Încercați din nou peste câteva momente.",
+        "action": "Încercați din nou"
+      },
+      "forbidden": {
+        "title": "Căutările sunt citite de echipa de conținut",
+        "body": "Rolurile dumneavoastră nu includ conținutul centrului de ajutor, așa că listele nu sunt afișate. Dacă aveți nevoie de ele, cereți unui administrator să vă atribuie un rol de conținut."
+      },
+      "chips": {
+        "title": "Arătate cititorilor ca „Alții au căutat”",
+        "lede": "{count, plural, =0 {Nicio căutare} one {O căutare} few {# căutări} other {# de căutări}} din cel mult {max}, sub câmpul de căutare al cititorilor autentificați, în ordinea în care au fost alese.",
+        "empty": "Cititorilor nu li se arată nicio căutare. Alegeți una din listele de mai jos.",
+        "from": "Din căutarea „{words}”, aleasă la {time}",
+        "remove": "Eliminați",
+        "removeLabel": "Eliminați „{label}”",
+        "problemTitle": "Căutarea nu a fost eliminată",
+        "problemBody": "Consola nu a putut elimina căutarea. Reîncărcați pagina și încercați din nou."
+      },
+      "lists": {
+        "choose": "Arătați cititorilor",
+        "chooseLabel": "Arătați cititorilor „{words}”",
+        "shown": "Arătată"
+      },
+      "frequent": {
+        "title": "Căutate cel mai des",
+        "lede": "Cuvintele, fără diacritice și cu litere mici, așa cum au fost înregistrate, cele mai căutate primele.",
+        "caption": "Căutările cele mai frecvente din ultimele 30 de zile",
+        "empty": "Nimeni nu a căutat în această limbă în ultimele 30 de zile.",
+        "columns": {
+          "words": "Cuvinte",
+          "searches": "Căutări",
+          "kept": "Articole găsite ultima dată",
+          "last": "Ultima căutare",
+          "action": "Acțiune"
+        }
+      },
+      "unanswered": {
+        "title": "Fără răspuns",
+        "lede": "Căutările care nu au găsit niciun articol și ce au trimis cititorii din „Nimic de aici nu v-a răspuns?”, cele mai frecvente primele.",
+        "caption": "Căutările fără răspuns din ultimele 30 de zile",
+        "empty": "Fiecare căutare din ultimele 30 de zile a găsit cel puțin un articol, și niciun cititor nu a trimis ceva.",
+        "columns": {
+          "words": "Cuvinte",
+          "times": "De câte ori",
+          "reports": "Trimise de cititori",
+          "last": "Ultima dată",
+          "action": "Acțiune"
+        }
+      },
+      "choose": {
+        "title": "Arătați căutarea cititorilor",
+        "lede": "Din căutarea „{words}”. Scrieți-o așa cum o vor citi cititorii — cu diacritice și majusculă.",
+        "label": "Ce scrie pe buton",
+        "help": "Apăsat, butonul caută exact aceste cuvinte. Se arată imediat cititorilor autentificați care citesc în această limbă.",
+        "save": "Arătați",
+        "cancel": "Anulați",
+        "problemTitle": "Căutarea nu a fost arătată",
+        "problemBody": "Consola nu a putut salva alegerea. Reîncărcați pagina și încercați din nou."
       }
     }
   }

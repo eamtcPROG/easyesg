@@ -998,7 +998,12 @@
       "nothing_to_revert": "The item has no earlier version to go back to, so nothing changed. To change it, save a new draft.",
       "locale_registration_invalid": "The list of languages leaves out Romanian or names a language this release has no interface translation for, so it was not saved. Keep Romanian and choose only among the languages available.",
       "locale_registration_changed": "A colleague changed the languages offered after you opened them, so your change was not saved. Reload the console and make your choice again.",
-      "kind_unknown": "There is no such kind of content, so nothing changed. Reload the console and choose an item from the list."
+      "kind_unknown": "There is no such kind of content, so nothing changed. Reload the console and choose an item from the list.",
+      "search_words_blank": "The words hold nothing to search for once spaces and accents are set aside, so nothing was recorded. Type at least one word.",
+      "search_not_listed": "Nobody searched for these words in this language in the last 30 days, so they cannot be shown to readers. Choose a search from the lists on this page.",
+      "search_chips_full": "Readers of this language are already shown five searches, so this one was not added. Remove one before choosing another.",
+      "search_chip_taken": "A search with these words is already shown to readers of this language, so it was not added again. If its wording should change, remove the one shown and choose it again.",
+      "search_chip_not_found": "This search is no longer shown to readers — it was removed already. Reload the page to see what is shown now."
     },
     "taxonomy": {
       "candidate_not_found": "That version is not among those the release carries and nobody has registered, so it was not registered. Reload the console for the versions available.",

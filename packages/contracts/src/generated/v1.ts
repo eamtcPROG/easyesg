@@ -3007,6 +3007,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/help-searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What readers of the help centre searched for
+         * @description The last 30 days in Chișinău, for one help language: the searches made most often, those that kept no article together with what readers sent as not answered, each grouped by its words, and the searches chosen for *Others searched for*. No reader is named: nothing recorded names one.
+         */
+        get: operations["AdminHelpSearchesController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help-searches/chips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show a search as one of *Others searched for*
+         * @description A search readers made in that language in the last 30 days, shown to signed-in readers of the help centre beneath its search as the operator writes it — at once, with no review. At most five a language. Recorded in the system audit log.
+         */
+        post: operations["AdminHelpSearchesController_choose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help-searches/chips/{chipId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Stop showing a search as one of *Others searched for*
+         * @description Readers stop seeing it at once. Recorded in the system audit log.
+         */
+        delete: operations["AdminHelpSearchesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/taxonomy": {
         parameters: {
             query?: never;
@@ -3407,6 +3467,66 @@ export interface paths {
          * @description UC-180. Up to five articles in force, read most over the last 30 days in Chișinău, most first — ties in the library’s order — each as the library lists it. An article nobody read in that time is not listed, so the list may be shorter, or empty.
          */
         get: operations["ContentController_mostRead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a search of the help centre
+         * @description UC-180. The reader’s words, the language the help was read in and how many articles the search kept — posted once the results have loaded in a browser, so a prefetch or a crawler records nothing. Naming no reader; the words are kept folded for twelve months, for operators to see what readers look for.
+         */
+        post: operations["ContentController_recordSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/unanswered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say what the help centre did not answer
+         * @description UC-180. What a reader was looking for and did not find, sent from *Nothing here answered it?*. Naming no reader; kept, folded, with the searches that kept nothing, for twelve months.
+         */
+        post: operations["ContentController_reportUnanswered"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/searches/chosen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The searches shown as *Others searched for*
+         * @description UC-180. Up to five searches an operator chose for this language, as they wrote them, in the order chosen — each what its chip reads and searches for. None chosen answers an empty list.
+         */
+        get: operations["ContentController_chosenSearches"];
         put?: never;
         post?: never;
         delete?: never;
@@ -6360,7 +6480,7 @@ export interface components {
              * @description What happened.
              * @enum {string}
              */
-            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported";
+            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed";
             /**
              * Format: uuid
              * @description The operator who acted. Null for the provisioning command, and for a sign-in attempt against an address that matches no account.
@@ -6956,6 +7076,78 @@ export interface components {
             /** @description The revision in force when the operator read it. */
             expectedRevision: number;
         };
+        FrequentSearchDto: {
+            /** @description The words, folded — marks stripped, lower-cased, spaces made one. */
+            words: string;
+            /** @description How many times the words were searched in the window. */
+            searches: number;
+            /** @description How many articles the latest of those searches kept. */
+            latestMatched: number;
+            /** @description Unix epoch milliseconds of the latest of those searches. */
+            lastSearchedAt: number;
+        };
+        UnansweredSearchDto: {
+            /** @description The words, folded — marks stripped, lower-cased, spaces made one. */
+            words: string;
+            /** @description How many times in the window the words were searched and kept nothing, or sent as not answered. */
+            times: number;
+            /** @description How many of those a reader sent from *Nothing here answered it?*. */
+            reports: number;
+            /** @description Unix epoch milliseconds of the latest of them. */
+            lastSearchedAt: number;
+        };
+        HelpSearchChipDto: {
+            /**
+             * Format: uuid
+             * @description The chip’s id, which removing it names.
+             */
+            id: string;
+            /**
+             * @description The help language whose readers see it.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /** @description The recorded words it was chosen from, folded. */
+            words: string;
+            /** @description What the chip reads, as the operator wrote it, and what it searches for. */
+            label: string;
+            /** @description Unix epoch milliseconds when it was chosen. */
+            chosenAt: number;
+        };
+        HelpSearchConsoleResponseDto: {
+            /**
+             * @description The help language read.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /**
+             * Format: date
+             * @description The window’s first day, in Chișinău — the 29th before today.
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description The window’s last day, in Chișinău — today.
+             */
+            to: string;
+            /** @description Searches grouped by their words, most first, at most 50. */
+            frequent: components["schemas"]["FrequentSearchDto"][];
+            /** @description Searches that kept nothing, and what readers sent as not answered, grouped by words, most first, at most 50. */
+            unanswered: components["schemas"]["UnansweredSearchDto"][];
+            /** @description The chips S-32 shows in this language, in the order chosen. */
+            chips: components["schemas"]["HelpSearchChipDto"][];
+        };
+        ChooseHelpSearchChipRequestDto: {
+            /**
+             * @description The help language whose readers will see it.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /** @description The recorded words it is chosen from, as A-23 lists them — searched in that language in the last 30 days. */
+            words: string;
+            /** @description What the chip reads, and what pressing it searches for. */
+            label: string;
+        };
         RegisteredVersionResponseDto: {
             /** @example 2026-05-01 */
             version: string;
@@ -7351,6 +7543,30 @@ export interface components {
              * @enum {string}
              */
             answer: "yes" | "no";
+        };
+        RecordHelpSearchDto: {
+            /** @description What the reader searched for, as typed. */
+            words: string;
+            /**
+             * @description The language the help was read in when the reader searched.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /** @description How many articles the search kept. */
+            matched: number;
+        };
+        ReportUnansweredSearchDto: {
+            /** @description What the reader was looking for, in their own words. */
+            words: string;
+            /**
+             * @description The language the help was read in.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+        };
+        ChosenHelpSearchResponseDto: {
+            /** @description What the chip reads, and what pressing it searches for. */
+            label: string;
         };
         PlanCopyResponseDto: {
             /**
@@ -13208,7 +13424,7 @@ export interface operations {
                 /** @description Unix epoch milliseconds; only events at or after it. */
                 from?: number;
                 /** @description Only this kind of event. */
-                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported";
+                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed";
                 /** @description Only what this operator account did (uuid). */
                 operator?: unknown;
             };
@@ -14669,6 +14885,166 @@ export interface operations {
             };
         };
     };
+    AdminHelpSearchesController_read: {
+        parameters: {
+            query: {
+                /** @description The help language to read. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A-23’s read. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["HelpSearchConsoleResponseDto"];
+                    };
+                };
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminHelpSearchesController_choose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChooseHelpSearchChipRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The chip, now shown. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["HelpSearchChipDto"];
+                    };
+                };
+            };
+            /** @description The words or the label are blank or longer than 200 characters, or the language is not one published in (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Nobody searched those words in that language in the last 30 days, the language shows five already, or a chip shows those words already (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminHelpSearchesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The chip. */
+                chipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No chip has that id — removed already (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     AdminTaxonomyController_console: {
         parameters: {
             query?: never;
@@ -15754,6 +16130,100 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ResultListDto"] & {
                         objects?: components["schemas"]["HelpArticleSummaryResponseDto"][];
+                    };
+                };
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_recordSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordHelpSearchDto"];
+            };
+        };
+        responses: {
+            /** @description The search is recorded. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The words are blank or longer than 200 characters, the language is not one published in, or the count is not a whole number (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ContentController_reportUnanswered: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportUnansweredSearchDto"];
+            };
+        };
+        responses: {
+            /** @description It is recorded. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The words are blank or longer than 200 characters, or the language is not one published in (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ContentController_chosenSearches: {
+        parameters: {
+            query: {
+                /** @description The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The chosen searches, in order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ChosenHelpSearchResponseDto"][];
                     };
                 };
             };

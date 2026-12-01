@@ -48,7 +48,7 @@ This document is one of seven baseline files. Each register is owned by exactly 
 | `functional_requirements.md` | `FR-1` … `FR-229` — MVP `FR-1` … `FR-173`, `FR-177`, `FR-190` … `FR-229`; deferred `FR-174` … `FR-176`, `FR-178` … `FR-189` |
 | `non_functional_requirements.md` | `NFR-1` … `NFR-93`, `NFR-95` and `NFR-106` … `NFR-110` (MVP) and `NFR-94`, `NFR-96` … `NFR-105` (deferred) |
 | `architecture.md` | `AD-1` … `AD-15`, `DR-1` … `DR-11` (consolidates *Architecture Overview (MVP)* and *System Architecture (MVP)*) |
-| `design_spec.md` (this file) | `UX-1` … `UX-142`, `S-01` … `S-49`, `A-01` … `A-21` |
+| `design_spec.md` (this file) | `UX-1` … `UX-142`, `S-01` … `S-49`, `A-01` … `A-21`, `A-23` |
 
 Where this document and any of those disagree, they win on their subject and this document is amended.
 
@@ -334,8 +334,9 @@ Screens are design containers; a screen may serve several use cases and a use ca
 | A-19 | My credentials (operator's own password, second factor, recovery codes) | PA, BO | UC-212 | Record |
 | A-20 | Accept an administrator invitation | PA, BO | UC-87 | Focus |
 | A-21 | The platform operator (the legal documents' controller) | PA | — (what UC-178's documents name) | Record |
+| A-23 | What readers search for (the help centre's searches) | PA | — (curates what UC-180's reader is offered) | Index |
 
-**Count:** 70 screens — 49 tenant (`S-01 … S-49`) and 21 administrative (`A-01 … A-21`). **S-49, 18 Nov 2026** (task 67.20; 182/43): the Organization Administrator's decision on a report a breaking taxonomy migration moved, which `use_cases.md` UC-79 required a place for. **S-44 … S-48, 17 Nov 2026** (project owner, OQ-28): the five monitoring screens; the other monitoring use cases are served by amendments to S-04, S-07, S-11, S-16, S-26 and S-37. **S-43, 23 Oct 2026** (project owner, task 195): the page an account owing acceptance of the terms or the privacy notice gives it on (`architecture.md` §12.5.6's task-195 row (2)). **A-21, 13 Oct 2026** (project owner, task 75): the controller the legal documents name became store data a Platform Administrator edits (task-75 row (7)). **S-39 … S-42, 6 Oct 2026** (project owner): S-39 *New report* closes OQ-21; S-40 … S-42 are the advisor firm's roster, request form and status board (OQ-26); amendments to S-04, S-16, S-17, S-22, S-37 and A-09 serve the other advisor use cases. **S-38, 23 Sep 2026**, task 52.2.2: FR-169's one-click unsubscribe needed a page, since a link that switched off on `GET` would be followed by the scanners that prefetch a message's links. **S-37, 15 Sep 2026**, task 83: §4.3's *Choose organization* became a screen of its own. **S-36, 14 Sep 2026**, task 155: provider registration gained its password and name steps. **A-20, 13 Sep 2026**, task 67.4: the invitee sets their own password and second factor on a screen A-01 cannot be, since A-01 admits only a credential that already exists. **A-19, 12 Sep 2026**, UC-212 and FR-80's amendment: its own screen, since A-08 is other people's accounts. **S-35, 25 Aug 2026**, task 25.4. **S-29 … S-34, 24 Aug 2026**, closing OQ-12, with the Visitor actor (`actors.md` §4) and UC-177 … UC-182 that UX-7 requires them to trace to; **UX-7 gains no exemption class**, because these screens now trace to use cases like every other, which is what the rule asks for rather than a way around it.
+**Count:** 71 screens — 49 tenant (`S-01 … S-49`) and 22 administrative (`A-01 … A-21`, `A-23`). **A-23, 1 Dec 2026** (project owner, task 232; `architecture.md` §12.5.6's task-227 row (9) and task-232 row): what readers search for, and the searches S-32 shows; the task-227 row names A-22 and A-24 too, which tasks 239 and 233 build, so the gap is a number given before its screen. **S-49, 18 Nov 2026** (task 67.20; 182/43): the Organization Administrator's decision on a report a breaking taxonomy migration moved, which `use_cases.md` UC-79 required a place for. **S-44 … S-48, 17 Nov 2026** (project owner, OQ-28): the five monitoring screens; the other monitoring use cases are served by amendments to S-04, S-07, S-11, S-16, S-26 and S-37. **S-43, 23 Oct 2026** (project owner, task 195): the page an account owing acceptance of the terms or the privacy notice gives it on (`architecture.md` §12.5.6's task-195 row (2)). **A-21, 13 Oct 2026** (project owner, task 75): the controller the legal documents name became store data a Platform Administrator edits (task-75 row (7)). **S-39 … S-42, 6 Oct 2026** (project owner): S-39 *New report* closes OQ-21; S-40 … S-42 are the advisor firm's roster, request form and status board (OQ-26); amendments to S-04, S-16, S-17, S-22, S-37 and A-09 serve the other advisor use cases. **S-38, 23 Sep 2026**, task 52.2.2: FR-169's one-click unsubscribe needed a page, since a link that switched off on `GET` would be followed by the scanners that prefetch a message's links. **S-37, 15 Sep 2026**, task 83: §4.3's *Choose organization* became a screen of its own. **S-36, 14 Sep 2026**, task 155: provider registration gained its password and name steps. **A-20, 13 Sep 2026**, task 67.4: the invitee sets their own password and second factor on a screen A-01 cannot be, since A-01 admits only a credential that already exists. **A-19, 12 Sep 2026**, UC-212 and FR-80's amendment: its own screen, since A-08 is other people's accounts. **S-35, 25 Aug 2026**, task 25.4. **S-29 … S-34, 24 Aug 2026**, closing OQ-12, with the Visitor actor (`actors.md` §4) and UC-177 … UC-182 that UX-7 requires them to trace to; **UX-7 gains no exemption class**, because these screens now trace to use cases like every other, which is what the rule asks for rather than a way around it.
 
 ### 4.5 Use cases served without a dedicated screen
 
@@ -477,7 +478,7 @@ Key. `<report>` is the report as the wizard bar names it, e.g. *VSME 2025 — Ba
 **What each role sees (§5.2, owner 13 Sep 2026, code `consoleSectionsFor`).** An operator sees only their own realm's section. The other section is not drawn; the realm guard, not the navigation, is the boundary.
 - **Platform Administrator (PA)**: the *Platform* section only.
 - **Billing Operator (BO)**: the *Billing* section only.
-- A section with no destination that renders is omitted. The navigation carries only what renders, so a destination enters it with its screen. **As built today, PA sees six destinations; BO sees none**, so a BO has no side navigation at all until A-09/A-10 ship.
+- A section with no destination that renders is omitted. The navigation carries only what renders, so a destination enters it with its screen. **As built today, PA sees eleven destinations (amended 1 Dec 2026, task 232); BO sees none**, so a BO has no side navigation at all until A-09/A-10 ship.
 
 **Platform section, in order** (artboard labels in quotes; the code catalogue's Romanian labels are in the Notes):
 
@@ -493,8 +494,9 @@ Key. `<report>` is the report as the wizard bar names it, e.g. *VSME 2025 — Ba
 | 8 | A-18 Identity provider configuration | "Identity providers" | built (code order) |
 | 9 | A-17 Notification categories and templates | "Notification templates" | built (code and artboard) |
 | 10 | A-21 The platform operator | — (no artboard) | built, last (code; added 13 Oct 2026, task 75) |
+| — | A-23 What readers search for | — (no artboard) | built, after A-03 (code; added 1 Dec 2026, task 232) — its searches are about A-03's content |
 
-Built order is exactly `CONSOLE_DESTINATIONS`: A-02, A-08, A-07, A-18, A-17, A-21. The artboard's order is A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-18, A-17. The two agree except for A-08, which the spec and code put second. The unbuilt A-03 … A-06 keep their artboard order and slot between A-08 and A-07 (derived 6 Oct 2026). The owner may prefer them directly after A-02, which would push A-08 to seventh and contradict §5.2 and the code.
+Built order is exactly `CONSOLE_DESTINATIONS`: A-02, A-03, A-23, A-04, A-05, A-06, A-08, A-07, A-18, A-17, A-21 (amended 1 Dec 2026, task 232, which found the sentence still listing the six built before A-03 … A-06). The artboard's order is A-02, A-03, A-04, A-05, A-06, A-07, A-08, A-18, A-17. The two agree except for A-08, which the spec and code put second. The unbuilt A-03 … A-06 keep their artboard order and slot between A-08 and A-07 (derived 6 Oct 2026). The owner may prefer them directly after A-02, which would push A-08 to seventh and contradict §5.2 and the code.
 
 **Billing section, in order.** This is the artboard's order, which is also the inventory's A-id order. Nothing is built; the code's `billing` list is empty.
 
@@ -560,6 +562,7 @@ Conventions for the console:
 | A-19 My credentials | — | ↩ to origin (the page the account menu was opened from), console home when none | — | — | — | — | Reached from the account menu (first item) or A-01 after recovery. Sections: password, second factor (re-enrol, two steps), recovery codes. Arrival notice |
 | A-20 Accept an administrator invitation | — | — | — | — | — | — | Focus card, steps: set password → scan or type secret → confirm code. Exit → A-01 on completion. Only the emailed link reaches it |
 | A-21 The platform operator | — | — | — | — | — | — | One record on the page, no list and no dialogue: the four facts in one form, explicit save, the last change's operator and time |
+| A-23 What readers search for | — | — | The help language (`?locale`), Romanian by default | — | Each list most first, ties to the latest | Not paged: at most 50 rows a list | *Show to readers* opens a dialogue over the page; *Remove* acts at once (derived 1 Dec 2026, task 232) |
 
 ---
 
@@ -1928,6 +1931,21 @@ The administrative console shares tokens and primitives with the tenant applicat
 - **Use cases:** none of its own; it maintains what UC-178's documents name.
 - **FRs:** FR-205.
 
+### A-23 — What readers search for
+
+- **Purpose:** show the content team what readers of the help centre look for and do not find, and let them choose the searches S-32 offers as *Others searched for*.
+- **Primary actors:** PA — read under `content.edit`, choose and remove under `content.publish` (`architecture.md` §12.5.6's task-232 row (4)).
+- **Archetype:** Index — **no artboard exists**, so the layout is Index's fixed elements as A-06 and A-03 draw them (added 1 Dec 2026, project owner, task 232).
+- **Entry points:** console navigation, after A-03.
+- **Layout and regions:** identity header with a lede saying nobody who searched is named and searches are kept twelve months, the window's two days in Chișinău, and the help language as three toggles; then three regions — the searches shown as *Others searched for*, each with the recorded words it was chosen from and when, and *Remove*; *Searched most*, a table of words, searches, articles the latest search found, the latest search's time and the row's action; *Unanswered*, a table of words, how many times, how many readers sent, the latest time and the row's action.
+- **Content and data shown:** the last 30 days in Chișinău for one help language — searches grouped by their folded words (marks stripped, lower-cased), most first, at most 50 a list; the unanswered are searches that found no article together with what readers sent from S-32's *Nothing here answered it?*. No reader, account, organization or address is shown, since nothing recorded names one.
+- **Controls and actions:** the help language; *Show to readers* on a listed search, opening a dialogue whose one field starts from the recorded words for the operator to write as readers will read it — marks and capital restored — and *Show*, which puts it on S-32 at once; *Remove* on a shown search, at once. A search already shown reads *Shown* in place of its action. An operator without `content.publish` sees the lists and no action.
+- **States:** loading — initial; error — recoverable (the read failed, with a retry); **error — permission** (roles holding no content permission); empty, per region (nothing searched in the window; every search found something and nobody sent; nothing shown); pending — a choice or a removal in flight; error — a refused choice in the dialogue, as the api words it (words nobody searched in the window, a sixth search, words shown already), and a refused removal beneath the list, which leaves after a while; success — the list changes.
+- **Validation behaviour:** a search is chosen only from words searched in that language in the window, at most five a language, one per words; the label is 1 to 200 characters. Each choice and removal is a row in the system audit log, read on A-08.
+- **Exits:** the effect is visible on S-32 for a signed-in reader reading in that language.
+- **Use cases:** none of its own; it curates what UC-180's reader is offered.
+- **FRs:** none names it; the decisions are `architecture.md` §12.5.6's task-232 row.
+
 ## 6. Key interaction patterns
 
 Patterns are defined once here and referenced from the screen specifications. This section carries the substance of the specification.
@@ -2848,6 +2866,7 @@ Use case citations reproduce the *Serves* column of §4.4 verbatim. FR citations
 | A-19 | My credentials (operator's own password, second factor, recovery codes) | PA, BO | UC-212 | FR-80 |
 | A-20 | Accept an administrator invitation | PA, BO | UC-87 | FR-75, FR-80 |
 | A-21 | The platform operator (the legal documents' controller) | PA | — | FR-205 |
+| A-23 | What readers search for (the help centre's searches) | PA | — | — (`architecture.md` §12.5.6's task-232 row) |
 | *(global tier)* | User menu — log out | CA | UC-06 | FR-5 |
 | *(inline)* | Re-authentication over preserved context | CA | UC-07 | FR-5 |
 | *(global tier)* | Organization switcher | CA | UC-16 | FR-12 |

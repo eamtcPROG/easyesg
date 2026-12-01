@@ -37019,3 +37019,107 @@ worker, and the change adds no consumer. `packages/contracts` has no unit suite 
 **The island's lock was proven to bite by hand**: with the buttons' `disabled` and `busy` removed, both lock cases
 went red. Removing only the handler's early return left them green — `disabled` is the lock, and the return a second
 guard behind it.
+
+## Task 232 — Searches, recorded and curated · 2026-12-01
+
+The task-227 row (9) had settled the shape: each search's folded words, language and match count, with no identity,
+kept twelve months; A-23 listing the frequent and the unanswered; an operator choosing S-32's *Others searched for*.
+Four things it left were the owner's, asked in one batch before anything was built, each answered with the
+recommended option (`architecture.md` §12.5.6's task-232 row): **when a search is recorded — once its results have
+loaded in a browser**, a client island as the reading is, so a prefetched chip and a crawler record nothing; **how a
+chip reads — as the operator writes it**, from a recorded search, the marks folding took restored, the chip searching
+its label; **what *Nothing here answered it?* does — a field that records what the reader types**, beside the
+unanswered searches, its words dropping *read weekly* and *you are told when yours does*; and **who uses A-23 — the
+content roles, live at once**: read under `content.edit`, chosen and removed under `content.publish`, each on the system
+audit log.
+
+### What landed
+
+- **`searchFolded`** (`packages/i18n`): what one search is as words — marks stripped, cased in the language, space made
+  one. S-32's matching moved onto it, and the api folds every recorded search with it, so the words a page matched and
+  the words A-23 lists are one set of words.
+- **`config.help_search`** and **`config.help_search_chip`** (`1794873600000-help-search.ts`): a row per search or
+  report — `kind`, folded words, language, `matched` exactly where a search has one (a `CHECK`), `searched_at` — naming
+  no reader, with no row security; `esg_app` `SELECT`/`INSERT`, `esg_worker` `SELECT`/`DELETE`, the cookie answers'
+  split. A chip holds its language, the words it was chosen from and its label, unique per words in a language;
+  `esg_app` chooses and removes and nothing updates one.
+- **`platform/content`**: `HelpSearches` records a search or a report in its own request and serves the chosen labels;
+  `ListHelpSearches`, `ChooseHelpSearchChip` and `RemoveHelpSearchChip` behind `HelpSearchConsoleService`, which the
+  module exports for the realm's controller; `PurgeHelpSearches` and its `@RunsDaily` handler at 05:00 — **the content
+  module's first worker half**. A chip is judged in the use case (words searched in that language in the window) and in
+  the store (five a language, one per words, under an advisory lock on the language). Five refusals, worded in the three
+  shared catalogues.
+- **Six routes**: `POST /content/help/searches`, `POST /content/help/unanswered` and `GET /content/help/searches/chosen`
+  (`@Public()`'s fourth kind); `GET /admin/help-searches`, `POST /admin/help-searches/chips` and `DELETE
+  /admin/help-searches/chips/{chipId}`, the two writes declaring `admin.help_search.chip_chosen` and `…chip_removed`.
+- **`packages/contracts`**: the three public aliases, A-23's five, and the log's two actions.
+- **S-32**: `SearchRecording`, the reading's shape, mounted wherever the page holds words and the library was read,
+  with what the page kept; *Others searched for* beneath a member's search — artboard 01 draws it, artboard 02 does not —
+  each chip a link searching its label in the help's language; *Nothing here answered it?* in both readers' right-hand
+  column, a form `action` (the lint's task-96 rule) whose *Send* waits for a word, thanking the reader once sent and
+  keeping the field after a failure.
+- **A-23** (`apps/admin`, `features/platform/help-searches/`): the window and the help language in the header, the
+  language in the address; the chips shown with the words each came from and *Remove*; *Searched most* and *Unanswered*
+  as tables, a row's *Show to readers* opening a dialogue that starts from the recorded words; the actions drawn only for
+  an operator holding `content.publish`. In the navigation after A-03, so a content author's holds both. A-08's log
+  names the two actions.
+- `design_spec.md`: A-23's specification, its rows in the inventory, the navigation, the navigation-patterns table and
+  the traceability table; the count 70 → 71. The api, web, admin and root `CLAUDE.md`.
+
+### Derived, and said so in the row
+
+The 200-character bound; the purge's slot; *Others searched for* for a member alone; A-23's thirty days, fifty rows a
+list and the latest-first ties; *unanswered* as the searches that kept nothing together with the reports; a chip chosen
+only from words searched in the window, five a language; the match count taken as the web's, since the web ran the
+search; a topic narrowed with no words not being a search. **A-23 traces to no requirement**, as A-21 traced to
+FR-205 only because one existed: no FR names curating the help centre's searches, so §5.2 and the traceability table say
+*none* and point at the row rather than borrowing FR-61, whose subject is published content.
+
+### Found on the way
+
+- **Russian folds `й` to `и`** (and `ё` to `е`): stripping marks after NFD takes the breve. It is what S-32 has matched
+  since task 77, and the record now agrees with it — a reader who types *частый* finds what *частыи* finds — so it was
+  kept, not fixed; the api suite's expectations are the folded words for that reason.
+- **`design_spec.md`'s built order** still listed the six destinations built before A-03 … A-06 and said a PA sees six;
+  both sentences were in the table this task had to edit, so they now say what `CONSOLE_DESTINATIONS` holds (eleven).
+
+### Searched for the shape
+
+Every reader of the help library's folding (`help-library.ts` alone; its spec unchanged and green); every daily slot
+(five, all before 05:00 but the notices' 07:00); every list of the navigation's destinations in a spec
+(`console-sections.spec.ts`, `admin-accounts.spec.ts`'s colleague); every assertion of S-32's level-two headings in the
+browser suite (two, both now ending with *Nimic de aici nu v-a răspuns?*).
+
+### Read against
+
+`one-idea-per-file` and `one-kind-per-folder` for every new file: S-32's `centre/` gained its `actions/` kind with its
+first Server Actions, and A-23 is a single-screen root holding `components/ · queries/ · tools/`, its region split
+`section/ · board/ · chips/ · lists/ · choose/ · states/ · shared/`, `shared/` admitting the namespace and the row action
+on its test. `vercel-react-best-practices`' `rerender-` rules in the client files: A-23's two tables memoize their
+columns, and the board memoizes the set of chosen words they depend on, since a set rebuilt per render would rebuild
+both; the card's and the dialogue's handlers go to DOM elements and are not wrapped; the recording island's effect takes
+only primitives. `vercel-composition-patterns` was not needed: no component grew a prop per screen.
+
+### Verified
+
+The change reaches `apps/api` (a migration, two controllers, a consumer), `apps/web`, `apps/admin`, `packages/i18n` and
+`packages/contracts`, so every app's row ran; one suite at a time, dev servers stopped: `pnpm lint`, `pnpm docs:check`
+(the contract's paths 172 → 178, the client modules 268 → 270, the plan files' counts), the five workspaces'
+`typecheck`, the i18n (182), api (3,050), web (2,381) and console (472) unit suites, `pnpm openapi:check` (the contract
+staged first), `pnpm routes:check` (the route tree staged first), `pnpm migrations:check` (69 invariants, both stacks),
+`pnpm e2e` (97 suites, 2,542 tests), `pnpm e2e:worker` (26 — the sixth daily job routed and scheduled at 05:00) and
+`pnpm e2e:web` (441: 440 passed on the first full run). `packages/contracts` has no unit suite of its own.
+
+**Two browser checks went red on what the task added, and both were the page changing under them, not a defect.** The
+*nothing matches* journeys asked `<main>` for its one status region, and the right-hand column's card now holds a second
+— its live region — so they name the empty state by its words with an exact count rather than picking one. And
+`public-header.spec.ts`'s footer case had used S-32's no-match view as a page shorter than a 1,000 px window; the new
+card makes it about 1,270 px, so the window is 1,600 px, still taller than the page, and the case still fails if the
+footer stops filling the column. Both re-run green (24 passed, `--project identity`).
+
+**The two islands were proven to bite by hand**: with *Send*'s `disabled={blank}` removed, the card's *nothing to send*
+case went red; with `SearchRecording`'s ref check removed, strict mode's second effect recorded twice and its first case
+went red. Both restored.
+
+The api suite's `ScheduleTicker` *Scheduling failed* lines are that spec's own *connection lost* case; the browser
+run's `The destination stream closed early.` lines are the abandoned-prefetch shape `apps/web/CLAUDE.md` describes.

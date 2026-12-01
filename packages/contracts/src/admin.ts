@@ -119,6 +119,9 @@ export const SYSTEM_AUDIT_ACTION = {
   /** Task 67.8 — a factor set, the thresholds or the validation rule set published on A-05. */
   ADMIN_RULES_PUBLISHED: 'admin.rules.published',
   ADMIN_METRICS_EXPORTED: 'admin.metrics.exported',
+  /** Task 232 — a search chosen for S-32's *Others searched for* on A-23, and one taken off. */
+  ADMIN_HELP_SEARCH_CHIP_CHOSEN: 'admin.help_search.chip_chosen',
+  ADMIN_HELP_SEARCH_CHIP_REMOVED: 'admin.help_search.chip_removed',
 } as const;
 
 export type SystemAuditAction = (typeof SYSTEM_AUDIT_ACTION)[keyof typeof SYSTEM_AUDIT_ACTION];

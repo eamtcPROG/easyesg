@@ -57,6 +57,8 @@ export const LOG_ACTION_LABEL = {
   [SYSTEM_AUDIT_ACTION.ADMIN_TAXONOMY_MIGRATION_RUN_REVERTED]: 'migrationRunReverted',
   [SYSTEM_AUDIT_ACTION.ADMIN_RULES_PUBLISHED]: 'rulesPublished',
   [SYSTEM_AUDIT_ACTION.ADMIN_METRICS_EXPORTED]: 'metricsExported',
+  [SYSTEM_AUDIT_ACTION.ADMIN_HELP_SEARCH_CHIP_CHOSEN]: 'helpSearchChipChosen',
+  [SYSTEM_AUDIT_ACTION.ADMIN_HELP_SEARCH_CHIP_REMOVED]: 'helpSearchChipRemoved',
 } as const satisfies Record<SystemAuditAction, string>;
 
 export const LOG_OBJECT = {

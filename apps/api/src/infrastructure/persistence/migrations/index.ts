@@ -91,6 +91,7 @@ import { MeteringProgress1794528000000 } from './1794528000000-metering-progress
 import { SupportRequestModule1794614400000 } from './1794614400000-support-request-module';
 import { HelpReading1794700800000 } from './1794700800000-help-reading';
 import { HelpVote1794787200000 } from './1794787200000-help-vote';
+import { HelpSearch1794873600000 } from './1794873600000-help-search';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -202,4 +203,5 @@ export const migrations = [
   SupportRequestModule1794614400000,
   HelpReading1794700800000,
   HelpVote1794787200000,
+  HelpSearch1794873600000,
 ];

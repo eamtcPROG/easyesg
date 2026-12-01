@@ -150,6 +150,10 @@ export const AUDIT_ACTION = {
   ADMIN_RULES_PUBLISHED: 'admin.rules.published',
   /** A-06's metrics exported as a CSV (task 69; FR-81 behaviour 3; 182/56) — a read, recorded by its service. No target. */
   ADMIN_METRICS_EXPORTED: 'admin.metrics.exported',
+  /** A search chosen for S-32's *Others searched for* on A-23 (task 232). The target is the chip. */
+  ADMIN_HELP_SEARCH_CHIP_CHOSEN: 'admin.help_search.chip_chosen',
+  /** A chip taken off S-32 on A-23 (task 232). The target is the chip. */
+  ADMIN_HELP_SEARCH_CHIP_REMOVED: 'admin.help_search.chip_removed',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];

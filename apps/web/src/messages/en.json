@@ -2889,6 +2889,15 @@
         "eyebrow": "Ask us directly",
         "body": "Whether this fits your company is a question a person answers.",
         "languages": "In Romanian, Russian and English"
+      },
+      "others": "Others searched for",
+      "unanswered": {
+        "title": "Nothing here answered it?",
+        "body": "Tell us what you were looking for. We read what readers could not find when we decide which articles to write next. Nothing you send names you — no email address required.",
+        "label": "What were you looking for?",
+        "send": "Send",
+        "sent": "Thank you — it is with the questions we read when we write new articles.",
+        "failed": "It could not be sent just now, so nothing was recorded. Try again in a moment."
       }
     },
     "article": {

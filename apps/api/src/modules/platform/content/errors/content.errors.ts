@@ -99,3 +99,57 @@ export class ContentKindUnknownError extends DomainError {
     super('platform.content.kind_unknown');
   }
 }
+
+/**
+ * S-32's searches and A-23's chips (task 232; §12.5.6's task-232 row) — each names its resolution in its catalogue entry.
+ */
+
+/** Words that fold to nothing — marks or space alone — are no search, and no chip. */
+export class HelpSearchWordsBlankError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('platform.content.search_words_blank');
+  }
+}
+
+/** A chip chosen from words nobody searched in that language in A-23's window (row (4)). */
+export class HelpSearchNotListedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.content.search_not_listed');
+  }
+}
+
+/** A sixth chip in one language. */
+export class HelpSearchChipsFullError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.content.search_chips_full');
+  }
+}
+
+/** A chip chosen from words a chip in that language was chosen from already. */
+export class HelpSearchChipTakenError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.content.search_chip_taken');
+  }
+}
+
+/** A chip removed that is not there — removed already, by this operator or another. */
+export class HelpSearchChipNotFoundError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.NotFound;
+  readonly status = 404;
+
+  constructor() {
+    super('platform.content.search_chip_not_found');
+  }
+}

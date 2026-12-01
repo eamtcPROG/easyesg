@@ -162,6 +162,70 @@ export async function helpReadingCounts(): Promise<Map<string, number>> {
   }
 }
 
+/** S-32's searches whose words end with a run's mark, as recorded (task 232) — oldest first, read as the owner. */
+export async function helpSearchesEndingWith(mark: string): Promise<
+  { readonly kind: string; readonly words: string; readonly locale: string; readonly matched: number | null }[]
+> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ kind: string; words: string; locale: string; matched: number | null }>(
+      `SELECT kind, words, locale, matched FROM config.help_search WHERE words LIKE '%' || $1 ORDER BY searched_at, id`,
+      [mark],
+    );
+    return rows;
+  } finally {
+    await client.end();
+  }
+}
+
+/** One of S-32's *Others searched for* as the table holds it (task 232). */
+export interface HelpSearchChipRow {
+  readonly id: string;
+  readonly locale: string;
+  readonly words: string;
+  readonly label: string;
+  readonly chosen_at: Date;
+}
+
+/**
+ * Puts a language's chips to exactly these, as the owner, and answers the ones it replaced — so a journey starts where it
+ * means to and puts back what another run or an operator chose (task 232).
+ */
+export async function replaceHelpSearchChips(
+  locale: string,
+  chips: readonly Omit<HelpSearchChipRow, 'id' | 'chosen_at'>[] | readonly HelpSearchChipRow[],
+): Promise<HelpSearchChipRow[]> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<HelpSearchChipRow>(
+      `DELETE FROM config.help_search_chip WHERE locale = $1 RETURNING id, locale, words, label, chosen_at`,
+      [locale],
+    );
+    for (const [order, chip] of chips.entries()) {
+      await client.query(
+        `INSERT INTO config.help_search_chip (locale, words, label, chosen_at) VALUES ($1, $2, $3, $4)`,
+        [chip.locale, chip.words, chip.label, 'chosen_at' in chip ? chip.chosen_at : new Date(Date.now() + order)],
+      );
+    }
+    return rows;
+  } finally {
+    await client.end();
+  }
+}
+
+/** Deletes S-32's searches whose words end with a run's mark (task 232). */
+export async function cleanupHelpSearches(mark: string): Promise<void> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    await client.query(`DELETE FROM config.help_search WHERE words LIKE '%' || $1`, [mark]);
+  } finally {
+    await client.end();
+  }
+}
+
 /** This month's votes on an article — the row S-33's *Did this answer your question?* adds to (task 231) — or `null`. */
 export type HelpVoteRow = { readonly yes: number; readonly no: number } | null;
 

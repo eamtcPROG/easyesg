@@ -1,11 +1,14 @@
 import { expect, test, type Locator, type Page } from '../support/test';
 import {
   cleanupAccounts,
+  cleanupHelpSearches,
   cleanupOrganizations,
   cleanupSupportRequests,
   grantMembership,
   helpReadingCounts,
+  helpSearchesEndingWith,
   helpVoteRow,
+  replaceHelpSearchChips,
   setHelpVoteRow,
   supportRequestsFrom,
   verificationTokenFor,
@@ -44,12 +47,14 @@ const ASKS = 'Ce vă cere raportul și ce să pregătiți';
 const ROLES = 'Ce poate face fiecare rol';
 const HELP = 'Centrul de ajutor';
 const ASKED_MOST = 'Întrebate cel mai des luna aceasta';
+const NOTHING_ANSWERED = 'Nimic de aici nu v-a răspuns?';
 /** The api writes the readings it gathered every five seconds (§12.5.6's task-230 row (1)); a little past one interval. */
 const READINGS_WRITTEN_MS = 6_500;
 
 const organizations: string[] = [];
 
 test.afterAll(async () => {
+  await cleanupHelpSearches(RUN_PREFIX);
   await cleanupSupportRequests(RUN_PREFIX);
   await cleanupOrganizations(organizations);
   await cleanupAccounts(RUN_PREFIX);
@@ -109,6 +114,7 @@ test.describe('S-32, the library', () => {
       'Toată biblioteca',
       'Una e să citiți',
       'Întrebați-ne direct',
+      NOTHING_ANSWERED,
     ]);
     // The first-report topic's article, its title the question (the task-227 row (3)).
     await expect(
@@ -150,11 +156,77 @@ test.describe('S-32, the library', () => {
     );
 
     await page.goto('/help?q=nimic-de-gasit');
-    // The inventory's empty state: a status region, its title a line of it rather than a heading.
-    await expect(page.getByRole('main').getByRole('status')).toContainText('Niciun articol nu se potrivește');
+    // The inventory's empty state: a status region, its title a line of it rather than a heading — one of the column's
+    // two since task 232, beside *Nothing here answered it?*'s, so it is named by its words, exactly once.
+    await expect(
+      page.getByRole('main').getByRole('status').filter({ hasText: 'Niciun articol nu se potrivește' }),
+    ).toHaveCount(1);
     await page.getByRole('link', { name: 'Arătați toată biblioteca' }).click();
     await expect(page).toHaveURL(/\/help$/);
     await expect(page.getByRole('region', { name: 'Toată biblioteca' })).toBeVisible();
+  });
+
+  test('records a search once its results have loaded, and what a visitor says nothing answered (the task-232 row)', async ({
+    page,
+  }) => {
+    // Words nobody else searches, so the rows are this run's: a GET form's search is a full load, recorded once.
+    await page.goto(`/help?q=${encodeURIComponent(`Căutare ${RUN_PREFIX}`)}`);
+    await expect(
+      page.getByRole('main').getByRole('status').filter({ hasText: 'Niciun articol nu se potrivește' }),
+    ).toHaveCount(1);
+    await expect
+      .poll(() => helpSearchesEndingWith(RUN_PREFIX), { timeout: 15_000 })
+      .toEqual([{ kind: 'search', words: `cautare ${RUN_PREFIX}`, locale: 'ro', matched: 0 }]);
+
+    // *Nothing here answered it?* starts from the search, and records what is sent with nothing naming the visitor.
+    const card = page.getByRole('region', { name: NOTHING_ANSWERED });
+    const field = card.getByRole('textbox', { name: 'Ce căutați?' });
+    await expect(field).toHaveValue(`Căutare ${RUN_PREFIX}`);
+    await field.fill(`Factura de energie pe care nu o plătim ${RUN_PREFIX}`);
+    await card.getByRole('button', { name: 'Trimiteți' }).click();
+    await expect(card.getByRole('status')).toContainText('Vă mulțumim');
+    await expect(field).toHaveCount(0);
+    expect((await helpSearchesEndingWith(RUN_PREFIX)).at(-1)).toEqual({
+      kind: 'report',
+      words: `factura de energie pe care nu o platim ${RUN_PREFIX}`,
+      locale: 'ro',
+      matched: null,
+    });
+  });
+
+  test('offers a member the searches an operator chose, and a prefetch of one records nothing (the task-232 row (5))', async ({
+    page,
+  }) => {
+    const label = `Energie ${RUN_PREFIX}`;
+    const kept = await replaceHelpSearchChips('ro', [{ locale: 'ro', words: `energie ${RUN_PREFIX}`, label }]);
+    try {
+      // A visitor is shown none: artboard 02 draws no chips.
+      await page.goto('/help');
+      await expect(page.getByText('Alții au căutat')).toHaveCount(0);
+
+      await signedIn(page, 'chips');
+      await page.goto('/help');
+      const chips = page.getByRole('list', { name: 'Alții au căutat' });
+      await expect(chips.getByRole('link')).toHaveText([label]);
+      // Hovered, the chip's page is prefetched — rendered on the server, mounting nothing — so nothing is recorded.
+      await chips.getByRole('link', { name: label }).hover();
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(2_000);
+      expect(await helpSearchesEndingWith(RUN_PREFIX)).not.toContainEqual(
+        expect.objectContaining({ words: `energie ${RUN_PREFIX}` }),
+      );
+
+      // Pressed, it searches its words as written, and that search is recorded.
+      await chips.getByRole('link', { name: label }).click();
+      await page.waitForURL((url) => url.searchParams.get('q') === label);
+      await expect
+        .poll(async () => (await helpSearchesEndingWith(RUN_PREFIX)).filter((row) => row.words === `energie ${RUN_PREFIX}`), {
+          timeout: 15_000,
+        })
+        .toEqual([{ kind: 'search', words: `energie ${RUN_PREFIX}`, locale: 'ro', matched: 0 }]);
+    } finally {
+      await replaceHelpSearchChips('ro', kept);
+    }
   });
 });
 
@@ -370,7 +442,7 @@ test.describe('S-34, writing to support', () => {
     // Artboard 01: the library greets the member by name under the global and workspace tiers, help marked current.
     await expect(page.getByRole('heading', { level: 1, name: `Cu ce vă putem ajuta, ${REGISTERED_DISPLAY_NAME}?` })).toBeVisible();
     // S-33's journeys above have read articles, so *Asked most this month* is drawn beneath the topics (task 230).
-    await expect(sectionHeadings(page)).toHaveText(['Răsfoiți după ce aveți de făcut', ASKED_MOST, 'Întrebați o persoană']);
+    await expect(sectionHeadings(page)).toHaveText(['Răsfoiți după ce aveți de făcut', ASKED_MOST, 'Întrebați o persoană', NOTHING_ANSWERED]);
     await expect(page.getByRole('region', { name: 'Răsfoiți după ce aveți de făcut' }).getByRole('heading', { level: 3 })).toHaveText(
       TOPICS,
     );

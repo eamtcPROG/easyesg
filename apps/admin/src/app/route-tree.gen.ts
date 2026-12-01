@@ -15,6 +15,7 @@ import { Route as RealmRouteImport } from './routes/_realm';
 import { Route as FocusSignInRouteImport } from './routes/_focus/sign-in';
 import { Route as RealmAccountsRouteImport } from './routes/_realm/accounts';
 import { Route as RealmCredentialsRouteImport } from './routes/_realm/credentials';
+import { Route as RealmHelpSearchesRouteImport } from './routes/_realm/help-searches';
 import { Route as RealmIdentityProvidersRouteImport } from './routes/_realm/identity-providers';
 import { Route as RealmLegalControllerRouteImport } from './routes/_realm/legal-controller';
 import { Route as RealmMetricsRouteImport } from './routes/_realm/metrics';
@@ -64,6 +65,11 @@ const RealmAccountsRoute = RealmAccountsRouteImport.update({
 const RealmCredentialsRoute = RealmCredentialsRouteImport.update({
   id: '/credentials',
   path: '/credentials',
+  getParentRoute: () => RealmRoute,
+} as any);
+const RealmHelpSearchesRoute = RealmHelpSearchesRouteImport.update({
+  id: '/help-searches',
+  path: '/help-searches',
   getParentRoute: () => RealmRoute,
 } as any);
 const RealmIdentityProvidersRoute = RealmIdentityProvidersRouteImport.update({
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof FocusSignInRoute;
   '/accounts': typeof RealmAccountsRoute;
   '/credentials': typeof RealmCredentialsRoute;
+  '/help-searches': typeof RealmHelpSearchesRoute;
   '/identity-providers': typeof RealmIdentityProvidersRoute;
   '/legal-controller': typeof RealmLegalControllerRoute;
   '/metrics': typeof RealmMetricsRoute;
@@ -212,6 +219,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof FocusSignInRoute;
   '/accounts': typeof RealmAccountsRoute;
   '/credentials': typeof RealmCredentialsRoute;
+  '/help-searches': typeof RealmHelpSearchesRoute;
   '/identity-providers': typeof RealmIdentityProvidersRoute;
   '/legal-controller': typeof RealmLegalControllerRoute;
   '/metrics': typeof RealmMetricsRoute;
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/_focus/sign-in': typeof FocusSignInRoute;
   '/_realm/accounts': typeof RealmAccountsRoute;
   '/_realm/credentials': typeof RealmCredentialsRoute;
+  '/_realm/help-searches': typeof RealmHelpSearchesRoute;
   '/_realm/identity-providers': typeof RealmIdentityProvidersRoute;
   '/_realm/legal-controller': typeof RealmLegalControllerRoute;
   '/_realm/metrics': typeof RealmMetricsRoute;
@@ -273,6 +282,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/accounts'
     | '/credentials'
+    | '/help-searches'
     | '/identity-providers'
     | '/legal-controller'
     | '/metrics'
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/accounts'
     | '/credentials'
+    | '/help-searches'
     | '/identity-providers'
     | '/legal-controller'
     | '/metrics'
@@ -331,6 +342,7 @@ export interface FileRouteTypes {
     | '/_focus/sign-in'
     | '/_realm/accounts'
     | '/_realm/credentials'
+    | '/_realm/help-searches'
     | '/_realm/identity-providers'
     | '/_realm/legal-controller'
     | '/_realm/metrics'
@@ -403,6 +415,13 @@ declare module '@tanstack/react-router' {
       path: '/credentials';
       fullPath: '/credentials';
       preLoaderRoute: typeof RealmCredentialsRouteImport;
+      parentRoute: typeof RealmRoute;
+    };
+    '/_realm/help-searches': {
+      id: '/_realm/help-searches';
+      path: '/help-searches';
+      fullPath: '/help-searches';
+      preLoaderRoute: typeof RealmHelpSearchesRouteImport;
       parentRoute: typeof RealmRoute;
     };
     '/_realm/identity-providers': {
@@ -577,6 +596,7 @@ const FocusRouteWithChildren = FocusRoute._addFileChildren(FocusRouteChildren);
 interface RealmRouteChildren {
   RealmAccountsRoute: typeof RealmAccountsRoute;
   RealmCredentialsRoute: typeof RealmCredentialsRoute;
+  RealmHelpSearchesRoute: typeof RealmHelpSearchesRoute;
   RealmIdentityProvidersRoute: typeof RealmIdentityProvidersRoute;
   RealmLegalControllerRoute: typeof RealmLegalControllerRoute;
   RealmMetricsRoute: typeof RealmMetricsRoute;
@@ -603,6 +623,7 @@ interface RealmRouteChildren {
 const RealmRouteChildren: RealmRouteChildren = {
   RealmAccountsRoute: RealmAccountsRoute,
   RealmCredentialsRoute: RealmCredentialsRoute,
+  RealmHelpSearchesRoute: RealmHelpSearchesRoute,
   RealmIdentityProvidersRoute: RealmIdentityProvidersRoute,
   RealmLegalControllerRoute: RealmLegalControllerRoute,
   RealmMetricsRoute: RealmMetricsRoute,

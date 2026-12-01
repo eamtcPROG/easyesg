@@ -998,7 +998,12 @@
       "nothing_to_revert": "Elementul nu are o versiune anterioară la care să revină, așa că nimic nu s-a schimbat. Pentru a-l modifica, salvați o ciornă nouă.",
       "locale_registration_invalid": "Lista de limbi nu conține româna sau numește o limbă fără traducerea interfeței în această versiune, așa că nu a fost salvată. Păstrați româna și alegeți doar dintre limbile disponibile.",
       "locale_registration_changed": "Un coleg a schimbat limbile oferite după ce le-ați deschis, așa că modificarea dumneavoastră nu a fost salvată. Reîncărcați consola și refaceți alegerea.",
-      "kind_unknown": "Nu există un asemenea fel de conținut, așa că nimic nu s-a schimbat. Reîncărcați consola și alegeți un element din listă."
+      "kind_unknown": "Nu există un asemenea fel de conținut, așa că nimic nu s-a schimbat. Reîncărcați consola și alegeți un element din listă.",
+      "search_words_blank": "După ce spațiile și diacriticele sunt lăsate deoparte, nu rămâne nimic de căutat, așa că nu s-a înregistrat nimic. Scrieți cel puțin un cuvânt.",
+      "search_not_listed": "Nimeni nu a căutat aceste cuvinte în această limbă în ultimele 30 de zile, așa că nu pot fi arătate cititorilor. Alegeți o căutare din listele de pe această pagină.",
+      "search_chips_full": "Cititorilor acestei limbi li se arată deja cinci căutări, așa că aceasta nu a fost adăugată. Eliminați una înainte de a alege alta.",
+      "search_chip_taken": "O căutare cu aceste cuvinte este deja arătată cititorilor acestei limbi, așa că nu a fost adăugată din nou. Dacă formularea trebuie schimbată, eliminați-o pe cea arătată și alegeți-o din nou.",
+      "search_chip_not_found": "Această căutare nu mai este arătată cititorilor — a fost deja eliminată. Reîncărcați pagina ca să vedeți ce se arată acum."
     },
     "taxonomy": {
       "candidate_not_found": "Versiunea aceasta nu se află printre cele livrate și neînregistrate, așa că nu a fost înregistrată. Reîncărcați consola pentru lista versiunilor disponibile.",

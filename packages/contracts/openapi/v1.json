@@ -7441,7 +7441,9 @@
                 "admin.taxonomy.migration_run_retried",
                 "admin.taxonomy.migration_run_reverted",
                 "admin.rules.published",
-                "admin.metrics.exported"
+                "admin.metrics.exported",
+                "admin.help_search.chip_chosen",
+                "admin.help_search.chip_removed"
               ],
               "type": "string"
             }
@@ -9287,6 +9289,183 @@
         ]
       }
     },
+    "/api/v1/admin/help-searches": {
+      "get": {
+        "description": "The last 30 days in Chișinău, for one help language: the searches made most often, those that kept no article together with what readers sent as not answered, each grouped by its words, and the searches chosen for *Others searched for*. No reader is named: nothing recorded names one.",
+        "operationId": "AdminHelpSearchesController_read",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "description": "The help language to read.",
+            "schema": {
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A-23’s read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/HelpSearchConsoleResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No language, or one the platform does not publish in, was asked for."
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "What readers of the help centre searched for",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/help-searches/chips": {
+      "post": {
+        "description": "A search readers made in that language in the last 30 days, shown to signed-in readers of the help centre beneath its search as the operator writes it — at once, with no review. At most five a language. Recorded in the system audit log.",
+        "operationId": "AdminHelpSearchesController_choose",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseHelpSearchChipRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The chip, now shown.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/HelpSearchChipDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The words or the label are blank or longer than 200 characters, or the language is not one published in (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "Nobody searched those words in that language in the last 30 days, the language shows five already, or a chip shows those words already (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Show a search as one of *Others searched for*",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/help-searches/chips/{chipId}": {
+      "delete": {
+        "description": "Readers stop seeing it at once. Recorded in the system audit log.",
+        "operationId": "AdminHelpSearchesController_remove",
+        "parameters": [
+          {
+            "name": "chipId",
+            "required": true,
+            "in": "path",
+            "description": "The chip.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No chip has that id — removed already (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Stop showing a search as one of *Others searched for*",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/api/v1/admin/taxonomy": {
       "get": {
         "description": "Task 67.21.",
@@ -10666,6 +10845,125 @@
           }
         },
         "summary": "The help articles read most this month",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/help/searches": {
+      "post": {
+        "description": "UC-180. The reader’s words, the language the help was read in and how many articles the search kept — posted once the results have loaded in a browser, so a prefetch or a crawler records nothing. Naming no reader; the words are kept folded for twelve months, for operators to see what readers look for.",
+        "operationId": "ContentController_recordSearch",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordHelpSearchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The search is recorded."
+          },
+          "400": {
+            "description": "The words are blank or longer than 200 characters, the language is not one published in, or the count is not a whole number (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Record a search of the help centre",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/help/unanswered": {
+      "post": {
+        "description": "UC-180. What a reader was looking for and did not find, sent from *Nothing here answered it?*. Naming no reader; kept, folded, with the searches that kept nothing, for twelve months.",
+        "operationId": "ContentController_reportUnanswered",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportUnansweredSearchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "It is recorded."
+          },
+          "400": {
+            "description": "The words are blank or longer than 200 characters, or the language is not one published in (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Say what the help centre did not answer",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/help/searches/chosen": {
+      "get": {
+        "description": "UC-180. Up to five searches an operator chose for this language, as they wrote them, in the order chosen — each what its chip reads and searches for. None chosen answers an empty list.",
+        "operationId": "ContentController_chosenSearches",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "description": "The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`.",
+            "schema": {
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The chosen searches, in order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ChosenHelpSearchResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No language, or one the platform does not publish in, was asked for."
+          }
+        },
+        "summary": "The searches shown as *Others searched for*",
         "tags": [
           "content"
         ]
@@ -17768,7 +18066,9 @@
               "admin.taxonomy.migration_run_retried",
               "admin.taxonomy.migration_run_reverted",
               "admin.rules.published",
-              "admin.metrics.exported"
+              "admin.metrics.exported",
+              "admin.help_search.chip_chosen",
+              "admin.help_search.chip_removed"
             ],
             "description": "What happened."
           },
@@ -19387,6 +19687,180 @@
           "expectedRevision"
         ]
       },
+      "FrequentSearchDto": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "description": "The words, folded — marks stripped, lower-cased, spaces made one."
+          },
+          "searches": {
+            "type": "number",
+            "description": "How many times the words were searched in the window."
+          },
+          "latestMatched": {
+            "type": "number",
+            "description": "How many articles the latest of those searches kept."
+          },
+          "lastSearchedAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds of the latest of those searches."
+          }
+        },
+        "required": [
+          "words",
+          "searches",
+          "latestMatched",
+          "lastSearchedAt"
+        ]
+      },
+      "UnansweredSearchDto": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "description": "The words, folded — marks stripped, lower-cased, spaces made one."
+          },
+          "times": {
+            "type": "number",
+            "description": "How many times in the window the words were searched and kept nothing, or sent as not answered."
+          },
+          "reports": {
+            "type": "number",
+            "description": "How many of those a reader sent from *Nothing here answered it?*."
+          },
+          "lastSearchedAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds of the latest of them."
+          }
+        },
+        "required": [
+          "words",
+          "times",
+          "reports",
+          "lastSearchedAt"
+        ]
+      },
+      "HelpSearchChipDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The chip’s id, which removing it names."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ],
+            "description": "The help language whose readers see it."
+          },
+          "words": {
+            "type": "string",
+            "description": "The recorded words it was chosen from, folded."
+          },
+          "label": {
+            "type": "string",
+            "description": "What the chip reads, as the operator wrote it, and what it searches for."
+          },
+          "chosenAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds when it was chosen."
+          }
+        },
+        "required": [
+          "id",
+          "locale",
+          "words",
+          "label",
+          "chosenAt"
+        ]
+      },
+      "HelpSearchConsoleResponseDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ],
+            "description": "The help language read."
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The window’s first day, in Chișinău — the 29th before today."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "The window’s last day, in Chișinău — today."
+          },
+          "frequent": {
+            "description": "Searches grouped by their words, most first, at most 50.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FrequentSearchDto"
+            }
+          },
+          "unanswered": {
+            "description": "Searches that kept nothing, and what readers sent as not answered, grouped by words, most first, at most 50.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UnansweredSearchDto"
+            }
+          },
+          "chips": {
+            "description": "The chips S-32 shows in this language, in the order chosen.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HelpSearchChipDto"
+            }
+          }
+        },
+        "required": [
+          "locale",
+          "from",
+          "to",
+          "frequent",
+          "unanswered",
+          "chips"
+        ]
+      },
+      "ChooseHelpSearchChipRequestDto": {
+        "type": "object",
+        "properties": {
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ],
+            "description": "The help language whose readers will see it."
+          },
+          "words": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The recorded words it is chosen from, as A-23 lists them — searched in that language in the last 30 days."
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What the chip reads, and what pressing it searches for."
+          }
+        },
+        "required": [
+          "locale",
+          "words",
+          "label"
+        ]
+      },
       "RegisteredVersionResponseDto": {
         "type": "object",
         "properties": {
@@ -20505,6 +20979,70 @@
         },
         "required": [
           "answer"
+        ]
+      },
+      "RecordHelpSearchDto": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What the reader searched for, as typed."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ],
+            "description": "The language the help was read in when the reader searched."
+          },
+          "matched": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How many articles the search kept."
+          }
+        },
+        "required": [
+          "words",
+          "locale",
+          "matched"
+        ]
+      },
+      "ReportUnansweredSearchDto": {
+        "type": "object",
+        "properties": {
+          "words": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "What the reader was looking for, in their own words."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ],
+            "description": "The language the help was read in."
+          }
+        },
+        "required": [
+          "words",
+          "locale"
+        ]
+      },
+      "ChosenHelpSearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "description": "What the chip reads, and what pressing it searches for."
+          }
+        },
+        "required": [
+          "label"
         ]
       },
       "PlanCopyResponseDto": {

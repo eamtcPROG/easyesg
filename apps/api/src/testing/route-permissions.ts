@@ -218,6 +218,10 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // Task 231: a vote names no reader either, and its counts are the article's.
   'POST /content/help/articles/:key/votes': PERMISSION.PUBLIC,
   'GET /content/help/articles/:key/votes': PERMISSION.PUBLIC,
+  // Task 232: a search and *Nothing here answered it?* name no reader either; the chosen searches are the operators'.
+  'POST /content/help/searches': PERMISSION.PUBLIC,
+  'POST /content/help/unanswered': PERMISSION.PUBLIC,
+  'GET /content/help/searches/chosen': PERMISSION.PUBLIC,
   // Task 252: the locales offered — a visitor chooses a language too, so the same fourth kind.
   'GET /locales': PERMISSION.PUBLIC,
   // Task 223: the cookie banner's answer — a visitor's with no session, a member's with theirs.
@@ -316,6 +320,10 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /admin/content/publication': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   'POST /admin/content/:kind/:key/reversion': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   'PUT /admin/content/locale-registration': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
+  // Task 232: A-23 — read by the content roles, its chips chosen and removed by a publisher.
+  'GET /admin/help-searches': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_EDIT),
+  'POST /admin/help-searches/chips': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
+  'DELETE /admin/help-searches/chips/:chipId': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   // ── A-04 (tasks 67.21, 67.22, 67.6): versions, mappings, adoption, exposure and EFRAG's label diff.
   'GET /admin/taxonomy': platformAdministratorsWith(ADMIN_PERMISSION.TAXONOMY_MANAGE),
   'POST /admin/taxonomy/versions': platformAdministratorsWith(ADMIN_PERMISSION.TAXONOMY_MANAGE),

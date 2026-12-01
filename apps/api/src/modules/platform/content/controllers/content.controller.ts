@@ -5,11 +5,13 @@ import { LOCALE_ENUM } from '@api/app/constants/locale.constants';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { Public } from '@api/app/decorators/public.decorator';
 import { HelpArticleSummaryResponseDto } from '../dto/help-article-summary.response.dto';
+import { ChosenHelpSearchResponseDto, RecordHelpSearchDto, ReportUnansweredSearchDto } from '../dto/help-search.dto';
 import { HelpArticleVotesResponseDto, VoteHelpArticleDto } from '../dto/help-article-votes.dto';
 import { HelpArticleResponseDto } from '../dto/help-article.response.dto';
 import { HelpTopicResponseDto } from '../dto/help-topic.response.dto';
 import { PlanCopyResponseDto } from '../dto/plan-copy.response.dto';
 import { ContentService } from '../services/content.service';
+import { HelpSearches } from '../services/help-searches.service';
 
 const LOCALE_QUERY = {
   name: 'locale',
@@ -36,8 +38,8 @@ const NO_LOCALE = { status: 400, description: 'No language, or one the platform 
  * **Limited as generic unauthenticated traffic** at the edge (182/45; §12.5.6's limits table), which task 71.1
  * enforces; nothing here keys a window by address, since until task 71 the address is the proxy's.
  *
- * **Two writes**: S-33's reading (task 230) and its vote (task 231), each naming no reader and so reading no session
- * either — `@Public()` is the right marker for them, not `@AdmitsVisitor` (§12.5.6's task-230 row (2), task-231 row (2)).
+ * **Four writes**: S-33's reading (task 230) and its vote (task 231), and S-32's search and *Nothing here answered it?*
+ * (task 232), each naming no reader and so reading no session either — `@Public()` is the right marker for them, not `@AdmitsVisitor` (§12.5.6's task-230 row (2), task-231 row (2)).
  * Not throttled here, for the cookie choice's reason: the web posts from its own server, so every reader arrives from
  * one address.
  *
@@ -48,7 +50,10 @@ const NO_LOCALE = { status: 400, description: 'No language, or one the platform 
 @Controller('content')
 @Public()
 export class ContentController {
-  constructor(private readonly content: ContentService) {}
+  constructor(
+    private readonly content: ContentService,
+    private readonly searches: HelpSearches,
+  ) {}
 
   @Get('help/topics')
   @ApiOperation({
@@ -170,6 +175,59 @@ export class ContentController {
     @Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale,
   ): Promise<HelpArticleSummaryResponseDto[]> {
     return (await this.content.mostRead({ locale })).map((article) => new HelpArticleSummaryResponseDto(article));
+  }
+
+  @Post('help/searches')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Record a search of the help centre',
+    description:
+      'UC-180. The reader’s words, the language the help was read in and how many articles the search kept — posted ' +
+      'once the results have loaded in a browser, so a prefetch or a crawler records nothing. Naming no reader; the ' +
+      'words are kept folded for twelve months, for operators to see what readers look for.',
+  })
+  @ApiResponse({ status: 204, description: 'The search is recorded.' })
+  @ApiResponse({
+    status: 400,
+    description: 'The words are blank or longer than 200 characters, the language is not one published in, or the count is not a whole number (problem type validation-failed).',
+    content: { 'application/problem+json': {} },
+  })
+  async recordSearch(@Body() body: RecordHelpSearchDto): Promise<void> {
+    await this.searches.record(body);
+  }
+
+  @Post('help/unanswered')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Say what the help centre did not answer',
+    description:
+      'UC-180. What a reader was looking for and did not find, sent from *Nothing here answered it?*. Naming no reader; ' +
+      'kept, folded, with the searches that kept nothing, for twelve months.',
+  })
+  @ApiResponse({ status: 204, description: 'It is recorded.' })
+  @ApiResponse({
+    status: 400,
+    description: 'The words are blank or longer than 200 characters, or the language is not one published in (problem type validation-failed).',
+    content: { 'application/problem+json': {} },
+  })
+  async reportUnanswered(@Body() body: ReportUnansweredSearchDto): Promise<void> {
+    await this.searches.report(body);
+  }
+
+  @Get('help/searches/chosen')
+  @ApiOperation({
+    summary: 'The searches shown as *Others searched for*',
+    description:
+      'UC-180. Up to five searches an operator chose for this language, as they wrote them, in the order chosen — each ' +
+      'what its chip reads and searches for. None chosen answers an empty list.',
+  })
+  @ApiQuery(LOCALE_QUERY)
+  @ApiListResponse(ChosenHelpSearchResponseDto, { status: 200, description: 'The chosen searches, in order.' })
+  @ApiResponse(NO_LOCALE)
+  async chosenSearches(
+    @Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale,
+  ): Promise<ChosenHelpSearchResponseDto[]> {
+    return (await this.searches.chosen({ locale })).map((label) => new ChosenHelpSearchResponseDto(label));
   }
 
   @Get('plans')

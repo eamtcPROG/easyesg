@@ -14,6 +14,7 @@ import { AdminRulesController } from './controllers/admin-rules.controller';
 import { ConfigurationModule } from '@api/modules/platform/configuration/configuration.module';
 import { AdminTaxonomyController } from './controllers/admin-taxonomy.controller';
 import { AdminContentController } from './controllers/admin-content.controller';
+import { AdminHelpSearchesController } from './controllers/admin-help-searches.controller';
 import { AdminReadOnly } from '@api/infrastructure/persistence/admin-readonly';
 import { AdminAccountStoreRepository } from '@api/infrastructure/persistence/platform/admin-account-store.repository';
 import { AdminCredentialStoreRepository } from '@api/infrastructure/persistence/platform/admin-credential-store.repository';
@@ -478,6 +479,7 @@ const workerProviders: Provider[] = [AdminInvitationEmailHandler];
           AdminNotificationCategoriesController,
           AdminLegalControllerController,
           AdminContentController,
+          AdminHelpSearchesController,
           AdminTaxonomyController,
           AdminMigrationRunsController,
           AdminRulesController,

@@ -2889,6 +2889,15 @@
         "eyebrow": "Întrebați-ne direct",
         "body": "Dacă platforma se potrivește companiei dumneavoastră vă spune o persoană.",
         "languages": "În română, rusă și engleză"
+      },
+      "others": "Alții au căutat",
+      "unanswered": {
+        "title": "Nimic de aici nu v-a răspuns?",
+        "body": "Spuneți-ne ce căutați. Citim ce nu au găsit cititorii atunci când hotărâm ce articole scriem în continuare. Nimic din ce trimiteți nu vă numește — nu este nevoie de adresa de e-mail.",
+        "label": "Ce căutați?",
+        "send": "Trimiteți",
+        "sent": "Vă mulțumim — se află printre întrebările pe care le citim când scriem articole noi.",
+        "failed": "Nu s-a putut trimite acum, așa că nu s-a înregistrat nimic. Încercați din nou peste câteva momente."
       }
     },
     "article": {

@@ -137,13 +137,15 @@ test.describe('the public footer', () => {
   });
 
   test('sits at the foot of the window on a page shorter than it', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 1000 });
+    // Taller than the page below: since task 232 the visitor's right-hand column ends with *Nothing here answered it?*,
+    // which brings this page to about 1,270 px at this width, so a 1,000 px window no longer holds it.
+    await page.setViewportSize({ width: 1440, height: 1600 });
     // A search that matches nothing: `/` since task 74.3 and the whole library since task 77 are longer than any window,
-    // and this is the help centre's frame with nothing but its heading, its filter and two short notices in it.
+    // and this is the help centre's frame with nothing but its heading, its filter, a notice and the right-hand column.
     await page.goto('/help?q=nimic-de-gasit');
     const box = await page.getByRole('contentinfo').boundingBox();
     expect(box).not.toBeNull();
     // The column fills the window and the footer takes the space left over above it, so its edge is the window's.
-    expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(1000);
+    expect(Math.round((box?.y ?? 0) + (box?.height ?? 0))).toBe(1600);
   });
 });

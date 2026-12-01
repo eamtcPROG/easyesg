@@ -1,0 +1,59 @@
+import type { UnansweredSearch } from '@easyesg/contracts';
+import { COLUMN_ALIGN, DataTable } from '@easyesg/ui';
+import { useMemo } from 'react';
+import { useFormatter, useTranslations } from 'use-intl';
+import { ChooseAction } from '../shared/choose-action';
+import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
+
+/**
+ * What readers did not find over the window (task 232; the task-232 row (3), (4)): searches that kept no article, and
+ * what readers sent from *Nothing here answered it?*, grouped by their words, most first — the second count saying how
+ * many a reader sent. In the api's order, which is the ranking.
+ */
+export function UnansweredSearches({
+  rows,
+  chosen,
+  onChoose,
+}: {
+  readonly rows: readonly UnansweredSearch[];
+  readonly chosen: ReadonlySet<string>;
+  readonly onChoose: ((words: string) => void) | null;
+}) {
+  const t = useTranslations(`${HELP_SEARCHES_MESSAGES}.unanswered`);
+  const format = useFormatter();
+
+  const columns = useMemo(
+    () => [
+      { key: 'words', header: t('columns.words'), cell: (row: UnansweredSearch) => row.words },
+      { key: 'times', header: t('columns.times'), align: COLUMN_ALIGN.END, cell: (row: UnansweredSearch) => row.times },
+      { key: 'reports', header: t('columns.reports'), align: COLUMN_ALIGN.END, cell: (row: UnansweredSearch) => row.reports },
+      {
+        key: 'last',
+        header: t('columns.last'),
+        cell: (row: UnansweredSearch) => format.dateTime(row.lastSearchedAt, 'stamp'),
+      },
+      {
+        key: 'action',
+        header: t('columns.action'),
+        cell: (row: UnansweredSearch) => (
+          <ChooseAction words={row.words} shown={chosen.has(row.words)} onChoose={onChoose} />
+        ),
+      },
+    ],
+    [t, format, chosen, onChoose],
+  );
+
+  return (
+    <section aria-labelledby="help-searches-unanswered" className="flex flex-col gap-[var(--space-3)]">
+      <h2 id="help-searches-unanswered" className="t-heading-3">
+        {t('title')}
+      </h2>
+      <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
+      {rows.length === 0 ? (
+        <p className="t-body text-[var(--text-muted)]">{t('empty')}</p>
+      ) : (
+        <DataTable caption={t('caption')} columns={columns} rows={rows} rowKey={(row) => row.words} />
+      )}
+    </section>
+  );
+}
