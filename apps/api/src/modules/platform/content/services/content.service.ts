@@ -4,13 +4,16 @@ import { CONTENT_FALLBACK_REPORTER, type ContentFallbackReporter } from '@api/co
 import { DISCLOSURE_LABELS, type DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import { CONTENT_KIND, type ContentKind, contentKey } from '../constants/content.constants';
 import { MOST_READ_DAYS, MOST_READ_LIMIT } from '../constants/help-reading.constants';
+import type { HelpVoteAnswer } from '../constants/help-vote.constants';
 import type { HelpArticle, HelpArticleText } from '../domain/help-article';
+import type { ShownVotes } from '../domain/help-vote';
 import type { HelpTopic, HelpTopicText } from '../domain/help-topic';
 import { mostRead, mostReadFrom } from '../domain/most-read';
 import type { PlanCopy, PlanCopyText } from '../domain/plan-copy';
 import { type ContentItem, type ServedItem, itemsNamed } from '../domain/served-items';
 import { HelpArticleNotFoundError } from '../errors/content.errors';
 import { HelpReadings } from './help-readings.service';
+import { HelpVotes } from './help-votes.service';
 import { PublishedContentReader } from './published-content-reader.service';
 
 /** A field an article is about, named in the language the article is served in (task 229). */
@@ -42,6 +45,7 @@ export class ContentService {
     @Inject(CONTENT_FALLBACK_REPORTER) private readonly fallbacks: ContentFallbackReporter,
     @Inject(DISCLOSURE_LABELS) private readonly labels: Pick<DisclosureLabelResolver, 'label'>,
     private readonly readings: HelpReadings,
+    private readonly votes: HelpVotes,
   ) {}
 
   helpTopics(input: { readonly locale: Locale }): readonly ServedItem<HelpTopic, HelpTopicText>[] {
@@ -67,13 +71,36 @@ export class ContentService {
 
   /**
    * S-33's reading, counted (task 230; §12.5.6's task-230 row (2)) — **only for an article in force**, so a caller with no
-   * session cannot add a row for a key nobody publishes. Any language's library holds every article in force, so the
-   * source locale's is asked; nothing is shown, so nothing is reported to the translation queue.
+   * session cannot add a row for a key nobody publishes.
    */
   countReading(input: { readonly key: string }): void {
+    this.requireInForce(input);
+    this.readings.count(input);
+  }
+
+  /**
+   * S-33's vote, counted in its own request (task 231; §12.5.6's task-231 row (2)) — **only for an article in force**, the
+   * reading's rule — and answered with the month's counts after it, as a reader may see them (row (3)).
+   */
+  vote(input: { readonly key: string; readonly answer: HelpVoteAnswer }): Promise<ShownVotes> {
+    this.requireInForce(input);
+    return this.votes.record(input);
+  }
+
+  /** The article's votes this month, as a reader may see them — an article not in force has none to show. */
+  articleVotes(input: { readonly key: string }): Promise<ShownVotes> {
+    this.requireInForce(input);
+    return this.votes.shown(input);
+  }
+
+  /**
+   * Refuses a key no article in force carries, so a caller with no session can add a row only for an item in force. Any
+   * language's library holds every article in force, so the source locale's is asked; nothing is shown, so nothing is
+   * reported to the translation queue.
+   */
+  private requireInForce(input: { readonly key: string }): void {
     const { items } = this.published.helpArticles({ locale: SOURCE_LOCALE });
     if (!items.some((item) => item.key === input.key)) throw new HelpArticleNotFoundError();
-    this.readings.count(input);
   }
 
   /**

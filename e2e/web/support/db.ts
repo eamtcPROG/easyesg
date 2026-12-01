@@ -162,6 +162,43 @@ export async function helpReadingCounts(): Promise<Map<string, number>> {
   }
 }
 
+/** This month's votes on an article — the row S-33's *Did this answer your question?* adds to (task 231) — or `null`. */
+export type HelpVoteRow = { readonly yes: number; readonly no: number } | null;
+
+const THIS_VOTE_MONTH = `date_trunc('month', now() AT TIME ZONE 'Europe/Chisinau')::date`;
+
+/** Reads this month's votes on an article as the owner, as the suite reads every table it checks (task 231). */
+export async function helpVoteRow(key: string): Promise<HelpVoteRow> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ yes: string; no: string }>(
+      `SELECT yes::text, no::text FROM config.help_vote WHERE article_key = $1 AND month = ${THIS_VOTE_MONTH}`,
+      [key],
+    );
+    return rows.length === 0 ? null : { yes: Number(rows[0].yes), no: Number(rows[0].no) };
+  } finally {
+    await client.end();
+  }
+}
+
+/** Puts this month's votes on an article to a row — or none — as the owner, so a journey starts and ends where it means to. */
+export async function setHelpVoteRow(key: string, row: HelpVoteRow): Promise<void> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    await client.query(`DELETE FROM config.help_vote WHERE article_key = $1 AND month = ${THIS_VOTE_MONTH}`, [key]);
+    if (row !== null) {
+      await client.query(
+        `INSERT INTO config.help_vote (article_key, month, yes, no) VALUES ($1, ${THIS_VOTE_MONTH}, $2, $3)`,
+        [key, row.yes, row.no],
+      );
+    }
+  } finally {
+    await client.end();
+  }
+}
+
 /** Every support request a run sent or recorded, by its sender's prefix, and the mail each queued (task 77). */
 export async function cleanupSupportRequests(prefix: string): Promise<void> {
   const client = new Client(asOwner());

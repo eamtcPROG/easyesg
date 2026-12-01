@@ -1,7 +1,7 @@
 # Tasks
 
 **What is left, in the order it will be delivered.** The closed rows are in
-[archived_tasks.md](archived_tasks.md) — 208 numbers and 321 of them — and moving them out is what
+[archived_tasks.md](archived_tasks.md) — 209 numbers and 322 of them — and moving them out is what
 lets this file answer *what is left* without a reader filtering a third of it away first.
 
 The order is the **Stage** sequence below, authored 12 Sep 2026 and **independent of the task
@@ -165,7 +165,6 @@ Closed 24 Aug 2026: `design_spec.md` **OQ-12** (screens `S-29 … S-34`, the **V
 
 | # | Name | Scope | Description | Expected result | Related documents | Covered FR | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **231** | **Did this answer your question** | api+web | **Appended 31 Oct 2026** (project owner; `architecture.md` §12.5.6's task-227 row (1)). Row (8): a vote, *yes* or *no*, per article and month, nothing kept in the browser; S-33's question at the article's foot, its counts once the month has 20 votes, and *no* offering *Write to support* | A vote is counted once per press and locks the buttons; counts appear from the twentieth | S-33 · arch §12.5.6 | — | TODO |
 | **232** | **Searches, recorded and curated** | api+web+admin+worker | **Appended 31 Oct 2026** (project owner; `architecture.md` §12.5.6's task-227 row (1)). Row (9): each search's folded words, language and match count, with no identity, kept 12 months and purged by the worker; A-23 in the console listing the frequent and the unanswered and letting an operator choose S-32's *Others searched for*; S-32's chips and *Nothing here answered it?* | A search is recorded with nothing naming its reader; only chosen searches reach S-32 | S-32 · A-23 · arch §12.5.6 | — | TODO |
 | **233** | **The platform's status** | api+web+admin+config | **Appended 31 Oct 2026** (project owner; `architecture.md` §12.5.6's task-227 row (1)). Row (10): a store artefact holding the state, a message in each language and planned maintenance, published on A-24 in the console with the store's revision check; S-32's *Platform status* with the day it was published | An operator's publication reaches S-32 at once, in three languages | S-32 · A-24 · AD-4 · arch §12.5.6 | — | TODO |
 | **234** | **Downloads** | api+web+config | **Appended 31 Oct 2026** (project owner; `architecture.md` §12.5.6's task-227 row (1)). Row (11): a store artefact per download — its title, format and length in each language — its file per language in object storage, seeded from `config/`; the column's *Take away with you* and *Free to download*; the three files written for each language, provisional until the owner reviews them | Nine files downloadable from S-32, each in its language | S-32 · arch §12.5.6 | — | TODO |

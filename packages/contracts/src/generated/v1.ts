@@ -3371,6 +3371,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/content/help/articles/{key}/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A help article’s votes this month
+         * @description UC-181. How many said the article answered their question this calendar month in Chișinău, of how many voted — both `null` until the month has 20 votes.
+         */
+        get: operations["ContentController_articleVotes"];
+        put?: never;
+        /**
+         * Answer whether a help article answered the question
+         * @description UC-181. One vote, *yes* or *no*, added to the article’s count for this calendar month in Chișinău, naming no reader. Answered with the month’s counts after it — both `null` until the month has 20 votes.
+         */
+        post: operations["ContentController_vote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content/help/most-read": {
         parameters: {
             query?: never;
@@ -7314,6 +7338,19 @@ export interface components {
             sections: components["schemas"]["HelpArticleSectionDto"][];
             /** @description The articles it names to read next, in order — each in force; one that is not is left out. */
             related: components["schemas"]["HelpArticleLinkDto"][];
+        };
+        HelpArticleVotesResponseDto: {
+            /** @description How many said it answered their question this calendar month in Chișinău; `null` until the month has 20 votes. */
+            yes: number | null;
+            /** @description How many voted this calendar month in Chișinău, yes and no; `null` until there are 20. */
+            votes: number | null;
+        };
+        VoteHelpArticleDto: {
+            /**
+             * @description Whether the article answered the reader’s question.
+             * @enum {string}
+             */
+            answer: "yes" | "no";
         };
         PlanCopyResponseDto: {
             /**
@@ -15602,6 +15639,85 @@ export interface operations {
         responses: {
             /** @description The reading will be counted. */
             204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No article is in force under that key; nothing is counted (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ContentController_articleVotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article’s key, as the library lists it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The month’s counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["HelpArticleVotesResponseDto"];
+                    };
+                };
+            };
+            /** @description No article is in force under that key (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ContentController_vote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article’s key, as the library lists it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteHelpArticleDto"];
+            };
+        };
+        responses: {
+            /** @description The vote is counted; the month’s counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["HelpArticleVotesResponseDto"];
+                    };
+                };
+            };
+            /** @description The answer is neither yes nor no (problem type validation-failed). */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

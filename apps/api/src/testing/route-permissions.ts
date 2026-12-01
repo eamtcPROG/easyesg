@@ -215,6 +215,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // Task 230: a reading names no reader, so its post reads no session either; the most-read set is the library's.
   'POST /content/help/articles/:key/readings': PERMISSION.PUBLIC,
   'GET /content/help/most-read': PERMISSION.PUBLIC,
+  // Task 231: a vote names no reader either, and its counts are the article's.
+  'POST /content/help/articles/:key/votes': PERMISSION.PUBLIC,
+  'GET /content/help/articles/:key/votes': PERMISSION.PUBLIC,
   // Task 252: the locales offered — a visitor chooses a language too, so the same fourth kind.
   'GET /locales': PERMISSION.PUBLIC,
   // Task 223: the cookie banner's answer — a visitor's with no session, a member's with theirs.

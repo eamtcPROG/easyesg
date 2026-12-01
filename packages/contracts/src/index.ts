@@ -164,6 +164,9 @@ export type HelpArticleSection = components['schemas']['HelpArticleSectionDto'];
 export type HelpArticleLink = components['schemas']['HelpArticleLinkDto'];
 /** A taxonomy field an article is about, labelled in its text's language — S-33's *Applies to* (task 229). */
 export type HelpArticleField = components['schemas']['HelpArticleFieldDto'];
+/** S-33's *Did this answer your question?* — the answer given, and the month's counts, `null` until 20 (task 231). */
+export type VoteHelpArticleRequest = components['schemas']['VoteHelpArticleDto'];
+export type HelpArticleVotes = components['schemas']['HelpArticleVotesResponseDto'];
 /** No price: the billing catalogue's, versioned on purpose (182/118). */
 export type PlanCopy = components['schemas']['PlanCopyResponseDto'];
 
@@ -470,9 +473,11 @@ export type InviteAdministratorRequest = components['schemas']['InviteAdministra
 export {
   CONTENT_DRAFT_STATE,
   CONTENT_KIND,
+  HELP_VOTE_ANSWER,
   isContentKind,
   type ContentDraftState,
   type ContentKind,
+  type HelpVoteAnswer,
 } from './content';
 export type ContentConsole = components['schemas']['ContentConsoleResponseDto'];
 export type ContentItem = components['schemas']['ContentItemResponseDto'];

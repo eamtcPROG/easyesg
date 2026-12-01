@@ -183,7 +183,11 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   article not in force — into `config.help_reading`, one row per article and Chișinău day naming no reader, kept with no
   limit (`esg_app` holds no `DELETE`); `HelpReadings` gathers and writes every five seconds like the fallback queue, so **a
   suite calls its `write()`**, and `GET /content/help/most-read` ranks the five read most over thirty days, ties in the
-  library's order (§12.5.6's task-230 row).
+  library's order (§12.5.6's task-230 row). **Since task 231 a vote is counted in its own request**,
+  `POST /content/help/articles/{key}/votes` — `@Public()`, 200 with the month's counts, 404 for an article not in force —
+  into `config.help_vote`, one row per article and calendar month in Chișinău with a yes and a no count, kept with no
+  limit; `GET …/votes` reads the month, and both serve the counts as `null` until the month has twenty votes
+  (`HELP_VOTES_SHOWN_FROM`, §12.5.6's task-231 row).
 - **Support** (`platform/support`; tasks 77, 227): UC-182's request, `POST /support/requests` — `@AdmitsVisitor`'s second
   route — recorded in `identity.support_request` under a reference, `SR-` and six digits from its own sequence, with its
   mail queued on the same transaction (`support.request_received`). The worker hands that mail to `NOTIFICATION_DELIVERY`

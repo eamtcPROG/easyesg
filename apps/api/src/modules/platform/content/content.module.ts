@@ -3,11 +3,13 @@ import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { AdminReadOnly } from '@api/infrastructure/persistence/admin-readonly';
 import { ContentConsoleStoreRepository } from '@api/infrastructure/persistence/platform/content-console-store.repository';
 import { HelpReadingStoreRepository } from '@api/infrastructure/persistence/platform/help-reading-store.repository';
+import { HelpVoteStoreRepository } from '@api/infrastructure/persistence/platform/help-vote-store.repository';
 import {
   CONTENT_CONSOLE_STORE,
   type ContentConsoleStore,
 } from './interfaces/content-console-store.interface';
 import { HELP_READING_STORE } from './interfaces/help-reading-store.interface';
+import { HELP_VOTE_STORE } from './interfaces/help-vote-store.interface';
 import { ContentConsoleService } from './services/content-console.service';
 import { DiscardContentDraft } from './use-cases/discard-content-draft.use-case';
 import { ListContentConsole } from './use-cases/list-content-console.use-case';
@@ -23,6 +25,7 @@ import { ContentController } from './controllers/content.controller';
 import { ContentTranslationWatch } from './services/content-translation-watch.service';
 import { ContentService } from './services/content.service';
 import { HelpReadings } from './services/help-readings.service';
+import { HelpVotes } from './services/help-votes.service';
 import { PublishedContentReader } from './services/published-content-reader.service';
 
 /**
@@ -66,9 +69,15 @@ const consoleProviders: Provider[] = [
 
 /**
  * S-33's readings and S-32's *Asked most this month* (task 230; §12.5.6's task-230 row) — gathered in the process and
- * written on their own timer, like the translation queue; the clock is the console's `CLOCK` below.
+ * written on their own timer, like the translation queue — and S-33's votes (task 231), written in their own request.
+ * The clock is the console's `CLOCK` below.
  */
-const readingProviders: Provider[] = [{ provide: HELP_READING_STORE, useClass: HelpReadingStoreRepository }, HelpReadings];
+const readingProviders: Provider[] = [
+  { provide: HELP_READING_STORE, useClass: HelpReadingStoreRepository },
+  HelpReadings,
+  { provide: HELP_VOTE_STORE, useClass: HelpVoteStoreRepository },
+  HelpVotes,
+];
 
 @Module({
   imports: [LocalizationModule],

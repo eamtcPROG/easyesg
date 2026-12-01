@@ -7,6 +7,8 @@ import type { CountedReading } from '../domain/most-read';
 import type { GatheredReading } from '../domain/reading-gathering';
 import { ContentService } from './content.service';
 import { HelpReadings } from './help-readings.service';
+import { HelpVotes } from './help-votes.service';
+import { HELP_VOTE_ANSWER } from '../constants/help-vote.constants';
 import { PublishedContentReader } from './published-content-reader.service';
 
 const section = (heading: string) => ({ heading, body: `${heading}.`, disclosed: false });
@@ -62,6 +64,17 @@ const serviceOver = (entries: readonly SeedEntry[], counted: readonly CountedRea
     },
     () => NOW,
   );
+  const voted: { key: string; month: string; answer: string }[] = [];
+  const votes = new HelpVotes(
+    {
+      record: (vote) => {
+        voted.push({ ...vote });
+        return Promise.resolve({ yes: voted.filter((v) => v.answer === HELP_VOTE_ANSWER.YES).length, no: 19 });
+      },
+      countFor: () => Promise.resolve({ yes: 0, no: 3 }),
+    },
+    () => NOW,
+  );
   const service = new ContentService(
     new PublishedContentReader(seedConfigurationStore(entries)),
     { report: (report) => reported.push(report) },
@@ -74,8 +87,9 @@ const serviceOver = (entries: readonly SeedEntry[], counted: readonly CountedRea
       },
     },
     readings,
+    votes,
   );
-  return { service, reported, asked, readings, recorded, since };
+  return { service, reported, asked, readings, recorded, since, voted };
 };
 
 describe('ContentService (FR-61, FR-64; task 76)', () => {
@@ -166,6 +180,20 @@ describe('ContentService (FR-61, FR-64; task 76)', () => {
     expect(() => service.countReading({ key: 'draft-only' })).toThrow(HelpArticleNotFoundError);
     await readings.write();
     expect(recorded).toEqual([]);
+  });
+
+  it('counts a vote on an article in force in its month in Chișinău, answering the month’s counts after it (task 231)', async () => {
+    const { service, voted } = serviceOver(ENTRIES);
+    await expect(service.vote({ key: 'locking', answer: HELP_VOTE_ANSWER.YES })).resolves.toEqual({ yes: 1, votes: 20 });
+    expect(voted).toEqual([{ key: 'locking', month: '2026-12-01', answer: 'yes' }]);
+  });
+
+  it('refuses a vote or a count for a key with no article in force, and counts nothing', async () => {
+    const { service, voted } = serviceOver(ENTRIES);
+    expect(() => service.vote({ key: 'draft-only', answer: HELP_VOTE_ANSWER.NO })).toThrow(HelpArticleNotFoundError);
+    expect(() => service.articleVotes({ key: 'draft-only' })).toThrow(HelpArticleNotFoundError);
+    expect(voted).toEqual([]);
+    await expect(service.articleVotes({ key: 'locking' })).resolves.toEqual({ yes: null, votes: null });
   });
 
   it('serves the articles read most over thirty days in the language asked for, and reports what fell back', async () => {

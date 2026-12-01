@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import type { HelpArticle, HelpArticleSummary, HelpTopic } from '@easyesg/contracts';
+import type { HelpArticle, HelpArticleSummary, HelpArticleVotes, HelpTopic } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { api } from '@/server/api/api-client';
 
@@ -25,4 +25,9 @@ export const readHelpArticle = cache((key: string, locale: Locale) =>
 /** S-32's *Asked most this month* (task 230): up to five articles, most read over the last thirty days first. */
 export const readMostReadArticles = cache((locale: Locale) =>
   api.getList<HelpArticleSummary>(`/content/help/most-read?locale=${locale}`),
+);
+
+/** S-33's *Did this answer your question?* (task 231): the article's counts this month, both `null` until 20 votes. */
+export const readHelpArticleVotes = cache((key: string) =>
+  api.get<HelpArticleVotes>(`/content/help/articles/${encodeURIComponent(key)}/votes`),
 );

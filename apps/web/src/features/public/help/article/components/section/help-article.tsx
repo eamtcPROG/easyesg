@@ -2,7 +2,7 @@ import { API_OUTCOME } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import { notFound } from 'next/navigation';
-import { readHelpArticle, readHelpTopics } from '@/server/data/help-content';
+import { readHelpArticle, readHelpArticleVotes, readHelpTopics } from '@/server/data/help-content';
 import { HelpAccountCard } from '../../../shared/help-account-card';
 import { helpLanguageOf, helpLanguageQuery, languageOf } from '../../../shared/help-language';
 import pageStyles from '../../../shared/help-page.module.css';
@@ -15,6 +15,7 @@ import { sectionId } from '../shared/article-anchors';
 import { ArticleAppliesTo } from '../side/article-applies-to';
 import { ArticleContents } from '../side/article-contents';
 import { ArticleUnavailable } from '../states/article-unavailable';
+import { ArticleVote } from '../vote/article-vote';
 import styles from './help-article.module.css';
 
 /**
@@ -27,7 +28,9 @@ import styles from './help-article.module.css';
  * Three columns at the widest frame: the contents and *Applies to*, the article, and the right-hand column — the
  * account card for a visitor (artboard 03's note), *Read next*, and the way to a person. **It reads no session**: the
  * route says whether the reader is signed in. And since task 230 the reading, posted from the browser once the page has
- * loaded — an article that answered 404 or failed to read is not counted, since neither arm renders the island.
+ * loaded — an article that answered 404 or failed to read is not counted, since neither arm renders the island. And since
+ * task 231 *Did this answer your question?* at the card's foot, with the month's counts read beside the article: a failed
+ * read of them leaves the line out and the question standing. Keyed by the article, so *Read next* asks afresh.
  */
 export async function HelpArticle({
   articleKey,
@@ -43,7 +46,11 @@ export async function HelpArticle({
   readonly signedIn: boolean;
 }) {
   const content = helpLanguageOf({ requested: requestedContent, page });
-  const [read, topics] = await Promise.all([readHelpArticle(articleKey, content), readHelpTopics(content)]);
+  const [read, topics, votes] = await Promise.all([
+    readHelpArticle(articleKey, content),
+    readHelpTopics(content),
+    readHelpArticleVotes(articleKey),
+  ]);
   if (read.status === API_OUTCOME.Problem && read.problem.status === 404) notFound();
   if (read.status !== API_OUTCOME.Ok) return <ArticleUnavailable />;
 
@@ -72,7 +79,17 @@ export async function HelpArticle({
             />
             <ArticleAppliesTo article={article} lang={lang} />
           </div>
-          <ArticleCard article={article} lang={lang} />
+          <ArticleCard
+            article={article}
+            lang={lang}
+            foot={
+              <ArticleVote
+                key={article.key}
+                articleKey={article.key}
+                votes={votes.status === API_OUTCOME.Ok ? votes.value : null}
+              />
+            }
+          />
           <div className={pageStyles.rail}>
             {signedIn ? null : <HelpAccountCard />}
             <ArticleReadNext related={article.related} page={page} query={query} />

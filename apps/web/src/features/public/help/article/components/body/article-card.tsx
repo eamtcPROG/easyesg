@@ -1,4 +1,5 @@
 import type { HelpArticle } from '@easyesg/contracts';
+import type { ReactNode } from 'react';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { ARTICLE_ID, SHORT_ANSWER_ID, sectionId } from '../shared/article-anchors';
 import { HELP_READING_MESSAGES } from '../../../shared/help-reading-messages';
@@ -15,8 +16,19 @@ import styles from './body.module.css';
  *
  * **The day is Chișinău's** (§12.5.6's task-229 row (2)): the request's formatter carries the platform's zone, so the
  * day a revision was published does not move with the reader's.
+ *
+ * **Its foot is the caller's** — since task 231, *Did this answer your question?*, which the section reads the counts
+ * for — drawn after the sections, inside the card, where artboard 03 draws it.
  */
-export async function ArticleCard({ article, lang }: { readonly article: HelpArticle; readonly lang: string | undefined }) {
+export async function ArticleCard({
+  article,
+  lang,
+  foot,
+}: {
+  readonly article: HelpArticle;
+  readonly lang: string | undefined;
+  readonly foot: ReactNode;
+}) {
   const [t, reading, format] = await Promise.all([
     getTranslations(HELP_ARTICLE_MESSAGES),
     getTranslations(HELP_READING_MESSAGES),
@@ -57,6 +69,7 @@ export async function ArticleCard({ article, lang }: { readonly article: HelpArt
           warning={t('warning')}
         />
       ))}
+      {foot}
     </article>
   );
 }

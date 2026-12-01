@@ -36954,3 +36954,68 @@ passed. The first run's other 436 browser cases and 2,479 api e2e cases had pass
 The destination stream closed early.` lines, every one digest `3090537951`, the abandoned-prefetch shape `apps/web`'s
 notes describe. The window's edge was proven to bite once by hand: counting thirty-one days back turned the edge case
 red.
+
+## Task 231 — Did this answer your question · 2026-12-01
+
+The task-227 row (8) had settled the behaviour: every vote counts, a vote locks the buttons and keeps nothing in the
+browser, an article's counts show once it has 20 votes in the month, and a *no* offers *Write to support*. Two things it
+left were the owner's, asked in one batch before anything was built (`architecture.md` §12.5.6's task-231 row): **which
+month — the calendar month in Chișinău**, as the row's *per article and month* says, over the last thirty days task 230's
+readings take, so the counts start again on the first; and **how long the counts are kept — with no limit**, as the
+readings. Both the recommended option.
+
+### What landed
+
+- **`config.help_vote`** (`1794787200000-help-vote.ts`): one row per article key and month — `month` the month's first
+  day, held there by a `CHECK` — with a yes and a no count; no organization, no row security, no account. `esg_app` holds
+  `SELECT`, `INSERT` and `UPDATE` and no `DELETE`. `month` joined the schema invariants' list of dates that are not legal
+  dates, beside the readings' `day`, with its reason.
+- **`HelpVotes`** (`platform/content`): a vote is written **in its own request** — derived, and said so in the row: a
+  press, not a page load, so one upsert `RETURNING` the row answers the month's counts with the reader's own vote in
+  them. `voteMonth` and `shownVotes` are pure, each with its spec; the bound is `HELP_VOTES_SHOWN_FROM`, applied in the
+  api so a count beneath it has no address. The service's month is Chișinău's, from the injected clock.
+- **Two routes**, `@Public()`'s fourth kind, both refusing an article not in force with 404 through the check the
+  reading already made, now `ContentService.requireInForce`: `POST /content/help/articles/{key}/votes`, `{ answer }`,
+  200 with the month's counts; and `GET …/votes`, the month's counts. Both serve `yes` and `votes`, `null` until twenty.
+  The four routes under one article now share `ARTICLE_KEY_PARAM`, which `sonarjs/no-duplicate-string` asked for.
+- **`packages/contracts`**: `HELP_VOTE_ANSWER`, held to the generated enum, and the two aliases.
+- **S-33** reads the counts beside the article and the topics and hands `ArticleVote` to the card as its foot, keyed by
+  the article. The island is one `useState` over a four-member union — asking, sending, counted, failed — so a count and
+  a failure cannot both be held. **A press disables both buttons at once** (the pressed one busy), a counted vote keeps
+  them disabled with `aria-pressed` on the answer given, and the outcome is announced in a `role="status"`: thanks after
+  a yes; after a no, an invitation and *Write to support* to S-34; after a failure, the buttons back and a line saying
+  so. The month's line is the page's read until a vote is counted, then the vote's answer. A failed read of the counts
+  leaves the line out and the question standing. The print stylesheet leaves the vote out.
+- **The line counts answers, not people** — *312 of 341 answers this month were yes* — since a reader who reloads may
+  vote again; derived from row (8), said so in the row. Each language's words authored on their own, Romanian's and
+  Russian's plurals by ICU (*30 din 34 de răspunsuri*, *из 341 ответа*).
+- `apps/api` and `apps/web` `CLAUDE.md`, the root's counts.
+
+### Considered and declined
+
+- **Gathering votes like readings**: a reader would be answered a count without their own vote in it, and votes are
+  rare enough that one upsert per press costs nothing.
+- **The bound in the browser**: the api would then serve counts beneath it to anyone who asked.
+- **A throttle in the api**: the readings' recorded gap, for the same reason — the web posts from its own server.
+- **Remembering the vote in the browser**: row (8) declines it, since it would move the cookie policy.
+
+### Searched for the shape
+
+Every check that an article is in force before a write (the reading's, now shared with both vote routes); every reader
+of `ArticleCard` (the section, its spec's stand-in, the card's spec); every *Write to support* link on S-33, since the
+right-hand column's card carries the same words — the browser journey finds the vote's within its region.
+
+### Verified
+
+The change reaches `apps/api` (a migration, a controller, a module), `apps/web`, and `packages/contracts` and so
+`apps/admin`; one suite at a time, dev servers stopped: `pnpm lint`, `pnpm docs:check` (the client modules 267 → 268,
+the plan files' counts, the contract's paths 171 → 172), the four workspaces' `typecheck`, the api (3,038), web (2,375)
+and console (453) unit suites, `pnpm openapi:check` (the contract staged first), `pnpm routes:check`, `pnpm
+migrations:check` (69 invariants, both stacks), `pnpm e2e` (96 suites, 2,499 tests) and `pnpm e2e:web --project
+identity --project expansion --project admin` (438 passed; 28 `The destination stream closed early.` lines, the
+abandoned-prefetch shape the notes describe). Skipped: `pnpm e2e:worker` — the content module registers nothing on the
+worker, and the change adds no consumer. `packages/contracts` has no unit suite of its own.
+
+**The island's lock was proven to bite by hand**: with the buttons' `disabled` and `busy` removed, both lock cases
+went red. Removing only the handler's early return left them green — `disabled` is the lock, and the return a second
+guard behind it.

@@ -41,7 +41,7 @@ const ARTICLE: HelpArticle = {
 
 describe('ArticleCard (S-33; tasks 77, 227, 229)', () => {
   it('marks every part of an article that fell back to Romanian, and none of the page’s own words', async () => {
-    render(await ArticleCard({ article: ARTICLE, lang: 'ro' }));
+    render(await ArticleCard({ article: ARTICLE, lang: 'ro', foot: null }));
 
     for (const words of ['B3', 'Facturile de energie', 'Pe scurt.', 'Pragurile', 'Detaliul', 'Rândul de sub titlu', 'Un detaliu.']) {
       expect(screen.getByText(words).closest('[lang]')).toHaveAttribute('lang', 'ro');
@@ -55,7 +55,7 @@ describe('ArticleCard (S-33; tasks 77, 227, 229)', () => {
   });
 
   it('says its reading time and the day its revision was published, worded by the request’s formatter (task 229)', async () => {
-    render(await ArticleCard({ article: ARTICLE, lang: undefined }));
+    render(await ArticleCard({ article: ARTICLE, lang: undefined, foot: null }));
     const meta = screen.getByRole('list');
     expect(meta).toHaveTextContent('read 3');
     // The instant itself, in the named long format — the formatter carries the platform's zone, so the day is Chișinău's.
@@ -63,12 +63,12 @@ describe('ArticleCard (S-33; tasks 77, 227, 229)', () => {
   });
 
   it('leaves the day out where the store kept no publication time', async () => {
-    render(await ArticleCard({ article: { ...ARTICLE, publishedAt: null }, lang: undefined }));
+    render(await ArticleCard({ article: { ...ARTICLE, publishedAt: null }, lang: undefined, foot: null }));
     expect(screen.getByRole('list')).not.toHaveTextContent('updated');
   });
 
   it('draws a disclosed section’s one line on its row, and a warning named by its word (task 229)', async () => {
-    render(await ArticleCard({ article: ARTICLE, lang: undefined }));
+    render(await ArticleCard({ article: ARTICLE, lang: undefined, foot: null }));
     expect(screen.getByText('Un detaliu.').closest('details')?.querySelector('summary')).toHaveTextContent(
       'DetaliulRândul de sub titlushow',
     );
@@ -76,12 +76,12 @@ describe('ArticleCard (S-33; tasks 77, 227, 229)', () => {
   });
 
   it('marks nothing where the article is in the page’s language', async () => {
-    const { container } = render(await ArticleCard({ article: ARTICLE, lang: undefined }));
+    const { container } = render(await ArticleCard({ article: ARTICLE, lang: undefined, foot: null }));
     expect(container.querySelector('[lang]')).toBeNull();
   });
 
   it('puts the summary above the sections as the short answer, and draws a disclosed section as a row to open', async () => {
-    render(await ArticleCard({ article: ARTICLE, lang: undefined }));
+    render(await ArticleCard({ article: ARTICLE, lang: undefined, foot: null }));
 
     const answer = screen.getByRole('heading', { name: 'shortAnswer' }).parentElement;
     expect(answer).toHaveTextContent('Pe scurt.');

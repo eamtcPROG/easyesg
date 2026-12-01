@@ -2912,7 +2912,17 @@
       "back": "Înapoi la centrul de ajutor",
       "warning": "Atenție",
       "savePdf": "Salvați ca PDF",
-      "taxonomy": "Taxonomia VSME {version}"
+      "taxonomy": "Taxonomia VSME {version}",
+      "vote": {
+        "question": "Articolul a răspuns la întrebarea dumneavoastră?",
+        "count": "Luna aceasta, {yes, number} din {votes, plural, one {# răspuns} few {# răspunsuri} other {# de răspunsuri}} au fost „da”",
+        "yes": "Da",
+        "no": "Nu",
+        "thanks": "Vă mulțumim, răspunsul dumneavoastră a fost înregistrat.",
+        "sorry": "Vă mulțumim. Spuneți-ne ce căutați și vă va răspunde o persoană.",
+        "write": "Scrieți asistenței",
+        "failed": "Răspunsul nu a putut fi înregistrat. Apăsați din nou „Da” sau „Nu”."
+      }
     },
     "contact": {
       "metaTitle": "Scrieți asistenței",

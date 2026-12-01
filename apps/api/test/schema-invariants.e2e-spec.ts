@@ -109,8 +109,16 @@ const columnsOfType = (x: Executor, types: string[]) =>
  * bucket of a ranking. Its zone is fixed, Chișinău's, by the code that fills it, and no legal or regulatory question turns
  * on which day a reading fell: a reading a minute either side of midnight moves *Asked most this month* by nothing anyone
  * could act on.
+ *
+ * `config.help_vote.month` is the month a help-centre vote is counted in, as its first day (task 231; §12.5.6's task-231
+ * row (1)) — the same kind of bucket, Chișinău's by the code that fills it: a vote either side of midnight on the first
+ * moves an article's line by one vote.
  */
-const LEGAL_DATE_EXEMPT_COLUMNS = ['core.report_disclosure_value.value_date', 'config.help_reading.day'];
+const LEGAL_DATE_EXEMPT_COLUMNS = [
+  'core.report_disclosure_value.value_date',
+  'config.help_reading.day',
+  'config.help_vote.month',
+];
 
 /**
  * NFR-34's other half, which is a pairing rather than a type. A legal date must carry the timezone

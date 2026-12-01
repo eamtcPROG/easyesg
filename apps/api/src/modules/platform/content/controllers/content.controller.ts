@@ -1,10 +1,11 @@
-import { Controller, Get, HttpCode, Param, ParseEnumPipe, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, ParseEnumPipe, Post, Query } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { LOCALE_ENUM } from '@api/app/constants/locale.constants';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { Public } from '@api/app/decorators/public.decorator';
 import { HelpArticleSummaryResponseDto } from '../dto/help-article-summary.response.dto';
+import { HelpArticleVotesResponseDto, VoteHelpArticleDto } from '../dto/help-article-votes.dto';
 import { HelpArticleResponseDto } from '../dto/help-article.response.dto';
 import { HelpTopicResponseDto } from '../dto/help-topic.response.dto';
 import { PlanCopyResponseDto } from '../dto/plan-copy.response.dto';
@@ -19,6 +20,9 @@ const LOCALE_QUERY = {
     'is served in Romanian, and says so in its own `locale`.',
 } as const;
 
+/** An article's address: the four routes under one article name it alike. */
+const ARTICLE_KEY_PARAM = { name: 'key', description: 'The article’s key, as the library lists it.' } as const;
+
 const NO_LOCALE = { status: 400, description: 'No language, or one the platform does not publish in, was asked for.' };
 
 /**
@@ -32,9 +36,10 @@ const NO_LOCALE = { status: 400, description: 'No language, or one the platform 
  * **Limited as generic unauthenticated traffic** at the edge (182/45; §12.5.6's limits table), which task 71.1
  * enforces; nothing here keys a window by address, since until task 71 the address is the proxy's.
  *
- * **One write, since task 230**: S-33's reading, which names no reader and so reads no session either — `@Public()` is
- * the right marker for it, not `@AdmitsVisitor` (§12.5.6's task-230 row (2)). Not throttled here, for the cookie
- * choice's reason: the web posts from its own server, so every reader arrives from one address.
+ * **Two writes**: S-33's reading (task 230) and its vote (task 231), each naming no reader and so reading no session
+ * either — `@Public()` is the right marker for them, not `@AdmitsVisitor` (§12.5.6's task-230 row (2), task-231 row (2)).
+ * Not throttled here, for the cookie choice's reason: the web posts from its own server, so every reader arrives from
+ * one address.
  *
  * **No entitlement key**: an entitlement is an organization's (AD-5), and a reader of published content may have none —
  * the help centre is the same for a visitor and for a member on any plan (S-32).
@@ -76,7 +81,7 @@ export class ContentController {
     summary: 'One help article',
     description: 'UC-181. The article whole — its sections in order, and the articles it names to read next.',
   })
-  @ApiParam({ name: 'key', description: 'The article’s key, as the library lists it.' })
+  @ApiParam(ARTICLE_KEY_PARAM)
   @ApiQuery(LOCALE_QUERY)
   @ApiObjectResponse(HelpArticleResponseDto, { status: 200, description: 'The article.' })
   @ApiResponse(NO_LOCALE)
@@ -101,7 +106,7 @@ export class ContentController {
       'nothing. The reading names no reader: it adds one to the article’s count for the day, which ranks the articles ' +
       'asked most. Counted within seconds rather than in the request.',
   })
-  @ApiParam({ name: 'key', description: 'The article’s key, as the library lists it.' })
+  @ApiParam(ARTICLE_KEY_PARAM)
   @ApiResponse({ status: 204, description: 'The reading will be counted.' })
   @ApiResponse({
     status: 404,
@@ -110,6 +115,44 @@ export class ContentController {
   })
   countReading(@Param('key') key: string): void {
     this.content.countReading({ key });
+  }
+
+  @Post('help/articles/:key/votes')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Answer whether a help article answered the question',
+    description:
+      'UC-181. One vote, *yes* or *no*, added to the article’s count for this calendar month in Chișinău, naming no ' +
+      'reader. Answered with the month’s counts after it — both `null` until the month has 20 votes.',
+  })
+  @ApiParam(ARTICLE_KEY_PARAM)
+  @ApiObjectResponse(HelpArticleVotesResponseDto, { status: 200, description: 'The vote is counted; the month’s counts.' })
+  @ApiResponse({ status: 400, description: 'The answer is neither yes nor no (problem type validation-failed).' })
+  @ApiResponse({
+    status: 404,
+    description: 'No article is in force under that key; nothing is counted (problem type not-found).',
+    content: { 'application/problem+json': {} },
+  })
+  async vote(@Param('key') key: string, @Body() body: VoteHelpArticleDto): Promise<HelpArticleVotesResponseDto> {
+    return new HelpArticleVotesResponseDto(await this.content.vote({ key, answer: body.answer }));
+  }
+
+  @Get('help/articles/:key/votes')
+  @ApiOperation({
+    summary: 'A help article’s votes this month',
+    description:
+      'UC-181. How many said the article answered their question this calendar month in Chișinău, of how many voted — ' +
+      'both `null` until the month has 20 votes.',
+  })
+  @ApiParam(ARTICLE_KEY_PARAM)
+  @ApiObjectResponse(HelpArticleVotesResponseDto, { status: 200, description: 'The month’s counts.' })
+  @ApiResponse({
+    status: 404,
+    description: 'No article is in force under that key (problem type not-found).',
+    content: { 'application/problem+json': {} },
+  })
+  async articleVotes(@Param('key') key: string): Promise<HelpArticleVotesResponseDto> {
+    return new HelpArticleVotesResponseDto(await this.content.articleVotes({ key }));
   }
 
   @Get('help/most-read')

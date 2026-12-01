@@ -5,6 +5,8 @@ import {
   cleanupSupportRequests,
   grantMembership,
   helpReadingCounts,
+  helpVoteRow,
+  setHelpVoteRow,
   supportRequestsFrom,
   verificationTokenFor,
 } from './support/db';
@@ -200,6 +202,41 @@ test.describe('S-33, an article', () => {
     await expect.poll(async () => (await helpReadingCounts()).get(article) ?? 0, { timeout: 15_000 }).toBe(before + 1);
     await page.waitForTimeout(READINGS_WRITTEN_MS);
     expect((await helpReadingCounts()).get(article) ?? 0).toBe(before + 1);
+  });
+
+  test('asks whether it answered, counts one press, locks both answers, and offers support after a no (the task-231 row)', async ({
+    page,
+  }) => {
+    const article = 'locking-a-period';
+    const kept = await helpVoteRow(article);
+    // Thirty-four votes this month, so the line is drawn from the start — the twentieth is where it begins.
+    await setHelpVoteRow(article, { yes: 30, no: 4 });
+    try {
+      await page.goto(`/help/${article}`);
+      const vote = page.getByRole('region', { name: 'Articolul a răspuns la întrebarea dumneavoastră?' });
+      await expect(vote.getByText('Luna aceasta, 30 din 34 de răspunsuri au fost „da”')).toBeVisible();
+      const yes = vote.getByRole('button', { name: 'Da', exact: true });
+      const no = vote.getByRole('button', { name: 'Nu', exact: true });
+
+      await no.click();
+      await expect(vote.getByRole('status')).toContainText('Spuneți-ne ce căutați');
+      await expect(vote.getByText('Luna aceasta, 30 din 35 de răspunsuri au fost „da”')).toBeVisible();
+      await expect(yes).toBeDisabled();
+      await expect(no).toBeDisabled();
+      expect(await helpVoteRow(article)).toEqual({ yes: 30, no: 5 });
+
+      // Nothing is kept in the browser: a reload asks again (the task-227 row (8)).
+      await page.reload();
+      await expect(yes).toBeEnabled();
+      await expect(no).toBeEnabled();
+
+      await no.click();
+      await vote.getByRole('link', { name: 'Scrieți asistenței' }).click();
+      await page.waitForURL('**/help/contact');
+      expect(await helpVoteRow(article)).toEqual({ yes: 30, no: 6 });
+    } finally {
+      await setHelpVoteRow(article, kept);
+    }
   });
 
   test('names its place and draws its blocks as artboard 03 does (the task-229 row)', async ({ page }) => {

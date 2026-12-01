@@ -2912,7 +2912,17 @@
       "back": "Back to the help centre",
       "warning": "Warning",
       "savePdf": "Save as PDF",
-      "taxonomy": "VSME taxonomy {version}"
+      "taxonomy": "VSME taxonomy {version}",
+      "vote": {
+        "question": "Did this answer your question?",
+        "count": "{yes, number} of {votes, plural, one {# answer} other {# answers}} this month were yes",
+        "yes": "Yes",
+        "no": "No",
+        "thanks": "Thank you — your answer is counted.",
+        "sorry": "Thank you. Tell us what you were looking for, and a person will reply.",
+        "write": "Write to support",
+        "failed": "Your answer could not be counted. Press Yes or No again."
+      }
     },
     "contact": {
       "metaTitle": "Write to support",

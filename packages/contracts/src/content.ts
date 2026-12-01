@@ -31,3 +31,19 @@ export const CONTENT_DRAFT_STATE_MIRRORS_WIRE: SameSet<
   ContentDraftState,
   components['schemas']['ContentDraftResponseDto']['state']
 > = true;
+
+/**
+ * S-33's two answers to *Did this answer your question?* (task 231) — the api's `HELP_VOTE_ANSWER`, mirrored for the
+ * page, which draws one button per member. Held to the generated enum at compile time.
+ */
+export const HELP_VOTE_ANSWER = {
+  YES: 'yes',
+  NO: 'no',
+} as const;
+
+export type HelpVoteAnswer = (typeof HELP_VOTE_ANSWER)[keyof typeof HELP_VOTE_ANSWER];
+
+export const HELP_VOTE_ANSWER_MIRRORS_WIRE: SameSet<
+  HelpVoteAnswer,
+  components['schemas']['VoteHelpArticleDto']['answer']
+> = true;

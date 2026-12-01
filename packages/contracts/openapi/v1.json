@@ -10505,6 +10505,117 @@
         ]
       }
     },
+    "/api/v1/content/help/articles/{key}/votes": {
+      "post": {
+        "description": "UC-181. One vote, *yes* or *no*, added to the article’s count for this calendar month in Chișinău, naming no reader. Answered with the month’s counts after it — both `null` until the month has 20 votes.",
+        "operationId": "ContentController_vote",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "description": "The article’s key, as the library lists it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoteHelpArticleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The vote is counted; the month’s counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/HelpArticleVotesResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The answer is neither yes nor no (problem type validation-failed)."
+          },
+          "404": {
+            "description": "No article is in force under that key; nothing is counted (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Answer whether a help article answered the question",
+        "tags": [
+          "content"
+        ]
+      },
+      "get": {
+        "description": "UC-181. How many said the article answered their question this calendar month in Chișinău, of how many voted — both `null` until the month has 20 votes.",
+        "operationId": "ContentController_articleVotes",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "description": "The article’s key, as the library lists it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The month’s counts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/HelpArticleVotesResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No article is in force under that key (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "A help article’s votes this month",
+        "tags": [
+          "content"
+        ]
+      }
+    },
     "/api/v1/content/help/most-read": {
       "get": {
         "description": "UC-180. Up to five articles in force, read most over the last 30 days in Chișinău, most first — ties in the library’s order — each as the library lists it. An article nobody read in that time is not listed, so the list may be shorter, or empty.",
@@ -20359,6 +20470,41 @@
           "publishedAt",
           "sections",
           "related"
+        ]
+      },
+      "HelpArticleVotesResponseDto": {
+        "type": "object",
+        "properties": {
+          "yes": {
+            "type": "number",
+            "nullable": true,
+            "description": "How many said it answered their question this calendar month in Chișinău; `null` until the month has 20 votes."
+          },
+          "votes": {
+            "type": "number",
+            "nullable": true,
+            "description": "How many voted this calendar month in Chișinău, yes and no; `null` until there are 20."
+          }
+        },
+        "required": [
+          "yes",
+          "votes"
+        ]
+      },
+      "VoteHelpArticleDto": {
+        "type": "object",
+        "properties": {
+          "answer": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "description": "Whether the article answered the reader’s question."
+          }
+        },
+        "required": [
+          "answer"
         ]
       },
       "PlanCopyResponseDto": {
