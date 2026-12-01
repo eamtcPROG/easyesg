@@ -28,9 +28,9 @@ import { LibraryNoMatch } from '../states/library-no-match';
 /**
  * S-32 — UC-180 (tasks 77, 227; FR-61; `design_spec.md` S-32, as `EasyESG Help Centre.dc.html`'s artboards 01 and 02
  * draw it — `architecture.md` §12.5.6's task-227 row (1)). **The section reads; the parts render**: the topics and the
- * library in the help's language (row (2)), and for a visitor the support channel (row (4)); then it narrows by what the
- * address holds (UX-4) and picks the arm — the topic cards, what a topic or a search kept, the first-use state, *nothing
- * matches*, or the read failed.
+ * library in the help's language (row (2)), and the support channel — its mailbox a visitor is shown (row (4)), its
+ * promise both readers are (task 228; row (5)); then it narrows by what the address holds (UX-4) and picks the arm —
+ * the topic cards, what a topic or a search kept, the first-use state, *nothing matches*, or the read failed.
  *
  * **Two artboards, one screen** (S-32's one screen with a session-dependent shell): a signed-in reader, named by the
  * route, is greeted on a white band and offered *Ask a person*; a visitor meets the band's pine opening, *Asked before
@@ -58,8 +58,9 @@ export async function HelpCentre({
   const [topics, articles, channel] = await Promise.all([
     readHelpTopics(content),
     readHelpArticles(content),
-    reader === null ? readSupportChannel() : null,
+    readSupportChannel(),
   ]);
+  const published = channel.status === API_OUTCOME.Ok ? channel.value : null;
   const words = query.trim();
   const linkQuery = helpLanguageQuery({ content, page });
   const library =
@@ -88,10 +89,10 @@ export async function HelpCentre({
     reader === null ? (
       <>
         <HelpAccountCard />
-        <AskDirectly address={channel?.status === API_OUTCOME.Ok ? channel.value.address : null} />
+        <AskDirectly channel={published} />
       </>
     ) : (
-      <AskAPerson />
+      <AskAPerson channel={published} />
     );
 
   // The arm the main column draws: the read failed, nothing published yet, a narrowing and what it kept, or the whole

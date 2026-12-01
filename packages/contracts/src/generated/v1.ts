@@ -3380,7 +3380,7 @@ export interface paths {
         };
         /**
          * Read the support channel
-         * @description UC-180, UC-182. The support mailbox a request to support is delivered to. Changed without a deploy; a change is served within seconds.
+         * @description UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and when a request sent now can expect its reply. Changed without a deploy; a change is served within seconds.
          */
         get: operations["SupportChannelController_read"];
         put?: never;
@@ -7259,6 +7259,37 @@ export interface components {
              * @example ajutor@easyesg.md
              */
             address: string;
+            /**
+             * @description The weekdays support works, as ISO weekdays — Monday 1 to Sunday 7 — ascending.
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            workingDays: number[];
+            /**
+             * @description When support opens on a working day, as a 24-hour wall-clock time in Chișinău.
+             * @example 09:00
+             */
+            opensAt: string;
+            /**
+             * @description When support closes on a working day, as a 24-hour wall-clock time in Chișinău.
+             * @example 18:00
+             */
+            closesAt: string;
+            /**
+             * @description How many working hours a reply takes at most — hours support is open, on its working days.
+             * @example 9
+             */
+            replyWithinHours: number;
+            /**
+             * @description When a request sent at this read can expect its reply, as epoch milliseconds: the working hours counted from now in Chișinău, holidays skipped, rounded up to the hour.
+             * @example 1784552400000
+             */
+            replyExpectedBy: number;
         };
         SupportRequestReceiptDto: {
             /**

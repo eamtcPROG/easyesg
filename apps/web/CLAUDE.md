@@ -47,7 +47,7 @@ rather than asked — under the chrome the session calls for, `(help)`'s layout 
 help the first action in every chrome (UX-109) — and since task 227 drawn as `EasyESG Help Centre.dc.html`'s four artboards: S-32's opening — the
 visitor's in the band's pine, a member greeted by name under the workspace tier (`(help)/(centre)`) — its search, the topic cards,
 the visitor's first-report questions and the right-hand column; S-33's trail bar, contents marking the section in view, the short
-answer above the sections and *Read next*; S-34's form as a card with the topic as six choices and support's mailbox at its foot;
+answer above the sections and *Read next*; S-34's form as a card with the topic as six choices and support's mailbox at its foot, and since task 228 support's promise — its office hours on S-32's two cards, and S-34's *When you will hear back* with the reply to expect if sent now, worded by `help/shared/support-words.ts`;
 the help's language chosen apart from the interface's (`content` in the address) on S-32 and S-33, and *Help centre* marked
 current in both bands; S-31 the cookie choice since task 223 — a banner on a first visit to any screen, fixed at the foot of the
 viewport with its height reserved beneath the page, *Cookie settings* in every footer and on the cookie policy, each

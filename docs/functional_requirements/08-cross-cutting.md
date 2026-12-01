@@ -412,7 +412,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 6. A request is kept 24 months and then deleted (§12.5.7).
 7. A data-subject request arrives this way. Its 30 days run from its reference, and it is acted on only once confirmed from the address registered on the account it concerns (FR-207 behaviour 2; row (7)).
 8. The reference is what a support-access request cites (FR-78).
-9. **Support's address is readable with no session** (`GET /support/channel`), and from task 228 its office hours and its reply promise, from which S-34 computes the reply to expect (§12.5.6's task-227 row (4), (5)).
+9. **Support's address is readable with no session** (`GET /support/channel`), and since task 228 its working days, its office hours and its reply promise in working hours, with the reply a request sent now can expect — computed by the api at the read, in Chișinău time, from those and Moldova's public holidays, and rounded up to the hour — which S-32 and S-34 word (§12.5.6's task-227 row (4), (5), and its task-228 row). The promise is the `support_channel` artefact's, changed without a deploy, and the store refuses one that is not whole.
 10. **A request has a status an operator sets**, *answered* or *closed*, which S-34 shows the sender beside their earlier requests (task 239; §12.5.6's task-227 row (16)).
 
 **Refusals.**
@@ -431,11 +431,13 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 - **AC-4** Given no readable support address, then the request is refused with 503 and nothing is recorded. *(source: §12.5.6's task-77 row (5))*
 - **AC-5** Given a request older than 24 months, then the nightly purge deletes it. *(source: §12.5.7; §12.5.6's task-77 row (4))*
 - **AC-6** Given the mail to support, then its Reply-To is the reader's address; and the sender's copy carries the reference, with Reply-To support's address. *(source: §12.5.6's task-77 row (8); task-227 row (13))*
+- **AC-7** Given the channel's working days, office hours, holidays and reply-within, then the reply a request sent now can expect skips the hours support is closed, the days it does not work and the holidays, and a publication of the artefact moves it at the next read; a promise that is not whole is refused at publication. *(source: §12.5.6's task-227 row (5); task-228 row)*
 
 **History.**
 - 30 Oct 2026 · project owner (task 77) · written to close G-9 once the support channel was decided: a form the api records and mails, with a reference · §12.5.6's task-77 row
 - 31 Oct 2026 · project owner (tasks 227 … 239) · the help centre built to its artboards: the channel readable, its promise, the request's context and the sender's copy, attachments, a grant with the request, a status · §12.5.6's task-227 row
 - 30 Nov 2026 · project owner (task 69) · a member may name the module a request is about, metered for A-06's funnel · §12.5.6's task-69 row (3)
+- 1 Dec 2026 · project owner (task 228) · the channel's promise: nine working hours, Monday to Friday 09:00–18:00, Moldova's holidays seeded provisional; the expected reply computed by the api and rounded up to the hour · §12.5.6's task-228 row
 
 ### FR-207 — Data-subject requests: access, rectification, erasure and portability
 

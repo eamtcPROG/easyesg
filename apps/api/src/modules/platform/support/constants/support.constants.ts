@@ -11,6 +11,18 @@ export const SUPPORT_CHANNEL_CONFIG_KIND = 'support_channel';
 export const SUPPORT_CHANNEL_CONFIG_SCOPE = 'global';
 
 /**
+ * The zone support's hours, days and holidays are read in, and the expected reply computed in (task 228; §12.5.6's
+ * task-227 row (5)): support works in Chișinău, wherever the reader is.
+ */
+export const SUPPORT_TIMEZONE = 'Europe/Chisinau';
+
+/**
+ * The longest reply promise the store admits, in working hours — about two months of nine-hour days. Past it the value
+ * is a typo rather than a promise, and the bound keeps the walk to the expected reply short (`expected-reply.ts`).
+ */
+export const SUPPORT_REPLY_WITHIN_MAX_HOURS = 400;
+
+/**
  * The outbox event a recorded request writes, on its own transaction (P-8), which the worker's handler turns into the
  * mail to support — its job name, keyed by the request's id so a redelivery mails nothing twice.
  */
@@ -23,7 +35,7 @@ export const SUPPORT_REQUEST_PURGE = 'support.request_purge';
  * 03:30 in Chișinău: half an hour after the cookie purge (task 223), so the two night jobs never open in the same
  * minute. Nobody waits on it — a request a night past its 24 months harms nothing.
  */
-export const SUPPORT_REQUEST_PURGE_SLOT = { at: '03:30', timezone: 'Europe/Chisinau' } as const;
+export const SUPPORT_REQUEST_PURGE_SLOT = { at: '03:30', timezone: SUPPORT_TIMEZONE } as const;
 
 /** How long a request is kept, in calendar months (§12.5.7; row (4)). */
 export const SUPPORT_REQUEST_KEPT_MONTHS = 24;

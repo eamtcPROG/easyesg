@@ -2865,7 +2865,8 @@
       "ask": {
         "title": "Întrebați o persoană",
         "body": "În română, rusă sau engleză. Vă răspunde o persoană, la întrebarea pusă, nu cu un link.",
-        "action": "Scrieți asistenței"
+        "action": "Scrieți asistenței",
+        "bodyPromise": "În română, rusă sau engleză. Asistența răspunde în cel mult {within}, la întrebarea pusă, nu cu un link."
       },
       "guest": {
         "eyebrow": "Centrul de ajutor · deschis tuturor",
@@ -2978,6 +2979,11 @@
       "urgent": {
         "title": "Urgent și legat de un termen?",
         "body": "Spuneți-o în primul rând, cu data. O persoană citește fiecare cerere, iar cele care numesc un termen de depunere sau al unei bănci primesc răspuns primele."
+      },
+      "reply": {
+        "title": "Când primiți răspuns",
+        "body": "Asistența răspunde în cel mult {within}. Trimisă acum, cererea dumneavoastră primește răspuns {when}.",
+        "when": "{day, select, today {astăzi, până la ora {time}} tomorrow {mâine, până la ora {time}} week {până {weekday}, la ora {time}} other {până pe {date}, la ora {time}}}"
       }
     },
     "language": {
@@ -2995,6 +3001,13 @@
       "body": "Cu un cont aveți asistentul raportului, iar cifrele se salvează pe măsură ce le scrieți.",
       "register": "Creați un cont",
       "signIn": "Ați fost invitat de un coleg? <link>Intrați în cont</link>."
+    },
+    "support": {
+      "within": "{unit, select, day {{count, plural, =1 {o zi lucrătoare} few {# zile lucrătoare} other {# de zile lucrătoare}}} other {{count, plural, =1 {o oră lucrătoare} few {# ore lucrătoare} other {# de ore lucrătoare}}}}",
+      "dayRange": "{from}–{to}",
+      "hours": "{days}, {opens}–{closes}",
+      "hoursLabel": "Program, ora Chișinăului",
+      "inZone": "{hours}, ora Chișinăului"
     }
   },
   "history": {

@@ -111,6 +111,8 @@ test.describe('S-32, the library', () => {
     );
     // Support's mailbox, read with no session (row (4)).
     await expect(page.getByRole('link', { name: 'ajutor@easyesg.md' })).toHaveAttribute('href', 'mailto:ajutor@easyesg.md');
+    // …and its office hours, in the zone support keeps them in (task 228; row (5)).
+    await expect(page.getByRole('region', { name: 'Întrebați-ne direct' })).toContainText('09:00–18:00, ora Chișinăului');
     // The visitor's frame: the band offers sign-in and marks the help centre current, and the footer stands once.
     const banner = page.getByRole('banner');
     await expect(banner.getByRole('link', { name: 'Autentificare' })).toBeVisible();
@@ -204,6 +206,13 @@ test.describe('S-34, writing to support', () => {
     // The card's foot names where it goes: support's mailbox, read with no session (the task-227 row (4)).
     await expect(page.getByText('Se trimite la ajutor@easyesg.md.', { exact: false })).toBeVisible();
     expect(await supportRequestsFrom(email)).toEqual([]);
+    // The column leads with when a reply can be expected if sent now — the api's count of working hours in Chișinău,
+    // rounded up to the hour (task 228; row (5)) — and the office hours beneath.
+    const reply = page.getByRole('region', { name: 'Când primiți răspuns' });
+    await expect(reply).toContainText(
+      /Asistența răspunde în cel mult o zi lucrătoare\. Trimisă acum, cererea dumneavoastră primește răspuns (astăzi|mâine|până)[ ,].*la ora \d{2}:00\./,
+    );
+    await expect(reply.getByRole('definition')).toContainText('09:00–18:00');
 
     await page.getByRole('radio', { name: 'Exporturi și transmiterea raportului' }).check();
     await page.getByLabel('Întrebarea dumneavoastră').fill('Raportul nu se descarcă în Excel.');
@@ -251,6 +260,12 @@ test.describe('S-34, writing to support', () => {
     await expect(page.getByRole('navigation', { name: 'Secțiunile organizației' })).toBeVisible();
     await expect(page.getByRole('banner').getByRole('link', { name: HELP })).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('contentinfo')).toHaveCount(0);
+    // What support promises, from the support channel (task 228; the task-227 row (5)): the seeded nine working hours are
+    // one working day of its hours, which the card gives beneath *Write to support*.
+    const ask = page.getByRole('region', { name: 'Întrebați o persoană' });
+    await expect(ask).toContainText('Asistența răspunde în cel mult o zi lucrătoare');
+    await expect(ask.getByRole('term')).toHaveText('Program, ora Chișinăului');
+    await expect(ask.getByRole('definition')).toContainText('09:00–18:00');
 
     // The help's language, chosen apart from the interface's (the task-227 row (2)).
     await page.getByRole('link', { name: 'Русский' }).click();

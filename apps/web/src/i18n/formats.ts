@@ -1,6 +1,13 @@
 import type { Formats } from 'next-intl';
 
 /**
+ * The zone support's promise is kept in (task 228; `architecture.md` §12.5.6's task-227 row (5)) — its hours and the
+ * reply a request can expect are Chișinău's whatever the reader's, so the formats below name it rather than inherit the
+ * configured zone, which may one day follow the organization (`request.ts`).
+ */
+export const SUPPORT_TIME_ZONE = 'Europe/Chisinau';
+
+/**
  * The named format set — **this file is how NFR-26 is satisfied.**
  *
  * NFR-26: "format all dates, numbers, units and currency values from the active locale, using
@@ -53,6 +60,16 @@ export const formats = {
      * is what a year is.
      */
     year: { year: 'numeric' },
+    /**
+     * Support's promise (task 228): a weekday's short name, from a reference day in UTC (`help/shared/support-words.ts`);
+     * an office hour, a wall-clock time written as that time on 1 January 1970 in UTC, so no zone moves it; and the
+     * expected reply's time, weekday and day, in Chișinău.
+     */
+    weekdayName: { weekday: 'short', timeZone: 'UTC' },
+    wallClock: { timeStyle: 'short', timeZone: 'UTC' },
+    supportClock: { timeStyle: 'short', timeZone: SUPPORT_TIME_ZONE },
+    supportWeekday: { weekday: 'long', timeZone: SUPPORT_TIME_ZONE },
+    supportDay: { day: 'numeric', month: 'long', timeZone: SUPPORT_TIME_ZONE },
   },
   number: {
     // Headcount, site counts, anything countable.

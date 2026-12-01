@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
@@ -8,26 +10,50 @@ import { ProblemType, problemTypeUri } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { SupportRequestStoreRepository } from '../src/infrastructure/persistence/platform/support-request-store.repository';
 import {
+  SUPPORT_CHANNEL_CONFIG_KIND,
+  SUPPORT_CHANNEL_CONFIG_SCOPE,
   SUPPORT_REQUEST_KEPT_MONTHS,
   SUPPORT_REQUEST_RECEIVED,
 } from '../src/modules/platform/support/constants/support.constants';
 import { PurgeSupportRequests } from '../src/modules/platform/support/use-cases/purge-support-requests.use-case';
+import { expectedReply } from '../src/modules/platform/support/domain/expected-reply';
+import { readSupportChannel } from '../src/modules/platform/support/domain/support-channel';
+import { ConfigurationPayloadRefusedError } from '../src/infrastructure/configuration/configuration-payload-refused.error';
+import { ConfigurationPublisher } from '../src/infrastructure/configuration/configuration-publisher.service';
+import { ConfigurationStore } from '../src/infrastructure/configuration/configuration-store.service';
+import { restoreSlot, snapshotSlot, type SlotSnapshot } from './support/configuration-slot';
 import { asOrganization, connectAs } from './support/database';
 import { cleanupSignedInAccounts, REGISTERED_NAME, signInFreshAccount } from './support/signed-in-account';
 
 /**
  * UC-182 over real HTTP (tasks 77, 227; FR-212; `architecture.md` §12.5.6's task-77 row (1) … (6)) — a request recorded with its
  * reference and its mail queued on the same transaction, a signed-in reader named by the account rather than by what
- * the body says, the sender's window, and a visitor who gave no address refused, and since task 227 the channel named with no session.
+ * the body says, the sender's window, and a visitor who gave no address refused, and since task 227 the channel named with no session,
+ * since task 228 with what it promises — served from a publication at the next read, and a malformed one refused.
  *
  * **What it needs and does not create**: the `support_channel` artefact in force, which `pretest:e2e`'s `config:seed`
- * publishes. **What it leaves**: nothing — every request it sent and the outbox row each queued are deleted as the owner,
- * a support request being the platform's rather than an organization's.
+ * publishes. **What it leaves**: nothing — the channel's slot is put back as it was found (`configuration-slot.ts`), and
+ * every request it sent and the outbox row each queued are deleted as the owner, a support request being the platform's
+ * rather than an organization's.
  */
 const RUN = `${process.pid}-${Date.now()}`;
+
+/** The committed seed — what the suite expects in force, and what it leaves where nothing was before it. */
+const SEEDED_CHANNEL = JSON.parse(
+  readFileSync(resolve(__dirname, '../../../config/seed/support-channel.global.json'), 'utf8'),
+) as Record<string, unknown>;
 const visitorAddress = (label: string) => `support-${label}-${RUN}@support.test`;
 
 const VISITOR = { topic: 'exports', question: 'Raportul nu se descarcă în Excel.', replyLocale: 'ru' };
+
+interface SupportChannelRead {
+  readonly address: string;
+  readonly workingDays: number[];
+  readonly opensAt: string;
+  readonly closesAt: string;
+  readonly replyWithinHours: number;
+  readonly replyExpectedBy: number;
+}
 
 interface StoredRequest {
   readonly id: string;
@@ -185,7 +211,74 @@ describe('a request to support (UC-182, FR-212; task 77)', () => {
   });
 
   it('names the support channel in force to a reader with no session (task 227; FR-212 behaviour 9)', async () => {
+    const before = new Date();
     const response = await http().get('/api/v1/support/channel').expect(200);
-    expect(objectOf<{ address: string }>(response)).toEqual({ address: 'ajutor@easyesg.md' });
+    const after = new Date();
+    const { replyExpectedBy, ...channel } = objectOf<SupportChannelRead>(response);
+    expect(channel).toEqual({
+      address: 'ajutor@easyesg.md',
+      workingDays: [1, 2, 3, 4, 5],
+      opensAt: '09:00',
+      closesAt: '18:00',
+      replyWithinHours: 9,
+    });
+    // Computed at the read from the seeded promise; the read fell between the two clocks, either side of an hour.
+    const seeded = readSupportChannel(SEEDED_CHANNEL);
+    expect(seeded).not.toBeNull();
+    const either = [before, after].map((now) => expectedReply({ channel: seeded!, now }).getTime());
+    expect(either).toContain(replyExpectedBy);
+  });
+
+  describe('what the channel promises, changed without a deploy (task 228; the task-227 row (5))', () => {
+    let slot: SlotSnapshot | undefined;
+    const kind = { kind: SUPPORT_CHANNEL_CONFIG_KIND, scope: SUPPORT_CHANNEL_CONFIG_SCOPE };
+
+    beforeAll(async () => {
+      slot = await snapshotSlot(app, kind);
+    });
+
+    afterAll(async () => {
+      if (slot !== undefined) await restoreSlot(app, slot, SEEDED_CHANNEL);
+    });
+
+    it('serves a publication at the next read: the hours, and the reply they put in reach', async () => {
+      await app.get(ConfigurationPublisher).publish({
+        ...kind,
+        payload: {
+          ...SEEDED_CHANNEL,
+          workingDays: [1, 2, 3, 4, 5, 6, 7],
+          opensAt: '00:00',
+          closesAt: '23:59',
+          holidays: [],
+          replyWithinHours: 1,
+        },
+        actorId: null,
+      });
+      await app.get(ConfigurationStore).poll();
+
+      const before = Date.now();
+      const read = objectOf<SupportChannelRead>(await http().get('/api/v1/support/channel').expect(200));
+      expect(read).toMatchObject({ workingDays: [1, 2, 3, 4, 5, 6, 7], opensAt: '00:00', closesAt: '23:59', replyWithinHours: 1 });
+      // One hour, open all day every day, rounded up: within two hours and a minute of the read. The seeded nine working
+      // hours can never come back that soon, so this is the publication's promise and not the seed's.
+      expect(read.replyExpectedBy).toBeGreaterThan(before);
+      expect(read.replyExpectedBy).toBeLessThanOrEqual(before + 2 * 3_600_000 + 60_000);
+      expect(read.replyExpectedBy % 3_600_000).toBe(0);
+    });
+
+    it('refuses a malformed promise at publication, leaving the one in force', async () => {
+      await expect(
+        app.get(ConfigurationPublisher).publish({
+          ...kind,
+          payload: { ...SEEDED_CHANNEL, opensAt: '18:00', closesAt: '09:00' },
+          actorId: null,
+        }),
+      ).rejects.toBeInstanceOf(ConfigurationPayloadRefusedError);
+      await expect(
+        app.get(ConfigurationPublisher).publish({ ...kind, payload: { address: 'ajutor@easyesg.md' }, actorId: null }),
+      ).rejects.toBeInstanceOf(ConfigurationPayloadRefusedError);
+      await app.get(ConfigurationStore).poll();
+      await http().get('/api/v1/support/channel').expect(200);
+    });
   });
 });

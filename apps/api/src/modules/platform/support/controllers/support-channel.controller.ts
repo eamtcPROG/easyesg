@@ -7,7 +7,7 @@ import { SupportChannelService } from '../services/support-channel.service';
 
 /**
  * `/api/v1/support/channel` — the support channel in force, as the help centre names it (task 227; FR-212 behaviour 9;
- * `architecture.md` §12.5.6's task-227 row (4)).
+ * `architecture.md` §12.5.6's task-227 row (4)), and since task 228 what it promises (row (5)).
  *
  * **`@Public()`, the decorator's fourth kind**: what a reader is owed before an account exists. The help centre puts
  * nothing behind the account (S-32), and a visitor is shown where to write; it discloses only the mailbox the
@@ -23,8 +23,8 @@ export class SupportChannelController {
   @ApiOperation({
     summary: 'Read the support channel',
     description:
-      'UC-180, UC-182. The support mailbox a request to support is delivered to. Changed without a deploy; a change is ' +
-      'served within seconds.',
+      'UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and ' +
+      'when a request sent now can expect its reply. Changed without a deploy; a change is served within seconds.',
   })
   @ApiObjectResponse(SupportChannelResponseDto, { status: 200, description: 'The support channel in force.' })
   @ApiResponse({

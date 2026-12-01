@@ -2865,7 +2865,8 @@
       "ask": {
         "title": "Ask a person",
         "body": "In Romanian, Russian or English. A person replies to the question you asked, not with a link.",
-        "action": "Write to support"
+        "action": "Write to support",
+        "bodyPromise": "In Romanian, Russian or English. Support answers within {within}, to the question you asked, not with a link."
       },
       "guest": {
         "eyebrow": "Help centre · open to everyone",
@@ -2978,6 +2979,11 @@
       "urgent": {
         "title": "Urgent and about a deadline?",
         "body": "Say so in the first line, with the date. A person reads every request, and those naming a filing or a bank’s deadline are answered first."
+      },
+      "reply": {
+        "title": "When you will hear back",
+        "body": "Support answers within {within}. Sent now, you can expect a reply {when}.",
+        "when": "{day, select, today {today by {time}} tomorrow {tomorrow by {time}} week {by {weekday}, {time}} other {by {date}, {time}}}"
       }
     },
     "language": {
@@ -2995,6 +3001,13 @@
       "body": "An account gives you the report’s wizard, and your figures saved as you type.",
       "register": "Create an account",
       "signIn": "Already invited by a colleague? <link>Sign in instead</link>."
+    },
+    "support": {
+      "within": "{unit, select, day {{count, plural, =1 {one working day} other {# working days}}} other {{count, plural, =1 {one working hour} other {# working hours}}}}",
+      "dayRange": "{from}–{to}",
+      "hours": "{days}, {opens}–{closes}",
+      "hoursLabel": "Office hours, Chișinău time",
+      "inZone": "{hours}, Chișinău time"
     }
   },
   "history": {

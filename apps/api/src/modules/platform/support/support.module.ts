@@ -34,6 +34,7 @@ import { SubmitSupportRequest } from './use-cases/submit-support-request.use-cas
 const { mode } = configuration();
 
 const shared: Provider[] = [
+  { provide: CLOCK, useValue: (() => new Date()) as Clock },
   { provide: SUPPORT_REQUEST_STORE, useClass: SupportRequestStoreRepository },
   SupportChannelService,
   { provide: SUPPORT_CHANNEL_READER, useExisting: SupportChannelService },
@@ -41,7 +42,6 @@ const shared: Provider[] = [
 
 const httpProviders: Provider[] = [
   ...shared,
-  { provide: CLOCK, useValue: (() => new Date()) as Clock },
   SupportRequestService,
   SupportTicketsService,
   { provide: SUPPORT_TICKETS, useExisting: SupportTicketsService },

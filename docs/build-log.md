@@ -36718,3 +36718,71 @@ tests, before any cold run; each new database check broken in the test stack and
 initialiseCatalogue()* lines; the browser run printed 23 *The destination stream closed early* lines, every one with
 one digest, `3090537951` — the abandoned-stream case `apps/web/CLAUDE.md` describes, its number differing from the one
 recorded there because the digest hashes the stack, which a build changes.
+
+## Task 228 — The support channel's promise · 2026-12-01
+
+The task-227 row (5) had decided that the reply promise is the channel's; what it left open were the values and the
+words. Three questions went to the owner in one batch before anything was built, and each took the recommended option
+(`architecture.md` §12.5.6's task-228 row): nine working hours, Monday to Friday 09:00–18:00, which is one working day
+of those hours and the artboard's *within one working day*; Moldova's public holidays seeded for 2026 and 2027,
+**provisional** because the sources read for them disagreed — Chișinău's city day included — with the check on the
+release checklist; and the expected reply given as a day and an hour rounded up, never to the minute.
+
+### What landed
+
+- **The artefact's promise** — `support_channel` gains `workingDays` (ISO weekdays), one `opensAt`–`closesAt` pair,
+  `holidays` (calendar days in Chișinău) and `replyWithinHours` (1 … 400), read whole or not at all
+  (`domain/support-channel.ts`), the refusal naming the first malformed field, which the store asks before it writes —
+  the seed included.
+- **`domain/expected-reply.ts`** — working hours counted forward on Chișinău's wall clock, skipping closed hours, days
+  off and holidays, rounded up to the hour, and converted back to an instant through the offset `Intl` reads for that
+  day. `SupportChannelService.published()` takes the module's clock (now registered in both modes) and the read serves
+  `replyExpectedBy` beside the five fields; the holidays are not served. `SUPPORT_CHANNEL_READER` narrows to
+  `SupportMailbox` — the request and its mail read no hours, and widening their doubles would have been the wrong fix.
+- **The words** — `help/shared/support-promise.ts` (pure: weekday runs, days or hours for the reply-within, which day
+  the reply falls on in Chișinău through `lib/legal-date.ts`'s `todayIn`, the one module allowed an `Intl` formatter)
+  and `support-words.ts` (the server's wording, read by three cards). Five named formats in `i18n/formats.ts`, beside
+  `SUPPORT_TIME_ZONE`. S-32's *Ask a person* gives the promise and the hours, *Ask us directly* the hours, and S-34's
+  *When you will hear back* leads its column; each is left out where the channel cannot be read. Russian picks its
+  weekday by key (*в среду*), which `Intl`'s nominative cannot give.
+- **FR-212** behaviour 9 amended (it said S-34 computes the reply), AC-7 added; the seed README, the release checklist's
+  fourth support item and the three `CLAUDE.md` notes updated.
+
+### Considered and declined
+
+- **Computing the reply in `apps/web`**, as FR-212 behaviour 9 had it: two implementations of working-hours arithmetic
+  once task 236's copy to the sender wants the same sentence, and the web's lint rightly refuses an `Intl` formatter
+  outside `lib/legal-date.ts`.
+- **The artboard's *EET***: wrong from March to October. The cards say *Chișinău time*.
+- **Holidays as rules** (Easter's computus, fixed dates): the government moves days off by decision, which no rule
+  carries; a list an operator extends is the honest shape, and its expiry is said where an operator reads it.
+- **Hours per weekday**: nothing drawn needs them.
+
+### Searched for the shape
+
+Every reader of the channel: the request's use case, the worker's mail handler, the read, S-32 and S-34. The first two
+use the address alone, hence the narrowed port; the help centre's section now reads the channel for both readers,
+`cache()`d, in parallel with the library. `'Europe/Chisinau'` in `support.constants.ts` became `SUPPORT_TIMEZONE`, which
+the purge slot now reads.
+
+### Verified
+
+The change reaches `apps/api` (a DTO, a service, a module's wiring), `apps/web`, `config/seed` and, through the
+regenerated contract, `packages/contracts` and so `apps/admin`, so the close ran those rows in one chain, one suite at a
+time, dev servers stopped: `pnpm lint`, `pnpm docs:check`, `typecheck` in api, web, admin and contracts, the api unit
+suite (3,001), `pnpm openapi:check` — red until the regenerated contract was staged, since it diffs against the index,
+as at tasks 69 and 252 — the contracts, web (2,349) and console (450) unit suites, `pnpm routes:check`, `pnpm e2e`
+(2,461 in 94 suites), `pnpm e2e:worker` (25) — no consumer changed, but the channel's service now takes the clock
+in both modes, which only the worker's boot proves — and `pnpm e2e:web` across `identity`, `expansion` and `admin`.
+Skipped: `migrations:check`, since there is no migration.
+
+**The browser suite failed one of 434, on my assertion and not the screen**: S-34 read *primește răspuns mâine, până la
+ora 12:00* — Tuesday 11:2x plus nine working hours, correctly — and the pattern wanted a space after *mâine* where the
+wording has a comma. The pattern takes either now; `help.spec.ts` then passed whole (7).
+
+**Each new check fails on its subject**, measured by breaking the line it guards once: the expected reply's specs fail
+with holidays ignored (2), with no rounding (4) and with the offset ignored (12); the channel's with weekdays out of
+order admitted (2) and a repeated holiday admitted (1); the web tool's with the day counted in UTC (2), days used where
+the hours are not a whole number of them (2) and the week's edge moved (1). The api e2e's publication case cannot pass
+on the seed — its bound, two hours and a minute after the read, is one nine working hours never meet — and its refusal
+case fails if the kind's rule stops refusing, since the publication would then resolve.

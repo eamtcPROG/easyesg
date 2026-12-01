@@ -189,7 +189,10 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   reference — `test/support-access.e2e-spec.ts` through the route, the browser suite through `recordSupportRequest`
   (§12.5.6's task-77 row). **Since task 227 the channel is read with no session**, `GET /support/channel` — `@Public()`'s
   fourth kind — answering the address the help centre names, or 503 `support-channel-unavailable` (§12.5.6's task-227
-  row (4)).
+  row (4)). **Since task 228 with its promise** — working days, office hours, holidays and a reply-within, all on the
+  artefact and refused at publication unless whole — and `replyExpectedBy`, computed at the read by
+  `domain/expected-reply.ts` on Chișinău's wall clock and rounded up to the hour; `SUPPORT_CHANNEL_READER` stays the
+  mailbox alone (§12.5.6's task-228 row).
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).

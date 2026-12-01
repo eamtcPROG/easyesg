@@ -108,5 +108,12 @@ counsel approves it (row (11)), as version 1.0 was until task 226. **This item b
    counsel sets. Every account that accepted 1.0 is sent to S-43 to accept 1.1 (task 195).
 3. **The data-subject request check is in the runbook** (73.3): a request is acted on only once it is confirmed from the
    address registered on the account it concerns (FR-207 behaviour 2).
+4. **The promise S-32 and S-34 make is one support keeps** (task 228; §12.5.6's task-227 row (5)): the `support_channel`
+   artefact's working days, office hours and reply within 9 working hours are what the people answering work to, and
+   its holidays — seeded for 2026 and 2027, **provisional** — are checked against the Labour Code's article 111 on
+   legis.md and the government's decisions moving days off, with Chișinău's city day (14 October) kept or dropped as
+   support's own office observes it. A correction, and each next year's days before that year begins, are published to
+   the artefact, not edited in the seed; past the last listed year every weekday counts as working.
 
-Record the mailbox checked, the reference of the test request, and counsel's approval of 1.1, in the release's notes.
+Record the mailbox checked, the reference of the test request, counsel's approval of 1.1, and who checked the holidays
+against which text, in the release's notes.
