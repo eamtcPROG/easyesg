@@ -138,6 +138,8 @@ services:
 
   # One-shot, as the application (`config:seed`'s own role): the configuration store from the `config/seed` the image
   # carries. Idempotent, and it never overwrites an operator's publication (task 172), so it runs on every deploy.
+  # Since task 234 it first stores the help centre's downloads from `config/downloads` in object storage, by digest,
+  # so it reaches storage as the api does.
   seed:
     image: *api-image
     restart: "no"
@@ -147,9 +149,14 @@ services:
       DB_NAME: esg
       DB_USER: esg_app
       DB_PASSWORD: ${ESG_APP_PASSWORD}
+      OBJECT_STORAGE_ENDPOINT: http://storage:7070
+      OBJECT_STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY}
+      OBJECT_STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_KEY}
     depends_on:
       migrate:
         condition: service_completed_successfully
+      storage:
+        condition: service_healthy
     networks: [backend]
 
   api:

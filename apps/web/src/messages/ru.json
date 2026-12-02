@@ -2896,6 +2896,12 @@
         "published": "{day, select, today {Опубликовано сегодня в {time}.} other {Опубликовано {date}.}}",
         "maintenance": "{phase, select, ongoing {Идёт техническое обслуживание — до {end} по времени Кишинёва.} other {Плановое техническое обслуживание: {window} по времени Кишинёва.}}"
       },
+      "downloads": {
+        "member": "Возьмите с собой",
+        "visitor": "Бесплатно для скачивания",
+        "format": "{format, select, pdf {PDF} xlsx {XLSX} other {}}",
+        "paged": "{format} · {pages} с."
+      },
       "others": "Другие искали",
       "unanswered": {
         "title": "Здесь не нашлось ответа?",

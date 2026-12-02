@@ -1,7 +1,7 @@
 # Tasks
 
 **What is left, in the order it will be delivered.** The closed rows are in
-[archived_tasks.md](archived_tasks.md) — 211 numbers and 324 of them — and moving them out is what
+[archived_tasks.md](archived_tasks.md) — 212 numbers and 325 of them — and moving them out is what
 lets this file answer *what is left* without a reader filtering a third of it away first.
 
 The order is the **Stage** sequence below, authored 12 Sep 2026 and **independent of the task
@@ -165,7 +165,6 @@ Closed 24 Aug 2026: `design_spec.md` **OQ-12** (screens `S-29 … S-34`, the **V
 
 | # | Name | Scope | Description | Expected result | Related documents | Covered FR | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **234** | **Downloads** | api+web+config | **Appended 31 Oct 2026** (project owner; `architecture.md` §12.5.6's task-227 row (1)). Row (11): a store artefact per download — its title, format and length in each language — its file per language in object storage, seeded from `config/`; the column's *Take away with you* and *Free to download*; the three files written for each language, provisional until the owner reviews them | Nine files downloadable from S-32, each in its language | S-32 · arch §12.5.6 | — | TODO |
 | **235** | **Help that knows the work** | api+web | **Appended 31 Oct 2026** (project owner; `architecture.md` §12.5.6's task-227 row (1)). Row (12): every help link carries the screen it was opened from; S-32's *Because you have a draft open* with the report, its module and that module's articles, and *Back to* it; S-33's *Apply this to your report*, opening the field the article names; an account's saved articles, saved and unsaved from S-33 and drawn as S-32's *Saved* group | Help opened from a wizard step offers that step's articles and leads back into it | S-32 · S-33 · UX-109 · arch §12.5.6 | — | TODO |
 | **236** | **A request that carries its context** | api+web+worker | **Appended 31 Oct 2026** (project owner; `architecture.md` §12.5.6's task-227 row (1)). Row (13): a member names a report and, if they know it, a section; role, taxonomy version, factor set, interface language and browser travel with the request and its mail; the question kept in the browser as it is written and by *Save as draft*, cleared once sent; *While you write* matching the library; the sender mailed their question and its reference, Reply-To support, the reference in the subject | Support's mail and the sender's copy carry everything shown before sending, and a reply to the copy reaches support | S-34 · UC-182 · UX-109 · arch §12.5.6 | FR-212 | TODO |
 | **237** | **Attachments, scanned** | api+web+worker+infra | **Appended 31 Oct 2026** (project owner; `architecture.md` §12.5.6's task-227 row (1)). Row (14): up to 20 MB of PDFs, images and spreadsheets a request, stored in object storage, scanned for malware in a container of the stack's own before the mail to support links them by an expiring address, and deleted with the request; S-34's *Attach a file* | A clean file reaches support as a link; an infected one is refused and never linked | S-34 · arch §12.5.6 | FR-212 | TODO |

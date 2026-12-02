@@ -11139,6 +11139,107 @@
         ]
       }
     },
+    "/api/v1/content/help/downloads": {
+      "get": {
+        "description": "Task 234. What S-32 offers to take away — each download in force, in order, with its title, format and pages in the language asked. Every download has a file in every language.",
+        "operationId": "ContentController_helpDownloads",
+        "parameters": [
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "description": "The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`.",
+            "schema": {
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every download in force, in order.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/HelpDownloadResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No language, or one the platform does not publish in, was asked for."
+          }
+        },
+        "summary": "The help centre’s downloads",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/content/help/downloads/{key}/file": {
+      "get": {
+        "description": "Task 234. The file in the language asked, exactly as it was published, saved under its title — answered as itself, not inside the response envelope. The same bytes for every reader, so a cache may keep them a while.",
+        "operationId": "ContentController_downloadFile",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "description": "The download’s key, as the list names it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "locale",
+            "required": true,
+            "in": "query",
+            "description": "The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`.",
+            "schema": {
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file."
+          },
+          "400": {
+            "description": "No language, or one the platform does not publish in, was asked for."
+          },
+          "404": {
+            "description": "No download is published under that key (problem type not-found)."
+          }
+        },
+        "summary": "One download’s file",
+        "tags": [
+          "content"
+        ]
+      }
+    },
     "/api/v1/support/channel": {
       "get": {
         "description": "UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and when a request sent now can expect its reply. Changed without a deploy; a change is served within seconds.",
@@ -21420,6 +21521,55 @@
           "summary",
           "highlights",
           "badge"
+        ]
+      },
+      "HelpDownloadResponseDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "data-checklist",
+            "description": "The download’s key, which its file’s address names."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ],
+            "description": "The language its title and its file are in — the one asked for, since every download has each."
+          },
+          "title": {
+            "type": "string",
+            "example": "Data collection checklist"
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "xlsx"
+            ]
+          },
+          "pages": {
+            "type": "number",
+            "nullable": true,
+            "example": 2,
+            "description": "A PDF’s pages; null for a spreadsheet."
+          },
+          "bytes": {
+            "type": "number",
+            "example": 48211,
+            "description": "The file’s size, in bytes."
+          }
+        },
+        "required": [
+          "key",
+          "locale",
+          "title",
+          "format",
+          "pages",
+          "bytes"
         ]
       },
       "SupportChannelResponseDto": {

@@ -1,16 +1,23 @@
-import { Body, Controller, Get, HttpCode, Param, ParseEnumPipe, Post, Query } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Header, HttpCode, Param, ParseEnumPipe, Post, Query, Res, StreamableFile } from '@nestjs/common';
+import { ApiOperation, ApiParam, ApiProduces, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { LOCALE_ENUM } from '@api/app/constants/locale.constants';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { Public } from '@api/app/decorators/public.decorator';
+import {
+  HELP_DOWNLOAD_CACHE_CONTROL,
+  HELP_DOWNLOAD_MEDIA_TYPE,
+} from '../constants/help-download.constants';
 import { HelpArticleSummaryResponseDto } from '../dto/help-article-summary.response.dto';
+import { HelpDownloadResponseDto } from '../dto/help-download.response.dto';
 import { ChosenHelpSearchResponseDto, RecordHelpSearchDto, ReportUnansweredSearchDto } from '../dto/help-search.dto';
 import { HelpArticleVotesResponseDto, VoteHelpArticleDto } from '../dto/help-article-votes.dto';
 import { HelpArticleResponseDto } from '../dto/help-article.response.dto';
 import { HelpTopicResponseDto } from '../dto/help-topic.response.dto';
 import { PlanCopyResponseDto } from '../dto/plan-copy.response.dto';
 import { ContentService } from '../services/content.service';
+import { HelpDownloads } from '../services/help-downloads.service';
 import { HelpSearches } from '../services/help-searches.service';
 
 const LOCALE_QUERY = {
@@ -40,6 +47,8 @@ const NO_LOCALE = { status: 400, description: 'No language, or one the platform 
  *
  * **Four writes**: S-33's reading (task 230) and its vote (task 231), and S-32's search and *Nothing here answered it?*
  * (task 232), each naming no reader and so reading no session either — `@Public()` is the right marker for them, not `@AdmitsVisitor` (§12.5.6's task-230 row (2), task-231 row (2)).
+ * **Since task 234, the downloads and their files** — the one route here answering bytes rather than the envelope, read
+ * back from object storage and checked against the digest the artefact names (§12.5.6's task-234 row (3)).
  * Not throttled here, for the cookie choice's reason: the web posts from its own server, so every reader arrives from
  * one address.
  *
@@ -53,6 +62,7 @@ export class ContentController {
   constructor(
     private readonly content: ContentService,
     private readonly searches: HelpSearches,
+    private readonly downloads: HelpDownloads,
   ) {}
 
   @Get('help/topics')
@@ -242,5 +252,48 @@ export class ContentController {
   @ApiResponse(NO_LOCALE)
   planCopy(@Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale): PlanCopyResponseDto[] {
     return this.content.planCopy({ locale }).map((copy) => new PlanCopyResponseDto(copy));
+  }
+
+  @Get('help/downloads')
+  @ApiOperation({
+    summary: 'The help centre’s downloads',
+    description:
+      'Task 234. What S-32 offers to take away — each download in force, in order, with its title, format and pages ' +
+      'in the language asked. Every download has a file in every language.',
+  })
+  @ApiQuery(LOCALE_QUERY)
+  @ApiListResponse(HelpDownloadResponseDto, { status: 200, description: 'Every download in force, in order.' })
+  @ApiResponse(NO_LOCALE)
+  helpDownloads(@Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale): HelpDownloadResponseDto[] {
+    return this.downloads.list({ locale }).map((download) => new HelpDownloadResponseDto(download));
+  }
+
+  @Get('help/downloads/:key/file')
+  @ApiOperation({
+    summary: 'One download’s file',
+    description:
+      'Task 234. The file in the language asked, exactly as it was published, saved under its title — answered as ' +
+      'itself, not inside the response envelope. The same bytes for every reader, so a cache may keep them a while.',
+  })
+  @ApiParam({ name: 'key', description: 'The download’s key, as the list names it.' })
+  @ApiQuery(LOCALE_QUERY)
+  @ApiProduces(...Object.values(HELP_DOWNLOAD_MEDIA_TYPE))
+  @ApiResponse({ status: 200, description: 'The file.' })
+  @ApiResponse(NO_LOCALE)
+  @ApiResponse({
+    status: 404,
+    description: 'No download is published under that key (problem type not-found).',
+  })
+  @Header('Cache-Control', HELP_DOWNLOAD_CACHE_CONTROL)
+  @Header('X-Content-Type-Options', 'nosniff')
+  async downloadFile(
+    @Param('key') key: string,
+    @Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<StreamableFile> {
+    const file = await this.downloads.file({ key, locale });
+    // The digest names the bytes exactly, so it is the strongest validator a cache could be given.
+    response.setHeader('ETag', `"${file.sha256}"`);
+    return new StreamableFile(file.body, { type: file.mediaType, disposition: file.disposition, length: file.body.length });
   }
 }

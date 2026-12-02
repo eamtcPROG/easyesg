@@ -222,6 +222,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /content/help/searches': PERMISSION.PUBLIC,
   'POST /content/help/unanswered': PERMISSION.PUBLIC,
   'GET /content/help/searches/chosen': PERMISSION.PUBLIC,
+  // Task 234: the downloads and their files, the library's — the same fourth kind.
+  'GET /content/help/downloads': PERMISSION.PUBLIC,
+  'GET /content/help/downloads/:key/file': PERMISSION.PUBLIC,
   // Task 252: the locales offered — a visitor chooses a language too, so the same fourth kind.
   'GET /locales': PERMISSION.PUBLIC,
   // Task 223: the cookie banner's answer — a visitor's with no session, a member's with theirs.

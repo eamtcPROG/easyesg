@@ -37221,3 +37221,83 @@ and time it went red. Restored.
 
 The browser run's `The destination stream closed early.` lines are the abandoned-prefetch shape `apps/web/CLAUDE.md`
 describes.
+
+## Task 234 — Downloads · 2026-12-02
+
+The task-227 row (11) had named what S-32's right-hand column offers to take away — three files, each written in each
+language, provisional until the owner reviews them — and left how they are stored, served and written. Four things were
+the owner's, asked in one batch before anything was built (`architecture.md` §12.5.6's task-234 row): **served through
+the api and the web**, rather than from a presigned address the emulators' bucket would have to expose; **uploaded by
+the seed, by digest**, rather than by the api at boot; **in the help's language**, as the library is; and the
+worksheet **computes tonnes**, the one answer that was not the recommended option — figures alone would have left the
+reader to look up the factors.
+
+### What landed
+
+- **`help_download`** (`platform/content`, `domain/help-download.ts`): per locale, every one the build registers, a
+  title, a format, a PDF's pages, and a committed file in `config/downloads/` by name, SHA-256 and size. Not one of
+  `CONTENT_KIND`'s, so A-03's console enum is untouched and the seed is its one publisher. Its publication rule refuses
+  a payload the reader would not read **or a file whose committed digest differs**, the seed included — so a file
+  replaced without its artefact written again fails at seed, as a template's registration does (task 45.3). Three
+  artefacts, 53 → 56.
+- **The seed stores before it publishes** (`store-seed-downloads.ts`): every file a `help_download` seed names, under
+  `help-downloads/<sha256>` in the exports' bucket, where no object holds that key yet — `ObjectPresence`, a HEAD, is the
+  port's new third capability. So `config:seed` reads `OBJECT_STORAGE_*` and fails without them; the staging seed
+  service and CI's image-seed step gained them, and the api image copies `config/downloads` without its `sources/`.
+- **Two public reads**: `GET /content/help/downloads?locale=` and `GET /content/help/downloads/{key}/file?locale=`, the
+  latter unenveloped, named by its title (RFC 6266 with RFC 8187's UTF-8 form, the key as the ASCII fallback where a
+  Russian title leaves no letters), `Cache-Control: public, max-age=300`, its digest the `ETag`, and **its bytes checked
+  against the digest at the read** — an object changed under its key is a 500, never other bytes. The contract's paths
+  181 → 183, and `HelpDownload` in `packages/contracts`.
+- **S-32**: *Take away with you* after *Platform status* for a member, each PDF with its pages, and *Free to download*
+  after *Ask us directly* for a visitor, the format alone — one `Downloads` card drawn for either reader, by the
+  vocabulary the topic cards already drew by, which moved to `components/shared/cards-for.ts` with its second reader.
+  Each row is a link that saves; a title in the help's language is marked where it differs from the page's.
+- **The web's own route for the file**, `app/api/v1/content/help/downloads/[key]/file`, more specific than the
+  pass-through and so the one that answers there: `GET` alone, no cookie and no bearer forwarded, the bytes streamed
+  with the headers that save them. The pass-through refuses a caller with no session, and a visitor has none.
+- **The nine files**, written by `tools/write-help-downloads.mjs` with their artefacts: the data collection checklist
+  (two pages) and *What VSME asks, in one page* from HTML in `config/downloads/sources/`, printed through the renderer
+  the export prints with — tagged PDF/A-2a and PDF/UA-1, the report's faces — and the energy worksheet, an XLSX the
+  script zips itself from the **latest window** of `emission-factor-set.md.json`: a row per source and unit in the
+  calculator's own words, a column per month, the year's total, its MWh and t CO₂e by formula against a second sheet of
+  the set's factors, Scope 1's and location-based Scope 2's totals and the energy consumed, the set's label printed on
+  it. Each language written separately, Romanian first.
+
+### Derived, and said so in the row
+
+The title's 120 characters; every locale required, so nothing reaches FR-64's queue; the files flat in one directory,
+`<key>.<locale>.<extension>`, **because a kind's refusal is handed the payload and not its scope** — the row first said
+`config/downloads/<key>/` and was corrected before the code that needed it; one order for both artboards, artboard 01's,
+where 02 swaps the first two.
+
+### Found on the way
+
+- **LibreOffice in the Calc container cannot write a CSV named by a Cyrillic sheet**: the Russian worksheet opens and
+  converts (`Writing sheet …`) and no file appears, so `openInCalc` would read a Russian-named sheet as absent. The
+  Romanian and English workbooks were opened and computed there; the Russian one differs from them only in its words.
+  No export sheet is named in Russian today, so nothing reads that gap; recorded, not fixed.
+- **A dev store behind its seed**: the first `config:seed` against the dev stack published a second revision of every
+  starter article, the dev database never having been seeded since task 229 changed them. Not this task's; the test
+  stack, seeded each run, was unaffected.
+
+### Read against
+
+`one-kind-per-folder`: `centre/` holds four kinds, all folders — `handlers/` arriving with its first file, as
+`identity/social/` has one — and `cards-for.ts` moved up to `components/shared/` when a second sibling read it.
+`one-idea-per-file`: the route is a shell over `handlers/download-file.ts`; the address is a pure tool with its spec;
+the file's naming went from the controller into the service when `boundaries` refused the controller a `domain/`
+import (`controllers-not-to-use-cases`). `vercel-react-best-practices`' `async-parallel`: the downloads read joins
+S-32's one `Promise.all`; the card is a Server Component and adds no client code.
+
+### Verified
+
+`pnpm lint`; `typecheck` in `api`, `web`, `admin` and `contracts`; `boundaries`, `image:check` and `docs:check` (48
+claims); the api unit suite (392 suites, 3,101 tests), `i18n`, `contracts`, the web unit suite and the admin unit suite;
+`routes:check`; `openapi:check` — 183 paths, run against the staged regeneration, since it diffs the tree against the
+index; `pnpm e2e` (99 suites, 2,583 tests, `help-downloads.e2e-spec.ts`'s five among them); `pnpm e2e:web` over
+`identity`, `expansion` and `admin` (445 tests, the downloads' two journeys among them). The worksheets were opened in
+the Calc container: 1,500 m³ of natural gas came to 14.36595 MWh and 2.9097 t CO₂e, 10,000 kWh of electricity to
+5.94645 t, against the set's factors. The dev stack's seed stored the nine files and published the three artefacts.
+**Skipped**: `pnpm e2e:worker`, no consumer changed; `migrations:check`, no migration. Not a Stage's end, so no
+`gates:clean` and no reviews.

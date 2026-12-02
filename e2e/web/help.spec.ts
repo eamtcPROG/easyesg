@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '../support/test';
 import {
   cleanupAccounts,
@@ -50,8 +53,20 @@ const HELP = 'Centrul de ajutor';
 const ASKED_MOST = 'Întrebate cel mai des luna aceasta';
 const NOTHING_ANSWERED = 'Nimic de aici nu v-a răspuns?';
 const PLATFORM_STATUS = 'Starea platformei';
+const TAKE_AWAY = 'De luat cu dumneavoastră';
+const FREE_TO_DOWNLOAD = 'Gratuit, de descărcat';
+/** The seeded downloads' Romanian titles, in the order both cards draw them (the task-234 row (5)). */
+const DOWNLOADS = ['Lista datelor de strâns', 'Ce cere VSME, pe o singură pagină', 'Foaia de lucru pentru consumul de energie'];
 /** The api writes the readings it gathered every five seconds (§12.5.6's task-230 row (1)); a little past one interval. */
 const READINGS_WRITTEN_MS = 6_500;
+
+/** A seeded download's committed digest, as its artefact in `config/seed` names it — what the saved bytes must hash to. */
+const committedDigest = (input: { readonly key: string; readonly locale: string }): string =>
+  (
+    JSON.parse(
+      readFileSync(new URL(`../../config/seed/help-download.${input.key}.json`, import.meta.url), 'utf8'),
+    ) as { locales: Record<string, { sha256: string }> }
+  ).locales[input.locale].sha256;
 
 const organizations: string[] = [];
 
@@ -116,6 +131,7 @@ test.describe('S-32, the library', () => {
       'Toată biblioteca',
       'Una e să citiți',
       'Întrebați-ne direct',
+      FREE_TO_DOWNLOAD,
       NOTHING_ANSWERED,
     ]);
     // The first-report topic's article, its title the question (the task-227 row (3)).
@@ -268,6 +284,41 @@ test.describe('S-32, the platform’s status', () => {
     } finally {
       await restoreSlot(slot);
     }
+  });
+});
+
+test.describe('S-32, the downloads', () => {
+  test('offers a visitor the three files by format and saves one, in the help’s language (the task-234 row)', async ({
+    page,
+  }) => {
+    await page.goto('/help');
+    const card = page.getByRole('region', { name: FREE_TO_DOWNLOAD });
+    await expect(card.getByRole('link')).toHaveText([`${DOWNLOADS[0]}PDF`, `${DOWNLOADS[1]}PDF`, `${DOWNLOADS[2]}XLSX`]);
+
+    // Saved with no session, through the web's own route rather than the pass-through, which would refuse a visitor.
+    const saving = page.waitForEvent('download');
+    await card.getByRole('link', { name: new RegExp(`^${DOWNLOADS[0]}`, 'u') }).click();
+    const saved = await saving;
+    expect(saved.suggestedFilename()).toBe('Lista datelor de strâns.pdf');
+    const bytes = await readFile((await saved.path()) ?? '');
+    expect(bytes.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+    expect(createHash('sha256').update(bytes).digest('hex')).toBe(committedDigest({ key: 'data-checklist', locale: 'ro' }));
+
+    // In the help's language: an English reader's help in Russian saves the Russian file, its title marked as Russian.
+    await page.goto('/en/help?content=ru');
+    const russian = page.getByRole('region', { name: 'Free to download' }).getByRole('link').first();
+    await expect(russian).toHaveAttribute('href', '/api/v1/content/help/downloads/data-checklist/file?locale=ru');
+    await expect(russian.locator('[lang="ru"]')).toHaveText('Список данных для сбора');
+  });
+
+  test('offers a member each PDF with its pages, beneath the platform’s status (the task-234 row (5))', async ({ page }) => {
+    await signedIn(page, 'downloads');
+    await page.goto('/help');
+    await expect(page.getByRole('region', { name: TAKE_AWAY }).getByRole('link')).toHaveText([
+      `${DOWNLOADS[0]}PDF · 2 p.`,
+      `${DOWNLOADS[1]}PDF · 1 p.`,
+      `${DOWNLOADS[2]}XLSX`,
+    ]);
   });
 });
 
@@ -488,6 +539,7 @@ test.describe('S-34, writing to support', () => {
       ASKED_MOST,
       'Întrebați o persoană',
       PLATFORM_STATUS,
+      TAKE_AWAY,
       NOTHING_ANSWERED,
     ]);
     // The seeded status, which no operator has published over (task 233): the state's words, and when it was published.

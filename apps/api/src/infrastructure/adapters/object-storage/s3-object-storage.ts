@@ -1,6 +1,6 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, HeadObjectCommand, NotFound, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { OnModuleDestroy } from '@nestjs/common';
-import type { ObjectReader, ObjectStorage } from '@api/contracts/object-storage.port';
+import type { ObjectPresence, ObjectReader, ObjectStorage } from '@api/contracts/object-storage.port';
 
 /** Where and as whom the store is reached — `endpoint` an S3-compatible one, never AWS's (§12.5.1). */
 export interface S3ObjectStorageOptions {
@@ -16,7 +16,7 @@ export interface S3ObjectStorageOptions {
  * where an operation requires them: both are what an S3-compatible store — Scaleway, the Compose stacks' emulator —
  * answers alike, where the SDK's defaults are AWS's own.
  */
-export class S3ObjectStorage implements ObjectStorage, ObjectReader, OnModuleDestroy {
+export class S3ObjectStorage implements ObjectStorage, ObjectReader, ObjectPresence, OnModuleDestroy {
   private readonly client: S3Client;
 
   constructor(private readonly options: S3ObjectStorageOptions) {
@@ -45,6 +45,20 @@ export class S3ObjectStorage implements ObjectStorage, ObjectReader, OnModuleDes
     const object = await this.client.send(new GetObjectCommand({ Bucket: this.options.bucket, Key: input.key }));
     if (object.Body === undefined) throw new Error(`The store answered no body for ${input.key}`);
     return Buffer.from(await object.Body.transformToByteArray());
+  }
+
+  /** A `HEAD`: the object's absence is an answer, and any other failure is the store's, thrown. */
+  async has(input: { readonly key: string }): Promise<boolean> {
+    try {
+      await this.client.send(new HeadObjectCommand({ Bucket: this.options.bucket, Key: input.key }));
+      return true;
+    } catch (error) {
+      // A `HEAD` answers no body, so an S3-compatible store's 404 reaches the SDK as a status alone.
+      if (error instanceof NotFound || (error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode === 404) {
+        return false;
+      }
+      throw error;
+    }
   }
 
   /**

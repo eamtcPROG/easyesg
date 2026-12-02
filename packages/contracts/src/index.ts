@@ -174,6 +174,11 @@ export type HelpArticleVotes = components['schemas']['HelpArticleVotesResponseDt
 export type RecordHelpSearchRequest = components['schemas']['RecordHelpSearchDto'];
 export type ReportUnansweredSearchRequest = components['schemas']['ReportUnansweredSearchDto'];
 export type ChosenHelpSearch = components['schemas']['ChosenHelpSearchResponseDto'];
+/**
+ * A file S-32 offers to save, in the help's language — its title, its format and a PDF's pages; the file itself is
+ * `GET /content/help/downloads/{key}/file`, answered as itself (task 234).
+ */
+export type HelpDownload = components['schemas']['HelpDownloadResponseDto'];
 /** No price: the billing catalogue's, versioned on purpose (182/118). */
 export type PlanCopy = components['schemas']['PlanCopyResponseDto'];
 

@@ -16,6 +16,19 @@ export class HelpArticleNotFoundError extends DomainError {
 }
 
 /**
+ * No download is in force under that key (task 234; `architecture.md` §12.5.6's task-234 row (3)) — the article's
+ * answer, for the article's reason: what is not published has no address.
+ */
+export class HelpDownloadNotFoundError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.NotFound;
+  readonly status = 404;
+
+  constructor() {
+    super('platform.content.download_not_found');
+  }
+}
+
+/**
  * A-03's refusals (task 67.5; FR-61, FR-62; §12.5.6's task-67.5 row) — each names its resolution in its catalogue entry
  * (NFR-79).
  */

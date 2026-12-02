@@ -1001,6 +1001,7 @@
     },
     "content": {
       "article_not_found": "This help article is not published, so it cannot be shown. Open the help centre to find the articles that are.",
+      "download_not_found": "This file is not published, so it cannot be downloaded. Open the help centre to find the files that are.",
       "key_invalid": "The item's key is not written in lower case with hyphens, so the draft was not saved. Use only lower-case letters, digits and single hyphens between words, at most 80 characters.",
       "payload_refused": "An item of the set could not be read whole in the help centre — the Romanian text or a required field is missing — so nothing was published. Complete the draft and send it to review again.",
       "draft_missing": "The item has no draft in the state this step needs, so nothing changed. Reload the console to see where its draft stands.",

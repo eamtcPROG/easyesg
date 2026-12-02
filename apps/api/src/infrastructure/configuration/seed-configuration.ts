@@ -26,7 +26,8 @@ import { ConfigurationStore } from './configuration-store.service';
  * migration runs once.
  */
 
-const SEED_DIRECTORY = resolve(process.cwd(), '../../config/seed');
+/** `config/seed`, as `apps/api` sees it — exported for the download step that runs before this loader (task 234). */
+export const SEED_DIRECTORY = resolve(process.cwd(), '../../config/seed');
 
 /**
  * `<kind>.<scope>.json` — `factor-set.md.json` is kind `factor_set`, scope `md`.

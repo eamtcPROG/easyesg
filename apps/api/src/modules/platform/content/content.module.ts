@@ -27,10 +27,12 @@ import { RevertContentItem } from './use-cases/revert-content-item.use-case';
 import { SaveContentDraft } from './use-cases/save-content-draft.use-case';
 import { SubmitContentDraft } from './use-cases/submit-content-draft.use-case';
 import configuration, { APP_MODE } from '@api/config/configuration';
+import { ObjectStorageModule } from '@api/infrastructure/adapters/object-storage/object-storage.module';
 import { LocalizationModule } from '../localization/localization.module';
 import { ContentController } from './controllers/content.controller';
 import { ContentTranslationWatch } from './services/content-translation-watch.service';
 import { ContentService } from './services/content.service';
+import { HelpDownloads } from './services/help-downloads.service';
 import { HelpReadings } from './services/help-readings.service';
 import { HelpSearchConsoleService } from './services/help-search-console.service';
 import { HelpSearches } from './services/help-searches.service';
@@ -113,7 +115,8 @@ const searchWorkerProviders: Provider[] = [
 ];
 
 @Module({
-  imports: [LocalizationModule],
+  // Object storage for the downloads' files (task 234), read back on the request tier as the export's re-download is.
+  imports: [LocalizationModule, ObjectStorageModule],
   controllers: mode === APP_MODE.WORKER ? [] : [ContentController],
   providers:
     mode === APP_MODE.WORKER
@@ -121,6 +124,7 @@ const searchWorkerProviders: Provider[] = [
       : [
           PublishedContentReader,
           ContentService,
+          HelpDownloads,
           ContentTranslationWatch,
           ...readingProviders,
           ...searchProviders,

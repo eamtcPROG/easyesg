@@ -2896,6 +2896,12 @@
         "published": "{day, select, today {Published today at {time}.} other {Published {date}.}}",
         "maintenance": "{phase, select, ongoing {Maintenance is under way until {end}, Chișinău time.} other {Planned maintenance {window}, Chișinău time.}}"
       },
+      "downloads": {
+        "member": "Take away with you",
+        "visitor": "Free to download",
+        "format": "{format, select, pdf {PDF} xlsx {XLSX} other {}}",
+        "paged": "{format} · {pages} p"
+      },
       "others": "Others searched for",
       "unanswered": {
         "title": "Nothing here answered it?",

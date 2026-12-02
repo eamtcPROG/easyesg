@@ -1001,6 +1001,7 @@
     },
     "content": {
       "article_not_found": "Acest articol de ajutor nu este publicat, așa că nu poate fi afișat. Deschideți centrul de ajutor pentru a găsi articolele disponibile.",
+      "download_not_found": "Acest fișier nu este publicat, așa că nu poate fi descărcat. Deschideți centrul de ajutor pentru a găsi fișierele disponibile.",
       "key_invalid": "Cheia elementului nu este scrisă cu litere mici și cratime, așa că ciorna nu a fost salvată. Folosiți doar litere mici, cifre și cratime între cuvinte, de cel mult 80 de caractere.",
       "payload_refused": "Un element al setului nu ar putea fi citit întreg în centrul de ajutor — lipsește textul în română sau un câmp obligatoriu —, așa că nimic nu a fost publicat. Completați ciorna și trimiteți-o din nou spre revizuire.",
       "draft_missing": "Elementul nu are o ciornă în starea necesară pentru acest pas, așa că nimic nu s-a schimbat. Reîncărcați consola pentru a vedea starea actuală a ciornei.",

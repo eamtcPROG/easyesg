@@ -21,3 +21,11 @@ export interface ObjectReader {
 }
 
 export const OBJECT_READER = Symbol('OBJECT_READER');
+
+/**
+ * Whether an object is there (task 234): the seed's, which stores a download's file only where its digest's key holds
+ * none yet (`architecture.md` §12.5.6's task-234 row (2)), so a seed run over a stored file sends nothing.
+ */
+export interface ObjectPresence {
+  has(input: { readonly key: string }): Promise<boolean>;
+}

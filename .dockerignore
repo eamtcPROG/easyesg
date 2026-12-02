@@ -26,3 +26,7 @@ design
 # The EFRAG Sample workbook is task 45.1's round-trip fixture and is registered as no template, so no image reads it
 # (task 45.3). The templates beside it are what the api image copies.
 config/efrag/**/*-Sample-*.xlsx
+
+# The help centre's downloads' sources (task 234): `tools/write-help-downloads.mjs` reads them to write the files beside
+# them, which are what the api image copies; no image reads a source.
+config/downloads/sources

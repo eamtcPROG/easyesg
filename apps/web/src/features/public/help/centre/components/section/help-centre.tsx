@@ -2,7 +2,13 @@ import { API_OUTCOME } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import type { ReactNode } from 'react';
-import { readChosenSearches, readHelpArticles, readHelpTopics, readMostReadArticles } from '@/server/data/help-content';
+import {
+  readChosenSearches,
+  readHelpArticles,
+  readHelpDownloads,
+  readHelpTopics,
+  readMostReadArticles,
+} from '@/server/data/help-content';
 import { readPlatformStatus } from '@/server/data/platform-status';
 import { readSupportChannel } from '@/server/data/support-channel';
 import { HelpAccountCard } from '../../../shared/help-account-card';
@@ -17,15 +23,17 @@ import {
 } from '../../tools/help-library';
 import { AskedBeforeSigningUp } from '../asked/asked-before-signing-up';
 import { AskedMost } from '../asked/asked-most';
-import { CARDS_FOR, TopicCards } from '../library/topic-cards';
+import { TopicCards } from '../library/topic-cards';
 import { LibraryResults } from '../library/library-results';
 import { SearchRecording } from '../library/search-recording';
 import { MemberOpening } from '../opening/member-opening';
 import { VisitorOpening } from '../opening/visitor-opening';
 import { AskAPerson } from '../rail/ask-a-person';
 import { AskDirectly } from '../rail/ask-directly';
+import { Downloads } from '../rail/downloads';
 import { NothingAnswered } from '../rail/nothing-answered';
 import { PlatformStatus } from '../rail/platform-status';
+import { CARDS_FOR } from '../shared/cards-for';
 import { CentreUnavailable } from '../states/centre-unavailable';
 import { LibraryEmpty } from '../states/library-empty';
 import { LibraryNoMatch } from '../states/library-no-match';
@@ -35,7 +43,7 @@ import { LibraryNoMatch } from '../states/library-no-match';
  * draw it — `architecture.md` §12.5.6's task-227 row (1)). **The section reads; the parts render**: the topics and the
  * library in the help's language (row (2)), and the support channel — its mailbox a visitor is shown (row (4)), its
  * promise both readers are (task 228; row (5)) — and for a member the articles asked most this month (task 230), the
- * searches an operator chose (task 232) and the platform's status an operator published (task 233); then it narrows by what the address holds (UX-4) and picks the arm —
+ * searches an operator chose (task 232) and the platform's status an operator published (task 233), and for both readers the files it offers to save (task 234); then it narrows by what the address holds (UX-4) and picks the arm —
  * the topic cards, what a topic or a search kept, the first-use state, *nothing matches*, or the read failed.
  *
  * **Two artboards, one screen** (S-32's one screen with a session-dependent shell): a signed-in reader, named by the
@@ -61,10 +69,12 @@ export async function HelpCentre({
   readonly reader: { readonly name: string } | null;
 }) {
   const content = helpLanguageOf({ requested: requestedContent, page });
-  const [topics, articles, channel, mostRead, chosenSearches, platformStatus] = await Promise.all([
+  const [topics, articles, channel, downloads, mostRead, chosenSearches, platformStatus] = await Promise.all([
     readHelpTopics(content),
     readHelpArticles(content),
     readSupportChannel(),
+    // Task 234: both readers' right-hand column offers them, in the help's language.
+    readHelpDownloads(content),
     // Tasks 230, 232 and 233: drawn for a member alone (artboard 01), so a visitor's page asks nothing of them.
     reader === null ? null : readMostReadArticles(content),
     reader === null ? null : readChosenSearches(content),
@@ -76,6 +86,10 @@ export async function HelpCentre({
   const chosen = chosenSearches?.status === API_OUTCOME.Ok ? chosenSearches.value.items.map((search) => search.label) : [];
   const published = channel.status === API_OUTCOME.Ok ? channel.value : null;
   const status = platformStatus?.status === API_OUTCOME.Ok ? platformStatus.value : null;
+  const files = downloads.status === API_OUTCOME.Ok ? downloads.value.items : [];
+  const drawnFor = reader === null ? CARDS_FOR.VISITOR : CARDS_FOR.MEMBER;
+  // Task 234: left out where the read failed or holds none, as the status is.
+  const takeAway = files.length === 0 ? null : <Downloads downloads={files} page={page} drawnFor={drawnFor} />;
   const words = query.trim();
   const linkQuery = helpLanguageQuery({ content, page });
   const library =
@@ -106,6 +120,7 @@ export async function HelpCentre({
       <>
         <HelpAccountCard />
         <AskDirectly channel={published} />
+        {takeAway}
         <NothingAnswered content={content} words={words} />
       </>
     ) : (
@@ -113,6 +128,7 @@ export async function HelpCentre({
         <AskAPerson channel={published} />
         {/* Task 233: left out where it cannot be read — a status is not guessed. */}
         {status === null ? null : <PlatformStatus status={status} page={page} />}
+        {takeAway}
         <NothingAnswered content={content} words={words} />
       </>
     );
@@ -154,7 +170,7 @@ export async function HelpCentre({
           total={whole.total}
           page={page}
           query={linkQuery}
-          drawnFor={reader === null ? CARDS_FOR.VISITOR : CARDS_FOR.MEMBER}
+          drawnFor={drawnFor}
         />
         {asked.length === 0 ? null : <AskedMost articles={asked} page={page} query={linkQuery} />}
       </>

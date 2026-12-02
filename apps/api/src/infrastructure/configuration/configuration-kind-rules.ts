@@ -26,6 +26,12 @@ import { CONTENT_KIND } from '@api/modules/platform/content/constants/content.co
 import { helpArticleRefusal } from '@api/modules/platform/content/domain/help-article';
 import { helpTopicRefusal } from '@api/modules/platform/content/domain/help-topic';
 import { planCopyRefusal } from '@api/modules/platform/content/domain/plan-copy';
+import { HELP_DOWNLOAD_KIND } from '@api/modules/platform/content/constants/help-download.constants';
+import { helpDownloadRefusal } from '@api/modules/platform/content/domain/help-download';
+import {
+  committedDownloadDigest,
+  downloadsDirectory,
+} from '@api/modules/platform/content/services/committed-download';
 import { SUPPORT_CHANNEL_CONFIG_KIND } from '@api/modules/platform/support/constants/support.constants';
 import { supportChannelRefusal } from '@api/modules/platform/support/domain/support-channel';
 import { PLATFORM_STATUS_CONFIG_KIND } from '@api/modules/platform/support/constants/platform-status.constants';
@@ -86,6 +92,15 @@ const RULES: Readonly<Record<string, ConfigurationKindRule>> = {
   [CONTENT_KIND.HELP_TOPIC]: { refusal: helpTopicRefusal },
   [CONTENT_KIND.HELP_ARTICLE]: { refusal: helpArticleRefusal },
   [CONTENT_KIND.PLAN_COPY]: { refusal: planCopyRefusal },
+  // Task 234: a download the read would leave out, or naming a committed file that has not its digest (§12.5.6's
+  // task-234 row (1)) — so a file replaced in `config/downloads/` without its artefact written again fails the seed.
+  [HELP_DOWNLOAD_KIND]: {
+    refusal: (payload) =>
+      helpDownloadRefusal({
+        payload,
+        digestOf: ({ file }) => committedDownloadDigest({ directory: downloadsDirectory(), file }),
+      }),
+  },
   // A support address that is not one is refused where it can be corrected, not found by a request refused (task 77).
   [SUPPORT_CHANNEL_CONFIG_KIND]: { refusal: supportChannelRefusal },
   // Task 233: the platform's status A-24 publishes, read whole or not at all (§12.5.6's task-233 row (2)).

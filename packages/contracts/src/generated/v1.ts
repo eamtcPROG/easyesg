@@ -3595,6 +3595,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/content/help/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The help centre’s downloads
+         * @description Task 234. What S-32 offers to take away — each download in force, in order, with its title, format and pages in the language asked. Every download has a file in every language.
+         */
+        get: operations["ContentController_helpDownloads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/downloads/{key}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One download’s file
+         * @description Task 234. The file in the language asked, exactly as it was published, saved under its title — answered as itself, not inside the response envelope. The same bytes for every reader, so a cache may keep them a while.
+         */
+        get: operations["ContentController_downloadFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support/channel": {
         parameters: {
             query?: never;
@@ -7701,6 +7741,32 @@ export interface components {
             highlights: string[];
             /** @description A word set beside the name, or null. */
             badge: string | null;
+        };
+        HelpDownloadResponseDto: {
+            /**
+             * @description The download’s key, which its file’s address names.
+             * @example data-checklist
+             */
+            key: string;
+            /**
+             * @description The language its title and its file are in — the one asked for, since every download has each.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /** @example Data collection checklist */
+            title: string;
+            /** @enum {string} */
+            format: "pdf" | "xlsx";
+            /**
+             * @description A PDF’s pages; null for a spreadsheet.
+             * @example 2
+             */
+            pages: number | null;
+            /**
+             * @description The file’s size, in bytes.
+             * @example 48211
+             */
+            bytes: number;
         };
         SupportChannelResponseDto: {
             /**
@@ -16503,6 +16569,76 @@ export interface operations {
             };
             /** @description No language, or one the platform does not publish in, was asked for. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_helpDownloads: {
+        parameters: {
+            query: {
+                /** @description The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every download in force, in order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["HelpDownloadResponseDto"][];
+                    };
+                };
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_downloadFile: {
+        parameters: {
+            query: {
+                /** @description The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path: {
+                /** @description The download’s key, as the list names it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No download is published under that key (problem type not-found). */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

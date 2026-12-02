@@ -43,3 +43,41 @@
 .stateDot[data-state='outage'] {
   background: var(--state-error);
 }
+
+/* The downloads' card (task 234): its heading ruled off above the rows, as artboards 01 and 02 draw it. */
+.downloadsHead {
+  padding: var(--space-4) var(--space-6) var(--space-3);
+  border-block-end: 1px solid var(--border-default);
+}
+
+/* A row is the link: the title at the start, the format at the end, at least 40 px tall. */
+.download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: 40px;
+  padding: var(--space-3) var(--space-6);
+  color: var(--text-default);
+  text-decoration: none;
+}
+
+.download:hover .downloadTitle {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.download:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.downloadTitle {
+  color: var(--text-default);
+}
+
+.downloadDetail {
+  flex-shrink: 0;
+  font: 400 11px/16px var(--font-mono);
+  color: var(--text-muted);
+}

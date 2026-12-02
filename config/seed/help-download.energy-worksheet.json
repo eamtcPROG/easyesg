@@ -1,0 +1,26 @@
+{
+  "order": 3,
+  "locales": {
+    "ro": {
+      "title": "Foaia de lucru pentru consumul de energie",
+      "format": "xlsx",
+      "file": "energy-worksheet.ro.xlsx",
+      "sha256": "25ac6fca2c6183313ac7ddaa1222eb381698ae5b21e2c569f2113d87191719ff",
+      "bytes": 6729
+    },
+    "en": {
+      "title": "Energy figures worksheet",
+      "format": "xlsx",
+      "file": "energy-worksheet.en.xlsx",
+      "sha256": "ecbe30a8d7ed579d30a358a4bab5cf8afa614b72bb36bef9850c67404d0d57e8",
+      "bytes": 6557
+    },
+    "ru": {
+      "title": "Рабочая таблица по энергопотреблению",
+      "format": "xlsx",
+      "file": "energy-worksheet.ru.xlsx",
+      "sha256": "8054fbf4713e4bd3d692805fc98431d2e859686bcf06dd5ed46c497542f36bbe",
+      "bytes": 7276
+    }
+  }
+}

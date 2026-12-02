@@ -1,0 +1,29 @@
+{
+  "order": 1,
+  "locales": {
+    "ro": {
+      "title": "Lista datelor de strâns",
+      "format": "pdf",
+      "pages": 2,
+      "file": "data-checklist.ro.pdf",
+      "sha256": "439402de4bb3af61913fa6b043fed2c4a58ba183e798d78e3321975d8152df3b",
+      "bytes": 64689
+    },
+    "en": {
+      "title": "Data collection checklist",
+      "format": "pdf",
+      "pages": 2,
+      "file": "data-checklist.en.pdf",
+      "sha256": "bcbb81a3dd1fdd245bdfc3a2dc5dedfdeb2d89fd4b854c12a4204027c49840a8",
+      "bytes": 54045
+    },
+    "ru": {
+      "title": "Список данных для сбора",
+      "format": "pdf",
+      "pages": 2,
+      "file": "data-checklist.ru.pdf",
+      "sha256": "2bae5829910103de78746d87c8100c082cba39c1adc05497c68590f5f876f939",
+      "bytes": 72297
+    }
+  }
+}

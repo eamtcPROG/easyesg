@@ -1,0 +1,88 @@
+{
+  "printedAt": "2026-12-02T00:00:00Z",
+  "downloads": [
+    {
+      "key": "data-checklist",
+      "order": 1,
+      "format": "pdf",
+      "titles": {
+        "ro": "Lista datelor de strâns",
+        "en": "Data collection checklist",
+        "ru": "Список данных для сбора"
+      }
+    },
+    {
+      "key": "vsme-one-page",
+      "order": 2,
+      "format": "pdf",
+      "titles": {
+        "ro": "Ce cere VSME, pe o singură pagină",
+        "en": "What VSME asks, in one page",
+        "ru": "Что требует VSME — на одной странице"
+      }
+    },
+    {
+      "key": "energy-worksheet",
+      "order": 3,
+      "format": "xlsx",
+      "titles": {
+        "ro": "Foaia de lucru pentru consumul de energie",
+        "en": "Energy figures worksheet",
+        "ru": "Рабочая таблица по энергопотреблению"
+      }
+    }
+  ],
+  "worksheet": {
+    "ro": {
+      "figuresSheet": "Consum",
+      "factorsSheet": "Factori",
+      "guide": "Introduceți cantitatea din fiecare lună, așa cum apare pe factură, pe rândul sursei și al unității de pe factură — un singur rând pentru fiecare sursă. Faceți o copie pentru fiecare locație sau una pentru întreaga companie. Totalul anului, energia în MWh și emisiile se calculează singure.",
+      "factorSet": "Factori de emisie: setul {label}, cel pe care îl aplică și calculatorul platformei.",
+      "source": "Sursa",
+      "unit": "Unitatea",
+      "months": ["Ian", "Feb", "Mar", "Apr", "Mai", "Iun", "Iul", "Aug", "Sep", "Oct", "Noi", "Dec"],
+      "total": "Total an",
+      "energy": "Energie, MWh",
+      "emissions": "Emisii, t CO₂e",
+      "totalEnergy": "Energie consumată în total, MWh",
+      "perUnit": "MWh pe unitate",
+      "perMwh": "t CO₂e pe MWh",
+      "scope": "Domeniul",
+      "reference": "Sursa factorului"
+    },
+    "en": {
+      "figuresSheet": "Figures",
+      "factorsSheet": "Factors",
+      "guide": "Enter each month's quantity as your invoice gives it, on the row of that source and of the invoice's unit — one row per source. Make a copy for each site, or one for the whole company. The year's total, the energy in MWh and the emissions are calculated for you.",
+      "factorSet": "Emission factors: set {label}, the one the platform's calculator applies.",
+      "source": "Source",
+      "unit": "Unit",
+      "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      "total": "Year total",
+      "energy": "Energy, MWh",
+      "emissions": "Emissions, t CO₂e",
+      "totalEnergy": "Total energy consumed, MWh",
+      "perUnit": "MWh per unit",
+      "perMwh": "t CO₂e per MWh",
+      "scope": "Scope",
+      "reference": "Where the factor comes from"
+    },
+    "ru": {
+      "figuresSheet": "Потребление",
+      "factorsSheet": "Коэффициенты",
+      "guide": "Введите количество за каждый месяц так, как оно указано в счёте, в строке нужного источника и единицы из счёта — по одной строке на источник. Сделайте по копии на каждую площадку или одну на всю компанию. Итог за год, энергия в МВт·ч и выбросы рассчитываются сами.",
+      "factorSet": "Коэффициенты выбросов: набор {label} — тот же, что применяет калькулятор платформы.",
+      "source": "Источник",
+      "unit": "Единица",
+      "months": ["Янв", "Фев", "Мар", "Апр", "Май", "Июн", "Июл", "Авг", "Сен", "Окт", "Ноя", "Дек"],
+      "total": "Итого за год",
+      "energy": "Энергия, МВт·ч",
+      "emissions": "Выбросы, т CO₂-экв.",
+      "totalEnergy": "Всего потреблено энергии, МВт·ч",
+      "perUnit": "МВт·ч на единицу",
+      "perMwh": "т CO₂-экв. на МВт·ч",
+      "scope": "Охват",
+      "reference": "Источник коэффициента"
+    }
+  }
+}

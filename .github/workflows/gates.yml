@@ -500,11 +500,15 @@ jobs:
 
       # Staging seeds the configuration store from the image as its deploy runs (§10.5), from the compiled entrypoint and
       # the `config/seed` the image carries — where `config:seed` had only ever run from source under ts-node. So the
-      # image is asked to do it here, the way a deploy will, before anything is published for one.
+      # image is asked to do it here, the way a deploy will, before anything is published for one. Since task 234 it
+      # stores the help centre's downloads first, from the `config/downloads` the image carries, so it reaches storage.
       - name: Seed, using the image the deploy would use
         run: |
           docker run --rm --network easyesg_easyesg-net \
             -e DB_HOST=postgres -e DB_NAME=esg -e DB_USER=esg_app -e DB_PASSWORD=devonly-app \
+            -e OBJECT_STORAGE_ENDPOINT=http://storage:7070 \
+            -e OBJECT_STORAGE_ACCESS_KEY_ID=devonly-storage-access \
+            -e OBJECT_STORAGE_SECRET_ACCESS_KEY=devonly-storage-secret \
             easyesg-api:ci \
             node dist/infrastructure/configuration/seed-configuration.main.js
 

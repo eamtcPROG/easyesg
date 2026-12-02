@@ -219,6 +219,14 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   A-24's two routes are the realm's, A-21's shape — `AdminPlatformStatusController` under `platform_status.publish`, the
   operations role's, its store reading `config.entry_*` and publishing with the revision read (§12.5.6's task-233 row).
   The wall clock the expected reply counts by is `@easyesg/i18n`'s `instantOfWallClock` since, which A-24 shares.
+- **The help centre's downloads** (`platform/content`; task 234): the `help_download` artefact — not one of A-03's
+  kinds, so the seed is its one publisher — per locale a title, a format, a PDF's pages and a committed file in
+  `config/downloads/` by name and digest, read whole or not at all and refused at publication where the file's digest
+  differs (`domain/help-download.ts`). `config:seed` stores each file under `help-downloads/<sha256>` first, so it now
+  needs `OBJECT_STORAGE_*` (`store-seed-downloads.ts`, `ObjectPresence`'s HEAD). `GET /content/help/downloads?locale=`
+  lists them and `GET /content/help/downloads/{key}/file?locale=` streams one unenveloped, `@Public()`'s fourth kind,
+  its digest checked at the read and its `ETag` (§12.5.6's task-234 row). `tools/write-help-downloads.mjs` writes the
+  files and their artefacts; `help-downloads.artefact.spec.ts` holds the worksheet to the latest factor set.
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).

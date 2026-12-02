@@ -2,12 +2,17 @@ import { Injectable, Logger } from '@nestjs/common';
 import type { FallbackReport, Locale } from '@easyesg/i18n';
 import { ConfigurationStore } from '@api/infrastructure/configuration/configuration-store.service';
 import { CONTENT_KIND, type ContentKind, contentKey } from '../constants/content.constants';
+import { HELP_DOWNLOAD_KIND } from '../constants/help-download.constants';
+import { type HelpDownload, type HelpDownloadFile, readHelpDownload } from '../domain/help-download';
 import { type HelpArticle, type HelpArticleText, readHelpArticle } from '../domain/help-article';
 import { type HelpTopic, type HelpTopicText, readHelpTopic } from '../domain/help-topic';
 import { translatedLocales } from '../domain/localized';
 import { type PlanCopy, type PlanCopyText, readPlanCopy } from '../domain/plan-copy';
 import { RevisionReadings } from '../domain/revision-readings';
 import { type ContentItem, type Serving, type StoredItem, serveItems } from '../domain/served-items';
+
+/** A kind this reader serves: A-03's three, and the downloads no console edits (task 234). */
+type StoredKind = ContentKind | typeof HELP_DOWNLOAD_KIND;
 
 /**
  * What FR-61's store holds in force, read (task 76; `architecture.md` §12.5.6's task-76 row (1), (2)). **Published-only
@@ -24,6 +29,7 @@ export class PublishedContentReader {
   private readonly topics = new RevisionReadings(readHelpTopic);
   private readonly articles = new RevisionReadings(readHelpArticle);
   private readonly plans = new RevisionReadings(readPlanCopy);
+  private readonly downloads = new RevisionReadings(readHelpDownload);
 
   constructor(private readonly configurationStore: ConfigurationStore) {}
 
@@ -43,6 +49,14 @@ export class PublishedContentReader {
     return this.serve<PlanCopy, PlanCopyText>({ kind: CONTENT_KIND.PLAN_COPY, readings: this.plans, ...input });
   }
 
+  /**
+   * S-32's downloads (task 234; `architecture.md` §12.5.6's task-234 row (1)) — read as the library is, though no
+   * console edits them; every language is required, so none falls back and none is in `translated()`.
+   */
+  helpDownloads(input: { readonly locale: Locale }): Serving<HelpDownload, HelpDownloadFile> {
+    return this.serve<HelpDownload, HelpDownloadFile>({ kind: HELP_DOWNLOAD_KIND, readings: this.downloads, ...input });
+  }
+
   /** Every item's content key with each locale it carries text in — what the translation queue may clear (row (5)). */
   translated(): FallbackReport[] {
     return [
@@ -53,7 +67,7 @@ export class PublishedContentReader {
   }
 
   private serve<Item extends ContentItem<Text>, Text>(input: {
-    readonly kind: ContentKind;
+    readonly kind: StoredKind;
     readonly readings: RevisionReadings<Item>;
     readonly locale: Locale;
   }): Serving<Item, Text> {
@@ -82,7 +96,7 @@ export class PublishedContentReader {
     });
   }
 
-  private stored(kind: ContentKind): StoredItem[] {
+  private stored(kind: StoredKind): StoredItem[] {
     return this.configurationStore
       .list({ kind })
       .map((entry) => ({
