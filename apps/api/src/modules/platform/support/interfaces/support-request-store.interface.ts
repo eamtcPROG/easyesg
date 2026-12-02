@@ -5,6 +5,10 @@ import type {
   SupportAttachmentRecorded,
 } from '../models/support-attachment.model';
 import type { SupportRequest, SupportRequestContext, SupportSender, SupportTopic } from '../models/support-request.model';
+import type {
+  AnsweredRequest,
+  SupportRequestStatus,
+} from '../models/support-request-status.model';
 
 export const SUPPORT_REQUEST_STORE = Symbol('SUPPORT_REQUEST_STORE');
 
@@ -30,7 +34,7 @@ export type AttachmentToServe = Pick<SupportAttachment, 'name' | 'kind' | 'verdi
 /**
  * `identity.support_request` (task 77; `1793577600000-support-request.ts`). The request tier resolves a signed-in
  * sender, records a request and answers whether a reference is on record; the worker reads one to mail it and purges
- * the old. Nothing updates a row.
+ * the old. Since task 239 an operator marks its status, the one update a row takes (`1795305600000-support-request-status.ts`).
  */
 export interface SupportRequestStore {
   /**
@@ -76,4 +80,52 @@ export interface SupportRequestStore {
 
   /** Deletes every request sent more than `months` calendar months before `asOf`, and answers how many. */
   purgeOlderThan(input: { readonly asOf: Date; readonly months: number }): Promise<number>;
+
+  /**
+   * An account's requests on record (task 239; §12.5.6's task-239 row (4)), newest first, at most `limit`, each with its
+   * question for its title — and how many there are.
+   */
+  ofAccount(query: { readonly accountId: string; readonly limit: number }): Promise<{
+    readonly total: number;
+    readonly requests: readonly StoredStanding[];
+  }>;
+
+  /** A-22's page (row (5)), newest first, filtered by status where one is given. */
+  consolePage(query: {
+    readonly status: SupportRequestStatus | null;
+    readonly skip: number;
+    readonly take: number;
+  }): Promise<{ readonly requests: readonly StoredConsoleRequest[]; readonly matched: number; readonly total: number }>;
+
+  /**
+   * Sets one request's status under its row's lock (row (1), (2)): the first mark to `answered` writes its first answer,
+   * which no later mark moves. Answers `unknown` where no request has the id, `unchanged` where it has the status already
+   * — nothing written in either — and otherwise `marked`.
+   */
+  mark(command: { readonly id: string; readonly status: SupportRequestStatus }): Promise<MarkOutcome>;
+
+  /** Every request first answered at or after `since`, with its sending — the median's sample (row (3)). */
+  answeredSince(query: { readonly since: Date }): Promise<readonly AnsweredRequest[]>;
 }
+
+/** A request as its sender's list reads it from the row: its question, which the use case makes a title. */
+export interface StoredStanding {
+  readonly reference: string;
+  readonly question: string;
+  readonly status: SupportRequestStatus;
+  readonly changedAt: Date;
+}
+
+/** A request as A-22 reads it from the row. */
+export interface StoredConsoleRequest extends StoredStanding {
+  readonly id: string;
+  readonly topic: SupportTopic;
+  readonly senderName: string;
+  readonly organizationName: string | null;
+  readonly sentAt: Date;
+}
+
+/** What `mark` did. Internal to the store and the use case that reads it. */
+export const MARK_OUTCOME = { MARKED: 'marked', UNCHANGED: 'unchanged', UNKNOWN: 'unknown' } as const;
+
+export type MarkOutcome = (typeof MARK_OUTCOME)[keyof typeof MARK_OUTCOME];

@@ -232,6 +232,8 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // Task 77: a request to support — a visitor's with no session, a member's naming their account and organization.
   'GET /support/channel': PERMISSION.PUBLIC,
   'POST /support/requests': PERMISSION.VISITOR,
+  // Task 239: a member's earlier requests, the account's whatever organization each was sent for.
+  'GET /account/support-requests': PERMISSION.ACCOUNT,
   // Task 237: support opens a request's file from its mail — public, because the signed token in the path names the
   // one file and seven days, and nothing else is reachable from it.
   'GET /support/attachments/:token': PERMISSION.PUBLIC,
@@ -334,6 +336,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'PUT /admin/content/locale-registration': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   // Task 232: A-23 — read by the content roles, its chips chosen and removed by a publisher.
   'GET /admin/help-searches': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_EDIT),
+  // Task 239: A-22, support's.
+  'GET /admin/support-requests': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE),
+  'POST /admin/support-requests/:requestId/status': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE),
   'POST /admin/help-searches/chips': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   'DELETE /admin/help-searches/chips/:chipId': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   // ── A-04 (tasks 67.21, 67.22, 67.6): versions, mappings, adoption, exposure and EFRAG's label diff.

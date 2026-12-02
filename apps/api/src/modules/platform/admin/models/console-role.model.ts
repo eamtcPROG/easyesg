@@ -51,6 +51,7 @@ export const ADMIN_PERMISSION = {
   METRICS_READ: 'metrics.read',
   /** A-24's platform status, which S-32 reports (task 233; §12.5.6's task-233 row (6)). */
   PLATFORM_STATUS_PUBLISH: 'platform_status.publish',
+  SUPPORT_REQUESTS_MANAGE: 'support_requests.manage',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSION)[keyof typeof ADMIN_PERMISSION];
@@ -91,6 +92,8 @@ export const CONSOLE_ROLE_PERMISSIONS: Readonly<Record<ConsoleRole, readonly Adm
     ADMIN_PERMISSION.MEMBER_LOCKOUT_RELEASE,
     ADMIN_PERMISSION.SUPPORT_ACCESS_READ,
     ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST,
+    // Task 239: support answers the requests it is sent, so it marks them on A-22 (§12.5.6's task-239 row (5)).
+    ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE,
   ],
   [CONSOLE_ROLE.OPERATIONS]: [
     ADMIN_PERMISSION.IDENTITY_PROVIDERS_MANAGE,

@@ -124,6 +124,8 @@ export const SYSTEM_AUDIT_ACTION = {
   ADMIN_HELP_SEARCH_CHIP_REMOVED: 'admin.help_search.chip_removed',
   /** Task 233 — the platform's status published on A-24. */
   ADMIN_PLATFORM_STATUS_PUBLISHED: 'admin.platform_status.published',
+  /** Task 239 — a request to support marked open, answered or closed on A-22. */
+  ADMIN_SUPPORT_REQUEST_MARKED: 'admin.support_request.marked',
 } as const;
 
 export type SystemAuditAction = (typeof SYSTEM_AUDIT_ACTION)[keyof typeof SYSTEM_AUDIT_ACTION];
@@ -181,6 +183,7 @@ export const ADMIN_PERMISSION = {
   RULES_MANAGE: 'rules.manage',
   METRICS_READ: 'metrics.read',
   PLATFORM_STATUS_PUBLISH: 'platform_status.publish',
+  SUPPORT_REQUESTS_MANAGE: 'support_requests.manage',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSION)[keyof typeof ADMIN_PERMISSION];

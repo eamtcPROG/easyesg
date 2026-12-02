@@ -11,6 +11,7 @@ import {
   helpReadingCounts,
   helpSearchesEndingWith,
   helpVoteRow,
+  markSupportRequestsFrom,
   replaceHelpSearchChips,
   seedReport,
   setHelpVoteRow,
@@ -679,6 +680,36 @@ test.describe('S-34, writing to support', () => {
         browser: expect.stringMatching(/^Chrome \d+ · \S+/u),
       }),
     ]);
+  });
+
+  test('a member finds the requests they sent beside the form, and support’s mark on each (task 239)', async ({ page }) => {
+    const { email } = await signedIn(page, 'earlier');
+
+    // Nothing sent yet: neither the bar's link nor the card.
+    await page.goto('/help/contact');
+    await expect(page.getByRole('heading', { level: 1, name: 'Scrieți asistenței' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Cererile dumneavoastră anterioare/u })).toHaveCount(0);
+
+    await page.getByRole('radio', { name: 'Exporturi și transmiterea raportului' }).check();
+    await page.getByLabel('Întrebarea dumneavoastră').fill('Exportul în rusă nu are traducerea.\nAm încercat de două ori.');
+    await page.getByRole('button', { name: 'Trimiteți asistenței' }).click();
+    await expect(page.getByText('Cererea a fost trimisă')).toBeVisible();
+
+    // Its first line, with support — and the bar leads to the card.
+    await page.goto('/help/contact');
+    await page.getByRole('link', { name: 'Cererile dumneavoastră anterioare (1)' }).click();
+    await expect(page).toHaveURL(/#contact-earlier$/u);
+    const earlier = page.getByRole('region', { name: 'Cererile dumneavoastră anterioare' });
+    await expect(earlier.getByRole('listitem')).toHaveCount(1);
+    await expect(earlier.getByRole('listitem')).toContainText('Exportul în rusă nu are traducerea.');
+    await expect(earlier.getByRole('listitem')).not.toContainText('Am încercat');
+    await expect(earlier.getByText('La asistență', { exact: true })).toBeVisible();
+    await expect(earlier.getByText(/^Astăzi · \d{2}:\d{2}$/u)).toBeVisible();
+
+    // An operator's mark reaches the sender's next read.
+    await markSupportRequestsFrom({ email, status: 'answered' });
+    await page.reload();
+    await expect(earlier.getByText('Cu răspuns', { exact: true })).toBeVisible();
   });
 
   test('a member names the report it was opened from, and a question kept in the browser survives until it is sent (task 236)', async ({

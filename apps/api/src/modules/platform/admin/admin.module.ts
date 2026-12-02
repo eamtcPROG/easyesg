@@ -15,6 +15,8 @@ import { ConfigurationModule } from '@api/modules/platform/configuration/configu
 import { AdminTaxonomyController } from './controllers/admin-taxonomy.controller';
 import { AdminContentController } from './controllers/admin-content.controller';
 import { AdminHelpSearchesController } from './controllers/admin-help-searches.controller';
+import { AdminSupportRequestsController } from './controllers/admin-support-requests.controller';
+import { SupportModule } from '@api/modules/platform/support/support.module';
 import { AdminReadOnly } from '@api/infrastructure/persistence/admin-readonly';
 import { AdminAccountStoreRepository } from '@api/infrastructure/persistence/platform/admin-account-store.repository';
 import { AdminCredentialStoreRepository } from '@api/infrastructure/persistence/platform/admin-credential-store.repository';
@@ -475,6 +477,8 @@ const workerProviders: Provider[] = [AdminInvitationEmailHandler];
           AuditModule,
           NotificationModule,
           ContentModule,
+          // Task 239: A-22's routes are the realm's, its behaviour `platform/support`'s, as A-23's is `platform/content`'s.
+          SupportModule,
           TaxonomyConsoleModule,
           TaxonomyMigrationModule,
           ConfigurationModule,
@@ -500,6 +504,7 @@ const workerProviders: Provider[] = [AdminInvitationEmailHandler];
           AdminPlatformStatusController,
           AdminContentController,
           AdminHelpSearchesController,
+          AdminSupportRequestsController,
           AdminTaxonomyController,
           AdminMigrationRunsController,
           AdminRulesController,

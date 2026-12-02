@@ -17,11 +17,21 @@ import {
   type AttachmentJudgement,
   type SupportAttachment,
 } from '@api/modules/platform/support/models/support-attachment.model';
-import type {
-  AttachmentToServe,
-  SupportRequestStore,
-  SupportRequestSubmission,
+import {
+  MARK_OUTCOME,
+  type AttachmentToServe,
+  type MarkOutcome,
+  type StoredConsoleRequest,
+  type StoredStanding,
+  type SupportRequestStore,
+  type SupportRequestSubmission,
 } from '@api/modules/platform/support/interfaces/support-request-store.interface';
+import {
+  SUPPORT_REQUEST_STATUS,
+  isSupportRequestStatus,
+  type AnsweredRequest,
+  type SupportRequestStatus,
+} from '@api/modules/platform/support/models/support-request-status.model';
 import {
   SUPPORT_TOPIC,
   isSupportTopic,
@@ -279,6 +289,88 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
     return deleted;
   }
 
+  async ofAccount(query: { readonly accountId: string; readonly limit: number }): Promise<{
+    readonly total: number;
+    readonly requests: readonly StoredStanding[];
+  }> {
+    const rows = await this.dataSource.query<(StandingRow & { total: number })[]>(
+      `SELECT reference, question, status, coalesce(status_changed_at, sent_at) AS changed_at,
+              count(*) OVER ()::int AS total
+         FROM identity.support_request
+        WHERE account_id = $1
+        ORDER BY sent_at DESC, id DESC
+        LIMIT $2`,
+      [query.accountId, query.limit],
+    );
+    // A window count rides on each row, so an account with none answers no row and a total of nothing.
+    return { total: rows[0]?.total ?? 0, requests: rows.map(standingOf) };
+  }
+
+  async consolePage(query: {
+    readonly status: SupportRequestStatus | null;
+    readonly skip: number;
+    readonly take: number;
+  }): Promise<{ readonly requests: readonly StoredConsoleRequest[]; readonly matched: number; readonly total: number }> {
+    const [rows, [counts]] = await Promise.all([
+      this.dataSource.query<ConsoleRow[]>(
+        `SELECT id, reference, question, status, coalesce(status_changed_at, sent_at) AS changed_at, topic,
+                sender_name, organization_name, sent_at
+           FROM identity.support_request
+          WHERE $1::text IS NULL OR status = $1
+          ORDER BY sent_at DESC, id DESC
+         OFFSET $2 LIMIT $3`,
+        [query.status, query.skip, query.take],
+      ),
+      this.dataSource.query<{ matched: number; total: number }[]>(
+        `SELECT count(*) FILTER (WHERE $1::text IS NULL OR status = $1)::int AS matched, count(*)::int AS total
+           FROM identity.support_request`,
+        [query.status],
+      ),
+    ]);
+    return {
+      matched: counts.matched,
+      total: counts.total,
+      requests: rows.map((row) => ({
+        ...standingOf(row),
+        id: row.id,
+        topic: isSupportTopic(row.topic) ? row.topic : SUPPORT_TOPIC.OTHER,
+        senderName: row.sender_name,
+        organizationName: row.organization_name,
+        sentAt: row.sent_at,
+      })),
+    };
+  }
+
+  async mark(command: { readonly id: string; readonly status: SupportRequestStatus }): Promise<MarkOutcome> {
+    return this.inTransaction(async (runner) => {
+      const [current] = (await runner.query(
+        `SELECT status FROM identity.support_request WHERE id = $1 FOR UPDATE`,
+        [command.id],
+      )) as { status: string }[];
+      if (current === undefined) return MARK_OUTCOME.UNKNOWN;
+      if (current.status === command.status) return MARK_OUTCOME.UNCHANGED;
+      // The first answer is written by the first mark to answered and never again — the trigger refuses its change,
+      // so the `coalesce` is what keeps a later answered mark from tripping it.
+      await runner.query(
+        `UPDATE identity.support_request
+            SET status = $2,
+                status_changed_at = now(),
+                first_answered_at = coalesce(first_answered_at, CASE WHEN $2 = $3 THEN now() END)
+          WHERE id = $1`,
+        [command.id, command.status, SUPPORT_REQUEST_STATUS.ANSWERED],
+      );
+      return MARK_OUTCOME.MARKED;
+    });
+  }
+
+  async answeredSince(query: { readonly since: Date }): Promise<readonly AnsweredRequest[]> {
+    const rows = await this.dataSource.query<{ sent_at: Date; first_answered_at: Date }[]>(
+      `SELECT sent_at, first_answered_at FROM identity.support_request WHERE first_answered_at >= $1`,
+      [query.since],
+    );
+    return rows.map((row) => ({ sentAt: row.sent_at, firstAnsweredAt: row.first_answered_at }));
+  }
+
   private async inTransaction<T>(work: (runner: QueryRunner) => Promise<T>): Promise<T> {
     const runner = this.dataSource.createQueryRunner();
     await runner.connect();
@@ -319,3 +411,26 @@ async function writeMailEvents(
     idempotencyKey: `support-request-copy/${requestId}`,
   });
 }
+
+interface StandingRow {
+  reference: string;
+  question: string;
+  status: string;
+  changed_at: Date;
+}
+
+interface ConsoleRow extends StandingRow {
+  id: string;
+  topic: string;
+  sender_name: string;
+  organization_name: string | null;
+  sent_at: Date;
+}
+
+/** A row as its sender's list reads it; a status the vocabulary does not know is read as open, never thrown on. */
+const standingOf = (row: StandingRow): StoredStanding => ({
+  reference: row.reference,
+  question: row.question,
+  status: isSupportRequestStatus(row.status) ? row.status : SUPPORT_REQUEST_STATUS.OPEN,
+  changedAt: row.changed_at,
+});

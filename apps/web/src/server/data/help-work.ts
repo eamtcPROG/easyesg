@@ -1,6 +1,12 @@
 import 'server-only';
 import { cache } from 'react';
-import type { FieldStanding, Report, ReportFactorSet, SavedHelpArticle } from '@easyesg/contracts';
+import type {
+  AccountSupportRequests,
+  FieldStanding,
+  Report,
+  ReportFactorSet,
+  SavedHelpArticle,
+} from '@easyesg/contracts';
 import { api } from '@/server/api/api-client';
 
 /**
@@ -33,3 +39,9 @@ export const readFieldStandings = cache((reportId: string, elements: string) =>
 export const readReportFactorSet = cache((reportId: string) =>
   api.get<ReportFactorSet>(`/reports/${encodeURIComponent(reportId)}/factor-set`),
 );
+
+/**
+ * S-34's *Your earlier requests* (task 239; §12.5.6's task-239 row (4)): the account's requests to support, newest first,
+ * at most fifty with the total — the account's whatever organization is bound.
+ */
+export const readOwnSupportRequests = cache(() => api.get<AccountSupportRequests>('/account/support-requests'));

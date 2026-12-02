@@ -199,6 +199,23 @@ export type SupportChannel = components['schemas']['SupportChannelResponseDto'];
  */
 export type ReportFactorSet = components['schemas']['ReportFactorSetDto'];
 
+// platform — where a request to support stands (task 239; S-34, A-22): an operator's mark, the sender's earlier requests,
+// and A-22's list.
+export {
+  SUPPORT_REQUEST_STATUS,
+  SUPPORT_REQUEST_STATUS_MIRRORS_MARK,
+  SUPPORT_REQUEST_STATUS_MIRRORS_WIRE,
+  isSupportRequestStatus,
+  type SupportRequestStatus,
+} from './support';
+/** One of a member's earlier requests, as `GET /account/support-requests` lists it on S-34. */
+export type SupportRequestStanding = components['schemas']['SupportRequestStandingDto'];
+/** A member's earlier requests — the latest fifty and how many there are. */
+export type AccountSupportRequests = components['schemas']['AccountSupportRequestsResponseDto'];
+/** A request as A-22 lists it. */
+export type ConsoleSupportRequest = components['schemas']['ConsoleSupportRequestDto'];
+export type MarkSupportRequest = components['schemas']['MarkSupportRequestDto'];
+
 // platform — the platform's status (task 233; S-32, A-24): what an operator published, read with no session, and A-24's
 // reading and publication, which publishes a new revision.
 export {

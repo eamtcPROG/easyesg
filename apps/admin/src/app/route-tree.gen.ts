@@ -23,6 +23,7 @@ import { Route as RealmNotificationTemplatesRouteImport } from './routes/_realm/
 import { Route as RealmOrganizationsRouteImport } from './routes/_realm/organizations';
 import { Route as RealmPlatformStatusRouteImport } from './routes/_realm/platform-status';
 import { Route as RealmSupportAccessRouteImport } from './routes/_realm/support-access';
+import { Route as RealmSupportRequestsRouteImport } from './routes/_realm/support-requests';
 import { Route as FocusInvitationTokenRouteImport } from './routes/_focus/invitation.$token';
 import { Route as RealmBillingCollectionsRouteImport } from './routes/_realm/billing/collections';
 import { Route as RealmBillingEfacturaRouteImport } from './routes/_realm/billing/efactura';
@@ -107,6 +108,11 @@ const RealmPlatformStatusRoute = RealmPlatformStatusRouteImport.update({
 const RealmSupportAccessRoute = RealmSupportAccessRouteImport.update({
   id: '/support-access',
   path: '/support-access',
+  getParentRoute: () => RealmRoute,
+} as any);
+const RealmSupportRequestsRoute = RealmSupportRequestsRouteImport.update({
+  id: '/support-requests',
+  path: '/support-requests',
   getParentRoute: () => RealmRoute,
 } as any);
 const FocusInvitationTokenRoute = FocusInvitationTokenRouteImport.update({
@@ -204,6 +210,7 @@ export interface FileRoutesByFullPath {
   '/organizations': typeof RealmOrganizationsRoute;
   '/platform-status': typeof RealmPlatformStatusRoute;
   '/support-access': typeof RealmSupportAccessRoute;
+  '/support-requests': typeof RealmSupportRequestsRoute;
   '/invitation/$token': typeof FocusInvitationTokenRoute;
   '/billing/collections': typeof RealmBillingCollectionsRoute;
   '/billing/efactura': typeof RealmBillingEfacturaRoute;
@@ -234,6 +241,7 @@ export interface FileRoutesByTo {
   '/organizations': typeof RealmOrganizationsRoute;
   '/platform-status': typeof RealmPlatformStatusRoute;
   '/support-access': typeof RealmSupportAccessRoute;
+  '/support-requests': typeof RealmSupportRequestsRoute;
   '/invitation/$token': typeof FocusInvitationTokenRoute;
   '/billing/collections': typeof RealmBillingCollectionsRoute;
   '/billing/efactura': typeof RealmBillingEfacturaRoute;
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/_realm/organizations': typeof RealmOrganizationsRoute;
   '/_realm/platform-status': typeof RealmPlatformStatusRoute;
   '/_realm/support-access': typeof RealmSupportAccessRoute;
+  '/_realm/support-requests': typeof RealmSupportRequestsRoute;
   '/_focus/invitation/$token': typeof FocusInvitationTokenRoute;
   '/_realm/billing/collections': typeof RealmBillingCollectionsRoute;
   '/_realm/billing/efactura': typeof RealmBillingEfacturaRoute;
@@ -299,6 +308,7 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/platform-status'
     | '/support-access'
+    | '/support-requests'
     | '/invitation/$token'
     | '/billing/collections'
     | '/billing/efactura'
@@ -329,6 +339,7 @@ export interface FileRouteTypes {
     | '/organizations'
     | '/platform-status'
     | '/support-access'
+    | '/support-requests'
     | '/invitation/$token'
     | '/billing/collections'
     | '/billing/efactura'
@@ -361,6 +372,7 @@ export interface FileRouteTypes {
     | '/_realm/organizations'
     | '/_realm/platform-status'
     | '/_realm/support-access'
+    | '/_realm/support-requests'
     | '/_focus/invitation/$token'
     | '/_realm/billing/collections'
     | '/_realm/billing/efactura'
@@ -483,6 +495,13 @@ declare module '@tanstack/react-router' {
       path: '/support-access';
       fullPath: '/support-access';
       preLoaderRoute: typeof RealmSupportAccessRouteImport;
+      parentRoute: typeof RealmRoute;
+    };
+    '/_realm/support-requests': {
+      id: '/_realm/support-requests';
+      path: '/support-requests';
+      fullPath: '/support-requests';
+      preLoaderRoute: typeof RealmSupportRequestsRouteImport;
       parentRoute: typeof RealmRoute;
     };
     '/_focus/invitation/$token': {
@@ -623,6 +642,7 @@ interface RealmRouteChildren {
   RealmOrganizationsRoute: typeof RealmOrganizationsRoute;
   RealmPlatformStatusRoute: typeof RealmPlatformStatusRoute;
   RealmSupportAccessRoute: typeof RealmSupportAccessRoute;
+  RealmSupportRequestsRoute: typeof RealmSupportRequestsRoute;
   RealmBillingCollectionsRoute: typeof RealmBillingCollectionsRoute;
   RealmBillingEfacturaRoute: typeof RealmBillingEfacturaRoute;
   RealmBillingEnterpriseRoute: typeof RealmBillingEnterpriseRoute;
@@ -651,6 +671,7 @@ const RealmRouteChildren: RealmRouteChildren = {
   RealmOrganizationsRoute: RealmOrganizationsRoute,
   RealmPlatformStatusRoute: RealmPlatformStatusRoute,
   RealmSupportAccessRoute: RealmSupportAccessRoute,
+  RealmSupportRequestsRoute: RealmSupportRequestsRoute,
   RealmBillingCollectionsRoute: RealmBillingCollectionsRoute,
   RealmBillingEfacturaRoute: RealmBillingEfacturaRoute,
   RealmBillingEnterpriseRoute: RealmBillingEnterpriseRoute,

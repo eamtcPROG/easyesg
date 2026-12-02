@@ -356,3 +356,35 @@
 .sentFiles {
   margin: var(--space-3) 0 0;
 }
+
+/* The median reply time leading *When you will hear back* (task 239; artboard 04): the figure set as the artboards set a
+   time, its label beside it on the same baseline. */
+.median {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.medianValue {
+  font: 400 26px/32px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-default);
+}
+
+/* *Your earlier requests* (task 239; artboard 04): each request a row — its first line, then its status and when it
+   changed. */
+.earlierRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-6);
+}
+
+.earlierStanding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

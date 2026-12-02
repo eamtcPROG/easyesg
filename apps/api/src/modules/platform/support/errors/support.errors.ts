@@ -161,3 +161,26 @@ export class SupportAttachmentUnavailableError extends DomainError {
     super('platform.support.attachment_unavailable');
   }
 }
+
+/** A-22's mark names no request on record — purged after its 24 months, or never sent (task 239). */
+export class SupportRequestNotFoundError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.NotFound;
+  readonly status = 404;
+
+  constructor() {
+    super('platform.support.request_not_found');
+  }
+}
+
+/**
+ * A-22's mark to the status the request already has (task 239; §12.5.6's task-239 row (1)) — nothing changed, so no
+ * row is written to the log, as A-24's publication that changes nothing is refused.
+ */
+export class SupportRequestStatusUnchangedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.support.status_unchanged');
+  }
+}

@@ -7653,7 +7653,8 @@
                 "admin.metrics.exported",
                 "admin.help_search.chip_chosen",
                 "admin.help_search.chip_removed",
-                "admin.platform_status.published"
+                "admin.platform_status.published",
+                "admin.support_request.marked"
               ],
               "type": "string"
             }
@@ -9793,6 +9794,155 @@
         ]
       }
     },
+    "/api/v1/admin/support-requests": {
+      "get": {
+        "description": "Every request kept — 24 months — newest sent first: its reference, the first line of its question, its topic, who sent it and for which organization, when, and where it stands. The question itself is in support’s mailbox.",
+        "operationId": "AdminSupportRequestsController_list",
+        "parameters": [
+          {
+            "name": "onpage",
+            "required": false,
+            "in": "query",
+            "description": "Requests per page, 25 unless given, at most 200. `-1` is refused.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Only requests with this status.",
+            "schema": {
+              "enum": [
+                "open",
+                "answered",
+                "closed"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page. `total` counts the requests the filter admitted and is what pages are counted from; `unfiltered` counts every request kept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ConsoleSupportRequestDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The requests readers sent to support",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/support-requests/{requestId}/status": {
+      "post": {
+        "description": "Any status but the one it has. The sender sees it on their next visit to *Write to support*; the first time a request is marked answered is kept, and is what the median reply time is measured to. Recorded in the system audit log.",
+        "operationId": "AdminSupportRequestsController_mark",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "description": "The request.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkSupportRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Marked."
+          },
+          "400": {
+            "description": "The status is not one of open, answered and closed (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No request kept has that id (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The request already has that status; nothing changed (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Mark a request to support open, answered or closed",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/api/v1/admin/taxonomy": {
       "get": {
         "description": "Task 67.21.",
@@ -11547,7 +11697,7 @@
     },
     "/api/v1/support/channel": {
       "get": {
-        "description": "UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and when a request sent now can expect its reply. Changed without a deploy; a change is served within seconds.",
+        "description": "UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and when a request sent now can expect its reply, and the median working time to a first answer over the last 30 days. Changed without a deploy; a change is served within seconds.",
         "operationId": "SupportChannelController_read",
         "parameters": [],
         "responses": {
@@ -11659,6 +11809,40 @@
           }
         },
         "summary": "Write to support",
+        "tags": [
+          "support"
+        ]
+      }
+    },
+    "/api/v1/account/support-requests": {
+      "get": {
+        "description": "Every request the account sent that is still kept — 24 months — newest first, at most 50, each with its reference, the first line of its question, the status support set and when that last changed; and how many there are.",
+        "operationId": "AccountSupportRequestsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The account’s requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/AccountSupportRequestsResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "The signed-in person’s earlier requests to support",
         "tags": [
           "support"
         ]
@@ -18347,7 +18531,8 @@
                 "taxonomy.migration_runs.manage",
                 "rules.manage",
                 "metrics.read",
-                "platform_status.publish"
+                "platform_status.publish",
+                "support_requests.manage"
               ]
             }
           }
@@ -18421,7 +18606,8 @@
                 "taxonomy.migration_runs.manage",
                 "rules.manage",
                 "metrics.read",
-                "platform_status.publish"
+                "platform_status.publish",
+                "support_requests.manage"
               ]
             }
           },
@@ -18941,7 +19127,8 @@
               "admin.metrics.exported",
               "admin.help_search.chip_chosen",
               "admin.help_search.chip_removed",
-              "admin.platform_status.published"
+              "admin.platform_status.published",
+              "admin.support_request.marked"
             ],
             "description": "What happened."
           },
@@ -20892,6 +21079,92 @@
           "label"
         ]
       },
+      "ConsoleSupportRequestDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "example": "SR-000042",
+            "description": "The reference the request was sent under, which a reply quotes."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "The question’s first line, cut at 80 characters with an ellipsis."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "answered",
+              "closed"
+            ],
+            "description": "Where it stands: open (with support), answered or closed — set by support."
+          },
+          "changedAt": {
+            "type": "integer",
+            "description": "Unix epoch milliseconds when support last changed its status, or when it was sent where support has not."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The request’s id, which a mark names."
+          },
+          "topic": {
+            "type": "string",
+            "enum": [
+              "reporting",
+              "findings",
+              "exports",
+              "access",
+              "billing",
+              "other"
+            ],
+            "description": "What the sender said it is about."
+          },
+          "senderName": {
+            "type": "string",
+            "description": "The sender’s name as the request carried it."
+          },
+          "organizationName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The organization it was sent for, as then named; null for a visitor."
+          },
+          "sentAt": {
+            "type": "integer",
+            "description": "Unix epoch milliseconds when it was sent."
+          }
+        },
+        "required": [
+          "reference",
+          "title",
+          "status",
+          "changedAt",
+          "id",
+          "topic",
+          "senderName",
+          "organizationName",
+          "sentAt"
+        ]
+      },
+      "MarkSupportRequestDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "answered",
+              "closed"
+            ],
+            "description": "The status to set — any but the one it has."
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
       "RegisteredVersionResponseDto": {
         "type": "object",
         "properties": {
@@ -22243,6 +22516,13 @@
             "type": "integer",
             "example": 1784552400000,
             "description": "When a request sent at this read can expect its reply, as epoch milliseconds: the working hours counted from now in Chișinău, holidays skipped, rounded up to the hour."
+          },
+          "medianReplyWorkingMinutes": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "example": 260,
+            "description": "The median time to a first answer over the requests first answered in the last 30 days, in support’s working minutes — counted on the hours, days and holidays above — rounded to the minute; null while fewer than five were answered."
           }
         },
         "required": [
@@ -22251,7 +22531,8 @@
           "opensAt",
           "closesAt",
           "replyWithinHours",
-          "replyExpectedBy"
+          "replyExpectedBy",
+          "medianReplyWorkingMinutes"
         ]
       },
       "SupportRequestReceiptDto": {
@@ -22342,6 +22623,61 @@
           "topic",
           "question",
           "replyLocale"
+        ]
+      },
+      "SupportRequestStandingDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "example": "SR-000042",
+            "description": "The reference the request was sent under, which a reply quotes."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "The question’s first line, cut at 80 characters with an ellipsis."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "answered",
+              "closed"
+            ],
+            "description": "Where it stands: open (with support), answered or closed — set by support."
+          },
+          "changedAt": {
+            "type": "integer",
+            "description": "Unix epoch milliseconds when support last changed its status, or when it was sent where support has not."
+          }
+        },
+        "required": [
+          "reference",
+          "title",
+          "status",
+          "changedAt"
+        ]
+      },
+      "AccountSupportRequestsResponseDto": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many requests the account has on record."
+          },
+          "requests": {
+            "description": "The latest, newest sent first, at most 50.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportRequestStandingDto"
+            }
+          }
+        },
+        "required": [
+          "total",
+          "requests"
         ]
       },
       "MaintenanceWindowDto": {

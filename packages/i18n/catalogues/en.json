@@ -1028,7 +1028,9 @@
       "attachments_too_many": "The request has more than five files, so it was not sent. Remove some and send it again.",
       "attachments_too_large": "The files are larger than 20 MB together, so the request was not sent. Remove a file or make one smaller, and send it again.",
       "attachment_refused": "The file {fileName} is not an accepted PDF, image or spreadsheet, so the request was not sent. Remove it, or save it as a PDF, and send it again.",
-      "attachment_unavailable": "The file can no longer be opened: the link has expired or the file is no longer kept. Ask the sender to send it again."
+      "attachment_unavailable": "The file can no longer be opened: the link has expired or the file is no longer kept. Ask the sender to send it again.",
+      "request_not_found": "No request to support has that reference any more — it was sent more than 24 months ago, or never. Reload the list and choose another.",
+      "status_unchanged": "The request already has that status, so nothing was changed. Choose another status, or leave it as it is."
     },
     "notification": {
       "not_found": "This notification is not among yours, so nothing changed. Reload the page to see your current notifications.",

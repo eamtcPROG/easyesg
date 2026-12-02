@@ -4,8 +4,8 @@ import { CONTACT_MESSAGES } from '../shared/contact-messages';
 
 /**
  * *Urgent and about a deadline?* (task 227; artboard 04) — advice at the right-hand column's foot: say so first, with
- * the date. The column's reply time is task 228's card above it, and its earlier requests task 239's
- * (`architecture.md` §12.5.6's task-227 row (5), (16)).
+ * the date, beneath task 228's reply time and task 239's earlier requests (`architecture.md` §12.5.6's task-227 row (5),
+ * task-239 row (6)).
  */
 export async function UrgentAdvice() {
   const t = await getTranslations(CONTACT_MESSAGES);

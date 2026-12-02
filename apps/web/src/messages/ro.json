@@ -3116,7 +3116,22 @@
       "reply": {
         "title": "Când primiți răspuns",
         "body": "Asistența răspunde în cel mult {within}. Trimisă acum, cererea dumneavoastră primește răspuns {when}.",
-        "when": "{day, select, today {astăzi, până la ora {time}} tomorrow {mâine, până la ora {time}} week {până {weekday}, la ora {time}} other {până pe {date}, la ora {time}}}"
+        "when": "{day, select, today {astăzi, până la ora {time}} tomorrow {mâine, până la ora {time}} week {până {weekday}, la ora {time}} other {până pe {date}, la ora {time}}}",
+        "median": {
+          "value": "{shape, select, both {{hours} h {minutes} min} hours {{hours} h} other {{minutes} min}}",
+          "label": "mediana ultimelor 30 de zile"
+        }
+      },
+      "earlier": {
+        "title": "Cererile dumneavoastră anterioare",
+        "link": "Cererile dumneavoastră anterioare ({count})",
+        "caption": "Ultimele {shown} din {total} cereri, cele mai noi primele.",
+        "statuses": {
+          "open": "La asistență",
+          "answered": "Cu răspuns",
+          "closed": "Închisă"
+        },
+        "changed": "{day, select, today {Astăzi · {time}} yesterday {Ieri · {time}} other {{date}}}"
       },
       "report": {
         "label": "Raport",

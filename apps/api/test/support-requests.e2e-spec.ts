@@ -324,7 +324,10 @@ describe('a request to support (UC-182, FR-212; task 77)', () => {
     const before = new Date();
     const response = await http().get('/api/v1/support/channel').expect(200);
     const after = new Date();
-    const { replyExpectedBy, ...channel } = objectOf<SupportChannelRead>(response);
+    // The median reply rides on the same read since task 239, and what it is depends on every answered request the
+    // stack holds; `support-request-status.e2e-spec.ts` proves it. Here it is only present.
+    const { replyExpectedBy, medianReplyWorkingMinutes, ...channel } = objectOf<SupportChannelRead>(response);
+    expect(medianReplyWorkingMinutes === null || Number.isInteger(medianReplyWorkingMinutes)).toBe(true);
     expect(channel).toEqual({
       address: 'ajutor@easyesg.md',
       workingDays: [1, 2, 3, 4, 5],

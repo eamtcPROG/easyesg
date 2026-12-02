@@ -3116,7 +3116,22 @@
       "reply": {
         "title": "When you will hear back",
         "body": "Support answers within {within}. Sent now, you can expect a reply {when}.",
-        "when": "{day, select, today {today by {time}} tomorrow {tomorrow by {time}} week {by {weekday}, {time}} other {by {date}, {time}}}"
+        "when": "{day, select, today {today by {time}} tomorrow {tomorrow by {time}} week {by {weekday}, {time}} other {by {date}, {time}}}",
+        "median": {
+          "value": "{shape, select, both {{hours}h {minutes}m} hours {{hours}h} other {{minutes}m}}",
+          "label": "median, last 30 days"
+        }
+      },
+      "earlier": {
+        "title": "Your earlier requests",
+        "link": "Your earlier requests ({count})",
+        "caption": "The latest {shown} of {total} requests, newest first.",
+        "statuses": {
+          "open": "With us",
+          "answered": "Answered",
+          "closed": "Closed"
+        },
+        "changed": "{day, select, today {Today · {time}} yesterday {Yesterday · {time}} other {{date}}}"
       },
       "report": {
         "label": "Report",

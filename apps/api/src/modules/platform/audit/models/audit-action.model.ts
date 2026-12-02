@@ -159,6 +159,11 @@ export const AUDIT_ACTION = {
    * S-32 reports (task 233; §12.5.6's task-233 row (6)). The target is the configuration version put in force.
    */
   ADMIN_PLATFORM_STATUS_PUBLISHED: 'admin.platform_status.published',
+  /**
+   * A Platform Administrator set a request to support open, answered or closed on A-22, which the sender's S-34 shows
+   * and S-34's median reply time is measured to (task 239; §12.5.6's task-239 row (1)). The target is the request.
+   */
+  ADMIN_SUPPORT_REQUEST_MARKED: 'admin.support_request.marked',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];

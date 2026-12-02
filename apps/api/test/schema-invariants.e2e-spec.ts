@@ -691,6 +691,33 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     'to_taxonomy_version',
     'to_template_version',
   ],
+  /**
+   * A request to support as it was sent (task 239; §12.5.6's task-239 row (2)): an operator's mark writes its status,
+   * when that changed and its first answer, and nothing else — the sender, the question and what travelled with it stay
+   * as they arrived.
+   */
+  'identity.support_request': [
+    'account_id',
+    'browser',
+    'factor_set',
+    'grants_support_access',
+    'id',
+    'interface_locale',
+    'member_role',
+    'module_key',
+    'organization_name',
+    'question',
+    'reference',
+    'reply_locale',
+    'report_entity_name',
+    'report_fiscal_year',
+    'report_id',
+    'sender_email',
+    'sender_name',
+    'sent_at',
+    'taxonomy_version',
+    'topic',
+  ],
 };
 
 /**
@@ -1306,7 +1333,9 @@ describe('schema invariants (§7)', () => {
         appImmutableColumns,
       );
       expect(byTable(caught)).not.toEqual(APP_IMMUTABLE_COLUMNS);
-      expect(caught.map((r) => r.column)).not.toContain('taxonomy_version');
+      // `core.report`'s own pin, by table: since task 239 `identity.support_request` is declared too, and its
+      // `taxonomy_version` — the version a request recorded — is withheld, as it should be.
+      expect(byTable(caught)['core.report']).not.toContain('taxonomy_version');
     });
 
     /**

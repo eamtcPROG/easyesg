@@ -8,6 +8,8 @@ import type { PublishedSupportChannel } from '../services/support-channel.servic
  * a request is delivered to, read with no session, since the help centre puts nothing behind the account (S-32) — and
  * since task 228 what support promises (row (5)): its hours, and the reply a request sent now can expect.
  *
+ * Since task 239 the median reply time over the last 30 days (row (3)), measured on the same calendar.
+ *
  * **The holidays are not served**: no screen prints them, and what they change for a reader is the expected reply,
  * which is served computed.
  */
@@ -54,7 +56,19 @@ export class SupportChannelResponseDto {
   })
   readonly replyExpectedBy: EpochMillis;
 
-  constructor(published: PublishedSupportChannel) {
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    minimum: 0,
+    example: 260,
+    description:
+      'The median time to a first answer over the requests first answered in the last 30 days, in support’s working ' +
+      'minutes — counted on the hours, days and holidays above — rounded to the minute; null while fewer than five ' +
+      'were answered.',
+  })
+  readonly medianReplyWorkingMinutes: number | null;
+
+  constructor(published: PublishedSupportChannel, medianReplyWorkingMinutes: number | null) {
     const { channel } = published;
     this.address = channel.address;
     this.workingDays = [...channel.workingDays];
@@ -62,5 +76,6 @@ export class SupportChannelResponseDto {
     this.closesAt = channel.closesAt;
     this.replyWithinHours = channel.replyWithinHours;
     this.replyExpectedBy = published.replyExpectedBy.getTime();
+    this.medianReplyWorkingMinutes = medianReplyWorkingMinutes;
   }
 }

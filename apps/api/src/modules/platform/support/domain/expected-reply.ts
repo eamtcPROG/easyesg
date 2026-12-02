@@ -53,7 +53,8 @@ const minutesIntoDay = (instant: Date): number => {
 /** The ISO weekday of a calendar day, Monday `1` to Sunday `7`. */
 export const isoWeekday = (day: string): number => new Date(`${day}T00:00:00Z`).getUTCDay() || 7;
 
-const nextDay = (day: string): string => {
+/** The calendar day after `day`. */
+export const nextDay = (day: string): string => {
   const date = new Date(`${day}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + 1);
   return date.toISOString().slice(0, 10);

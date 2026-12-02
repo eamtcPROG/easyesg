@@ -1028,7 +1028,9 @@
       "attachments_too_many": "Cererea are mai mult de cinci fișiere, așa că nu a fost trimisă. Eliminați câteva și trimiteți-o din nou.",
       "attachments_too_large": "Fișierele depășesc împreună 20 MB, așa că cererea nu a fost trimisă. Eliminați un fișier sau micșorați-l și trimiteți-o din nou.",
       "attachment_refused": "Fișierul {fileName} nu este un PDF, o imagine sau un tabel acceptat, așa că cererea nu a fost trimisă. Eliminați-l sau salvați-l ca PDF și trimiteți-o din nou.",
-      "attachment_unavailable": "Fișierul nu mai poate fi deschis: linkul a expirat sau fișierul nu mai este păstrat. Cereți expeditorului să-l trimită din nou."
+      "attachment_unavailable": "Fișierul nu mai poate fi deschis: linkul a expirat sau fișierul nu mai este păstrat. Cereți expeditorului să-l trimită din nou.",
+      "request_not_found": "Nu mai există nicio solicitare către suport cu această referință — a fost trimisă acum mai bine de 24 de luni sau niciodată. Reîncărcați lista și alegeți alta.",
+      "status_unchanged": "Solicitarea are deja această stare, deci nu s-a schimbat nimic. Alegeți o altă stare sau lăsați-o așa cum este."
     },
     "notification": {
       "not_found": "Această notificare nu se află printre notificările dumneavoastră, așa că nu a fost modificat nimic. Reîncărcați pagina pentru a vedea notificările actuale.",

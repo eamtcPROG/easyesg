@@ -1,0 +1,142 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'use-intl';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ReactNode } from 'react';
+import type { ConsoleSupportRequest, ListResult } from '@easyesg/contracts';
+import ro from '~/messages/ro.json';
+import { CONSOLE_LOCALE, CONSOLE_TIME_ZONE, formats } from '~/i18n';
+import type { SupportRequestsSearch } from '../../../tools/support-requests-search';
+import { SupportRequestsSection } from './support-requests-section';
+
+/**
+ * A-22's section over a mocked wire (task 239; `architecture.md` §12.5.6's task-239 row (5)). Under test is what a gate
+ * cannot see: each request's reference, first line, sender and status word in the api's order; every status but the one
+ * a request stands at offered as a mark, naming the request; the mark sent with the request's id; a refused mark said
+ * above the list; the filter written to the address; and the api's 403 as the permission state.
+ */
+const mocks = vi.hoisted(() => ({ read: vi.fn(), mark: vi.fn() }));
+
+vi.mock('../../../queries/support-requests', () => ({
+  SUPPORT_REQUESTS_QUERY_KEY: ['admin', 'support-requests'],
+  supportRequestsQuery: () => ({ queryKey: ['admin', 'support-requests'], queryFn: mocks.read }),
+  markSupportRequest: mocks.mark,
+}));
+
+const AT = Date.UTC(2026, 11, 1, 9, 30);
+const REQUESTS: readonly ConsoleSupportRequest[] = [
+  {
+    id: 'a1',
+    reference: 'SR-000042',
+    title: 'Cum introduc factura de gaz?',
+    status: 'open',
+    changedAt: AT,
+    topic: 'reporting',
+    senderName: 'Ana Rusu',
+    organizationName: 'Lactis SRL',
+    sentAt: AT,
+  },
+  {
+    id: 'b2',
+    reference: 'SR-000041',
+    title: 'Nu pot exporta',
+    status: 'answered',
+    changedAt: AT,
+    topic: 'exports',
+    senderName: 'Ion Vieru',
+    organizationName: null,
+    sentAt: AT - 3_600_000,
+  },
+];
+
+const page = (items: readonly ConsoleSupportRequest[]): ListResult<ConsoleSupportRequest> => ({
+  items: [...items],
+  total: items.length,
+  totalpages: 1,
+  unfiltered: items.length,
+});
+
+const renderSection = (search: SupportRequestsSearch = {}, onSearchChange = vi.fn()) => {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) => (
+    <IntlProvider locale={CONSOLE_LOCALE} messages={ro} formats={formats} timeZone={CONSOLE_TIME_ZONE}>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </IntlProvider>
+  );
+  render(<SupportRequestsSection search={search} onSearchChange={onSearchChange} />, { wrapper });
+  return onSearchChange;
+};
+
+const words = ro.platform.supportRequests;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.read.mockResolvedValue({ status: 'ok', value: page(REQUESTS), messages: [] });
+});
+
+describe('A-22, support requests (task 239)', () => {
+  it('lists each request in the api’s order with its reference, first line, sender and status', async () => {
+    renderSection();
+    const table = await screen.findByRole('table', { name: words.caption });
+    const rows = within(table).getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]).getByText('SR-000042')).toBeTruthy();
+    expect(within(rows[0]).getByText('Cum introduc factura de gaz?')).toBeTruthy();
+    expect(within(rows[0]).getByText('Ana Rusu · Lactis SRL')).toBeTruthy();
+    expect(within(rows[0]).getByText(words.statuses.open)).toBeTruthy();
+    expect(within(rows[1]).getByText('Ion Vieru · vizitator')).toBeTruthy();
+    // The row's marks are the other two, so the status word is the chip's alone.
+    expect(within(rows[1]).getByText(words.statuses.answered)).toBeTruthy();
+  });
+
+  it('offers every other status as a mark and sends the one pressed with the request’s id', async () => {
+    mocks.mark.mockResolvedValue({ status: 'ok', value: undefined, messages: [] });
+    renderSection();
+
+    await screen.findByRole('table', { name: words.caption });
+    expect(screen.queryByRole('button', { name: 'Redeschideți cererea SR-000042' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Închideți cererea SR-000042' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Marcați cererea SR-000041 ca având răspuns' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Marcați cererea SR-000042 ca având răspuns' }));
+    expect(mocks.mark.mock.calls[0]?.[0]).toEqual({ id: 'a1', status: 'answered' });
+  });
+
+  it('says a refused mark above the list', async () => {
+    mocks.mark.mockResolvedValue({
+      status: 'problem',
+      problem: { type: 'https://easyesg.md/problems/conflict', status: 409 },
+    });
+    renderSection();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Închideți cererea SR-000041' }));
+    expect(await screen.findByText(words.markProblem.title)).toBeTruthy();
+  });
+
+  it('writes the status chosen to the address, starting at the first page', async () => {
+    const onSearchChange = renderSection({ page: 3 });
+    const filter = await screen.findByRole('group', { name: words.filter });
+    await userEvent.click(within(filter).getByRole('button', { name: words.statuses.closed }));
+    expect(onSearchChange).toHaveBeenCalledWith({ status: 'closed' });
+  });
+
+  it('tells a status that matched nothing from a list nothing has reached', async () => {
+    mocks.read.mockResolvedValue({
+      status: 'ok',
+      value: { items: [], total: 0, totalpages: 0, unfiltered: 4 },
+      messages: [],
+    });
+    renderSection({ status: 'closed' });
+    expect(await screen.findByText(words.empty.filtered.title)).toBeTruthy();
+  });
+
+  it('draws the permission state from the api’s 403', async () => {
+    mocks.read.mockResolvedValue({
+      status: 'problem',
+      problem: { type: 'https://easyesg.md/problems/insufficient-role', title: 'x', status: 403 },
+    });
+    renderSection();
+    expect(await screen.findByText(words.forbidden.title)).toBeTruthy();
+  });
+});

@@ -4,6 +4,7 @@ import {
   Activity,
   Bell,
   Building2,
+  Inbox,
   ChartColumn,
   KeyRound,
   Landmark,
@@ -65,7 +66,7 @@ export const SECTION_OF_ROLE = {
 /**
  * Every destination with a screen that renders — A-02's register (67.3), A-08's accounts (67.4), A-07's support
  * access (67.9), A-18's identity providers (67.11), A-17's notification categories (67.10), A-21's platform operator (75),
- * A-23's help-centre searches (232).
+ * A-23's help-centre searches (232), A-22's support requests (239).
  */
 export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
   [CONSOLE_SECTION.PLATFORM]: [
@@ -113,6 +114,13 @@ export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
       label: 'destinations.supportAccess',
       icon: LifeBuoy,
       permission: ADMIN_PERMISSION.SUPPORT_ACCESS_READ,
+    },
+    // A-22, since task 239 — beside A-07, the other half of answering a request; no artboard places it.
+    {
+      href: '/support-requests',
+      label: 'destinations.supportRequests',
+      icon: Inbox,
+      permission: ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE,
     },
     // A-18, since task 67.11.
     {

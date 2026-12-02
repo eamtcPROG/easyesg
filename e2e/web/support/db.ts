@@ -304,6 +304,30 @@ export async function supportAttachmentsFrom(
   }
 }
 
+/**
+ * Marks a sender's requests as an operator's mark on A-22 does (task 239) — the status, when it changed, and the first
+ * answer, which the database keeps as it was first written. A-22's own suite drives the mark through the console; this
+ * is S-34's side of it, which reads what the mark left.
+ */
+export async function markSupportRequestsFrom(input: {
+  readonly email: string;
+  readonly status: 'open' | 'answered' | 'closed';
+}): Promise<void> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    await client.query(
+      `UPDATE identity.support_request
+          SET status = $2, status_changed_at = now(),
+              first_answered_at = coalesce(first_answered_at, CASE WHEN $2 = 'answered' THEN now() END)
+        WHERE sender_email = $1`,
+      [input.email, input.status],
+    );
+  } finally {
+    await client.end();
+  }
+}
+
 export async function cleanupSupportRequests(prefix: string): Promise<void> {
   const client = new Client(asOwner());
   await client.connect();

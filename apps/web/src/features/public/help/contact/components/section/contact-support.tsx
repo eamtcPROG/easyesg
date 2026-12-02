@@ -1,11 +1,12 @@
 import { API_OUTCOME, type Report } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
+import { TextLink } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { originStepOf } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
 import { readHelpArticles } from '@/server/data/help-content';
-import { readReaderReports, readReportFactorSet } from '@/server/data/help-work';
+import { readOwnSupportRequests, readReaderReports, readReportFactorSet } from '@/server/data/help-work';
 import { readSupportChannel } from '@/server/data/support-channel';
 import pageStyles from '../../../shared/help-page.module.css';
 import { HelpTrail } from '../../../shared/help-trail';
@@ -14,6 +15,7 @@ import { browserSummaryOf } from '../../tools/browser-summary';
 import { sectionsOf, type ContactReport } from '../../tools/contact-reports';
 import type { KnownReader } from '../../tools/known-reader';
 import { ContactForm } from '../form/contact-form';
+import { EARLIER_REQUESTS_ID, EarlierRequests } from '../rail/earlier-requests';
 import { ReplyExpectation } from '../rail/reply-expectation';
 import { UrgentAdvice } from '../rail/urgent-advice';
 import { CONTACT_MESSAGES } from '../shared/contact-messages';
@@ -31,6 +33,10 @@ import styles from '../shared/contact.module.css';
  * figures use, the form starting from the one the help was opened from, else the open report changed last — the
  * task-235 rule, the same function. The browser is summarised here from the User-Agent the route hands over, which goes
  * no further.
+ *
+ * **Since task 239 a signed-in reader's earlier requests** (§12.5.6's task-239 row (6)): the right-hand column's second
+ * card, and *Your earlier requests (n)* at the bar's end leading to it, both drawn only where the reader has sent any — a
+ * read that fails draws neither.
  */
 export async function ContactSupport({
   reader,
@@ -47,13 +53,15 @@ export async function ContactSupport({
   /** Whether support access starts on, as S-32's *Grant temporary access* asks (task 238). */
   readonly startsGranting: boolean;
 }) {
-  const [t, tArticle, channel, library, reportsRead] = await Promise.all([
+  const [t, tArticle, channel, library, reportsRead, earlierRead] = await Promise.all([
     getTranslations(CONTACT_MESSAGES),
     getTranslations('help.article'),
     readSupportChannel(),
     readHelpArticles(locale),
     reader === null ? null : readReaderReports(),
+    reader === null ? null : readOwnSupportRequests(),
   ]);
+  const earlier = earlierRead?.status === API_OUTCOME.Ok && earlierRead.value.total > 0 ? earlierRead.value : null;
   const published = channel.status === API_OUTCOME.Ok ? channel.value : null;
   const held = reportsRead?.status === API_OUTCOME.Ok ? reportsRead.value.items : [];
   const reports = await contactReportsOf(held);
@@ -65,7 +73,11 @@ export async function ContactSupport({
 
   return (
     <>
-      <HelpTrail trail={[{ href: ROUTES.HELP_CENTRE, label: tArticle('breadcrumb') }]} current={t('title')} />
+      <HelpTrail trail={[{ href: ROUTES.HELP_CENTRE, label: tArticle('breadcrumb') }]} current={t('title')}>
+        {earlier === null ? undefined : (
+          <TextLink href={`#${EARLIER_REQUESTS_ID}`}>{t('earlier.link', { count: earlier.total })}</TextLink>
+        )}
+      </HelpTrail>
       <main id={MAIN_CONTENT_ID} tabIndex={-1} className={pageStyles.page}>
         <div className={`${pageStyles.columns} ${pageStyles.inner}`}>
           <div className={styles.card}>
@@ -87,6 +99,7 @@ export async function ContactSupport({
           </div>
           <div className={pageStyles.rail}>
             {published === null ? null : <ReplyExpectation channel={published} />}
+            {earlier === null ? null : <EarlierRequests requests={earlier} />}
             <UrgentAdvice />
           </div>
         </div>

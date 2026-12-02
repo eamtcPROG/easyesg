@@ -37686,3 +37686,108 @@ and S-16, S-32, S-34 and A-07 in `design_spec.md` were amended in the same chang
 - **Anything**: `pnpm lint`, each workspace's `typecheck`, `pnpm docs:check` (48 claims, after three counts moved).
 - **Skipped**: `pnpm gates:clean` and the three review agents — task 238 does not end Stage 4, where 239 and 263
   remain. CI runs the rest on the push.
+
+## Task 239 — Support requests on the console · 2026-12-02
+
+Support can now see every request on the console (A-22) and mark each one *answered*, *closed* or back to *With us*,
+each mark audited. A signed-in member sees the requests they sent on S-34, with each one's status, and *When you will
+hear back* leads with the median time to a first answer over the last 30 days. The owner gave four answers, each the
+recommended option: any status to any; the median in working hours; shown from five requests; a title from the
+question's first line. Those answers and what followed from the sources are `architecture.md` §12.5.6's task-239 row,
+(1) to (6). FR-212 (behaviour 10, its surfaces and status), S-34 and the new A-22 section in `design_spec.md` were
+amended in the same change. A-22 is the console's twenty-second administrative screen (73 screens, 24 administrative).
+
+### What landed
+
+- **Status on the request** (migration `1795305600000-support-request-status`): `status` is `open`, `answered` or
+  `closed`, with `status_changed_at` and `first_answered_at` beside it. Four checks hold them together, and
+  `identity.keep_first_answer` refuses any change to a first answer once one is written. `esg_app` gains `UPDATE` on
+  those three columns only. `schema-invariants.e2e-spec.ts` holds the column grant, the trigger and the checks.
+- **Marking**: `MarkSupportRequest` sets any status from either of the others. A mark to the status a request already
+  has is refused 409 `conflict`, and one no longer on record 404, neither writing anything. The controller's audit
+  interceptor writes `admin.support_request.marked` to the system audit log, with the request's id as its target. `POST /admin/support-requests/{id}/status` needs `support_requests.manage`, a new permission the
+  support console role holds. `GET /admin/support-requests` is paged and filtered by status, newest first.
+- **The median**: `domain/working-minutes.ts` counts working minutes on the support channel's calendar, in Chișinău's
+  wall clock, the same calendar task 228's expected reply counts on. `domain/median-reply.ts` takes the middle value, or
+  the mean of the two middle values rounded to the minute, and returns `null` below `MEDIAN_REPLY_SHOWN_FROM` (5). It
+  covers requests first answered in Chișinău's today and the 29 days before. `GET /support/channel` carries it as
+  `medianReplyWorkingMinutes`.
+- **A member's own requests**: `GET /account/support-requests`, under `@RequiresAccount()`, returns at most 50, newest
+  first, with a total. Each has its reference, its title (`domain/request-title.ts`: the first line, cut at 80
+  characters with an ellipsis), its status, and when that status last changed (or when it was sent, if never marked).
+  It covers every organization the account sent requests for. A visitor's request belongs to no account and is listed
+  nowhere.
+- **The contract** grew from 190 to 193 paths. `SUPPORT_REQUEST_STATUS` with `isSupportRequestStatus` is *held* to
+  both its enums. The new permission and the log's mark action are in `admin.ts`.
+- **Console**: A-22 is at `/support-requests` (`features/platform/support-requests/`). It has a status filter that
+  the address holds, a list built on `IndexView` with first-use and filtered empty states, and one button per status
+  the request can move to, busy while a mark is in flight. A refused mark is shown as an `ExpiringRefusal` above the
+  list. The navigation entry sits after A-07, under the permission. The log's labels name the new action.
+- **Web**: S-34's rail draws the median at the top of *When you will hear back*
+  (`tools/median-reply.ts` splits it into hours and minutes). *Your earlier requests*
+  (`rail/earlier-requests.tsx`) lists each request's title, its status chip and when it changed: a time for today or
+  yesterday, otherwise a day, on Chișinău's calendar (`tools/earlier-requests.ts`). The bar's *Your earlier requests
+  (n)* links to it. A visitor sees the median and no list.
+
+### Derived, and said so in the row
+
+- **A-08's object column reads *none* for a mark.** The row's target is the request's id, and A-08's object
+  vocabulary has no kind for a request. The action's label says what was done. Adding an object kind for one action
+  was not worth it.
+- **The status colours are declared twice**, in A-22's `tools/support-request-status.ts` and in S-34's
+  `tools/earlier-requests.ts`. The colour each status takes is a `STATUS_TONE` from `packages/ui`, which does not read
+  `@easyesg/contracts`, so the map cannot live beside the chip. Each copy's docblock says where the other is. I searched
+  for other maps from a contracts vocabulary to `STATUS_TONE` that both apps share and found none.
+- **The question stays in support's mailbox.** A-22 shows its title and its sender, not the full text (task-77 row (1)).
+
+### Found on the way
+
+- **`migrations:check` went red on a check that matched a column by name alone.** *Catches a pin that regained
+  UPDATE* asserted that no withheld column anywhere was called `taxonomy_version`. Once `identity.support_request`
+  became a declared partly-writable table, the version a request recorded (task 236) is withheld under that name, as
+  it should be. The assertion now reads `core.report`'s columns by table. I searched the suite for other assertions
+  over `appImmutableColumns` or `partiallyWritableTables` that match a bare column name: this was the only one.
+
+- **Task 227's channel case compared the read field by field**, so it failed once the median rode on the same read.
+  The median is now taken out beside `replyExpectedBy` and only required to be `null` or a whole number there: its
+  value depends on every answered request the stack holds, and `support-request-status.e2e-spec.ts` proves it. Only
+  two api suites read `/support/channel`, and those are the two.
+- The root `CLAUDE.md`'s row for `archived_tasks.md` read *214 numbers, 327 rows*, two closes behind the file itself.
+  `docs:check` does not count that copy. It now reads 217 and 330. Making `docs:check` count it is left for whoever
+  next touches the checker.
+
+### Read against
+
+- `one-idea-per-file` and `one-kind-per-folder`: A-22 is `components/section/` as the shell, with `requests/` split
+  into `section/ · board/ · list/ · states/ · shared/`. `tools/` holds the search, read and status helpers, each pure
+  helper with a spec, and `queries/` holds the wire half. On S-34, both new helpers are in `tools/` with specs and the
+  rail part is in `rail/`.
+- `vercel-react-best-practices`: S-34 reads the account's requests in parallel with the form's other reads, only for
+  a signed-in reader. A-22's columns and filter labels are memoized. The mark's pending id is the mutation's own
+  variable, not a second piece of state.
+
+### Verified
+
+- **api**: `pnpm --filter @easyesg/api test`: 413 suites and 3,227 tests, green. They include the specs for
+  `working-minutes`, `median-reply`, `request-title` and the three new use cases. `pnpm e2e`: 102 suites and 2,682
+  tests, including `support-request-status.e2e-spec.ts`. `pnpm e2e:worker`: 27. `pnpm migrations:check`: 69
+  invariants, on both stacks. `pnpm openapi:check`: 193 paths, run after staging the regenerated contract.
+  `pnpm events:check`: green. Neither e2e run's output carries an unhandled rejection or a Nest dependency warning.
+  The catalogue and BullMQ id lines are the known ones.
+- **A run I spoiled, said so the counts are not misread**: my first chain's runner returned 0 after every step, so
+  after `migrations:check` failed it went on into `pnpm e2e` while the rerun's `pnpm e2e` was already running.
+  The two shared one test stack: 47 suites failed on duplicate keys, foreign keys and deadlocks between one suite's
+  cleanup and another's verification. Both results were discarded, and `pnpm e2e` and `pnpm e2e:worker` were run
+  again, alone (the counts above). The browser suite ran after both had finished.
+- **admin**: `pnpm --filter @easyesg/admin test`: 68 files and 518 tests. `pnpm routes:check`: green.
+  `pnpm e2e:web --project admin` is part of the 450 below, including `e2e/admin/support-requests.spec.ts` with its
+  axe scan.
+- **web**: `pnpm --filter @easyesg/web test`: 281 files and 2,476 tests.
+  `pnpm e2e:web --project admin --project identity --project expansion`: 450 of 450, including S-34's
+  earlier-requests journey in `e2e/web/help.spec.ts`. That run came before the two api test files above changed, and
+  neither is in the browser suite.
+- **packages**: `@easyesg/i18n`: 186. `@easyesg/contracts`: typechecks and tests green.
+- **Anything**: `pnpm lint`, each touched workspace's `typecheck`, and `pnpm docs:check` (48 claims, after the counts
+  moved).
+- **Skipped**: `pnpm gates:clean` and the three review agents. Task 239 does not end Stage 4, where task 263 remains.
+  CI runs the rest on the push.

@@ -3187,6 +3187,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/support-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The requests readers sent to support
+         * @description Every request kept — 24 months — newest sent first: its reference, the first line of its question, its topic, who sent it and for which organization, when, and where it stands. The question itself is in support’s mailbox.
+         */
+        get: operations["AdminSupportRequestsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support-requests/{requestId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a request to support open, answered or closed
+         * @description Any status but the one it has. The sender sees it on their next visit to *Write to support*; the first time a request is marked answered is kept, and is what the median reply time is measured to. Recorded in the system audit log.
+         */
+        post: operations["AdminSupportRequestsController_mark"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/taxonomy": {
         parameters: {
             query?: never;
@@ -3768,7 +3808,7 @@ export interface paths {
         };
         /**
          * Read the support channel
-         * @description UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and when a request sent now can expect its reply. Changed without a deploy; a change is served within seconds.
+         * @description UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and when a request sent now can expect its reply, and the median working time to a first answer over the last 30 days. Changed without a deploy; a change is served within seconds.
          */
         get: operations["SupportChannelController_read"];
         put?: never;
@@ -3793,6 +3833,26 @@ export interface paths {
          * @description UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference, and the sender is mailed a copy. A signed-in reader is not asked their name or address — the account’s, the active organization’s name and their role there travel with the request, with the report a member names, its taxonomy version and factor set. A visitor gives both. Every request carries the interface’s language and the browser. A member may attach up to five files, 20 MB together — PDFs, images and spreadsheets — sent as multipart; they are scanned for malware before support is mailed, and support’s mail links each clean one.
          */
         post: operations["SupportRequestsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/support-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in person’s earlier requests to support
+         * @description Every request the account sent that is still kept — 24 months — newest first, at most 50, each with its reference, the first line of its question, the status support set and when that last changed; and how many there are.
+         */
+        get: operations["AccountSupportRequestsController_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -6591,7 +6651,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish" | "support_requests.manage")[];
         };
         AdminFactorRequestDto: {
             /**
@@ -6610,7 +6670,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish" | "support_requests.manage")[];
             /** @description Unspent recovery codes left after the one this sign-in used. Zero is a real answer: the operator should issue a new set before they need one. */
             recoveryCodesRemaining: number;
         };
@@ -6817,7 +6877,7 @@ export interface components {
              * @description What happened.
              * @enum {string}
              */
-            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published";
+            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked";
             /**
              * Format: uuid
              * @description The operator who acted. Null for the provisioning command, and for a sign-in attempt against an address that matches no account.
@@ -7541,6 +7601,45 @@ export interface components {
             /** @description What the chip reads, and what pressing it searches for. */
             label: string;
         };
+        ConsoleSupportRequestDto: {
+            /**
+             * @description The reference the request was sent under, which a reply quotes.
+             * @example SR-000042
+             */
+            reference: string;
+            /** @description The question’s first line, cut at 80 characters with an ellipsis. */
+            title: string;
+            /**
+             * @description Where it stands: open (with support), answered or closed — set by support.
+             * @enum {string}
+             */
+            status: "open" | "answered" | "closed";
+            /** @description Unix epoch milliseconds when support last changed its status, or when it was sent where support has not. */
+            changedAt: number;
+            /**
+             * Format: uuid
+             * @description The request’s id, which a mark names.
+             */
+            id: string;
+            /**
+             * @description What the sender said it is about.
+             * @enum {string}
+             */
+            topic: "reporting" | "findings" | "exports" | "access" | "billing" | "other";
+            /** @description The sender’s name as the request carried it. */
+            senderName: string;
+            /** @description The organization it was sent for, as then named; null for a visitor. */
+            organizationName: string | null;
+            /** @description Unix epoch milliseconds when it was sent. */
+            sentAt: number;
+        };
+        MarkSupportRequestDto: {
+            /**
+             * @description The status to set — any but the one it has.
+             * @enum {string}
+             */
+            status: "open" | "answered" | "closed";
+        };
         RegisteredVersionResponseDto: {
             /** @example 2026-05-01 */
             version: string;
@@ -8054,6 +8153,11 @@ export interface components {
              * @example 1784552400000
              */
             replyExpectedBy: number;
+            /**
+             * @description The median time to a first answer over the requests first answered in the last 30 days, in support’s working minutes — counted on the hours, days and holidays above — rounded to the minute; null while fewer than five were answered.
+             * @example 260
+             */
+            medianReplyWorkingMinutes: number | null;
         };
         SupportRequestReceiptDto: {
             /**
@@ -8101,6 +8205,28 @@ export interface components {
             browser?: string;
             /** @description A member’s files, sent as multipart — up to five, 20 MB together: PDF, PNG, JPEG, WebP, XLSX, XLS, ODS or CSV, judged by their contents. Refused from a visitor. */
             attachments?: string[];
+        };
+        SupportRequestStandingDto: {
+            /**
+             * @description The reference the request was sent under, which a reply quotes.
+             * @example SR-000042
+             */
+            reference: string;
+            /** @description The question’s first line, cut at 80 characters with an ellipsis. */
+            title: string;
+            /**
+             * @description Where it stands: open (with support), answered or closed — set by support.
+             * @enum {string}
+             */
+            status: "open" | "answered" | "closed";
+            /** @description Unix epoch milliseconds when support last changed its status, or when it was sent where support has not. */
+            changedAt: number;
+        };
+        AccountSupportRequestsResponseDto: {
+            /** @description How many requests the account has on record. */
+            total: number;
+            /** @description The latest, newest sent first, at most 50. */
+            requests: components["schemas"]["SupportRequestStandingDto"][];
         };
         MaintenanceWindowDto: {
             /** @description Unix epoch milliseconds when the maintenance starts. */
@@ -14024,7 +14150,7 @@ export interface operations {
                 /** @description Unix epoch milliseconds; only events at or after it. */
                 from?: number;
                 /** @description Only this kind of event. */
-                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published";
+                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked";
                 /** @description Only what this operator account did (uuid). */
                 operator?: unknown;
             };
@@ -15747,6 +15873,123 @@ export interface operations {
             };
         };
     };
+    AdminSupportRequestsController_list: {
+        parameters: {
+            query?: {
+                /** @description Requests per page, 25 unless given, at most 200. `-1` is refused. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+                /** @description Only requests with this status. */
+                status?: "open" | "answered" | "closed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. `total` counts the requests the filter admitted and is what pages are counted from; `unfiltered` counts every request kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ConsoleSupportRequestDto"][];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminSupportRequestsController_mark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The request. */
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkSupportRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Marked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The status is not one of open, answered and closed (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No request kept has that id (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request already has that status; nothing changed (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     AdminTaxonomyController_console: {
         parameters: {
             query?: never;
@@ -17212,6 +17455,28 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AccountSupportRequestsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The account’s requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AccountSupportRequestsResponseDto"];
+                    };
                 };
             };
         };

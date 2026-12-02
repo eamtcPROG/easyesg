@@ -3116,7 +3116,22 @@
       "reply": {
         "title": "Когда вы получите ответ",
         "body": "Поддержка отвечает в течение {within}. Если отправить сейчас, ответ можно ожидать {when}.",
-        "when": "{day, select, today {сегодня до {time}} tomorrow {завтра до {time}} week {{isoDay, select, mon {в понедельник} tue {во вторник} wed {в среду} thu {в четверг} fri {в пятницу} sat {в субботу} other {в воскресенье}} до {time}} other {{date} до {time}}}"
+        "when": "{day, select, today {сегодня до {time}} tomorrow {завтра до {time}} week {{isoDay, select, mon {в понедельник} tue {во вторник} wed {в среду} thu {в четверг} fri {в пятницу} sat {в субботу} other {в воскресенье}} до {time}} other {{date} до {time}}}",
+        "median": {
+          "value": "{shape, select, both {{hours} ч {minutes} мин} hours {{hours} ч} other {{minutes} мин}}",
+          "label": "медиана за последние 30 дней"
+        }
+      },
+      "earlier": {
+        "title": "Ваши предыдущие обращения",
+        "link": "Ваши предыдущие обращения ({count})",
+        "caption": "Последние {shown} из {total} обращений, сначала новые.",
+        "statuses": {
+          "open": "У нас",
+          "answered": "Есть ответ",
+          "closed": "Закрыто"
+        },
+        "changed": "{day, select, today {Сегодня · {time}} yesterday {Вчера · {time}} other {{date}}}"
       },
       "report": {
         "label": "Отчёт",

@@ -3,6 +3,7 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { Public } from '@api/app/decorators/public.decorator';
 import { SupportChannelResponseDto } from '../dto/support-channel.response.dto';
+import { MedianReplyService } from '../services/median-reply.service';
 import { SupportChannelService } from '../services/support-channel.service';
 
 /**
@@ -17,14 +18,18 @@ import { SupportChannelService } from '../services/support-channel.service';
 @Controller('support/channel')
 @Public()
 export class SupportChannelController {
-  constructor(private readonly channel: SupportChannelService) {}
+  constructor(
+    private readonly channel: SupportChannelService,
+    private readonly medianReply: MedianReplyService,
+  ) {}
 
   @Get()
   @ApiOperation({
     summary: 'Read the support channel',
     description:
       'UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and ' +
-      'when a request sent now can expect its reply. Changed without a deploy; a change is served within seconds.',
+      'when a request sent now can expect its reply, and the median working time to a first answer over the last 30 ' +
+      'days. Changed without a deploy; a change is served within seconds.',
   })
   @ApiObjectResponse(SupportChannelResponseDto, { status: 200, description: 'The support channel in force.' })
   @ApiResponse({
@@ -32,7 +37,8 @@ export class SupportChannelController {
     description: 'No readable support address is in force (problem type support-channel-unavailable).',
     content: { 'application/problem+json': {} },
   })
-  read(): SupportChannelResponseDto {
-    return new SupportChannelResponseDto(this.channel.published());
+  async read(): Promise<SupportChannelResponseDto> {
+    const published = this.channel.published();
+    return new SupportChannelResponseDto(published, await this.medianReply.of(published.channel));
   }
 }

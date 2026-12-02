@@ -1,7 +1,7 @@
 # Tasks
 
 **What is left, in the order it will be delivered.** The closed rows are in
-[archived_tasks.md](archived_tasks.md) — 216 numbers and 329 of them — and moving them out is what
+[archived_tasks.md](archived_tasks.md) — 217 numbers and 330 of them — and moving them out is what
 lets this file answer *what is left* without a reader filtering a third of it away first.
 
 The order is the **Stage** sequence below, authored 12 Sep 2026 and **independent of the task
@@ -165,7 +165,6 @@ Closed 24 Aug 2026: `design_spec.md` **OQ-12** (screens `S-29 … S-34`, the **V
 
 | # | Name | Scope | Description | Expected result | Related documents | Covered FR | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **239** | **Support requests on the console** | api+admin+web | **Appended 31 Oct 2026** (project owner; `architecture.md` §12.5.6's task-227 row (1)). Row (16): A-22 listing requests and marking each *answered* or *closed*, audited; S-34's *Your earlier requests* with their status, and *When you will hear back*'s median over the last 30 days | An operator's mark reaches the sender's S-34; the median moves with the marks | S-34 · A-22 · arch §12.5.6 | FR-212 | TODO |
 | **263** | **Browser journeys for S-49, A-04 and A-05, and a version registered over HTTP** | admin+web+e2e | **Appended 30 Nov 2026** (project owner, at Stage 3's close, from its specification review): task 67 shipped S-49, A-04 and A-05 with their api suites and unit specs but no browser journey (task 67's build-log entry: *S-49, A-04 and A-05 still have no journey*), and no suite registers a candidate taxonomy version through `POST /admin/taxonomy/versions`, since every artefact `config/efrag/` holds is registered (FR-65 AC-7). Drive A-04 — a mapping published, an adoption scheduled, a migration run started, retried and reverted — A-05's three rule families, and S-49's accept and put-back in a real browser against the built bundle, each with its axe scan; and register a candidate version through the route against a fixture artefact the suite places and removes | Each screen's journey green with its axe scan; a candidate registered over HTTP and the system audit log holding the registration apart from the adoption | FR-65 · FR-67 · FR-69 · FR-70 · FR-71 … FR-74 · S-49 · A-04 · A-05 · arch §12.5.6 (task-67 rows) | — | TODO |
 
 ## Stage 5 — Advisor domain

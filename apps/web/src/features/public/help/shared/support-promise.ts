@@ -56,8 +56,11 @@ export const REPLY_DAY = { TODAY: 'today', TOMORROW: 'tomorrow', WEEK: 'week', L
 
 export type ReplyDay = (typeof REPLY_DAY)[keyof typeof REPLY_DAY];
 
-/** The day an instant falls on in Chișinău, as a count of days — `todayIn`'s calendar day, read as a number to subtract. */
-const dayNumberIn = (instant: Date): number => Date.parse(`${todayIn(SUPPORT_TIME_ZONE, instant)}T00:00:00Z`) / 86_400_000;
+/**
+ * The day an instant falls on in Chișinău, as a count of days — `todayIn`'s calendar day, read as a number to subtract.
+ * Exported for S-34's earlier requests (task 239), which name a change's day by the same calendar.
+ */
+export const dayNumberIn = (instant: Date): number => Date.parse(`${todayIn(SUPPORT_TIME_ZONE, instant)}T00:00:00Z`) / 86_400_000;
 
 export const replyDayOf = (input: { readonly by: Date; readonly now: Date }): ReplyDay => {
   const days = dayNumberIn(input.by) - dayNumberIn(input.now);

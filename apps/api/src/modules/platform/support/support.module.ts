@@ -32,17 +32,25 @@ import { SupportRequestEmailHandler } from './consumers/support-request-email.ha
 import { SupportRequestPurgeHandler } from './consumers/support-request-purge.handler';
 import { PlatformStatusController } from './controllers/platform-status.controller';
 import { SupportAttachmentsController } from './controllers/support-attachments.controller';
+import { AccountSupportRequestsController } from './controllers/account-support-requests.controller';
 import { SupportChannelController } from './controllers/support-channel.controller';
 import { SupportRequestsController } from './controllers/support-requests.controller';
 import { ATTACHMENT_LINKS, type AttachmentLinks } from './interfaces/attachment-links.interface';
 import { SUPPORT_CHANNEL_READER, type SupportChannelReader } from './interfaces/support-channel-reader.interface';
 import { SUPPORT_REQUEST_STORE, type SupportRequestStore } from './interfaces/support-request-store.interface';
+import { AccountSupportRequestsService } from './services/account-support-requests.service';
+import { MedianReplyService } from './services/median-reply.service';
 import { PlatformStatusService } from './services/platform-status.service';
 import { SupportAttachmentService } from './services/support-attachment.service';
 import { SupportChannelService } from './services/support-channel.service';
+import { SupportRequestConsoleService } from './services/support-request-console.service';
 import { SupportRequestService } from './services/support-request.service';
 import { SupportTicketsService } from './services/support-tickets.service';
+import { ListAccountSupportRequests } from './use-cases/list-account-support-requests.use-case';
+import { ListConsoleSupportRequests } from './use-cases/list-console-support-requests.use-case';
+import { MarkSupportRequest } from './use-cases/mark-support-request.use-case';
 import { PurgeSupportRequests } from './use-cases/purge-support-requests.use-case';
+import { ReadMedianReply } from './use-cases/read-median-reply.use-case';
 import { ReadSupportAttachment } from './use-cases/read-support-attachment.use-case';
 import { ScanSupportAttachments } from './use-cases/scan-support-attachments.use-case';
 import { SubmitSupportRequest } from './use-cases/submit-support-request.use-case';
@@ -62,6 +70,10 @@ import { SubmitSupportRequest } from './use-cases/submit-support-request.use-cas
  * **A member's files** (task 237; §12.5.6's task-237 row): the request tier stores them and serves support's link to
  * one, the worker scans them, signs the links in support's mail and deletes them with the purge — so both modes hold
  * object storage and the link's key, and the worker alone the scanner.
+ *
+ * **A request's status** (task 239; §12.5.6's task-239 row): the request tier lists a member's earlier requests, serves
+ * the median reply time with the channel, and lends A-22's list and mark to the admin realm through
+ * `SupportRequestConsoleService`, as `platform/content` lends A-23's.
  */
 const { mode } = configuration();
 
@@ -129,6 +141,30 @@ const httpProviders: Provider[] = [
         grants,
       ),
   },
+  // Task 239: a request's status — a member's earlier requests, A-22's list and mark, and S-34's median reply time.
+  AccountSupportRequestsService,
+  SupportRequestConsoleService,
+  MedianReplyService,
+  {
+    provide: ListAccountSupportRequests,
+    inject: [SUPPORT_REQUEST_STORE],
+    useFactory: (store: SupportRequestStore) => new ListAccountSupportRequests(store),
+  },
+  {
+    provide: ListConsoleSupportRequests,
+    inject: [SUPPORT_REQUEST_STORE],
+    useFactory: (store: SupportRequestStore) => new ListConsoleSupportRequests(store),
+  },
+  {
+    provide: MarkSupportRequest,
+    inject: [SUPPORT_REQUEST_STORE],
+    useFactory: (store: SupportRequestStore) => new MarkSupportRequest(store),
+  },
+  {
+    provide: ReadMedianReply,
+    inject: [SUPPORT_REQUEST_STORE],
+    useFactory: (store: SupportRequestStore) => new ReadMedianReply(store),
+  },
   {
     provide: ReadSupportAttachment,
     inject: [ATTACHMENT_LINKS, CLOCK, SUPPORT_REQUEST_STORE, OBJECT_READER],
@@ -170,8 +206,15 @@ const workerProviders: Provider[] = [
   controllers:
     mode === APP_MODE.WORKER
       ? []
-      : [SupportChannelController, SupportRequestsController, SupportAttachmentsController, PlatformStatusController],
+      : [
+          SupportChannelController,
+          SupportRequestsController,
+          AccountSupportRequestsController,
+          SupportAttachmentsController,
+          PlatformStatusController,
+        ],
   providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,
-  exports: mode === APP_MODE.WORKER ? [] : [SUPPORT_TICKETS],
+  // Task 239: A-22's service, for the admin realm's controller.
+  exports: mode === APP_MODE.WORKER ? [] : [SUPPORT_TICKETS, SupportRequestConsoleService],
 })
 export class SupportModule {}
