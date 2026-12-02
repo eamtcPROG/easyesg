@@ -47,6 +47,23 @@ export { namePartIsPresent, presentNamePart } from './name-part.js';
  * says so at the field, against the one bound the EFRAG template's cell sets.
  */
 export { ANSWER_MAX_LENGTH, answerIsTooLong } from './answer-length.js';
+export {
+  SUPPORT_ATTACHMENTS_REFUSAL,
+  SUPPORT_ATTACHMENT_ACCEPT,
+  SUPPORT_ATTACHMENT_KIND,
+  SUPPORT_ATTACHMENT_MAX_BYTES,
+  SUPPORT_ATTACHMENT_MAX_FILES,
+  SUPPORT_ATTACHMENT_MEDIA_TYPE,
+  SUPPORT_ATTACHMENT_NAME_MAX_LENGTH,
+  SUPPORT_ATTACHMENT_SIZE_UNIT,
+  isSupportAttachmentKind,
+  supportAttachmentKindOf,
+  supportAttachmentSize,
+  supportAttachmentsRefusal,
+  type SupportAttachmentKind,
+  type SupportAttachmentSizeUnit,
+  type SupportAttachmentsRefusal,
+} from './support-attachment.js';
 
 /** The rule definition (task 40.1): the vocabulary a rule set is written in, and the reader that admits one. */
 export {

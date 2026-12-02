@@ -765,7 +765,13 @@
             "lead": "Pentru a răspunde",
             "body": "Răspundeți direct la acest mesaj: răspunsul ajunge la {senderEmail}. Păstrați referința {reference} în subiect."
           },
-          "reason": "Primiți acest mesaj pentru că această adresă primește cererile trimise asistenței easyesg din centrul de ajutor."
+          "reason": "Primiți acest mesaj pentru că această adresă primește cererile trimise asistenței easyesg din centrul de ajutor.",
+          "files": {
+            "title": "Fișierele atașate — fiecare link se deschide timp de 7 zile",
+            "clean": "{name} · {amount, number} {unit, select, kb {KB} other {MB}}",
+            "infected": "{name} · refuzat: verificarea a găsit un program periculos, iar fișierul a fost șters",
+            "unchecked": "{name} · nu a putut fi verificat, așa că a fost șters fără să fie trimis"
+          }
         }
       },
       "support_request_copy": {
@@ -790,7 +796,13 @@
             "lead": "Pentru a o completa",
             "body": "Răspundeți la acest mesaj: răspunsul ajunge la asistență cu referința {reference}. Păstrați referința în subiect."
           },
-          "reason": "Primiți acest mesaj pentru că de la această adresă a fost trimisă o cerere asistenței easyesg din centrul de ajutor."
+          "reason": "Primiți acest mesaj pentru că de la această adresă a fost trimisă o cerere asistenței easyesg din centrul de ajutor.",
+          "files": {
+            "title": "Fișierele dumneavoastră",
+            "clean": "{name} · {amount, number} {unit, select, kb {KB} other {MB}} · verificat și trimis asistenței",
+            "infected": "{name} · nu a fost trimis: verificarea a găsit în el un program periculos",
+            "unchecked": "{name} · nu a fost trimis, pentru că nu a putut fi verificat. Atașați-l la o cerere nouă dacă asistența are nevoie de el."
+          }
         }
       }
     },
@@ -1007,7 +1019,12 @@
       "sender_required": "Cererea nu are numele sau adresa de e-mail la care să vă răspundem, așa că nu a fost trimisă. Completați-le și trimiteți din nou.",
       "module_unknown": "Modulul ales nu face parte din standard, așa că cererea nu a fost trimisă. Alegeți un modul din listă sau lăsați câmpul gol.",
       "report_unknown": "Raportul ales nu aparține organizației dumneavoastră, așa că cererea nu a fost trimisă. Alegeți un raport din listă sau indicați că întrebarea nu privește un anumit raport.",
-      "status_unavailable": "Starea platformei nu poate fi citită acum, așa că centrul de ajutor nu o afișează. Verificați din nou puțin mai târziu."
+      "status_unavailable": "Starea platformei nu poate fi citită acum, așa că centrul de ajutor nu o afișează. Verificați din nou puțin mai târziu.",
+      "attachments_not_admitted": "Fișierele pot fi atașate numai după conectare, așa că cererea nu a fost trimisă. Conectați-vă sau trimiteți cererea fără fișiere.",
+      "attachments_too_many": "Cererea are mai mult de cinci fișiere, așa că nu a fost trimisă. Eliminați câteva și trimiteți-o din nou.",
+      "attachments_too_large": "Fișierele depășesc împreună 20 MB, așa că cererea nu a fost trimisă. Eliminați un fișier sau micșorați-l și trimiteți-o din nou.",
+      "attachment_refused": "Fișierul {fileName} nu este un PDF, o imagine sau un tabel acceptat, așa că cererea nu a fost trimisă. Eliminați-l sau salvați-l ca PDF și trimiteți-o din nou.",
+      "attachment_unavailable": "Fișierul nu mai poate fi deschis: linkul a expirat sau fișierul nu mai este păstrat. Cereți expeditorului să-l trimită din nou."
     },
     "notification": {
       "not_found": "Această notificare nu se află printre notificările dumneavoastră, așa că nu a fost modificat nimic. Reîncărcați pagina pentru a vedea notificările actuale.",

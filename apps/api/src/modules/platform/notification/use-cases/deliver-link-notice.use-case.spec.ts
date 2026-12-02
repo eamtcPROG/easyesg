@@ -147,6 +147,15 @@ describe('DeliverLinkNotice (task 50.1.4)', () => {
     expect(store.opened[0].application).toBe('console');
   });
 
+  // Task 237: support's signed links to a request's files go out with the email and are never kept on the record.
+  it('sends the secret values with the email and keeps them off the record', async () => {
+    const { deliver, sent, store } = build();
+    await deliver.execute({ ...invitation, secretParams: { files: [{ state: 'clean', link: 'https://x/mail/attachment/t' }] } });
+
+    expect(sent[0].params.files).toEqual([{ state: 'clean', link: 'https://x/mail/attachment/t' }]);
+    expect(store.opened[0].params).toEqual({ organizationName: 'Brutăria' });
+  });
+
   it("carries the category's second wording when one is named", async () => {
     const { deliver, sent } = build();
     await deliver.execute({ ...invitation, templateKey: 'identity.password_setup' });

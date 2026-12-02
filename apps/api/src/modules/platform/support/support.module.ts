@@ -1,28 +1,48 @@
 import { Module, type Provider } from '@nestjs/common';
-import configuration, { APP_MODE } from '@api/config/configuration';
+import { randomUUID } from 'node:crypto';
+import { ConfigService } from '@nestjs/config';
+import configuration, { APP_MODE, type AppConfig } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
+import { MALWARE_SCANNER, type MalwareScanner } from '@api/contracts/malware-scanner.port';
 import { METERING_STREAM, type MeteringStream } from '@api/contracts/metering.port';
+import {
+  OBJECT_READER,
+  OBJECT_REMOVAL,
+  OBJECT_STORAGE,
+  type ObjectReader,
+  type ObjectRemoval,
+  type ObjectStorage,
+} from '@api/contracts/object-storage.port';
 import { REPORT_CONTEXTS, type ReportContexts } from '@api/contracts/report-context.port';
 import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { CalculatorModule } from '@api/modules/core/calculator/calculator.module';
 import { MeteringModule } from '@api/modules/platform/metering/metering.module';
 import { TaxonomyModule } from '@api/modules/platform/taxonomy/taxonomy.module';
 import { SUPPORT_TICKETS } from '@api/contracts/support-tickets.port';
+import { HmacAttachmentLinks } from '@api/infrastructure/adapters/attachment-link/hmac-attachment-links';
+import { MalwareScannerModule } from '@api/infrastructure/adapters/malware-scanner/malware-scanner.module';
+import { ObjectStorageModule } from '@api/infrastructure/adapters/object-storage/object-storage.module';
 import { SupportRequestStoreRepository } from '@api/infrastructure/persistence/platform/support-request-store.repository';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
+import { ScanSupportAttachmentsHandler } from './consumers/scan-support-attachments.handler';
 import { SupportRequestCopyHandler } from './consumers/support-request-copy.handler';
 import { SupportRequestEmailHandler } from './consumers/support-request-email.handler';
 import { SupportRequestPurgeHandler } from './consumers/support-request-purge.handler';
 import { PlatformStatusController } from './controllers/platform-status.controller';
+import { SupportAttachmentsController } from './controllers/support-attachments.controller';
 import { SupportChannelController } from './controllers/support-channel.controller';
 import { SupportRequestsController } from './controllers/support-requests.controller';
+import { ATTACHMENT_LINKS, type AttachmentLinks } from './interfaces/attachment-links.interface';
 import { SUPPORT_CHANNEL_READER, type SupportChannelReader } from './interfaces/support-channel-reader.interface';
 import { SUPPORT_REQUEST_STORE, type SupportRequestStore } from './interfaces/support-request-store.interface';
 import { PlatformStatusService } from './services/platform-status.service';
+import { SupportAttachmentService } from './services/support-attachment.service';
 import { SupportChannelService } from './services/support-channel.service';
 import { SupportRequestService } from './services/support-request.service';
 import { SupportTicketsService } from './services/support-tickets.service';
 import { PurgeSupportRequests } from './use-cases/purge-support-requests.use-case';
+import { ReadSupportAttachment } from './use-cases/read-support-attachment.use-case';
+import { ScanSupportAttachments } from './use-cases/scan-support-attachments.use-case';
 import { SubmitSupportRequest } from './use-cases/submit-support-request.use-case';
 
 /**
@@ -36,6 +56,10 @@ import { SubmitSupportRequest } from './use-cases/submit-support-request.use-cas
  * **Both modes, each its half**: the worker mails and purges, and holds the store and the channel for it; the request
  * tier records and answers, and since task 227 names the channel to the help centre with no session, and since task 233
  * the platform's status an operator publishes on A-24 (§12.5.6's task-233 row (2)). `NotificationModule` gives the worker `NOTIFICATION_DELIVERY`, the one mail path (AD-11).
+ *
+ * **A member's files** (task 237; §12.5.6's task-237 row): the request tier stores them and serves support's link to
+ * one, the worker scans them, signs the links in support's mail and deletes them with the purge — so both modes hold
+ * object storage and the link's key, and the worker alone the scanner.
  */
 const { mode } = configuration();
 
@@ -44,6 +68,16 @@ const shared: Provider[] = [
   { provide: SUPPORT_REQUEST_STORE, useClass: SupportRequestStoreRepository },
   SupportChannelService,
   { provide: SUPPORT_CHANNEL_READER, useExisting: SupportChannelService },
+  {
+    provide: ATTACHMENT_LINKS,
+    inject: [ConfigService],
+    useFactory: (config: ConfigService<AppConfig, true>) => {
+      const key = config.get('support', { infer: true }).attachmentSigningKey;
+      // Refused at boot, as every signing key is: a link no key can sign is a mail support cannot open.
+      if (key === undefined || key === '') throw new Error('Support’s links to a request’s files require ATTACHMENT_SIGNING_KEY.');
+      return new HmacAttachmentLinks(key);
+    },
+  },
 ];
 
 const httpProviders: Provider[] = [
@@ -51,11 +85,21 @@ const httpProviders: Provider[] = [
   // Task 233: S-32's *Platform status*, read with no session — the request tier's alone, since the worker reports nothing.
   PlatformStatusService,
   SupportRequestService,
+  SupportAttachmentService,
   SupportTicketsService,
   { provide: SUPPORT_TICKETS, useExisting: SupportTicketsService },
   {
     provide: SubmitSupportRequest,
-    inject: [SUPPORT_REQUEST_STORE, SUPPORT_CHANNEL_READER, CLOCK, TAXONOMY_REGISTRY, METERING_STREAM, REPORT_CONTEXTS],
+    inject: [
+      SUPPORT_REQUEST_STORE,
+      SUPPORT_CHANNEL_READER,
+      CLOCK,
+      TAXONOMY_REGISTRY,
+      METERING_STREAM,
+      REPORT_CONTEXTS,
+      OBJECT_STORAGE,
+      OBJECT_REMOVAL,
+    ],
     useFactory: (
       store: SupportRequestStore,
       channel: SupportChannelReader,
@@ -63,7 +107,25 @@ const httpProviders: Provider[] = [
       taxonomy: TaxonomyRegistry,
       metering: MeteringStream,
       reports: ReportContexts,
-    ) => new SubmitSupportRequest(store, channel, now, taxonomy, metering, reports),
+      storage: ObjectStorage,
+      removal: ObjectRemoval,
+    ) =>
+      new SubmitSupportRequest(
+        store,
+        channel,
+        now,
+        taxonomy,
+        metering,
+        reports,
+        { put: (input) => storage.put(input), remove: (input) => removal.remove(input) },
+        randomUUID,
+      ),
+  },
+  {
+    provide: ReadSupportAttachment,
+    inject: [ATTACHMENT_LINKS, CLOCK, SUPPORT_REQUEST_STORE, OBJECT_READER],
+    useFactory: (links: AttachmentLinks, now: Clock, store: SupportRequestStore, files: ObjectReader) =>
+      new ReadSupportAttachment(links, now, store, files),
   },
 ];
 
@@ -72,18 +134,35 @@ const workerProviders: Provider[] = [
   SupportRequestEmailHandler,
   SupportRequestCopyHandler,
   SupportRequestPurgeHandler,
+  ScanSupportAttachmentsHandler,
   {
     provide: PurgeSupportRequests,
-    inject: [SUPPORT_REQUEST_STORE],
-    useFactory: (store: SupportRequestStore) => new PurgeSupportRequests(store),
+    inject: [SUPPORT_REQUEST_STORE, OBJECT_REMOVAL],
+    useFactory: (store: SupportRequestStore, files: ObjectRemoval) => new PurgeSupportRequests(store, files),
+  },
+  {
+    provide: ScanSupportAttachments,
+    inject: [SUPPORT_REQUEST_STORE, OBJECT_READER, OBJECT_REMOVAL, MALWARE_SCANNER],
+    useFactory: (store: SupportRequestStore, reader: ObjectReader, removal: ObjectRemoval, scanner: MalwareScanner) =>
+      new ScanSupportAttachments(
+        store,
+        { get: (input) => reader.get(input), remove: (input) => removal.remove(input) },
+        scanner,
+      ),
   },
 ];
 
 @Module({
   // The request tier checks a named module against the registered taxonomy and meters a member's request (task 69.5),
   // and reads the report a member names through `CalculatorModule`'s `REPORT_CONTEXTS` (task 236).
-  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [TaxonomyModule, MeteringModule, CalculatorModule],
-  controllers: mode === APP_MODE.WORKER ? [] : [SupportChannelController, SupportRequestsController, PlatformStatusController],
+  imports:
+    mode === APP_MODE.WORKER
+      ? [NotificationModule, ObjectStorageModule, MalwareScannerModule]
+      : [TaxonomyModule, MeteringModule, CalculatorModule, ObjectStorageModule],
+  controllers:
+    mode === APP_MODE.WORKER
+      ? []
+      : [SupportChannelController, SupportRequestsController, SupportAttachmentsController, PlatformStatusController],
   providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,
   exports: mode === APP_MODE.WORKER ? [] : [SUPPORT_TICKETS],
 })

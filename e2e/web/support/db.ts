@@ -282,13 +282,38 @@ export async function setHelpVoteRow(key: string, row: HelpVoteRow): Promise<voi
 }
 
 /** Every support request a run sent or recorded, by its sender's prefix, and the mail each queued (task 77). */
+/**
+ * The files recorded with the requests sent from `email` (task 237), in the order each request carried them — the name,
+ * the kind its bytes were read as, the size and the scan's verdict.
+ */
+export async function supportAttachmentsFrom(
+  email: string,
+): Promise<{ readonly file_name: string; readonly kind: string; readonly byte_size: number; readonly verdict: string }[]> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ file_name: string; kind: string; byte_size: number; verdict: string }>(
+      `SELECT a.file_name, a.kind, a.byte_size::int AS byte_size, a.verdict
+         FROM identity.support_attachment a JOIN identity.support_request r ON r.id = a.request_id
+        WHERE r.sender_email = $1 ORDER BY r.sent_at, a.position`,
+      [email],
+    );
+    return rows;
+  } finally {
+    await client.end();
+  }
+}
+
 export async function cleanupSupportRequests(prefix: string): Promise<void> {
   const client = new Client(asOwner());
   await client.connect();
   try {
+    // A request with files queues their scan instead of its mails (task 237), under a key of its own.
     await client.query(
       `DELETE FROM audit.outbox_event
-        WHERE idempotency_key IN (SELECT 'support-request/' || id FROM identity.support_request WHERE sender_email LIKE $1)`,
+        WHERE idempotency_key IN (
+          SELECT key || id FROM identity.support_request, unnest(ARRAY['support-request/', 'support-attachments/']) AS key
+           WHERE sender_email LIKE $1)`,
       [`${prefix}%`],
     );
     await client.query(`DELETE FROM identity.support_request WHERE sender_email LIKE $1`, [`${prefix}%`]);

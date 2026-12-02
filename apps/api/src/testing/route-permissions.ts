@@ -232,6 +232,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // Task 77: a request to support — a visitor's with no session, a member's naming their account and organization.
   'GET /support/channel': PERMISSION.PUBLIC,
   'POST /support/requests': PERMISSION.VISITOR,
+  // Task 237: support opens a request's file from its mail — public, because the signed token in the path names the
+  // one file and seven days, and nothing else is reachable from it.
+  'GET /support/attachments/:token': PERMISSION.PUBLIC,
   // Task 233: the platform's status S-32 reports — the help centre reads no session.
   'GET /platform-status': PERMISSION.PUBLIC,
   'POST /auth/social/:provider/challenge': PERMISSION.PUBLIC,

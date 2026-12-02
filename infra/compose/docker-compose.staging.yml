@@ -120,6 +120,28 @@ services:
       start_period: 10s
     networks: [backend]
 
+  # The malware scanner (task 237; §12.5.6's task-237 row (5)): ClamAV's full image, its signatures fetched by its own
+  # freshclam and kept under DATA_DIR, so a restart does not download them again. **On `public` as well**, the one
+  # backend service with a route out, because freshclam must reach ClamAV's mirrors; it publishes nothing. About 950 MB
+  # once loaded (measured, 2 Dec 2026), and a reload without a second copy beside the first, so the limit holds through
+  # an update — a scan arriving mid-reload waits or fails, and the job retries.
+  scanner:
+    image: clamav/clamav:1.5.5
+    restart: unless-stopped
+    environment:
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"
+    mem_limit: 1536m
+    volumes:
+      - ${DATA_DIR}/clamav:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      # The first start downloads the whole signature set before clamd listens.
+      start_period: 600s
+    networks: [backend, public]
+
   # One-shot, as the migration owner (§7.6). Only this service holds the owner's credentials; a runtime service holding
   # them could disable the append-only triggers (§7.7).
   migrate:
@@ -178,6 +200,8 @@ services:
       AUTH_ADMIN_SECRET: ${AUTH_ADMIN_SECRET:?set AUTH_ADMIN_SECRET in infra/compose/.env.staging}
       SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY:?set SECRET_ENCRYPTION_KEY in infra/compose/.env.staging}
       UNSUBSCRIBE_SIGNING_KEY: ${UNSUBSCRIBE_SIGNING_KEY:?set UNSUBSCRIBE_SIGNING_KEY in infra/compose/.env.staging}
+      # Support's links to a request's files (task 237): the api serves one, the worker signs them in support's mail.
+      ATTACHMENT_SIGNING_KEY: ${ATTACHMENT_SIGNING_KEY:?set ATTACHMENT_SIGNING_KEY in infra/compose/.env.staging}
       # The console's exact origin, for CORS and the Origin proof on the admin realm's writes.
       ADMIN_ORIGIN: https://${ADMIN_HOST:?set ADMIN_HOST in infra/compose/.env.staging}
       # The tenant application's origin: the socket's allowed Origin and the base of every link a message carries.
@@ -230,6 +254,9 @@ services:
       EMAIL_FROM: ${EMAIL_FROM:-}
       SECRET_ENCRYPTION_KEY: ${SECRET_ENCRYPTION_KEY}
       UNSUBSCRIBE_SIGNING_KEY: ${UNSUBSCRIBE_SIGNING_KEY}
+      ATTACHMENT_SIGNING_KEY: ${ATTACHMENT_SIGNING_KEY}
+      SCANNER_HOST: scanner
+      SCANNER_PORT: "3310"
       ADMIN_ORIGIN: https://${ADMIN_HOST}
       PUBLIC_WEB_URL: https://${WEB_HOST}
       RENDERER_URL: http://renderer:3000
@@ -243,6 +270,9 @@ services:
         condition: service_healthy
       renderer:
         condition: service_healthy
+      # Started, not healthy: a first start's download takes minutes, and a scan the scanner cannot answer retries.
+      scanner:
+        condition: service_started
       seed:
         condition: service_completed_successfully
     networks: [backend, public]

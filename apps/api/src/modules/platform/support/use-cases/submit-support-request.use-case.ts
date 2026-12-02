@@ -1,12 +1,25 @@
 import type { Locale } from '@easyesg/i18n';
+import {
+  SUPPORT_ATTACHMENTS_REFUSAL,
+  SUPPORT_ATTACHMENT_MEDIA_TYPE,
+  SUPPORT_ATTACHMENT_NAME_MAX_LENGTH,
+  supportAttachmentKindOf,
+  supportAttachmentsRefusal,
+} from '@easyesg/validation';
 import type { Clock } from '@api/contracts/clock.port';
+import type { ObjectRemoval, ObjectStorage } from '@api/contracts/object-storage.port';
 import type { ReportContexts } from '@api/contracts/report-context.port';
 import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
 import { METERED_ACTION, type MeteringStream } from '@api/contracts/metering.port';
 import type { TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
+import { supportAttachmentKey } from '../domain/support-attachment-key';
 import { supportRequestThrottleKey } from '../domain/support-request-throttle';
 import {
+  SupportAttachmentRefusedError,
+  SupportAttachmentsNotAdmittedError,
+  SupportAttachmentsTooLargeError,
+  SupportAttachmentsTooManyError,
   SupportChannelUnavailableError,
   SupportModuleUnknownError,
   SupportReportUnknownError,
@@ -15,7 +28,20 @@ import {
 } from '../errors/support.errors';
 import type { SupportChannelReader } from '../interfaces/support-channel-reader.interface';
 import type { SupportRequestStore } from '../interfaces/support-request-store.interface';
+import type { SupportAttachmentRecorded } from '../models/support-attachment.model';
 import type { SupportReportNamed, SupportSender, SupportTopic } from '../models/support-request.model';
+
+/** A file as it arrived with the request (task 237): the name the reader's system gave it, and its bytes. */
+export interface SupportAttachmentUpload {
+  readonly name: string;
+  readonly body: Buffer;
+}
+
+/** A file judged admissible and about to be stored: its row, and the bytes the object will hold. */
+interface AttachmentToStore {
+  readonly recorded: SupportAttachmentRecorded;
+  readonly body: Buffer;
+}
 
 export interface SubmitSupportRequestCommand {
   /** The signed-in reader's account — `AuthGuard`'s, never the body's — or `null` for a visitor. */
@@ -37,6 +63,8 @@ export interface SubmitSupportRequestCommand {
   readonly interfaceLocale: Locale;
   /** The browser as `apps/web` summarised it — `Chrome 141 · Windows` — or `null` where it sent none. */
   readonly browser: string | null;
+  /** A member's files (task 237), in the order attached; empty for none. A visitor's are refused, not ignored. */
+  readonly attachments: readonly SupportAttachmentUpload[];
 }
 
 /**
@@ -53,6 +81,11 @@ export interface SubmitSupportRequestCommand {
  * `REPORT_CONTEXTS` on the request's tenant transaction, so a report another organization holds is refused as unknown
  * before anything is recorded — and a member of no organization has none to name. The role is the request context's,
  * the interface's language every sender's, the browser what the web sent; all of it kept as it was.
+ *
+ * **A member's files** (task 237; §12.5.6's task-237 row (2), (4), (8)): five at most, 20 MB together, each of the
+ * eight kinds its own bytes say — refused before anything is stored. Each is then stored under an id minted here, and
+ * the request recorded naming them; where the window refuses it or the record fails, the objects stored are removed,
+ * so a file is never kept for a request that is not. The worker scans them before either mail goes.
  */
 export class SubmitSupportRequest {
   constructor(
@@ -62,6 +95,10 @@ export class SubmitSupportRequest {
     private readonly taxonomy: TaxonomyRegistry,
     private readonly metering: MeteringStream,
     private readonly reports: ReportContexts,
+    /** Where a file's bytes are kept, and removed again when the request is not recorded (task 237). */
+    private readonly files: ObjectStorage & ObjectRemoval,
+    /** A fresh file id — `randomUUID` outside a spec. */
+    private readonly newId: () => string,
   ) {}
 
   async execute(command: SubmitSupportRequestCommand): Promise<{ readonly reference: string }> {
@@ -72,9 +109,11 @@ export class SubmitSupportRequest {
     const moduleKey = sender.accountId === null ? null : command.moduleKey;
     if (moduleKey !== null && !this.isRegisteredModule(moduleKey)) throw new SupportModuleUnknownError();
     const member = sender.accountId !== null;
+    const attachments = this.admitted({ member, uploads: command.attachments });
     const report = member ? await this.reportOf(command) : null;
 
-    const recorded = await this.store.submit({
+    await this.storeObjects(attachments);
+    const recorded = await this.recordOrRemove(attachments, () => this.store.submit({
       throttleKey: supportRequestThrottleKey(
         sender.accountId === null ? { email: sender.email } : { accountId: sender.accountId },
       ),
@@ -90,7 +129,8 @@ export class SubmitSupportRequest {
         interfaceLocale: command.interfaceLocale,
         browser: command.browser,
       },
-    });
+      attachments: attachments.map((attachment) => attachment.recorded),
+    }));
     if (recorded === null) throw new SupportRequestThrottledError();
     // A-06's support tickets per module (task 62.5; §12.5.6's task-69 row (3)): a member's request, on the request's own
     // tenant transaction. It commits after the request's own — the store keeps its transaction for the throttle's
@@ -104,6 +144,63 @@ export class SubmitSupportRequest {
       });
     }
     return recorded;
+  }
+
+  /**
+   * The files that may go, each with the id its object and row will share — or the refusal, before anything is stored.
+   * The set's bounds first, as the reader meets them, then each file in order, so the one named is the first wrong.
+   */
+  private admitted(input: { readonly member: boolean; readonly uploads: readonly SupportAttachmentUpload[] }): AttachmentToStore[] {
+    if (input.uploads.length === 0) return [];
+    if (!input.member) throw new SupportAttachmentsNotAdmittedError();
+    const refusal = supportAttachmentsRefusal(input.uploads.map((upload) => upload.body.length));
+    if (refusal === SUPPORT_ATTACHMENTS_REFUSAL.TOO_MANY) throw new SupportAttachmentsTooManyError();
+    if (refusal === SUPPORT_ATTACHMENTS_REFUSAL.TOO_LARGE) throw new SupportAttachmentsTooLargeError();
+    return input.uploads.map((upload) => {
+      const name = upload.name.trim();
+      const kind =
+        name.length === 0 || name.length > SUPPORT_ATTACHMENT_NAME_MAX_LENGTH
+          ? null
+          : supportAttachmentKindOf({ bytes: upload.body, name });
+      if (kind === null) throw new SupportAttachmentRefusedError(upload.name);
+      return { recorded: { id: this.newId(), name, kind, byteSize: upload.body.length }, body: upload.body };
+    });
+  }
+
+  /** Every file's object, before the row naming it — a row with no object would be a link to nothing. */
+  private async storeObjects(attachments: readonly AttachmentToStore[]): Promise<void> {
+    try {
+      for (const attachment of attachments) {
+        await this.files.put({
+          key: supportAttachmentKey(attachment.recorded.id),
+          body: attachment.body,
+          contentType: SUPPORT_ATTACHMENT_MEDIA_TYPE[attachment.recorded.kind],
+        });
+      }
+    } catch (error) {
+      await this.removeAll(attachments);
+      throw error;
+    }
+  }
+
+  /** Records the request, removing its files' objects where nothing was recorded — refused by the window, or failed. */
+  private async recordOrRemove<T>(attachments: readonly AttachmentToStore[], record: () => Promise<T | null>): Promise<T | null> {
+    let recorded: T | null;
+    try {
+      recorded = await record();
+    } catch (error) {
+      await this.removeAll(attachments);
+      throw error;
+    }
+    if (recorded === null) await this.removeAll(attachments);
+    return recorded;
+  }
+
+  /** Best effort: a removal that fails leaves an object no row names, which no link can reach — never the reverse. */
+  private async removeAll(attachments: readonly AttachmentToStore[]): Promise<void> {
+    await Promise.allSettled(
+      attachments.map((attachment) => this.files.remove({ key: supportAttachmentKey(attachment.recorded.id) })),
+    );
   }
 
   /** The report a member named, as the bound organization reads it — unknown to it is refused, nothing recorded. */

@@ -309,7 +309,9 @@ describe('a request to support (UC-182, FR-212; task 77)', () => {
     );
     expect(SUPPORT_REQUEST_KEPT_MONTHS).toBe(24);
 
-    const purged = await new PurgeSupportRequests(new SupportRequestStoreRepository(worker)).execute({ asOf });
+    const purged = await new PurgeSupportRequests(new SupportRequestStoreRepository(worker), {
+      remove: () => Promise.resolve(),
+    }).execute({ asOf });
 
     expect(purged).toBeGreaterThanOrEqual(1);
     const left = await owner.query<{ id: string }[]>(`SELECT id FROM identity.support_request WHERE id = ANY($1)`, [

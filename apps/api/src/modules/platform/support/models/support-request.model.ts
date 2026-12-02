@@ -1,5 +1,6 @@
 import type { Locale } from '@easyesg/i18n';
 import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
+import type { SupportAttachment } from './support-attachment.model';
 
 /**
  * What a request is about — the help centre prototype's six, which decide only who at support reads it first (task 77;
@@ -71,4 +72,6 @@ export interface SupportRequest {
   /** The module a member named, `B1` … `C9`, or `null` (task 69.5). */
   readonly moduleKey: string | null;
   readonly context: SupportRequestContext;
+  /** A member's files, in the order attached, each with its verdict (task 237); empty for none. */
+  readonly attachments: readonly SupportAttachment[];
 }

@@ -37489,3 +37489,106 @@ Each gate below was run on its own, one after another.
 **Skipped:**
 
 - `gates:clean` and the reviews: not a Stage's end, since Stage 4 still holds tasks 237 onward.
+
+## Task 237 — Attachments, scanned · 2026-12-02
+
+A member can attach files to a request to support. Each file is stored, then scanned for malware by the worker against
+the stack's own ClamAV, and only after that is it linked from support's mail by an address that expires. Four answers
+from the owner, each the recommended option, and what followed from the sources without a question, are
+`architecture.md` §12.5.6's task-237 row. In brief: the worker scans and both mails wait for it; only members attach;
+a link lasts seven days; five files of eight kinds read from their bytes, 20 MB together.
+
+### What landed
+
+- **The rule, once, in `@easyesg/validation`** (`support-attachment.ts`): eight kinds read from the bytes, the bounds,
+  the chooser's `accept`, and `supportAttachmentSize`, which S-34's rows and both mails word sizes by.
+- **`identity.support_attachment`** (migration `1795132800000-support-attachment`): one row per file, cascading from
+  its request. The verdict is *pending*, *clean*, *infected* or *unchecked*, with `judged_at` set exactly when the
+  verdict is, and `esg_app` may update those two columns alone. The kinds are the database's own copy of the
+  vocabulary.
+- **The upload**: `POST /support/requests` now also reads multipart (`FilesInterceptor`, memory storage, `utf8` names).
+  `SubmitSupportRequest` refuses a visitor's file, a sixth file, more than 20 MB together, and a file of no admitted
+  kind, in that order. It stores the objects under `support-attachments/<uuid>` before recording and removes them
+  again when the recording is refused or throws. A request with files writes `support.attachments_received` in place
+  of the two mails' events. The contract grew from 187 to 188 paths.
+- **The scan**: `ScanSupportAttachmentsHandler` → `ScanSupportAttachments`, through `MALWARE_SCANNER`. The adapter is
+  `ClamdMalwareScanner`, clamd's INSTREAM command over `node:net`, with no client library. A verdict is written only
+  over *pending*, the objects of a file not clean are removed on every attempt, and what is still unjudged on the last
+  of six attempts is *unchecked*. Both mails are then released with `writeOutboxEventOnce`.
+- **The link**: `HmacAttachmentLinks` signs a file id and an expiry under `ATTACHMENT_SIGNING_KEY`, which both modes
+  refuse to start without. Support's mail carries the links in `secretParams`, a new part of `NOTIFICATION_DELIVERY`'s
+  command that is sent and never recorded. `GET /support/attachments/{token}` (`@Public()`'s signed-link kind) streams
+  the file as its kind's media type, `attachment`, `private, no-store` and `nosniff`. Every other case answers 404.
+  The web's `/mail/attachment/{token}` forwards to it with no session, outside the proxy's matcher as
+  `/mail/unsubscribe` is.
+- **Both mails' files block** (`templates/email-files.tsx`, `email-text.ts`): each file is listed by name and size. A
+  clean file is linked in support's mail, an infected or unchecked one is named as such, and the sender's copy links
+  nothing.
+- **The purge** removes each lapsed request's stored objects before its rows.
+- **S-34's *Attach a file*** (`components/form/attach-files.tsx`), for a member alone. A hidden chooser sits behind the
+  inventory's secondary button. Each file is weighed by its bytes (`tools/weigh-file.ts`) and kept or refused by
+  `tools/contact-files.ts`'s `withChosen`. The held files and the last refusal are one value. With files held, the send
+  goes from the browser as multipart through the pass-through (`client/support-request/`), and the sent state says the
+  files are being checked.
+- **Infra**: a `scanner` service in the dev, test and staging stacks. Dev and test run `clamav/clamav:1.5.5_base` with
+  the EICAR signature alone (`infra/compose/clamav/`); staging runs `1.5.5` with the full set under a 1.5 GB limit.
+  CI's images job passes the signing key, as it does the unsubscribe key.
+
+### Derived, and said so in the row
+
+- **The links travel unrecorded.** A notice's parameters are kept on its record in the clear, so an expiring address
+  to a file, which is a credential while it lasts, could not go in them. That is the reason for `secretParams`.
+- **The scan's retry is its own**: six attempts, about half an hour, because a request waits on it. The delivery
+  retry's seventeen hours would hold support's mail for most of a day.
+- **The web sends files through the pass-through, not a Server Action**, which reads 1 MB unless raised for the whole
+  application. The pass-through streams the body, and `/api` is outside the proxy, whose 10 MB buffer it would
+  otherwise meet.
+- **Staging's scanner turns `ConcurrentDatabaseReload` off**, so a signature refresh does not hold two sets at once:
+  the full set measured 950 MB resident here.
+
+### Found on the way
+
+- **A DTO field declared for the contract alone refused every request.** `attachments?: never` described the multipart
+  parts to OpenAPI and carried no rule. A class field is an own property of every instance under
+  `useDefineForClassFields`, even when `undefined`, so `forbidNonWhitelisted` answered every send 400 *property
+  attachments should not exist*, JSON included. Every unit spec was green, and `pnpm e2e` failed it in four suites. The
+  field now takes `@IsOptional()` and `@IsEmpty()`: absent is admitted, and a JSON body giving it a value is refused.
+  I searched the api's DTOs for another `?: never` field and found none.
+- **`.gitguardian.yaml` does not parse at line 83**, an unescaped apostrophe in task 52.2.2's `FR-169's` inside a
+  single-quoted name. It predates this task and is recorded, not fixed (a peripheral finding). This task's own entry
+  uses a typographic apostrophe.
+- **I searched for other readers of a notice's parameters that would now need to tell recorded from sent**: only
+  `DeliverLinkNotice` composes the sent set, and the centre reads the recorded one, which never held the links.
+
+### Read against
+
+- `one-idea-per-file`: the scan, the read, the disposition and the mail's files are a file each, the pure ones with a
+  spec. `one-kind-per-folder`: `contact/` gained `handlers/` (the link's flow) and two `tools/`.
+- `vercel-react-best-practices`: the attach control's handlers go to DOM elements and are left unwrapped. The update
+  passed down is the state setter, stable by React's guarantee. Weighing reads the whole file, because an XLSX names
+  its workbook at the end of the ZIP.
+- Artboard 04: the hint and the action on one row, file rows on the sunken ground with the size and *remove* in mono.
+
+### Verified
+
+- `pnpm --filter @easyesg/validation test` (312), `pnpm --filter @easyesg/api test` (405 suites, 3,188 tests) and
+  `pnpm --filter @easyesg/web test` (277 files, 2,457 tests); typecheck in all three; `pnpm lint`; `pnpm docs:check`.
+- `pnpm e2e`: 97 of 101 suites passed on the first run. The four that failed — `support-attachments`,
+  `support-requests`, `metering` and `support-access` — were the DTO defect above, and all four passed after the fix.
+  The attachments suite drives the test stack's real clamd: EICAR, built at runtime and named `consum.csv`, is judged
+  infected and never linked; a clean PDF is served by its link; an expired or forged link answers 404; and a scanner
+  that cannot be reached leaves the file *unchecked* on the last attempt.
+- `pnpm e2e:worker` (27), `pnpm openapi:check` (188 paths; it diffs against the index, so the regenerated contract was
+  staged first) and `pnpm migrations:check` (69 invariants).
+- `pnpm e2e:web --project identity --project expansion`: 413 of 414 on the first run. The one failure was the new
+  journey's locator, which also matched Next's route announcer (`role="alert"`, outside `<main>`). It is now scoped to
+  `<main>`, and the help spec's 19 journeys pass. The server log printed 30 *destination stream closed early* lines,
+  all with digest `3090537951`, the abandoned streams recorded before, and no other `⨯`.
+- After lint's four findings (two literal comparisons, an unnecessary assertion, a non-`Error` rejection), the
+  validation suite, the support and scanner specs and the attachments e2e ran again, green.
+
+**Skipped:**
+
+- `gates:clean` and the reviews: not a Stage's end, since Stage 4 still holds tasks 238 onward.
+- `pnpm e2e` whole a second time after the DTO fix. The fix reaches one route, and every suite that sends to it ran
+  again.

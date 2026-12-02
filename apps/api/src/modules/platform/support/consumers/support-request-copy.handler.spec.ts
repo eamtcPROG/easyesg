@@ -14,6 +14,7 @@ const REQUEST: SupportRequest = {
   question: 'Как получить счёт?',
   replyLocale: 'ru',
   moduleKey: null,
+  attachments: [],
   context: { report: null, role: null, interfaceLocale: 'ru', browser: 'Firefox 144 · Linux' },
 };
 
@@ -48,7 +49,7 @@ describe('SupportRequestCopyHandler (FR-212 behaviour 3, AC-8; task 236)', () =>
         application: 'web',
         deepLink: '/help',
         linkPath: '/help',
-        params: supportMailParams(REQUEST),
+        params: { ...supportMailParams(REQUEST), files: [] },
       },
     ]);
   });

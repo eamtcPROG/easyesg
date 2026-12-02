@@ -15,6 +15,9 @@ export function composeEmailText(parts: EmailParts): string {
     parts.greeting,
     ...parts.intro,
     ...(parts.list.length === 0 ? [] : [parts.list.join('\n')]),
+    ...(parts.files === undefined
+      ? []
+      : [[parts.files.title, ...parts.files.rows.map((row) => (row.link === undefined ? row.text : `${row.text}\n${row.link}`))].join('\n')]),
     ...(parts.outro === undefined ? [] : [parts.outro]),
     `${parts.action}:\n${parts.link}`,
     ...(parts.facts.length === 0 ? [] : [parts.facts.join(' · ')]),

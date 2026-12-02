@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsNotEmpty, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
+import { IsEmail, IsEmpty, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
 import { LOCALES, type Locale } from '@easyesg/i18n';
+import { SUPPORT_ATTACHMENT_MAX_FILES } from '@easyesg/validation';
 import { Trim } from '@api/app/decorators/trim.decorator';
 import {
   SUPPORT_BROWSER_MAX_LENGTH,
@@ -99,6 +100,26 @@ export class SubmitSupportRequestDto {
   @IsNotEmpty()
   @MaxLength(SUPPORT_BROWSER_MAX_LENGTH)
   browser?: string;
+
+  /**
+   * Described for the contract alone (task 237): the files arrive as multipart parts, which the parser takes off the
+   * body before validation, so the property is never read, and a JSON body giving it a value is refused.
+   *
+   * **The two rules are load-bearing, and not for what they check.** A class field is an own property of every
+   * instance under `useDefineForClassFields`, `undefined` or not, so `forbidNonWhitelisted` refused a field carrying
+   * no rule on every request, JSON and multipart alike — `test/support-attachments.e2e-spec.ts`'s JSON case found it.
+   */
+  @ApiPropertyOptional({
+    type: 'array',
+    items: { type: 'string', format: 'binary' },
+    maxItems: SUPPORT_ATTACHMENT_MAX_FILES,
+    description:
+      'A member’s files, sent as multipart — up to five, 20 MB together: PDF, PNG, JPEG, WebP, XLSX, XLS, ODS or ' +
+      'CSV, judged by their contents. Refused from a visitor.',
+  })
+  @IsOptional()
+  @IsEmpty()
+  readonly attachments?: never;
 }
 
 /** What a reader is shown once a request is sent: the reference they quote. */

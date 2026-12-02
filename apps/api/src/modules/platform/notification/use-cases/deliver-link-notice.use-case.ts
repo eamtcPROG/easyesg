@@ -99,7 +99,8 @@ export class DeliverLinkNotice {
         ...(command.templateKey === undefined ? {} : { templateKey: command.templateKey }),
         to: recipient.address,
         locale: recipient.locale,
-        params: { ...command.params, link },
+        // The secret values for the send alone: the record above kept `params` (task 237).
+        params: { ...command.params, ...command.secretParams, link },
         idempotencyKey: command.issuanceKey,
         ...(command.replyTo === undefined ? {} : { replyTo: command.replyTo }),
       });

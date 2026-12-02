@@ -132,6 +132,25 @@ export interface AppConfig {
      */
     unsubscribeSigningKey: string | undefined;
   };
+  support: {
+    /**
+     * The key support's link to a request's file is signed and checked under (task 237; §12.5.6's task-237 row (3)).
+     * **Both entrypoints hold it** — the worker signs the link into support's mail, the HTTP tier checks it when the
+     * link is followed — and it is its own variable for the unsubscribe key's reason: a rotation only ends the links
+     * already mailed, each of which lasts seven days anyway. Undefaulted, so neither tier starts without it.
+     */
+    attachmentSigningKey: string | undefined;
+  };
+  scanner: {
+    /**
+     * Where `clamd` listens (task 237; §12.5.6's task-237 row (5)) — the worker's alone, since only the worker scans.
+     * `scanner` is the Compose service name, as `renderer` is.
+     */
+    host: string;
+    port: number;
+    /** How long one file's scan may take before the attempt fails and the job retries — 20 MB is seconds, not this. */
+    timeoutMs: number;
+  };
   admin: {
     /**
      * The console's exact origin — what CORS allows with credentials and what the Origin proof
@@ -243,6 +262,12 @@ export default (): AppConfig => ({
   },
   secrets: { encryptionKey: process.env.SECRET_ENCRYPTION_KEY },
   notification: { unsubscribeSigningKey: process.env.UNSUBSCRIBE_SIGNING_KEY },
+  support: { attachmentSigningKey: process.env.ATTACHMENT_SIGNING_KEY },
+  scanner: {
+    host: process.env.SCANNER_HOST ?? 'scanner',
+    port: Number.parseInt(process.env.SCANNER_PORT ?? '3310', 10),
+    timeoutMs: Number.parseInt(process.env.SCANNER_TIMEOUT_MS ?? '60000', 10),
+  },
   // 3200 is `apps/admin`'s dev port, so a host run works with no .env entry (same convention
   // as `web.publicUrl` below).
   admin: { origin: process.env.ADMIN_ORIGIN ?? 'http://localhost:3200' },

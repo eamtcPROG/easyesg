@@ -36,6 +36,11 @@ describe('email template rendering (OQ-43; task 225)', () => {
     topic: 'reporting',
     replyLocale: 'ro',
     question: 'Ce cifră introduc în B3?',
+    // Task 237: a member's files — a clean one linked, a refused one named alone.
+    files: [
+      { state: 'clean', name: 'factura.pdf', amount: 1.5, unit: 'mb', link: 'https://app.easyesg.md/mail/attachment/v1~f~1' },
+      { state: 'infected', name: 'macro.xls', amount: 12, unit: 'kb' },
+    ],
   };
   const EVERY_PARAM = {
     link: LINK,
@@ -75,6 +80,7 @@ describe('email template rendering (OQ-43; task 225)', () => {
       parts.greeting,
       ...parts.intro,
       ...parts.list,
+      ...(parts.files === undefined ? [] : [parts.files.title, ...parts.files.rows.map((row) => row.text)]),
       ...(parts.outro === undefined ? [] : [parts.outro]),
       parts.action,
       ...parts.facts,
@@ -106,6 +112,34 @@ describe('email template rendering (OQ-43; task 225)', () => {
       expect.stringContaining(`src="cid:${EMAIL_MARK.contentId}"`),
     ]);
     expect(html).toContain('alt=""');
+  });
+
+  // Task 237: support's mail links each clean file and only that; the sender's copy links none.
+  it.each(LOCALES)('lists a request’s files in %s, linking only a clean one in support’s mail', (locale) => {
+    const support = renderEmail({ locale, templateKey: NOTIFICATION_CATEGORY.SUPPORT_REQUEST, params: EVERY_PARAM });
+    const fileLinks = [...support.html.matchAll(/href="(https:\/\/app\.easyesg\.md\/mail\/attachment\/[^"]+)"/gu)];
+    expect(fileLinks.map(([, href]) => href)).toEqual(['https://app.easyesg.md/mail/attachment/v1~f~1']);
+    expect(support.text).toContain('https://app.easyesg.md/mail/attachment/v1~f~1');
+    for (const part of [support.text, visible(support.html)]) {
+      expect(part).toContain('factura.pdf');
+      expect(part).toContain('macro.xls');
+    }
+
+    const files = EVERY_PARAM.files.map(({ link: _link, ...row }) => row);
+    const copy = renderEmail({
+      locale,
+      templateKey: NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY,
+      params: { ...EVERY_PARAM, files },
+    });
+    expect(copy.html).not.toContain('/mail/attachment/');
+    expect(visible(copy.html)).toContain('macro.xls');
+  });
+
+  it('writes a file’s size in the reader’s own decimals', () => {
+    const ro = readEmailParts({ locale: 'ro', templateKey: NOTIFICATION_CATEGORY.SUPPORT_REQUEST, params: EVERY_PARAM });
+    expect(ro.files?.rows[0].text).toBe('factura.pdf · 1,5 MB');
+    const ru = readEmailParts({ locale: 'ru', templateKey: NOTIFICATION_CATEGORY.SUPPORT_REQUEST, params: EVERY_PARAM });
+    expect(ru.files?.rows[1].text).toContain('macro.xls');
   });
 
   const QUOTES = /[„“«»”]/u;

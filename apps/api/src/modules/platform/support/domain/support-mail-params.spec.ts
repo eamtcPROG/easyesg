@@ -9,6 +9,7 @@ const VISITOR: SupportRequest = {
   question: 'Cât costă?',
   replyLocale: 'ro',
   moduleKey: null,
+  attachments: [],
   context: { report: null, role: null, interfaceLocale: null, browser: null },
 };
 

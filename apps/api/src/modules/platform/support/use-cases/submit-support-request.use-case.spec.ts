@@ -5,6 +5,10 @@ import type { ReportContext, ReportContexts } from '@api/contracts/report-contex
 import type { TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
+  SupportAttachmentRefusedError,
+  SupportAttachmentsNotAdmittedError,
+  SupportAttachmentsTooLargeError,
+  SupportAttachmentsTooManyError,
   SupportChannelUnavailableError,
   SupportModuleUnknownError,
   SupportReportUnknownError,
@@ -73,10 +77,36 @@ const reports: ReportContexts = {
   },
 };
 
-const submitting = (store: SupportRequestStore, address: string | null = 'ajutor@easyesg.md') => {
-  const { metered, metering } = meteringRecording();
-  return { metered, use: new SubmitSupportRequest(store, channelAt(address), () => NOW, taxonomy, metering, reports) };
+/** Object storage as the request tier reaches it, remembering what is kept — the keys put and not since removed. */
+const storageRecording = (failPut = false) => {
+  const kept = new Map<string, string>();
+  const files = {
+    put: ({ key, contentType }: { key: string; contentType: string }) =>
+      failPut ? Promise.reject(new Error('storage down')) : Promise.resolve(void kept.set(key, contentType)),
+    remove: ({ key }: { key: string }) => Promise.resolve(void kept.delete(key)),
+  };
+  return { kept, files };
 };
+
+const submitting = (
+  store: SupportRequestStore,
+  address: string | null = 'ajutor@easyesg.md',
+  storage: ReturnType<typeof storageRecording> = storageRecording(),
+) => {
+  const { metered, metering } = meteringRecording();
+  let id = 0;
+  return {
+    metered,
+    kept: storage.kept,
+    use: new SubmitSupportRequest(store, channelAt(address), () => NOW, taxonomy, metering, reports, storage.files, () => {
+      id += 1;
+      return `file-${id}`;
+    }),
+  };
+};
+
+const PDF = Buffer.from('%PDF-1.7\n');
+const CSV = Buffer.from('luna;kWh\n');
 
 const command = (change: Partial<SubmitSupportRequestCommand> = {}): SubmitSupportRequestCommand => ({
   accountId: null,
@@ -90,6 +120,7 @@ const command = (change: Partial<SubmitSupportRequestCommand> = {}): SubmitSuppo
   role: null,
   interfaceLocale: 'en',
   browser: 'Firefox 144 · Linux',
+  attachments: [],
   ...change,
 });
 
@@ -110,6 +141,7 @@ describe('SubmitSupportRequest (UC-182, FR-212; task 77)', () => {
         moduleKey: null,
         // A visitor names no report and holds no role; the interface's language and the browser travel all the same.
         context: { report: null, role: null, interfaceLocale: 'en', browser: 'Firefox 144 · Linux' },
+        attachments: [],
       },
     ]);
   });
@@ -222,6 +254,81 @@ describe('SubmitSupportRequest (UC-182, FR-212; task 77)', () => {
       const { store, submitted } = storeAdmitting();
       await submitting(store).use.execute(member({ organizationId: null }));
       expect(submitted[0]?.context).toMatchObject({ report: null, role: null });
+    });
+  });
+
+  // Task 237 (§12.5.6's task-237 row (2), (4), (8)): a member's files, judged by their bytes, stored before the record.
+  describe('a member’s files (task 237)', () => {
+    const memberWith = (attachments: SubmitSupportRequestCommand['attachments']) =>
+      command({ accountId: ACCOUNT, organizationId: 'org-1', role: MEMBERSHIP_ROLE.EDITOR, attachments });
+
+    it('stores each file under the id its row names, as the kind its bytes are, and records them in order', async () => {
+      const { store, submitted } = storeAdmitting();
+      const { use, kept } = submitting(store);
+      await use.execute(memberWith([{ name: ' factura.pdf ', body: PDF }, { name: 'consum.csv', body: CSV }]));
+
+      expect(submitted[0]?.attachments).toEqual([
+        { id: 'file-1', name: 'factura.pdf', kind: 'pdf', byteSize: PDF.length },
+        { id: 'file-2', name: 'consum.csv', kind: 'csv', byteSize: CSV.length },
+      ]);
+      expect([...kept.entries()]).toEqual([
+        ['support-attachments/file-1', 'application/pdf'],
+        ['support-attachments/file-2', 'text/csv'],
+      ]);
+    });
+
+    it('refuses a visitor’s file, storing and recording nothing', async () => {
+      const { store, submitted } = storeAdmitting();
+      const { use, kept } = submitting(store);
+      await expect(use.execute(command({ attachments: [{ name: 'a.pdf', body: PDF }] }))).rejects.toBeInstanceOf(
+        SupportAttachmentsNotAdmittedError,
+      );
+      expect(submitted).toEqual([]);
+      expect(kept.size).toBe(0);
+    });
+
+    it('refuses a sixth file, and files past 20 MB together', async () => {
+      const { store } = storeAdmitting();
+      const { use, kept } = submitting(store);
+      const six = Array.from({ length: 6 }, () => ({ name: 'a.pdf', body: PDF }));
+      await expect(use.execute(memberWith(six))).rejects.toBeInstanceOf(SupportAttachmentsTooManyError);
+      const large = Buffer.concat([PDF, Buffer.alloc(20 * 1024 * 1024)]);
+      await expect(use.execute(memberWith([{ name: 'a.pdf', body: large }]))).rejects.toBeInstanceOf(
+        SupportAttachmentsTooLargeError,
+      );
+      expect(kept.size).toBe(0);
+    });
+
+    it('refuses a file of no admitted kind, naming it as the reader did, before storing any', async () => {
+      const { store } = storeAdmitting();
+      const { use, kept } = submitting(store);
+      const refusal = use.execute(
+        memberWith([{ name: 'factura.pdf', body: PDF }, { name: 'factura.exe', body: Buffer.from('MZ\u0090') }]),
+      );
+      await expect(refusal).rejects.toBeInstanceOf(SupportAttachmentRefusedError);
+      await expect(refusal).rejects.toMatchObject({ params: { fileName: 'factura.exe' } });
+      expect(kept.size).toBe(0);
+    });
+
+    it('removes what it stored when the window refuses the request', async () => {
+      const { store } = storeAdmitting(false);
+      const { use, kept } = submitting(store);
+      await expect(use.execute(memberWith([{ name: 'factura.pdf', body: PDF }]))).rejects.toBeInstanceOf(
+        SupportRequestThrottledError,
+      );
+      expect(kept.size).toBe(0);
+    });
+
+    it('removes what it stored when the record fails, and records nothing when storing fails', async () => {
+      const failing = { ...storeAdmitting().store, submit: () => Promise.reject(new Error('database down')) };
+      const { use, kept } = submitting(failing);
+      await expect(use.execute(memberWith([{ name: 'factura.pdf', body: PDF }]))).rejects.toThrow('database down');
+      expect(kept.size).toBe(0);
+
+      const { store, submitted } = storeAdmitting();
+      const broken = submitting(store, 'ajutor@easyesg.md', storageRecording(true));
+      await expect(broken.use.execute(memberWith([{ name: 'factura.pdf', body: PDF }]))).rejects.toThrow('storage down');
+      expect(submitted).toEqual([]);
     });
   });
 });

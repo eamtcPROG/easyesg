@@ -1,4 +1,5 @@
-# The test stack — PostgreSQL and Redis for the suites, and since task 44 the renderer and object storage — and nothing
+# The test stack — PostgreSQL and Redis for the suites, since task 44 the renderer and object storage, and since task 237
+# the malware scanner — and nothing
 # a developer works in (task 174; project owner, 28 Sep 2026; architecture.md §12.5.10).
 #
 # **Why it exists.** Every stack-bound gate used to connect to the dev stack's `esg` and Redis, so the suites and the
@@ -75,6 +76,16 @@ services:
     volumes: !reset []
     tmpfs:
       - /data
+
+  # The dev stack's scanner with its one test signature, on a port of its own (task 237), so the suites prove a clean
+  # file linked and EICAR's refused against the clamd production runs.
+  scanner:
+    extends:
+      file: docker-compose.yml
+      service: scanner
+    container_name: easyesg-test-scanner
+    ports: !override
+      - ${SCANNER_PORT:?set SCANNER_PORT in apps/api/.env.test}:3310
 
   # veraPDF, the validator NFR-82 names, run by the export regression suite against every PDF it produces and never on
   # an export itself (§12.5.6's task-44 row (1)). A profile of its own, so `pnpm test:up` does not start it: the suite

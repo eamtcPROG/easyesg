@@ -8,6 +8,7 @@ import {
 import { HandlesJob, occurredAtMicrosOf, type JobContext, type JobHandler } from '@api/infrastructure/queue/job-handler';
 import { SUPPORT_REQUEST_COPY } from '../constants/support.constants';
 import { requestIdOf } from '../domain/support-job-payload';
+import { supportMailFiles } from '../domain/support-mail-files';
 import { supportMailParams } from '../domain/support-mail-params';
 import { SUPPORT_CHANNEL_READER, type SupportChannelReader } from '../interfaces/support-channel-reader.interface';
 import { SUPPORT_REQUEST_STORE, type SupportRequestStore } from '../interfaces/support-request-store.interface';
@@ -24,6 +25,9 @@ const HELP_CENTRE_PATH = '/help';
  * **Its Reply-To is support's address, read when the copy is sent** — the address support's mail goes to at the same
  * moment — so a reply to the copy reaches support; with none readable the job fails and retries rather than offering a
  * reply that goes nowhere. **Its button opens the help centre**, the sender's application, a visitor's too.
+ *
+ * **A member's files** (task 237) are named with what became of each — sent, refused, not checked — and linked to
+ * nobody: the sender holds them already.
  */
 @Injectable()
 @HandlesJob(SUPPORT_REQUEST_COPY)
@@ -54,7 +58,7 @@ export class SupportRequestCopyHandler implements JobHandler {
       application: NOTICE_APPLICATION.WEB,
       deepLink: HELP_CENTRE_PATH,
       linkPath: HELP_CENTRE_PATH,
-      params: supportMailParams(request),
+      params: { ...supportMailParams(request), files: supportMailFiles({ attachments: request.attachments }) },
     });
   }
 }

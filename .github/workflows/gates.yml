@@ -525,7 +525,8 @@ jobs:
           # a verification, reset or invitation email carried onto the notice's record.
           # UNSUBSCRIBE_SIGNING_KEY is the second (task 52.2.2): the worker signs FR-169's link and
           # the api checks it. The storage keys are the third since task 47.1: the worker stores an
-          # export's file and the api streams it back for the re-download.
+          # export's file and the api streams it back for the re-download. ATTACHMENT_SIGNING_KEY is the
+          # fourth (task 237): the worker signs support's links to a request's files and the api serves them.
           docker run -d --name api --network easyesg_easyesg-net -p 3000:3000 \
             -e DB_HOST=postgres -e DB_USER=esg_app -e DB_PASSWORD=devonly-app -e DB_NAME=esg \
             -e DB_ADMIN_RO_USER=esg_admin_ro -e DB_ADMIN_RO_PASSWORD=devonly-admin-ro \
@@ -536,12 +537,14 @@ jobs:
             -e OBJECT_STORAGE_ENDPOINT=http://storage:7070 \
             -e OBJECT_STORAGE_ACCESS_KEY_ID=devonly-storage-access \
             -e OBJECT_STORAGE_SECRET_ACCESS_KEY=devonly-storage-secret \
-            -e UNSUBSCRIBE_SIGNING_KEY=devonly-unsubscribe-signing-key-for-local-runs easyesg-api:ci
+            -e UNSUBSCRIBE_SIGNING_KEY=devonly-unsubscribe-signing-key-for-local-runs \
+            -e ATTACHMENT_SIGNING_KEY=devonly-attachment-signing-key-for-local-runs easyesg-api:ci
           docker run -d --name worker --network easyesg_easyesg-net -e MODE=worker \
             -e DB_HOST=postgres -e DB_WORKER_USER=esg_worker -e DB_WORKER_PASSWORD=devonly-worker \
             -e DB_NAME=esg -e REDIS_HOST=redis -e EMAIL_PROVIDER=log \
             -e SECRET_ENCRYPTION_KEY=devonly-secret-encryption-key \
             -e UNSUBSCRIBE_SIGNING_KEY=devonly-unsubscribe-signing-key-for-local-runs \
+            -e ATTACHMENT_SIGNING_KEY=devonly-attachment-signing-key-for-local-runs \
             -e OBJECT_STORAGE_ENDPOINT=http://storage:7070 \
             -e OBJECT_STORAGE_ACCESS_KEY_ID=devonly-storage-access \
             -e OBJECT_STORAGE_SECRET_ACCESS_KEY=devonly-storage-secret \

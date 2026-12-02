@@ -82,6 +82,8 @@ secret:
       match: devonly-secret-encryption-key
     - name: 'devonly — UNSUBSCRIBE_SIGNING_KEY, FR-169's one-click unsubscribe signing key'
       match: devonly-unsubscribe-signing-key-for-local-runs
+    - name: 'devonly — ATTACHMENT_SIGNING_KEY, the signing key of support’s links to a request’s files'
+      match: devonly-attachment-signing-key-for-local-runs
     - name: 'devonly — AUTH_SOCIAL_GOOGLE_CLIENT_SECRET'
       match: devonly-google-secret
     - name: 'devonly — AUTH_SOCIAL_MICROSOFT_CLIENT_SECRET'

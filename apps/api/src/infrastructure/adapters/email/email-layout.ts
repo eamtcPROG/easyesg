@@ -15,6 +15,12 @@ export interface EmailLayout {
   readonly tone?: (params: Readonly<Record<string, unknown>>) => EmailTone;
   /** A param holding lines, drawn one per row after the intro — a field list, one module a line. */
   readonly list?: string;
+  /**
+   * A param holding files, drawn as a titled block of rows after the list (task 237): each row a record whose `state`
+   * names its words, `…email.files.<state>`, interpolated with the row's own values, and whose `link`, where it has
+   * one, opens the file.
+   */
+  readonly files?: string;
 }
 
 const PLAIN: EmailLayout = {};
@@ -35,9 +41,11 @@ export const EMAIL_LAYOUT: Readonly<Record<NotificationCategoryKey, EmailLayout>
     tone: (params) => (params.outcome === EXPORT_STATUS.FAILED ? EMAIL_TONE.ERROR : EMAIL_TONE.SUCCESS),
   },
   // The request itself is the message — its words in the intro, its reference and topic as facts (task 77).
-  [NOTIFICATION_CATEGORY.SUPPORT_REQUEST]: PLAIN,
+  // And since task 237 a member's files, each linked where it was found clean.
+  [NOTIFICATION_CATEGORY.SUPPORT_REQUEST]: { files: 'files' },
   // The sender's copy reads as the request does: their words, then what travelled with them as facts (task 236).
-  [NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY]: PLAIN,
+  // Its files are named with what became of each, and linked to nobody: the sender holds them already (task 237).
+  [NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY]: { files: 'files' },
 };
 
 const isCategoryKey = (key: string): key is NotificationCategoryKey => Object.hasOwn(EMAIL_LAYOUT, key);

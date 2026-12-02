@@ -765,7 +765,13 @@
             "lead": "To answer",
             "body": "Reply to this message: the answer reaches {senderEmail}. Keep the reference {reference} in the subject."
           },
-          "reason": "You receive this message because this address receives the requests sent to easyesg support from the help centre."
+          "reason": "You receive this message because this address receives the requests sent to easyesg support from the help centre.",
+          "files": {
+            "title": "Attached files — each link opens for 7 days",
+            "clean": "{name} · {amount, number} {unit, select, kb {KB} other {MB}}",
+            "infected": "{name} · refused: the check found malicious software, and the file was deleted",
+            "unchecked": "{name} · could not be checked, so it was deleted without being sent"
+          }
         }
       },
       "support_request_copy": {
@@ -790,7 +796,13 @@
             "lead": "To add to it",
             "body": "Reply to this message: your reply reaches support under the reference {reference}. Keep the reference in the subject."
           },
-          "reason": "You receive this message because a request was sent to easyesg support from the help centre with this address."
+          "reason": "You receive this message because a request was sent to easyesg support from the help centre with this address.",
+          "files": {
+            "title": "Your files",
+            "clean": "{name} · {amount, number} {unit, select, kb {KB} other {MB}} · checked and sent to support",
+            "infected": "{name} · not sent: the check found malicious software in it",
+            "unchecked": "{name} · not sent, because it could not be checked. Attach it to a new request if support needs it."
+          }
         }
       }
     },
@@ -1007,7 +1019,12 @@
       "sender_required": "The request has no name or email address for us to reply to, so it was not sent. Fill them in and send it again.",
       "module_unknown": "The module you chose is not part of the standard, so the request was not sent. Choose a module from the list, or leave the field empty.",
       "report_unknown": "The report you chose is not one of your organisation’s, so the request was not sent. Choose a report from the list, or say it is not about a particular report.",
-      "status_unavailable": "The platform’s status cannot be read right now, so the help centre does not report it. Check again a little later."
+      "status_unavailable": "The platform’s status cannot be read right now, so the help centre does not report it. Check again a little later.",
+      "attachments_not_admitted": "Files can be attached only when you are signed in, so the request was not sent. Sign in, or send the request without files.",
+      "attachments_too_many": "The request has more than five files, so it was not sent. Remove some and send it again.",
+      "attachments_too_large": "The files are larger than 20 MB together, so the request was not sent. Remove a file or make one smaller, and send it again.",
+      "attachment_refused": "The file {fileName} is not an accepted PDF, image or spreadsheet, so the request was not sent. Remove it, or save it as a PDF, and send it again.",
+      "attachment_unavailable": "The file can no longer be opened: the link has expired or the file is no longer kept. Ask the sender to send it again."
     },
     "notification": {
       "not_found": "This notification is not among yours, so nothing changed. Reload the page to see your current notifications.",

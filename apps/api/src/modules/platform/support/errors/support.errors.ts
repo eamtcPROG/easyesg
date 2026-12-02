@@ -76,3 +76,62 @@ export class SupportReportUnknownError extends DomainError {
     super('platform.support.report_unknown');
   }
 }
+
+/**
+ * A visitor's request carrying a file (task 237; §12.5.6's task-237 row (2)): a member attaches, a visitor does not —
+ * a visitor's only ration is five requests to an address they typed. Nothing was recorded.
+ */
+export class SupportAttachmentsNotAdmittedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('platform.support.attachments_not_admitted');
+  }
+}
+
+/** A sixth file on one request (task 237; row (4)). Nothing was recorded. */
+export class SupportAttachmentsTooManyError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('platform.support.attachments_too_many');
+  }
+}
+
+/** A request's files past 20 MB together (task 237; row (4)) — 413, the task-259 row (5)'s status. Nothing was recorded. */
+export class SupportAttachmentsTooLargeError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.PayloadTooLarge;
+  readonly status = 413;
+
+  constructor() {
+    super('platform.support.attachments_too_large');
+  }
+}
+
+/**
+ * A file whose bytes are none of the eight kinds, or whose name is empty or past 255 characters (task 237; row (4)).
+ * The file is named as the reader called it, so they know which one to change. Nothing was recorded.
+ */
+export class SupportAttachmentRefusedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor(fileName: string) {
+    super('platform.support.attachment_refused', { fileName });
+  }
+}
+
+/**
+ * A link to a file that answers nothing (task 237; row (3)): expired, forged, or to a file refused, not checked or
+ * purged — one answer for all of them, so a link says nothing of which.
+ */
+export class SupportAttachmentUnavailableError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.NotFound;
+  readonly status = 404;
+
+  constructor() {
+    super('platform.support.attachment_unavailable');
+  }
+}

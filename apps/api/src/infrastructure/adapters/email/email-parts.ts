@@ -29,6 +29,8 @@ export interface EmailParts {
   readonly card?: EmailCardParts;
   /** One row per line — a field list's modules. */
   readonly list: readonly string[];
+  /** A titled block of files, one row each, where the layout names one and the message carries any (task 237). */
+  readonly files?: EmailFilesParts;
   readonly outro?: string;
   readonly action: string;
   readonly link: string;
@@ -42,6 +44,17 @@ export interface EmailParts {
   readonly product: string;
   /** The operator as A-21 publishes it, worded — absent where it could not be read (row (7)). */
   readonly operator?: string;
+}
+
+export interface EmailFilesParts {
+  readonly title: string;
+  readonly rows: readonly EmailFileRow[];
+}
+
+/** One file: what the words say of it, and the address that opens it, where it may be opened. */
+export interface EmailFileRow {
+  readonly text: string;
+  readonly link?: string;
 }
 
 export interface EmailCardParts {
@@ -88,6 +101,8 @@ export function readEmailParts(
   const layout = layoutOf(templateKey);
   const title = layout.card === undefined ? undefined : optional(`${root}.email.card.title`);
   const listed = layout.list === undefined ? undefined : params[layout.list];
+  const fileRows = layout.files === undefined ? [] : fileRowsOf({ listed: params[layout.files], words: optional, root });
+  const filesTitle = fileRows.length === 0 ? undefined : required(`${root}.email.files.title`, 'files title');
   const noteBody = optional(`${root}.email.note.body`);
   const noteLead = optional(`${root}.email.note.lead`);
 
@@ -112,6 +127,7 @@ export function readEmailParts(
           },
         }),
     list: Array.isArray(listed) ? listed.map(String) : typeof listed === 'string' && listed !== '' ? [listed] : [],
+    ...(filesTitle === undefined ? {} : { files: { title: filesTitle, rows: fileRows } }),
     ...present('outro', optional(`${root}.email.outro`)),
     action: part('action'),
     link,
@@ -137,6 +153,26 @@ export function readEmailParts(
         : optional(`${SHARED}.operator`, { name: message.operator.name, address: message.operator.address }),
     ),
   };
+}
+
+/**
+ * A files param's rows, each worded by its `state` with its own values — a row whose words resolve to nothing, or that
+ * is not a record naming a state, left out rather than guessed at. A link is kept only where it is a string.
+ */
+function fileRowsOf(input: {
+  readonly listed: unknown;
+  readonly words: (key: string, values: Record<string, unknown>) => string | undefined;
+  readonly root: string;
+}): EmailFileRow[] {
+  if (!Array.isArray(input.listed)) return [];
+  return input.listed.flatMap((row: unknown): EmailFileRow[] => {
+    if (typeof row !== 'object' || row === null) return [];
+    const values = row as Record<string, unknown>;
+    if (typeof values.state !== 'string') return [];
+    const text = input.words(`${input.root}.email.files.${values.state}`, values);
+    if (text === undefined) return [];
+    return [{ text, ...present('link', typeof values.link === 'string' && values.link !== '' ? values.link : undefined) }];
+  });
 }
 
 /** `{ [name]: value }` where the value is there, nothing where it is not — an optional member left out, not `undefined`. */

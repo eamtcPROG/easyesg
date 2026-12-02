@@ -4,6 +4,7 @@ import { EmailBand } from './email-band';
 import { EmailButton } from './email-button';
 import { EmailCard } from './email-card';
 import { EmailFacts } from './email-facts';
+import { EmailFiles } from './email-files';
 import { EmailFooter } from './email-footer';
 import { EmailLinkFallback } from './email-link-fallback';
 import { EmailList } from './email-list';
@@ -105,6 +106,7 @@ function EmailBody({ parts }: { readonly parts: EmailParts }) {
         </p>
       ))}
       <EmailList lines={parts.list} />
+      {parts.files === undefined ? null : <EmailFiles files={parts.files} />}
       {parts.outro === undefined ? null : <p style={PARAGRAPH}>{parts.outro}</p>}
       <EmailButton label={parts.action} link={parts.link} />
       <EmailFacts facts={parts.facts} />

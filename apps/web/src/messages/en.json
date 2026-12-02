@@ -3036,7 +3036,8 @@
       "sent": {
         "title": "Your request was sent",
         "body": "Its reference is {reference}. We reply by email; if you write again about the same problem, quote the reference.",
-        "action": "Back to the help centre"
+        "action": "Back to the help centre",
+        "files": "We check the files you attached for malware before support can open them; a file that fails the check never reaches them, and the copy sent to you says which."
       },
       "back": "Back to the help centre",
       "unreachable": {
@@ -3074,7 +3075,20 @@
         },
         "restored": "Your unsent request was restored as you left it."
       },
-      "copy": "A copy is on its way to {email}; answering it adds to this request."
+      "copy": "A copy is on its way to {email}; answering it adds to this request.",
+      "attach": {
+        "hint": "Screenshots and files help. PDF, images or spreadsheets, up to 20 MB.",
+        "action": "Attach a file",
+        "listLabel": "Attached files",
+        "size": "{amount, number} {unit, select, kb {KB} other {MB}}",
+        "remove": "remove",
+        "removeLabel": "Remove {name}",
+        "refused": {
+          "kind": "{name} was not added: attach a PDF, an image (PNG, JPEG, WebP) or a spreadsheet (XLSX, XLS, ODS, CSV).",
+          "tooMany": "{name} was not added: a request can carry at most five files. Remove one to make room for it.",
+          "tooLarge": "{name} was not added: a request’s files can come to at most 20 MB together. Remove one, or send it in a request of its own."
+        }
+      }
     },
     "language": {
       "label": "Help content language",

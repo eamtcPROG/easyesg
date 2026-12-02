@@ -3036,7 +3036,8 @@
       "sent": {
         "title": "Cererea a fost trimisă",
         "body": "Referința ei este {reference}. Vă răspundem prin e-mail; dacă ne scrieți din nou despre aceeași problemă, menționați referința.",
-        "action": "Înapoi la centrul de ajutor"
+        "action": "Înapoi la centrul de ajutor",
+        "files": "Verificăm fișierele atașate de programe malițioase înainte ca echipa de suport să le poată deschide; un fișier care nu trece verificarea nu ajunge la ea, iar copia trimisă dumneavoastră vă spune care."
       },
       "back": "Înapoi la centrul de ajutor",
       "unreachable": {
@@ -3074,7 +3075,20 @@
         },
         "restored": "Cererea netrimisă a fost restabilită așa cum ați lăsat-o."
       },
-      "copy": "O copie este în drum spre {email}; un răspuns la ea se adaugă acestei cereri."
+      "copy": "O copie este în drum spre {email}; un răspuns la ea se adaugă acestei cereri.",
+      "attach": {
+        "hint": "Capturile de ecran și fișierele ajută. PDF, imagini sau tabele, până la 20 MB.",
+        "action": "Atașează un fișier",
+        "listLabel": "Fișiere atașate",
+        "size": "{amount, number} {unit, select, kb {KB} other {MB}}",
+        "remove": "elimină",
+        "removeLabel": "Elimină {name}",
+        "refused": {
+          "kind": "{name} nu a fost adăugat: atașați un PDF, o imagine (PNG, JPEG, WebP) sau un tabel (XLSX, XLS, ODS, CSV).",
+          "tooMany": "{name} nu a fost adăugat: o solicitare poate avea cel mult cinci fișiere. Eliminați unul ca să-l puteți adăuga.",
+          "tooLarge": "{name} nu a fost adăugat: fișierele unei solicitări pot avea împreună cel mult 20 MB. Eliminați unul sau trimiteți-l într-o solicitare separată."
+        }
+      }
     },
     "language": {
       "label": "Limba articolelor",

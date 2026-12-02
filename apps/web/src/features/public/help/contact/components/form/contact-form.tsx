@@ -9,6 +9,7 @@ import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { failureNotice, type Notice } from '@/lib/notice';
 import { supportDraftSlot } from '@/client/support-draft/support-draft-store';
+import { sendSupportRequestWithFiles } from '@/client/support-request/send-support-request';
 import { submitSupportRequestAction } from '../../actions/actions';
 import type { ContactReport } from '../../tools/contact-reports';
 import { contactRequestOf, looksLikeEmail, type ContactFields } from '../../tools/contact-request';
@@ -16,6 +17,7 @@ import type { KnownReader } from '../../tools/known-reader';
 import { ContactSent } from '../sent/contact-sent';
 import { CONTACT_MESSAGES } from '../shared/contact-messages';
 import styles from '../shared/contact.module.css';
+import { AttachFiles, NO_ATTACHED_FILES, type AttachedFiles } from './attach-files';
 import { DraftNote } from './draft-note';
 import { KnownFacts } from './known-facts';
 import { ReportChoice } from './report-choice';
@@ -31,7 +33,13 @@ const NAME_MAX = 200;
 const CONTACT_OUTCOME = { SENT: 'sent', REFUSED: 'refused' } as const;
 
 type Outcome =
-  | { readonly kind: typeof CONTACT_OUTCOME.SENT; readonly reference: string; readonly copiedTo: string }
+  | {
+      readonly kind: typeof CONTACT_OUTCOME.SENT;
+      readonly reference: string;
+      readonly copiedTo: string;
+      /** Whether files went with it, which the sent state says are being checked. */
+      readonly withFiles: boolean;
+    }
   | { readonly kind: typeof CONTACT_OUTCOME.REFUSED; readonly notice: Notice };
 
 /**
@@ -46,6 +54,11 @@ type Outcome =
  * route chose; what travels is set out under *Sent with your message* for every sender; *While you write* matches the
  * library beside the question; and the fields are kept in the browser as they change and by *Save as draft*, read back
  * when the page opens and cleared once the request is sent.
+ *
+ * **Since task 237 a member may attach files** (`architecture.md` §12.5.6's task-237 row): up to five, 20 MB together,
+ * each judged by its bytes at the control as the api judges it; with files held the request goes from the browser as
+ * multipart through the session's pass-through rather than through the Server Action, and the files are not kept in the
+ * draft — a file is the reader's to choose again.
  *
  * **Sent, it gives way to the reference** (S-34's `ready — sent`): the form is gone, so it cannot be sent twice by a
  * second press; a refusal stays above the form with the api's own words, and the fields keep what was typed.
@@ -79,6 +92,7 @@ export function ContactForm({
   const tLocales = useTranslations(`${CONTACT_MESSAGES}.replyLocale.options`);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [pending, startTransition] = useTransition();
+  const [attached, setAttached] = useState<AttachedFiles>(NO_ATTACHED_FILES);
   const { control, handleSubmit, getValues, setValue, reset } = useForm<ContactFields>({
     mode: 'onTouched',
     defaultValues: { topic: '', question: '', replyLocale: locale, name: '', email: '', ...preselected },
@@ -95,7 +109,7 @@ export function ContactForm({
   if (outcome?.kind === CONTACT_OUTCOME.SENT) {
     return (
       <div className={styles.fields}>
-        <ContactSent reference={outcome.reference} copiedTo={outcome.copiedTo} />
+        <ContactSent reference={outcome.reference} copiedTo={outcome.copiedTo} withFiles={outcome.withFiles} />
       </div>
     );
   }
@@ -104,11 +118,20 @@ export function ContactForm({
     const request = contactRequestOf({ fields, signedIn: reader !== null, browser });
     if (request === null) return;
     const copiedTo = reader?.email ?? fields.email.trim();
+    const files = reader === null ? [] : attached.held.map((held) => held.file);
     startTransition(async () => {
-      const answer = await submitSupportRequestAction(request);
+      const answer =
+        files.length === 0
+          ? await submitSupportRequestAction(request)
+          : await sendSupportRequestWithFiles({ request, files, locale });
       if (answer.status === API_OUTCOME.Ok) {
         draft.forget();
-        setOutcome({ kind: CONTACT_OUTCOME.SENT, reference: answer.value.reference, copiedTo });
+        setOutcome({
+          kind: CONTACT_OUTCOME.SENT,
+          reference: answer.value.reference,
+          copiedTo,
+          withFiles: files.length > 0,
+        });
         return;
       }
       setOutcome({
@@ -192,6 +215,7 @@ export function ContactForm({
                 maxLength: { value: QUESTION_MAX, message: t('question.tooLong') },
               }}
             />
+            {reader === null ? null : <AttachFiles attached={attached} update={setAttached} />}
           </div>
           <WhileYouWrite control={control} articles={articles} locale={locale} origin={origin} />
         </div>

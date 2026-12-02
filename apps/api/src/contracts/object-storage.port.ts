@@ -29,3 +29,14 @@ export const OBJECT_READER = Symbol('OBJECT_READER');
 export interface ObjectPresence {
   has(input: { readonly key: string }): Promise<boolean>;
 }
+
+/**
+ * Deleting a stored object (task 237): a support request's file found infected, not checked, or purged with its
+ * request after 24 months. **Deleting what is not there is not an error** — S3's own answer — so a purge retried after
+ * a partial run removes the rest and says nothing of what was already gone.
+ */
+export interface ObjectRemoval {
+  remove(input: { readonly key: string }): Promise<void>;
+}
+
+export const OBJECT_REMOVAL = Symbol('OBJECT_REMOVAL');

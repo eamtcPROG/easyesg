@@ -1,6 +1,6 @@
-import { GetObjectCommand, HeadObjectCommand, NotFound, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, NotFound, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import type { OnModuleDestroy } from '@nestjs/common';
-import type { ObjectPresence, ObjectReader, ObjectStorage } from '@api/contracts/object-storage.port';
+import type { ObjectPresence, ObjectReader, ObjectRemoval, ObjectStorage } from '@api/contracts/object-storage.port';
 
 /** Where and as whom the store is reached — `endpoint` an S3-compatible one, never AWS's (§12.5.1). */
 export interface S3ObjectStorageOptions {
@@ -16,7 +16,7 @@ export interface S3ObjectStorageOptions {
  * where an operation requires them: both are what an S3-compatible store — Scaleway, the Compose stacks' emulator —
  * answers alike, where the SDK's defaults are AWS's own.
  */
-export class S3ObjectStorage implements ObjectStorage, ObjectReader, ObjectPresence, OnModuleDestroy {
+export class S3ObjectStorage implements ObjectStorage, ObjectReader, ObjectPresence, ObjectRemoval, OnModuleDestroy {
   private readonly client: S3Client;
 
   constructor(private readonly options: S3ObjectStorageOptions) {
@@ -59,6 +59,11 @@ export class S3ObjectStorage implements ObjectStorage, ObjectReader, ObjectPrese
       }
       throw error;
     }
+  }
+
+  /** A `DELETE`, which S3 answers alike whether or not the object was there. */
+  async remove(input: { readonly key: string }): Promise<void> {
+    await this.client.send(new DeleteObjectCommand({ Bucket: this.options.bucket, Key: input.key }));
   }
 
   /**

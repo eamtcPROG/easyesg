@@ -11482,13 +11482,18 @@
     },
     "/api/v1/support/requests": {
       "post": {
-        "description": "UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference, and the sender is mailed a copy. A signed-in reader is not asked their name or address — the account’s, the active organization’s name and their role there travel with the request, with the report a member names, its taxonomy version and factor set. A visitor gives both. Every request carries the interface’s language and the browser.",
+        "description": "UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference, and the sender is mailed a copy. A signed-in reader is not asked their name or address — the account’s, the active organization’s name and their role there travel with the request, with the report a member names, its taxonomy version and factor set. A visitor gives both. Every request carries the interface’s language and the browser. A member may attach up to five files, 20 MB together — PDFs, images and spreadsheets — sent as multipart; they are scanned for malware before support is mailed, and support’s mail links each clean one.",
         "operationId": "SupportRequestsController_submit",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitSupportRequestDto"
+              }
+            },
+            "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/SubmitSupportRequestDto"
               }
@@ -11518,13 +11523,19 @@
             }
           },
           "400": {
-            "description": "A field missing or over its length, or a visitor who gave no name or address (validation-failed).",
+            "description": "A field missing or over its length, a visitor who gave no name or address or attached a file, more than five files, or a file that is not a PDF, an image or a spreadsheet (validation-failed).",
             "content": {
               "application/problem+json": {}
             }
           },
           "404": {
             "description": "A report the active organization does not hold (not-found); nothing was recorded.",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "413": {
+            "description": "Files past 20 MB together (payload-too-large); nothing was recorded.",
             "content": {
               "application/problem+json": {}
             }
@@ -11543,6 +11554,38 @@
           }
         },
         "summary": "Write to support",
+        "tags": [
+          "support"
+        ]
+      }
+    },
+    "/api/v1/support/attachments/{token}": {
+      "get": {
+        "description": "Task 237. The file a member attached, as the link in support’s mail names it — answered as itself, not inside the response envelope, saved under the name the member gave it. The link works for seven days, and only for a file the malware scan found clean.",
+        "operationId": "SupportAttachmentsController_file",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "description": "The signed token from the link in support’s mail.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file."
+          },
+          "404": {
+            "description": "The link was not issued by this platform, has expired, or names a file that was refused, not checked or is no longer kept (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "A file a request to support carried",
         "tags": [
           "support"
         ]
@@ -21984,6 +22027,15 @@
             "maxLength": 120,
             "example": "Chrome 141 · Windows",
             "description": "The browser the request was written in, as its name, major version and operating system (task 236) — a summary the web makes of the User-Agent, which itself is kept nowhere."
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "maxItems": 5,
+            "description": "A member’s files, sent as multipart — up to five, 20 MB together: PDF, PNG, JPEG, WebP, XLSX, XLS, ODS or CSV, judged by their contents. Refused from a visitor."
           }
         },
         "required": [

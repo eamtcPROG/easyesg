@@ -275,3 +275,84 @@
   align-items: center;
   gap: var(--space-3);
 }
+
+/* *Attach a file* (task 237; artboard 04): the hint and the action on one row, each held file a row on the sunken
+   ground beneath, its size and *remove* in mono. */
+.attach {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+
+.attachRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+
+/* Never seen and never focused: the action opens it. */
+.attachInput {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.attachList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachFile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
+}
+
+.attachName {
+  min-inline-size: 0;
+  font: 400 13.5px/20px var(--font-text);
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.attachMeta {
+  font: 400 12px/18px var(--font-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.attachRemove {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.attachRemove:focus-visible {
+  border-radius: var(--radius-1);
+  box-shadow: 0 0 0 2px var(--border-focus), 0 0 0 4px var(--border-focus-halo);
+  outline: none;
+}
+
+.sentFiles {
+  margin: var(--space-3) 0 0;
+}

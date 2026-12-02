@@ -7,8 +7,8 @@ export const IS_PUBLIC = 'easyesg:public';
  * Marks a route reachable without a tenant session — the exception to the closed-by-default rule
  * `AuthGuard` establishes (task 28.1).
  *
- * **Every use of this is a decision, so each carries its reason at the route.** There are four
- * kinds and no fifth:
+ * **Every use of this is a decision, so each carries its reason at the route.** There are five
+ * kinds and no sixth:
  *
  *  - **The routes that make a session exist.** Register, verify, sign in, refresh, reset, the
  *    social exchange. Requiring a token to obtain a token is the obvious circularity, and sign-out
@@ -32,6 +32,10 @@ export const IS_PUBLIC = 'easyesg:public';
  *    **And since task 227 the support channel** (§12.5.6's task-227 row (4)): a visitor is shown where to write —
  *    `GET /support/channel`, the mailbox the platform publishes for that purpose and nothing else. **And since task
  *    252 the locales offered** (§12.5.6's task-252 row (1)): a visitor chooses a language too — `GET /locales`.
+ *  - **What a signed link names**, the token being the whole credential: FR-169's one-click unsubscribe (task 52.2.2),
+ *    which switches off the one category its token names, and since task 237 support's link to a request's file
+ *    (§12.5.6's task-237 row (3)) — `GET /support/attachments/{token}`, the one clean file the token was signed for,
+ *    for seven days, opened from support's mailbox with no session on the tenant application.
  *
  * Swagger's `/docs` needs no marker: `SwaggerModule.setup` mounts express middleware rather than a
  * Nest route, so no `APP_GUARD` ever runs for it.

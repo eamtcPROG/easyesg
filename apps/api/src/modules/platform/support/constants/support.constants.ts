@@ -1,3 +1,4 @@
+import type { JobRetry } from '@api/infrastructure/queue/retries-with';
 /**
  * The support request's fixed values (task 77; FR-212; `architecture.md` §12.5.6's task-77 row (1) … (6)).
  */
@@ -34,6 +35,23 @@ export const SUPPORT_REQUEST_RECEIVED = 'support.request_received';
  * support's mail is never sent twice for it.
  */
 export const SUPPORT_REQUEST_COPY = 'support.request_copy';
+
+/**
+ * The outbox event a request carrying files writes **in place of** the two mails' (task 237; §12.5.6's task-237 row
+ * (1)): the worker scans each file and only then writes `SUPPORT_REQUEST_RECEIVED` and `SUPPORT_REQUEST_COPY`, so
+ * neither mail goes before every file is judged.
+ */
+export const SUPPORT_ATTACHMENTS_RECEIVED = 'support.attachments_received';
+
+/**
+ * The scan's retry (task 237; row (6)): six attempts on an exponential backoff from a minute — the fifth wait ends
+ * about half an hour after the first — and on the sixth a file the scanner still cannot judge is marked not checked and
+ * the mails go. Support is not held from a request for longer than that for want of a scanner.
+ */
+export const SUPPORT_ATTACHMENT_SCAN_RETRY: JobRetry = { attempts: 6, backoff: { type: 'exponential', delay: 60_000 } };
+
+/** How long support's link to a file works once the mail is written (row (3)): seven days, in milliseconds. */
+export const SUPPORT_ATTACHMENT_LINK_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** The nightly purge's job name — its outbox row's `event_type`, and the `@HandlesJob` that claims it. */
 export const SUPPORT_REQUEST_PURGE = 'support.request_purge';

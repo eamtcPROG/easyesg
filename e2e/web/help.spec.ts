@@ -14,6 +14,7 @@ import {
   replaceHelpSearchChips,
   seedReport,
   setHelpVoteRow,
+  supportAttachmentsFrom,
   supportRequestsFrom,
   verificationTokenFor,
 } from './support/db';
@@ -731,5 +732,43 @@ test.describe('S-34, writing to support', () => {
     await page.goto('/help/contact');
     await expect(page.getByLabel('Întrebarea dumneavoastră')).toHaveValue('');
     await expect(page.getByText('Cererea netrimisă a fost restabilită așa cum ați lăsat-o.')).toHaveCount(0);
+  });
+
+  test('a member attaches files judged by their bytes, and is told they are checked before support opens them (task 237)', async ({
+    page,
+  }) => {
+    const { email } = await signedIn(page, 'files');
+    const consumption = Buffer.from('luna;kWh\nianuarie;1200\n');
+    await page.goto('/help/contact');
+    // The control as artboard 04 draws it: the hint beside the action (row (8)).
+    const attach = page.getByRole('button', { name: 'Atașează un fișier' });
+    await expect(attach).toBeVisible();
+    await expect(page.getByText('Capturile de ecran și fișierele ajută. PDF, imagini sau tabele, până la 20 MB.')).toBeVisible();
+
+    // Chosen together: a spreadsheet, and a program named as an invoice — refused by its bytes, the other still added.
+    await page.locator('input[type="file"]').setInputFiles([
+      { name: 'consum.csv', mimeType: 'text/csv', buffer: consumption },
+      { name: 'factura.pdf', mimeType: 'application/pdf', buffer: Buffer.from([0x4d, 0x5a, 0x90, 0x00]) },
+    ]);
+    // Inside `<main>`: Next's route announcer is an alert of its own, outside it.
+    await expect(page.getByRole('main').getByRole('alert')).toHaveText(
+      'factura.pdf nu a fost adăugat: atașați un PDF, o imagine (PNG, JPEG, WebP) sau un tabel (XLSX, XLS, ODS, CSV).',
+    );
+    const files = page.getByRole('list', { name: 'Fișiere atașate' });
+    await expect(files.getByRole('listitem')).toHaveCount(1);
+    await expect(files.getByRole('listitem')).toContainText('consum.csv');
+    await expect(files.getByRole('listitem')).toContainText('1 KB · elimină');
+    await expect(files.getByRole('button', { name: 'Elimină consum.csv' })).toBeVisible();
+
+    await page.getByRole('radio', { name: 'O cifră sau o întrebare dintr-un modul' }).check();
+    await page.getByLabel('Întrebarea dumneavoastră').fill('Consumul lunar este în fișierul atașat.');
+    await page.getByRole('button', { name: 'Trimiteți asistenței' }).click();
+
+    await expect(page.getByText('Cererea a fost trimisă')).toBeVisible();
+    await expect(page.getByText(/^Verificăm fișierele atașate de programe malițioase/u)).toBeVisible();
+    // Recorded as sent, awaiting the worker's scan: the refused file never left the browser.
+    expect(await supportAttachmentsFrom(email)).toEqual([
+      { file_name: 'consum.csv', kind: 'csv', byte_size: consumption.length, verdict: 'pending' },
+    ]);
   });
 });

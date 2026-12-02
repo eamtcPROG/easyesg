@@ -3750,9 +3750,29 @@ export interface paths {
         put?: never;
         /**
          * Write to support
-         * @description UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference, and the sender is mailed a copy. A signed-in reader is not asked their name or address — the account’s, the active organization’s name and their role there travel with the request, with the report a member names, its taxonomy version and factor set. A visitor gives both. Every request carries the interface’s language and the browser.
+         * @description UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference, and the sender is mailed a copy. A signed-in reader is not asked their name or address — the account’s, the active organization’s name and their role there travel with the request, with the report a member names, its taxonomy version and factor set. A visitor gives both. Every request carries the interface’s language and the browser. A member may attach up to five files, 20 MB together — PDFs, images and spreadsheets — sent as multipart; they are scanned for malware before support is mailed, and support’s mail links each clean one.
          */
         post: operations["SupportRequestsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/attachments/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A file a request to support carried
+         * @description Task 237. The file a member attached, as the link in support’s mail names it — answered as itself, not inside the response envelope, saved under the name the member gave it. The link works for seven days, and only for a file the malware scan found clean.
+         */
+        get: operations["SupportAttachmentsController_file"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7966,6 +7986,8 @@ export interface components {
              * @example Chrome 141 · Windows
              */
             browser?: string;
+            /** @description A member’s files, sent as multipart — up to five, 20 MB together: PDF, PNG, JPEG, WebP, XLSX, XLS, ODS or CSV, judged by their contents. Refused from a visitor. */
+            attachments?: string[];
         };
         MaintenanceWindowDto: {
             /** @description Unix epoch milliseconds when the maintenance starts. */
@@ -16952,6 +16974,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SubmitSupportRequestDto"];
+                "multipart/form-data": components["schemas"]["SubmitSupportRequestDto"];
             };
         };
         responses: {
@@ -16966,7 +16989,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description A field missing or over its length, or a visitor who gave no name or address (validation-failed). */
+            /** @description A field missing or over its length, a visitor who gave no name or address or attached a file, more than five files, or a file that is not a PDF, an image or a spreadsheet (validation-failed). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -16977,6 +17000,15 @@ export interface operations {
             };
             /** @description A report the active organization does not hold (not-found); nothing was recorded. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Files past 20 MB together (payload-too-large); nothing was recorded. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16995,6 +17027,36 @@ export interface operations {
             };
             /** @description No support address is in force (support-channel-unavailable); nothing was recorded. */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    SupportAttachmentsController_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The signed token from the link in support’s mail. */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The link was not issued by this platform, has expired, or names a file that was refused, not checked or is no longer kept (problem type not-found). */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
