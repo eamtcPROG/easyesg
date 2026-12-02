@@ -68,7 +68,7 @@ interface ShownRequest {
 
 interface Shown {
   awaiting: ShownRequest[];
-  active: ShownRequest | null;
+  active: ShownRequest[];
 }
 
 interface LogDecision {
@@ -83,7 +83,7 @@ interface LogEntry extends ShownRequest {
   organizationName: string | null;
   decision: LogDecision | null;
   ended: LogDecision | null;
-  accesses: { purpose: string; subject: string | null; occurredAt: number }[];
+  accesses: { purpose: string; subject: string | null; operatorEmail: string | null; occurredAt: number }[];
 }
 
 describe('support access by the organization’s consent (UC-85, UC-86; task 67.9)', () => {
@@ -340,10 +340,11 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
         `DELETE FROM audit.outbox_event WHERE idempotency_key IN
            (SELECT prefix || id FROM identity.support_request
              CROSS JOIN (VALUES ('support-request/'), ('support-request-copy/')) AS mail (prefix)
-            WHERE sender_email = $1)`,
-        [`support-ticket-${RUN}@support.test`],
+            WHERE sender_email LIKE $1)`,
+        [`support-%-${RUN}@support.test`],
       );
-      await owner.query(`DELETE FROM identity.support_request WHERE sender_email = $1`, [`support-ticket-${RUN}@support.test`]);
+      await owner.query(`DELETE FROM identity.support_request WHERE sender_email LIKE $1`, [`support-%-${RUN}@support.test`]);
+      await owner.query(`DELETE FROM identity.auth_attempt WHERE attempt_key LIKE $1`, [`support-request:%${RUN}%`]);
     }
     await cleanupSignedInOperators({ owner });
     await cleanupSignedInAccounts({ owner });
@@ -398,7 +399,7 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
 
   it('shows the request to the organization’s administrator, and to an editor or another organization nothing', async () => {
     const forAdministrator = await shown(administrator);
-    expect(forAdministrator.active).toBeNull();
+    expect(forAdministrator.active).toEqual([]);
     expect(forAdministrator.awaiting).toEqual([
       expect.objectContaining({
         id: first,
@@ -412,8 +413,8 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
       }),
     ]);
 
-    expect(await shown(editor)).toEqual({ awaiting: [], active: null });
-    expect(await shown(stranger)).toEqual({ awaiting: [], active: null });
+    expect(await shown(editor)).toEqual({ awaiting: [], active: [] });
+    expect(await shown(stranger)).toEqual({ awaiting: [], active: [] });
   });
 
   it('lets only an Organization Administrator of that organization answer it', async () => {
@@ -426,11 +427,11 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
   it('grants: every member sees it running for 60 minutes, and the operator who asked reads what the organization reads', async () => {
     await answer(administrator, first, 'grant').expect(204);
 
-    const running = (await shown(editor)).active;
+    const [running] = (await shown(editor)).active;
     if (running?.grantedAt == null || running.expiresAt === null) throw new Error('the grant is not shown running');
     expect(running).toMatchObject({ id: first, state: 'active', requesterEmail: asker.email });
     expect(running.expiresAt - running.grantedAt).toBe(HOUR);
-    expect(await shown(administrator)).toMatchObject({ awaiting: [], active: { id: first } });
+    expect(await shown(administrator)).toMatchObject({ awaiting: [], active: [{ id: first }] });
 
     // Answered already.
     expect(typeOf(await answer(administrator, first, 'decline').expect(409))).toBe(CONFLICT());
@@ -473,7 +474,7 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
     await endAsOperator(colleague, alfaId, first).expect(204);
 
     expect(typeOf(await underGrant(asker, alfaId, first).expect(403))).toBe(REQUIRED());
-    expect((await shown(editor)).active).toBeNull();
+    expect((await shown(editor)).active).toEqual([]);
     expect(typeOf(await answer(administrator, first, 'end').expect(409))).toBe(CONFLICT());
     expect(typeOf(await endAsOperator(asker, alfaId, first).expect(409))).toBe(CONFLICT());
 
@@ -491,7 +492,7 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
     await answer(administrator, second, 'end').expect(204);
 
     expect(typeOf(await underGrant(asker, alfaId, second).expect(403))).toBe(REQUIRED());
-    expect((await shown(editor)).active).toBeNull();
+    expect((await shown(editor)).active).toEqual([]);
   });
 
   it('declines: nothing is readable, and a declined request cannot be granted after', async () => {
@@ -610,8 +611,10 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
         alfaId,
       ]),
     );
-    // Never an access, never an acquisition — the platform's reads are not the organization's to browse.
+    // Never an acquisition — the platform's own reads are not the organization's to browse — but since task 238
+    // every read support made under the organization's grants is (FR-79 behaviour 6 as amended).
     expect(kinds).toEqual([
+      { entry_kind: 'access' },
       { entry_kind: 'decline' },
       { entry_kind: 'end' },
       { entry_kind: 'grant' },
@@ -638,5 +641,146 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
     await expect(
       asOrganization(application, alfaId, (run) => run(`UPDATE audit.support_access_log SET reason = reason`)),
     ).rejects.toThrow(/permission denied/u);
+  });
+  // Task 238 (§12.5.6's task-238 row): an Organization Administrator grants read-only access to one report as they
+  // write to support — any support operator reads that report, and no other, for 24 hours; every read is theirs to see.
+  describe('access given with a request to support (task 238)', () => {
+    let given: string;
+    let reference: string;
+    let otherReportId: string;
+
+    const sendRequest = (member: SignedInAccount, body: Record<string, unknown>) =>
+      http()
+        .post('/api/v1/support/requests')
+        .set(member.authorization)
+        .send({ topic: 'reporting', question: 'Cifra din B3 nu se potrivește.', replyLocale: 'ro', ...body });
+
+    const grantRows = () =>
+      analyst.query<{ n: number }[]>(
+        `SELECT count(*)::int AS n FROM audit.support_access_log WHERE entry_kind = 'report_grant' AND organization_id = $1`,
+        [alfaId],
+      );
+
+    beforeAll(async () => {
+      const entity = await http()
+        .post('/api/v1/entities')
+        .set(administrator.authorization)
+        .send({
+          name: 'Brutăria Lina Nord',
+          legalForm: 'srl',
+          naceCodes: ['10.71'],
+          sites: [{ name: 'Brutăria Lina Nord — sediu', locality: 'Bălți', countryCode: 'MD' }],
+        })
+        .expect(201);
+      const period = await http()
+        .post('/api/v1/periods')
+        .set(administrator.authorization)
+        .send({
+          reportingEntityId: objectOf<{ id: string }>(entity).id,
+          fiscalYear: 2025,
+          periodStart: { date: '2025-01-01', timezone: CHISINAU },
+          periodEnd: { date: '2025-12-31', timezone: CHISINAU },
+        })
+        .expect(201);
+      otherReportId = objectOf<{ id: string }>(
+        await http()
+          .post('/api/v1/reports')
+          .set(administrator.authorization)
+          .send({ reportingPeriodId: objectOf<{ id: string }>(period).id })
+          .expect(201),
+      ).id;
+    }, 60_000);
+
+    it('is an Organization Administrator’s alone to give, and only with a report named — refused, nothing is sent', async () => {
+      const fromEditor = await sendRequest(editor, { reportId, grantSupportAccess: true }).expect(403);
+      expect(typeOf(fromEditor)).toBe(INSUFFICIENT_ROLE());
+      const unnamed = await sendRequest(administrator, { grantSupportAccess: true }).expect(400);
+      expect(typeOf(unnamed)).toBe(problemTypeUri(ProblemType.ValidationFailed));
+      expect(await grantRows()).toEqual([{ n: 0 }]);
+    });
+
+    it('runs for 24 hours from sending, under the request’s reference, shown to every member', async () => {
+      const sent = await sendRequest(administrator, { reportId, grantSupportAccess: 'true' }).expect(201);
+      reference = objectOf<{ reference: string }>(sent).reference;
+
+      const running = (await shown(editor)).active.find((entry) => entry.ticketReference === reference) as
+        | (ShownRequest & { origin: string; report: { id: string } | null; reason: string | null })
+        | undefined;
+      if (running?.grantedAt == null || running.expiresAt === null) throw new Error('the grant is not shown running');
+      given = running.id;
+      expect(running).toMatchObject({ origin: 'support_request', report: { id: reportId }, reason: null, state: 'active' });
+      expect(running.expiresAt - running.grantedAt).toBe(24 * HOUR);
+      expect(running.grantedAt).toBe(running.requestedAt);
+
+      const recorded = await owner.query<{ grants_support_access: boolean }[]>(
+        `SELECT grants_support_access FROM identity.support_request WHERE reference = $1`,
+        [reference],
+      );
+      expect(recorded).toEqual([{ grants_support_access: true }]);
+    });
+
+    it('lets any support operator read that report and no other, each read naming who read', async () => {
+      const listed = objectsOf<{ id: string }>(await underGrant(colleague, alfaId, given).expect(200));
+      expect(listed.map((report) => report.id)).toEqual([reportId]);
+      await underGrant(asker, alfaId, given, `/${reportId}/modules`).expect(200);
+
+      expect(typeOf(await underGrant(colleague, alfaId, given, `/${otherReportId}/modules`).expect(403))).toBe(REQUIRED());
+      expect(typeOf(await underGrant(colleague, alfaId, given, `/${otherReportId}/modules/B1`).expect(403))).toBe(
+        REQUIRED(),
+      );
+      expect(typeOf(await underGrant(billing, alfaId, given).expect(403))).toBe(INSUFFICIENT_ROLE());
+      expect(typeOf(await underGrant(colleague, betaId, given).expect(403))).toBe(REQUIRED());
+
+      expect(
+        await analyst.query(
+          `SELECT purpose, subject, requester_id FROM audit.support_access_log
+            WHERE entry_kind = 'access' AND request_id = $1 ORDER BY occurred_at, id`,
+          [given],
+        ),
+      ).toEqual([
+        { purpose: 'reports', subject: null, requester_id: colleague.accountId },
+        { purpose: 'report_modules', subject: reportId, requester_id: asker.accountId },
+      ]);
+    });
+
+    it('lists it on A-07 while it runs, with the organization and its reference', async () => {
+      const running = objectsOf<LogEntry & { origin: string }>(
+        await http().get('/api/v1/admin/support-access/with-requests').set(colleague.cookie).expect(200),
+      );
+      expect(running).toContainEqual(
+        expect.objectContaining({ id: given, organizationName: ALFA.name, ticketReference: reference, origin: 'support_request' }),
+      );
+      expect(await logEntry(colleague, given)).toMatchObject({ origin: 'support_request', requesterEmail: administrator.email });
+    });
+
+    it('lists every grant and every read to the organization’s administrator, and to nobody else', async () => {
+      const history = objectsOf<LogEntry>(
+        await http().get('/api/v1/support-access/history?onpage=100').set(administrator.authorization).expect(200),
+      );
+      const entry = history.find((row) => row.id === given);
+      expect(entry?.accesses.map((access) => [access.purpose, access.operatorEmail])).toEqual([
+        ['reports', colleague.email],
+        ['report_modules', asker.email],
+      ]);
+      expect(history.find((row) => row.id === first)?.accesses).toHaveLength(4);
+
+      expect(typeOf(await http().get('/api/v1/support-access/history').set(editor.authorization).expect(403))).toBe(
+        INSUFFICIENT_ROLE(),
+      );
+      const fromBeta = objectsOf<LogEntry>(
+        await http().get('/api/v1/support-access/history').set(stranger.authorization).expect(200),
+      );
+      expect(fromBeta).toEqual([]);
+    });
+
+    it('ends when the organization’s administrator says so, and nothing more is read under it', async () => {
+      await answer(administrator, given, 'end').expect(204);
+      expect(typeOf(await underGrant(colleague, alfaId, given).expect(403))).toBe(REQUIRED());
+      expect((await shown(editor)).active).toEqual([]);
+      const running = objectsOf<{ id: string }>(
+        await http().get('/api/v1/admin/support-access/with-requests').set(colleague.cookie).expect(200),
+      );
+      expect(running.map((entry) => entry.id)).not.toContain(given);
+    });
   });
 });

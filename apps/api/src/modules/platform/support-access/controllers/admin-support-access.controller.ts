@@ -83,6 +83,30 @@ export class AdminSupportAccessController {
     });
   }
 
+  @Get('with-requests')
+  @RequiresAdminPermission(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST)
+  @ApiOperation({
+    summary: 'Running support access an organization gave with a request to support',
+    description:
+      'Task 238. Every grant an Organization Administrator gave as they wrote to support that is running now, newest ' +
+      'first, across organizations — each opens the one report it names, read-only, to any operator who may read under ' +
+      'a grant. Read through the cross-tenant role, which is itself recorded in the support access log.',
+  })
+  @ApiListResponse(SupportAccessLogEntryResponseDto, {
+    status: 200,
+    description: 'The running grants given with a request.',
+  })
+  @ApiResponse(SIGNED_OUT)
+  @ApiResponse(NOT_PLATFORM_ADMINISTRATOR)
+  async grantsWithRequests(): Promise<ResultListDto<SupportAccessLogEntryResponseDto>> {
+    const entries = await this.supportAccess.grantsWithRequests();
+    return new ResultListDto({
+      objects: entries.map((entry) => new SupportAccessLogEntryResponseDto(entry)),
+      total: entries.length,
+      totalpages: 1,
+    });
+  }
+
   @Post()
   @RequiresAdminPermission(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST)
   @HttpCode(201)

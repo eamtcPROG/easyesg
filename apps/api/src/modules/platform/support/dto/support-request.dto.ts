@@ -1,7 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsEmpty, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
+import { IsBoolean, IsEmail, IsEmpty, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { SUPPORT_ATTACHMENT_MAX_FILES } from '@easyesg/validation';
+import { FormBoolean } from '@api/app/decorators/form-boolean.decorator';
 import { Trim } from '@api/app/decorators/trim.decorator';
 import {
   SUPPORT_BROWSER_MAX_LENGTH,
@@ -86,6 +87,17 @@ export class SubmitSupportRequestDto {
   @ValidateIf(presentOrNull)
   @IsUUID()
   reportId?: string;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      'Let support read the named report, read-only, for 24 hours from sending (task 238) — an Organization ' +
+      'Administrator’s alone, and only with `reportId`. As a multipart part, `true` or `false`. Ignored with no session.',
+  })
+  @ValidateIf(presentOrNull)
+  @FormBoolean()
+  @IsBoolean()
+  grantSupportAccess?: boolean;
 
   @ApiPropertyOptional({
     maxLength: SUPPORT_BROWSER_MAX_LENGTH,

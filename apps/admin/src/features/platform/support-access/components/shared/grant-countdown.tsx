@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { useTranslations } from 'use-intl';
-import { minutesLeft } from '../../tools/countdown';
+import { COUNTDOWN_UNIT, countdownOf } from '../../tools/countdown';
 
 /** Re-read every quarter minute: often enough that the whole minute shown is never more than 15 seconds stale. */
 const COUNTDOWN_TICK_MS = 15 * 1000;
@@ -31,5 +31,13 @@ export function GrantCountdown({ expiresAt }: { readonly expiresAt: number }) {
   const t = useTranslations('platform.supportAccess.inProgress');
   const now = useNow(COUNTDOWN_TICK_MS);
 
-  return <span role="timer">{t('minutesLeft', { minutes: minutesLeft({ expiresAt, now }) })}</span>;
+  const left = countdownOf({ expiresAt, now });
+
+  return (
+    <span role="timer">
+      {left.unit === COUNTDOWN_UNIT.HOURS
+        ? t('hoursLeft', { hours: left.value })
+        : t('minutesLeft', { minutes: left.value })}
+    </span>
+  );
 }

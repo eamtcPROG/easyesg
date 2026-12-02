@@ -18,10 +18,12 @@ import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonom
 import { CalculatorModule } from '@api/modules/core/calculator/calculator.module';
 import { MeteringModule } from '@api/modules/platform/metering/metering.module';
 import { TaxonomyModule } from '@api/modules/platform/taxonomy/taxonomy.module';
+import { SUPPORT_ACCESS_GRANTS, type SupportAccessGrants } from '@api/contracts/support-access-grants.port';
 import { SUPPORT_TICKETS } from '@api/contracts/support-tickets.port';
 import { HmacAttachmentLinks } from '@api/infrastructure/adapters/attachment-link/hmac-attachment-links';
 import { MalwareScannerModule } from '@api/infrastructure/adapters/malware-scanner/malware-scanner.module';
 import { ObjectStorageModule } from '@api/infrastructure/adapters/object-storage/object-storage.module';
+import { SupportAccessGrantsRepository } from '@api/infrastructure/persistence/platform/support-access-grants.repository';
 import { SupportRequestStoreRepository } from '@api/infrastructure/persistence/platform/support-request-store.repository';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
 import { ScanSupportAttachmentsHandler } from './consumers/scan-support-attachments.handler';
@@ -88,6 +90,9 @@ const httpProviders: Provider[] = [
   SupportAttachmentService,
   SupportTicketsService,
   { provide: SUPPORT_TICKETS, useExisting: SupportTicketsService },
+  // Task 238: the grant a member gives with a request is the log's row, written here on the request's own transaction —
+  // provided by this module because `platform/support-access` imports this one, and the reverse would be a cycle.
+  { provide: SUPPORT_ACCESS_GRANTS, useClass: SupportAccessGrantsRepository },
   {
     provide: SubmitSupportRequest,
     inject: [
@@ -99,6 +104,7 @@ const httpProviders: Provider[] = [
       REPORT_CONTEXTS,
       OBJECT_STORAGE,
       OBJECT_REMOVAL,
+      SUPPORT_ACCESS_GRANTS,
     ],
     useFactory: (
       store: SupportRequestStore,
@@ -109,6 +115,7 @@ const httpProviders: Provider[] = [
       reports: ReportContexts,
       storage: ObjectStorage,
       removal: ObjectRemoval,
+      grants: SupportAccessGrants,
     ) =>
       new SubmitSupportRequest(
         store,
@@ -119,6 +126,7 @@ const httpProviders: Provider[] = [
         reports,
         { put: (input) => storage.put(input), remove: (input) => removal.remove(input) },
         randomUUID,
+        grants,
       ),
   },
   {

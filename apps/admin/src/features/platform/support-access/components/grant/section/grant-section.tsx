@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
-import { SUPPORT_ACCESS_STATE } from '@easyesg/contracts';
+import { API_OUTCOME, SUPPORT_ACCESS_STATE } from '@easyesg/contracts';
 import { Panel } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import { REALM_READ } from '~/realm/tools/realm-read';
-import { supportAccessLogQuery } from '../../../queries/support-access';
-import { readLogOutcome } from '../../../tools/support-access-read';
+import { grantsWithRequestsQuery, supportAccessLogQuery } from '../../../queries/support-access';
+import { mayReadUnder, readLogOutcome } from '../../../tools/support-access-read';
 import {
   firstLogPageOf,
   withGrant,
@@ -29,6 +29,9 @@ import { GrantStep } from '../regions/grant-step';
  * says it ended, and one that is not on the page or not this operator's says it is not in progress — the api refuses
  * the reads in both cases whatever this region draws.
  *
+ * **Since task 238 a grant given with a request to support opens here too**, to any operator — found among the running
+ * ones *Granted with a request* read, since it may sit past the log's first page.
+ *
  * Loading and the screen's refusals are the in-progress region's to draw; this draws nothing until that read has
  * answered.
  */
@@ -44,14 +47,17 @@ export function GrantSection({
   const t = useTranslations('platform.supportAccess.grant');
   const view = firstLogPageOf(search);
   const query = useQuery(supportAccessLogQuery(view));
+  const withRequests = useQuery(grantsWithRequestsQuery());
 
   if (search.request === undefined || query.data === undefined) return null;
   const read = readLogOutcome({ outcome: query.data, view });
   if (read.kind !== REALM_READ.READY) return null;
 
   const close = () => onSearchChange(withGrant(search, null));
-  const entry = read.page.rows.find((row) => row.id === search.request);
-  if (entry === undefined || entry.requesterId !== operatorId) return <GrantGone onClose={close} />;
+  // Task 238: a grant given with a request may sit past the log's first page; *Granted with a request* read it.
+  const given = withRequests.data?.status === API_OUTCOME.Ok ? withRequests.data.value.items : [];
+  const entry = [...read.page.rows, ...given].find((row) => row.id === search.request);
+  if (entry === undefined || !mayReadUnder({ entry, operatorId })) return <GrantGone onClose={close} />;
   if (entry.state !== SUPPORT_ACCESS_STATE.ACTIVE || entry.expiresAt === null) return <GrantEnded onClose={close} />;
 
   const grant = { organizationId: entry.organizationId, requestId: entry.id };

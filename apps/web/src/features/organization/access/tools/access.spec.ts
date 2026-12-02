@@ -101,6 +101,7 @@ describe('access · the URL', () => {
         page: '3',
         onpage: '50',
         q: ' popescu ',
+        grants: '2',
       }),
     ).toEqual({
       role: MEMBERSHIP_ROLE.VIEWER,
@@ -110,6 +111,7 @@ describe('access · the URL', () => {
       page: 3,
       pageSize: 50,
       q: 'popescu',
+      grants: 2,
     });
   });
 
@@ -132,10 +134,16 @@ describe('access · the URL', () => {
   });
 
   it('round-trips a non-default view', () => {
-    const chosen = view({ role: MEMBERSHIP_ROLE.EDITOR, page: 2, sort: ACCESS_SORT.STANDING });
+    const chosen = view({ role: MEMBERSHIP_ROLE.EDITOR, page: 2, sort: ACCESS_SORT.STANDING, grants: 3 });
     const query = Object.fromEntries(new URLSearchParams(accessViewQuery(chosen)));
 
     expect(readAccessView(query)).toEqual(chosen);
+  });
+
+  it('reads a page of support access that is not a positive number as the first (task 238)', () => {
+    expect(readAccessView({ grants: '0' }).grants).toBe(1);
+    expect(readAccessView({ grants: 'two' }).grants).toBe(1);
+    expect(readAccessView({ grants: '4' }).grants).toBe(4);
   });
 
   it('keeps "any" out of the query, since it is the default', () => {

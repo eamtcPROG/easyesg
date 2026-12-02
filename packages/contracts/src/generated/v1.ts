@@ -1955,6 +1955,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/support-access/with-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Running support access an organization gave with a request to support
+         * @description Task 238. Every grant an Organization Administrator gave as they wrote to support that is running now, newest first, across organizations — each opens the one report it names, read-only, to any operator who may read under a grant. Read through the cross-tenant role, which is itself recorded in the support access log.
+         */
+        get: operations["AdminSupportAccessController_grantsWithRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/organizations/{organizationId}/support-access/{requestId}/end": {
         parameters: {
             query?: never;
@@ -2055,6 +2075,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/support-access/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every support-access request and grant, with every read made under it
+         * @description S-16’s Support access (task 238). Newest first: a Platform Administrator’s requests and the grants an Organization Administrator gave with a request to support, each with its state, how it ended, and every read support made under it — the operator, what was opened and when.
+         */
+        get: operations["OrganizationSupportAccessController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support-access/{requestId}/grant": {
         parameters: {
             query?: never;
@@ -2106,7 +2146,7 @@ export interface paths {
         put?: never;
         /**
          * End running support access
-         * @description The grant stops at once, before its 60 minutes; the operator can read nothing more under it.
+         * @description The grant stops at once, before its 60 minutes — or its 24 hours, for one given with a request to support — and support can read nothing more under it.
          */
         post: operations["OrganizationSupportAccessController_end"];
         delete?: never;
@@ -6303,6 +6343,17 @@ export interface components {
         ExportLanguagesResponseDto: {
             languages: components["schemas"]["ExportLanguageDto"][];
         };
+        SupportAccessReportResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description The entity the request named, as it was when sent; null where the reader cannot see the request. */
+            entityName: string | null;
+            /**
+             * @description The fiscal year the request named.
+             * @example 2026
+             */
+            fiscalYear: number | null;
+        };
         SupportAccessDecisionResponseDto: {
             /** @enum {string} */
             kind: "grant" | "decline" | "end";
@@ -6327,25 +6378,37 @@ export interface components {
             purpose: "reports" | "report_modules" | "report_module";
             /** @description The report read, or the report and module as `<report id>/<module>`. Null for the list. */
             subject: string | null;
+            /**
+             * Format: email
+             * @description The Platform Administrator who read (task 238); null for an operator account since removed.
+             */
+            operatorEmail: string | null;
             /** @description Unix epoch milliseconds. */
             occurredAt: number;
         };
         SupportAccessLogEntryResponseDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description operator_request — a Platform Administrator asked and the organization answered: 60 minutes, every report; support_request — an Organization Administrator gave it with a request to support: 24 hours, one report (task 238).
+             * @enum {string}
+             */
+            origin: "operator_request" | "support_request";
             /** Format: uuid */
             organizationId: string;
             /**
              * Format: email
-             * @description The Platform Administrator who asked — the address the organization is shown. Null for an operator account since removed.
+             * @description The Platform Administrator who asked — the address the organization is shown — or, for a grant given with a request, the Organization Administrator who gave it. Null for an account since removed.
              */
             requesterEmail: string | null;
             /** @example SR-000042 */
             ticketReference: string;
-            /** @description Why access is asked for, as the operator wrote it for the organization. */
-            reason: string;
+            /** @description Why access is asked for, as the operator wrote it for the organization; null for a grant given with a request. */
+            reason: string | null;
+            /** @description The one report a grant given with a request opens; null for an operator’s, which opens every report. */
+            report: components["schemas"]["SupportAccessReportResponseDto"] | null;
             /**
-             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its 60 minutes; declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its 60 minutes ran out.
+             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its time (60 minutes, or 24 hours for a grant given with a request); declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its time ran out.
              * @enum {string}
              */
             state: "awaiting" | "active" | "declined" | "lapsed" | "ended" | "expired";
@@ -6355,11 +6418,11 @@ export interface components {
             lapsesAt: number;
             /** @description Unix epoch milliseconds when the organization granted it; null for a request never granted. */
             grantedAt: number | null;
-            /** @description Unix epoch milliseconds when the grant’s 60 minutes run out; null for a request never granted. */
+            /** @description Unix epoch milliseconds when the grant runs out — 60 minutes, or 24 hours for one given with a request; null for a request never granted. */
             expiresAt: number | null;
             /**
              * Format: uuid
-             * @description The Platform Administrator who asked.
+             * @description The Platform Administrator who asked, or the Organization Administrator who gave a grant with a request.
              */
             requesterId: string;
             /** @example Lactate Nord SA */
@@ -6401,19 +6464,26 @@ export interface components {
         SupportAccessRequestResponseDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description operator_request — a Platform Administrator asked and the organization answered: 60 minutes, every report; support_request — an Organization Administrator gave it with a request to support: 24 hours, one report (task 238).
+             * @enum {string}
+             */
+            origin: "operator_request" | "support_request";
             /** Format: uuid */
             organizationId: string;
             /**
              * Format: email
-             * @description The Platform Administrator who asked — the address the organization is shown. Null for an operator account since removed.
+             * @description The Platform Administrator who asked — the address the organization is shown — or, for a grant given with a request, the Organization Administrator who gave it. Null for an account since removed.
              */
             requesterEmail: string | null;
             /** @example SR-000042 */
             ticketReference: string;
-            /** @description Why access is asked for, as the operator wrote it for the organization. */
-            reason: string;
+            /** @description Why access is asked for, as the operator wrote it for the organization; null for a grant given with a request. */
+            reason: string | null;
+            /** @description The one report a grant given with a request opens; null for an operator’s, which opens every report. */
+            report: components["schemas"]["SupportAccessReportResponseDto"] | null;
             /**
-             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its 60 minutes; declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its 60 minutes ran out.
+             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its time (60 minutes, or 24 hours for a grant given with a request); declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its time ran out.
              * @enum {string}
              */
             state: "awaiting" | "active" | "declined" | "lapsed" | "ended" | "expired";
@@ -6423,14 +6493,55 @@ export interface components {
             lapsesAt: number;
             /** @description Unix epoch milliseconds when the organization granted it; null for a request never granted. */
             grantedAt: number | null;
-            /** @description Unix epoch milliseconds when the grant’s 60 minutes run out; null for a request never granted. */
+            /** @description Unix epoch milliseconds when the grant runs out — 60 minutes, or 24 hours for one given with a request; null for a request never granted. */
             expiresAt: number | null;
         };
         OrganizationSupportAccessResponseDto: {
             /** @description Requests waiting for an answer, newest first — for an Organization Administrator, who answers them; empty for any other member. */
             awaiting: components["schemas"]["SupportAccessRequestResponseDto"][];
-            /** @description Access running now, which every member is shown; null when none is. */
-            active: components["schemas"]["SupportAccessRequestResponseDto"] | null;
+            /** @description Every grant running now, which every member is shown, newest first — an operator’s, and since task 238 those given with a request to support. Empty when none is. */
+            active: components["schemas"]["SupportAccessRequestResponseDto"][];
+        };
+        OrganizationSupportAccessEntryResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description operator_request — a Platform Administrator asked and the organization answered: 60 minutes, every report; support_request — an Organization Administrator gave it with a request to support: 24 hours, one report (task 238).
+             * @enum {string}
+             */
+            origin: "operator_request" | "support_request";
+            /** Format: uuid */
+            organizationId: string;
+            /**
+             * Format: email
+             * @description The Platform Administrator who asked — the address the organization is shown — or, for a grant given with a request, the Organization Administrator who gave it. Null for an account since removed.
+             */
+            requesterEmail: string | null;
+            /** @example SR-000042 */
+            ticketReference: string;
+            /** @description Why access is asked for, as the operator wrote it for the organization; null for a grant given with a request. */
+            reason: string | null;
+            /** @description The one report a grant given with a request opens; null for an operator’s, which opens every report. */
+            report: components["schemas"]["SupportAccessReportResponseDto"] | null;
+            /**
+             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its time (60 minutes, or 24 hours for a grant given with a request); declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its time ran out.
+             * @enum {string}
+             */
+            state: "awaiting" | "active" | "declined" | "lapsed" | "ended" | "expired";
+            /** @description Unix epoch milliseconds when the request was raised. */
+            requestedAt: number;
+            /** @description Unix epoch milliseconds when an unanswered request stops waiting — 24 hours after it was raised. */
+            lapsesAt: number;
+            /** @description Unix epoch milliseconds when the organization granted it; null for a request never granted. */
+            grantedAt: number | null;
+            /** @description Unix epoch milliseconds when the grant runs out — 60 minutes, or 24 hours for one given with a request; null for a request never granted. */
+            expiresAt: number | null;
+            /** @description The organization’s answer, where one came before the request lapsed; a grant given with a request is its own. */
+            decision: components["schemas"]["SupportAccessDecisionResponseDto"] | null;
+            /** @description The end that came while the grant was running, from either realm. */
+            ended: components["schemas"]["SupportAccessDecisionResponseDto"] | null;
+            /** @description Every read made under the grant, oldest first: the operator, what was opened and when. */
+            accesses: components["schemas"]["SupportAccessAccessResponseDto"][];
         };
         AdminChallengeResponseDto: {
             /**
@@ -7981,6 +8092,8 @@ export interface components {
              * @description The report a signed-in member’s question is about (task 236) — optional; it must be one the active organization holds. Ignored with no session.
              */
             reportId?: string;
+            /** @description Let support read the named report, read-only, for 24 hours from sending (task 238) — an Organization Administrator’s alone, and only with `reportId`. As a multipart part, `true` or `false`. Ignored with no session. */
+            grantSupportAccess?: boolean;
             /**
              * @description The browser the request was written in, as its name, major version and operating system (task 236) — a summary the web makes of the User-Agent, which itself is kept nowhere.
              * @example Chrome 141 · Windows
@@ -12290,6 +12403,46 @@ export interface operations {
             };
         };
     };
+    AdminSupportAccessController_grantsWithRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The running grants given with a request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["SupportAccessLogEntryResponseDto"][];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required), or its lifetimes ran out (problem type session-expired). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator’s role is not platform_administrator (problem type insufficient-role), or a write came from an origin other than the console’s. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     SupportAccessGrantController_end: {
         parameters: {
             query?: never;
@@ -12526,6 +12679,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
                         object?: components["schemas"]["OrganizationSupportAccessResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    OrganizationSupportAccessController_history: {
+        parameters: {
+            query?: {
+                /** @description Rows per page, default 25. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of the organization’s support access. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["OrganizationSupportAccessEntryResponseDto"][];
                     };
                 };
             };

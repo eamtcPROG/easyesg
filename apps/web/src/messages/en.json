@@ -1546,7 +1546,60 @@
           "body": "Every person with access and every pending invitation holds a seat — invitations whose link has expired included, until you withdraw them. To invite someone, close this window and withdraw an invitation or remove someone’s access from the list."
         }
       },
-      "searchLabel": "Search by name or email"
+      "searchLabel": "Search by name or email",
+      "support": {
+        "heading": "Support access",
+        "lede": "Each time EasyESG support was let into your reports, read-only, and everything it opened while it could.",
+        "operatorRequest": "{operator} asked, citing {reference}",
+        "withRequest": "{member} gave it with the request {reference}",
+        "unknownPerson": "An account that no longer exists",
+        "opens": "Opens",
+        "scope": {
+          "every": "Every report",
+          "one": "{entity} · {year}",
+          "unnamed": "One report"
+        },
+        "reason": "Reason",
+        "when": "When",
+        "states": {
+          "awaiting": "Waiting for an answer",
+          "active": "Running",
+          "declined": "Declined",
+          "lapsed": "Not answered",
+          "ended": "Ended early",
+          "expired": "Ran out"
+        },
+        "times": {
+          "asked": "Asked {time}.",
+          "granted": "Granted {time}.",
+          "runsUntil": "Ends by itself {time}, {left}.",
+          "ended": "Ended {time}.",
+          "expired": "Ended by itself {time}."
+        },
+        "reads": {
+          "heading": "{count, plural, one {What support opened — one screen} other {What support opened — # screens}}",
+          "none": "Support opened nothing under it.",
+          "entry": "{operator} — {what}, {time}",
+          "unknownOperator": "An EasyESG administrator",
+          "what": {
+            "reports": "the list of reports",
+            "report_modules": "the report’s sections",
+            "report_module": "one section",
+            "section": "section {module}"
+          }
+        },
+        "loading": "Loading support access…",
+        "empty": {
+          "title": "Support has never been let in",
+          "body": "When you let support read your reports — answering their request, or with a request of your own — it is listed here with everything opened under it.",
+          "action": "Write to support"
+        },
+        "unavailable": {
+          "title": "Support access could not be loaded",
+          "body": "The people above are up to date; only this list could not be fetched. Try again in a few moments.",
+          "retry": "Try again"
+        }
+      }
     },
     "wizard": {
       "title": "Report",
@@ -2440,6 +2493,11 @@
     "unreachable": {
       "title": "Your answer did not reach EasyESG",
       "body": "Your choice could not be recorded, so the request is unchanged. Try again in a few moments."
+    },
+    "withRequest": {
+      "title": "EasyESG support can read {report} now",
+      "titleUnnamed": "EasyESG support can read one of your reports now",
+      "report": "{entity} · {year}"
     }
   },
   "notifications": {
@@ -2921,6 +2979,11 @@
       "saved": {
         "title": "Saved",
         "aside": "Kept on your account"
+      },
+      "supportAccess": {
+        "title": "Let support see your screen",
+        "body": "Read-only, for 24 hours, one report you choose. Every screen support opens is recorded and listed for you afterwards.",
+        "action": "Grant temporary access"
       }
     },
     "article": {
@@ -3037,7 +3100,8 @@
         "title": "Your request was sent",
         "body": "Its reference is {reference}. We reply by email; if you write again about the same problem, quote the reference.",
         "action": "Back to the help centre",
-        "files": "We check the files you attached for malware before support can open them; a file that fails the check never reaches them, and the copy sent to you says which."
+        "files": "We check the files you attached for malware before support can open them; a file that fails the check never reaches them, and the copy sent to you says which.",
+        "access": "Support can open the report you named, read-only, for the next 24 hours. Everything they open is listed on Users & access, where you can end access sooner."
       },
       "back": "Back to the help centre",
       "unreachable": {
@@ -3088,6 +3152,12 @@
           "tooMany": "{name} was not added: a request can carry at most five files. Remove one to make room for it.",
           "tooLarge": "{name} was not added: a request’s files can come to at most 20 MB together. Remove one, or send it in a request of its own."
         }
+      },
+      "access": {
+        "label": "Let support open this report, read-only, for 24 hours",
+        "help": "They see the figures and findings in {report} and nothing else. Every screen they open is recorded and listed for you on Users & access. Access ends by itself; you can end it sooner there.",
+        "report": "{entity} · {year}",
+        "unavailable": "Choose a report above first: access opens one report and no other."
       }
     },
     "language": {

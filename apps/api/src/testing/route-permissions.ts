@@ -280,6 +280,7 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // tenant surface below, and a grant-scoped read admits only the operator the grant was given to.
   'GET /admin/support-access': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_READ),
   'POST /admin/support-access': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST),
+  'GET /admin/support-access/with-requests': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST),
   'POST /admin/organizations/:organizationId/support-access/:requestId/end': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST),
   'GET /admin/organizations/:organizationId/support-access/:requestId/reports': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST),
   'GET /admin/organizations/:organizationId/support-access/:requestId/reports/:reportId/modules':
@@ -446,6 +447,7 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // EasyESG holds access right now — the banner is everyone's — and only an Organization Administrator
   // answers a request or ends running access, because consent is the organization's to give.
   'GET /support-access': ALL_MEMBERS,
+  'GET /support-access/history': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /support-access/:requestId/grant': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /support-access/:requestId/decline': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /support-access/:requestId/end': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,

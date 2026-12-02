@@ -52,6 +52,32 @@ export class SupportModuleUnknownError extends DomainError {
 }
 
 /**
+ * Support access given with no report named (task 238; §12.5.6's task-238 row (5)): a grant with a request opens one
+ * report, so one is required. Nothing was recorded.
+ */
+export class SupportAccessWithoutReportError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('platform.support.access_without_report');
+  }
+}
+
+/**
+ * Support access given by a member who is not an Organization Administrator (task 238; the task-227 row (15)'s
+ * *declined: any member*). Nothing was recorded — the reader is told to send it without access.
+ */
+export class SupportAccessNotAdministratorError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.InsufficientRole;
+  readonly status = 403;
+
+  constructor() {
+    super('platform.support.access_not_administrator');
+  }
+}
+
+/**
  * No readable platform status is in force (task 233; §12.5.6's task-233 row (5)). S-32 leaves its card out rather than
  * guess one; the way out is an operator's, publishing a status on A-24.
  */

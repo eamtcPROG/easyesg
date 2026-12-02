@@ -22,6 +22,8 @@ const request: SupportAccessRequestRecord = {
   organizationId: 'organization-1',
   requesterId: 'operator-1',
   requesterEmail: 'ana@easyesg.md',
+  origin: 'operator_request',
+  report: null,
   ticketReference: 'SUP-4417',
   reason: 'Scope 2 missing after recalculation',
   requestedAt,

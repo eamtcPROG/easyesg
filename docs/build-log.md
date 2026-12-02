@@ -37592,3 +37592,97 @@ a link lasts seven days; five files of eight kinds read from their bytes, 20 MB 
 - `gates:clean` and the reviews: not a Stage's end, since Stage 4 still holds tasks 238 onward.
 - `pnpm e2e` whole a second time after the DTO fix. The fix reaches one route, and every suite that sends to it ran
   again.
+
+## Task 238 — Support access granted with the request · 2026-12-02
+
+An Organization Administrator writing to support (S-34) may now let support open the report the request names,
+read-only, for 24 hours, under the request's reference. Any support operator may read under such a grant, every read is
+logged naming the operator, and the organization sees every grant and every read on S-16. Three answers from the owner,
+each the recommended option, and what followed from the sources, are `architecture.md` §12.5.6's task-238 row: (1) any
+operator holding the support-access permission reads; (2) S-16 lists every grant of both kinds with its reads, FR-79
+behaviour 6 amended, which reverses 182/152; (3) A-07 lists the running ones. FR-77, FR-78, FR-79 and FR-212, UC-85,
+and S-16, S-32, S-34 and A-07 in `design_spec.md` were amended in the same change.
+
+### What landed
+
+- **A grant is a row of its own kind** (`report_grant`, migration `1795219200000-support-access-with-request`): its
+  requester and actor are the member who gave it, its ticket the request's `SR-` reference, and a new `report_id`
+  names the one report. The row-shape check and the organization's insert policy admit it only as the bound member, in
+  the organization realm, with a report; the select policy now shows the organization `access` and `report_grant`
+  rows, never an acquisition. `identity.support_request.grants_support_access` records it for the mail. The revert is
+  lossy and says so: it deletes the grants and the rows against them (`deleteReportGrantRows`, a data step with its
+  case in `migration-data-steps.e2e-spec.ts`).
+- **The grant is written after the request is recorded, on the request's tenant transaction**, through
+  `SUPPORT_ACCESS_GRANTS` (`contracts/support-access-grants.port.ts`), provided by `SupportModule` with the adapter in
+  `infrastructure/persistence/platform/`. The port sits in `contracts/` because `SupportAccessModule` already imports
+  `SupportModule`; the reverse import would be a cycle. A grant that fails leaves a request no read can use, never a
+  grant with no request. `SubmitSupportRequest` refuses the switch from anyone but an Organization Administrator (403
+  `insufficient-role`) and without a report (400 `validation-failed`), before anything is stored.
+- **The fold**: `givenWithRequest` reads such a row as granted at its own instant, running for
+  `SUPPORT_ACCESS_WITH_REQUEST_MS`; `supportAccessPermitsOperator` lets any operator read under it. A read names its
+  report, and `ReadUnderSupportAccess` refuses another report with `support-access-required`; the list read is
+  narrowed to the grant's report. The access row's requester is now the operator who read.
+- **Reads**: `GET /support-access` answers `active` as a list, since several may run at once. `GET
+  /support-access/history` (an Organization Administrator's, paged) is S-16's. `GET /admin/support-access/with-requests`
+  is A-07's, through `esg_admin_ro` with the acquisition logged first. Each request carries `origin`, `report` and a
+  nullable `reason`; each access, `operatorEmail`. The contract grew from 188 to 190 paths.
+- **Mail**: both mails say access was given — support's that it opens under *Support access* in the console, the
+  sender's copy that it can be ended sooner from *Users & access* — under `supportAccess` in each locale.
+- **Web**: S-34's switch beneath the question (`form/access-choice.tsx`), an Organization Administrator's alone,
+  unavailable until a report is chosen, on when S-32's *Grant temporary access* opened the form (`?access=1`,
+  `lib/help-contact-access.ts`), held beside the fields so the draft never keeps it, and said in the sent state.
+  S-32's *Let support see your screen* (`rail/let-support-see.tsx`). S-16's *Support access* region
+  (`organization/access/components/support/`), under its own Suspense like the reminder, paged by `?grants=` in
+  `AccessView`, each entry with its reads and *End access* while it runs. The banner draws one per running grant and
+  names a request grant by its report.
+- **Console**: A-07's *Granted with a request* (`with-request/`), any operator's to open and end; the in-progress
+  region keeps operator requests; the grant section finds a request grant among the running ones and lets any operator
+  through (`mayReadUnder`); the log record names the origin; the countdown counts hours past two.
+
+### Derived, and said so in the row
+
+- **The mail says *for 24 hours from sending*, not a time.** No mail template formats a date yet, and the reader's
+  zone is not the recipient's.
+- **The console names a request grant's report by id alone.** `esg_admin_ro` reads neither the request's recorded
+  report nor the entity; widening that role for a label was not worth a grant.
+- **S-34's switch is the inventory's Checkbox**, where artboard 04 draws a toggle: §11.5 lists a Switch that
+  `packages/ui` has not built, and a boolean choice is the checkbox's anatomy. Building the Switch is left to its first
+  screen that needs more than this.
+- **A-07's *Granted with a request* polls only while one runs**, as the log does, since each read of it is a logged
+  acquisition; a grant newly given appears on the next focus or navigation.
+
+### Found on the way
+
+- **The existing consent e2e asserted the organization could never read an access row.** That is what this task
+  amends (FR-79 behaviour 6), so its expected kinds now include `access`, with the reason beside it.
+- I searched for other readers of `OrganizationSupportAccess.active` as a single value: the banner section, its
+  e2e and the read use case's spec were the three, all moved to the list. I searched the api for other constructors of
+  `SupportAccessRequestRecord` and `SupportAccessAccessRecord`: the three fakes and seven specs, all given the new
+  fields.
+
+### Read against
+
+- `one-idea-per-file` and `one-kind-per-folder`: S-16's region is `support/` with `section/ · list/ · states/ ·
+  shared/`, its namespace once in `shared/`, its page size and two pure helpers in `tools/support-access-history.ts`
+  with a spec; A-07's is `with-request/` with `section/ · list/`.
+- `vercel-react-best-practices`: the region's three reads and each entry's two run in parallel; the region streams
+  under its own boundary; the pager gets the view and a total, its labels memoized as the centre's are. *End access* is
+  `features/support-access`'s own control, imported rather than copied.
+
+### Verified
+
+- **api**: `pnpm --filter @easyesg/api test` — 407 suites green, the new use cases' specs and the request-grant
+  cases of `read-under-support-access` among them. `pnpm e2e` — 101 suites, 2,658 tests, `support-access.e2e-spec.ts`'s
+  task-238 block included; `pnpm e2e:worker` — 27; `pnpm migrations:check` — 69 invariants, both stacks;
+  `pnpm openapi:check` — 190 paths, after staging the regenerated contract (the gate diffs against the index).
+  No unhandled rejection or Nest dependency warning in either run's output.
+- **admin**: `pnpm --filter @easyesg/admin test` — 497; `pnpm routes:check`; `pnpm e2e:web --project admin` green.
+- **web**: `pnpm --filter @easyesg/web test` green; `pnpm e2e:web --project identity --project expansion` — 447 of
+  448 on the first run. The one failure was S-34's member journey (`e2e/web/help.spec.ts`), whose exact list of S-32's
+  section headings now meets *Lăsați echipa de suport să vadă ce vedeți* for an Organization Administrator — the
+  section this task adds, so the expectation moved, not the product. The help file rerun alone: 19 of 19. The web
+  server's log carries the known *destination stream closed early* lines (digest 3090537951), nothing new.
+- **packages**: `@easyesg/i18n` — 186; `@easyesg/contracts` typechecks against the regenerated `v1.ts`.
+- **Anything**: `pnpm lint`, each workspace's `typecheck`, `pnpm docs:check` (48 claims, after three counts moved).
+- **Skipped**: `pnpm gates:clean` and the three review agents — task 238 does not end Stage 4, where 239 and 263
+  remain. CI runs the rest on the push.

@@ -649,7 +649,8 @@
         "formerOperator": "Cerut de un cont de operator eliminat",
         "read": "Citiți rapoartele",
         "end": "Încheiați accesul",
-        "endProblemTitle": "Accesul nu a fost încheiat"
+        "endProblemTitle": "Accesul nu a fost încheiat",
+        "hoursLeft": "{hours, plural, one {# oră rămasă} few {# ore rămase} other {# de ore rămase}}"
       },
       "grant": {
         "region": "Rapoartele organizației, doar citire",
@@ -716,8 +717,20 @@
             "report_modules": "Modulele unui raport",
             "report_module": "Valorile unui modul"
           },
-          "module": "{purpose} · modulul {module}"
+          "module": "{purpose} · modulul {module}",
+          "origin": "Proveniență",
+          "origins": {
+            "operator_request": "Cerut de un operator și acceptat de organizație",
+            "support_request": "Acordat de organizație odată cu o cerere de asistență"
+          }
         }
+      },
+      "withRequest": {
+        "region": "Acces acordat odată cu o cerere de asistență",
+        "title": "Acordat odată cu o cerere",
+        "empty": "Nicio organizație nu a acordat acces odată cu o cerere de asistență care să fie activ acum.",
+        "givenBy": "Acordat de {email} odată cu cererea {reference}, pentru raportul ales de organizație",
+        "read": "Deschideți raportul"
       }
     },
     "identityProviders": {

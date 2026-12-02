@@ -601,6 +601,8 @@ test.describe('S-34, writing to support', () => {
       'Răsfoiți după ce aveți de făcut',
       ASKED_MOST,
       'Întrebați o persoană',
+      // An Organization Administrator may let support see the report they name (task 238).
+      'Lăsați echipa de suport să vadă ce vedeți',
       PLATFORM_STATUS,
       TAKE_AWAY,
       NOTHING_ANSWERED,

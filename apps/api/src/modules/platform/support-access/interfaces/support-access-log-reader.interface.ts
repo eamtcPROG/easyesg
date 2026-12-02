@@ -31,4 +31,10 @@ export interface SupportAccessLogReader {
     readonly take: number;
     readonly skip: number;
   }): Promise<SupportAccessLogRows>;
+
+  /**
+   * Every grant given with a support request at or after `since`, across organizations, with its ends and reads (task
+   * 238; A-07's *Granted with a request*) — `since` a grant's 24 hours back, so every one still running is among them.
+   */
+  grantsWithRequests(read: { readonly requesterId: string; readonly since: Date }): Promise<SupportAccessLogRows>;
 }

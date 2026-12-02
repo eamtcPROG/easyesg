@@ -12,8 +12,8 @@ import { HELP_CENTRE_MESSAGES } from '../shared/help-centre-messages';
  * *Ask a person* (tasks 227, 228; artboard 01) — the right-hand column's lead for a signed-in reader: who answers and in
  * what languages, what support promises, *Write to support* (S-34), and support's office hours beneath it, read from the
  * support channel (`architecture.md` §12.5.6's task-227 row (5)). Where the channel cannot be read, the promise and the
- * hours are left out, never guessed. The artboard's plan is task 240's and its *Grant temporary access* task 238's
- * (rows (5), (15)); neither is drawn before its data exists.
+ * hours are left out, never guessed. The artboard's plan is task 240's (row (5)), not drawn before its data exists; its
+ * *Grant temporary access* is `let-support-see.tsx`'s since task 238.
  */
 export async function AskAPerson({
   channel,

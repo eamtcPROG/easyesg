@@ -95,6 +95,7 @@ import { HelpSearch1794873600000 } from './1794873600000-help-search';
 import { SavedHelpArticle1794960000000 } from './1794960000000-saved-help-article';
 import { SupportRequestContext1795046400000 } from './1795046400000-support-request-context';
 import { SupportAttachment1795132800000 } from './1795132800000-support-attachment';
+import { SupportAccessWithRequest1795219200000 } from './1795219200000-support-access-with-request';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -210,4 +211,5 @@ export const migrations = [
   SavedHelpArticle1794960000000,
   SupportRequestContext1795046400000,
   SupportAttachment1795132800000,
+  SupportAccessWithRequest1795219200000,
 ];

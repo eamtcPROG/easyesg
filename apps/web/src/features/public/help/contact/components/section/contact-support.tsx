@@ -37,12 +37,15 @@ export async function ContactSupport({
   locale,
   origin,
   userAgent,
+  startsGranting,
 }: {
   readonly reader: KnownReader | null;
   readonly locale: Locale;
   /** Where the help was opened from, or `null`. */
   readonly origin: string | null;
   readonly userAgent: string | null;
+  /** Whether support access starts on, as S-32's *Grant temporary access* asks (task 238). */
+  readonly startsGranting: boolean;
 }) {
   const [t, tArticle, channel, library, reportsRead] = await Promise.all([
     getTranslations(CONTACT_MESSAGES),
@@ -79,6 +82,7 @@ export async function ContactSupport({
               browser={browserSummaryOf(userAgent)}
               articles={library.status === API_OUTCOME.Ok ? library.value.items : []}
               origin={origin}
+              startsGranting={startsGranting}
             />
           </div>
           <div className={pageStyles.rail}>

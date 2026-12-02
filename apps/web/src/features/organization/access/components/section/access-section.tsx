@@ -16,6 +16,8 @@ import { InviteMember } from '../invite/section/invite-member';
 import { RemindSection } from '../remind/section/remind-section';
 import { RemindLoading } from '../remind/states/remind-loading';
 import { SeatCounter } from '../heading/seat-counter';
+import { SupportGrantsSection } from '../support/section/support-grants-section';
+import { SupportGrantsLoading } from '../support/states/support-grants-loading';
 import { AccessPoll } from '../poll/access-poll';
 import styles from '../styles/access.module.css';
 
@@ -36,7 +38,9 @@ import styles from '../styles/access.module.css';
  * reads under its own boundary inside the provider, so the list does not wait on its reads and a
  * failure of either is the reminder's partial state rather than the screen's. **Its poll sits above the arms** (task 149,
  * `access-poll.tsx`), keyed to the session's active organization — the membership read the global tier already made
- * in this request — so an `access.changed` frame for another organization moves nothing.
+ * in this request — so an `access.changed` frame for another organization moves nothing. **Since task 238
+ * *Support access* follows the people** (`support/`): the organization's grants to support and every read under them,
+ * a region under its own boundary like the reminder, on the ready arm because only an administrator reaches it.
  */
 export async function AccessSection({
   searchParams,
@@ -97,6 +101,10 @@ export async function AccessSection({
         {/* A region of its own, under its own boundary: the list does not wait on its reads. */}
         <Suspense fallback={<RemindLoading />}>
           <RemindSection />
+        </Suspense>
+        {/* Task 238: every grant to support and every read under it, beneath the people — under its own boundary too. */}
+        <Suspense fallback={<SupportGrantsLoading />}>
+          <SupportGrantsSection view={view} />
         </Suspense>
       </AccessProvider>
     );

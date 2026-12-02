@@ -675,7 +675,7 @@ The administrative console is a separate application on a separate host, a clien
 
 ### FR-77 — No standing access to report data
 
-**Status.** Built — delivered 67.3, 67.9
+**Status.** Built — delivered 67.3, 67.9, 238
 
 **Obligation.** The system shall grant no standing Platform Administrator access to any organization's report data at any point.
 
@@ -690,9 +690,9 @@ The administrative console is a separate application on a separate host, a clien
 2. The cross-tenant role `esg_admin_ro` (`BYPASSRLS`, read-only) is used through one path. Each acquisition is logged before the read, and a read that cannot be logged is refused (§12.5.6 task-67.3 row; §7.6).
 3. A read under a grant does not use `esg_admin_ro`. It runs as `esg_app` in a `READ ONLY` transaction under the granted organization's tenant binding, so the same policies scope it as scope a member's read (§12.5.6 task-67.9 row (2)).
 4. Each read under a grant is logged before it runs (FR-79).
-5. A grant is the asking operator's alone to read under. Another operator holding no grant of their own is refused (task-67.9 row).
+5. A grant is the asking operator's alone to read under. Another operator holding no grant of their own is refused (task-67.9 row). **A grant an Organization Administrator gave with a support request** (FR-212; task 238) is support's: any Platform Administrator holding the permission that gates a read under a grant reads under it, and only the one report it names — the report list shows that report alone, and any other is refused (§12.5.6's task-238 row (1), (7)).
 
-**Refusals.** A read under a grant that does not permit it (not this operator's, or not active, or ended or expired) → 403 `support-access-required`, one answer for every reason.
+**Refusals.** A read under a grant that does not permit it (not this operator's, or not active, or ended or expired, or, under a grant made with a request, another report) → 403 `support-access-required`, one answer for every reason.
 
 **Acceptance criteria.**
 - **AC-1** Given a Platform Administrator with no live grant, then no admin route returns a report, a module or a value. *(source: FR text; D-5)*
@@ -700,14 +700,16 @@ The administrative console is a separate application on a separate host, a clien
 - **AC-3** Given another operator's grant, then a read under it is refused with 403. *(source: §12.5.6 task-67.9 row)*
 - **AC-4** Given a grant that has ended or expired, then a read under it is refused with 403. *(source: FR-78; §12.5.6 task-67.9 row)*
 - **AC-5** Given a read under a grant, then it is scoped by row-level security to the granted organization alone. *(source: §12.5.6 task-67.9 row (2))*
+- **AC-6** Given a live grant made with a support request, then any Platform Administrator holding the support-access permission reads the report it names, and a read of any other report of the organization is refused with 403. *(source: §12.5.6's task-238 row (1), (7))*
 
 **History.**
 - 13 Sep 2026 · project owner · the cross-tenant read path is logged first and fails closed · §12.5.6 task-67.3 row
 - 14 Sep 2026 · project owner · a live grant reads under the tenant binding as `esg_app`, not through `esg_admin_ro` · §12.5.6 task-67.9 row (2)
+- 2 Dec 2026 · project owner (task 238) · a grant made with a support request is support's, any operator's to read under, and opens its one report · §12.5.6's task-238 row
 
 ### FR-78 — Support access that the organization grants
 
-**Status.** Built — delivered 67.9, 170, 77
+**Status.** Built — delivered 67.9, 170, 77, 238
 
 **Obligation.** The system shall issue scoped, time-limited support-access grants only on a request stating a reason and a ticket reference **and granted by an Organization Administrator of the named organization**, expiring automatically without administrator action.
 
@@ -729,6 +731,7 @@ The administrative console is a separate application on a separate host, a clien
 7. **Consent is enforced by the log's own policies and not by the api.** The insert policy an unbound connection meets never admits a grant or a decline, and the organization's policy admits one only for the bound organization, in the organization's realm, with the bound member as actor (task-67.9 row).
 8. Every active Organization Administrator sees a pending request, from a banner across the signed-in tenant screens, with *Grant* and *Decline*. While access lasts every member sees the operator, the ticket, the reason and the time left, and any Organization Administrator can end it (A-07; UX-124).
 9. There is no email until the notification tasks reach it, so a request is seen when an administrator next opens the application (task-67.9 row (5)).
+10. **Beside the operator's request, an Organization Administrator may give support access with a support request** (FR-212; task 238): read-only, for **24 hours**, to the one report the request names, granted as it is sent and citing its reference. There is nothing to answer, since the grant is the organization's own; it shows on the banner and on S-16 as an operator's grant does, and any Organization Administrator or any Platform Administrator may end it (§12.5.6's task-227 row (15), task-238 row).
 
 **Refusals.**
 - No reason or ticket, or one over its length → 400 `validation-failed`
@@ -740,7 +743,7 @@ The administrative console is a separate application on a separate host, a clien
 - A non-administrator member answering → 403 `insufficient-role`
 - An unknown request → 404 `not-found`
 
-**Configuration-held values.** None. The 60 minutes and the 24 hours are code constants fixed by the owner on 14 Sep 2026.
+**Configuration-held values.** None. The 60 minutes and the 24 hours are code constants fixed by the owner on 14 Sep 2026, and a grant made with a request's 24 hours one fixed on 31 Oct 2026.
 
 **Boundaries.** The log is FR-79's. What a grant opens is FR-77's. The count of requests per operator in the last 30 days is a column on A-08 (FR-80).
 
@@ -758,10 +761,11 @@ The administrative console is a separate application on a separate host, a clien
 - 14 Sep 2026 · project owner (task 67.9) · **consent is the organization's**: a request is only a request, a grant is read-only and lasts 60 minutes, an unanswered request lapses after 24 hours, and any Organization Administrator or any PA may end a grant · §12.5.6 task-67.9 row; UC-85, UX-124, A-07 amended
 - 5 Oct 2026 · project owner · the ticket reference stays free text until the support channel is decided (task 77.1) · §12.5.6 task-182 identity and organization row (182/7)
 - 30 Oct 2026 · project owner (task 77) · the ticket reference must name a support request on record · §12.5.6's task-77 row (9)
+- 2 Dec 2026 · project owner (task 238) · an Organization Administrator may grant support 24 hours on one report with a support request · §12.5.6's task-238 row
 
 ### FR-79 — The support-access log
 
-**Status.** Built — delivered 13, 67.3, 67.9, 170
+**Status.** Built — delivered 13, 67.3, 67.9, 170, 238
 
 **Obligation.** The system shall maintain a support-access audit log recording the requester, the organization, the reason and what was accessed, together with what the organization decided and who decided it and how the grant ended, reviewable but not editable from within the administrative console.
 
@@ -773,22 +777,23 @@ The administrative console is a separate application on a separate host, a clien
 
 **Behaviour.**
 1. The log is `audit.support_access_log`, append-only at database privilege level through `audit.enforce_append_only`. No console route edits or deletes an entry (task 13; task-67.3 row; NFR-33).
-2. A row has one of six kinds: an `acquisition` of the cross-tenant role, a `request`, a `grant`, a `decline`, an `end` and an `access` (a read under a grant). A request and every decision against it are rows carrying the request's id, and the state is folded from them. *Lapsed* and *expired* are derived states (task-67.9 row).
+2. A row has one of seven kinds: an `acquisition` of the cross-tenant role, a `request`, a `grant`, a `decline`, an `end`, an `access` (a read under a grant) and, since task 238, a `report_grant` — an Organization Administrator's grant with a support request, which is its own request (§12.5.6's task-238 row (4)). A request and every decision against it are rows carrying the request's id, and the state is folded from them. *Lapsed* and *expired* are derived states (task-67.9 row).
 3. An `access` row names what was read: the report list, a report's modules, or one module of one report. It is written before the read runs (task-67.9 row (2)).
 4. The list is newest first and paged, and carries the requester, the organization, the ticket, the reason, what the organization decided and who decided it, how the grant ended, and every read made under it (`GET /admin/support-access`).
 5. **Every Platform Administrator reads the whole log**, so a privilege that needs restraining is restrained by peers (task-67.9 row (4)). Reading it is itself recorded as an acquisition.
-6. The organization sees only its own requests and answers, and never an acquisition or an access (task-67.9 row).
+6. The organization sees only its own rows, and never an acquisition. **Amended 2 Dec 2026** (project owner, task 238; §12.5.6's task-238 row (2)): it sees every read made under its grants — which operator, what was opened, when — on S-16, where until then it saw no access.
 
 **Acceptance criteria.**
 - **AC-1** Given a request, a grant, a decline, an end and a read under a grant, then each is a row naming who, which organization and when. *(source: FR text; UC-86)*
 - **AC-2** Given the log, then no route or database privilege available to the application edits or deletes a row. *(source: FR text; NFR-33; P-4)*
 - **AC-3** Given a read under a grant, then its `access` row exists before the read returns and names what was opened. *(source: FR text; §12.5.6 task-67.9 row (2))*
 - **AC-4** Given a request that lapsed or a grant that expired, then the log shows it as lapsed or expired with no row written at that moment. *(source: §12.5.6 task-67.9 row)*
-- **AC-5** Given an organization's own read, then it shows its requests and answers and no acquisition or access. *(source: §12.5.6 task-67.9 row)*
+- **AC-5** Given an organization's own read, then it shows its requests, its answers and the reads made under its grants, and no acquisition. *(source: §12.5.6 task-67.9 row; task-238 row (2))*
 
 **History.**
 - 13 Sep 2026 · project owner · the table is created with its acquisition half · §12.5.6 task-67.3 row
 - 14 Sep 2026 · project owner · the grant half: decisions, ends and accesses, with the state folded from rows · §12.5.6 task-67.9 row; UC-86 amended
+- 2 Dec 2026 · project owner (task 238) · a grant made with a request is a row of its own kind, and the organization reads every access under its grants · §12.5.6's task-238 row
 
 ### FR-80 — Administrator accounts and their own credentials
 

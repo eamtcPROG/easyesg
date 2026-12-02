@@ -23,6 +23,9 @@ const ROLE_WORD: Readonly<Record<MembershipRole, string>> = {
 /** Whether the request named a report — the `select` the report's two facts read (task 236). */
 const REPORT_NAMED = { YES: 'yes', NO: 'no' } as const;
 
+/** Whether the sender let support read the report (task 238) — the `select` the access fact reads. */
+const SUPPORT_ACCESS = { GRANTED: 'granted' } as const;
+
 /**
  * The words both of a request's mails are written from (task 236; FR-212 behaviour 3, AC-8; `architecture.md`
  * §12.5.6's task-236 row (2), (6)): support's mail and the sender's copy read **one** set of values, so the copy carries
@@ -31,7 +34,7 @@ const REPORT_NAMED = { YES: 'yes', NO: 'no' } as const;
  * **The year travels as text**, since ICU would give a number a separator (`2 026` in Russian) — the reminder's reason.
  */
 export const supportMailParams = (request: SupportRequest): Record<string, string> => {
-  const { report, role, interfaceLocale, browser } = request.context;
+  const { report, role, interfaceLocale, browser, grantsSupportAccess } = request.context;
   return {
     reference: request.reference,
     senderName: request.sender.name,
@@ -51,5 +54,7 @@ export const supportMailParams = (request: SupportRequest): Record<string, strin
     role: role === null ? SUPPORT_FACT_ABSENT : ROLE_WORD[role],
     interfaceLocale: interfaceLocale ?? SUPPORT_FACT_ABSENT,
     browser: browser ?? SUPPORT_FACT_ABSENT,
+    // Task 238: support may read the report for 24 hours from sending; the mail says so and when it ends.
+    supportAccess: grantsSupportAccess && report !== null ? SUPPORT_ACCESS.GRANTED : SUPPORT_FACT_ABSENT,
   };
 };

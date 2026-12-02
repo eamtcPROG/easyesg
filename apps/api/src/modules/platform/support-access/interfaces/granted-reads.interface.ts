@@ -22,6 +22,8 @@ export interface GrantedReadSession {
    */
   recordAccess(access: {
     readonly request: SupportAccessRequestRecord;
+    /** Who reads — the row's requester, as it always named the reader (task 238: no longer always the asker). */
+    readonly operatorId: string;
     readonly purpose: SupportAccessReadPurpose;
     readonly subject: string | null;
     readonly at: Date;

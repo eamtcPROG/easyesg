@@ -1,9 +1,15 @@
-import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
+import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Req, UseInterceptors } from '@nestjs/common';
+import type { Request } from 'express';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
+import { DEFAULT_ON_PAGE, MAX_ON_PAGE } from '@api/app/constants/pagination.constants';
+import { RequestListDto } from '@api/app/dto/request-list.dto';
+import { ResultListDto } from '@api/app/dto/result-list.dto';
+import { ListQueryInterceptor } from '@api/app/interceptors/list-query.interceptor';
 import { NO_CONTENT_RESPONSE } from '@api/app/interceptors/global-response.interceptor';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { OrganizationSupportAccessEntryResponseDto } from '../dto/organization-support-access-entry.response.dto';
 import { OrganizationSupportAccessResponseDto } from '../dto/organization-support-access.response.dto';
 import { OrganizationSupportAccessService } from '../services/organization-support-access.service';
 
@@ -44,6 +50,30 @@ export class OrganizationSupportAccessController {
   @ApiObjectResponse(OrganizationSupportAccessResponseDto, { status: 200, description: 'The organization’s support access.' })
   async current(): Promise<OrganizationSupportAccessResponseDto> {
     return new OrganizationSupportAccessResponseDto(await this.supportAccess.current());
+  }
+
+  @Get('history')
+  @RequiresRole(MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR)
+  @UseInterceptors(new ListQueryInterceptor(false, MAX_ON_PAGE))
+  @ApiOperation({
+    summary: 'Every support-access request and grant, with every read made under it',
+    description:
+      'S-16’s Support access (task 238). Newest first: a Platform Administrator’s requests and the grants an ' +
+      'Organization Administrator gave with a request to support, each with its state, how it ended, and every read ' +
+      'support made under it — the operator, what was opened and when.',
+  })
+  @ApiQuery({ name: 'page', required: false, type: Number, description: '1-based.' })
+  @ApiQuery({ name: 'onpage', required: false, type: Number, description: `Rows per page, default ${DEFAULT_ON_PAGE}.` })
+  @ApiListResponse(OrganizationSupportAccessEntryResponseDto, { status: 200, description: 'One page of the organization’s support access.' })
+  async history(@Req() request: Request): Promise<ResultListDto<OrganizationSupportAccessEntryResponseDto>> {
+    const list = request.requestList ?? new RequestListDto();
+    const take = list.take ?? DEFAULT_ON_PAGE;
+    const page = await this.supportAccess.list({ take, skip: list.skip });
+    return new ResultListDto({
+      objects: page.entries.map((entry) => new OrganizationSupportAccessEntryResponseDto(entry)),
+      total: page.total,
+      totalpages: Math.max(1, Math.ceil(page.total / take)),
+    });
   }
 
   @Post(`:${REQUEST_ID}/grant`)
@@ -93,7 +123,9 @@ export class OrganizationSupportAccessController {
   @RequiresRole(MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR)
   @ApiOperation({
     summary: 'End running support access',
-    description: 'The grant stops at once, before its 60 minutes; the operator can read nothing more under it.',
+    description:
+      'The grant stops at once, before its 60 minutes — or its 24 hours, for one given with a request to support — and ' +
+      'support can read nothing more under it.',
   })
   @ApiParam({ name: REQUEST_ID, format: 'uuid' })
   @ApiResponse({ status: 204, description: 'Ended.' })

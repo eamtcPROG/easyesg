@@ -10,7 +10,7 @@ import type {
   SupportAccessRaised,
 } from '@easyesg/contracts';
 import { api } from '~/realm/api/api-client';
-import { logIsMoving } from '../tools/support-access-read';
+import { anyRunning, logIsMoving } from '../tools/support-access-read';
 import { grantApiPath, logApiPath, type GrantScope, type LogView } from '../tools/support-access-search';
 
 /**
@@ -35,6 +35,19 @@ export const supportAccessLogQuery = (view: LogView) =>
     queryFn: () => api.list<SupportAccessLogEntry>(logApiPath(view)),
     placeholderData: keepPreviousData,
     refetchInterval: (query) => (logIsMoving(query.state.data) ? MOVING_LOG_POLL_MS : false),
+  });
+
+/**
+ * A-07's *Granted with a request* (task 238): every grant an organization gave with a request to support that runs now,
+ * across organizations. **Logged like the log** — read through the cross-tenant role — so it polls only while one runs,
+ * and a grant newly given appears on the next focus or navigation rather than on a poll that would log every half
+ * minute of an idle console.
+ */
+export const grantsWithRequestsQuery = () =>
+  queryOptions({
+    queryKey: [...SUPPORT_ACCESS_QUERY_KEY, 'with-requests'] as const,
+    queryFn: () => api.list<SupportAccessLogEntry>('/admin/support-access/with-requests'),
+    refetchInterval: (query) => (anyRunning(query.state.data) ? MOVING_LOG_POLL_MS : false),
   });
 
 /** The organization a request is written for, by id — the register's row, read and logged as A-02's is. */

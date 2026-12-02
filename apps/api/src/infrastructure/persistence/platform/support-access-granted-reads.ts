@@ -59,7 +59,7 @@ export class SupportAccessGrantedReads implements GrantedReads {
             at: access.at,
             kind: SUPPORT_ACCESS_ENTRY_KIND.ACCESS,
             requestId: access.request.id,
-            requesterId: access.request.requesterId,
+            requesterId: access.operatorId,
             organizationId: access.request.organizationId,
             actorId: null,
             actorRealm: null,

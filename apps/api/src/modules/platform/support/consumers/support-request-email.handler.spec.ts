@@ -25,6 +25,7 @@ const REQUEST: SupportRequest = {
     role: 'editor',
     interfaceLocale: 'en',
     browser: 'Chrome 141 · Windows',
+    grantsSupportAccess: false,
   },
 };
 
@@ -76,6 +77,7 @@ describe('SupportRequestEmailHandler (FR-212 behaviour 3; task 77)', () => {
           role: 'editor',
           interfaceLocale: 'en',
           browser: 'Chrome 141 · Windows',
+          supportAccess: 'none',
         },
         secretParams: { files: [] },
       }),

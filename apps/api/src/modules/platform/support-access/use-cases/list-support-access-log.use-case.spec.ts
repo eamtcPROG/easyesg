@@ -16,6 +16,8 @@ describe('ListSupportAccessLog (task 67.9; UC-86, FR-79)', () => {
         organizationName: 'Lactate Nord SA',
         requesterId: 'operator-1',
         requesterEmail: 'ana@easyesg.md',
+        origin: 'operator_request',
+        report: null,
         ticketReference: 'SUP-4417',
         reason: 'Scope 2 missing',
         requestedAt: new Date(start.getTime() + MINUTE),
@@ -26,6 +28,8 @@ describe('ListSupportAccessLog (task 67.9; UC-86, FR-79)', () => {
         organizationName: 'Agro-Prut Group SRL',
         requesterId: 'operator-2',
         requesterEmail: 'mihai@easyesg.md',
+        origin: 'operator_request',
+        report: null,
         ticketReference: 'SUP-4402',
         reason: 'Cannot add a fourth entity',
         requestedAt: start,
@@ -42,7 +46,13 @@ describe('ListSupportAccessLog (task 67.9; UC-86, FR-79)', () => {
       },
     ],
     accesses: [
-      { requestId: 'granted', purpose: 'reports', subject: null, occurredAt: new Date(start.getTime() + 3 * MINUTE) },
+      {
+        requestId: 'granted',
+        operatorEmail: 'mihai@easyesg.md',
+        purpose: 'reports',
+        subject: null,
+        occurredAt: new Date(start.getTime() + 3 * MINUTE),
+      },
     ],
     total: 2,
   };
@@ -54,6 +64,7 @@ describe('ListSupportAccessLog (task 67.9; UC-86, FR-79)', () => {
         asked.push(read);
         return Promise.resolve(rows);
       },
+      grantsWithRequests: () => Promise.reject(new Error('not read here')),
     };
     const list = new ListSupportAccessLog(reader, () => new Date(start.getTime() + 4 * MINUTE));
 

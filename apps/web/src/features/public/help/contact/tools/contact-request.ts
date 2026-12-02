@@ -28,6 +28,11 @@ export const contactRequestOf = (input: {
   readonly signedIn: boolean;
   /** The route's summary of the browser, or `null`. */
   readonly browser: string | null;
+  /**
+   * Whether an Organization Administrator lets support open the named report (task 238) — sent only with a report, and
+   * only for a member; the api refuses it from anyone but an administrator.
+   */
+  readonly grantAccess: boolean;
 }): SubmitSupportRequest | null => {
   const { fields } = input;
   if (!isSupportTopic(fields.topic)) return null;
@@ -41,6 +46,7 @@ export const contactRequestOf = (input: {
     ...(report === null ? {} : { reportId: report }),
     ...(report !== null && fields.module !== '' ? { module: fields.module } : {}),
     ...(input.browser === null ? {} : { browser: input.browser }),
+    ...(report !== null && input.grantAccess ? { grantSupportAccess: true } : {}),
   };
 };
 

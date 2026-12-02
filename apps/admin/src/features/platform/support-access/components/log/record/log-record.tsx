@@ -1,4 +1,4 @@
-import { SUPPORT_ACCESS_ACTOR_REALM, type SupportAccessLogEntry } from '@easyesg/contracts';
+import { SUPPORT_ACCESS_ACTOR_REALM, SUPPORT_ACCESS_ORIGIN, type SupportAccessLogEntry } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button, Dialog } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'use-intl';
 import { accessModuleOf } from '../../../tools/access-subject';
@@ -45,8 +45,13 @@ export function LogRecord({
       }
     >
       <dl className="t-body grid grid-cols-1 gap-x-[var(--space-4)] gap-y-[var(--space-2)] wrap-anywhere sm:grid-cols-[auto_1fr]">
+        <dt className="text-[var(--text-muted)]">{t('log.record.origin')}</dt>
+        <dd>{t(`log.record.origins.${entry.origin}`)}</dd>
         <dt className="text-[var(--text-muted)]">{t('log.requester')}</dt>
-        <dd>{entry.requesterEmail ?? t('log.formerOperator')}</dd>
+        <dd>
+          {entry.requesterEmail ??
+            (entry.origin === SUPPORT_ACCESS_ORIGIN.SUPPORT_REQUEST ? t('log.formerMember') : t('log.formerOperator'))}
+        </dd>
         <dt className="text-[var(--text-muted)]">{t('log.requestedAt')}</dt>
         <dd>{format.dateTime(entry.requestedAt, 'stamp')}</dd>
         <dt className="text-[var(--text-muted)]">{t('log.state')}</dt>

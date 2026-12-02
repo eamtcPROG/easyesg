@@ -45,7 +45,12 @@ export class SupportAccessReportsService {
       operatorId: requestOperatorId(),
       purpose: SUPPORT_ACCESS_READ_PURPOSE.REPORTS,
       subject: null,
-      read: () => this.reports.list({}),
+      reportId: null,
+      // A grant given with a support request opens one report (task 238), so the list is narrowed to it.
+      read: async ({ reportId }) => {
+        const reports = await this.reports.list({});
+        return reportId === null ? reports : reports.filter((report) => report.id === reportId);
+      },
     });
   }
 
@@ -56,6 +61,7 @@ export class SupportAccessReportsService {
       operatorId: requestOperatorId(),
       purpose: SUPPORT_ACCESS_READ_PURPOSE.REPORT_MODULES,
       subject: scope.reportId,
+      reportId: scope.reportId,
       read: () => this.wizard.modules({ reportId: scope.reportId }),
     });
   }
@@ -67,6 +73,7 @@ export class SupportAccessReportsService {
       operatorId: requestOperatorId(),
       purpose: SUPPORT_ACCESS_READ_PURPOSE.REPORT_MODULE,
       subject: `${scope.reportId}/${scope.module}`,
+      reportId: scope.reportId,
       read: () => this.wizard.step({ reportId: scope.reportId, module: scope.module }),
     });
   }

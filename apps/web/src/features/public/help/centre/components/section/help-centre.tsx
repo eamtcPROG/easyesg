@@ -1,4 +1,4 @@
-import { API_OUTCOME } from '@easyesg/contracts';
+import { API_OUTCOME, MEMBERSHIP_ROLE, type MembershipRole } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import type { ReactNode } from 'react';
@@ -35,6 +35,7 @@ import { MemberOpening } from '../opening/member-opening';
 import { VisitorOpening } from '../opening/visitor-opening';
 import { AskAPerson } from '../rail/ask-a-person';
 import { AskDirectly } from '../rail/ask-directly';
+import { LetSupportSee } from '../rail/let-support-see';
 import { Downloads } from '../rail/downloads';
 import { NothingAnswered } from '../rail/nothing-answered';
 import { PlatformStatus } from '../rail/platform-status';
@@ -73,8 +74,11 @@ export async function HelpCentre({
   readonly topic: string | undefined;
   /** What the reader searched for, as given. */
   readonly query: string;
-  /** A signed-in reader's name, or `null` for a visitor. */
-  readonly reader: { readonly name: string } | null;
+  /**
+   * A signed-in reader's name and role in the active organization, or `null` for a visitor — the role since task 238,
+   * which decides whether *Let support see your screen* is offered.
+   */
+  readonly reader: { readonly name: string; readonly role: MembershipRole | null } | null;
   /** Where the reader opened the help from, as the address carries it (task 235) — read, never followed. */
   readonly origin: string | null;
 }) {
@@ -146,6 +150,8 @@ export async function HelpCentre({
     ) : (
       <>
         <AskAPerson channel={published} origin={origin} />
+        {/* Task 238: an Organization Administrator's alone, since only they may give support access. */}
+        {reader.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR ? <LetSupportSee origin={origin} /> : null}
         {/* Task 233: left out where it cannot be read — a status is not guessed. */}
         {status === null ? null : <PlatformStatus status={status} page={page} />}
         {takeAway}

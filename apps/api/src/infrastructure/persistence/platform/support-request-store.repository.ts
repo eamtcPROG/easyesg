@@ -91,8 +91,8 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
         `INSERT INTO identity.support_request
            (account_id, sender_name, sender_email, organization_name, topic, question, reply_locale, module_key,
             report_id, report_entity_name, report_fiscal_year, taxonomy_version, factor_set, member_role,
-            interface_locale, browser)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+            interface_locale, browser, grants_support_access)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
          RETURNING id, reference`,
         [
           submission.sender.accountId,
@@ -111,6 +111,7 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
           context.role,
           context.interfaceLocale,
           context.browser,
+          context.grantsSupportAccess,
         ],
       )) as { id: string; reference: string }[];
       // A member's files (task 237), in the order attached, each `pending` until the worker judges it.
@@ -159,11 +160,12 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
         member_role: string | null;
         interface_locale: string | null;
         browser: string | null;
+        grants_support_access: boolean;
       }[]
     >(
       `SELECT id, reference, account_id, sender_name, sender_email, organization_name, topic, question, reply_locale,
               module_key, report_id, report_entity_name, report_fiscal_year, taxonomy_version, factor_set, member_role,
-              interface_locale, browser
+              interface_locale, browser, grants_support_access
          FROM identity.support_request WHERE id = $1`,
       [query.id],
     );
@@ -218,6 +220,7 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
         role: isMembershipRole(row.member_role) ? row.member_role : null,
         interfaceLocale: isLocale(row.interface_locale) ? row.interface_locale : null,
         browser: row.browser,
+        grantsSupportAccess: row.grants_support_access,
       },
     };
   }

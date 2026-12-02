@@ -122,3 +122,72 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* *Support access* (task 238): the region beneath the people — a heading, then one bordered entry per grant, its
+   facts as a two-column list and its reads beneath, as S-16's region describes it. */
+.support {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.grants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grant {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
+  padding: var(--space-5);
+}
+
+.grantBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.grantHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.grantTitle {
+  margin: 0;
+  font-weight: 500;
+}
+
+.grantFacts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.grantFacts dt {
+  color: var(--text-muted);
+}
+
+.grantFacts dd {
+  margin: 0;
+}
+
+.readsHeading {
+  margin: 0 0 var(--space-2);
+}
+
+.reads {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}

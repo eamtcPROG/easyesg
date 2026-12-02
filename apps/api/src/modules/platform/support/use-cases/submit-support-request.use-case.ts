@@ -9,13 +9,19 @@ import {
 import type { Clock } from '@api/contracts/clock.port';
 import type { ObjectRemoval, ObjectStorage } from '@api/contracts/object-storage.port';
 import type { ReportContexts } from '@api/contracts/report-context.port';
-import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
+import type { SupportAccessGrants } from '@api/contracts/support-access-grants.port';
+import {
+  MEMBERSHIP_ROLE,
+  type MembershipRole,
+} from '@api/modules/identity/membership/models/membership.model';
 import { METERED_ACTION, type MeteringStream } from '@api/contracts/metering.port';
 import type { TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { supportAttachmentKey } from '../domain/support-attachment-key';
 import { supportRequestThrottleKey } from '../domain/support-request-throttle';
 import {
+  SupportAccessNotAdministratorError,
+  SupportAccessWithoutReportError,
   SupportAttachmentRefusedError,
   SupportAttachmentsNotAdmittedError,
   SupportAttachmentsTooLargeError,
@@ -57,6 +63,11 @@ export interface SubmitSupportRequestCommand {
   readonly moduleKey: string | null;
   /** The report a member names (task 236), read as the bound organization's. Ignored for a visitor. */
   readonly reportId: string | null;
+  /**
+   * Whether the sender lets support read that report for 24 hours (task 238) — an Organization Administrator's, with a
+   * report named. Ignored for a visitor, who names no report.
+   */
+  readonly grantSupportAccess: boolean;
   /** The member's role in `organizationId` — the request context's, never the body's. Ignored for a visitor. */
   readonly role: MembershipRole | null;
   /** The interface's language — the request's negotiated locale (OQ-46), every sender's (task 236). */
@@ -82,6 +93,12 @@ export interface SubmitSupportRequestCommand {
  * before anything is recorded — and a member of no organization has none to name. The role is the request context's,
  * the interface's language every sender's, the browser what the web sent; all of it kept as it was.
  *
+ * **Support access with the request** (task 238; §12.5.6's task-238 row (5), (6)): an Organization Administrator who
+ * names a report may let support read it for 24 hours. Refused before anything is stored for anyone else or with no
+ * report; written, as the member, on the request's tenant transaction once the request is recorded — the store keeps a
+ * transaction of its own for the window — so a grant that fails to write leaves a request whose reads every grant
+ * check refuses, never a grant with no request.
+ *
  * **A member's files** (task 237; §12.5.6's task-237 row (2), (4), (8)): five at most, 20 MB together, each of the
  * eight kinds its own bytes say — refused before anything is stored. Each is then stored under an id minted here, and
  * the request recorded naming them; where the window refuses it or the record fails, the objects stored are removed,
@@ -99,6 +116,8 @@ export class SubmitSupportRequest {
     private readonly files: ObjectStorage & ObjectRemoval,
     /** A fresh file id — `randomUUID` outside a spec. */
     private readonly newId: () => string,
+    /** Where a grant with the request is written (task 238) — `platform/support-access`'s log. */
+    private readonly grants: SupportAccessGrants,
   ) {}
 
   async execute(command: SubmitSupportRequestCommand): Promise<{ readonly reference: string }> {
@@ -110,6 +129,8 @@ export class SubmitSupportRequest {
     if (moduleKey !== null && !this.isRegisteredModule(moduleKey)) throw new SupportModuleUnknownError();
     const member = sender.accountId !== null;
     const attachments = this.admitted({ member, uploads: command.attachments });
+    const grantsAccess = member && command.grantSupportAccess;
+    if (grantsAccess) this.admitGrant(command);
     const report = member ? await this.reportOf(command) : null;
 
     await this.storeObjects(attachments);
@@ -128,10 +149,20 @@ export class SubmitSupportRequest {
         role: member && command.organizationId !== null ? command.role : null,
         interfaceLocale: command.interfaceLocale,
         browser: command.browser,
+        grantsSupportAccess: grantsAccess,
       },
       attachments: attachments.map((attachment) => attachment.recorded),
     }));
     if (recorded === null) throw new SupportRequestThrottledError();
+    if (grantsAccess && report !== null && command.organizationId !== null && sender.accountId !== null) {
+      await this.grants.grantWithRequest({
+        organizationId: command.organizationId,
+        ticketReference: recorded.reference,
+        reportId: report.reportId,
+        memberId: sender.accountId,
+        at: this.now(),
+      });
+    }
     // A-06's support tickets per module (task 62.5; §12.5.6's task-69 row (3)): a member's request, on the request's own
     // tenant transaction. It commits after the request's own — the store keeps its transaction for the throttle's
     // reason — so a request whose response then failed is recorded and not counted, the cheaper of the two errors.
@@ -201,6 +232,12 @@ export class SubmitSupportRequest {
     await Promise.allSettled(
       attachments.map((attachment) => this.files.remove({ key: supportAttachmentKey(attachment.recorded.id) })),
     );
+  }
+
+  /** Support access is an Organization Administrator's to give, and only to a named report (task 238). */
+  private admitGrant(command: SubmitSupportRequestCommand): void {
+    if (command.role !== MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR) throw new SupportAccessNotAdministratorError();
+    if (command.reportId === null) throw new SupportAccessWithoutReportError();
   }
 
   /** The report a member named, as the bound organization reads it — unknown to it is refused, nothing recorded. */

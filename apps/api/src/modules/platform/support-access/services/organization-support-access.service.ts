@@ -3,9 +3,13 @@ import { requestContext } from '@api/infrastructure/persistence/request-context'
 import { MembershipRequiredError } from '@api/modules/identity/membership/errors/membership.errors';
 import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
 import { SUPPORT_ACCESS_ENTRY_KIND } from '../models/support-access-log.model';
-import type { OrganizationSupportAccess } from '../models/support-access-request.model';
+import type { OrganizationSupportAccess, OrganizationSupportAccessPage } from '../models/support-access-request.model';
 import { AnswerSupportAccessRequest } from '../use-cases/answer-support-access-request.use-case';
 import { EndSupportAccessAsOrganization } from '../use-cases/end-support-access-as-organization.use-case';
+import {
+  ListOrganizationSupportAccess,
+  type ListOrganizationSupportAccessQuery,
+} from '../use-cases/list-organization-support-access.use-case';
 import { ReadOrganizationSupportAccess } from '../use-cases/read-organization-support-access.use-case';
 
 /**
@@ -19,7 +23,13 @@ export class OrganizationSupportAccessService {
     private readonly readUseCase: ReadOrganizationSupportAccess,
     private readonly answerUseCase: AnswerSupportAccessRequest,
     private readonly endUseCase: EndSupportAccessAsOrganization,
+    private readonly listUseCase: ListOrganizationSupportAccess,
   ) {}
+
+  /** S-16's *Support access* (task 238): every request and grant, with every read made under it. */
+  list(window: ListOrganizationSupportAccessQuery): Promise<OrganizationSupportAccessPage> {
+    return this.listUseCase.execute(window);
+  }
 
   current(): Promise<OrganizationSupportAccess> {
     return this.readUseCase.execute({ role: requestMember().role });

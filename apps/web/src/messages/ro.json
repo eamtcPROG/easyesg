@@ -1546,7 +1546,60 @@
           "body": "Fiecare persoană cu acces și fiecare invitație în așteptare ocupă un loc — inclusiv invitațiile al căror link a expirat, până le anulați. Ca să invitați pe cineva, închideți fereastra și anulați o invitație sau retrageți accesul unei persoane din listă."
         }
       },
-      "searchLabel": "Căutați după nume sau e-mail"
+      "searchLabel": "Căutați după nume sau e-mail",
+      "support": {
+        "heading": "Acces pentru suport",
+        "lede": "De fiecare dată când echipa de suport EasyESG a primit acces la rapoarte, doar pentru citire, și tot ce a deschis cât timp a putut.",
+        "operatorRequest": "{operator} a cerut accesul, cu referința {reference}",
+        "withRequest": "{member} l-a acordat odată cu cererea {reference}",
+        "unknownPerson": "Un cont care nu mai există",
+        "opens": "Deschide",
+        "scope": {
+          "every": "Toate rapoartele",
+          "one": "{entity} · {year}",
+          "unnamed": "Un singur raport"
+        },
+        "reason": "Motiv",
+        "when": "Când",
+        "states": {
+          "awaiting": "Așteaptă un răspuns",
+          "active": "În curs",
+          "declined": "Refuzat",
+          "lapsed": "Fără răspuns",
+          "ended": "Încheiat mai devreme",
+          "expired": "Expirat"
+        },
+        "times": {
+          "asked": "Cerut la {time}.",
+          "granted": "Acordat la {time}.",
+          "runsUntil": "Se încheie de la sine la {time}, {left}.",
+          "ended": "Încheiat la {time}.",
+          "expired": "Încheiat de la sine la {time}."
+        },
+        "reads": {
+          "heading": "{count, plural, one {Ce a deschis echipa de suport — un ecran} few {Ce a deschis echipa de suport — # ecrane} other {Ce a deschis echipa de suport — # de ecrane}}",
+          "none": "Echipa de suport nu a deschis nimic în acest timp.",
+          "entry": "{operator} — {what}, {time}",
+          "unknownOperator": "Un administrator EasyESG",
+          "what": {
+            "reports": "lista rapoartelor",
+            "report_modules": "secțiunile raportului",
+            "report_module": "o secțiune",
+            "section": "secțiunea {module}"
+          }
+        },
+        "loading": "Se încarcă accesul pentru suport…",
+        "empty": {
+          "title": "Echipa de suport nu a avut niciodată acces",
+          "body": "Când permiteți echipei de suport să citească rapoartele — răspunzând cererii ei sau odată cu o cerere a dumneavoastră — accesul apare aici, cu tot ce a fost deschis în timpul lui.",
+          "action": "Scrieți echipei de suport"
+        },
+        "unavailable": {
+          "title": "Accesul pentru suport nu a putut fi încărcat",
+          "body": "Lista persoanelor de mai sus este la zi; doar această listă nu a putut fi adusă. Încercați din nou peste câteva momente.",
+          "retry": "Încercați din nou"
+        }
+      }
     },
     "wizard": {
       "title": "Raport",
@@ -2440,6 +2493,11 @@
     "unreachable": {
       "title": "Răspunsul dumneavoastră nu a ajuns la EasyESG",
       "body": "Alegerea nu a putut fi înregistrată, așa că cererea a rămas neschimbată. Încercați din nou peste câteva momente."
+    },
+    "withRequest": {
+      "title": "Echipa de suport EasyESG poate citi acum {report}",
+      "titleUnnamed": "Echipa de suport EasyESG poate citi acum unul dintre rapoartele dumneavoastră",
+      "report": "{entity} · {year}"
     }
   },
   "notifications": {
@@ -2921,6 +2979,11 @@
       "saved": {
         "title": "Salvate",
         "aside": "Păstrate în contul dumneavoastră"
+      },
+      "supportAccess": {
+        "title": "Lăsați echipa de suport să vadă ce vedeți",
+        "body": "Doar pentru citire, timp de 24 de ore, un singur raport ales de dumneavoastră. Fiecare ecran deschis de echipa de suport este înregistrat și vă este arătat ulterior.",
+        "action": "Acordați acces temporar"
       }
     },
     "article": {
@@ -3037,7 +3100,8 @@
         "title": "Cererea a fost trimisă",
         "body": "Referința ei este {reference}. Vă răspundem prin e-mail; dacă ne scrieți din nou despre aceeași problemă, menționați referința.",
         "action": "Înapoi la centrul de ajutor",
-        "files": "Verificăm fișierele atașate de programe malițioase înainte ca echipa de suport să le poată deschide; un fișier care nu trece verificarea nu ajunge la ea, iar copia trimisă dumneavoastră vă spune care."
+        "files": "Verificăm fișierele atașate de programe malițioase înainte ca echipa de suport să le poată deschide; un fișier care nu trece verificarea nu ajunge la ea, iar copia trimisă dumneavoastră vă spune care.",
+        "access": "Echipa de suport poate deschide raportul ales, doar pentru citire, în următoarele 24 de ore. Tot ce deschide vă este arătat în Utilizatori și acces, unde puteți încheia accesul mai devreme."
       },
       "back": "Înapoi la centrul de ajutor",
       "unreachable": {
@@ -3088,6 +3152,12 @@
           "tooMany": "{name} nu a fost adăugat: o solicitare poate avea cel mult cinci fișiere. Eliminați unul ca să-l puteți adăuga.",
           "tooLarge": "{name} nu a fost adăugat: fișierele unei solicitări pot avea împreună cel mult 20 MB. Eliminați unul sau trimiteți-l într-o solicitare separată."
         }
+      },
+      "access": {
+        "label": "Permiteți echipei de suport să deschidă acest raport, doar pentru citire, timp de 24 de ore",
+        "help": "Văd cifrele și constatările din {report} și nimic altceva. Fiecare ecran pe care îl deschid este înregistrat și vă este arătat în Utilizatori și acces. Accesul se încheie de la sine; îl puteți încheia mai devreme de acolo.",
+        "report": "{entity} · {year}",
+        "unavailable": "Alegeți mai întâi un raport mai sus: accesul deschide un singur raport și niciun altul."
       }
     },
     "language": {

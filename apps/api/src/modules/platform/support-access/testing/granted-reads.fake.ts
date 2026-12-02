@@ -14,7 +14,12 @@ export class FakeGrantedReads implements GrantedReads {
   readonly requests: SupportAccessRequestRecord[] = [];
   readonly decisions: SupportAccessDecisionRecord[] = [];
   readonly events: string[] = [];
-  readonly accesses: { requestId: string; purpose: SupportAccessReadPurpose; subject: string | null }[] = [];
+  readonly accesses: {
+    requestId: string;
+    operatorId: string;
+    purpose: SupportAccessReadPurpose;
+    subject: string | null;
+  }[] = [];
   failAccessWrite = false;
 
   within<T>(
@@ -36,7 +41,12 @@ export class FakeGrantedReads implements GrantedReads {
       recordAccess: (access) => {
         if (this.failAccessWrite) return Promise.reject(new Error('the access row could not be written'));
         this.events.push('access');
-        this.accesses.push({ requestId: access.request.id, purpose: access.purpose, subject: access.subject });
+        this.accesses.push({
+          requestId: access.request.id,
+          operatorId: access.operatorId,
+          purpose: access.purpose,
+          subject: access.subject,
+        });
         return Promise.resolve();
       },
     };

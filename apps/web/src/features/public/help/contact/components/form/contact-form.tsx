@@ -1,6 +1,6 @@
 'use client';
 
-import { API_OUTCOME, type HelpArticleSummary } from '@easyesg/contracts';
+import { API_OUTCOME, MEMBERSHIP_ROLE, type HelpArticleSummary } from '@easyesg/contracts';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { BUTTON_VARIANT, Button, Callout } from '@easyesg/ui';
 import { FormSelect, FormSummary, FormTextArea, FormTextField } from '@easyesg/ui/forms';
@@ -17,6 +17,7 @@ import type { KnownReader } from '../../tools/known-reader';
 import { ContactSent } from '../sent/contact-sent';
 import { CONTACT_MESSAGES } from '../shared/contact-messages';
 import styles from '../shared/contact.module.css';
+import { AccessChoice } from './access-choice';
 import { AttachFiles, NO_ATTACHED_FILES, type AttachedFiles } from './attach-files';
 import { DraftNote } from './draft-note';
 import { KnownFacts } from './known-facts';
@@ -39,6 +40,8 @@ type Outcome =
       readonly copiedTo: string;
       /** Whether files went with it, which the sent state says are being checked. */
       readonly withFiles: boolean;
+      /** Whether support was let into the named report with it (task 238), which the sent state says. */
+      readonly grantedAccess: boolean;
     }
   | { readonly kind: typeof CONTACT_OUTCOME.REFUSED; readonly notice: Notice };
 
@@ -60,6 +63,10 @@ type Outcome =
  * multipart through the session's pass-through rather than through the Server Action, and the files are not kept in the
  * draft — a file is the reader's to choose again.
  *
+ * **Since task 238 an Organization Administrator may let support open the named report** (`architecture.md` §12.5.6's
+ * task-238 row (5)), read-only for 24 hours, by a switch beneath the question — on where S-32's *Grant temporary access*
+ * opened the form, never kept in the draft.
+ *
  * **Sent, it gives way to the reference** (S-34's `ready — sent`): the form is gone, so it cannot be sent twice by a
  * second press; a refusal stays above the form with the api's own words, and the fields keep what was typed.
  */
@@ -72,6 +79,7 @@ export function ContactForm({
   browser,
   articles,
   origin,
+  startsGranting,
 }: {
   readonly reader: KnownReader | null;
   readonly locale: Locale;
@@ -87,12 +95,17 @@ export function ContactForm({
   readonly articles: readonly HelpArticleSummary[];
   /** Where the help was opened from, which an article's link carries on. */
   readonly origin: string | null;
+  /** Whether support access starts on — the reader came by S-32's *Grant temporary access* (task 238). */
+  readonly startsGranting: boolean;
 }) {
   const t = useTranslations(CONTACT_MESSAGES);
   const tLocales = useTranslations(`${CONTACT_MESSAGES}.replyLocale.options`);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [pending, startTransition] = useTransition();
   const [attached, setAttached] = useState<AttachedFiles>(NO_ATTACHED_FILES);
+  // An Organization Administrator's alone to give (task 238); held apart from the fields so the draft never keeps it.
+  const mayGrantAccess = reader?.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR;
+  const [granting, setGranting] = useState(startsGranting);
   const { control, handleSubmit, getValues, setValue, reset } = useForm<ContactFields>({
     mode: 'onTouched',
     defaultValues: { topic: '', question: '', replyLocale: locale, name: '', email: '', ...preselected },
@@ -109,13 +122,18 @@ export function ContactForm({
   if (outcome?.kind === CONTACT_OUTCOME.SENT) {
     return (
       <div className={styles.fields}>
-        <ContactSent reference={outcome.reference} copiedTo={outcome.copiedTo} withFiles={outcome.withFiles} />
+        <ContactSent
+          reference={outcome.reference}
+          copiedTo={outcome.copiedTo}
+          withFiles={outcome.withFiles}
+          grantedAccess={outcome.grantedAccess}
+        />
       </div>
     );
   }
 
   const submit = handleSubmit((fields) => {
-    const request = contactRequestOf({ fields, signedIn: reader !== null, browser });
+    const request = contactRequestOf({ fields, signedIn: reader !== null, browser, grantAccess: mayGrantAccess && granting });
     if (request === null) return;
     const copiedTo = reader?.email ?? fields.email.trim();
     const files = reader === null ? [] : attached.held.map((held) => held.file);
@@ -131,6 +149,7 @@ export function ContactForm({
           reference: answer.value.reference,
           copiedTo,
           withFiles: files.length > 0,
+          grantedAccess: request.grantSupportAccess === true,
         });
         return;
       }
@@ -219,6 +238,10 @@ export function ContactForm({
           </div>
           <WhileYouWrite control={control} articles={articles} locale={locale} origin={origin} />
         </div>
+
+        {mayGrantAccess ? (
+          <AccessChoice control={control} reports={reports} granting={granting} onChange={setGranting} />
+        ) : null}
 
         <KnownFacts control={control} reader={reader} reports={reports} locale={locale} browser={browser} />
       </div>

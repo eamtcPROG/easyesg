@@ -10,7 +10,7 @@ const VISITOR: SupportRequest = {
   replyLocale: 'ro',
   moduleKey: null,
   attachments: [],
-  context: { report: null, role: null, interfaceLocale: null, browser: null },
+  context: { report: null, role: null, interfaceLocale: null, browser: null, grantsSupportAccess: false },
 };
 
 describe('supportMailParams (task 236; FR-212 AC-8)', () => {
@@ -32,6 +32,7 @@ describe('supportMailParams (task 236; FR-212 AC-8)', () => {
           role: 'editor',
           interfaceLocale: 'en',
           browser: 'Chrome 141 · Windows',
+          grantsSupportAccess: true,
         },
       }),
     ).toEqual({
@@ -52,6 +53,7 @@ describe('supportMailParams (task 236; FR-212 AC-8)', () => {
       role: 'editor',
       interfaceLocale: 'en',
       browser: 'Chrome 141 · Windows',
+      supportAccess: 'granted',
     });
   });
 
@@ -67,6 +69,7 @@ describe('supportMailParams (task 236; FR-212 AC-8)', () => {
       role: 'none',
       interfaceLocale: 'none',
       browser: 'none',
+      supportAccess: 'none',
     });
   });
 

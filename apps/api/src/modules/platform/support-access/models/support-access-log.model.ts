@@ -25,6 +25,11 @@ export const SUPPORT_ACCESS_ENTRY_KIND = {
   END: 'end',
   /** One read under a grant — FR-79's *what was accessed* — logged before it runs. */
   ACCESS: 'access',
+  /**
+   * An Organization Administrator let support read one report for 24 hours as they wrote to it (task 238;
+   * §12.5.6's task-238 row (4)) — a grant that is its own request, citing the support request's reference.
+   */
+  REPORT_GRANT: 'report_grant',
 } as const;
 
 export type SupportAccessEntryKind =

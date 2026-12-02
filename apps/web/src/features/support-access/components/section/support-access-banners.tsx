@@ -12,7 +12,8 @@ import styles from '../styles/support-access.module.css';
  *
  * **In the `(app)` layout, beside the global tier**, because *every signed-in screen* is the requirement and that
  * layout is the one ancestor they share — S-04 and S-35 included, where the read is refused or unreadable and this
- * draws nothing.
+ * draws nothing. **Since task 238 several may run at once** — an operator's, and grants given with requests to support,
+ * one report each — so each running grant is a banner of its own.
  *
  * **The read is this section's; the banners take what was read.** Access running now comes first, because it is
  * happening; requests waiting for an answer follow. The one decision made here rather than by the API is whether
@@ -24,13 +25,13 @@ export async function SupportAccessBanners() {
     readActiveMembership(),
     getNow(),
   ]);
-  if (shown === null || (shown.active === null && shown.awaiting.length === 0)) return null;
+  if (shown === null || (shown.active.length === 0 && shown.awaiting.length === 0)) return null;
 
   return (
     <div className={styles.banners}>
-      {shown.active === null ? null : (
-        <ActiveBanner request={shown.active} now={now} mayEnd={mayAdminister(membership)} />
-      )}
+      {shown.active.map((request) => (
+        <ActiveBanner key={request.id} request={request} now={now} mayEnd={mayAdminister(membership)} />
+      ))}
       {shown.awaiting.map((request) => (
         <AwaitingBanner key={request.id} request={request} />
       ))}

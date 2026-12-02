@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DataSource, QueryRunner } from 'typeorm';
 import { deleteGrantHalfRows } from '../src/infrastructure/persistence/migrations/1790294400000-support-access-grants';
+import { deleteReportGrantRows } from '../src/infrastructure/persistence/migrations/1795219200000-support-access-with-request';
 import { backfillLastRaisedAt } from '../src/infrastructure/persistence/migrations/1790640000000-notification-cancellation';
 import { deleteAddressDeliveries } from '../src/infrastructure/persistence/migrations/1790726400000-address-notices';
 import { backfillNoticeApplication } from '../src/infrastructure/persistence/migrations/1790812800000-notice-application';
@@ -263,6 +264,46 @@ describe('the migrations’ data steps, against rows (task 164)', () => {
         runner.query(`SELECT id FROM audit.support_access_log WHERE id = ANY($1::uuid[])`, [[request, acquisition]]),
       )) as { id: string }[];
       expect(rows).toEqual([{ id: acquisition }]);
+    });
+  });
+
+  it('task 238’s revert removes a grant given with a request and the rows against it, and nothing else', async () => {
+    await inRolledBack(async (runner) => {
+      const log = 'audit.support_access_log';
+      const [grant, grantRead, request, requestRead] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+      const organizationId = randomUUID();
+      const memberId = randomUUID();
+      const operatorId = randomUUID();
+      await unforced(runner, log, async () => {
+        await runner.query(
+          `INSERT INTO audit.support_access_log
+                  (id, entry_kind, requester_id, organization_id, actor_id, actor_realm, ticket_reference, report_id)
+           VALUES ($1, 'report_grant', $2, $3, $2, 'organization', 'SR-000238', $4)`,
+          [grant, memberId, organizationId, randomUUID()],
+        );
+        await runner.query(
+          `INSERT INTO audit.support_access_log
+                  (id, entry_kind, requester_id, organization_id, ticket_reference, reason)
+           VALUES ($1, 'request', $2, $3, 'SR-000164', 'A migration data step, exercised')`,
+          [request, operatorId, organizationId],
+        );
+        for (const [id, under] of [[grantRead, grant], [requestRead, request]]) {
+          await runner.query(
+            `INSERT INTO audit.support_access_log (id, entry_kind, request_id, requester_id, organization_id, purpose)
+             VALUES ($1, 'access', $2, $3, $4, 'reports')`,
+            [id, under, operatorId, organizationId],
+          );
+        }
+      });
+
+      await deleteReportGrantRows(runner);
+
+      const rows = (await unforced(runner, log, () =>
+        runner.query(`SELECT id FROM audit.support_access_log WHERE id = ANY($1::uuid[]) ORDER BY id`, [
+          [grant, grantRead, request, requestRead],
+        ]),
+      )) as { id: string }[];
+      expect(rows.map((row) => row.id).sort()).toEqual([request, requestRead].sort());
     });
   });
 

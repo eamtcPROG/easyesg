@@ -28,6 +28,8 @@ import { SupportAccessReportsService } from './services/support-access-reports.s
 import { AnswerSupportAccessRequest } from './use-cases/answer-support-access-request.use-case';
 import { EndSupportAccessAsOperator } from './use-cases/end-support-access-as-operator.use-case';
 import { EndSupportAccessAsOrganization } from './use-cases/end-support-access-as-organization.use-case';
+import { ListGrantsWithRequests } from './use-cases/list-grants-with-requests.use-case';
+import { ListOrganizationSupportAccess } from './use-cases/list-organization-support-access.use-case';
 import { ListSupportAccessLog } from './use-cases/list-support-access-log.use-case';
 import { RaiseSupportAccessRequest } from './use-cases/raise-support-access-request.use-case';
 import { ReadOrganizationSupportAccess } from './use-cases/read-organization-support-access.use-case';
@@ -77,6 +79,16 @@ const httpProviders: Provider[] = [
     provide: ListSupportAccessLog,
     inject: [SUPPORT_ACCESS_LOG_READER, CLOCK],
     useFactory: (reader: SupportAccessLogReader, now: Clock) => new ListSupportAccessLog(reader, now),
+  },
+  {
+    provide: ListGrantsWithRequests,
+    inject: [SUPPORT_ACCESS_LOG_READER, CLOCK],
+    useFactory: (reader: SupportAccessLogReader, now: Clock) => new ListGrantsWithRequests(reader, now),
+  },
+  {
+    provide: ListOrganizationSupportAccess,
+    inject: [ORGANIZATION_SUPPORT_ACCESS_STORE, CLOCK],
+    useFactory: (store: OrganizationSupportAccessStore, now: Clock) => new ListOrganizationSupportAccess(store, now),
   },
   {
     provide: ReadUnderSupportAccess,

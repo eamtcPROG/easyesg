@@ -27,6 +27,8 @@ const SPECIMEN_SUPPORT_REQUEST = {
   role: 'editor',
   interfaceLocale: 'ro',
   browser: 'Chrome 141 · Windows',
+  // Task 238: the sender let support read the report for 24 hours.
+  supportAccess: 'granted',
 };
 
 /**

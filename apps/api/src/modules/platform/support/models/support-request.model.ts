@@ -59,6 +59,11 @@ export interface SupportRequestContext {
   readonly interfaceLocale: Locale | null;
   /** The browser as its name, major version and system (`Chrome 141 · Windows`), as `apps/web` summarised it. */
   readonly browser: string | null;
+  /**
+   * Whether the sender let support read the report for 24 hours as they sent it (task 238; §12.5.6's task-238 row (6)) —
+   * what travelled with it, so the mail can say so. The grant itself is `platform/support-access`'s.
+   */
+  readonly grantsSupportAccess: boolean;
 }
 
 /** A request as the worker mails it. */

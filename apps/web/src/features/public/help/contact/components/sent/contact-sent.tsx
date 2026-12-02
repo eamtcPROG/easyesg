@@ -17,12 +17,15 @@ export function ContactSent({
   reference,
   copiedTo,
   withFiles,
+  grantedAccess,
 }: {
   readonly reference: string;
   /** The address the sender's copy goes to (task 236). */
   readonly copiedTo: string;
   /** Whether files went with the request (task 237), which are checked before support can open them. */
   readonly withFiles: boolean;
+  /** Whether support was let into the named report with it (task 238). */
+  readonly grantedAccess: boolean;
 }) {
   const t = useTranslations(CONTACT_MESSAGES);
   const region = useRef<HTMLDivElement>(null);
@@ -41,6 +44,7 @@ export function ContactSent({
       >
         {`${t('sent.body', { reference })} ${t('copy', { email: copiedTo })}`}
         {withFiles ? <p className={styles.sentFiles}>{t('sent.files')}</p> : null}
+        {grantedAccess ? <p className={styles.sentFiles}>{t('sent.access')}</p> : null}
       </Callout>
     </div>
   );

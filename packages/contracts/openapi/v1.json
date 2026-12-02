@@ -5684,6 +5684,55 @@
         ]
       }
     },
+    "/api/v1/admin/support-access/with-requests": {
+      "get": {
+        "description": "Task 238. Every grant an Organization Administrator gave as they wrote to support that is running now, newest first, across organizations — each opens the one report it names, read-only, to any operator who may read under a grant. Read through the cross-tenant role, which is itself recorded in the support access log.",
+        "operationId": "AdminSupportAccessController_grantsWithRequests",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The running grants given with a request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/SupportAccessLogEntryResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required), or its lifetimes ran out (problem type session-expired).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator’s role is not platform_administrator (problem type insufficient-role), or a write came from an origin other than the console’s.",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Running support access an organization gave with a request to support",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/api/v1/admin/organizations/{organizationId}/support-access/{requestId}/end": {
       "post": {
         "description": "UC-85. Any Platform Administrator may end any running grant; the organization sees it end. Recorded in the support access log and the system audit log.",
@@ -6017,6 +6066,62 @@
         ]
       }
     },
+    "/api/v1/support-access/history": {
+      "get": {
+        "description": "S-16’s Support access (task 238). Newest first: a Platform Administrator’s requests and the grants an Organization Administrator gave with a request to support, each with its state, how it ended, and every read support made under it — the operator, what was opened and when.",
+        "operationId": "OrganizationSupportAccessController_history",
+        "parameters": [
+          {
+            "name": "onpage",
+            "required": false,
+            "in": "query",
+            "description": "Rows per page, default 25.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based.",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the organization’s support access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OrganizationSupportAccessEntryResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Every support-access request and grant, with every read made under it",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/api/v1/support-access/{requestId}/grant": {
       "post": {
         "description": "Lets the Platform Administrator who asked read the organization’s reports, read-only, for 60 minutes. Every member sees it while it runs, and any Organization Administrator can end it.",
@@ -6095,7 +6200,7 @@
     },
     "/api/v1/support-access/{requestId}/end": {
       "post": {
-        "description": "The grant stops at once, before its 60 minutes; the operator can read nothing more under it.",
+        "description": "The grant stops at once, before its 60 minutes — or its 24 hours, for one given with a request to support — and support can read nothing more under it.",
         "operationId": "OrganizationSupportAccessController_end",
         "parameters": [
           {
@@ -17612,6 +17717,31 @@
           "languages"
         ]
       },
+      "SupportAccessReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The entity the request named, as it was when sent; null where the reader cannot see the request."
+          },
+          "fiscalYear": {
+            "type": "number",
+            "nullable": true,
+            "example": 2026,
+            "description": "The fiscal year the request named."
+          }
+        },
+        "required": [
+          "id",
+          "entityName",
+          "fiscalYear"
+        ]
+      },
       "SupportAccessDecisionResponseDto": {
         "type": "object",
         "properties": {
@@ -17666,6 +17796,12 @@
             "nullable": true,
             "description": "The report read, or the report and module as `<report id>/<module>`. Null for the list."
           },
+          "operatorEmail": {
+            "type": "string",
+            "nullable": true,
+            "format": "email",
+            "description": "The Platform Administrator who read (task 238); null for an operator account since removed."
+          },
           "occurredAt": {
             "type": "number",
             "description": "Unix epoch milliseconds."
@@ -17674,6 +17810,7 @@
         "required": [
           "purpose",
           "subject",
+          "operatorEmail",
           "occurredAt"
         ]
       },
@@ -17684,6 +17821,14 @@
             "type": "string",
             "format": "uuid"
           },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "operator_request",
+              "support_request"
+            ],
+            "description": "operator_request — a Platform Administrator asked and the organization answered: 60 minutes, every report; support_request — an Organization Administrator gave it with a request to support: 24 hours, one report (task 238)."
+          },
           "organizationId": {
             "type": "string",
             "format": "uuid"
@@ -17692,7 +17837,7 @@
             "type": "string",
             "nullable": true,
             "format": "email",
-            "description": "The Platform Administrator who asked — the address the organization is shown. Null for an operator account since removed."
+            "description": "The Platform Administrator who asked — the address the organization is shown — or, for a grant given with a request, the Organization Administrator who gave it. Null for an account since removed."
           },
           "ticketReference": {
             "type": "string",
@@ -17700,7 +17845,18 @@
           },
           "reason": {
             "type": "string",
-            "description": "Why access is asked for, as the operator wrote it for the organization."
+            "nullable": true,
+            "description": "Why access is asked for, as the operator wrote it for the organization; null for a grant given with a request."
+          },
+          "report": {
+            "nullable": true,
+            "description": "The one report a grant given with a request opens; null for an operator’s, which opens every report.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportAccessReportResponseDto"
+              }
+            ]
           },
           "state": {
             "type": "string",
@@ -17712,7 +17868,7 @@
               "ended",
               "expired"
             ],
-            "description": "awaiting — nobody has answered, for up to 24 hours; active — granted and within its 60 minutes; declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its 60 minutes ran out."
+            "description": "awaiting — nobody has answered, for up to 24 hours; active — granted and within its time (60 minutes, or 24 hours for a grant given with a request); declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its time ran out."
           },
           "requestedAt": {
             "type": "number",
@@ -17730,12 +17886,12 @@
           "expiresAt": {
             "type": "number",
             "nullable": true,
-            "description": "Unix epoch milliseconds when the grant’s 60 minutes run out; null for a request never granted."
+            "description": "Unix epoch milliseconds when the grant runs out — 60 minutes, or 24 hours for one given with a request; null for a request never granted."
           },
           "requesterId": {
             "type": "string",
             "format": "uuid",
-            "description": "The Platform Administrator who asked."
+            "description": "The Platform Administrator who asked, or the Organization Administrator who gave a grant with a request."
           },
           "organizationName": {
             "type": "string",
@@ -17772,10 +17928,12 @@
         },
         "required": [
           "id",
+          "origin",
           "organizationId",
           "requesterEmail",
           "ticketReference",
           "reason",
+          "report",
           "state",
           "requestedAt",
           "lapsesAt",
@@ -17849,6 +18007,14 @@
             "type": "string",
             "format": "uuid"
           },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "operator_request",
+              "support_request"
+            ],
+            "description": "operator_request — a Platform Administrator asked and the organization answered: 60 minutes, every report; support_request — an Organization Administrator gave it with a request to support: 24 hours, one report (task 238)."
+          },
           "organizationId": {
             "type": "string",
             "format": "uuid"
@@ -17857,7 +18023,7 @@
             "type": "string",
             "nullable": true,
             "format": "email",
-            "description": "The Platform Administrator who asked — the address the organization is shown. Null for an operator account since removed."
+            "description": "The Platform Administrator who asked — the address the organization is shown — or, for a grant given with a request, the Organization Administrator who gave it. Null for an account since removed."
           },
           "ticketReference": {
             "type": "string",
@@ -17865,7 +18031,18 @@
           },
           "reason": {
             "type": "string",
-            "description": "Why access is asked for, as the operator wrote it for the organization."
+            "nullable": true,
+            "description": "Why access is asked for, as the operator wrote it for the organization; null for a grant given with a request."
+          },
+          "report": {
+            "nullable": true,
+            "description": "The one report a grant given with a request opens; null for an operator’s, which opens every report.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportAccessReportResponseDto"
+              }
+            ]
           },
           "state": {
             "type": "string",
@@ -17877,7 +18054,7 @@
               "ended",
               "expired"
             ],
-            "description": "awaiting — nobody has answered, for up to 24 hours; active — granted and within its 60 minutes; declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its 60 minutes ran out."
+            "description": "awaiting — nobody has answered, for up to 24 hours; active — granted and within its time (60 minutes, or 24 hours for a grant given with a request); declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its time ran out."
           },
           "requestedAt": {
             "type": "number",
@@ -17895,15 +18072,17 @@
           "expiresAt": {
             "type": "number",
             "nullable": true,
-            "description": "Unix epoch milliseconds when the grant’s 60 minutes run out; null for a request never granted."
+            "description": "Unix epoch milliseconds when the grant runs out — 60 minutes, or 24 hours for one given with a request; null for a request never granted."
           }
         },
         "required": [
           "id",
+          "origin",
           "organizationId",
           "requesterEmail",
           "ticketReference",
           "reason",
+          "report",
           "state",
           "requestedAt",
           "lapsesAt",
@@ -17922,19 +18101,136 @@
             }
           },
           "active": {
-            "nullable": true,
-            "description": "Access running now, which every member is shown; null when none is.",
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SupportAccessRequestResponseDto"
-              }
-            ]
+            "description": "Every grant running now, which every member is shown, newest first — an operator’s, and since task 238 those given with a request to support. Empty when none is.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportAccessRequestResponseDto"
+            }
           }
         },
         "required": [
           "awaiting",
           "active"
+        ]
+      },
+      "OrganizationSupportAccessEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "operator_request",
+              "support_request"
+            ],
+            "description": "operator_request — a Platform Administrator asked and the organization answered: 60 minutes, every report; support_request — an Organization Administrator gave it with a request to support: 24 hours, one report (task 238)."
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requesterEmail": {
+            "type": "string",
+            "nullable": true,
+            "format": "email",
+            "description": "The Platform Administrator who asked — the address the organization is shown — or, for a grant given with a request, the Organization Administrator who gave it. Null for an account since removed."
+          },
+          "ticketReference": {
+            "type": "string",
+            "example": "SR-000042"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why access is asked for, as the operator wrote it for the organization; null for a grant given with a request."
+          },
+          "report": {
+            "nullable": true,
+            "description": "The one report a grant given with a request opens; null for an operator’s, which opens every report.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportAccessReportResponseDto"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "awaiting",
+              "active",
+              "declined",
+              "lapsed",
+              "ended",
+              "expired"
+            ],
+            "description": "awaiting — nobody has answered, for up to 24 hours; active — granted and within its time (60 minutes, or 24 hours for a grant given with a request); declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its time ran out."
+          },
+          "requestedAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds when the request was raised."
+          },
+          "lapsesAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds when an unanswered request stops waiting — 24 hours after it was raised."
+          },
+          "grantedAt": {
+            "type": "number",
+            "nullable": true,
+            "description": "Unix epoch milliseconds when the organization granted it; null for a request never granted."
+          },
+          "expiresAt": {
+            "type": "number",
+            "nullable": true,
+            "description": "Unix epoch milliseconds when the grant runs out — 60 minutes, or 24 hours for one given with a request; null for a request never granted."
+          },
+          "decision": {
+            "nullable": true,
+            "description": "The organization’s answer, where one came before the request lapsed; a grant given with a request is its own.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportAccessDecisionResponseDto"
+              }
+            ]
+          },
+          "ended": {
+            "nullable": true,
+            "description": "The end that came while the grant was running, from either realm.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupportAccessDecisionResponseDto"
+              }
+            ]
+          },
+          "accesses": {
+            "description": "Every read made under the grant, oldest first: the operator, what was opened and when.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportAccessAccessResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "origin",
+          "organizationId",
+          "requesterEmail",
+          "ticketReference",
+          "reason",
+          "report",
+          "state",
+          "requestedAt",
+          "lapsesAt",
+          "grantedAt",
+          "expiresAt",
+          "decision",
+          "ended",
+          "accesses"
         ]
       },
       "AdminChallengeResponseDto": {
@@ -22021,6 +22317,10 @@
             "type": "string",
             "format": "uuid",
             "description": "The report a signed-in member’s question is about (task 236) — optional; it must be one the active organization holds. Ignored with no session."
+          },
+          "grantSupportAccess": {
+            "type": "boolean",
+            "description": "Let support read the named report, read-only, for 24 hours from sending (task 238) — an Organization Administrator’s alone, and only with `reportId`. As a multipart part, `true` or `false`. Ignored with no session."
           },
           "browser": {
             "type": "string",

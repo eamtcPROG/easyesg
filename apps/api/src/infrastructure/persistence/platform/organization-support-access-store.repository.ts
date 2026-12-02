@@ -3,12 +3,24 @@ import { Injectable } from '@nestjs/common';
 import type { OrganizationSupportAccessStore } from '@api/modules/platform/support-access/interfaces/organization-support-access-store.interface';
 import {
   SUPPORT_ACCESS_ACTOR_REALM,
+  type SupportAccessAccessRecord,
   type SupportAccessDecisionKind,
   type SupportAccessHistory,
   type SupportAccessRequestRecord,
 } from '@api/modules/platform/support-access/models/support-access-request.model';
 import { TenantRepository } from '../tenant-repository';
-import { historyWhere, insertLogRow, requestHistory, type Run } from './support-access.queries';
+import {
+  REQUEST_KINDS,
+  REQUEST_SELECT,
+  accessesFor,
+  decisionsFor,
+  historyWhere,
+  insertLogRow,
+  requestHistory,
+  toRequestRecord,
+  type RequestRow,
+  type Run,
+} from './support-access.queries';
 
 /**
  * The organization's side of support access (task 67.9), on the tenant request's own transaction.
@@ -30,6 +42,27 @@ export class OrganizationSupportAccessStoreRepository
 
   history(query: { readonly since: Date }): Promise<SupportAccessHistory> {
     return historyWhere(this.run, 'l.occurred_at >= $2', [query.since]);
+  }
+
+  async page(query: { readonly take: number; readonly skip: number }): Promise<
+    SupportAccessHistory & { readonly accesses: readonly SupportAccessAccessRecord[]; readonly total: number }
+  > {
+    const [counted] = (await this.run(
+      `SELECT count(*)::int AS total FROM audit.support_access_log WHERE entry_kind = ANY($1::text[])`,
+      [REQUEST_KINDS],
+    )) as { total: number }[];
+    const rows = (await this.run(
+      `${REQUEST_SELECT} WHERE l.entry_kind = ANY($1::text[]) ORDER BY l.occurred_at DESC, l.id DESC LIMIT $2 OFFSET $3`,
+      [REQUEST_KINDS, query.take, query.skip],
+    )) as RequestRow[];
+    const requests = rows.map(toRequestRecord);
+    const ids = requests.map((request) => request.id);
+    return {
+      requests,
+      decisions: await decisionsFor(this.run, ids),
+      accesses: await accessesFor(this.run, ids),
+      total: counted.total,
+    };
   }
 
   async lock(query: { readonly requestId: string }): Promise<SupportAccessHistory | null> {

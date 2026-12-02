@@ -33,7 +33,7 @@ export default async function HelpCentrePage({ params, searchParams }: Props) {
         requestedContent={typeof content === 'string' ? content : undefined}
         topic={typeof topic === 'string' ? topic : undefined}
         query={typeof q === 'string' ? q : ''}
-        reader={reader === null ? null : { name: reader.name }}
+        reader={reader === null ? null : { name: reader.name, role: reader.role }}
         origin={helpOriginOf(from)}
       />
     </Suspense>

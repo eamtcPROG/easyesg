@@ -572,10 +572,12 @@ export type AdminRecoveredSession = components['schemas']['AdminRecoveredSession
 export {
   SUPPORT_ACCESS_ACTOR_REALM,
   SUPPORT_ACCESS_DECISION,
+  SUPPORT_ACCESS_ORIGIN,
   SUPPORT_ACCESS_READ_PURPOSE,
   SUPPORT_ACCESS_STATE,
   type SupportAccessActorRealm,
   type SupportAccessDecisionKind,
+  type SupportAccessOrigin,
   type SupportAccessReadPurpose,
   type SupportAccessState,
 } from './support-access';
@@ -590,6 +592,10 @@ export type SupportAccessRaised = components['schemas']['SupportAccessRaisedResp
 export type SupportAccessLogEntry = components['schemas']['SupportAccessLogEntryResponseDto'];
 export type SupportAccessDecision = components['schemas']['SupportAccessDecisionResponseDto'];
 export type SupportAccessAccess = components['schemas']['SupportAccessAccessResponseDto'];
+/** The one report a grant given with a request to support opens (task 238). */
+export type SupportAccessReport = components['schemas']['SupportAccessReportResponseDto'];
+/** A request or grant as S-16's *Support access* lists it, with every read made under it (task 238). */
+export type OrganizationSupportAccessEntry = components['schemas']['OrganizationSupportAccessEntryResponseDto'];
 
 // platform — A-18's social identity providers: the configuration in force, and the three writes that each publish a
 // new revision of it (FR-82, UC-70; task 67.11).

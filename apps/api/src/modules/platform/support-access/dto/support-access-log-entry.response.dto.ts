@@ -57,12 +57,21 @@ export class SupportAccessAccessResponseDto {
   })
   readonly subject: string | null;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    format: 'email',
+    description: 'The Platform Administrator who read (task 238); null for an operator account since removed.',
+  })
+  readonly operatorEmail: string | null;
+
   @ApiProperty({ type: Number, description: 'Unix epoch milliseconds.' })
   readonly occurredAt: EpochMillis;
 
   constructor(access: SupportAccessAccessRecord) {
     this.purpose = access.purpose;
     this.subject = access.subject;
+    this.operatorEmail = access.operatorEmail;
     this.occurredAt = access.occurredAt.getTime();
   }
 }
@@ -72,7 +81,10 @@ export class SupportAccessAccessResponseDto {
  * the organization decided and who decided it, how it ended, and what was read under it.
  */
 export class SupportAccessLogEntryResponseDto extends SupportAccessRequestResponseDto {
-  @ApiProperty({ format: 'uuid', description: 'The Platform Administrator who asked.' })
+  @ApiProperty({
+    format: 'uuid',
+    description: 'The Platform Administrator who asked, or the Organization Administrator who gave a grant with a request.',
+  })
   readonly requesterId: string;
 
   @ApiProperty({ type: String, nullable: true, example: 'Lactate Nord SA' })

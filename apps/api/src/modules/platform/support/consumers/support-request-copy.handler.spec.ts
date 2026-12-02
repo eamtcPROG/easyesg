@@ -15,7 +15,7 @@ const REQUEST: SupportRequest = {
   replyLocale: 'ru',
   moduleKey: null,
   attachments: [],
-  context: { report: null, role: null, interfaceLocale: 'ru', browser: 'Firefox 144 · Linux' },
+  context: { report: null, role: null, interfaceLocale: 'ru', browser: 'Firefox 144 · Linux', grantsSupportAccess: false },
 };
 
 const JOB = { jobId: 'support-request-copy/0192f000', jobName: 'support.request_copy' };

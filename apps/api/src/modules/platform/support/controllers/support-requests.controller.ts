@@ -93,6 +93,7 @@ export class SupportRequestsController {
         replyLocale: body.replyLocale,
         moduleKey: body.module ?? null,
         reportId: body.reportId ?? null,
+        grantSupportAccess: body.grantSupportAccess ?? false,
         browser: body.browser ?? null,
         attachments: (files ?? []).map((file) => ({ name: file.originalname, body: file.buffer })),
         visitor: {

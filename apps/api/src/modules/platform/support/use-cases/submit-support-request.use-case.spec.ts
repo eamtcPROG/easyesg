@@ -2,6 +2,7 @@ import { SUPPORT_TOPIC } from '../models/support-request.model';
 import type { SupportRequestStore, SupportRequestSubmission } from '../interfaces/support-request-store.interface';
 import type { MeteredOrganizationAction, MeteringStream } from '@api/contracts/metering.port';
 import type { ReportContext, ReportContexts } from '@api/contracts/report-context.port';
+import type { SupportAccessGrants } from '@api/contracts/support-access-grants.port';
 import type { TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
@@ -9,6 +10,8 @@ import {
   SupportAttachmentsNotAdmittedError,
   SupportAttachmentsTooLargeError,
   SupportAttachmentsTooManyError,
+  SupportAccessNotAdministratorError,
+  SupportAccessWithoutReportError,
   SupportChannelUnavailableError,
   SupportModuleUnknownError,
   SupportReportUnknownError,
@@ -94,14 +97,27 @@ const submitting = (
   storage: ReturnType<typeof storageRecording> = storageRecording(),
 ) => {
   const { metered, metering } = meteringRecording();
+  const granted: Parameters<SupportAccessGrants['grantWithRequest']>[0][] = [];
+  const grants: SupportAccessGrants = { grantWithRequest: (grant) => Promise.resolve(void granted.push(grant)) };
   let id = 0;
   return {
     metered,
+    granted,
     kept: storage.kept,
-    use: new SubmitSupportRequest(store, channelAt(address), () => NOW, taxonomy, metering, reports, storage.files, () => {
-      id += 1;
-      return `file-${id}`;
-    }),
+    use: new SubmitSupportRequest(
+      store,
+      channelAt(address),
+      () => NOW,
+      taxonomy,
+      metering,
+      reports,
+      storage.files,
+      () => {
+        id += 1;
+        return `file-${id}`;
+      },
+      grants,
+    ),
   };
 };
 
@@ -117,6 +133,7 @@ const command = (change: Partial<SubmitSupportRequestCommand> = {}): SubmitSuppo
   replyLocale: 'ro',
   moduleKey: null,
   reportId: null,
+  grantSupportAccess: false,
   role: null,
   interfaceLocale: 'en',
   browser: 'Firefox 144 · Linux',
@@ -140,7 +157,13 @@ describe('SubmitSupportRequest (UC-182, FR-212; task 77)', () => {
         replyLocale: 'ro',
         moduleKey: null,
         // A visitor names no report and holds no role; the interface's language and the browser travel all the same.
-        context: { report: null, role: null, interfaceLocale: 'en', browser: 'Firefox 144 · Linux' },
+        context: {
+          report: null,
+          role: null,
+          interfaceLocale: 'en',
+          browser: 'Firefox 144 · Linux',
+          grantsSupportAccess: false,
+        },
         attachments: [],
       },
     ]);
@@ -219,6 +242,7 @@ describe('SubmitSupportRequest (UC-182, FR-212; task 77)', () => {
         role: 'editor',
         interfaceLocale: 'en',
         browser: 'Firefox 144 · Linux',
+        grantsSupportAccess: false,
       });
     });
 
@@ -254,6 +278,64 @@ describe('SubmitSupportRequest (UC-182, FR-212; task 77)', () => {
       const { store, submitted } = storeAdmitting();
       await submitting(store).use.execute(member({ organizationId: null }));
       expect(submitted[0]?.context).toMatchObject({ report: null, role: null });
+    });
+  });
+
+  // Task 238 (§12.5.6's task-238 row (5), (6)): read-only access to the named report, given as the request is sent.
+  describe('support access given with the request (task 238)', () => {
+    const administrator = (change: Partial<SubmitSupportRequestCommand> = {}) =>
+      command({
+        accountId: ACCOUNT,
+        organizationId: 'org',
+        role: MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
+        reportId: REPORT,
+        grantSupportAccess: true,
+        ...change,
+      });
+
+    it('records the request saying so, then grants the named report under its reference', async () => {
+      const { store, submitted } = storeAdmitting();
+      const { use, granted } = submitting(store);
+      await use.execute(administrator());
+      expect(submitted[0]?.context).toMatchObject({ report: LINA_2026, grantsSupportAccess: true });
+      expect(granted).toEqual([
+        { organizationId: 'org', ticketReference: 'SR-000042', reportId: REPORT, memberId: ACCOUNT, at: NOW },
+      ]);
+    });
+
+    it('refuses an editor or viewer, recording and granting nothing', async () => {
+      for (const role of [MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.VIEWER]) {
+        const { store, submitted } = storeAdmitting();
+        const { use, granted } = submitting(store);
+        await expect(use.execute(administrator({ role }))).rejects.toBeInstanceOf(SupportAccessNotAdministratorError);
+        expect(submitted).toEqual([]);
+        expect(granted).toEqual([]);
+      }
+    });
+
+    it('refuses a grant that names no report', async () => {
+      const { store, submitted } = storeAdmitting();
+      const { use, granted } = submitting(store);
+      await expect(use.execute(administrator({ reportId: null }))).rejects.toBeInstanceOf(
+        SupportAccessWithoutReportError,
+      );
+      expect(submitted).toEqual([]);
+      expect(granted).toEqual([]);
+    });
+
+    it('grants nothing when the window refuses the request', async () => {
+      const { store } = storeAdmitting(false);
+      const { use, granted } = submitting(store);
+      await expect(use.execute(administrator())).rejects.toBeInstanceOf(SupportRequestThrottledError);
+      expect(granted).toEqual([]);
+    });
+
+    it('ignores the switch from a visitor, granting nothing', async () => {
+      const { store, submitted } = storeAdmitting();
+      const { use, granted } = submitting(store);
+      await use.execute(command({ grantSupportAccess: true, reportId: REPORT }));
+      expect(submitted[0]?.context.grantsSupportAccess).toBe(false);
+      expect(granted).toEqual([]);
     });
   });
 
