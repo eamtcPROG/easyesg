@@ -5,6 +5,7 @@ import { ContentConsoleStoreRepository } from '@api/infrastructure/persistence/p
 import { HelpReadingStoreRepository } from '@api/infrastructure/persistence/platform/help-reading-store.repository';
 import { HelpSearchStoreRepository } from '@api/infrastructure/persistence/platform/help-search-store.repository';
 import { HelpVoteStoreRepository } from '@api/infrastructure/persistence/platform/help-vote-store.repository';
+import { SavedHelpArticleStoreRepository } from '@api/infrastructure/persistence/platform/saved-help-article-store.repository';
 import {
   CONTENT_CONSOLE_STORE,
   type ContentConsoleStore,
@@ -30,6 +31,7 @@ import configuration, { APP_MODE } from '@api/config/configuration';
 import { ObjectStorageModule } from '@api/infrastructure/adapters/object-storage/object-storage.module';
 import { LocalizationModule } from '../localization/localization.module';
 import { ContentController } from './controllers/content.controller';
+import { SavedHelpArticlesController } from './controllers/saved-help-articles.controller';
 import { ContentTranslationWatch } from './services/content-translation-watch.service';
 import { ContentService } from './services/content.service';
 import { HelpDownloads } from './services/help-downloads.service';
@@ -37,6 +39,8 @@ import { HelpReadings } from './services/help-readings.service';
 import { HelpSearchConsoleService } from './services/help-search-console.service';
 import { HelpSearches } from './services/help-searches.service';
 import { HelpVotes } from './services/help-votes.service';
+import { SavedHelpArticles } from './services/saved-help-articles.service';
+import { SAVED_HELP_ARTICLE_STORE } from './interfaces/saved-help-article-store.interface';
 import { PublishedContentReader } from './services/published-content-reader.service';
 
 /**
@@ -89,6 +93,9 @@ const readingProviders: Provider[] = [
   HelpReadings,
   { provide: HELP_VOTE_STORE, useClass: HelpVoteStoreRepository },
   HelpVotes,
+  // Task 235: the articles a person saved — the account's, read and written on the request tier alone.
+  { provide: SAVED_HELP_ARTICLE_STORE, useClass: SavedHelpArticleStoreRepository },
+  SavedHelpArticles,
 ];
 
 /**
@@ -117,7 +124,7 @@ const searchWorkerProviders: Provider[] = [
 @Module({
   // Object storage for the downloads' files (task 234), read back on the request tier as the export's re-download is.
   imports: [LocalizationModule, ObjectStorageModule],
-  controllers: mode === APP_MODE.WORKER ? [] : [ContentController],
+  controllers: mode === APP_MODE.WORKER ? [] : [ContentController, SavedHelpArticlesController],
   providers:
     mode === APP_MODE.WORKER
       ? searchWorkerProviders

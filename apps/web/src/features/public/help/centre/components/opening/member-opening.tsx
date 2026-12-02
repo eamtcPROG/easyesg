@@ -1,5 +1,6 @@
 import { SOURCE_LOCALE, type Locale } from '@easyesg/i18n';
 import { getTranslations } from 'next-intl/server';
+import { helpOriginQuery } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
 import { HelpLanguageChoice } from '../../../shared/help-language-choice';
 import { HELP_CENTRE_MESSAGES } from '../shared/help-centre-messages';
@@ -21,6 +22,7 @@ export async function MemberOpening({
   page,
   fallbackCount,
   chosen,
+  origin,
 }: {
   /** The reader's name, as the account holds it. */
   readonly name: string;
@@ -33,6 +35,8 @@ export async function MemberOpening({
   readonly fallbackCount: number;
   /** The searches an operator chose for this language (task 232), in order — none where the read failed. */
   readonly chosen: readonly string[];
+  /** Where the reader opened the help from (task 235), carried on — `null` for none. */
+  readonly origin: string | null;
 }) {
   const [t, tLanguage] = await Promise.all([getTranslations(HELP_CENTRE_MESSAGES), getTranslations('help.language')]);
 
@@ -46,15 +50,16 @@ export async function MemberOpening({
           </div>
           <div className={styles.language}>
             <p className={styles.languageLabel}>{tLanguage('label')}</p>
-            <HelpLanguageChoice content={content} pathname={ROUTES.HELP_CENTRE} query={query === '' ? {} : { q: query }} />
+            <HelpLanguageChoice content={content} pathname={ROUTES.HELP_CENTRE} query={{ ...(query === '' ? {} : { q: query }), ...helpOriginQuery(origin) }}
+            />
             {content === page ? null : <p className={`t-caption ${styles.note}`}>{tLanguage('interfaceNote')}</p>}
             {fallbackCount === 0 || content === SOURCE_LOCALE ? null : (
               <p className={`t-caption ${styles.note}`}>{tLanguage('fallbackNote', { count: fallbackCount })}</p>
             )}
           </div>
         </div>
-        <HelpSearch query={query} total={total} content={content} page={page} tone={SEARCH_TONE.PAGE} />
-        <OthersSearchedFor labels={chosen} content={content} page={page} />
+        <HelpSearch query={query} total={total} content={content} page={page} tone={SEARCH_TONE.PAGE} origin={origin} />
+        <OthersSearchedFor labels={chosen} content={content} page={page} origin={origin} />
       </div>
     </div>
   );

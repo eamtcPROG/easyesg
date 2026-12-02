@@ -8,7 +8,8 @@
  * **A module the pinned taxonomy carries and this list does not is still a step** — a later version's addition —
  * and shows its reference alone rather than a guessed name; `isNamedModule` is the narrowing that decides which.
  * `messages.parity.spec.ts` keeps the three catalogues' keys equal, and `module-names.spec.ts` keeps them equal to this
- * list, so a name cannot exist in the catalogue without being reachable, or be reachable without existing.
+ * list, so a name cannot exist in the catalogue without being reachable, or be reachable without existing. In `lib/`
+ * since task 235, when the help centre came to name a module as S-07 does.
  */
 export const NAMED_MODULES = [
   'B1',

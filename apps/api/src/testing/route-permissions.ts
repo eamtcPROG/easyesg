@@ -362,6 +362,10 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // belong to a person rather than to an organization and are reachable before one is bound.
   'GET /account/notification-preferences': PERMISSION.ACCOUNT,
   'PUT /account/notification-preferences': PERMISSION.ACCOUNT,
+  // Task 235: the help articles a person saved — the account's, whichever organization it acts for, or none.
+  'GET /account/saved-articles': PERMISSION.ACCOUNT,
+  'PUT /account/saved-articles/:key': PERMISSION.ACCOUNT,
+  'DELETE /account/saved-articles/:key': PERMISSION.ACCOUNT,
   // FR-169's one-click unsubscribe (task 52.2.2): public, because the signed token in the body is the whole of who
   // and what — an optional email's reader is usually signed out, and one click is the requirement's word.
   'POST /account/notification-preferences/unsubscribe': PERMISSION.PUBLIC,
@@ -516,6 +520,8 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // argument; the write follows edit rights rather than a role, exactly as `PATCH /reports/:id` does.
   'GET /reports/:id/modules': ALL_MEMBERS,
   'GET /reports/:id/modules/:module': ALL_MEMBERS,
+  // Task 235: where S-33's *Apply this to your report* leads — a read, so every member's, as the step's is.
+  'GET /reports/:id/field-standings': ALL_MEMBERS,
   'PUT /reports/:id/derivation-inputs': WRITING_MEMBERS,
   'PUT /reports/:id/values': WRITING_MEMBERS,
   // S-09's invoice lines and the runs that retain them (task 38.1; UC-32, UC-33). The wizard's split, for its reason:

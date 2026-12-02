@@ -14,11 +14,14 @@ export async function VisitorOpening({
   total,
   content,
   page,
+  origin,
 }: {
   readonly query: string;
   readonly total: number;
   readonly content: Locale;
   readonly page: Locale;
+  /** Where the reader opened the help from (task 235), carried on — `null` for none. */
+  readonly origin: string | null;
 }) {
   const t = await getTranslations(HELP_CENTRE_MESSAGES);
 
@@ -30,7 +33,7 @@ export async function VisitorOpening({
           <h1 className={`t-display ${styles.visitorTitle}`}>{t('guest.title')}</h1>
           <p className={`t-body ${styles.visitorLede}`}>{t('guest.lede')}</p>
         </div>
-        <HelpSearch query={query} total={total} content={content} page={page} tone={SEARCH_TONE.BAND} />
+        <HelpSearch query={query} total={total} content={content} page={page} tone={SEARCH_TONE.BAND} origin={origin} />
       </div>
     </div>
   );

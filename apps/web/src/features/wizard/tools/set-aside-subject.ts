@@ -1,6 +1,6 @@
 import { reportCalculatorRoute } from '@/lib/routes';
 import { isDerivationInputWrite, isQueuedLine, type SetAsideWrite } from './autosave-state';
-import { fieldHref } from './field-anchor';
+import { fieldHref } from '@/lib/field-href';
 
 /** What a set-aside write is about, as the banner names it (task 218). */
 export const SET_ASIDE_SUBJECT = { FIELD: 'field', INPUT: 'input', LINE: 'line' } as const;

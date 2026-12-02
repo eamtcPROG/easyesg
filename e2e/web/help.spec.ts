@@ -12,6 +12,7 @@ import {
   helpSearchesEndingWith,
   helpVoteRow,
   replaceHelpSearchChips,
+  seedReport,
   setHelpVoteRow,
   supportRequestsFrom,
   verificationTokenFor,
@@ -77,7 +78,10 @@ test.afterAll(async () => {
   await cleanupAccounts(RUN_PREFIX);
 });
 
-async function signedIn(page: Page, label: string): Promise<{ email: string; organizationName: string }> {
+async function signedIn(
+  page: Page,
+  label: string,
+): Promise<{ email: string; organizationName: string; organizationId: string }> {
   const email = `${RUN_PREFIX}-${label}@example.md`;
   const organizationName = `${RUN_PREFIX}-${label}`;
   await page.goto('/register');
@@ -91,14 +95,15 @@ async function signedIn(page: Page, label: string): Promise<{ email: string; org
   await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
   await page.getByRole('button', { name: 'Confirmați adresa' }).click();
 
-  organizations.push(await grantMembership({ email, organizationName }));
+  const organizationId = await grantMembership({ email, organizationName });
+  organizations.push(organizationId);
 
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);
   await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Intrați în cont' }).click();
   await page.waitForURL('**/home');
-  return { email, organizationName };
+  return { email, organizationName, organizationId };
 }
 
 /** The level-two headings of the screen's own content — asserted with `toHaveText([...])`, exact in count and order. */
@@ -476,6 +481,59 @@ test.describe('S-33, an article', () => {
   });
 });
 
+test.describe('S-32 and S-33, help that knows the work (task 235)', () => {
+  test('names the draft it was opened from, opens the article’s unanswered field, and keeps a saved article', async ({
+    page,
+  }) => {
+    const { organizationId } = await signedIn(page, 'work');
+    const entity = `${RUN_PREFIX}-brutaria`;
+    const reportId = await seedReport({ organizationId, name: entity });
+
+    // Opened from B3's step, the band's *Help centre* carries the step's path (the task-235 row (1)).
+    await page.goto(`/reports/${reportId}/B3`);
+    await page.getByRole('banner').getByRole('link', { name: HELP }).click();
+    await page.waitForURL((url) => url.pathname === '/help' && url.searchParams.get('from') === `/reports/${reportId}/B3`);
+
+    // Artboard 01's contextual card leads the main column: the module as S-07 names it, the entity and the year, the
+    // way back to the step, and the one seeded article about B3 (rows (2), (3)). Nothing saved yet, so no *Saved*.
+    const draft = page.getByRole('region', { name: 'Pentru că aveți o ciornă deschisă' });
+    await expect(draft).toContainText(`B3 — Energie și emisii${entity}2026`);
+    await expect(draft.getByRole('link', { name: 'Înapoi la B3' })).toHaveAttribute('href', `/reports/${reportId}/B3`);
+    await expect(draft.getByRole('listitem')).toHaveCount(1);
+    await expect(sectionHeadings(page).first()).toHaveText('Pentru că aveți o ciornă deschisă');
+    await expect(page.getByRole('region', { name: 'Salvate' })).toHaveCount(0);
+
+    // The article keeps the origin, and its card opens the first of its fields B3 leaves unanswered (row (4)).
+    await draft.getByRole('link', { name: new RegExp(ENERGY, 'u') }).click();
+    await page.waitForURL((url) => url.pathname === '/help/electricity-and-fuel' && url.searchParams.has('from'));
+    const apply = page.getByRole('region', { name: 'Aplicați în raportul dumneavoastră' });
+    await expect(apply).toContainText(`${entity}2026`);
+    await expect(apply.getByText(/^B3 · .+: încă fără răspuns$/u)).toHaveCount(1);
+    await expect(apply.getByRole('link', { name: 'Deschideți câmpul în B3' })).toHaveAttribute(
+      'href',
+      `/reports/${reportId}/B3#disclosure-GrossScope1GreenhouseGasEmissions--0`,
+    );
+
+    // Saved for the account, through the form's action, and S-32 lists it beneath the draft (rows (5), (6)).
+    await apply.getByRole('button', { name: 'Salvați articolul pentru mai târziu' }).click();
+    await expect(apply.getByText('Salvat în contul dumneavoastră')).toBeVisible();
+    // The trail leads back with the origin, so the draft is still named (row (1)).
+    await page.getByRole('navigation', { name: 'Firimituri' }).getByRole('link', { name: HELP }).click();
+    await page.waitForURL((url) => url.pathname === '/help' && url.searchParams.has('from'));
+    await expect(sectionHeadings(page).nth(1)).toHaveText('Salvate');
+    await expect(page.getByRole('region', { name: 'Salvate' }).getByRole('link')).toHaveText([new RegExp(ENERGY, 'u')]);
+
+    // Unsaved from S-33, the group goes.
+    await page.getByRole('region', { name: 'Salvate' }).getByRole('link').click();
+    await page.getByRole('button', { name: 'Eliminați din salvate' }).click();
+    await expect(page.getByRole('button', { name: 'Salvați articolul pentru mai târziu' })).toBeVisible();
+
+    // And the field's address lands on the step.
+    await page.getByRole('link', { name: 'Deschideți câmpul în B3' }).click();
+    await page.waitForURL(`**/reports/${reportId}/B3#disclosure-GrossScope1GreenhouseGasEmissions--0`);
+  });
+});
+
 test.describe('S-34, writing to support', () => {
   test('a visitor gives a name and an address, and is given the request’s reference', async ({ page }) => {
     const email = `${RUN_PREFIX}-visitor@example.md`;
@@ -530,7 +588,8 @@ test.describe('S-34, writing to support', () => {
     expect((await bannerLinks(page.getByRole('banner')))[1]).toBe(HELP);
 
     await page.getByRole('banner').getByRole('link', { name: HELP }).click();
-    await page.waitForURL('**/help');
+    // It carries the screen it was pressed on (task 235's row (1)).
+    await page.waitForURL((url) => url.pathname === '/help' && url.searchParams.get('from') === '/home');
     // Artboard 01: the library greets the member by name under the global and workspace tiers, help marked current.
     await expect(page.getByRole('heading', { level: 1, name: `Cu ce vă putem ajuta, ${REGISTERED_DISPLAY_NAME}?` })).toBeVisible();
     // S-33's journeys above have read articles, so *Asked most this month* is drawn beneath the topics (task 230).
@@ -554,7 +613,10 @@ test.describe('S-34, writing to support', () => {
       .getByRole('region', { name: ASKED_MOST })
       .getByRole('listitem')
       .locator('a')
-      .evaluateAll((links) => links.map((link) => link.getAttribute('href')?.replace(/^\/help\//, '') ?? ''));
+      .evaluateAll((links) =>
+        // The key alone: since task 235 a member's links carry where the help was opened from.
+        links.map((link) => link.getAttribute('href')?.replace(/^\/help\//, '').replace(/\?.*$/, '') ?? ''),
+      );
     const counted = await helpReadingCounts();
     expect(ranked.length).toBeGreaterThan(0);
     expect(ranked.length).toBeLessThanOrEqual(5);

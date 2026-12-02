@@ -1,7 +1,9 @@
 'use server';
 
 import type { HelpArticleVotes, HelpVoteAnswer, VoteHelpArticleRequest } from '@easyesg/contracts';
+import { revalidatePath } from 'next/cache';
 import type { ApiOutcome } from '@/lib/api-outcome';
+import { HELP_LAYOUT_PATH } from '@/lib/revalidate-paths';
 import { api } from '@/server/api/api-client';
 
 /**
@@ -27,4 +29,21 @@ export async function voteAction(input: {
     `/content/help/articles/${encodeURIComponent(input.articleKey)}/votes`,
     { answer: input.answer },
   );
+}
+
+/**
+ * S-33's *Save this article for later* (task 235; `architecture.md` §12.5.6's task-235 row (5)) — a form's action, bound
+ * to the article, so it works before the page hydrates. The api saves it for the session's account, idempotently, and
+ * refuses an article not in force; **its outcome is the page's to show**: the help's layout is revalidated either way,
+ * and the toggle and S-32's *Saved* read what the api now holds.
+ */
+export async function saveArticleAction(input: { readonly articleKey: string }): Promise<void> {
+  await api.put<undefined, undefined>(`/account/saved-articles/${encodeURIComponent(input.articleKey)}`, undefined);
+  revalidatePath(HELP_LAYOUT_PATH, 'layout');
+}
+
+/** Its reverse — unsaved whether or not the article is still in force, so a withdrawn one can be taken away. */
+export async function unsaveArticleAction(input: { readonly articleKey: string }): Promise<void> {
+  await api.delete(`/account/saved-articles/${encodeURIComponent(input.articleKey)}`);
+  revalidatePath(HELP_LAYOUT_PATH, 'layout');
 }

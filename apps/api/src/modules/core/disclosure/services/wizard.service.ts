@@ -17,7 +17,9 @@ import type { DisclosureValue } from '../models/disclosure-value.model';
 import type { WordedRefusedInput, WordedRefusedValue } from '../models/refused-write.model';
 import type { DisclosureModuleSummary, PresentedDisclosureStep } from '../models/wizard-step.model';
 import { ClearOutstandingNotice } from '../use-cases/clear-outstanding-notice.use-case';
+import type { FieldStanding } from '../domain/field-standing';
 import { MeterSavedAnswers } from '../use-cases/meter-saved-answers.use-case';
+import { ReadFieldStandings } from '../use-cases/read-field-standings.use-case';
 import { ReadWizardStep } from '../use-cases/read-wizard-step.use-case';
 import {
   WriteDerivationInputs,
@@ -48,12 +50,18 @@ export class WizardService {
     @Inject(ELEMENT_PRECISION) private readonly elementPrecision: ElementPrecision,
     @Inject(DISCLOSURE_LABELS) private readonly labels: DisclosureLabelResolver,
     private readonly savedAnswers: MeterSavedAnswers,
+    private readonly standings: ReadFieldStandings,
   ) {}
 
   modules(query: { readonly reportId: string }): Promise<readonly DisclosureModuleSummary[]> {
     // The list carries an applicability cause of its own since task 91.3, so it resolves the
     // request's locale exactly as `step` does — and falls back the same way, for the same reason.
     return this.reads.modules({ ...query, locale: requestLocale() });
+  }
+
+  /** Where each element asked stands in the report (task 235), read in the request's language as the steps are. */
+  fieldStandings(query: { readonly reportId: string; readonly elementKeys: readonly string[] }): Promise<FieldStanding[]> {
+    return this.standings.execute({ ...query, locale: requestLocale() });
   }
 
   async step(query: { readonly reportId: string; readonly module: string }): Promise<PresentedDisclosureStep> {

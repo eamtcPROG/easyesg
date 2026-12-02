@@ -1,6 +1,7 @@
 import type { Locale } from '@easyesg/i18n';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { helpOriginQuery } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
 import { helpLanguageQuery } from '../../../shared/help-language';
 import { HELP_CENTRE_MESSAGES } from '../shared/help-centre-messages';
@@ -16,11 +17,14 @@ export async function OthersSearchedFor({
   labels,
   content,
   page,
+  origin,
 }: {
   /** The chosen searches, in the order chosen. */
   readonly labels: readonly string[];
   readonly content: Locale;
   readonly page: Locale;
+  /** Where the reader opened the help from (task 235), carried on — `null` for none. */
+  readonly origin: string | null;
 }) {
   if (labels.length === 0) return null;
   const t = await getTranslations(HELP_CENTRE_MESSAGES);
@@ -34,7 +38,7 @@ export async function OthersSearchedFor({
       <ul aria-labelledby="help-others" className={styles.chips}>
         {labels.map((label) => (
           <li key={label}>
-            <Link href={{ pathname: ROUTES.HELP_CENTRE, query: { ...language, q: label } }} className={styles.chip}>
+            <Link href={{ pathname: ROUTES.HELP_CENTRE, query: { ...language, ...helpOriginQuery(origin), q: label } }} className={styles.chip}>
               {label}
             </Link>
           </li>

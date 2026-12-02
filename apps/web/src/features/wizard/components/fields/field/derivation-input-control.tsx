@@ -3,7 +3,7 @@
 import { INPUT_ANSWER, type DerivationInput } from '@easyesg/contracts';
 import { derivationInputField } from '@easyesg/validation';
 import { writeKey } from '../../../tools/autosave-state';
-import { fieldAnchor } from '../../../tools/field-anchor';
+import { fieldAnchor } from '@/lib/field-href';
 import { TONE_OF_STATE } from '../../../tools/field-tone';
 import { useFieldFindings } from '../../providers/validation-context';
 import styles from '../styles/step.module.css';

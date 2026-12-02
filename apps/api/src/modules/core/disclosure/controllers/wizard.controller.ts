@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Put } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, ParseUUIDPipe, Put, Query } from '@nestjs/common';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
@@ -9,12 +9,14 @@ import {
   WriteDerivationInputsRequestDto,
   WriteDisclosureValuesRequestDto,
 } from '../dto/wizard-step.dto';
+import { FieldStandingDto } from '../dto/field-standing.dto';
 import { WriteDerivationInputsResponseDto, WriteDisclosureValuesResponseDto } from '../dto/write-outcome.dto';
 import { NO_SUCH_REPORT } from '../errors/report.errors';
 import { WizardService } from '../services/wizard.service';
 
 /**
- * `/api/v1/reports/:id/{modules,values}` — what S-07 reads and what its autosave writes (task 89).
+ * `/api/v1/reports/:id/{modules,values}` — what S-07 reads and what its autosave writes (task 89) — and since task 235
+ * `field-standings`, where S-33's *Apply this to your report* leads, read from the same steps.
  *
  * **Its own controller at the `reports` prefix**, on the precedent `InvitationsController` and
  * `InvitationBearerController` set (task 26.2) and `ComparativesController` followed: the URLs belong
@@ -32,6 +34,9 @@ import { WizardService } from '../services/wizard.service';
  *
  * **Recorded deferral: no entitlement gate until task 54**, like its neighbours.
  */
+/** How many elements one field-standings read answers — an article names a few, and each costs a step read. */
+const FIELD_STANDINGS_LIMIT = 20;
+
 @ApiTags('report')
 @Controller('reports')
 export class WizardController {
@@ -58,6 +63,41 @@ export class WizardController {
   async modules(@Param('id', ParseUUIDPipe) reportId: string): Promise<DisclosureModuleSummaryDto[]> {
     const summaries = await this.wizard.modules({ reportId });
     return summaries.map((summary) => new DisclosureModuleSummaryDto(summary));
+  }
+
+  @Get(':id/field-standings')
+  @RequiresRole(
+    MEMBERSHIP_ROLE.EDITOR,
+    MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
+    MEMBERSHIP_ROLE.VIEWER,
+  )
+  @ApiOperation({
+    summary: 'Where some fields stand in the report',
+    description:
+      'Task 235: for each element asked that the report presents, the module whose wizard step presents it, the first ' +
+      'row the step draws for it and whether it is answered — read from the steps as S-07 reads them, in the ' +
+      "report's own pinned taxonomy version (DR-4). An element that version lacks, the report's scope does not ask or " +
+      'FR-28 rules out is not answered at all.',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiQuery({
+    name: 'elements',
+    required: true,
+    description: `Comma-separated element keys, answered in the order given; at most ${FIELD_STANDINGS_LIMIT}, the rest ignored.`,
+  })
+  @ApiListResponse(FieldStandingDto, { status: 200, description: 'The fields the report presents, in the order asked.' })
+  @ApiResponse({ status: 404, description: NO_SUCH_REPORT })
+  async fieldStandings(
+    @Param('id', ParseUUIDPipe) reportId: string,
+    @Query('elements') elements = '',
+  ): Promise<FieldStandingDto[]> {
+    const elementKeys = elements
+      .split(',')
+      .map((key) => key.trim())
+      .filter((key) => key !== '')
+      .slice(0, FIELD_STANDINGS_LIMIT);
+    const standings = await this.wizard.fieldStandings({ reportId, elementKeys });
+    return standings.map((standing) => new FieldStandingDto(standing));
   }
 
   @Get(':id/modules/:module')

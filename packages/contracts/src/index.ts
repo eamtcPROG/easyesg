@@ -179,6 +179,11 @@ export type ChosenHelpSearch = components['schemas']['ChosenHelpSearchResponseDt
  * `GET /content/help/downloads/{key}/file`, answered as itself (task 234).
  */
 export type HelpDownload = components['schemas']['HelpDownloadResponseDto'];
+/**
+ * A help article the session's account saved, and when — S-32's *Saved*, newest first; S-33 saves and unsaves it with
+ * `PUT` and `DELETE /account/saved-articles/{key}` (task 235).
+ */
+export type SavedHelpArticle = components['schemas']['SavedHelpArticleDto'];
 /** No price: the billing catalogue's, versioned on purpose (182/118). */
 export type PlanCopy = components['schemas']['PlanCopyResponseDto'];
 
@@ -406,6 +411,11 @@ export type ValidationRules = components['schemas']['ValidationRulesDto'];
  * elements, the last run and the rules — each the object its own route answers, `rules` null where none can be read.
  */
 export type StepPage = components['schemas']['StepPageDto'];
+/**
+ * Where one of an article's fields stands in a report — the step presenting it, the row S-07 draws first and whether it
+ * is answered; S-33's *Apply this to your report* (task 235).
+ */
+export type FieldStanding = components['schemas']['FieldStandingDto'];
 // Export — S-11's request, history, watch and languages, and the filed mark (task 47; FR-41, FR-44, FR-49 … FR-53).
 export {
   EXPORT_FORMAT,

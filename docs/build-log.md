@@ -37301,3 +37301,89 @@ the Calc container: 1,500 m³ of natural gas came to 14.36595 MWh and 2.9097 t C
 5.94645 t, against the set's factors. The dev stack's seed stored the nine files and published the three artefacts.
 **Skipped**: `pnpm e2e:worker`, no consumer changed; `migrations:check`, no migration. Not a Stage's end, so no
 `gates:clean` and no reviews.
+
+## Task 235 — Help that knows the work · 2026-12-02
+
+The help centre now knows what the reader was doing when they opened it. Three answers from the owner, each the
+recommended option, and what followed from them, are `architecture.md` §12.5.6's task-235 row. In brief: the draft
+block lists three of the module's articles in library order; *Apply* opens the first unanswered field, otherwise the
+first; *Saved* lists everything saved that is still in force, newest first.
+
+### What landed
+
+- **`from`, a path and nothing more.** The bands' *Help centre* adds the path it was pressed on. Every link, the search
+  form and the language choices inside the help carry it on (`lib/help-origin.ts`). It is never navigated to, so it is
+  read only as an app path: a leading `/`, no `//`, no backslash, at most 512 characters. A wizard step's path names the
+  report and the module, and `calculator` is read as B3.
+- **`GET /reports/{id}/field-standings?elements=`**, readable by every member. It answers from the steps S-07 draws, not
+  beside them: `ReadFieldStandings` reads each module's step through `ReadWizardStep` once, however many elements it
+  presents. So a field it calls unanswered is one S-07 shows unanswered. An element is left out where the report's
+  pinned version lacks it, its scope does not ask it, or FR-28 rules it out. Each element is placed on the first of its
+  own modules that the report asks — B3 before C3, for the eight figures they share.
+- **`identity.saved_help_article`**, with `GET`, `PUT` and `DELETE /account/saved-articles`. It follows
+  `notification.preference`'s account-scoped shape, but the table sits in `identity` with a foreign key that cascades,
+  so the rows leave with the account. A withdrawn article's row stays and comes back if the article is republished. The
+  contract grew from 183 to 186 paths, with the `SavedHelpArticle` and `FieldStanding` aliases.
+- **S-32**: *Because you have a draft open* and *Saved*, above the topic cards, in the arm that shows the whole library.
+- **S-33**: *Apply this to your report* leads the right-hand column. The toggle is a form posting to a bound Server
+  Action, so it works before hydration, and the help's layout is revalidated after it.
+- **Two moves out of the wizard**, because `web-public-is-a-leaf` forbids the help to reach into it:
+  - `field-anchor.ts` became `lib/field-href.ts`, with `disclosureKey` — the natural key `writeKey` now delegates to;
+  - `module-names.ts` became `lib/module-names.ts`.
+
+### Derived, and said so in the row (7)
+
+- The reads of the reader's work belong to the sections, made only for a reader the route says is signed in. The
+  routes still read the session alone (task-77 row (10)).
+- A failed read is shown as nothing, never guessed.
+- The bands' link pressed inside the help carries no origin.
+- The field label in *Apply* carries the article's language inside the page's sentence, through a rich message's
+  `<field>` tag.
+
+### Found on the way
+
+- **Two journeys read the help address as bare.**
+  - The member journey waited for `**/help`; the link now carries `?from=/home`, so it waits on the path and the query.
+  - *Asked most*'s key extraction read the href, which now carries the query, so the key is cut at `?`.
+  - No other spec matched the shape: I searched `e2e/web` for `'**/help'`, `/help$` and `href', '/help`.
+- **The new journey logs one `⨯ The destination stream closed early`** before its step has loaded. This is the
+  client-abandoned Flight stream `apps/web/CLAUDE.md` records. Its digest here is `3090537951`, not the main
+  checkout's, and every assertion holds.
+
+### Read against
+
+- `one-kind-per-folder`:
+  - `centre/components/work/` arrived with its two blocks.
+  - `open-draft.ts` sits in the help's `shared/`, read by both screens.
+  - `article/tools/` gained `apply-field.ts`.
+- `one-idea-per-file`: each choice is a pure tool with its own spec — `originStepOf`, `openDraftOf`, `moduleArticlesOf`,
+  `savedArticlesOf` and `applyFieldOf`.
+- `vercel-react-best-practices`' `async-parallel`: the work's two reads join each section's one `Promise.all`. Only the
+  standings wait, since they need the article's fields. No client code was added.
+
+### Verified
+
+Each gate below was run on its own, one after another.
+
+- **Static checks:** `pnpm lint`; `typecheck` in `api` and `web`.
+- **Unit suites:**
+  - api: 395 suites, 3,115 tests, including the field standing's domain spec and use-case spec and
+    `SavedHelpArticles`' spec;
+  - web: 268 files, 2,412 tests;
+  - `contracts`;
+  - admin: 65 files, 491 tests.
+- **Contract and schema:**
+  - `openapi:check`: 186 paths. It diffs the tree against the index, so it passed once the regeneration was staged and
+    failed before, as task 234's entry warns.
+  - `migrations:check`: the new table applies, reverts and re-applies, and passes §7's invariants.
+  - `routes:check`.
+- **`pnpm e2e`:** 100 suites, 2,616 tests, `help-that-knows-the-work.e2e-spec.ts`'s five among them. Its log printed
+  only lines already on record: the three catalogue errors, and the outbox's *Custom Id cannot contain :*.
+- **`pnpm e2e:web`** over `identity`, `expansion` and `admin`: 446 tests, including the new journey. That journey opens
+  S-32 from B3's step, follows the article, saves and unsaves it, and lands on the field's address.
+  - Four *destination stream closed early* lines were printed: the abandoned streams recorded above.
+
+**Skipped:**
+
+- `pnpm e2e:worker`: no consumer changed.
+- `gates:clean` and the reviews: not a Stage's end, since Stage 4 still holds tasks 236 onward.

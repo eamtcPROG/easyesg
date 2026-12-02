@@ -21,7 +21,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { memo } from 'react';
 import { decimalForReading } from '@/lib/decimal-input';
 import { syncStateOf, writeKey } from '../../../tools/autosave-state';
-import { fieldAnchor } from '../../../tools/field-anchor';
+import { fieldAnchor } from '@/lib/field-href';
 import { priorDraftOf, type PriorValue } from '../../../tools/comparatives';
 import { unitWords } from '../../../tools/unit-words';
 import { markerFor } from '../../../tools/field-marker';

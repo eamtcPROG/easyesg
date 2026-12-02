@@ -2910,6 +2910,16 @@
         "send": "Send",
         "sent": "Thank you — it is with the questions we read when we write new articles.",
         "failed": "It could not be sent just now, so nothing was recorded. Try again in a moment."
+      },
+      "draft": {
+        "eyebrow": "Because you have a draft open",
+        "module": "{code} — {name}",
+        "back": "Back to {code}",
+        "backReport": "Back to the report"
+      },
+      "saved": {
+        "title": "Saved",
+        "aside": "Kept on your account"
       }
     },
     "article": {
@@ -2943,6 +2953,18 @@
         "sorry": "Thank you. Tell us what you were looking for, and a person will reply.",
         "write": "Write to support",
         "failed": "Your answer could not be counted. Press Yes or No again."
+      },
+      "apply": {
+        "eyebrow": "Apply this to your report",
+        "unanswered": "{code} · <field>{label}</field> is still unanswered",
+        "answered": "{code} · <field>{label}</field> is answered",
+        "open": "Open that field in {code}"
+      },
+      "save": {
+        "title": "For later",
+        "action": "Save this article for later",
+        "remove": "Remove from saved",
+        "done": "Saved to your account"
       }
     },
     "contact": {

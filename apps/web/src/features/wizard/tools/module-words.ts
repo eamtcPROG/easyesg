@@ -1,6 +1,6 @@
 import { WIZARD_STEP_STATE, type WizardStepState } from '@easyesg/ui';
 import type { useFormatter, useTranslations } from 'next-intl';
-import { isNamedModule } from './module-names';
+import { isNamedModule } from '@/lib/module-names';
 import type { GroupCount, ModuleCheck } from './module-state';
 
 /**

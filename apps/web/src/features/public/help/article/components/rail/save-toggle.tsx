@@ -1,0 +1,33 @@
+import { BUTTON_VARIANT, Button } from '@easyesg/ui';
+import { getTranslations } from 'next-intl/server';
+import pageStyles from '../../../shared/help-page.module.css';
+import { saveArticleAction, unsaveArticleAction } from '../../actions/actions';
+import { HELP_ARTICLE_MESSAGES } from '../shared/help-article-messages';
+import styles from './rail.module.css';
+
+/**
+ * S-33's *Save this article for later* and its reverse (task 235; artboard 03; `architecture.md` §12.5.6's task-235 row
+ * (5)) — **a form posting to a Server Action**, bound to the article, so it saves with no script; the page is drawn
+ * again from what the api then holds. Saved, it says so and offers to take it away.
+ */
+export async function SaveToggle({ articleKey, saved }: { readonly articleKey: string; readonly saved: boolean }) {
+  const t = await getTranslations(HELP_ARTICLE_MESSAGES);
+
+  if (saved) {
+    return (
+      <form action={unsaveArticleAction.bind(null, { articleKey })} className={styles.saved}>
+        <p className={`t-caption ${pageStyles.muted}`}>{t('save.done')}</p>
+        <Button type="submit" variant={BUTTON_VARIANT.SECONDARY}>
+          {t('save.remove')}
+        </Button>
+      </form>
+    );
+  }
+  return (
+    <form action={saveArticleAction.bind(null, { articleKey })}>
+      <Button type="submit" variant={BUTTON_VARIANT.SECONDARY}>
+        {t('save.action')}
+      </Button>
+    </form>
+  );
+}

@@ -227,6 +227,12 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   lists them and `GET /content/help/downloads/{key}/file?locale=` streams one unenveloped, `@Public()`'s fourth kind,
   its digest checked at the read and its `ETag` (§12.5.6's task-234 row). `tools/write-help-downloads.mjs` writes the
   files and their artefacts; `help-downloads.artefact.spec.ts` holds the worksheet to the latest factor set.
+- **Help that knows the work** (task 235; §12.5.6's task-235 row): `identity.saved_help_article`, an account's saved
+  articles with no organization and no row security, deleted with the account by the key's cascade; `GET`, `PUT` and
+  `DELETE /account/saved-articles` under `@RequiresAccount()` (`platform/content`'s `SavedHelpArticles`), listing only
+  articles in force and refusing to save one that is not; and `GET /reports/{id}/field-standings?elements=`, every
+  member's, answering where each element asked stands on the step that presents it, read through `ReadWizardStep` once
+  per module (`core/disclosure`'s `ReadFieldStandings`, `domain/field-standing.ts`).
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).

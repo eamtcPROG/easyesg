@@ -50,3 +50,9 @@ export const REPORT_EXPORT_PATH = '/[locale]/(app)/(wizard)/reports/[reportId]/e
 
 /** S-49 (task 67.20): a decision changes what the screen draws, and the report it was about. */
 export const REPORT_MIGRATION_PATH = '/[locale]/(app)/(wizard)/reports/[reportId]/migration';
+
+/**
+ * The help centre's two reading screens, S-32 and S-33, under their one layout — saving or unsaving an article changes
+ * S-33's toggle and S-32's *Saved* (task 235).
+ */
+export const HELP_LAYOUT_PATH = '/[locale]/(help)';

@@ -92,6 +92,7 @@ import { SupportRequestModule1794614400000 } from './1794614400000-support-reque
 import { HelpReading1794700800000 } from './1794700800000-help-reading';
 import { HelpVote1794787200000 } from './1794787200000-help-vote';
 import { HelpSearch1794873600000 } from './1794873600000-help-search';
+import { SavedHelpArticle1794960000000 } from './1794960000000-saved-help-article';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -204,4 +205,5 @@ export const migrations = [
   HelpReading1794700800000,
   HelpVote1794787200000,
   HelpSearch1794873600000,
+  SavedHelpArticle1794960000000,
 ];

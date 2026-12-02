@@ -2,6 +2,7 @@ import { API_OUTCOME } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import type { ReactNode } from 'react';
+import { helpOriginQuery, originStepOf } from '@/lib/help-origin';
 import {
   readChosenSearches,
   readHelpArticles,
@@ -9,9 +10,11 @@ import {
   readHelpTopics,
   readMostReadArticles,
 } from '@/server/data/help-content';
+import { readReaderReports, readSavedArticles } from '@/server/data/help-work';
 import { readPlatformStatus } from '@/server/data/platform-status';
 import { readSupportChannel } from '@/server/data/support-channel';
 import { HelpAccountCard } from '../../../shared/help-account-card';
+import { openDraftOf } from '../../../shared/open-draft';
 import { helpLanguageOf, helpLanguageQuery } from '../../../shared/help-language';
 import pageStyles from '../../../shared/help-page.module.css';
 import {
@@ -21,6 +24,8 @@ import {
   topicCardsOf,
   topicOf,
 } from '../../tools/help-library';
+import { moduleArticlesOf } from '../../tools/module-articles';
+import { savedArticlesOf } from '../../tools/saved-articles';
 import { AskedBeforeSigningUp } from '../asked/asked-before-signing-up';
 import { AskedMost } from '../asked/asked-most';
 import { TopicCards } from '../library/topic-cards';
@@ -37,13 +42,15 @@ import { CARDS_FOR } from '../shared/cards-for';
 import { CentreUnavailable } from '../states/centre-unavailable';
 import { LibraryEmpty } from '../states/library-empty';
 import { LibraryNoMatch } from '../states/library-no-match';
+import { DraftOpen } from '../work/draft-open';
+import { SavedArticles } from '../work/saved-articles';
 
 /**
  * S-32 — UC-180 (tasks 77, 227; FR-61; `design_spec.md` S-32, as `EasyESG Help Centre.dc.html`'s artboards 01 and 02
  * draw it — `architecture.md` §12.5.6's task-227 row (1)). **The section reads; the parts render**: the topics and the
  * library in the help's language (row (2)), and the support channel — its mailbox a visitor is shown (row (4)), its
  * promise both readers are (task 228; row (5)) — and for a member the articles asked most this month (task 230), the
- * searches an operator chose (task 232) and the platform's status an operator published (task 233), and for both readers the files it offers to save (task 234); then it narrows by what the address holds (UX-4) and picks the arm —
+ * searches an operator chose (task 232) and the platform's status an operator published (task 233), and for both readers the files it offers to save (task 234), and since task 235 a member's draft and saved articles; then it narrows by what the address holds (UX-4) and picks the arm —
  * the topic cards, what a topic or a search kept, the first-use state, *nothing matches*, or the read failed.
  *
  * **Two artboards, one screen** (S-32's one screen with a session-dependent shell): a signed-in reader, named by the
@@ -56,6 +63,7 @@ export async function HelpCentre({
   topic,
   query,
   reader,
+  origin,
 }: {
   /** The page's language — the interface's. */
   readonly page: Locale;
@@ -67,9 +75,12 @@ export async function HelpCentre({
   readonly query: string;
   /** A signed-in reader's name, or `null` for a visitor. */
   readonly reader: { readonly name: string } | null;
+  /** Where the reader opened the help from, as the address carries it (task 235) — read, never followed. */
+  readonly origin: string | null;
 }) {
   const content = helpLanguageOf({ requested: requestedContent, page });
-  const [topics, articles, channel, downloads, mostRead, chosenSearches, platformStatus] = await Promise.all([
+  const [topics, articles, channel, downloads, mostRead, chosenSearches, platformStatus, reports, savedRead] =
+    await Promise.all([
     readHelpTopics(content),
     readHelpArticles(content),
     readSupportChannel(),
@@ -80,6 +91,10 @@ export async function HelpCentre({
     reader === null ? null : readChosenSearches(content),
     // The status is the right-hand column's, so in the interface's language, as the column's other words are.
     reader === null ? null : readPlatformStatus(page),
+    // Task 235: the reader's work — the report the help names and what they saved — a member's alone, so a visitor's
+    // page asks neither (`architecture.md` §12.5.6's task-235 rows (2), (6)).
+    reader === null ? null : readReaderReports(),
+    reader === null ? null : readSavedArticles(),
   ]);
   // A read that failed leaves the block out, as one that answered nothing does: each suggests, neither informs.
   const asked = mostRead?.status === API_OUTCOME.Ok ? mostRead.value.items : [];
@@ -91,7 +106,11 @@ export async function HelpCentre({
   // Task 234: left out where the read failed or holds none, as the status is.
   const takeAway = files.length === 0 ? null : <Downloads downloads={files} page={page} drawnFor={drawnFor} />;
   const words = query.trim();
-  const linkQuery = helpLanguageQuery({ content, page });
+  const linkQuery = { ...helpLanguageQuery({ content, page }), ...helpOriginQuery(origin) };
+  // A read that failed names no draft and lists nothing saved, as a reader with neither sees (rows (2), (6)).
+  const draft =
+    reports?.status === API_OUTCOME.Ok ? openDraftOf({ reports: reports.value.items, origin: originStepOf(origin) }) : null;
+  const saved = savedRead?.status === API_OUTCOME.Ok ? savedRead.value.items : [];
   const library =
     topics.status === API_OUTCOME.Ok && articles.status === API_OUTCOME.Ok
       ? { topics: topics.value.items, articles: articles.value.items }
@@ -102,7 +121,7 @@ export async function HelpCentre({
 
   const opening =
     reader === null ? (
-      <VisitorOpening query={words} total={total} content={content} page={page} />
+      <VisitorOpening query={words} total={total} content={content} page={page} origin={origin} />
     ) : (
       <MemberOpening
         name={reader.name}
@@ -112,6 +131,7 @@ export async function HelpCentre({
         page={page}
         fallbackCount={library === null ? 0 : fallbackCountOf({ articles: library.articles, content })}
         chosen={chosen}
+        origin={origin}
       />
     );
 
@@ -162,8 +182,18 @@ export async function HelpCentre({
     );
   } else {
     const questions = reader === null ? askedBeforeSigningUpOf(library) : [];
+    const kept = savedArticlesOf({ saved, library: library.articles });
     arm = (
       <>
+        {draft === null ? null : (
+          <DraftOpen
+            draft={draft}
+            articles={moduleArticlesOf({ groups: whole.groups, module: draft.module })}
+            page={page}
+            query={linkQuery}
+          />
+        )}
+        {kept.length === 0 ? null : <SavedArticles articles={kept} page={page} query={linkQuery} />}
         {questions.length === 0 ? null : <AskedBeforeSigningUp articles={questions} page={page} query={linkQuery} />}
         <TopicCards
           cards={topicCardsOf(whole)}

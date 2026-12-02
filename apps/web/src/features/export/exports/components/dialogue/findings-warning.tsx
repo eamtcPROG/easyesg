@@ -3,7 +3,7 @@ import { isEntityField } from '@easyesg/validation';
 import { BUTTON_VARIANT, Button, CALLOUT_INTENT, Callout, TextLink } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { VALIDATION_MESSAGES } from '@/features/wizard/components/shared/validation-messages';
-import { fieldHref } from '@/features/wizard/tools/field-anchor';
+import { fieldHref } from '@/lib/field-href';
 import { findingKey } from '@/features/wizard/tools/finding-key';
 import { findingWords } from '@/features/wizard/tools/finding-words';
 import { Link } from '@/i18n/navigation';

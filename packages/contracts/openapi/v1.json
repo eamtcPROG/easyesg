@@ -3607,6 +3607,63 @@
         ]
       }
     },
+    "/api/v1/reports/{id}/field-standings": {
+      "get": {
+        "description": "Task 235: for each element asked that the report presents, the module whose wizard step presents it, the first row the step draws for it and whether it is answered — read from the steps as S-07 reads them, in the report's own pinned taxonomy version (DR-4). An element that version lacks, the report's scope does not ask or FR-28 rules out is not answered at all.",
+        "operationId": "WizardController_fieldStandings",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "elements",
+            "required": true,
+            "in": "query",
+            "description": "Comma-separated element keys, answered in the order given; at most 20, the rest ignored.",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The fields the report presents, in the order asked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/FieldStandingDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such report in the active organization."
+          }
+        },
+        "summary": "Where some fields stand in the report",
+        "tags": [
+          "report"
+        ]
+      }
+    },
     "/api/v1/reports/{id}/modules/{module}": {
       "get": {
         "description": "Taxonomy shape, resolved label with its standing (NFR-24), and the stored value, joined server-side because only this tier holds all three.",
@@ -11240,6 +11297,99 @@
         ]
       }
     },
+    "/api/v1/account/saved-articles": {
+      "get": {
+        "description": "Newest saved first, and only the articles in force — one withdrawn is kept, and listed again if republished.",
+        "operationId": "SavedHelpArticlesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The saved articles.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/SavedHelpArticleDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "The help articles the signed-in person saved",
+        "tags": [
+          "content"
+        ]
+      }
+    },
+    "/api/v1/account/saved-articles/{key}": {
+      "put": {
+        "description": "Idempotent: an article already saved keeps the time it was first saved.",
+        "operationId": "SavedHelpArticlesController_save",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "description": "The article’s key, as the library lists it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The article is saved."
+          },
+          "404": {
+            "description": "No article is in force under that key; nothing is saved (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Save a help article for the signed-in person",
+        "tags": [
+          "content"
+        ]
+      },
+      "delete": {
+        "description": "Idempotent: an article not saved is left as it is.",
+        "operationId": "SavedHelpArticlesController_unsave",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "description": "The article’s key, as the library lists it.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The article is not saved."
+          }
+        },
+        "summary": "Unsave a help article for the signed-in person",
+        "tags": [
+          "content"
+        ]
+      }
+    },
     "/api/v1/support/channel": {
       "get": {
         "description": "UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and when a request sent now can expect its reply. Changed without a deploy; a change is served within seconds.",
@@ -15634,6 +15784,39 @@
         },
         "required": [
           "filedOn"
+        ]
+      },
+      "FieldStandingDto": {
+        "type": "object",
+        "properties": {
+          "elementKey": {
+            "type": "string",
+            "example": "GrossLocationBasedScope2GreenhouseGasEmissions"
+          },
+          "module": {
+            "type": "string",
+            "example": "B3",
+            "description": "The module whose wizard step presents the field."
+          },
+          "dimensionKey": {
+            "type": "string",
+            "description": "The axis member of the first row the step draws for it — empty for an undimensioned field."
+          },
+          "ordinal": {
+            "type": "number",
+            "description": "The position of that row among its repeats, from 0."
+          },
+          "answered": {
+            "type": "boolean",
+            "description": "Whether any of its rows on that step holds an answer — a value, a nil return or a reason it is not available."
+          }
+        },
+        "required": [
+          "elementKey",
+          "module",
+          "dimensionKey",
+          "ordinal",
+          "answered"
         ]
       },
       "DisclosureValueResponseDto": {
@@ -21570,6 +21753,24 @@
           "format",
           "pages",
           "bytes"
+        ]
+      },
+      "SavedHelpArticleDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "electricity-and-fuel",
+            "description": "The article’s key, as the library lists it."
+          },
+          "savedAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds, UTC — when it was saved."
+          }
+        },
+        "required": [
+          "key",
+          "savedAt"
         ]
       },
       "SupportChannelResponseDto": {

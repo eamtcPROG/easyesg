@@ -2,13 +2,20 @@ import { API_OUTCOME } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import { notFound } from 'next/navigation';
+import { helpOriginQuery, originStepOf } from '@/lib/help-origin';
 import { readHelpArticle, readHelpArticleVotes, readHelpTopics } from '@/server/data/help-content';
+import { readFieldStandings, readReaderReports, readSavedArticles } from '@/server/data/help-work';
 import { HelpAccountCard } from '../../../shared/help-account-card';
 import { helpLanguageOf, helpLanguageQuery, languageOf } from '../../../shared/help-language';
 import pageStyles from '../../../shared/help-page.module.css';
+import { openDraftOf, type OpenDraft } from '../../../shared/open-draft';
+import { applyFieldOf } from '../../tools/apply-field';
 import { ArticleBar } from '../bar/article-bar';
 import { ArticleCard } from '../body/article-card';
+import { ApplyToReport } from '../rail/apply-to-report';
 import { ArticleReadNext } from '../rail/article-read-next';
+import { SaveForLater } from '../rail/save-for-later';
+import { SaveToggle } from '../rail/save-toggle';
 import { ArticleReading } from '../reading/article-reading';
 import { StillNotSure } from '../rail/still-not-sure';
 import { sectionId } from '../shared/article-anchors';
@@ -30,13 +37,17 @@ import styles from './help-article.module.css';
  * route says whether the reader is signed in. And since task 230 the reading, posted from the browser once the page has
  * loaded — an article that answered 404 or failed to read is not counted, since neither arm renders the island. And since
  * task 231 *Did this answer your question?* at the card's foot, with the month's counts read beside the article: a failed
- * read of them leaves the line out and the question standing. Keyed by the article, so *Read next* asks afresh.
+ * read of them leaves the line out and the question standing. Keyed by the article, so *Read next* asks afresh. And since
+ * task 235, for a signed-in reader, *Apply this to your report* — the draft the help names and the field of the article
+ * it leaves unanswered — and the save toggle, on that card or on its own; a failed read of the reader's work leaves the
+ * card out and the toggle unsaved.
  */
 export async function HelpArticle({
   articleKey,
   page,
   requestedContent,
   signedIn,
+  origin,
 }: {
   readonly articleKey: string;
   /** The page's language — the interface's. */
@@ -44,19 +55,29 @@ export async function HelpArticle({
   /** The help's language the address names, as given. */
   readonly requestedContent: string | undefined;
   readonly signedIn: boolean;
+  /** Where the reader opened the help from, as the address carries it (task 235) — read, never followed. */
+  readonly origin: string | null;
 }) {
   const content = helpLanguageOf({ requested: requestedContent, page });
-  const [read, topics, votes] = await Promise.all([
+  const [read, topics, votes, reports, savedRead] = await Promise.all([
     readHelpArticle(articleKey, content),
     readHelpTopics(content),
     readHelpArticleVotes(articleKey),
+    // Task 235: the reader's work, a member's alone (`architecture.md` §12.5.6's task-235 rows (2), (5)).
+    signedIn ? readReaderReports() : null,
+    signedIn ? readSavedArticles() : null,
   ]);
   if (read.status === API_OUTCOME.Problem && read.problem.status === 404) notFound();
   if (read.status !== API_OUTCOME.Ok) return <ArticleUnavailable />;
 
   const article = read.value;
   const lang = languageOf({ written: article.locale, page });
-  const query = helpLanguageQuery({ content, page });
+  const query = { ...helpLanguageQuery({ content, page }), ...helpOriginQuery(origin) };
+  const draft =
+    reports?.status === API_OUTCOME.Ok ? openDraftOf({ reports: reports.value.items, origin: originStepOf(origin) }) : null;
+  const apply = draft === null ? null : await applyFieldIn({ draft, fields: article.fields });
+  const saved = savedRead?.status === API_OUTCOME.Ok && savedRead.value.items.some((entry) => entry.key === article.key);
+  const save = <SaveToggle articleKey={article.key} saved={saved} />;
   const topic =
     topics.status === API_OUTCOME.Ok ? (topics.value.items.find((entry) => entry.key === article.topic) ?? null) : null;
 
@@ -92,6 +113,10 @@ export async function HelpArticle({
           />
           <div className={pageStyles.rail}>
             {signedIn ? null : <HelpAccountCard />}
+            {signedIn && apply !== null && draft !== null ? (
+              <ApplyToReport draft={draft} field={apply} lang={lang} save={save} />
+            ) : null}
+            {signedIn && apply === null ? <SaveForLater save={save} /> : null}
             <ArticleReadNext related={article.related} page={page} query={query} />
             <StillNotSure />
           </div>
@@ -99,4 +124,17 @@ export async function HelpArticle({
       </main>
     </>
   );
+}
+
+/**
+ * The field *Apply this to your report* opens in the draft (row (4)) — asked only where the article names a field, and
+ * none where the read fails, so the card is left out rather than guessed.
+ */
+async function applyFieldIn(input: {
+  readonly draft: OpenDraft;
+  readonly fields: Parameters<typeof applyFieldOf>[0]['fields'];
+}) {
+  if (input.fields.length === 0) return null;
+  const standings = await readFieldStandings(input.draft.report.id, input.fields.map((field) => field.key).join(','));
+  return standings.status === API_OUTCOME.Ok ? applyFieldOf({ fields: input.fields, standings: standings.value.items }) : null;
 }

@@ -99,6 +99,7 @@ import { ReportMigrationService } from './services/report-migration.service';
 import { AcceptReportMigration } from './use-cases/accept-report-migration.use-case';
 import { DeclineReportMigration } from './use-cases/decline-report-migration.use-case';
 import { ReadMigrationReview } from './use-cases/read-migration-review.use-case';
+import { ReadFieldStandings } from './use-cases/read-field-standings.use-case';
 import { ReadWizardStep, type WizardVocabulary } from './use-cases/read-wizard-step.use-case';
 import { OMISSION_SECTIONS, type OmissionSections } from './interfaces/omission-sections.interface';
 import { OmissionSectionsService } from './services/omission-sections.service';
@@ -252,6 +253,13 @@ const httpProviders: Provider[] = [
   // Task 89's wizard surface. Both use cases are framework-free, so each is a `useFactory` naming
   // its ports — the price of the constraint, and the shape `CreateReport` already sets here.
   WizardService,
+  // Task 235: where S-33's *Apply this to your report* leads, read from the steps S-07 draws.
+  {
+    provide: ReadFieldStandings,
+    inject: [REPORT_STORE, TAXONOMY_REGISTRY, ReadWizardStep],
+    useFactory: (reports: ReportStore, taxonomy: TaxonomyRegistry, steps: ReadWizardStep) =>
+      new ReadFieldStandings(reports, taxonomy, steps),
+  },
   {
     provide: DERIVATION_RECALCULATOR,
     inject: [DERIVATIONS, DISCLOSURE_VALUE_STORE, DERIVATION_INPUT_STORE, AXIS_SHAPES],

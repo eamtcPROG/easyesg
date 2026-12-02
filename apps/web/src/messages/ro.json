@@ -2910,6 +2910,16 @@
         "send": "Trimiteți",
         "sent": "Vă mulțumim — se află printre întrebările pe care le citim când scriem articole noi.",
         "failed": "Nu s-a putut trimite acum, așa că nu s-a înregistrat nimic. Încercați din nou peste câteva momente."
+      },
+      "draft": {
+        "eyebrow": "Pentru că aveți o ciornă deschisă",
+        "module": "{code} — {name}",
+        "back": "Înapoi la {code}",
+        "backReport": "Înapoi la raport"
+      },
+      "saved": {
+        "title": "Salvate",
+        "aside": "Păstrate în contul dumneavoastră"
       }
     },
     "article": {
@@ -2943,6 +2953,18 @@
         "sorry": "Vă mulțumim. Spuneți-ne ce căutați și vă va răspunde o persoană.",
         "write": "Scrieți asistenței",
         "failed": "Răspunsul nu a putut fi înregistrat. Apăsați din nou „Da” sau „Nu”."
+      },
+      "apply": {
+        "eyebrow": "Aplicați în raportul dumneavoastră",
+        "unanswered": "{code} · <field>{label}</field>: încă fără răspuns",
+        "answered": "{code} · <field>{label}</field>: completat",
+        "open": "Deschideți câmpul în {code}"
+      },
+      "save": {
+        "title": "Pentru mai târziu",
+        "action": "Salvați articolul pentru mai târziu",
+        "remove": "Eliminați din salvate",
+        "done": "Salvat în contul dumneavoastră"
       }
     },
     "contact": {

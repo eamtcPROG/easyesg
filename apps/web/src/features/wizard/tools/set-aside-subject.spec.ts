@@ -1,7 +1,7 @@
 import { DISCLOSURE_STATE } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
 import { writeKey, type SetAsideWrite } from './autosave-state';
-import { fieldAnchor } from './field-anchor';
+import { fieldAnchor } from '@/lib/field-href';
 import { SET_ASIDE_SUBJECT, setAsideSubject } from './set-aside-subject';
 
 /** Task 218: how the banner names a set-aside write, and where it leads. */

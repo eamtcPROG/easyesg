@@ -1235,6 +1235,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/{id}/field-standings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where some fields stand in the report
+         * @description Task 235: for each element asked that the report presents, the module whose wizard step presents it, the first row the step draws for it and whether it is answered — read from the steps as S-07 reads them, in the report's own pinned taxonomy version (DR-4). An element that version lacks, the report's scope does not ask or FR-28 rules out is not answered at all.
+         */
+        get: operations["WizardController_fieldStandings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}/modules/{module}": {
         parameters: {
             query?: never;
@@ -3635,6 +3655,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/account/saved-articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The help articles the signed-in person saved
+         * @description Newest saved first, and only the articles in force — one withdrawn is kept, and listed again if republished.
+         */
+        get: operations["SavedHelpArticlesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/saved-articles/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save a help article for the signed-in person
+         * @description Idempotent: an article already saved keeps the time it was first saved.
+         */
+        put: operations["SavedHelpArticlesController_save"];
+        post?: never;
+        /**
+         * Unsave a help article for the signed-in person
+         * @description Idempotent: an article not saved is left as it is.
+         */
+        delete: operations["SavedHelpArticlesController_unsave"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support/channel": {
         parameters: {
             query?: never;
@@ -5497,6 +5561,21 @@ export interface components {
              * @example 2026-10-09
              */
             filedOn: string;
+        };
+        FieldStandingDto: {
+            /** @example GrossLocationBasedScope2GreenhouseGasEmissions */
+            elementKey: string;
+            /**
+             * @description The module whose wizard step presents the field.
+             * @example B3
+             */
+            module: string;
+            /** @description The axis member of the first row the step draws for it — empty for an undimensioned field. */
+            dimensionKey: string;
+            /** @description The position of that row among its repeats, from 0. */
+            ordinal: number;
+            /** @description Whether any of its rows on that step holds an answer — a value, a nil return or a reason it is not available. */
+            answered: boolean;
         };
         DisclosureValueResponseDto: {
             /** Format: uuid */
@@ -7767,6 +7846,15 @@ export interface components {
              * @example 48211
              */
             bytes: number;
+        };
+        SavedHelpArticleDto: {
+            /**
+             * @description The article’s key, as the library lists it.
+             * @example electricity-and-fuel
+             */
+            key: string;
+            /** @description Unix epoch milliseconds, UTC — when it was saved. */
+            savedAt: number;
         };
         SupportChannelResponseDto: {
             /**
@@ -10662,6 +10750,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ResultListDto"] & {
                         objects?: components["schemas"]["DisclosureModuleSummaryDto"][];
+                    };
+                };
+            };
+            /** @description No such report in the active organization. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WizardController_fieldStandings: {
+        parameters: {
+            query: {
+                /** @description Comma-separated element keys, answered in the order given; at most 20, the rest ignored. */
+                elements: unknown;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The fields the report presents, in the order asked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["FieldStandingDto"][];
                     };
                 };
             };
@@ -16639,6 +16761,79 @@ export interface operations {
             };
             /** @description No download is published under that key (problem type not-found). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedHelpArticlesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The saved articles. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["SavedHelpArticleDto"][];
+                    };
+                };
+            };
+        };
+    };
+    SavedHelpArticlesController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article’s key, as the library lists it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The article is saved. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No article is in force under that key; nothing is saved (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    SavedHelpArticlesController_unsave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article’s key, as the library lists it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The article is not saved. */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

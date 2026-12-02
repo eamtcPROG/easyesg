@@ -1,18 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { writeKey } from './autosave-state';
-import { fieldAnchor, fieldHref } from './field-anchor';
+import { disclosureKey, fieldAnchor, fieldHref } from './field-href';
 
 describe('fieldAnchor', () => {
   it('is the field’s natural key, with what an id may not carry made a hyphen', () => {
-    expect(fieldAnchor(writeKey({ elementKey: 'Turnover', dimensionKey: '', ordinal: 0 }))).toBe('disclosure-Turnover--0');
-    expect(fieldAnchor(writeKey({ elementKey: 'AddressOfSite', dimensionKey: 'SiteAxis', ordinal: 2 }))).toBe(
+    expect(fieldAnchor(disclosureKey({ elementKey: 'Turnover', dimensionKey: '', ordinal: 0 }))).toBe('disclosure-Turnover--0');
+    expect(fieldAnchor(disclosureKey({ elementKey: 'AddressOfSite', dimensionKey: 'SiteAxis', ordinal: 2 }))).toBe(
       'disclosure-AddressOfSite-SiteAxis-2',
     );
   });
 
   it('tells two rows of one element apart', () => {
-    const first = fieldAnchor(writeKey({ elementKey: 'AddressOfSite', dimensionKey: 'SiteAxis', ordinal: 0 }));
-    const second = fieldAnchor(writeKey({ elementKey: 'AddressOfSite', dimensionKey: 'SiteAxis', ordinal: 1 }));
+    const first = fieldAnchor(disclosureKey({ elementKey: 'AddressOfSite', dimensionKey: 'SiteAxis', ordinal: 0 }));
+    const second = fieldAnchor(disclosureKey({ elementKey: 'AddressOfSite', dimensionKey: 'SiteAxis', ordinal: 1 }));
     expect(first).not.toBe(second);
   });
 });

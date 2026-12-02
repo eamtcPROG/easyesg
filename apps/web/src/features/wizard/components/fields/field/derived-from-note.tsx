@@ -3,7 +3,7 @@ import { derivationInputField } from '@easyesg/validation';
 import { TextLink } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { writeKey } from '../../../tools/autosave-state';
-import { fieldAnchor, fieldHref } from '../../../tools/field-anchor';
+import { fieldAnchor, fieldHref } from '@/lib/field-href';
 import { StepLink } from '../../shared/step-link';
 import { FIELD_MESSAGES } from '../shared/step-messages';
 import { useInputWords } from '../shared/use-input-words';
