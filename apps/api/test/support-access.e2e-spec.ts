@@ -338,7 +338,9 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
     if (owner?.isInitialized) {
       await owner.query(
         `DELETE FROM audit.outbox_event WHERE idempotency_key IN
-           (SELECT 'support-request/' || id FROM identity.support_request WHERE sender_email = $1)`,
+           (SELECT prefix || id FROM identity.support_request
+             CROSS JOIN (VALUES ('support-request/'), ('support-request-copy/')) AS mail (prefix)
+            WHERE sender_email = $1)`,
         [`support-ticket-${RUN}@support.test`],
       );
       await owner.query(`DELETE FROM identity.support_request WHERE sender_email = $1`, [`support-ticket-${RUN}@support.test`]);

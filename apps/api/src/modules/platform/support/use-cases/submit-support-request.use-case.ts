@@ -1,5 +1,7 @@
 import type { Locale } from '@easyesg/i18n';
 import type { Clock } from '@api/contracts/clock.port';
+import type { ReportContexts } from '@api/contracts/report-context.port';
+import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
 import { METERED_ACTION, type MeteringStream } from '@api/contracts/metering.port';
 import type { TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
@@ -7,12 +9,13 @@ import { supportRequestThrottleKey } from '../domain/support-request-throttle';
 import {
   SupportChannelUnavailableError,
   SupportModuleUnknownError,
+  SupportReportUnknownError,
   SupportRequestThrottledError,
   SupportSenderRequiredError,
 } from '../errors/support.errors';
 import type { SupportChannelReader } from '../interfaces/support-channel-reader.interface';
 import type { SupportRequestStore } from '../interfaces/support-request-store.interface';
-import type { SupportSender, SupportTopic } from '../models/support-request.model';
+import type { SupportReportNamed, SupportSender, SupportTopic } from '../models/support-request.model';
 
 export interface SubmitSupportRequestCommand {
   /** The signed-in reader's account — `AuthGuard`'s, never the body's — or `null` for a visitor. */
@@ -26,6 +29,14 @@ export interface SubmitSupportRequestCommand {
   readonly replyLocale: Locale;
   /** The module a member names, `B1` … `C9` (task 69.5). Ignored for a visitor, who is not asked. */
   readonly moduleKey: string | null;
+  /** The report a member names (task 236), read as the bound organization's. Ignored for a visitor. */
+  readonly reportId: string | null;
+  /** The member's role in `organizationId` — the request context's, never the body's. Ignored for a visitor. */
+  readonly role: MembershipRole | null;
+  /** The interface's language — the request's negotiated locale (OQ-46), every sender's (task 236). */
+  readonly interfaceLocale: Locale;
+  /** The browser as `apps/web` summarised it — `Chrome 141 · Windows` — or `null` where it sent none. */
+  readonly browser: string | null;
 }
 
 /**
@@ -37,6 +48,11 @@ export interface SubmitSupportRequestCommand {
  *    never what the body says; a visitor must give a name and an address. An account gone between the guard and here
  *    is a visitor that gave nothing.
  * 3. **The window**: five in fifteen minutes per sender (row (6)), spent in the store's transaction.
+ *
+ * **What travels with it** (task 236; §12.5.6's task-236 row (1) … (3)): a member's report is read through
+ * `REPORT_CONTEXTS` on the request's tenant transaction, so a report another organization holds is refused as unknown
+ * before anything is recorded — and a member of no organization has none to name. The role is the request context's,
+ * the interface's language every sender's, the browser what the web sent; all of it kept as it was.
  */
 export class SubmitSupportRequest {
   constructor(
@@ -45,6 +61,7 @@ export class SubmitSupportRequest {
     private readonly now: Clock,
     private readonly taxonomy: TaxonomyRegistry,
     private readonly metering: MeteringStream,
+    private readonly reports: ReportContexts,
   ) {}
 
   async execute(command: SubmitSupportRequestCommand): Promise<{ readonly reference: string }> {
@@ -54,6 +71,8 @@ export class SubmitSupportRequest {
     if (sender === null) throw new SupportSenderRequiredError();
     const moduleKey = sender.accountId === null ? null : command.moduleKey;
     if (moduleKey !== null && !this.isRegisteredModule(moduleKey)) throw new SupportModuleUnknownError();
+    const member = sender.accountId !== null;
+    const report = member ? await this.reportOf(command) : null;
 
     const recorded = await this.store.submit({
       throttleKey: supportRequestThrottleKey(
@@ -65,6 +84,12 @@ export class SubmitSupportRequest {
       question: command.question,
       replyLocale: command.replyLocale,
       moduleKey,
+      context: {
+        report,
+        role: member && command.organizationId !== null ? command.role : null,
+        interfaceLocale: command.interfaceLocale,
+        browser: command.browser,
+      },
     });
     if (recorded === null) throw new SupportRequestThrottledError();
     // A-06's support tickets per module (task 62.5; §12.5.6's task-69 row (3)): a member's request, on the request's own
@@ -79,6 +104,16 @@ export class SubmitSupportRequest {
       });
     }
     return recorded;
+  }
+
+  /** The report a member named, as the bound organization reads it — unknown to it is refused, nothing recorded. */
+  private async reportOf(command: SubmitSupportRequestCommand): Promise<SupportReportNamed | null> {
+    if (command.reportId === null) return null;
+    // A reader of no organization has no tenant transaction to read a report on, and so no report to name.
+    if (command.organizationId === null) throw new SupportReportUnknownError();
+    const report = await this.reports.find({ reportId: command.reportId });
+    if (report === null) throw new SupportReportUnknownError();
+    return report;
   }
 
   /** A module some registered version of the standard has — a key a report could have reached. */

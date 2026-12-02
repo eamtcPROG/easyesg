@@ -2,12 +2,15 @@ import { Module, type Provider } from '@nestjs/common';
 import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { METERING_STREAM, type MeteringStream } from '@api/contracts/metering.port';
+import { REPORT_CONTEXTS, type ReportContexts } from '@api/contracts/report-context.port';
 import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
+import { CalculatorModule } from '@api/modules/core/calculator/calculator.module';
 import { MeteringModule } from '@api/modules/platform/metering/metering.module';
 import { TaxonomyModule } from '@api/modules/platform/taxonomy/taxonomy.module';
 import { SUPPORT_TICKETS } from '@api/contracts/support-tickets.port';
 import { SupportRequestStoreRepository } from '@api/infrastructure/persistence/platform/support-request-store.repository';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
+import { SupportRequestCopyHandler } from './consumers/support-request-copy.handler';
 import { SupportRequestEmailHandler } from './consumers/support-request-email.handler';
 import { SupportRequestPurgeHandler } from './consumers/support-request-purge.handler';
 import { PlatformStatusController } from './controllers/platform-status.controller';
@@ -52,20 +55,22 @@ const httpProviders: Provider[] = [
   { provide: SUPPORT_TICKETS, useExisting: SupportTicketsService },
   {
     provide: SubmitSupportRequest,
-    inject: [SUPPORT_REQUEST_STORE, SUPPORT_CHANNEL_READER, CLOCK, TAXONOMY_REGISTRY, METERING_STREAM],
+    inject: [SUPPORT_REQUEST_STORE, SUPPORT_CHANNEL_READER, CLOCK, TAXONOMY_REGISTRY, METERING_STREAM, REPORT_CONTEXTS],
     useFactory: (
       store: SupportRequestStore,
       channel: SupportChannelReader,
       now: Clock,
       taxonomy: TaxonomyRegistry,
       metering: MeteringStream,
-    ) => new SubmitSupportRequest(store, channel, now, taxonomy, metering),
+      reports: ReportContexts,
+    ) => new SubmitSupportRequest(store, channel, now, taxonomy, metering, reports),
   },
 ];
 
 const workerProviders: Provider[] = [
   ...shared,
   SupportRequestEmailHandler,
+  SupportRequestCopyHandler,
   SupportRequestPurgeHandler,
   {
     provide: PurgeSupportRequests,
@@ -75,8 +80,9 @@ const workerProviders: Provider[] = [
 ];
 
 @Module({
-  // The request tier checks a named module against the registered taxonomy and meters a member's request (task 69.5).
-  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [TaxonomyModule, MeteringModule],
+  // The request tier checks a named module against the registered taxonomy and meters a member's request (task 69.5),
+  // and reads the report a member names through `CalculatorModule`'s `REPORT_CONTEXTS` (task 236).
+  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [TaxonomyModule, MeteringModule, CalculatorModule],
   controllers: mode === APP_MODE.WORKER ? [] : [SupportChannelController, SupportRequestsController, PlatformStatusController],
   providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,
   exports: mode === APP_MODE.WORKER ? [] : [SUPPORT_TICKETS],

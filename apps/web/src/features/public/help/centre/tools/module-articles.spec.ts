@@ -14,6 +14,7 @@ const article = (key: string, topicKey: string, modules: string[]): HelpArticleS
     modules,
     readingMinutes: 2,
     publishedAt: 1_000,
+    votes: { yes: null, votes: null },
 });
 
 // The library orders topics as the read lists them.

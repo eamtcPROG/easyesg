@@ -21,6 +21,8 @@ export const FY2026_REPORT: CalcReport = {
   taxonomyVersion: '2026-05-01',
   countryCode: 'MD',
   snapshotSites: 1,
+  entityName: 'Brutăria Lina SRL',
+  fiscalYear: 2026,
 };
 
 export const SHIPPED_LIKE_SET: FactorSet = {

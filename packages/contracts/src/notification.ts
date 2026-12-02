@@ -40,6 +40,8 @@ export const NOTIFICATION_CATEGORY = {
   EXPORT_FINISHED: 'reporting.export_finished',
   /** A reader's request to support, mailed to the support address (task 77). */
   SUPPORT_REQUEST: 'platform.support_request',
+  /** The sender's copy of their request, mailed to them (task 236). */
+  SUPPORT_REQUEST_COPY: 'platform.support_request_copy',
 } as const;
 
 export type NotificationCategoryKey = (typeof NOTIFICATION_CATEGORY)[keyof typeof NOTIFICATION_CATEGORY];

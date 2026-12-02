@@ -14,6 +14,10 @@ describe('HelpVotes (task 231)', () => {
         months.push(month);
         return Promise.resolve(count);
       },
+      countsFor: ({ keys, month }) => {
+        months.push(month);
+        return Promise.resolve(new Map(keys.filter((key) => key === 'locking').map((key) => [key, count])));
+      },
     };
     return { port, months };
   };
@@ -35,5 +39,16 @@ describe('HelpVotes (task 231)', () => {
     await expect(
       new HelpVotes(store({ yes: 12, no: 8 }).port, now).record({ key: 'locking', answer: HELP_VOTE_ANSWER.NO }),
     ).resolves.toEqual({ yes: 12, votes: 20 });
+  });
+
+  it('reads several articles’ votes in this month at once, showing nothing for one nobody voted on (task 236)', async () => {
+    const { port, months } = store({ yes: 15, no: 5 });
+    const votes = new HelpVotes(port, () => new Date('2026-11-30T22:30:00Z'));
+    const shown = await votes.shownFor({ keys: ['locking', 'exporting'] });
+    expect([...shown]).toEqual([
+      ['locking', { yes: 15, votes: 20 }],
+      ['exporting', { yes: null, votes: null }],
+    ]);
+    expect(months).toEqual(['2026-12-01']);
   });
 });

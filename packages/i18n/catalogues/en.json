@@ -754,6 +754,11 @@
             "reference": "Reference {reference}",
             "topic": "About: {topic, select, reporting {a figure or a module} findings {a finding that will not clear} exports {exports} access {users and access} billing {invoices and plan} other {something else}}",
             "module": "{module, select, none {} other {Module: {module}}}",
+            "report": "{reportNamed, select, yes {Report: {reportEntity} · {reportYear}} other {}}",
+            "versions": "{reportNamed, select, yes {Taxonomy {taxonomyVersion}{factorSet, select, none {} other { · factor set {factorSet}}}} other {}}",
+            "role": "{role, select, administrator {Role: Organisation administrator} editor {Role: Edit} viewer {Role: View only} other {}}",
+            "interface": "{interfaceLocale, select, ro {Interface in Romanian} en {Interface in English} ru {Interface in Russian} other {}}",
+            "browser": "{browser, select, none {} other {Browser: {browser}}}",
             "language": "Reply in {replyLocale, select, ro {Romanian} en {English} ru {Russian} other {{replyLocale}}}"
           },
           "note": {
@@ -761,6 +766,31 @@
             "body": "Reply to this message: the answer reaches {senderEmail}. Keep the reference {reference} in the subject."
           },
           "reason": "You receive this message because this address receives the requests sent to easyesg support from the help centre."
+        }
+      },
+      "support_request_copy": {
+        "name": "Copies of your support requests",
+        "email": {
+          "subject": "Your support request {reference}",
+          "preheader": "We have your question. Reply to this message to add to it.",
+          "heading": "We have your question",
+          "intro": "This is a copy of what you sent to easyesg support. A person will reply to {senderEmail}, {replyLocale, select, ro {in Romanian} en {in English} ru {in Russian} other {}}.\n\n{question}",
+          "action": "Open the help centre",
+          "facts": {
+            "reference": "Reference {reference}",
+            "topic": "About: {topic, select, reporting {a figure or a module} findings {a finding that will not clear} exports {exports} access {users and access} billing {invoices and plan} other {something else}}",
+            "module": "{module, select, none {} other {Module: {module}}}",
+            "report": "{reportNamed, select, yes {Report: {reportEntity} · {reportYear}} other {}}",
+            "versions": "{reportNamed, select, yes {Taxonomy {taxonomyVersion}{factorSet, select, none {} other { · factor set {factorSet}}}} other {}}",
+            "role": "{role, select, administrator {Role: Organisation administrator} editor {Role: Edit} viewer {Role: View only} other {}}",
+            "interface": "{interfaceLocale, select, ro {Interface in Romanian} en {Interface in English} ru {Interface in Russian} other {}}",
+            "browser": "{browser, select, none {} other {Browser: {browser}}}"
+          },
+          "note": {
+            "lead": "To add to it",
+            "body": "Reply to this message: your reply reaches support under the reference {reference}. Keep the reference in the subject."
+          },
+          "reason": "You receive this message because a request was sent to easyesg support from the help centre with this address."
         }
       }
     },
@@ -976,6 +1006,7 @@
       "throttled": "You have already sent several requests in the last 15 minutes, so this one was not sent. Wait a little and send it again.",
       "sender_required": "The request has no name or email address for us to reply to, so it was not sent. Fill them in and send it again.",
       "module_unknown": "The module you chose is not part of the standard, so the request was not sent. Choose a module from the list, or leave the field empty.",
+      "report_unknown": "The report you chose is not one of your organisation’s, so the request was not sent. Choose a report from the list, or say it is not about a particular report.",
       "status_unavailable": "The platform’s status cannot be read right now, so the help centre does not report it. Check again a little later."
     },
     "notification": {

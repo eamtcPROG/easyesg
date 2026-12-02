@@ -1,10 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, QueryRunner } from 'typeorm';
-import { toLocale } from '@easyesg/i18n';
+import { isLocale, toLocale } from '@easyesg/i18n';
+import { isMembershipRole } from '@api/modules/identity/membership/models/membership.model';
 import { admitAuthAttempt } from '@api/modules/identity/account/domain/auth-throttle';
 import { displayName } from '@api/modules/identity/account/domain/display-name';
-import { SUPPORT_REQUEST_RECEIVED } from '@api/modules/platform/support/constants/support.constants';
+import {
+  SUPPORT_REQUEST_COPY,
+  SUPPORT_REQUEST_RECEIVED,
+} from '@api/modules/platform/support/constants/support.constants';
 import type {
   SupportRequestStore,
   SupportRequestSubmission,
@@ -73,10 +77,13 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
       );
       if (!admitted) return null;
 
+      const { context } = submission;
       const [row] = (await runner.query(
         `INSERT INTO identity.support_request
-           (account_id, sender_name, sender_email, organization_name, topic, question, reply_locale, module_key)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+           (account_id, sender_name, sender_email, organization_name, topic, question, reply_locale, module_key,
+            report_id, report_entity_name, report_fiscal_year, taxonomy_version, factor_set, member_role,
+            interface_locale, browser)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
          RETURNING id, reference`,
         [
           submission.sender.accountId,
@@ -87,15 +94,29 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
           submission.question,
           submission.replyLocale,
           submission.moduleKey,
+          context.report?.reportId ?? null,
+          context.report?.entityName ?? null,
+          context.report?.fiscalYear ?? null,
+          context.report?.taxonomyVersion ?? null,
+          context.report?.factorSet ?? null,
+          context.role,
+          context.interfaceLocale,
+          context.browser,
         ],
       )) as { id: string; reference: string }[];
-      // The mail to support, on the request's own transaction (P-8): recorded and queued together or neither. Keyed by
-      // the request, so a redelivered job finds the notice it already sent.
+      // The mail to support and the sender's copy (task 236), on the request's own transaction (P-8): recorded and
+      // queued together or none of it. Each keyed by the request, so a redelivered job finds the notice it already sent.
       await writeOutboxEvent(runner, {
         eventType: SUPPORT_REQUEST_RECEIVED,
         payload: { requestId: row.id },
         organizationId: null,
         idempotencyKey: `support-request/${row.id}`,
+      });
+      await writeOutboxEvent(runner, {
+        eventType: SUPPORT_REQUEST_COPY,
+        payload: { requestId: row.id },
+        organizationId: null,
+        idempotencyKey: `support-request-copy/${row.id}`,
       });
       return { reference: row.reference };
     });
@@ -114,10 +135,19 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
         question: string;
         reply_locale: string;
         module_key: string | null;
+        report_id: string | null;
+        report_entity_name: string | null;
+        report_fiscal_year: number | null;
+        taxonomy_version: string | null;
+        factor_set: string | null;
+        member_role: string | null;
+        interface_locale: string | null;
+        browser: string | null;
       }[]
     >(
       `SELECT id, reference, account_id, sender_name, sender_email, organization_name, topic, question, reply_locale,
-              module_key
+              module_key, report_id, report_entity_name, report_fiscal_year, taxonomy_version, factor_set, member_role,
+              interface_locale, browser
          FROM identity.support_request WHERE id = $1`,
       [query.id],
     );
@@ -136,6 +166,22 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
       question: row.question,
       replyLocale: toLocale(row.reply_locale),
       moduleKey: row.module_key,
+      context: {
+        // The table's `CHECK` keeps the report's facts whole, so one present means all four are.
+        report:
+          row.report_id === null || row.report_entity_name === null || row.report_fiscal_year === null || row.taxonomy_version === null
+            ? null
+            : {
+                reportId: row.report_id,
+                entityName: row.report_entity_name,
+                fiscalYear: row.report_fiscal_year,
+                taxonomyVersion: row.taxonomy_version,
+                factorSet: row.factor_set,
+              },
+        role: isMembershipRole(row.member_role) ? row.member_role : null,
+        interfaceLocale: isLocale(row.interface_locale) ? row.interface_locale : null,
+        browser: row.browser,
+      },
     };
   }
 

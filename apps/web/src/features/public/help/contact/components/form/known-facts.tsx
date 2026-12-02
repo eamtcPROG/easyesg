@@ -1,16 +1,43 @@
+'use client';
+
+import type { Locale } from '@easyesg/i18n';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { useWatch, type Control } from 'react-hook-form';
+import type { ContactReport } from '../../tools/contact-reports';
+import type { ContactFields } from '../../tools/contact-request';
 import type { KnownReader } from '../../tools/known-reader';
 import { CONTACT_MESSAGES } from '../shared/contact-messages';
 import styles from '../shared/contact.module.css';
 
+/** Where a role is worded — S-16's own, so the request names a role as the users screen does. */
+const ROLE_NAMES = 'organization.access.roles';
+
 /**
- * What travels with a signed-in reader's request instead of being asked (tasks 77, 227; UX-109's Redundant Entry;
- * artboard 04's *Sent with your message, so you do not have to describe it*) — the account's name and address, and the
- * active organization's name, set out on one line as the artboard does. The role, the versions and the browser the
- * artboard adds travel from task 236 (`architecture.md` §12.5.6's task-227 row (13)).
+ * What travels with a request instead of being asked (tasks 77, 227, 236; UX-109's Redundant Entry; artboard 04's *Sent
+ * with your message, so you do not have to describe it*; `architecture.md` §12.5.6's task-236 row (2)) — set out as
+ * facts, exactly what will be recorded. For a member the account's name and address, the organization and the role held
+ * in it, and with the report chosen its entity and year, the taxonomy version it pins and the factor set its figures
+ * use; for every sender the interface's language and the browser, where the route recognised one.
  */
-export function KnownFacts({ reader }: { readonly reader: KnownReader }) {
+export function KnownFacts({
+  control,
+  reader,
+  reports,
+  locale,
+  browser,
+}: {
+  readonly control: Control<ContactFields>;
+  readonly reader: KnownReader | null;
+  readonly reports: readonly ContactReport[];
+  /** The interface's language — the request's own, which the api records. */
+  readonly locale: Locale;
+  readonly browser: string | null;
+}) {
   const t = useTranslations(CONTACT_MESSAGES);
+  const tRoles = useTranslations(ROLE_NAMES);
+  const reportId = useWatch({ control, name: 'report' });
+  const report = reader === null ? null : (reports.find((entry) => entry.id === reportId) ?? null);
 
   return (
     <section aria-labelledby="contact-known" className={styles.known}>
@@ -18,21 +45,38 @@ export function KnownFacts({ reader }: { readonly reader: KnownReader }) {
         {t('known.heading')}
       </h2>
       <dl className={styles.facts}>
-        <div>
-          <dt>{t('known.name')}</dt>
-          <dd>{reader.name}</dd>
-        </div>
-        <div>
-          <dt>{t('known.email')}</dt>
-          <dd>{reader.email}</dd>
-        </div>
-        {reader.organizationName === null ? null : (
-          <div>
-            <dt>{t('known.organization')}</dt>
-            <dd>{reader.organizationName}</dd>
-          </div>
+        {reader === null ? null : (
+          <>
+            <Fact term={t('known.name')}>{reader.name}</Fact>
+            <Fact term={t('known.email')}>{reader.email}</Fact>
+            {reader.organizationName === null ? null : (
+              <Fact term={t('known.organization')}>{reader.organizationName}</Fact>
+            )}
+            {reader.role === null ? null : <Fact term={t('known.role')}>{tRoles(reader.role)}</Fact>}
+          </>
         )}
+        {report === null ? null : (
+          <>
+            <Fact term={t('known.report')}>
+              {t('report.option', { entity: report.entityName, year: String(report.fiscalYear) })}
+            </Fact>
+            <Fact term={t('known.taxonomy')}>{report.taxonomyVersion}</Fact>
+            {report.factorSet === null ? null : <Fact term={t('known.factorSet')}>{report.factorSet}</Fact>}
+          </>
+        )}
+        <Fact term={t('known.interface')}>{t(`replyLocale.options.${locale}`)}</Fact>
+        {browser === null ? null : <Fact term={t('known.browser')}>{browser}</Fact>}
       </dl>
     </section>
+  );
+}
+
+/** One fact as a term and its value — this file's part, read by nothing else. */
+function Fact({ term, children }: { readonly term: string; readonly children: ReactNode }) {
+  return (
+    <div>
+      <dt>{term}</dt>
+      <dd>{children}</dd>
+    </div>
   );
 }

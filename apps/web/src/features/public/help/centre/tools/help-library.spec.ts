@@ -13,6 +13,7 @@ const article = (key: string, topicKey: string, title: string, module = 'B3'): H
   modules: [],
   readingMinutes: 1,
   publishedAt: null,
+  votes: { yes: null, votes: null },
 });
 
 const TOPICS = [topic('first-report'), topic('figures')];

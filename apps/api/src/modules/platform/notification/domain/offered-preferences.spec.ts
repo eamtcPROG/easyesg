@@ -33,6 +33,8 @@ describe('offeredPreferences (task 52.1)', () => {
       'reporting.outstanding_report',
       'reporting.report_deadline',
       'reporting.export_finished',
+      // The sender's copy of a support request reaches the sender, a member included, so it is listed locked (task 236).
+      'platform.support_request_copy',
     ]);
   });
 
@@ -111,6 +113,7 @@ describe('offeredPreferences (task 52.1)', () => {
       { categoryKey: 'identity.email_verification', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
       { categoryKey: 'identity.password_reset', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
       { categoryKey: 'identity.invitation', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
+      { categoryKey: 'platform.support_request_copy', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
     ]);
   });
 });

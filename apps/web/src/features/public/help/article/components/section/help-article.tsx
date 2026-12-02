@@ -108,6 +108,7 @@ export async function HelpArticle({
                 key={article.key}
                 articleKey={article.key}
                 votes={votes.status === API_OUTCOME.Ok ? votes.value : null}
+                origin={origin}
               />
             }
           />
@@ -118,7 +119,7 @@ export async function HelpArticle({
             ) : null}
             {signedIn && apply === null ? <SaveForLater save={save} /> : null}
             <ArticleReadNext related={article.related} page={page} query={query} />
-            <StillNotSure />
+            <StillNotSure origin={origin} />
           </div>
         </div>
       </main>

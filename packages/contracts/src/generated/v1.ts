@@ -1763,6 +1763,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/{id}/factor-set": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The factor set the report’s figures use
+         * @description The set the latest calculator run is pinned to, and with no run yet the set in force for the period’s start — what travels with a support request that names the report (FR-212, S-34).
+         */
+        get: operations["CalculatorController_factorSet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}/calculator/figures/{elementKey}/override": {
         parameters: {
             query?: never;
@@ -3730,7 +3750,7 @@ export interface paths {
         put?: never;
         /**
          * Write to support
-         * @description UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference. A signed-in reader is not asked their name or address — the account’s, and the active organization’s name, travel with the request. A visitor gives both.
+         * @description UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference, and the sender is mailed a copy. A signed-in reader is not asked their name or address — the account’s, the active organization’s name and their role there travel with the request, with the report a member names, its taxonomy version and factor set. A visitor gives both. Every request carries the interface’s language and the browser.
          */
         post: operations["SupportRequestsController_submit"];
         delete?: never;
@@ -5730,7 +5750,7 @@ export interface components {
              * @description What kind of notice this is — a key for the client to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy";
             /** @description The category’s name in the negotiated language, to show beside the notice. Absent when none is written. */
             categoryName?: string;
             /** @description The notice’s title in the negotiated language. Absent when the category has no in-app wording. */
@@ -5773,7 +5793,7 @@ export interface components {
              * @description The category — a key for the client to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy";
             /** @description The category’s name in the negotiated language. Absent when none is written. */
             categoryName?: string;
             /** @description Whether the category may not be switched off — security, account, invoice delivery, payment failure and service restriction notices. A mandatory category is listed on every channel it travels on, switched on. */
@@ -5790,7 +5810,7 @@ export interface components {
              * @description The category — a key for the client to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy";
             /**
              * @description The channel it is switched off on.
              * @enum {string}
@@ -5811,7 +5831,7 @@ export interface components {
              * @description The category the link is about — a key to act on, never text to show. Absent when unusable.
              * @enum {string}
              */
-            categoryKey?: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey?: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy";
             /** @description The category’s name in the negotiated language. Absent when unusable, or when none is written. */
             categoryName?: string;
             /**
@@ -6161,6 +6181,13 @@ export interface components {
         CalcFiguresDto: {
             /** @description The latest run: what it stored for each scope — the computed figure an override supersedes — or null. */
             latestRun: components["schemas"]["CalcLatestRunDto"] | null;
+        };
+        ReportFactorSetDto: {
+            /**
+             * @description The set’s label, as S-09 names it — the latest calculator run’s, else the set in force for the period’s start; null where neither is readable.
+             * @example 2026.1
+             */
+            label: string | null;
         };
         OverrideFigureRequestDto: {
             /**
@@ -6689,7 +6716,7 @@ export interface components {
              * @description The notification category, where the target is a category’s configuration version (task 67.10).
              * @enum {string|null}
              */
-            targetCategory: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | null;
+            targetCategory: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | null;
             /**
              * @description The help-centre or plan item, where the target is one of its versions (task 67.5).
              * @example help_article/locking-a-period
@@ -6978,7 +7005,7 @@ export interface components {
              * @description A key for the console to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy";
             /** @description Code declares it mandatory: its classification is fixed and it travels by email. */
             mandatory: boolean;
             /** @description A notice sent to an address with a token in its link: it never travels in-app. */
@@ -7669,6 +7696,12 @@ export interface components {
             title: string;
             summary: string;
         };
+        HelpArticleVotesResponseDto: {
+            /** @description How many said it answered their question this calendar month in Chișinău; `null` until the month has 20 votes. */
+            yes: number | null;
+            /** @description How many voted this calendar month in Chișinău, yes and no; `null` until there are 20. */
+            votes: number | null;
+        };
         HelpArticleSummaryResponseDto: {
             /**
              * @description The article’s key — its address under `/content/help/articles`.
@@ -7700,6 +7733,8 @@ export interface components {
             readingMinutes: number;
             /** @description When the revision served was published, in epoch milliseconds; `null` where the store kept no time. */
             publishedAt: number | null;
+            /** @description Its votes this calendar month in Chișinău, as S-33 shows them — both counts `null` until the month has 20 (task 236). */
+            votes: components["schemas"]["HelpArticleVotesResponseDto"];
         };
         HelpArticleFieldDto: {
             /** @description The element’s key in the article’s taxonomy version — an address, never shown. */
@@ -7765,12 +7800,6 @@ export interface components {
             sections: components["schemas"]["HelpArticleSectionDto"][];
             /** @description The articles it names to read next, in order — each in force; one that is not is left out. */
             related: components["schemas"]["HelpArticleLinkDto"][];
-        };
-        HelpArticleVotesResponseDto: {
-            /** @description How many said it answered their question this calendar month in Chișinău; `null` until the month has 20 votes. */
-            yes: number | null;
-            /** @description How many voted this calendar month in Chișinău, yes and no; `null` until there are 20. */
-            votes: number | null;
         };
         VoteHelpArticleDto: {
             /**
@@ -7927,6 +7956,16 @@ export interface components {
              * @example B3
              */
             module?: string;
+            /**
+             * Format: uuid
+             * @description The report a signed-in member’s question is about (task 236) — optional; it must be one the active organization holds. Ignored with no session.
+             */
+            reportId?: string;
+            /**
+             * @description The browser the request was written in, as its name, major version and operating system (task 236) — a summary the web makes of the User-Agent, which itself is kept nowhere.
+             * @example Chrome 141 · Windows
+             */
+            browser?: string;
         };
         MaintenanceWindowDto: {
             /** @description Unix epoch milliseconds when the maintenance starts. */
@@ -11056,7 +11095,7 @@ export interface operations {
                 page?: number;
                 /** @description One ordering, `received,<asc|desc>`. Defaults to `received,desc` — newest first. */
                 order?: unknown;
-                /** @description Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request. A value outside these, or a field this route does not define, is ignored rather than refused. */
+                /** @description Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request, platform.support_request_copy. A value outside these, or a field this route does not define, is ignored rather than refused. */
                 filters?: unknown;
             };
             header?: never;
@@ -11678,6 +11717,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
                         object?: components["schemas"]["CalcFiguresDto"];
+                    };
+                };
+            };
+            /** @description No such report in the active organization. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CalculatorController_factorSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The set’s label, or null where none is readable. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportFactorSetDto"];
                     };
                 };
             };
@@ -14458,7 +14528,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The category. */
-                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy";
             };
             cookie?: never;
         };
@@ -14523,7 +14593,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The category. */
-                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy";
             };
             cookie?: never;
         };
@@ -14597,7 +14667,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The category. */
-                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy";
             };
             cookie?: never;
         };
@@ -16898,6 +16968,15 @@ export interface operations {
             };
             /** @description A field missing or over its length, or a visitor who gave no name or address (validation-failed). */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A report the active organization does not hold (not-found); nothing was recorded. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

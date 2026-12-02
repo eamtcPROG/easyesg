@@ -87,8 +87,10 @@ export class ContentController {
   @ApiQuery(LOCALE_QUERY)
   @ApiListResponse(HelpArticleSummaryResponseDto, { status: 200, description: 'Every article in force, in order.' })
   @ApiResponse(NO_LOCALE)
-  helpArticles(@Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale): HelpArticleSummaryResponseDto[] {
-    return this.content.helpArticles({ locale }).map((article) => new HelpArticleSummaryResponseDto(article));
+  async helpArticles(
+    @Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale,
+  ): Promise<HelpArticleSummaryResponseDto[]> {
+    return (await this.content.helpArticles({ locale })).map((listed) => new HelpArticleSummaryResponseDto(listed));
   }
 
   @Get('help/articles/:key')
@@ -184,7 +186,7 @@ export class ContentController {
   async mostRead(
     @Query('locale', new ParseEnumPipe(LOCALE_ENUM)) locale: Locale,
   ): Promise<HelpArticleSummaryResponseDto[]> {
-    return (await this.content.mostRead({ locale })).map((article) => new HelpArticleSummaryResponseDto(article));
+    return (await this.content.mostRead({ locale })).map((listed) => new HelpArticleSummaryResponseDto(listed));
   }
 
   @Post('help/searches')

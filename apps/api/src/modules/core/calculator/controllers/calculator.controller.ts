@@ -9,6 +9,7 @@ import { CalcRunDto, CalcRunReplayDto } from '../dto/calc-run.dto';
 import { ExplainFigureRequestDto, OverrideFigureRequestDto } from '../dto/calc-figure.dto';
 import { CalcSourceDto, WriteCalcSourceRequestDto } from '../dto/calc-source.dto';
 import { CalcFiguresDto, CalculatorDto } from '../dto/calculator.dto';
+import { ReportFactorSetDto } from '../dto/report-factor-set.dto';
 import { CalculatorService } from '../services/calculator.service';
 
 const LOCKED = 'The reporting period is locked (FR-22).';
@@ -170,6 +171,21 @@ export class CalculatorController {
   @ApiResponse({ status: 404, description: NO_SUCH_REPORT })
   async figures(@Param('id', ParseUUIDPipe) reportId: string): Promise<CalcFiguresDto> {
     return new CalcFiguresDto(await this.calculator.figures({ reportId }));
+  }
+
+  @Get(':id/factor-set')
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER)
+  @ApiOperation({
+    summary: 'The factor set the report’s figures use',
+    description:
+      'The set the latest calculator run is pinned to, and with no run yet the set in force for the period’s start — ' +
+      'what travels with a support request that names the report (FR-212, S-34).',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiObjectResponse(ReportFactorSetDto, { status: 200, description: 'The set’s label, or null where none is readable.' })
+  @ApiResponse({ status: 404, description: NO_SUCH_REPORT })
+  async factorSet(@Param('id', ParseUUIDPipe) reportId: string): Promise<ReportFactorSetDto> {
+    return new ReportFactorSetDto(await this.calculator.factorSet({ reportId }));
   }
 
   @Put(':id/calculator/figures/:elementKey/override')

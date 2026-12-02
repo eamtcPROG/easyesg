@@ -853,7 +853,8 @@
         "outstandingReport": "Câmpuri de completat",
         "reportDeadline": "Termene de depunere",
         "exportFinished": "Exporturi încheiate",
-        "supportRequest": "Cereri de asistență"
+        "supportRequest": "Cereri de asistență",
+        "supportRequestCopy": "Copii ale cererilor de asistență"
       },
       "channels": {
         "in_app": "În aplicație",

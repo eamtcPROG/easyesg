@@ -544,6 +544,7 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'GET /reports/:id/calculator/runs/:runId': ALL_MEMBERS,
   // The figures B3 took from the calculator (task 39.3; UX-43): the latest run, read — every member's.
   'GET /reports/:id/calculator/figures': ALL_MEMBERS,
+  'GET /reports/:id/factor-set': ALL_MEMBERS,
   // UC-34 over a computed B3 figure (task 38.4; FR-36): replacing, restoring or explaining it is authoring the figure.
   'PUT /reports/:id/calculator/figures/:elementKey/override': WRITING_MEMBERS,
   'DELETE /reports/:id/calculator/figures/:elementKey/override': WRITING_MEMBERS,

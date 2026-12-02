@@ -1,10 +1,13 @@
 import { SUPPORT_TOPIC } from '../models/support-request.model';
 import type { SupportRequestStore, SupportRequestSubmission } from '../interfaces/support-request-store.interface';
 import type { MeteredOrganizationAction, MeteringStream } from '@api/contracts/metering.port';
+import type { ReportContext, ReportContexts } from '@api/contracts/report-context.port';
 import type { TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
+import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   SupportChannelUnavailableError,
   SupportModuleUnknownError,
+  SupportReportUnknownError,
   SupportRequestThrottledError,
   SupportSenderRequiredError,
 } from '../errors/support.errors';
@@ -51,9 +54,28 @@ const meteringRecording = () => {
   return { metered, metering };
 };
 
+const REPORT = '0192f000-0000-7000-8000-0000000000aa';
+
+/** The bound organization's one readable report, as `REPORT_CONTEXTS` would read it; anything else reads as none. */
+const LINA_2026: ReportContext = {
+  reportId: REPORT,
+  entityName: 'Brutăria Lina SRL',
+  fiscalYear: 2026,
+  taxonomyVersion: '2026-05-01',
+  factorSet: '2026.1',
+};
+
+const reportsAsked: string[] = [];
+const reports: ReportContexts = {
+  find: ({ reportId }) => {
+    reportsAsked.push(reportId);
+    return Promise.resolve(reportId === REPORT ? LINA_2026 : null);
+  },
+};
+
 const submitting = (store: SupportRequestStore, address: string | null = 'ajutor@easyesg.md') => {
   const { metered, metering } = meteringRecording();
-  return { metered, use: new SubmitSupportRequest(store, channelAt(address), () => NOW, taxonomy, metering) };
+  return { metered, use: new SubmitSupportRequest(store, channelAt(address), () => NOW, taxonomy, metering, reports) };
 };
 
 const command = (change: Partial<SubmitSupportRequestCommand> = {}): SubmitSupportRequestCommand => ({
@@ -64,6 +86,10 @@ const command = (change: Partial<SubmitSupportRequestCommand> = {}): SubmitSuppo
   question: 'Raportul nu se descarcă.',
   replyLocale: 'ro',
   moduleKey: null,
+  reportId: null,
+  role: null,
+  interfaceLocale: 'en',
+  browser: 'Firefox 144 · Linux',
   ...change,
 });
 
@@ -82,6 +108,8 @@ describe('SubmitSupportRequest (UC-182, FR-212; task 77)', () => {
         question: 'Raportul nu se descarcă.',
         replyLocale: 'ro',
         moduleKey: null,
+        // A visitor names no report and holds no role; the interface's language and the browser travel all the same.
+        context: { report: null, role: null, interfaceLocale: 'en', browser: 'Firefox 144 · Linux' },
       },
     ]);
   });
@@ -145,5 +173,55 @@ describe('SubmitSupportRequest (UC-182, FR-212; task 77)', () => {
     );
     expect(submitted).toEqual([]);
     expect(metered).toEqual([]);
+  });
+
+  describe('what travels with it (task 236; §12.5.6’s task-236 row (1) … (3))', () => {
+    const member = (change: Partial<SubmitSupportRequestCommand> = {}) =>
+      command({ accountId: ACCOUNT, organizationId: 'org', role: MEMBERSHIP_ROLE.EDITOR, ...change });
+
+    it('records a member’s report as the bound organization reads it, with their role, language and browser', async () => {
+      const { store, submitted } = storeAdmitting();
+      await submitting(store).use.execute(member({ reportId: REPORT, moduleKey: 'B3' }));
+      expect(submitted[0]?.context).toEqual({
+        report: LINA_2026,
+        role: 'editor',
+        interfaceLocale: 'en',
+        browser: 'Firefox 144 · Linux',
+      });
+    });
+
+    it('refuses a report the bound organization cannot read, recording and metering nothing', async () => {
+      const { store, submitted } = storeAdmitting();
+      const { use, metered } = submitting(store);
+      await expect(use.execute(member({ reportId: '0192f000-0000-7000-8000-0000000000bb' }))).rejects.toThrow(
+        SupportReportUnknownError,
+      );
+      expect(submitted).toEqual([]);
+      expect(metered).toEqual([]);
+    });
+
+    it('refuses a report from a reader of no organization without reading it, since no tenant is bound', async () => {
+      const { store, submitted } = storeAdmitting();
+      reportsAsked.length = 0;
+      await expect(submitting(store).use.execute(member({ organizationId: null, reportId: REPORT }))).rejects.toThrow(
+        SupportReportUnknownError,
+      );
+      expect(reportsAsked).toEqual([]);
+      expect(submitted).toEqual([]);
+    });
+
+    it('ignores a visitor’s report and role, reading nothing', async () => {
+      const { store, submitted } = storeAdmitting();
+      reportsAsked.length = 0;
+      await submitting(store).use.execute(command({ reportId: REPORT, role: MEMBERSHIP_ROLE.EDITOR }));
+      expect(reportsAsked).toEqual([]);
+      expect(submitted[0]?.context).toMatchObject({ report: null, role: null });
+    });
+
+    it('records no role for a reader of no organization', async () => {
+      const { store, submitted } = storeAdmitting();
+      await submitting(store).use.execute(member({ organizationId: null }));
+      expect(submitted[0]?.context).toMatchObject({ report: null, role: null });
+    });
   });
 });

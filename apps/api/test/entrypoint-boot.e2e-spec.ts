@@ -25,6 +25,7 @@ import { REPORT_NOTICE_CHECK, REPORT_NOTICE_SWEEP } from '../src/modules/core/va
 import { COOKIE_CHOICE_PURGE } from '../src/modules/platform/legal/constants/cookie-choice.constants';
 import { HELP_SEARCH_PURGE } from '../src/modules/platform/content/constants/help-search.constants';
 import {
+  SUPPORT_REQUEST_COPY,
   SUPPORT_REQUEST_PURGE,
   SUPPORT_REQUEST_RECEIVED,
 } from '../src/modules/platform/support/constants/support.constants';
@@ -155,6 +156,8 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       // Task 77: a support request's mail, and the night's purge of requests past 24 months.
       SUPPORT_REQUEST_RECEIVED,
       SUPPORT_REQUEST_PURGE,
+      // Task 236: the sender's copy of their request.
+      SUPPORT_REQUEST_COPY,
       // Tasks 67.23, 67.24: a taxonomy migration run started or retried, and reverted.
       TAXONOMY_MIGRATION_RUN_REQUESTED,
       TAXONOMY_MIGRATION_RUN_REVERTED,

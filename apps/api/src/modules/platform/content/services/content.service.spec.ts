@@ -72,6 +72,7 @@ const serviceOver = (entries: readonly SeedEntry[], counted: readonly CountedRea
         return Promise.resolve({ yes: voted.filter((v) => v.answer === HELP_VOTE_ANSWER.YES).length, no: 19 });
       },
       countFor: () => Promise.resolve({ yes: 0, no: 3 }),
+      countsFor: ({ keys }) => Promise.resolve(new Map(keys.filter((key) => key === 'locking').map((key) => [key, { yes: 17, no: 4 }]))),
     },
     () => NOW,
   );
@@ -93,17 +94,27 @@ const serviceOver = (entries: readonly SeedEntry[], counted: readonly CountedRea
 };
 
 describe('ContentService (FR-61, FR-64; task 76)', () => {
-  it('lists the library in order, each article in the locale asked for or in Romanian', () => {
+  it('lists the library in order, each article in the locale asked for or in Romanian', async () => {
     const { service } = serviceOver(ENTRIES);
-    expect(service.helpArticles({ locale: 'en' }).map((item) => [item.key, item.served.locale])).toEqual([
+    const listed = await service.helpArticles({ locale: 'en' });
+    expect(listed.map(({ article }) => [article.key, article.served.locale])).toEqual([
       ['what-vsme-asks', 'ro'],
       ['locking', 'en'],
     ]);
   });
 
-  it('reports each item a reader was shown in Romanian, under its content key and the locale asked for', () => {
+  it('lists each article beside its votes this month, nothing shown below twenty (task 236)', async () => {
+    const { service } = serviceOver(ENTRIES);
+    const listed = await service.helpArticles({ locale: 'en' });
+    expect(listed.map(({ article, votes }) => [article.key, votes])).toEqual([
+      ['what-vsme-asks', { yes: null, votes: null }],
+      ['locking', { yes: 17, votes: 21 }],
+    ]);
+  });
+
+  it('reports each item a reader was shown in Romanian, under its content key and the locale asked for', async () => {
     const { service, reported } = serviceOver(ENTRIES);
-    service.helpArticles({ locale: 'en' });
+    await service.helpArticles({ locale: 'en' });
     service.planCopy({ locale: 'ru' });
     service.helpTopics({ locale: 'en' });
     expect(reported).toEqual([
@@ -112,9 +123,9 @@ describe('ContentService (FR-61, FR-64; task 76)', () => {
     ]);
   });
 
-  it('reports nothing for Romanian, which every item carries', () => {
+  it('reports nothing for Romanian, which every item carries', async () => {
     const { service, reported } = serviceOver(ENTRIES);
-    service.helpArticles({ locale: 'ro' });
+    await service.helpArticles({ locale: 'ro' });
     expect(reported).toEqual([]);
   });
 
@@ -204,7 +215,7 @@ describe('ContentService (FR-61, FR-64; task 76)', () => {
     ]);
     const shown = await service.mostRead({ locale: 'en' });
     expect(since).toEqual(['2026-11-02']);
-    expect(shown.map((item) => [item.key, item.served.locale])).toEqual([
+    expect(shown.map(({ article }) => [article.key, article.served.locale])).toEqual([
       ['what-vsme-asks', 'ro'],
       ['locking', 'en'],
     ]);

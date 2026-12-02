@@ -12,6 +12,7 @@ import { SupportRequestStoreRepository } from '../src/infrastructure/persistence
 import {
   SUPPORT_CHANNEL_CONFIG_KIND,
   SUPPORT_CHANNEL_CONFIG_SCOPE,
+  SUPPORT_REQUEST_COPY,
   SUPPORT_REQUEST_KEPT_MONTHS,
   SUPPORT_REQUEST_RECEIVED,
 } from '../src/modules/platform/support/constants/support.constants';
@@ -23,13 +24,17 @@ import { ConfigurationPublisher } from '../src/infrastructure/configuration/conf
 import { ConfigurationStore } from '../src/infrastructure/configuration/configuration-store.service';
 import { restoreSlot, snapshotSlot, type SlotSnapshot } from './support/configuration-slot';
 import { asOrganization, connectAs } from './support/database';
+import { openReport } from './support/opened-report';
 import { cleanupSignedInAccounts, REGISTERED_NAME, signInFreshAccount } from './support/signed-in-account';
 
 /**
  * UC-182 over real HTTP (tasks 77, 227; FR-212; `architecture.md` §12.5.6's task-77 row (1) … (6)) — a request recorded with its
  * reference and its mail queued on the same transaction, a signed-in reader named by the account rather than by what
  * the body says, the sender's window, and a visitor who gave no address refused, and since task 227 the channel named with no session,
- * since task 228 with what it promises — served from a publication at the next read, and a malformed one refused.
+ * since task 228 with what it promises — served from a publication at the next read, and a malformed one refused; and
+ * since task 236 what travels with a request — the report a member names with its versions, the role, the interface's
+ * language and the browser, kept as sent — another organization's report refused, and the sender's copy queued beside
+ * support's mail.
  *
  * **What it needs and does not create**: the `support_channel` artefact in force, which `pretest:e2e`'s `config:seed`
  * publishes. **What it leaves**: nothing — the channel's slot is put back as it was found (`configuration-slot.ts`), and
@@ -97,7 +102,9 @@ describe('a request to support (UC-182, FR-212; task 77)', () => {
     if (owner?.isInitialized) {
       await owner.query(
         `DELETE FROM audit.outbox_event WHERE idempotency_key IN
-           (SELECT 'support-request/' || id FROM identity.support_request WHERE sender_email LIKE $1)`,
+           (SELECT prefix || id FROM identity.support_request
+              CROSS JOIN (VALUES ('support-request/'), ('support-request-copy/')) AS mail (prefix)
+             WHERE sender_email LIKE $1)`,
         [`%-${RUN}@support.test`],
       );
       await owner.query(`DELETE FROM identity.support_request WHERE sender_email LIKE $1`, [`%-${RUN}@support.test`]);
@@ -111,7 +118,7 @@ describe('a request to support (UC-182, FR-212; task 77)', () => {
     for (const source of [owner, worker]) if (source?.isInitialized) await source.destroy();
   });
 
-  it('records a visitor’s request with a reference to quote, and queues its mail on the same transaction', async () => {
+  it('records a visitor’s request with a reference to quote, and queues both its mails on the same transaction', async () => {
     const email = visitorAddress('visitor');
     const response = await send({ ...VISITOR, name: 'Ion Rusu', email }).expect(201);
     const { reference } = objectOf<{ reference: string }>(response);
@@ -127,10 +134,14 @@ describe('a request to support (UC-182, FR-212; task 77)', () => {
       reply_locale: 'ru',
     });
     const mail = await owner.query<{ event_type: string; organization_id: string | null }[]>(
-      `SELECT event_type, organization_id FROM audit.outbox_event WHERE idempotency_key = $1`,
-      [`support-request/${row.id}`],
+      `SELECT event_type, organization_id FROM audit.outbox_event WHERE idempotency_key = ANY($1) ORDER BY event_type`,
+      [[`support-request/${row.id}`, `support-request-copy/${row.id}`]],
     );
-    expect(mail).toEqual([{ event_type: SUPPORT_REQUEST_RECEIVED, organization_id: null }]);
+    // Support's mail and the sender's copy (task 236), each its own row, so a failure of one retries it alone.
+    expect(mail).toEqual([
+      { event_type: SUPPORT_REQUEST_COPY, organization_id: null },
+      { event_type: SUPPORT_REQUEST_RECEIVED, organization_id: null },
+    ]);
   });
 
   it('names a signed-in reader by the account and its organization, whatever the body says (UX-109)', async () => {
@@ -183,6 +194,103 @@ describe('a request to support (UC-182, FR-212; task 77)', () => {
       const refused = await send(body).expect(400);
       expect((refused.body as { type: string }).type).toBe(problemTypeUri(ProblemType.ValidationFailed));
     }
+  });
+
+  describe('what travels with a request (task 236; FR-212 behaviour 11, AC-9; §12.5.6’s task-236 row (1) … (3))', () => {
+    interface StoredContext {
+      readonly report_id: string | null;
+      readonly report_entity_name: string | null;
+      readonly report_fiscal_year: number | null;
+      readonly taxonomy_version: string | null;
+      readonly factor_set: string | null;
+      readonly member_role: string | null;
+      readonly interface_locale: string | null;
+      readonly browser: string | null;
+      readonly module_key: string | null;
+    }
+    const contextOf = async (reference: string) =>
+      (
+        await owner.query<StoredContext[]>(
+          `SELECT report_id, report_entity_name, report_fiscal_year, taxonomy_version, factor_set, member_role,
+                  interface_locale, browser, module_key
+             FROM identity.support_request WHERE reference = $1`,
+          [reference],
+        )
+      )[0];
+
+    it('keeps the report a member names with its entity, year, versions, their role, the language and the browser', async () => {
+      const member = await signInFreshAccount({ server: app.getHttpServer(), worker, email: `support-report-${RUN}@support.test` });
+      const opened = await openReport({ server: app.getHttpServer(), administrator: member, name: `Brutăria ${RUN}`, fiscalYear: 2026 });
+      organizations.push(opened.organizationId);
+
+      // What S-34 shows before sending is what is recorded: the factor set the route answers.
+      const factorSet = objectOf<{ label: string | null }>(
+        await http().get(`/api/v1/reports/${opened.reportId}/factor-set`).set(member.authorization).expect(200),
+      ).label;
+      expect(factorSet).not.toBeNull();
+
+      const response = await send({ ...VISITOR, topic: 'reporting', reportId: opened.reportId, module: 'B3', browser: 'Chrome 141 · Windows' })
+        .set(member.authorization)
+        .set('Accept-Language', 'en')
+        .expect(201);
+      expect(await contextOf(objectOf<{ reference: string }>(response).reference)).toEqual({
+        report_id: opened.reportId,
+        report_entity_name: `Brutăria ${RUN}`,
+        report_fiscal_year: 2026,
+        taxonomy_version: '2026-05-01',
+        factor_set: factorSet,
+        member_role: 'organization_administrator',
+        interface_locale: 'en',
+        browser: 'Chrome 141 · Windows',
+        module_key: 'B3',
+      });
+    });
+
+    it('refuses a report the bound organization cannot read, 404, and records nothing', async () => {
+      const elsewhere = await signInFreshAccount({ server: app.getHttpServer(), worker, email: `support-elsewhere-${RUN}@support.test` });
+      const theirs = await openReport({ server: app.getHttpServer(), administrator: elsewhere, name: `Alta ${RUN}`, fiscalYear: 2026 });
+      organizations.push(theirs.organizationId);
+      const member = await signInFreshAccount({ server: app.getHttpServer(), worker, email: `support-prober-${RUN}@support.test` });
+      const ours = await openReport({ server: app.getHttpServer(), administrator: member, name: `Proprie ${RUN}`, fiscalYear: 2026 });
+      organizations.push(ours.organizationId);
+
+      const refused = await send({ ...VISITOR, reportId: theirs.reportId }).set(member.authorization).expect(404);
+      expect((refused.body as { type: string }).type).toBe(problemTypeUri(ProblemType.NotFound));
+      expect(await sentFrom(member.email)).toEqual([{ count: 0 }]);
+      await http().get(`/api/v1/reports/${theirs.reportId}/factor-set`).set(member.authorization).expect(404);
+    });
+
+    it('keeps a visitor’s language and browser and ignores a report they name, as their module is', async () => {
+      const email = visitorAddress('visitor-context');
+      const response = await send({
+        ...VISITOR,
+        name: 'Ion Rusu',
+        email,
+        reportId: '0192f000-0000-7000-8000-000000000236',
+        module: 'B3',
+        browser: 'Firefox 144 · Linux',
+      })
+        .set('Accept-Language', 'ru')
+        .expect(201);
+      expect(await contextOf(objectOf<{ reference: string }>(response).reference)).toEqual({
+        report_id: null,
+        report_entity_name: null,
+        report_fiscal_year: null,
+        taxonomy_version: null,
+        factor_set: null,
+        member_role: null,
+        interface_locale: 'ru',
+        browser: 'Firefox 144 · Linux',
+        module_key: null,
+      });
+    });
+
+    it('refuses a browser past 120 characters and a report that is not an id', async () => {
+      const email = visitorAddress('long-browser');
+      await send({ ...VISITOR, name: 'Ion Rusu', email, browser: 'x'.repeat(121) }).expect(400);
+      await send({ ...VISITOR, name: 'Ion Rusu', email, reportId: 'not-an-id' }).expect(400);
+      expect(await sentFrom(email)).toEqual([{ count: 0 }]);
+    });
   });
 
   /**

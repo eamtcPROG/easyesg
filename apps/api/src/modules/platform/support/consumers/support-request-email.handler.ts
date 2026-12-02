@@ -8,7 +8,8 @@ import {
 } from '@api/contracts/notification-delivery.port';
 import { HandlesJob, occurredAtMicrosOf, type JobContext, type JobHandler } from '@api/infrastructure/queue/job-handler';
 import { SUPPORT_REQUEST_RECEIVED } from '../constants/support.constants';
-import { supportSenderOrigin } from '../domain/support-sender-origin';
+import { supportMailParams } from '../domain/support-mail-params';
+import { requestIdOf } from '../domain/support-job-payload';
 import { SUPPORT_CHANNEL_READER, type SupportChannelReader } from '../interfaces/support-channel-reader.interface';
 import { SUPPORT_REQUEST_STORE, type SupportRequestStore } from '../interfaces/support-request-store.interface';
 
@@ -37,7 +38,7 @@ export class SupportRequestEmailHandler implements JobHandler {
   ) {}
 
   async handle(payload: Record<string, unknown>, context: JobContext): Promise<void> {
-    const request = await this.store.read({ id: readRequestId(payload) });
+    const request = await this.store.read({ id: requestIdOf(payload, SUPPORT_REQUEST_RECEIVED) });
     if (request === null) {
       this.logger.warn(`${context.jobId}: the support request was purged before its mail went; nothing was sent`);
       return;
@@ -54,26 +55,8 @@ export class SupportRequestEmailHandler implements JobHandler {
       application: NOTICE_APPLICATION.CONSOLE,
       deepLink: '/',
       linkPath: '/',
-      params: {
-        reference: request.reference,
-        senderName: request.sender.name,
-        senderEmail: request.sender.email,
-        senderOrigin: supportSenderOrigin(request.sender),
-        organizationName: request.sender.organizationName ?? '',
-        topic: request.topic,
-        replyLocale: request.replyLocale,
-        question: request.question,
-        // The module a member named (task 69.5), or `none`, which the fact's `select` words as nothing.
-        module: request.moduleKey ?? 'none',
-      },
+      // One set of values for both mails, so the sender's copy says what support was shown (task 236).
+      params: supportMailParams(request),
     });
   }
-}
-
-/** Validates rather than asserts — a malformed row must fail visibly, the tenant handlers' reason. */
-function readRequestId(payload: Record<string, unknown>): string {
-  if (typeof payload.requestId !== 'string') {
-    throw new Error(`${SUPPORT_REQUEST_RECEIVED} payload is missing its requestId.`);
-  }
-  return payload.requestId;
 }

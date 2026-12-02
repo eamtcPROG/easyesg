@@ -25,13 +25,20 @@ export class SupportRequestsController {
     summary: 'Write to support',
     description:
       'UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; ' +
-      'support replies by email, quoting the reference. A signed-in reader is not asked their name or address — the ' +
-      'account’s, and the active organization’s name, travel with the request. A visitor gives both.',
+      'support replies by email, quoting the reference, and the sender is mailed a copy. A signed-in reader is not ' +
+      'asked their name or address — the account’s, the active organization’s name and their role there travel with ' +
+      'the request, with the report a member names, its taxonomy version and factor set. A visitor gives both. Every ' +
+      'request carries the interface’s language and the browser.',
   })
   @ApiObjectResponse(SupportRequestReceiptDto, { status: 201, description: 'The request as recorded: its reference.' })
   @ApiResponse({
     status: 400,
     description: 'A field missing or over its length, or a visitor who gave no name or address (validation-failed).',
+    content: { 'application/problem+json': {} },
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'A report the active organization does not hold (not-found); nothing was recorded.',
     content: { 'application/problem+json': {} },
   })
   @ApiResponse({
@@ -51,6 +58,8 @@ export class SupportRequestsController {
         question: body.question,
         replyLocale: body.replyLocale,
         moduleKey: body.module ?? null,
+        reportId: body.reportId ?? null,
+        browser: body.browser ?? null,
         visitor: {
           ...(body.name === undefined ? {} : { name: body.name }),
           ...(body.email === undefined ? {} : { email: body.email }),

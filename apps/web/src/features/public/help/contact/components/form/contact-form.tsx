@@ -1,22 +1,27 @@
 'use client';
 
-import { API_OUTCOME } from '@easyesg/contracts';
+import { API_OUTCOME, type HelpArticleSummary } from '@easyesg/contracts';
 import { LOCALES, type Locale } from '@easyesg/i18n';
-import { Button, Callout } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, Callout } from '@easyesg/ui';
 import { FormSelect, FormSummary, FormTextArea, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { failureNotice, type Notice } from '@/lib/notice';
+import { supportDraftSlot } from '@/client/support-draft/support-draft-store';
 import { submitSupportRequestAction } from '../../actions/actions';
+import type { ContactReport } from '../../tools/contact-reports';
 import { contactRequestOf, looksLikeEmail, type ContactFields } from '../../tools/contact-request';
 import type { KnownReader } from '../../tools/known-reader';
 import { ContactSent } from '../sent/contact-sent';
 import { CONTACT_MESSAGES } from '../shared/contact-messages';
 import styles from '../shared/contact.module.css';
+import { DraftNote } from './draft-note';
 import { KnownFacts } from './known-facts';
-import { ModuleChoice } from './module-choice';
+import { ReportChoice } from './report-choice';
 import { TopicChoice } from './topic-choice';
+import { useSupportDraft } from './use-support-draft';
+import { WhileYouWrite } from './while-you-write';
 
 /** The api's cost bounds (`SubmitSupportRequestDto`), restated so a reader meets them before sending. */
 const QUESTION_MAX = 5000;
@@ -26,7 +31,7 @@ const NAME_MAX = 200;
 const CONTACT_OUTCOME = { SENT: 'sent', REFUSED: 'refused' } as const;
 
 type Outcome =
-  | { readonly kind: typeof CONTACT_OUTCOME.SENT; readonly reference: string }
+  | { readonly kind: typeof CONTACT_OUTCOME.SENT; readonly reference: string; readonly copiedTo: string }
   | { readonly kind: typeof CONTACT_OUTCOME.REFUSED; readonly notice: Notice };
 
 /**
@@ -37,6 +42,11 @@ type Outcome =
  * mailbox, read with no session (`architecture.md` §12.5.6's task-227 row (4)), left unnamed where it could not be read —
  * beside the one primary action.
  *
+ * **Since task 236** (`architecture.md` §12.5.6's task-236 row) a member names a report and a section, preselected as the
+ * route chose; what travels is set out under *Sent with your message* for every sender; *While you write* matches the
+ * library beside the question; and the fields are kept in the browser as they change and by *Save as draft*, read back
+ * when the page opens and cleared once the request is sent.
+ *
  * **Sent, it gives way to the reference** (S-34's `ready — sent`): the form is gone, so it cannot be sent twice by a
  * second press; a refusal stays above the form with the api's own words, and the fields keep what was typed.
  */
@@ -44,39 +54,67 @@ export function ContactForm({
   reader,
   locale,
   address,
+  reports,
+  preselected,
+  browser,
+  articles,
+  origin,
 }: {
   readonly reader: KnownReader | null;
   readonly locale: Locale;
   /** Support's mailbox, or `null` where it could not be read. */
   readonly address: string | null;
+  /** The reports a member may name — none for a visitor. */
+  readonly reports: readonly ContactReport[];
+  /** The report and section the form starts from, `''` for none. */
+  readonly preselected: Pick<ContactFields, 'report' | 'module'>;
+  /** The route's summary of the browser, or `null`. */
+  readonly browser: string | null;
+  /** The library, in the interface's language, which *While you write* matches. */
+  readonly articles: readonly HelpArticleSummary[];
+  /** Where the help was opened from, which an article's link carries on. */
+  readonly origin: string | null;
 }) {
   const t = useTranslations(CONTACT_MESSAGES);
   const tLocales = useTranslations(`${CONTACT_MESSAGES}.replyLocale.options`);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [pending, startTransition] = useTransition();
-  const { control, handleSubmit } = useForm<ContactFields>({
+  const { control, handleSubmit, getValues, setValue, reset } = useForm<ContactFields>({
     mode: 'onTouched',
-    defaultValues: { topic: '', question: '', replyLocale: locale, name: '', email: '', module: '' },
+    defaultValues: { topic: '', question: '', replyLocale: locale, name: '', email: '', ...preselected },
+  });
+  const draft = useSupportDraft({
+    control,
+    getValues,
+    reset,
+    slot: supportDraftSlot(reader?.accountId ?? null),
+    reports,
+    startedIn: locale,
   });
 
   if (outcome?.kind === CONTACT_OUTCOME.SENT) {
     return (
       <div className={styles.fields}>
-        <ContactSent reference={outcome.reference} />
+        <ContactSent reference={outcome.reference} copiedTo={outcome.copiedTo} />
       </div>
     );
   }
 
   const submit = handleSubmit((fields) => {
-    const request = contactRequestOf({ fields, signedIn: reader !== null });
+    const request = contactRequestOf({ fields, signedIn: reader !== null, browser });
     if (request === null) return;
+    const copiedTo = reader?.email ?? fields.email.trim();
     startTransition(async () => {
       const answer = await submitSupportRequestAction(request);
-      setOutcome(
-        answer.status === API_OUTCOME.Ok
-          ? { kind: CONTACT_OUTCOME.SENT, reference: answer.value.reference }
-          : { kind: CONTACT_OUTCOME.REFUSED, notice: failureNotice({ outcome: answer, unreachable: { title: t('unreachable.title'), body: t('unreachable.body') } }) },
-      );
+      if (answer.status === API_OUTCOME.Ok) {
+        draft.forget();
+        setOutcome({ kind: CONTACT_OUTCOME.SENT, reference: answer.value.reference, copiedTo });
+        return;
+      }
+      setOutcome({
+        kind: CONTACT_OUTCOME.REFUSED,
+        notice: failureNotice({ outcome: answer, unreachable: { title: t('unreachable.title'), body: t('unreachable.body') } }),
+      });
     });
   });
 
@@ -90,9 +128,13 @@ export function ContactForm({
         ) : null}
         <FormSummary control={control} title={t('summaryTitle')} />
 
+        <DraftNote standing={draft.standing} />
+
         <TopicChoice control={control} />
 
-        {reader === null ? null : <ModuleChoice control={control} />}
+        {reader === null ? null : (
+          <ReportChoice control={control} reports={reports} getValues={getValues} setValue={setValue} />
+        )}
 
         <div className={styles.row}>
           {reader === null ? (
@@ -136,29 +178,39 @@ export function ContactForm({
           </div>
         </div>
 
-        <FormTextArea
-          control={control}
-          name="question"
-          label={t('question.label')}
-          help={t('question.help')}
-          rows={7}
-          rules={{
-            required: t('question.missing'),
-            validate: (value) => value.trim() !== '' || t('question.missing'),
-            maxLength: { value: QUESTION_MAX, message: t('question.tooLong') },
-          }}
-        />
+        <div className={styles.questionRow}>
+          <div className={styles.question}>
+            <FormTextArea
+              control={control}
+              name="question"
+              label={t('question.label')}
+              help={`${t('question.help')} ${t('draft.autosaved')}`}
+              rows={7}
+              rules={{
+                required: t('question.missing'),
+                validate: (value) => value.trim() !== '' || t('question.missing'),
+                maxLength: { value: QUESTION_MAX, message: t('question.tooLong') },
+              }}
+            />
+          </div>
+          <WhileYouWrite control={control} articles={articles} locale={locale} origin={origin} />
+        </div>
 
-        {reader === null ? null : <KnownFacts reader={reader} />}
+        <KnownFacts control={control} reader={reader} reports={reports} locale={locale} browser={browser} />
       </div>
 
       <div className={styles.foot}>
         <p className={styles.footNote}>
           {address === null ? t('promise') : `${t('sentTo', { address })} ${t('promise')}`}
         </p>
-        <Button type="submit" busy={pending}>
-          {t('submit')}
-        </Button>
+        <div className={styles.footActions}>
+          <Button type="button" variant={BUTTON_VARIANT.SUBTLE} onClick={draft.save}>
+            {t('draft.save')}
+          </Button>
+          <Button type="submit" busy={pending}>
+            {t('submit')}
+          </Button>
+        </div>
       </div>
     </form>
   );

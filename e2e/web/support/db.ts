@@ -120,6 +120,15 @@ export async function supportRequestsFrom(email: string): Promise<
     readonly topic: string;
     readonly reply_locale: string;
     readonly question: string;
+    /** What travels with it (task 236): the report's facts as sent, the role, the interface's language and the browser. */
+    readonly report_entity_name: string | null;
+    readonly report_fiscal_year: number | null;
+    readonly taxonomy_version: string | null;
+    readonly factor_set: string | null;
+    readonly module_key: string | null;
+    readonly member_role: string | null;
+    readonly interface_locale: string;
+    readonly browser: string | null;
   }[]
 > {
   const client = new Client(asOwner());
@@ -132,8 +141,17 @@ export async function supportRequestsFrom(email: string): Promise<
       topic: string;
       reply_locale: string;
       question: string;
+      report_entity_name: string | null;
+      report_fiscal_year: number | null;
+      taxonomy_version: string | null;
+      factor_set: string | null;
+      module_key: string | null;
+      member_role: string | null;
+      interface_locale: string;
+      browser: string | null;
     }>(
-      `SELECT reference, sender_name, organization_name, topic, reply_locale, question
+      `SELECT reference, sender_name, organization_name, topic, reply_locale, question, report_entity_name,
+              report_fiscal_year, taxonomy_version, factor_set, module_key, member_role, interface_locale, browser
          FROM identity.support_request WHERE sender_email = $1 ORDER BY sent_at`,
       [email],
     );

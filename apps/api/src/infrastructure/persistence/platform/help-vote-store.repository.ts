@@ -34,4 +34,16 @@ export class HelpVoteStoreRepository implements HelpVoteStore {
     );
     return rows.length === 0 ? { yes: 0, no: 0 } : { yes: Number(rows[0].yes), no: Number(rows[0].no) };
   }
+
+  async countsFor(input: {
+    readonly keys: readonly string[];
+    readonly month: string;
+  }): Promise<ReadonlyMap<string, VoteCount>> {
+    if (input.keys.length === 0) return new Map();
+    const rows = await this.dataSource.query<{ article_key: string; yes: string; no: string }[]>(
+      `SELECT article_key, yes::text, no::text FROM config.help_vote WHERE article_key = ANY($1::text[]) AND month = $2::date`,
+      [input.keys, input.month],
+    );
+    return new Map(rows.map((row) => [row.article_key, { yes: Number(row.yes), no: Number(row.no) }]));
+  }
 }

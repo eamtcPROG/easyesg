@@ -105,7 +105,9 @@ describe('the metering stream (tasks 62.1, 62.4)', () => {
   const removeFixtures = async (): Promise<void> => {
     await owner.query(
       `DELETE FROM audit.outbox_event WHERE idempotency_key IN
-         (SELECT 'support-request/' || id FROM identity.support_request WHERE sender_email = $1)`,
+         (SELECT prefix || id FROM identity.support_request
+           CROSS JOIN (VALUES ('support-request/'), ('support-request-copy/')) AS mail (prefix)
+          WHERE sender_email = $1)`,
       [EMAILS.editor],
     );
     await owner.query(`DELETE FROM identity.support_request WHERE sender_email = $1`, [EMAILS.editor]);

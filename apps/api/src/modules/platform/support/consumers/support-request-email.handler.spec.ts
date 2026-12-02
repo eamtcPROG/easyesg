@@ -13,6 +13,18 @@ const REQUEST: SupportRequest = {
   question: 'Ce cifră introduc în B3?',
   replyLocale: 'ru',
   moduleKey: 'B3',
+  context: {
+    report: {
+      reportId: '0192f000-0000-7000-8000-0000000000aa',
+      entityName: 'Brutăria Lina SRL',
+      fiscalYear: 2026,
+      taxonomyVersion: '2026-05-01',
+      factorSet: 'MD 2026 · revision 2',
+    },
+    role: 'editor',
+    interfaceLocale: 'en',
+    browser: 'Chrome 141 · Windows',
+  },
 };
 
 const JOB = { jobId: 'support-request/0192f000', jobName: 'support.request_received' };
@@ -52,6 +64,14 @@ describe('SupportRequestEmailHandler (FR-212 behaviour 3; task 77)', () => {
           replyLocale: 'ru',
           question: 'Ce cifră introduc în B3?',
           module: 'B3',
+          reportNamed: 'yes',
+          reportEntity: 'Brutăria Lina SRL',
+          reportYear: '2026',
+          taxonomyVersion: '2026-05-01',
+          factorSet: 'MD 2026 · revision 2',
+          role: 'editor',
+          interfaceLocale: 'en',
+          browser: 'Chrome 141 · Windows',
         },
       }),
     ]);

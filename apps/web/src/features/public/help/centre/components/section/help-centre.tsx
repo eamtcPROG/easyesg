@@ -145,7 +145,7 @@ export async function HelpCentre({
       </>
     ) : (
       <>
-        <AskAPerson channel={published} />
+        <AskAPerson channel={published} origin={origin} />
         {/* Task 233: left out where it cannot be read — a status is not guessed. */}
         {status === null ? null : <PlatformStatus status={status} page={page} />}
         {takeAway}
@@ -158,9 +158,9 @@ export async function HelpCentre({
   let arm: ReactNode;
   const chosenTopic = library === null ? null : topicOf({ requested: topic, topics: library.topics });
   if (library === null || whole === null) {
-    arm = <CentreUnavailable />;
+    arm = <CentreUnavailable origin={origin} />;
   } else if (whole.total === 0) {
-    arm = <LibraryEmpty />;
+    arm = <LibraryEmpty origin={origin} />;
   } else if (chosenTopic !== null || words !== '') {
     const kept = libraryOf({ ...library, topic: chosenTopic?.key ?? null, query: words, locale: content });
     arm = (

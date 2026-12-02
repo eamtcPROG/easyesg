@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { LOCALES, type Locale } from '@easyesg/i18n';
-import type { HelpArticle, HelpArticleText } from '../domain/help-article';
 import { readingMinutes } from '../domain/reading-minutes';
-import type { ServedItem } from '../domain/served-items';
+import type { ListedHelpArticle } from '../services/content.service';
+import { HelpArticleVotesResponseDto } from './help-article-votes.dto';
 
 /** `GET /api/v1/content/help/articles` (task 76; UC-180): one article of S-32's library, without its sections. */
 export class HelpArticleSummaryResponseDto {
@@ -48,7 +48,14 @@ export class HelpArticleSummaryResponseDto {
   })
   readonly publishedAt: number | null;
 
-  constructor(article: ServedItem<HelpArticle, HelpArticleText>) {
+  @ApiProperty({
+    type: HelpArticleVotesResponseDto,
+    description:
+      'Its votes this calendar month in Chișinău, as S-33 shows them — both counts `null` until the month has 20 (task 236).',
+  })
+  readonly votes: HelpArticleVotesResponseDto;
+
+  constructor({ article, votes }: ListedHelpArticle) {
     this.key = article.key;
     this.topic = article.item.topic;
     this.locale = article.served.locale;
@@ -58,5 +65,6 @@ export class HelpArticleSummaryResponseDto {
     this.modules = [...article.item.modules];
     this.readingMinutes = readingMinutes(article.served.text);
     this.publishedAt = article.publishedAt?.getTime() ?? null;
+    this.votes = new HelpArticleVotesResponseDto(votes);
   }
 }

@@ -15,8 +15,23 @@ import { ArticleVote } from './article-vote';
  */
 vi.mock('../../actions/actions', () => ({ voteAction: vi.fn() }));
 vi.mock('@/i18n/navigation', () => ({
-  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
-    <a href={String(href)} {...rest}>
+  // An address as next-intl writes one: the path, then the query where there is one (task 236 gave the link a query).
+  Link: ({
+    href,
+    children,
+    ...rest
+  }: {
+    href: string | { pathname: string; query: Record<string, string> };
+    children: React.ReactNode;
+  }) => (
+    <a
+      href={
+        typeof href === 'string'
+          ? href
+          : `${href.pathname}${Object.keys(href.query).length === 0 ? '' : `?${new URLSearchParams(href.query).toString()}`}`
+      }
+      {...rest}
+    >
       {children}
     </a>
   ),
@@ -26,10 +41,10 @@ const vote = vi.mocked(voteAction);
 const copy = en.help.article.vote;
 const HIDDEN = { yes: null, votes: null };
 
-const draw = (votes: { yes: number | null; votes: number | null } | null) =>
+const draw = (votes: { yes: number | null; votes: number | null } | null, origin: string | null = null) =>
   render(
     <NextIntlClientProvider locale="en" messages={en}>
-      <ArticleVote articleKey="energy" votes={votes} />
+      <ArticleVote articleKey="energy" votes={votes} origin={origin} />
     </NextIntlClientProvider>,
   );
 
@@ -86,6 +101,16 @@ describe('ArticleVote (S-33; task 231)', () => {
     await userEvent.click(screen.getByRole('button', { name: copy.no }));
     expect(screen.getByRole('status')).toHaveTextContent(copy.sorry);
     expect(screen.getByRole('link', { name: copy.write })).toHaveAttribute('href', '/help/contact');
+  });
+
+  it('carries where the help was opened from to Write to support (task 236)', async () => {
+    vote.mockResolvedValue({ status: API_OUTCOME.Ok, value: HIDDEN, messages: [] });
+    draw(HIDDEN, '/reports/0b5c1f2e-1111-4a5b-9c0d-1234567890ab/B3');
+    await userEvent.click(screen.getByRole('button', { name: copy.no }));
+    expect(screen.getByRole('link', { name: copy.write })).toHaveAttribute(
+      'href',
+      '/help/contact?from=%2Freports%2F0b5c1f2e-1111-4a5b-9c0d-1234567890ab%2FB3',
+    );
   });
 
   it('says a failed vote counted nothing and gives the buttons back', async () => {

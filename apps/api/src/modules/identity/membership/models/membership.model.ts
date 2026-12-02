@@ -35,6 +35,15 @@ export const MEMBERSHIP_ROLE = {
 
 export type MembershipRole = (typeof MEMBERSHIP_ROLE)[keyof typeof MEMBERSHIP_ROLE];
 
+const ROLES: readonly string[] = Object.values(MEMBERSHIP_ROLE);
+
+/**
+ * Whether an unvalidated value — a query parameter, a stored column — is one of the roles. Beside the vocabulary it
+ * narrows to (moved from `identity/access`'s model by task 236, which gave it its second reader); decided from the
+ * object, so a role added there is accepted here by construction.
+ */
+export const isMembershipRole = (value: unknown): value is MembershipRole => typeof value === 'string' && ROLES.includes(value);
+
 /**
  * Whether the membership still grants access — the `membership_status_known` CHECK's vocabulary.
  *

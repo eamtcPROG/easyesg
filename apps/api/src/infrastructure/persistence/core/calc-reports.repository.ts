@@ -11,10 +11,12 @@ interface CalcReportRow {
   taxonomy_version: string;
   country_code: string;
   snapshot_sites: number;
+  entity_name: string;
+  fiscal_year: number;
 }
 
 /**
- * `CalcReports` over `core.report`, its period, its snapshot and its organization (task 38.1).
+ * `CalcReports` over `core.report`, its period, its snapshot, its organization (task 38.1) and its entity (task 236).
  *
  * **One statement, each table RLS-scoped**: the bound tenant's organization is the only one the join can reach, so the
  * country is the report's own without an organization id passing through any signature (DR-5, AD-2). A period that
@@ -29,9 +31,11 @@ export class CalcReportsRepository extends TenantRepository<never> implements Ca
     const rows = await this.manager.query<CalcReportRow[]>(
       `SELECT r.id, p.period_start::text AS period_start, p.period_start_tz,
               p.period_end::text AS period_end, p.period_end_tz, r.taxonomy_version, o.country_code,
-              COALESCE(jsonb_array_length(s.payload->'sites'), 0)::int AS snapshot_sites
+              COALESCE(jsonb_array_length(s.payload->'sites'), 0)::int AS snapshot_sites,
+              e.name AS entity_name, p.fiscal_year
          FROM core.report r
          JOIN core.reporting_period p ON p.id = r.reporting_period_id
+         JOIN core.reporting_entity e ON e.id = p.reporting_entity_id
          JOIN core.organization o ON o.id = r.organization_id
     LEFT JOIN core.entity_snapshot s ON s.id = p.entity_snapshot_id
         WHERE r.id = $1`,
@@ -46,6 +50,8 @@ export class CalcReportsRepository extends TenantRepository<never> implements Ca
       taxonomyVersion: row.taxonomy_version,
       countryCode: row.country_code,
       snapshotSites: row.snapshot_sites,
+      entityName: row.entity_name,
+      fiscalYear: row.fiscal_year,
     };
   }
 

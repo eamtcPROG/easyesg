@@ -161,6 +161,8 @@ describe('notification categories from the console (A-17; task 67.10)', () => {
       'reporting.export_finished',
       // A request to support, mailed to the support address (task 77).
       'platform.support_request',
+      // The sender's copy of it (task 236).
+      'platform.support_request_copy',
     ]);
     // Which cadence each keeps is code's, said to the console so it offers the right field (task 51.2).
     expect(read.map((category) => [category.categoryKey, category.cadence])).toEqual(

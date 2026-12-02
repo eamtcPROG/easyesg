@@ -391,7 +391,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 ### FR-212 — Write to support
 
-**Status.** Partial — delivered 77, 227 (the channel read with no session), 69.5 (the module a member's request names) · remaining 228 (the channel's promise), 236 (the request's context and the sender's copy), 237 (attachments), 238 (support access granted with the request), 239 (each request's status)
+**Status.** Partial — delivered 77, 227 (the channel read with no session), 69.5 (the module a member's request names), 228 (the channel's promise), 236 (the request's context and the sender's copy) · remaining 237 (attachments), 238 (support access granted with the request), 239 (each request's status)
 
 **Obligation.** The system shall let a reader, signed in or not, send a question to support from the help centre and show them a reference to quote, recording the request and delivering it to the platform's support address, without asking a signed-in reader for anything the platform already holds.
 
@@ -401,12 +401,12 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 | **Traces** | UC-182 · UC-85 · FR-207 · FR-78 · UX-109 · NFR-28, NFR-30 · `architecture.md` §12.5.6's task-77 row, §12.5.7 |
 | **Surfaces** | S-34 · `POST /support/requests` · the mail to the `support_channel` address |
 
-**Inputs.** A topic — one of six: a figure or a module, a finding, exports, users and access, invoices and plan, something else — a question of at most 5,000 characters, and the language to reply in. A visitor also gives a name of at most 200 characters and an email address (§12.5.6's task-77 row (3)). **Since task 69.5** a member may also name the module the question is about, B1 … B11 or C1 … C9 — the first part of task 236's *section*, at the module's grain — and the request is metered with it for A-06's support tickets per module (§12.5.6's task-69 row (3)). **From tasks 236 … 238** a member also names a report and, if they know it, a section, may attach files, and an Organization Administrator may let support read that report (§12.5.6's task-227 row (13) … (15)).
+**Inputs.** A topic — one of six: a figure or a module, a finding, exports, users and access, invoices and plan, something else — a question of at most 5,000 characters, and the language to reply in. A visitor also gives a name of at most 200 characters and an email address (§12.5.6's task-77 row (3)). **Since task 69.5** a member may also name the module the question is about, B1 … B11 or C1 … C9 — the first part of task 236's *section*, at the module's grain — and the request is metered with it for A-06's support tickets per module (§12.5.6's task-69 row (3)). **Since task 236** a member may also name a report — optional, preselected with the one the help was opened from or the open report changed last — and the module is offered once a report is chosen, narrowed to those its scope asks; every sender's request carries the browser as its name, major version and operating system (§12.5.6's task-236 row (1), (2)). **From tasks 237 and 238** a member may attach files, and an Organization Administrator may let support read that report (§12.5.6's task-227 row (14), (15)).
 
 **Behaviour.**
 1. The request is recorded and given a reference — `SR-` and six digits — which S-34 shows once it is sent. It is a reference a person quotes, which the user-facing-text rule permits (S-34).
 2. **A signed-in reader is not asked for their name, their address or their organization**: the account's, and the active organization's name, travel with the request and are shown before sending (UX-109's Redundant Entry).
-3. The request is delivered by the worker, through the outbox, to the address the `support_channel` artefact holds, as a platform notice in Romanian, with the reader's address as its Reply-To. **The sender is mailed their question and its reference** (from task 236), Reply-To support's mailbox and the reference in its subject, so a reply continues the thread — which reverses the task-77 row (1)'s *the reader is not mailed* (§12.5.6's task-227 row (13)).
+3. The request is delivered by the worker, through the outbox, to the address the `support_channel` artefact holds, as a platform notice in Romanian, with the reader's address as its Reply-To. **The sender is mailed their question and its reference** (since task 236), as `platform.support_request_copy` — mandatory, email alone — in the reply language they chose, Reply-To support's mailbox and the reference in its subject, so a reply continues the thread — which reverses the task-77 row (1)'s *the reader is not mailed* (§12.5.6's task-227 row (13), task-236 row (6)).
 4. A sender may send five requests in fifteen minutes — the account for a signed-in reader, the address for a visitor (row (6)).
 5. With no readable support address, nothing is recorded (row (5)).
 6. A request is kept 24 months and then deleted (§12.5.7).
@@ -414,13 +414,16 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 8. The reference is what a support-access request cites (FR-78).
 9. **Support's address is readable with no session** (`GET /support/channel`), and since task 228 its working days, its office hours and its reply promise in working hours, with the reply a request sent now can expect — computed by the api at the read, in Chișinău time, from those and Moldova's public holidays, and rounded up to the hour — which S-32 and S-34 word (§12.5.6's task-227 row (4), (5), and its task-228 row). The promise is the `support_channel` artefact's, changed without a deploy, and the store refuses one that is not whole.
 10. **A request has a status an operator sets**, *answered* or *closed*, which S-34 shows the sender beside their earlier requests (task 239; §12.5.6's task-227 row (16)).
+11. **What travels with a request is recorded as it was when sent, shown before sending and printed in both mails** (task 236; §12.5.6's task-236 row (2), (3)): for a member, their role in the active organization, and with a report its entity, fiscal year, the taxonomy version it pins and the factor set its figures use — the latest calculator run's, else the set in force for the period's start, which `GET /reports/{id}/factor-set` answers any member; for every sender, the interface's language — the request's negotiated locale — and the browser as its name, major version and operating system, the User-Agent itself kept nowhere.
+12. **The question is kept in the browser as it is written** (task 236; row (4)) — in `localStorage`, a slot per account or one for a visitor, written as the fields change and by *Save as draft*, cleared once sent — and *While you write* offers at most two articles sharing the most words of four letters or more with the question, narrowed to the chosen module, once it holds ten words (row (5)).
 
 **Refusals.**
 - A field missing or over its length, a topic outside the six, a language the platform does not publish in, or a visitor's address that is not one → 400 `validation-failed`
+- A member's report the bound organization does not hold → 404 `not-found`, nothing recorded (task 236)
 - A sixth request from one sender within fifteen minutes → 429 `rate-limited`, nothing recorded
 - No readable support address → 503 `support-channel-unavailable`, nothing recorded
 
-**Effects.** A support request with its reference; an outbox event; a platform notice and its email delivery to the support address.
+**Effects.** A support request with its reference and what travelled with it; two outbox events; a platform notice and its email delivery to the support address, and since task 236 the sender's copy to theirs.
 
 **Boundaries.** Support's replies are its mailbox's, not the platform's. How a data-subject request is fulfilled is FR-207's. Support access is FR-77 … FR-79. The help centre the reader writes from is FR-61's.
 
@@ -432,11 +435,14 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 - **AC-5** Given a request older than 24 months, then the nightly purge deletes it. *(source: §12.5.7; §12.5.6's task-77 row (4))*
 - **AC-6** Given the mail to support, then its Reply-To is the reader's address; and the sender's copy carries the reference, with Reply-To support's address. *(source: §12.5.6's task-77 row (8); task-227 row (13))*
 - **AC-7** Given the channel's working days, office hours, holidays and reply-within, then the reply a request sent now can expect skips the hours support is closed, the days it does not work and the holidays, and a publication of the artefact moves it at the next read; a promise that is not whole is refused at publication. *(source: §12.5.6's task-227 row (5); task-228 row)*
+- **AC-8** Given a member who names a report, then the request records and both mails carry its entity and year, the taxonomy version it pins and the factor set — the latest run's, else the set in force for its period's start — with the member's role, the interface's language and the browser; and a report of another organization is refused with 404 and nothing recorded. *(source: §12.5.6's task-236 row (1) … (3))*
+- **AC-9** Given a question being written on S-34, then it is kept in the browser for that reader until it is sent, and once it holds ten words at most two articles sharing its words are offered beside it. *(source: §12.5.6's task-236 row (4), (5))*
 
 **History.**
 - 30 Oct 2026 · project owner (task 77) · written to close G-9 once the support channel was decided: a form the api records and mails, with a reference · §12.5.6's task-77 row
 - 31 Oct 2026 · project owner (tasks 227 … 239) · the help centre built to its artboards: the channel readable, its promise, the request's context and the sender's copy, attachments, a grant with the request, a status · §12.5.6's task-227 row
 - 30 Nov 2026 · project owner (task 69) · a member may name the module a request is about, metered for A-06's funnel · §12.5.6's task-69 row (3)
+- 2 Dec 2026 · project owner (task 236) · a member's report optional and preselected, the section a module of its scope; the factor set the latest run's, else in force; the question kept in `localStorage` with the cookie policy at 1.1; *While you write* by shared words; the sender's copy a category of its own · §12.5.6's task-236 row
 - 1 Dec 2026 · project owner (task 228) · the channel's promise: nine working hours, Monday to Friday 09:00–18:00, Moldova's holidays seeded provisional; the expected reply computed by the api and rounded up to the hour · §12.5.6's task-228 row
 
 ### FR-207 — Data-subject requests: access, rectification, erasure and portability

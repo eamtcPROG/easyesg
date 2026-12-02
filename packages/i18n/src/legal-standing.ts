@@ -78,10 +78,21 @@ const PRIVACY_SUPPORT_REQUESTS: LegalStanding = {
   provisional: true,
 };
 
+/**
+ * The cookie policy's second version (task 236; `architecture.md` §12.5.6's task-236 row (4)): it lists the draft of a
+ * request to support, kept in the browser's local storage until it is sent. **Provisional until counsel approves it**,
+ * dated the day it was drafted; every browser whose answer names 1.0 is shown the banner once more (task 223).
+ */
+const COOKIES_SUPPORT_DRAFT: LegalStanding = {
+  version: '1.1',
+  effective: { date: '2026-12-02', timezone: LEGAL_TIMEZONE },
+  provisional: true,
+};
+
 export const LEGAL_STANDING: Readonly<Record<LegalDocument, LegalStanding>> = {
   [LEGAL_DOCUMENT.TERMS]: FIRST_VERSION,
   [LEGAL_DOCUMENT.PRIVACY]: PRIVACY_SUPPORT_REQUESTS,
-  [LEGAL_DOCUMENT.COOKIES]: FIRST_VERSION,
+  [LEGAL_DOCUMENT.COOKIES]: COOKIES_SUPPORT_DRAFT,
 };
 
 /** A version of each accepted document — what a page displayed, what an account accepted, what is in force. */

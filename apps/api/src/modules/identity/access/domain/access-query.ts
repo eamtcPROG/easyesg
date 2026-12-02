@@ -1,13 +1,12 @@
 import { SORT_DIRECTION, type ListQueryInput } from '@api/contracts/types/list-query';
 import { narrowSearchTerm } from '@api/contracts/types/search-term';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { MEMBERSHIP_ROLE, isMembershipRole } from '@api/modules/identity/membership/models/membership.model';
 import {
   ACCESS_FILTER_ANY,
   ACCESS_FILTER_FIELD,
   ACCESS_SORT,
   isAccessSort,
   isAccessStanding,
-  isMembershipRole,
   type AccessQuery,
 } from '../models/access.model';
 

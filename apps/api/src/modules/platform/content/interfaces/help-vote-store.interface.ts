@@ -13,4 +13,10 @@ export interface HelpVoteStore {
 
   /** The article's counts for the month, zero for a month nobody has voted in. */
   countFor(input: { readonly key: string; readonly month: string }): Promise<VoteCount>;
+
+  /**
+   * Several articles' counts for the month in one read (task 236), each key nobody has voted on left out — the library's
+   * list serves every article's beside it.
+   */
+  countsFor(input: { readonly keys: readonly string[]; readonly month: string }): Promise<ReadonlyMap<string, VoteCount>>;
 }

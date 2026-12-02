@@ -63,3 +63,16 @@ export class PlatformStatusUnavailableError extends DomainError {
     super('platform.support.status_unavailable');
   }
 }
+
+/**
+ * A member's report the bound organization's row security does not let it read (task 236; §12.5.6's task-236 row (1)) —
+ * unknown and another organization's are one answer, as every route over a report says. Nothing was recorded.
+ */
+export class SupportReportUnknownError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.NotFound;
+  readonly status = 404;
+
+  constructor() {
+    super('platform.support.report_unknown');
+  }
+}

@@ -28,6 +28,13 @@ export const SUPPORT_REPLY_WITHIN_MAX_HOURS = 400;
  */
 export const SUPPORT_REQUEST_RECEIVED = 'support.request_received';
 
+/**
+ * The outbox event that mails the sender their copy (task 236; §12.5.6's task-236 row (6)), written beside
+ * `SUPPORT_REQUEST_RECEIVED` on the request's transaction — a job of its own, so a copy that fails retries alone and
+ * support's mail is never sent twice for it.
+ */
+export const SUPPORT_REQUEST_COPY = 'support.request_copy';
+
 /** The nightly purge's job name — its outbox row's `event_type`, and the `@HandlesJob` that claims it. */
 export const SUPPORT_REQUEST_PURGE = 'support.request_purge';
 
@@ -47,3 +54,6 @@ export const SUPPORT_QUESTION_MAX_LENGTH = 5000;
 
 /** The longest module key a request may name — `B11` (task 69.5); which keys exist is the taxonomy's to say. */
 export const SUPPORT_MODULE_MAX_LENGTH = 3;
+
+/** The longest browser summary a request carries (task 236) — `Chrome 141 · Windows` is twenty; the table's `CHECK`. */
+export const SUPPORT_BROWSER_MAX_LENGTH = 120;

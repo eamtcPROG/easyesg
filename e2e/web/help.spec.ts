@@ -57,6 +57,9 @@ const PLATFORM_STATUS = 'Starea platformei';
 const TAKE_AWAY = 'De luat cu dumneavoastră';
 const FREE_TO_DOWNLOAD = 'Gratuit, de descărcat';
 /** The seeded downloads' Romanian titles, in the order both cards draw them (the task-234 row (5)). */
+const KNOWN = 'Se trimit odată cu mesajul, ca să nu fie nevoie să le descrieți';
+/** Ten words and more, sharing B3's energy article's own: what *While you write* needs to offer it (task 236). */
+const QUESTION = 'Cum transform facturile de energie electrică în emisii pentru B3 dacă furnizorul nu indică consumul lunar?';
 const DOWNLOADS = ['Lista datelor de strâns', 'Ce cere VSME, pe o singură pagină', 'Foaia de lucru pentru consumul de energie'];
 /** The api writes the readings it gathered every five seconds (§12.5.6's task-230 row (1)); a little past one interval. */
 const READINGS_WRITTEN_MS = 6_500;
@@ -401,7 +404,7 @@ test.describe('S-33, an article', () => {
 
       await no.click();
       await vote.getByRole('link', { name: 'Scrieți asistenței' }).click();
-      await page.waitForURL('**/help/contact');
+      await page.waitForURL((url) => url.pathname === '/help/contact');
       expect(await helpVoteRow(article)).toEqual({ yes: 30, no: 6 });
     } finally {
       await setHelpVoteRow(article, kept);
@@ -644,11 +647,16 @@ test.describe('S-34, writing to support', () => {
     );
 
     await page.getByRole('main').getByRole('link', { name: 'Scrieți asistenței' }).click();
-    await page.waitForURL('**/help/contact');
-    const known = page.getByRole('region', { name: 'Se trimit odată cu mesajul, ca să nu fie nevoie să le descrieți' });
+    // The origin travels to S-34 too (task 236), as every link inside the help carries it.
+    await page.waitForURL((url) => url.pathname === '/help/contact' && url.searchParams.get('from') === '/home');
+    const known = page.getByRole('region', { name: KNOWN });
     await expect(known).toContainText(REGISTERED_DISPLAY_NAME);
     await expect(known).toContainText(email);
     await expect(known).toContainText(organizationName);
+    // What travels for every member since task 236 (row (2)): the role, the interface's language and the browser.
+    await expect(known).toContainText('RolAdministrator al organizației');
+    await expect(known).toContainText('InterfațăRomână');
+    await expect(known).toContainText(/BrowserChrome \d+/u);
     await expect(page.getByLabel('Numele dumneavoastră')).toHaveCount(0);
 
     await page.getByRole('radio', { name: 'Utilizatori și acces' }).check();
@@ -662,7 +670,66 @@ test.describe('S-34, writing to support', () => {
         organization_name: organizationName,
         topic: 'access',
         reply_locale: 'ro',
+        report_entity_name: null,
+        member_role: 'organization_administrator',
+        interface_locale: 'ro',
+        browser: expect.stringMatching(/^Chrome \d+ · \S+/u),
       }),
     ]);
+  });
+
+  test('a member names the report it was opened from, and a question kept in the browser survives until it is sent (task 236)', async ({
+    page,
+  }) => {
+    const { email, organizationId } = await signedIn(page, 'context');
+    const entity = `${RUN_PREFIX}-moara`;
+    const reportId = await seedReport({ organizationId, name: entity });
+
+    // Opened from B3's step, the form starts from that report and section (row (1)) …
+    await page.goto(`/help/contact?from=${encodeURIComponent(`/reports/${reportId}/B3`)}`);
+    await expect(page.getByRole('combobox', { name: 'Raport' })).toHaveText(`${entity} · 2026`);
+    await expect(page.getByRole('combobox', { name: 'Secțiune' })).toHaveText('B3 · Energie și emisii');
+    // … and sets out what will travel with it, the report's versions included (rows (2), (3)).
+    const known = page.getByRole('region', { name: KNOWN });
+    await expect(known).toContainText(`Raport${entity} · 2026`);
+    await expect(known).toContainText('Versiunea taxonomiei2026-05-01');
+    await expect(known).toContainText('Set de factori');
+
+    // *While you write* matches the library once the question says enough (row (5)), and links into the help.
+    await page.getByRole('radio', { name: 'O cifră sau o întrebare dintr-un modul' }).check();
+    await page.getByLabel('Întrebarea dumneavoastră').fill(QUESTION);
+    const matched = page.getByRole('region', { name: 'În timp ce scrieți' });
+    await expect(matched.getByRole('link', { name: ENERGY })).toHaveAttribute('href', new RegExp(`^/help/[^?]+\\?from=`, 'u'));
+
+    // Kept in the browser as it is written: a reload brings it back, said so (row (4)).
+    await page.reload();
+    await expect(page.getByLabel('Întrebarea dumneavoastră')).toHaveValue(QUESTION);
+    await expect(page.getByText('Cererea netrimisă a fost restabilită așa cum ați lăsat-o.')).toBeVisible();
+    await page.getByRole('button', { name: 'Salvați ca ciornă' }).click();
+    await expect(page.getByText(/^Ciorna a fost salvată în acest browser\./u)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Trimiteți asistenței' }).click();
+    await expect(page.getByText('Cererea a fost trimisă')).toBeVisible();
+    // The sender's copy is named on screen (row (6)).
+    await expect(page.getByText(`O copie este în drum spre ${email}`, { exact: false })).toBeVisible();
+    const [stored] = await supportRequestsFrom(email);
+    expect(stored).toMatchObject({
+      topic: 'reporting',
+      question: QUESTION,
+      report_entity_name: entity,
+      report_fiscal_year: 2026,
+      taxonomy_version: '2026-05-01',
+      module_key: 'B3',
+      member_role: 'organization_administrator',
+      interface_locale: 'ro',
+    });
+    // What the page set out is what was recorded.
+    expect(stored.factor_set).not.toBeNull();
+    await expect(known).toHaveCount(0);
+
+    // Sent, the draft is gone: the form opens empty again.
+    await page.goto('/help/contact');
+    await expect(page.getByLabel('Întrebarea dumneavoastră')).toHaveValue('');
+    await expect(page.getByText('Cererea netrimisă a fost restabilită așa cum ați lăsat-o.')).toHaveCount(0);
   });
 });

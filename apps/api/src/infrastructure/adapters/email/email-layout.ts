@@ -36,6 +36,8 @@ export const EMAIL_LAYOUT: Readonly<Record<NotificationCategoryKey, EmailLayout>
   },
   // The request itself is the message — its words in the intro, its reference and topic as facts (task 77).
   [NOTIFICATION_CATEGORY.SUPPORT_REQUEST]: PLAIN,
+  // The sender's copy reads as the request does: their words, then what travelled with them as facts (task 236).
+  [NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY]: PLAIN,
 };
 
 const isCategoryKey = (key: string): key is NotificationCategoryKey => Object.hasOwn(EMAIL_LAYOUT, key);

@@ -2,6 +2,7 @@ import { Module, type Provider } from '@nestjs/common';
 import configuration, { APP_MODE } from '@api/config/configuration';
 import { NOTIFICATION_PORT, type NotificationPort } from '@api/contracts/notification.port';
 import { PRESENTATION_PRECISION, type PresentationPrecision } from '@api/contracts/presentation-precision.port';
+import { REPORT_CONTEXTS } from '@api/contracts/report-context.port';
 import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
 import { CalcReportsRepository } from '@api/infrastructure/persistence/core/calc-reports.repository';
@@ -28,6 +29,7 @@ import { FACTOR_SET_USERS, type FactorSetUsers } from './interfaces/factor-set-u
 import { FACTOR_SETS, type FactorSets } from './interfaces/factor-sets.interface';
 import { REPORT_UPDATE_AUDIENCE, type ReportUpdateAudience } from './interfaces/report-update-audience.interface';
 import { CalculatorService } from './services/calculator.service';
+import { ReportContextsService } from './services/report-contexts.service';
 import { FactorSetCatalog } from './services/factor-set-catalog.service';
 import { WizardSiteNames } from './services/wizard-site-names.service';
 import { ExplainFigure } from './use-cases/explain-figure.use-case';
@@ -37,6 +39,7 @@ import { ReadCalcFigures } from './use-cases/read-calc-figures.use-case';
 import { ReadCalcRun } from './use-cases/read-calc-run.use-case';
 import { ReadCalcSources } from './use-cases/read-calc-sources.use-case';
 import { ReadCalculator } from './use-cases/read-calculator.use-case';
+import { ReadReportFactorSet } from './use-cases/read-report-factor-set.use-case';
 import { RecordCalcRun } from './use-cases/record-calc-run.use-case';
 import { RemoveCalcSource } from './use-cases/remove-calc-source.use-case';
 import { RestoreFigure } from './use-cases/restore-figure.use-case';
@@ -85,6 +88,15 @@ const readProviders: Provider[] = [
 
 const httpProviders: Provider[] = [
   CalculatorService,
+  // Task 236: the set a report's figures use, which S-34 shows and a support request records through `REPORT_CONTEXTS`.
+  {
+    provide: ReadReportFactorSet,
+    inject: [CALC_REPORTS, CALC_RUN_STORE, FACTOR_SETS],
+    useFactory: (reports: CalcReports, runs: CalcRunStore, factorSets: FactorSets) =>
+      new ReadReportFactorSet(reports, runs, factorSets),
+  },
+  ReportContextsService,
+  { provide: REPORT_CONTEXTS, useExisting: ReportContextsService },
   { provide: CALC_SOURCE_STORE, useClass: CalcSourceStoreRepository },
   // S-09's site names are the wizard's (task 39.1), read through `WizardService`, which `DisclosureModule` exports.
   { provide: CALC_SITE_NAMES, useClass: WizardSiteNames },
@@ -190,6 +202,7 @@ const workerProviders: Provider[] = [
     ...(mode === APP_MODE.WORKER ? workerProviders : httpProviders),
   ],
   // The latest run's read since task 43.1 for the preview, and on the worker since task 44.2 for the export's job.
-  exports: [FACTOR_SETS, ReadCalcFigures],
+  // `REPORT_CONTEXTS` on the request tier since task 236, for the support request that names a report.
+  exports: mode === APP_MODE.WORKER ? [FACTOR_SETS, ReadCalcFigures] : [FACTOR_SETS, ReadCalcFigures, REPORT_CONTEXTS],
 })
 export class CalculatorModule {}

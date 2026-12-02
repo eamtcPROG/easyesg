@@ -158,6 +158,13 @@ describe('notification preferences (UC-168, FR-163)', () => {
           { channel: 'email', enabled: true },
         ],
       },
+      // The sender's copy of a request to support (task 236): mandatory, by email alone — listed, and locked.
+      {
+        categoryKey: 'platform.support_request_copy',
+        categoryName: 'Copiile cererilor dumneavoastră de asistență',
+        mandatory: true,
+        channels: [{ channel: 'email', enabled: true }],
+      },
     ]);
   });
 

@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import type { FieldStanding, Report, SavedHelpArticle } from '@easyesg/contracts';
+import type { FieldStanding, Report, ReportFactorSet, SavedHelpArticle } from '@easyesg/contracts';
 import { api } from '@/server/api/api-client';
 
 /**
@@ -23,4 +23,13 @@ export const readFieldStandings = cache((reportId: string, elements: string) =>
   api.getList<FieldStanding>(
     `/reports/${encodeURIComponent(reportId)}/field-standings?elements=${encodeURIComponent(elements)}`,
   ),
+);
+
+/**
+ * S-34's *Sent with your message* (task 236; §12.5.6's task-236 row (3)): the factor set a report's figures use — its
+ * latest run's, else the set in force for its period's start — named as the request will record it, `null` where neither
+ * reads.
+ */
+export const readReportFactorSet = cache((reportId: string) =>
+  api.get<ReportFactorSet>(`/reports/${encodeURIComponent(reportId)}/factor-set`),
 );

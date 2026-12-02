@@ -2602,7 +2602,7 @@
         },
         "collect": {
           "heading": "Ce date păstrăm",
-          "body": "<ul><li><strong>Contul:</strong> numele, adresa de e-mail, limba aleasă și parola, păstrată doar ca amprentă criptografică, pe care nu o putem citi.</li><li><strong>Conectarea:</strong> dacă vă conectați prin Google sau Microsoft, identificatorul contului dumneavoastră la acel furnizor; dacă activați autentificarea în doi pași, secretul acesteia, păstrat criptat.</li><li><strong>Organizațiile:</strong> din ce organizații faceți parte și cu ce rol.</li><li><strong>Activitatea:</strong> când v-ați conectat, încercările de conectare eșuate și adresa de internet de la care au venit, ca să protejăm conturile; și cine a modificat fiecare valoare dintr-un raport și când.</li><li><strong>Notificările:</strong> ce mesaje v-am trimis, pe ce canal și dacă au ajuns.</li><li><strong>Răspunsul la anunțul despre cookie-uri:</strong> ce versiune a politicii de cookie-uri v-a fost afișată și când, precum și contul dumneavoastră, dacă erați conectat.</li><li><strong>Cererile trimise asistenței:</strong> numele și adresa de e-mail la care vă răspundem, organizația dumneavoastră dacă scrieți conectat, subiectul, întrebarea și limba răspunsului.</li></ul>"
+          "body": "<ul><li><strong>Contul:</strong> numele, adresa de e-mail, limba aleasă și parola, păstrată doar ca amprentă criptografică, pe care nu o putem citi.</li><li><strong>Conectarea:</strong> dacă vă conectați prin Google sau Microsoft, identificatorul contului dumneavoastră la acel furnizor; dacă activați autentificarea în doi pași, secretul acesteia, păstrat criptat.</li><li><strong>Organizațiile:</strong> din ce organizații faceți parte și cu ce rol.</li><li><strong>Activitatea:</strong> când v-ați conectat, încercările de conectare eșuate și adresa de internet de la care au venit, ca să protejăm conturile; și cine a modificat fiecare valoare dintr-un raport și când.</li><li><strong>Notificările:</strong> ce mesaje v-am trimis, pe ce canal și dacă au ajuns.</li><li><strong>Răspunsul la anunțul despre cookie-uri:</strong> ce versiune a politicii de cookie-uri v-a fost afișată și când, precum și contul dumneavoastră, dacă erați conectat.</li><li><strong>Cererile trimise asistenței:</strong> numele și adresa de e-mail la care vă răspundem, organizația dumneavoastră și rolul pe care îl aveți în ea dacă scrieți conectat, precum și raportul și secțiunea pe care le numiți, cu versiunea taxonomiei și setul de factori de emisie pe care îl folosește raportul; subiectul, întrebarea, limba răspunsului, limba interfeței și numele, versiunea și sistemul de operare ale browserului. Vă trimitem prin e-mail o copie a mesajului.</li></ul>"
         },
         "purposes": {
           "heading": "De ce le folosim și pe ce temei",
@@ -2715,7 +2715,8 @@
         "resetAddress": "Adresa pentru care ați cerut resetarea parolei, ca să nu o scrieți din nou.",
         "dismissedNotes": "Notele din raport pe care le-ați ascuns, ca să nu reapară cât lucrați.",
         "autosave": "Răspunsurile din raport încă netrimise, ca să nu se piardă dacă rămâneți fără conexiune.",
-        "consoleSidebar": "Pe consola echipei EasyESG: dacă ați restrâns navigarea laterală, ca să o regăsiți cum ați lăsat-o."
+        "consoleSidebar": "Pe consola echipei EasyESG: dacă ați restrâns navigarea laterală, ca să o regăsiți cum ați lăsat-o.",
+        "supportDraft": "O cerere către echipa de asistență pe care o scrieți, ca să nu se piardă dacă plecați înainte de a o trimite. Se șterge după trimitere."
       },
       "summary": "<ul><li>Site-ul păstrează în browserul dumneavoastră doar ce îi trebuie ca să funcționeze: conectarea, limba aleasă și pașii unei autentificări în curs.</li><li>Nu folosim cookie-uri de statistică, de publicitate sau ale unor terți.</li><li>Nu există nimic opțional de activat sau de dezactivat; păstrăm timp de 12 luni evidența faptului că v-am informat. Dacă le ștergeți, veți fi deconectat.</li></ul>"
     },
@@ -2986,9 +2987,10 @@
         }
       },
       "module": {
-        "label": "Modulul",
-        "help": "Dacă întrebarea privește un modul al raportului, alegeți-l, ca să ajungă la cine îl cunoaște.",
-        "none": "Nu privește un modul anume"
+        "label": "Secțiune",
+        "help": "Dacă știți ce secțiune a raportului privește, alegeți-o, ca cererea să ajungă la cineva care o cunoaște.",
+        "none": "Nu privește o anumită secțiune",
+        "option": "{code} · {name}"
       },
       "question": {
         "label": "Întrebarea dumneavoastră",
@@ -3019,9 +3021,15 @@
         "heading": "Se trimit odată cu mesajul, ca să nu fie nevoie să le descrieți",
         "name": "Numele",
         "email": "Răspunsul ajunge la",
-        "organization": "Organizația"
+        "organization": "Organizația",
+        "role": "Rol",
+        "report": "Raport",
+        "taxonomy": "Versiunea taxonomiei",
+        "factorSet": "Set de factori",
+        "interface": "Interfață",
+        "browser": "Browser"
       },
-      "promise": "Vă răspundem prin e-mail, iar în răspuns găsiți referința cererii.",
+      "promise": "Răspundem prin e-mail, iar răspunsul poartă referința cererii. Primiți și o copie a mesajului, iar un răspuns la ea ajunge la echipa de asistență.",
       "summaryTitle": "Câteva câmpuri au nevoie de atenție înainte de a putea trimite cererea",
       "submit": "Trimiteți asistenței",
       "refused": "Cererea nu a fost trimisă",
@@ -3044,7 +3052,29 @@
         "title": "Când primiți răspuns",
         "body": "Asistența răspunde în cel mult {within}. Trimisă acum, cererea dumneavoastră primește răspuns {when}.",
         "when": "{day, select, today {astăzi, până la ora {time}} tomorrow {mâine, până la ora {time}} week {până {weekday}, la ora {time}} other {până pe {date}, la ora {time}}}"
-      }
+      },
+      "report": {
+        "label": "Raport",
+        "help": "Dacă întrebarea privește unul dintre rapoartele dumneavoastră, alegeți-l, ca echipa de asistență să vadă ce vedeți.",
+        "none": "Nu privește un anumit raport",
+        "option": "{entity} · {year}"
+      },
+      "whileYouWrite": {
+        "heading": "În timp ce scrieți",
+        "lede": "{count, plural, one {Un răspuns se potrivește cu ce ați scris.} few {# răspunsuri se potrivesc cu ce ați scris.} other {# de răspunsuri se potrivesc cu ce ați scris.}} Trimiteți oricum dacă nu răspund la întrebare.",
+        "share": "a ajutat {share} % dintre cei care au întrebat"
+      },
+      "draft": {
+        "autosaved": "Păstrat în acest browser pe măsură ce scrieți · puteți pleca și reveni",
+        "save": "Salvați ca ciornă",
+        "saved": "Ciorna a fost salvată în acest browser. O găsiți aici când reveniți, până o trimiteți.",
+        "refused": {
+          "title": "Ciorna nu a fost păstrată",
+          "body": "Acest browser nu a păstrat-o, așa că întrebarea există doar pe această pagină. Copiați-o înainte să plecați sau trimiteți-o acum."
+        },
+        "restored": "Cererea netrimisă a fost restabilită așa cum ați lăsat-o."
+      },
+      "copy": "O copie este în drum spre {email}; un răspuns la ea se adaugă acestei cereri."
     },
     "language": {
       "label": "Limba articolelor",

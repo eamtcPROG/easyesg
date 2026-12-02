@@ -37387,3 +37387,105 @@ Each gate below was run on its own, one after another.
 
 - `pnpm e2e:worker`: no consumer changed.
 - `gates:clean` and the reviews: not a Stage's end, since Stage 4 still holds tasks 236 onward.
+
+## Task 236 — A request that carries its context · 2026-12-02
+
+A request to support now says what it is about without the sender having to. Four answers from the owner, each the
+recommended option, and what followed from the sources without a question, are `architecture.md` §12.5.6's task-236
+row. In brief: the report is optional and preselected; the draft is kept in `localStorage`, a slot per reader, and the
+cookie policy moves to 1.1; *While you write* ranks the library by shared words; the factor set is the latest run's,
+else the one in force.
+
+### What landed
+
+- **The request's context, kept as it was when sent.** Migration `1795046400000-support-request-context` adds eight
+  columns to `identity.support_request`: the report's id, its entity's name, fiscal year, taxonomy version and factor
+  set, the member's role, the interface's language and the browser. A check holds the report's facts whole — all or
+  none, the factor set only with a report.
+- **`REPORT_CONTEXTS`** (`contracts/report-context.port.ts`), provided by `core/calculator`'s `ReportContexts`, so
+  `platform/support` names a report without importing a core module. It reads on the request's own tenant transaction:
+  another organization's report is `null`, and the request is refused with 404 `not-found`, nothing recorded.
+- **`GET /reports/{id}/factor-set`**, any member's, through `ReadReportFactorSet`: the latest run's pinned set, else the
+  set in force for the period's start, `null` where neither reads — and never the set in force in place of a run's pin
+  that no longer reads. The contract grew from 186 to 187 paths.
+- **The sender's copy, `platform.support_request_copy`**: mandatory, transactional, email alone, seeded as its own
+  category artefact (57 now). Written to the outbox with the request's own row, mailed by the worker's
+  `SupportRequestCopyHandler` in the reply language, Reply-To support's mailbox, the reference in the subject. Both
+  mails read one parameter set, `supportMailParams`, so the copy carries exactly what support was shown; S-27 and A-17
+  list it locked.
+- **S-34**: *Report* and *Section* (the module, narrowed to the report's scope) for a member, preselected from where the
+  help was opened; *Sent with your message* showing every fact before sending; *While you write* beside the question;
+  *Save as draft*; and the sent state naming the address the copy is going to. Every help link to S-34 now carries the
+  origin (`ask-a-person`, `still-not-sure`, the vote's *Write to support*, the centre's two empty states).
+- **The draft** (`client/support-draft/support-draft-store.ts`): written as the fields change once read back, cleared
+  when the form holds nothing typed or the request is sent. Where it stands — restored, saved, refused — is the store's,
+  read through `useSyncExternalStore`, because the read-back happens in an effect and `react-hooks/set-state-in-effect`
+  refuses a `setState` there; `pending-verification-store.ts` is the same shape. A refused store reads as no draft and
+  says so once a write fails; the form still sends.
+- **The legal set**: the cookie policy 1.1, provisional, listing the draft; the privacy notice's 1.1 edited in place
+  (row (7)).
+
+### Derived, and said so in the row
+
+- The browser travels as `Chrome 141 · Windows`, summarised by `apps/web`'s route from the User-Agent; the User-Agent
+  itself is kept nowhere. `HeadlessChrome` reads as Chrome, which the browser journey needed.
+- The interface's language is the request's negotiated locale — `Accept-Language`, already sent — never stated twice.
+- **The role's fact chooses by a word of the mail's own** (`administrator`), not the wire value
+  `organization_administrator`: the catalogues' identifier check (`message-content.spec.ts`) read the snake_case arm key
+  as a leaked token, and was right to. A `Record` over `MEMBERSHIP_ROLE`, so a role added without its word does not
+  compile.
+
+### Found on the way
+
+- **The library's summaries gained `votes`** for *While you write*'s share of *yes*, so three centre specs' fixtures
+  gained the field. I searched `apps/web`'s specs for fixtures carrying `readingMinutes`: the one other is a whole
+  article, which carries no counts.
+- **Two journeys waited for the contact address as bare**, and every link to it now carries the origin. The member
+  journey waits on the path with `from=/home`, S-33's *Write to support* on the pathname. I searched `e2e/web` for
+  `help/contact`: the rest are `goto`s and the expansion and accessibility lists, which open the bare address.
+
+### Read against
+
+- `one-kind-per-folder`: `contact/tools/` gained its five pure tools; `components/form/` its four parts and the hook;
+  `module-choice.tsx` is gone, `report-choice.tsx` in its place.
+- `one-idea-per-file`: each choice is a pure tool with its spec — `sectionsOf`, `contactRequestOf`, `storedDraftOf` and
+  `restoredDraftOf`, `browserSummaryOf`, `whileYouWriteOf`.
+- `vercel-react-best-practices`: the section's reads join one `Promise.all`, the factor sets in parallel after the
+  reports; *While you write* ranks a deferred value (`useDeferredValue`), memoised.
+- The rule that a `'use client'` module declares no vocabulary: `DRAFT_STANDING` lives in the store, which carries no
+  directive.
+
+### Verified
+
+Each gate below was run on its own, one after another.
+
+- **Static checks:** `pnpm lint`; `typecheck` in `api` and `web`; `docs:check`, once `apps/web/CLAUDE.md`'s count of
+  Client Components moved from 270 to 273.
+- **Unit suites:**
+  - api: 398 suites, 3,149 tests, including `ReadReportFactorSet`'s, `supportMailParams`' and the copy handler's specs;
+  - web: 273 files, 2,442 tests, then the draft store's spec again with its two cases for where a draft stands;
+  - `i18n`: 186 tests; `contracts`;
+  - admin: 65 files, 491 tests.
+- **Contract and schema:**
+  - `openapi:check`: 187 paths, the regeneration staged first, since it diffs against the index;
+  - `migrations:check`: the eight columns and their check apply, revert and re-apply, and pass §7's invariants;
+  - `routes:check`.
+- **`pnpm e2e`**, run twice. The first run failed four suites, each this task's:
+  - two listed every category and lacked the copy's — A-17's and S-27's reads;
+  - the outbox suite found `support.request_copy` rows left behind: the metering and support-access suites deleted
+    their request's outbox row and not the copy's. Both now delete by the two prefixes, as `support-requests` does;
+  - the notification centre listed two notices in the opposite order once, under the full run, and passed alone and
+    on the rerun. Nothing here touches its ordering; recorded, not chased.
+
+  The second: 100 suites, 2,627 tests. Its log printed only lines already on record: the three catalogue errors and
+  the outbox's *Custom Id cannot contain :*.
+- **`pnpm e2e:worker`**: 27 tests — the worker boots with the copy's handler registered.
+- **`pnpm e2e:web`** over `identity`, `expansion` and `admin`: 447 tests, including the new journey — a member opens
+  S-34 from B3's step, finds the report and section chosen, the facts listed and an article beside the question,
+  reloads to find the draft restored, saves it, sends, and reads the copy's address; the row stores every fact.
+  - 29 *destination stream closed early* lines, all digest `3090537951`, the abandoned streams task 235 records, none
+    in a help journey; and the one `FactorSetCatalog` line S-09's journey provokes.
+
+**Skipped:**
+
+- `gates:clean` and the reviews: not a Stage's end, since Stage 4 still holds tasks 237 onward.

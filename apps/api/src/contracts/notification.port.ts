@@ -59,6 +59,13 @@ export const NOTIFICATION_CATEGORY = {
    * address's**: nobody can switch off support's mail, no tenant account receives it, and it goes by email.
    */
   SUPPORT_REQUEST: 'platform.support_request',
+  /**
+   * The sender's copy of their request to support (task 236; FR-212 behaviour 3; §12.5.6's task-236 row (6)): their
+   * question, its reference and everything that travelled with it, to the address they wrote from, in their reply
+   * language, its Reply-To support's — so answering it reaches support. **Mandatory and an address's**, as a
+   * verification is: it confirms an action the sender has just taken, and a visitor has no account to hold it.
+   */
+  SUPPORT_REQUEST_COPY: 'platform.support_request_copy',
 } as const;
 
 export type NotificationCategoryKey = (typeof NOTIFICATION_CATEGORY)[keyof typeof NOTIFICATION_CATEGORY];
@@ -85,6 +92,7 @@ export const MANDATORY_NOTIFICATION_CATEGORIES: ReadonlySet<NotificationCategory
   NOTIFICATION_CATEGORY.INVITATION,
   NOTIFICATION_CATEGORY.ADMIN_INVITATION,
   NOTIFICATION_CATEGORY.SUPPORT_REQUEST,
+  NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY,
 ]);
 
 /**
@@ -99,7 +107,8 @@ export const OPERATOR_NOTIFICATION_CATEGORIES: ReadonlySet<NotificationCategoryK
 
 /**
  * The notices sent to an address with a token in their link — verification, reset and both invitations (task 50.1.4) —
- * and, since task 77, the support request, sent to support's own address with none, which go by email whatever their category says, since a centre could show the link and never act on it (§12.5.6's
+ * and, since task 77, the support request, sent to support's own address with none, and since task 236 its sender's
+ * copy, which go by email whatever their category says, since a centre could show the link and never act on it (§12.5.6's
  * task-50.1 row (20)). **A-17 refuses to publish in-app for them** (task 67.10), so what the console shows and what the
  * delivery does cannot disagree. Declared beside the mandatory set: whoever adds a category decides here too.
  */
@@ -109,6 +118,7 @@ export const ADDRESS_NOTICE_CATEGORIES: ReadonlySet<NotificationCategoryKey> = n
   NOTIFICATION_CATEGORY.INVITATION,
   NOTIFICATION_CATEGORY.ADMIN_INVITATION,
   NOTIFICATION_CATEGORY.SUPPORT_REQUEST,
+  NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY,
 ]);
 
 /**

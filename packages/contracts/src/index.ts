@@ -193,6 +193,11 @@ export type SubmitSupportRequest = components['schemas']['SubmitSupportRequestDt
 export type SupportRequestReceipt = components['schemas']['SupportRequestReceiptDto'];
 /** Support's mailbox as `GET /support/channel` names it to the help centre, with no session (task 227). */
 export type SupportChannel = components['schemas']['SupportChannelResponseDto'];
+/**
+ * The factor set a report's figures use — its latest run's, else the set in force for its period's start — by its label,
+ * `null` where none is readable: what S-34 shows will travel with a request naming the report (task 236).
+ */
+export type ReportFactorSet = components['schemas']['ReportFactorSetDto'];
 
 // platform — the platform's status (task 233; S-32, A-24): what an operator published, read with no session, and A-24's
 // reading and publication, which publishes a new revision.

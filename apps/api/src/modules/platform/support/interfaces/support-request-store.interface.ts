@@ -1,5 +1,5 @@
 import type { Locale } from '@easyesg/i18n';
-import type { SupportRequest, SupportSender, SupportTopic } from '../models/support-request.model';
+import type { SupportRequest, SupportRequestContext, SupportSender, SupportTopic } from '../models/support-request.model';
 
 export const SUPPORT_REQUEST_STORE = Symbol('SUPPORT_REQUEST_STORE');
 
@@ -13,6 +13,8 @@ export interface SupportRequestSubmission {
   readonly replyLocale: Locale;
   /** The module a member named, already checked against the registered taxonomy (task 69.5). */
   readonly moduleKey: string | null;
+  /** What travels with it (task 236), its report already read as the bound organization's. */
+  readonly context: SupportRequestContext;
 }
 
 /**
@@ -28,8 +30,9 @@ export interface SupportRequestStore {
   senderOf(query: { readonly accountId: string; readonly organizationId: string | null }): Promise<SupportSender | null>;
 
   /**
-   * Spends one attempt of the sender's window and, if it is admitted, records the request and the outbox event that
-   * mails it — one transaction, so a request is never recorded without its mail. Answers the reference, or `null`
+   * Spends one attempt of the sender's window and, if it is admitted, records the request and the two outbox events that
+   * mail it — to support, and since task 236 the sender's copy — one transaction, so a request is never recorded without
+   * its mail. Answers the reference, or `null`
    * where the window refused it, in which case nothing was recorded and no attempt was spent.
    */
   submit(submission: SupportRequestSubmission): Promise<{ readonly reference: string } | null>;

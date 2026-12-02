@@ -5,6 +5,7 @@ import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/navigation';
+import { helpOriginQuery } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
 import { voteAction } from '../../actions/actions';
 import { HELP_ARTICLE_MESSAGES } from '../shared/help-article-messages';
@@ -32,8 +33,11 @@ type VoteState =
 export function ArticleVote({
   articleKey,
   votes,
+  origin,
 }: {
   readonly articleKey: string;
+  /** Where the help was opened from, which *Write to support* carries on (task 236). */
+  readonly origin: string | null;
   /** The month's counts as the page read them, or `null` where they could not be read — the question stands either way. */
   readonly votes: HelpArticleVotes | null;
 }) {
@@ -90,7 +94,7 @@ export function ArticleVote({
             <p>{t('sorry')}</p>
             <div>
               <Button asChild variant={BUTTON_VARIANT.SECONDARY}>
-                <Link href={ROUTES.HELP_CONTACT}>{t('write')}</Link>
+                <Link href={{ pathname: ROUTES.HELP_CONTACT, query: helpOriginQuery(origin) }}>{t('write')}</Link>
               </Button>
             </div>
           </>

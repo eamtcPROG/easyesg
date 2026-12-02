@@ -754,6 +754,11 @@
             "reference": "Referința {reference}",
             "topic": "Subiectul: {topic, select, reporting {o cifră sau un modul} findings {o constatare care nu dispare} exports {exporturi} access {utilizatori și acces} billing {facturi și plan} other {altceva}}",
             "module": "{module, select, none {} other {Modulul: {module}}}",
+            "report": "{reportNamed, select, yes {Raportul: {reportEntity} · {reportYear}} other {}}",
+            "versions": "{reportNamed, select, yes {Taxonomia {taxonomyVersion}{factorSet, select, none {} other { · setul de factori {factorSet}}}} other {}}",
+            "role": "{role, select, administrator {Rolul: Administrator al organizației} editor {Rolul: Editare} viewer {Rolul: Doar vizualizare} other {}}",
+            "interface": "{interfaceLocale, select, ro {Interfața în limba română} en {Interfața în limba engleză} ru {Interfața în limba rusă} other {}}",
+            "browser": "{browser, select, none {} other {Browserul: {browser}}}",
             "language": "Răspundeți în {replyLocale, select, ro {limba română} en {limba engleză} ru {limba rusă} other {{replyLocale}}}"
           },
           "note": {
@@ -761,6 +766,31 @@
             "body": "Răspundeți direct la acest mesaj: răspunsul ajunge la {senderEmail}. Păstrați referința {reference} în subiect."
           },
           "reason": "Primiți acest mesaj pentru că această adresă primește cererile trimise asistenței easyesg din centrul de ajutor."
+        }
+      },
+      "support_request_copy": {
+        "name": "Copiile cererilor dumneavoastră de asistență",
+        "email": {
+          "subject": "Cererea dumneavoastră de asistență {reference}",
+          "preheader": "Am primit întrebarea dumneavoastră. Răspundeți la acest mesaj pentru a o completa.",
+          "heading": "Am primit întrebarea dumneavoastră",
+          "intro": "Aceasta este o copie a ceea ce ați trimis asistenței easyesg. Un om vă va răspunde la {senderEmail}, {replyLocale, select, ro {în limba română} en {în limba engleză} ru {în limba rusă} other {}}.\n\n{question}",
+          "action": "Deschideți centrul de ajutor",
+          "facts": {
+            "reference": "Referința {reference}",
+            "topic": "Subiectul: {topic, select, reporting {o cifră sau un modul} findings {o constatare care nu dispare} exports {exporturi} access {utilizatori și acces} billing {facturi și plan} other {altceva}}",
+            "module": "{module, select, none {} other {Modulul: {module}}}",
+            "report": "{reportNamed, select, yes {Raportul: {reportEntity} · {reportYear}} other {}}",
+            "versions": "{reportNamed, select, yes {Taxonomia {taxonomyVersion}{factorSet, select, none {} other { · setul de factori {factorSet}}}} other {}}",
+            "role": "{role, select, administrator {Rolul: Administrator al organizației} editor {Rolul: Editare} viewer {Rolul: Doar vizualizare} other {}}",
+            "interface": "{interfaceLocale, select, ro {Interfața în limba română} en {Interfața în limba engleză} ru {Interfața în limba rusă} other {}}",
+            "browser": "{browser, select, none {} other {Browserul: {browser}}}"
+          },
+          "note": {
+            "lead": "Pentru a o completa",
+            "body": "Răspundeți la acest mesaj: răspunsul ajunge la asistență cu referința {reference}. Păstrați referința în subiect."
+          },
+          "reason": "Primiți acest mesaj pentru că de la această adresă a fost trimisă o cerere asistenței easyesg din centrul de ajutor."
         }
       }
     },
@@ -976,6 +1006,7 @@
       "throttled": "Ați trimis deja mai multe cereri în ultimele 15 minute, așa că aceasta nu a fost trimisă. Așteptați puțin și trimiteți-o din nou.",
       "sender_required": "Cererea nu are numele sau adresa de e-mail la care să vă răspundem, așa că nu a fost trimisă. Completați-le și trimiteți din nou.",
       "module_unknown": "Modulul ales nu face parte din standard, așa că cererea nu a fost trimisă. Alegeți un modul din listă sau lăsați câmpul gol.",
+      "report_unknown": "Raportul ales nu aparține organizației dumneavoastră, așa că cererea nu a fost trimisă. Alegeți un raport din listă sau indicați că întrebarea nu privește un anumit raport.",
       "status_unavailable": "Starea platformei nu poate fi citită acum, așa că centrul de ajutor nu o afișează. Verificați din nou puțin mai târziu."
     },
     "notification": {

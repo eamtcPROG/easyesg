@@ -1,8 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsIn, IsNotEmpty, IsString, MaxLength, ValidateIf } from 'class-validator';
+import { IsEmail, IsIn, IsNotEmpty, IsString, IsUUID, MaxLength, ValidateIf } from 'class-validator';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { Trim } from '@api/app/decorators/trim.decorator';
 import {
+  SUPPORT_BROWSER_MAX_LENGTH,
   SUPPORT_MODULE_MAX_LENGTH,
   SUPPORT_NAME_MAX_LENGTH,
   SUPPORT_QUESTION_MAX_LENGTH,
@@ -18,7 +19,7 @@ const presentOrNull = (_: object, value: unknown): boolean => value !== undefine
  * use case refuses a visitor who gave neither, and a signed-in reader's are ignored — the account's travel instead.
  * The lengths are cost bounds the table's `CHECK`s share, not rules about support.
  *
- * **The three optional fields may be left out, never sent as `null`** (Stage 3's close review): `@IsOptional()` lets a
+ * **The optional fields may be left out, never sent as `null`** (Stage 3's close review): `@IsOptional()` lets a
  * `null` past every other rule, and a visitor's `"email": null` reached the sender's window, whose key lower-cases the
  * address — a 500 on a public route. `presentOrNull` validates any value but `undefined`, so `null` is refused as the
  * string it is not.
@@ -74,6 +75,30 @@ export class SubmitSupportRequestDto {
   @IsString()
   @MaxLength(SUPPORT_MODULE_MAX_LENGTH)
   module?: string;
+
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'The report a signed-in member’s question is about (task 236) — optional; it must be one the active ' +
+      'organization holds. Ignored with no session.',
+  })
+  @ValidateIf(presentOrNull)
+  @IsUUID()
+  reportId?: string;
+
+  @ApiPropertyOptional({
+    maxLength: SUPPORT_BROWSER_MAX_LENGTH,
+    example: 'Chrome 141 · Windows',
+    description:
+      'The browser the request was written in, as its name, major version and operating system (task 236) — a ' +
+      'summary the web makes of the User-Agent, which itself is kept nowhere.',
+  })
+  @ValidateIf(presentOrNull)
+  @Trim()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(SUPPORT_BROWSER_MAX_LENGTH)
+  browser?: string;
 }
 
 /** What a reader is shown once a request is sent: the reference they quote. */

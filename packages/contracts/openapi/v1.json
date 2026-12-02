@@ -4025,7 +4025,7 @@
             "name": "filters",
             "required": false,
             "in": "query",
-            "description": "Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request. A value outside these, or a field this route does not define, is ignored rather than refused.",
+            "description": "Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request, platform.support_request_copy. A value outside these, or a field this route does not define, is ignored rather than refused.",
             "schema": {}
           }
         ],
@@ -4984,6 +4984,53 @@
           }
         },
         "summary": "The figures B3 took from the calculator",
+        "tags": [
+          "calculator"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/factor-set": {
+      "get": {
+        "description": "The set the latest calculator run is pinned to, and with no run yet the set in force for the period’s start — what travels with a support request that names the report (FR-212, S-34).",
+        "operationId": "CalculatorController_factorSet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The set’s label, or null where none is readable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/ReportFactorSetDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such report in the active organization."
+          }
+        },
+        "summary": "The factor set the report’s figures use",
         "tags": [
           "calculator"
         ]
@@ -8410,7 +8457,8 @@
                 "reporting.outstanding_report",
                 "reporting.report_deadline",
                 "reporting.export_finished",
-                "platform.support_request"
+                "platform.support_request",
+                "platform.support_request_copy"
               ],
               "type": "string"
             }
@@ -8500,7 +8548,8 @@
                 "reporting.outstanding_report",
                 "reporting.report_deadline",
                 "reporting.export_finished",
-                "platform.support_request"
+                "platform.support_request",
+                "platform.support_request_copy"
               ],
               "type": "string"
             }
@@ -8596,7 +8645,8 @@
                 "reporting.outstanding_report",
                 "reporting.report_deadline",
                 "reporting.export_finished",
-                "platform.support_request"
+                "platform.support_request",
+                "platform.support_request_copy"
               ],
               "type": "string"
             }
@@ -11432,7 +11482,7 @@
     },
     "/api/v1/support/requests": {
       "post": {
-        "description": "UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference. A signed-in reader is not asked their name or address — the account’s, and the active organization’s name, travel with the request. A visitor gives both.",
+        "description": "UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference, and the sender is mailed a copy. A signed-in reader is not asked their name or address — the account’s, the active organization’s name and their role there travel with the request, with the report a member names, its taxonomy version and factor set. A visitor gives both. Every request carries the interface’s language and the browser.",
         "operationId": "SupportRequestsController_submit",
         "parameters": [],
         "requestBody": {
@@ -11469,6 +11519,12 @@
           },
           "400": {
             "description": "A field missing or over its length, or a visitor who gave no name or address (validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "A report the active organization does not hold (not-found); nothing was recorded.",
             "content": {
               "application/problem+json": {}
             }
@@ -16237,7 +16293,8 @@
               "reporting.outstanding_report",
               "reporting.report_deadline",
               "reporting.export_finished",
-              "platform.support_request"
+              "platform.support_request",
+              "platform.support_request_copy"
             ],
             "description": "What kind of notice this is — a key for the client to act on, never text to show."
           },
@@ -16331,7 +16388,8 @@
               "reporting.outstanding_report",
               "reporting.report_deadline",
               "reporting.export_finished",
-              "platform.support_request"
+              "platform.support_request",
+              "platform.support_request_copy"
             ],
             "description": "The category — a key for the client to act on, never text to show."
           },
@@ -16387,7 +16445,8 @@
               "reporting.outstanding_report",
               "reporting.report_deadline",
               "reporting.export_finished",
-              "platform.support_request"
+              "platform.support_request",
+              "platform.support_request_copy"
             ],
             "description": "The category — a key for the client to act on, never text to show."
           },
@@ -16409,7 +16468,7 @@
         "type": "object",
         "properties": {
           "switchedOff": {
-            "maxItems": 20,
+            "maxItems": 22,
             "description": "Every pair the person has switched off, among those the read offers; every offered pair not named is switched on. A pair the read does not offer — a mandatory category, or a channel the category does not travel on — refuses the whole write. Empty switches everything on.",
             "type": "array",
             "items": {
@@ -16445,7 +16504,8 @@
               "reporting.outstanding_report",
               "reporting.report_deadline",
               "reporting.export_finished",
-              "platform.support_request"
+              "platform.support_request",
+              "platform.support_request_copy"
             ],
             "description": "The category the link is about — a key to act on, never text to show. Absent when unusable."
           },
@@ -17289,6 +17349,20 @@
         },
         "required": [
           "latestRun"
+        ]
+      },
+      "ReportFactorSetDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026.1",
+            "description": "The set’s label, as S-09 names it — the latest calculator run’s, else the set in force for the period’s start; null where neither is readable."
+          }
+        },
+        "required": [
+          "label"
         ]
       },
       "OverrideFigureRequestDto": {
@@ -18577,7 +18651,8 @@
               "reporting.outstanding_report",
               "reporting.report_deadline",
               "reporting.export_finished",
-              "platform.support_request"
+              "platform.support_request",
+              "platform.support_request_copy"
             ],
             "nullable": true,
             "description": "The notification category, where the target is a category’s configuration version (task 67.10)."
@@ -19360,7 +19435,8 @@
               "reporting.outstanding_report",
               "reporting.report_deadline",
               "reporting.export_finished",
-              "platform.support_request"
+              "platform.support_request",
+              "platform.support_request_copy"
             ],
             "description": "A key for the console to act on, never text to show."
           },
@@ -21326,6 +21402,25 @@
           "summary"
         ]
       },
+      "HelpArticleVotesResponseDto": {
+        "type": "object",
+        "properties": {
+          "yes": {
+            "type": "number",
+            "nullable": true,
+            "description": "How many said it answered their question this calendar month in Chișinău; `null` until the month has 20 votes."
+          },
+          "votes": {
+            "type": "number",
+            "nullable": true,
+            "description": "How many voted this calendar month in Chișinău, yes and no; `null` until there are 20."
+          }
+        },
+        "required": [
+          "yes",
+          "votes"
+        ]
+      },
       "HelpArticleSummaryResponseDto": {
         "type": "object",
         "properties": {
@@ -21376,6 +21471,14 @@
             "type": "number",
             "nullable": true,
             "description": "When the revision served was published, in epoch milliseconds; `null` where the store kept no time."
+          },
+          "votes": {
+            "description": "Its votes this calendar month in Chișinău, as S-33 shows them — both counts `null` until the month has 20 (task 236).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/HelpArticleVotesResponseDto"
+              }
+            ]
           }
         },
         "required": [
@@ -21387,7 +21490,8 @@
           "module",
           "modules",
           "readingMinutes",
-          "publishedAt"
+          "publishedAt",
+          "votes"
         ]
       },
       "HelpArticleFieldDto": {
@@ -21560,25 +21664,6 @@
           "publishedAt",
           "sections",
           "related"
-        ]
-      },
-      "HelpArticleVotesResponseDto": {
-        "type": "object",
-        "properties": {
-          "yes": {
-            "type": "number",
-            "nullable": true,
-            "description": "How many said it answered their question this calendar month in Chișinău; `null` until the month has 20 votes."
-          },
-          "votes": {
-            "type": "number",
-            "nullable": true,
-            "description": "How many voted this calendar month in Chișinău, yes and no; `null` until there are 20."
-          }
-        },
-        "required": [
-          "yes",
-          "votes"
         ]
       },
       "VoteHelpArticleDto": {
@@ -21888,6 +21973,17 @@
             "maxLength": 3,
             "example": "B3",
             "description": "The module of the standard the question is about, `B1` … `C9` — a signed-in member’s, and optional; ignored with no session."
+          },
+          "reportId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The report a signed-in member’s question is about (task 236) — optional; it must be one the active organization holds. Ignored with no session."
+          },
+          "browser": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Chrome 141 · Windows",
+            "description": "The browser the request was written in, as its name, major version and operating system (task 236) — a summary the web makes of the User-Agent, which itself is kept nowhere."
           }
         },
         "required": [

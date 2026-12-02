@@ -9,6 +9,8 @@ import {
 import { type ShownVotes, shownVotes, voteMonth } from '../domain/help-vote';
 import { HELP_VOTE_STORE, type HelpVoteStore } from '../interfaces/help-vote-store.interface';
 
+const NO_VOTES = { yes: 0, no: 0 } as const;
+
 /**
  * S-33's *Did this answer your question?*, counted (task 231; `architecture.md` §12.5.6's task-231 row). **A vote is
  * written in its own request** (row (2)) — a press, not a page load — and answered with the month's counts after it, so
@@ -29,6 +31,17 @@ export class HelpVotes {
   async shown(input: { readonly key: string }): Promise<ShownVotes> {
     const count = await this.store.countFor({ ...input, month: this.month() });
     return shownVotes({ count, shownFrom: HELP_VOTES_SHOWN_FROM });
+  }
+
+  /**
+   * Several articles' votes this month, as a reader may see each (task 236; §12.5.6's task-236 row (5)) — the library's
+   * list, which S-34's *While you write* names an article's share of *yes* from. A key nobody voted on shows nothing.
+   */
+  async shownFor(input: { readonly keys: readonly string[] }): Promise<ReadonlyMap<string, ShownVotes>> {
+    const counts = await this.store.countsFor({ ...input, month: this.month() });
+    return new Map(
+      input.keys.map((key) => [key, shownVotes({ count: counts.get(key) ?? NO_VOTES, shownFrom: HELP_VOTES_SHOWN_FROM })]),
+    );
   }
 
   /** This month in Chișinău, as its first day. */

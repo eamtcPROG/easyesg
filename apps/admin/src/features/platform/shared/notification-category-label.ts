@@ -21,4 +21,5 @@ export const NOTIFICATION_CATEGORY_LABEL = {
   [NOTIFICATION_CATEGORY.REPORT_DEADLINE]: 'reportDeadline',
   [NOTIFICATION_CATEGORY.EXPORT_FINISHED]: 'exportFinished',
   [NOTIFICATION_CATEGORY.SUPPORT_REQUEST]: 'supportRequest',
+  [NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY]: 'supportRequestCopy',
 } as const satisfies Record<NotificationCategoryKey, string>;

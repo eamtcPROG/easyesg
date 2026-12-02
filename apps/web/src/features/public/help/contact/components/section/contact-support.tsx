@@ -1,11 +1,17 @@
-import { API_OUTCOME } from '@easyesg/contracts';
+import { API_OUTCOME, type Report } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
+import { originStepOf } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
+import { readHelpArticles } from '@/server/data/help-content';
+import { readReaderReports, readReportFactorSet } from '@/server/data/help-work';
 import { readSupportChannel } from '@/server/data/support-channel';
 import pageStyles from '../../../shared/help-page.module.css';
 import { HelpTrail } from '../../../shared/help-trail';
+import { openDraftOf } from '../../../shared/open-draft';
+import { browserSummaryOf } from '../../tools/browser-summary';
+import { sectionsOf, type ContactReport } from '../../tools/contact-reports';
 import type { KnownReader } from '../../tools/known-reader';
 import { ContactForm } from '../form/contact-form';
 import { ReplyExpectation } from '../rail/reply-expectation';
@@ -19,14 +25,40 @@ import styles from '../shared/contact.module.css';
  * the right-hand column beside it; one primary action. **Its one read is the support channel**, read with no session
  * (row (4)): its mailbox, which the card's foot names, and since task 228 its promise, which the column leads with (row
  * (5)); the reader the route resolved, or `null`, is all else it needs, and the form does the one write.
+ *
+ * **Since task 236 it reads what travels** (§12.5.6's task-236 row): the library in the interface's language, which
+ * *While you write* matches in the browser, and for a member the reports they may name, each with the factor set its
+ * figures use, the form starting from the one the help was opened from, else the open report changed last — the
+ * task-235 rule, the same function. The browser is summarised here from the User-Agent the route hands over, which goes
+ * no further.
  */
-export async function ContactSupport({ reader, locale }: { readonly reader: KnownReader | null; readonly locale: Locale }) {
-  const [t, tArticle, channel] = await Promise.all([
+export async function ContactSupport({
+  reader,
+  locale,
+  origin,
+  userAgent,
+}: {
+  readonly reader: KnownReader | null;
+  readonly locale: Locale;
+  /** Where the help was opened from, or `null`. */
+  readonly origin: string | null;
+  readonly userAgent: string | null;
+}) {
+  const [t, tArticle, channel, library, reportsRead] = await Promise.all([
     getTranslations(CONTACT_MESSAGES),
     getTranslations('help.article'),
     readSupportChannel(),
+    readHelpArticles(locale),
+    reader === null ? null : readReaderReports(),
   ]);
   const published = channel.status === API_OUTCOME.Ok ? channel.value : null;
+  const held = reportsRead?.status === API_OUTCOME.Ok ? reportsRead.value.items : [];
+  const reports = await contactReportsOf(held);
+  const draft = openDraftOf({ reports: held, origin: originStepOf(origin) });
+  const section =
+    draft?.module !== null && draft?.module !== undefined && sectionsOf(draft.report.scope).includes(draft.module)
+      ? draft.module
+      : '';
 
   return (
     <>
@@ -38,7 +70,16 @@ export async function ContactSupport({ reader, locale }: { readonly reader: Know
               <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
               <p className={`t-body ${styles.lede}`}>{t('lede')}</p>
             </div>
-            <ContactForm reader={reader} locale={locale} address={published === null ? null : published.address} />
+            <ContactForm
+              reader={reader}
+              locale={locale}
+              address={published === null ? null : published.address}
+              reports={reports}
+              preselected={{ report: draft?.report.id ?? '', module: section }}
+              browser={browserSummaryOf(userAgent)}
+              articles={library.status === API_OUTCOME.Ok ? library.value.items : []}
+              origin={origin}
+            />
           </div>
           <div className={pageStyles.rail}>
             {published === null ? null : <ReplyExpectation channel={published} />}
@@ -48,4 +89,20 @@ export async function ContactSupport({ reader, locale }: { readonly reader: Know
       </main>
     </>
   );
+}
+
+/** Each report as S-34 names it, with its factor set read beside it — a set that cannot be read is named as none. */
+async function contactReportsOf(reports: readonly Report[]): Promise<ContactReport[]> {
+  const factorSets = await Promise.all(reports.map((report) => readReportFactorSet(report.id)));
+  return reports.map((report, index) => {
+    const read = factorSets[index];
+    return {
+      id: report.id,
+      entityName: report.subject.entityName,
+      fiscalYear: report.subject.fiscalYear,
+      scope: report.scope,
+      taxonomyVersion: report.taxonomyVersion,
+      factorSet: read?.status === API_OUTCOME.Ok ? read.value.label : null,
+    };
+  });
 }

@@ -3,6 +3,31 @@ import { NOTIFICATION_CATEGORY, type NotificationCategoryKey } from './notificat
 
 /** The organization and entity every specimen names, so the console's examples read as one business. */
 const SPECIMEN_ENTITY = 'Brutăria Lina SRL';
+const SPECIMEN_TAXONOMY = '2026-05-01';
+
+/**
+ * One request's facts, every one present (task 236) — what support's mail and the sender's copy both print, read by both
+ * specimens, so the two render the same request.
+ */
+const SPECIMEN_SUPPORT_REQUEST = {
+  reference: 'SR-000042',
+  senderName: 'Ana Ceban',
+  senderEmail: 'ana@exemplu.md',
+  senderOrigin: 'organization',
+  organizationName: SPECIMEN_ENTITY,
+  topic: 'reporting',
+  replyLocale: 'ro',
+  question: 'Chiria include energia electrică, iar factura este pe numele proprietarului. Ce cifră introduc în B3?',
+  module: 'B3',
+  reportNamed: 'yes',
+  reportEntity: SPECIMEN_ENTITY,
+  reportYear: '2026',
+  taxonomyVersion: SPECIMEN_TAXONOMY,
+  factorSet: 'MD 2026 · revision 2',
+  role: 'editor',
+  interfaceLocale: 'ro',
+  browser: 'Chrome 141 · Windows',
+};
 
 /**
  * One set of example values per notification category — what A-17 renders each category's wording with, so an operator
@@ -48,7 +73,7 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
     intervalDays: 7,
     fields: {
       fieldList: {
-        taxonomyVersion: '2026-05-01',
+        taxonomyVersion: SPECIMEN_TAXONOMY,
         modules: [
           { module: 'B1', elementKeys: ['Turnover', 'NumberOfEmployees'] },
           { module: 'B3', elementKeys: ['TotalEnergyConsumption'] },
@@ -77,14 +102,12 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
   // A member writing for their organization — the wording's fullest arm; a visitor's leaves the organization out.
   [NOTIFICATION_CATEGORY.SUPPORT_REQUEST]: {
     link: 'https://console.easyesg.md/',
-    reference: 'SR-000042',
-    senderName: 'Ana Ceban',
-    senderEmail: 'ana@exemplu.md',
-    senderOrigin: 'organization',
-    organizationName: SPECIMEN_ENTITY,
-    topic: 'reporting',
-    replyLocale: 'ro',
-    question: 'Chiria include energia electrică, iar factura este pe numele proprietarului. Ce cifră introduc în B3?',
+    ...SPECIMEN_SUPPORT_REQUEST,
+  },
+  // The sender's copy of the same request, every fact present (task 236); it opens the help centre.
+  [NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY]: {
+    link: specimenLink('help'),
+    ...SPECIMEN_SUPPORT_REQUEST,
   },
 };
 

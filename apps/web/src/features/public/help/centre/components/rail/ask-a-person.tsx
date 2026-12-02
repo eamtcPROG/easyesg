@@ -2,6 +2,7 @@ import type { SupportChannel } from '@easyesg/contracts';
 import { Button } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { helpOriginQuery } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
 import pageStyles from '../../../shared/help-page.module.css';
 import { supportWordsOf } from '../../../shared/support-words';
@@ -14,7 +15,14 @@ import { HELP_CENTRE_MESSAGES } from '../shared/help-centre-messages';
  * hours are left out, never guessed. The artboard's plan is task 240's and its *Grant temporary access* task 238's
  * (rows (5), (15)); neither is drawn before its data exists.
  */
-export async function AskAPerson({ channel }: { readonly channel: SupportChannel | null }) {
+export async function AskAPerson({
+  channel,
+  origin,
+}: {
+  readonly channel: SupportChannel | null;
+  /** Where the help was opened from, which *Write to support* carries on (task 236). */
+  readonly origin: string | null;
+}) {
   const [t, words] = await Promise.all([
     getTranslations(HELP_CENTRE_MESSAGES),
     channel === null ? null : supportWordsOf(channel),
@@ -32,7 +40,7 @@ export async function AskAPerson({ channel }: { readonly channel: SupportChannel
       </div>
       <div className={pageStyles.cardBody}>
         <Button asChild>
-          <Link href={ROUTES.HELP_CONTACT}>{t('ask.action')}</Link>
+          <Link href={{ pathname: ROUTES.HELP_CONTACT, query: helpOriginQuery(origin) }}>{t('ask.action')}</Link>
         </Button>
         {words === null ? null : (
           <dl className={pageStyles.fact}>

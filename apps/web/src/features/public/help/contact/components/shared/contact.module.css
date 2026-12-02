@@ -1,4 +1,4 @@
-/* S-34's card, its form and the facts a signed-in reader is shown (tasks 77, 227; artboard 04) — read by the section,
+/* S-34's card, its form, the facts that travel and *While you write* (tasks 77, 227, 236; artboard 04) — read by the section,
    the form, the topic's choices and the facts, so in `shared/` on the admission test; values through the token
    cascade (OQ-10). */
 
@@ -215,4 +215,63 @@
   margin: 0;
   font: 400 13.5px/20px var(--font-text);
   color: var(--text-muted);
+}
+
+/* The question with *While you write* beside it (task 236; artboard 04), beneath it on a narrow frame. */
+.questionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.question {
+  flex: 1 1 24rem;
+  min-inline-size: 0;
+}
+
+.while {
+  display: flex;
+  flex: 0 1 18rem;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
+}
+
+.whileList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.whileList > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.whileLink {
+  font: 500 14px/20px var(--font-text);
+  color: var(--accent);
+}
+
+.whileMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font: 400 12.5px/18px var(--font-text);
+  color: var(--text-muted);
+}
+
+.footActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
 }

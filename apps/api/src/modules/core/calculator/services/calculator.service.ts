@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ItemsRefusedError } from '@api/app/filters/items-refused.error';
 import { refusalWords } from '@api/app/filters/refusal-words';
 import { requestLocale } from '@api/infrastructure/persistence/request-context';
+import { ReportNotFoundError } from '@api/modules/core/disclosure/errors/report.errors';
 import type { ScopeTotal } from '../domain/scope-total';
 import type { CalcRun, StoredCalcRun } from '../models/calc-run.model';
 import type { CalcSource, CalcSourceKey } from '../models/calc-source.model';
@@ -13,6 +14,7 @@ import { ReadCalcFigures } from '../use-cases/read-calc-figures.use-case';
 import { ReadCalcRun } from '../use-cases/read-calc-run.use-case';
 import { ReadCalcSources } from '../use-cases/read-calc-sources.use-case';
 import { ReadCalculator } from '../use-cases/read-calculator.use-case';
+import { ReadReportFactorSet } from '../use-cases/read-report-factor-set.use-case';
 import { RecordCalcRun } from '../use-cases/record-calc-run.use-case';
 import { RemoveCalcSource } from '../use-cases/remove-calc-source.use-case';
 import { RestoreFigure } from '../use-cases/restore-figure.use-case';
@@ -37,7 +39,15 @@ export class CalculatorService {
     private readonly restoreFigure: RestoreFigure,
     private readonly explainFigure: ExplainFigure,
     private readonly readFigures: ReadCalcFigures,
+    private readonly readFactorSet: ReadReportFactorSet,
   ) {}
+
+  /** The set a report's figures use (task 236) — refused as not found for a report the tenant cannot read. */
+  async factorSet(query: { readonly reportId: string }): Promise<FactorSet | null> {
+    const read = await this.readFactorSet.execute(query);
+    if (read === null) throw new ReportNotFoundError();
+    return read.factorSet;
+  }
 
   figures(query: { readonly reportId: string }): ReturnType<ReadCalcFigures['execute']> {
     return this.readFigures.execute(query);

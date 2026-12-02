@@ -2602,7 +2602,7 @@
         },
         "collect": {
           "heading": "What we keep",
-          "body": "<ul><li><strong>Your account:</strong> your name, your email address, the language you chose, and your password, kept only as a cryptographic fingerprint we cannot read back.</li><li><strong>How you sign in:</strong> if you sign in with Google or Microsoft, your account’s identifier with that provider; if you turn on two-step sign-in, its secret, kept encrypted.</li><li><strong>Your organisations:</strong> which organisations you belong to, and in what role.</li><li><strong>Activity:</strong> when you signed in, failed sign-in attempts and the internet address they came from, to protect accounts; and who changed each value in a report, and when.</li><li><strong>Notifications:</strong> which messages we sent you, on which channel, and whether they arrived.</li><li><strong>Your answer to the cookie notice:</strong> which version of the cookie policy you were shown and when, and your account if you were signed in.</li><li><strong>Requests you send to support:</strong> the name and the email address we reply to, your organisation if you write signed in, the topic, your question and the language of the reply.</li></ul>"
+          "body": "<ul><li><strong>Your account:</strong> your name, your email address, the language you chose, and your password, kept only as a cryptographic fingerprint we cannot read back.</li><li><strong>How you sign in:</strong> if you sign in with Google or Microsoft, your account’s identifier with that provider; if you turn on two-step sign-in, its secret, kept encrypted.</li><li><strong>Your organisations:</strong> which organisations you belong to, and in what role.</li><li><strong>Activity:</strong> when you signed in, failed sign-in attempts and the internet address they came from, to protect accounts; and who changed each value in a report, and when.</li><li><strong>Notifications:</strong> which messages we sent you, on which channel, and whether they arrived.</li><li><strong>Your answer to the cookie notice:</strong> which version of the cookie policy you were shown and when, and your account if you were signed in.</li><li><strong>Requests you send to support:</strong> the name and the email address we reply to, your organisation and your role in it if you write signed in, and the report and section you name with the taxonomy version and emission factor set the report uses; the topic, your question, the language of the reply, the language of the interface and your browser’s name, version and operating system. We email you a copy of your message.</li></ul>"
         },
         "purposes": {
           "heading": "Why we use it, and on what basis",
@@ -2715,7 +2715,8 @@
         "resetAddress": "The address you asked to reset a password for, so that you do not type it again.",
         "dismissedNotes": "The notes in your report you have hidden, so that they do not come back while you work.",
         "autosave": "Report answers not yet sent, so that they are not lost if you lose your connection.",
-        "consoleSidebar": "On the EasyESG team console: whether you folded the side navigation, so that you find it as you left it."
+        "consoleSidebar": "On the EasyESG team console: whether you folded the side navigation, so that you find it as you left it.",
+        "supportDraft": "A request to support you are writing, so that it is not lost if you leave before sending it. It is deleted once sent."
       },
       "summary": "<ul><li>The site keeps only what it needs to work in your browser: your sign-in, the language you chose and the steps of a sign-in in progress.</li><li>We use no statistics, advertising or third-party cookies.</li><li>There is nothing optional to turn on or off; we keep a record that we told you, for 12 months. If you delete them, you are signed out.</li></ul>"
     },
@@ -2986,9 +2987,10 @@
         }
       },
       "module": {
-        "label": "Module",
-        "help": "If the question is about one module of the report, choose it, so it reaches someone who knows it.",
-        "none": "Not about a particular module"
+        "label": "Section",
+        "help": "If you know which section of the report it is about, choose it, so it reaches someone who knows it.",
+        "none": "Not about a particular section",
+        "option": "{code} · {name}"
       },
       "question": {
         "label": "Your question",
@@ -3019,9 +3021,15 @@
         "heading": "Sent with your message, so you do not have to describe it",
         "name": "Name",
         "email": "The reply goes to",
-        "organization": "Organisation"
+        "organization": "Organisation",
+        "role": "Role",
+        "report": "Report",
+        "taxonomy": "Taxonomy version",
+        "factorSet": "Factor set",
+        "interface": "Interface",
+        "browser": "Browser"
       },
-      "promise": "We reply by email, and the reply carries the request’s reference.",
+      "promise": "We reply by email, and the reply carries the request’s reference. You also get a copy of your message, and answering it reaches support.",
       "summaryTitle": "A few fields need attention before the request can be sent",
       "submit": "Send to support",
       "refused": "The request was not sent",
@@ -3044,7 +3052,29 @@
         "title": "When you will hear back",
         "body": "Support answers within {within}. Sent now, you can expect a reply {when}.",
         "when": "{day, select, today {today by {time}} tomorrow {tomorrow by {time}} week {by {weekday}, {time}} other {by {date}, {time}}}"
-      }
+      },
+      "report": {
+        "label": "Report",
+        "help": "If the question is about one of your reports, choose it, so support sees what you see.",
+        "none": "Not about a particular report",
+        "option": "{entity} · {year}"
+      },
+      "whileYouWrite": {
+        "heading": "While you write",
+        "lede": "{count, plural, one {One answer matches what you wrote.} other {# answers match what you wrote.}} Send anyway if they miss the point.",
+        "share": "answers {share}% of askers"
+      },
+      "draft": {
+        "autosaved": "Kept in this browser as you write · you can leave and come back",
+        "save": "Save as draft",
+        "saved": "Draft saved in this browser. It is here when you come back, until you send it.",
+        "refused": {
+          "title": "The draft was not kept",
+          "body": "This browser would not keep it, so your question is only on this page. Copy it before you leave, or send it now."
+        },
+        "restored": "Your unsent request was restored as you left it."
+      },
+      "copy": "A copy is on its way to {email}; answering it adds to this request."
     },
     "language": {
       "label": "Help content language",

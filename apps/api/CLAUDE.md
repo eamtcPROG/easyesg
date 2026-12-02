@@ -219,6 +219,15 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   A-24's two routes are the realm's, A-21's shape — `AdminPlatformStatusController` under `platform_status.publish`, the
   operations role's, its store reading `config.entry_*` and publishing with the revision read (§12.5.6's task-233 row).
   The wall clock the expected reply counts by is `@easyesg/i18n`'s `instantOfWallClock` since, which A-24 shares.
+  **Since task 236 a request carries its context** (§12.5.6's task-236 row): a member's report — read through
+  `REPORT_CONTEXTS` (`contracts/report-context.port.ts`), which `core/calculator` provides on the request's own tenant
+  transaction, so another organization's report is 404 `not-found` and nothing is recorded — its entity, year, taxonomy
+  version and factor set (`ReadReportFactorSet`, the latest run's pin else the set in force, served too as
+  `GET /reports/{id}/factor-set`), the member's role, the interface's negotiated locale and the browser's summary, each
+  kept as sent on `identity.support_request`; and **the sender is mailed a copy**, `platform.support_request_copy`,
+  mandatory and an address notice, from its own outbox row (`support.request_copy`) on the same transaction, in the
+  reply language, Reply-To the mailbox in force at the send. Both mails read one parameter set, `supportMailParams`, so
+  what support reads and what the sender reads cannot differ.
 - **The help centre's downloads** (`platform/content`; task 234): the `help_download` artefact — not one of A-03's
   kinds, so the seed is its one publisher — per locale a title, a format, a PDF's pages and a committed file in
   `config/downloads/` by name and digest, read whole or not at all and refused at publication where the file's digest

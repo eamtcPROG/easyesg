@@ -30,6 +30,15 @@ export interface ServedHelpArticle {
 }
 
 /**
+ * An article as the library lists it (task 236): served in the language asked for, with its votes this month as a reader
+ * may see them — both `null` below the month's twenty (§12.5.6's task-231 row (3)).
+ */
+export interface ListedHelpArticle {
+  readonly article: ServedItem<HelpArticle, HelpArticleText>;
+  readonly votes: ShownVotes;
+}
+
+/**
  * UC-180's and UC-181's reads, and the home's plan copy (task 76; FR-61, FR-64, FR-204; `architecture.md` §12.5.6's
  * task-76 row (1), (4)) — what a reader with no session is shown in the language they asked for.
  *
@@ -54,10 +63,10 @@ export class ContentService {
     return items;
   }
 
-  helpArticles(input: { readonly locale: Locale }): readonly ServedItem<HelpArticle, HelpArticleText>[] {
+  helpArticles(input: { readonly locale: Locale }): Promise<readonly ListedHelpArticle[]> {
     const { items } = this.published.helpArticles(input);
     this.report({ kind: CONTENT_KIND.HELP_ARTICLE, shown: items, locale: input.locale });
-    return items;
+    return this.listed(items);
   }
 
   helpArticle(input: { readonly key: string; readonly locale: Locale }): ServedHelpArticle {
@@ -108,14 +117,20 @@ export class ContentService {
    * Chișinău, most first, at most five, each as the library serves it in the language asked for — and reported like any
    * library item shown, since it is one.
    */
-  async mostRead(input: { readonly locale: Locale }): Promise<readonly ServedItem<HelpArticle, HelpArticleText>[]> {
+  async mostRead(input: { readonly locale: Locale }): Promise<readonly ListedHelpArticle[]> {
     const counted = await this.readings.countedSince({
       from: mostReadFrom({ today: this.readings.today(), days: MOST_READ_DAYS }),
     });
     const { items } = this.published.helpArticles(input);
     const shown = mostRead({ counted, library: items, limit: MOST_READ_LIMIT });
     this.report({ kind: CONTENT_KIND.HELP_ARTICLE, shown, locale: input.locale });
-    return shown;
+    return this.listed(shown);
+  }
+
+  /** Each article beside its votes this month, read for the whole list at once (task 236). */
+  private async listed(items: readonly ServedItem<HelpArticle, HelpArticleText>[]): Promise<readonly ListedHelpArticle[]> {
+    const votes = await this.votes.shownFor({ keys: items.map((item) => item.key) });
+    return items.map((article) => ({ article, votes: votes.get(article.key) ?? { yes: null, votes: null } }));
   }
 
   /**
