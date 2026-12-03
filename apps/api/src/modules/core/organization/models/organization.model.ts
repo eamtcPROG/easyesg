@@ -11,10 +11,11 @@
  * **This is the axis the database owns, and its twin is the axis the database must not own.** §7.2
  * splits FR-14 in two: the kind of edge is the shape of a graph and does not move with the
  * commercial model, so a fixed set is right and a CHECK enforces it. The *organization type* —
- * `direct_sme` at MVP, Advisor, Buyer and Licensee later — is NFR-9's axis, which requires a fourth
- * value to arrive with **zero schema migrations**, so it is a configuration key and appears in this
- * file nowhere. Writing it here as a fourth `as const` would be the migration NFR-9 forbids, spelled
- * as a constant.
+ * `direct_sme` and, since task 116.1, `advisor` — is NFR-9's axis, which requires a fourth value to
+ * arrive with **zero schema migrations**, so the set an organization may take is a configuration key
+ * read at request time (`OrganizationVocabulary.relationshipTypes`), never this file's.
+ * `ORGANIZATION_TYPE` below names only the types the code gives a behaviour of their own — it admits
+ * nothing.
  */
 export const ORG_RELATIONSHIP_KIND = {
   PARENT: 'parent',
@@ -24,6 +25,21 @@ export const ORG_RELATIONSHIP_KIND = {
 
 export type OrgRelationshipKind =
   (typeof ORG_RELATIONSHIP_KIND)[keyof typeof ORG_RELATIONSHIP_KIND];
+
+/**
+ * The organization types this code gives a behaviour of their own (task 116; FR-13, FR-190; §12.5.6's task-182
+ * identity and organization row, 182/8).
+ *
+ * **Not the vocabulary.** Which types an organization may be created with is the registered
+ * `organization_relationship_type` artefact, so a fourth type arrives as data (NFR-9). These are the keys a branch
+ * needs to spell: `direct_sme` is what an omitted type means and the one type founded with its first reporting entity;
+ * `advisor` holds no reports (FR-190 behaviour 4). A registered type named here nowhere behaves as any type that is not
+ * a direct SME.
+ */
+export const ORGANIZATION_TYPE = {
+  DIRECT_SME: 'direct_sme',
+  ADVISOR: 'advisor',
+} as const;
 
 /**
  * FR-15's profile — **the account**, since task 177: its name, its country and how the platform reaches it.
@@ -39,6 +55,12 @@ export interface Organization {
   readonly id: string;
   /** The account's name, shown to its members; the first reporting entity takes it at founding (task 175). */
   readonly name: string;
+  /**
+   * A key of the registered `organization_relationship_type` vocabulary, set at creation and never changed (182/8) —
+   * `direct_sme` for every organization founded before task 116.4. A string rather than `ORGANIZATION_TYPE`'s union,
+   * because a type registered later is a valid value no union written today can name.
+   */
+  readonly type: string;
   /**
    * ISO 3166-1 alpha-2, upper case. It selects the legal-form and activity vocabularies the organization's entities
    * are held to (§7.2) — an account setting, not a line of an address, which is each entity's since task 177.
@@ -89,6 +111,8 @@ export interface OrganizationChangeAttribution {
  */
 export interface NewOrganization {
   readonly name: string;
+  /** Already admitted against the registered vocabulary, an omitted one resolved to `direct_sme` (task 116.4). */
+  readonly type: string;
   readonly countryCode: string;
   readonly contactEmail: string | null;
   readonly contactPhone: string | null;

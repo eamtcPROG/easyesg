@@ -42,6 +42,21 @@ export class CreateOrganizationRequestDto {
   countryCode!: string;
 
   @ApiPropertyOptional({
+    example: 'advisor',
+    maxLength: 64,
+    description:
+      'The organization’s type, a key of the registered organization-type vocabulary — direct_sme for a company that ' +
+      'reports, advisor for a firm that reports on its clients’ behalf and holds no reports of its own. Omitted means ' +
+      'direct_sme. A type the vocabulary does not register is refused with validation-failed. Only a direct SME is ' +
+      'founded with its first reporting entity; the creator is the organization’s administrator whatever its type.',
+  })
+  @IsOptional()
+  @IsString()
+  @Length(1, 64)
+  @Matches(/^[a-z][a-z0-9_]*$/u)
+  type?: string;
+
+  @ApiPropertyOptional({
     format: 'email',
     maxLength: 320,
     description: 'Where the platform writes to about this organization. Distinct from the billing contact (FR-106).',

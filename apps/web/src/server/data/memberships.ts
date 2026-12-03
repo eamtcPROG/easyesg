@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { MEMBERSHIP_ROLE, administersOrganization, type AccountMembership } from '@easyesg/contracts';
+import { MEMBERSHIP_ROLE, ORGANIZATION_TYPE, administersOrganization, type AccountMembership } from '@easyesg/contracts';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { api } from '../api/api-client';
 
@@ -79,3 +79,12 @@ export const mayWrite = (membership: AccountMembership | null): boolean =>
  */
 export const mayAdminister = (membership: AccountMembership | null): boolean =>
   administersOrganization(membership?.role);
+
+/**
+ * Whether this membership's organization is an advisory firm (task 116.5) — which holds no reports, lands on its
+ * *Clients* entry rather than S-05's overview, and draws `FIRM_SECTIONS` as its tier. Beside `mayAdminister` for its
+ * reason, and like it presentation only: the api refuses a firm a reporting entity or a period whatever this answers.
+ * `null` reads as not.
+ */
+export const isFirm = (membership: AccountMembership | null): boolean =>
+  membership?.organizationType === ORGANIZATION_TYPE.ADVISOR;

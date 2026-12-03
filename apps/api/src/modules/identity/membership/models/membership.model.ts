@@ -134,6 +134,11 @@ export interface AccountMembership {
   readonly membershipId: string;
   readonly organizationId: string;
   readonly organizationName: string;
+  /**
+   * The organization's type, a key of the registered `organization_relationship_type` vocabulary (task 116.4) — read
+   * here so every screen knows an advisor firm from a company without a read of its own (task 116.5).
+   */
+  readonly organizationType: string;
   readonly role: MembershipRole;
   readonly joinedAt: Date;
 }

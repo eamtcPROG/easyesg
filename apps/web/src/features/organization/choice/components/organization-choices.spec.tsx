@@ -28,6 +28,7 @@ const membership = (organizationId: string, organizationName: string, role: Acco
     id: `m-${organizationId}`,
     organizationId,
     organizationName,
+    organizationType: 'direct_sme',
     role,
     joinedAt: 1_787_000_000_000,
     active: false,

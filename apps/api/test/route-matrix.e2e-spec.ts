@@ -154,6 +154,23 @@ const TENANT_ROUTES = Object.entries(SURFACE).filter(
 );
 
 /**
+ * **The firm's reads, refused to this file's administrator inside the route** (task 116; 182/147). This file's
+ * organization is a company, and a firm-side route refuses any organization that is not an advisory firm with the
+ * guard's own `insufficient-role` — so where the request reaches the use case, the administrator the guard admitted
+ * reads as refused, and nothing in the response can tell the two apart. The two named here are the firm-side routes
+ * whose request carries nothing validated before the use case; the others refuse the matrix's empty body or invented
+ * id first, and read as admitted like any route. **A firm's administrator is admitted to both** in
+ * `advisor-relationship.e2e-spec.ts`, which is where the guard's admission of them is proved.
+ */
+const REFUSED_TO_A_COMPANY = new Set(['GET /advisor/clients', 'GET /advisor/staff']);
+
+/** What `actor` should meet at `route`: the declaration's answer, but for a company's administrator at a firm's read. */
+const expectedAt = (route: string, permission: Permission, actor: ActorName): string =>
+  actor === ACTOR.ADMINISTRATOR && REFUSED_TO_A_COMPANY.has(route)
+    ? ProblemType.InsufficientRole
+    : expectedFor(permission, actor);
+
+/**
  * The five ways the guard chain refuses on the tenant surface — the fourth since task 155, the fifth since task 195.
  * **A refusal missing here reads as admission**, which is how task 195's first run met it: every request the guard
  * refused its owing actor was classified `admitted`, so a new refusal must be added in the change that adds it.
@@ -398,9 +415,16 @@ describe('the permission matrix reaches every route (task 28.2, actors.md §5)',
     });
   });
 
+  it('names only routes the surface holds, each an administrator\'s, as a company\'s refused reads', () => {
+    const surface = new Map(TENANT_ROUTES);
+    for (const route of REFUSED_TO_A_COMPANY) {
+      expect(surface.get(route)).toBe(`${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`);
+    }
+  });
+
   describe.each(Object.values(ACTOR))('%s', (actor) => {
     it.each(TENANT_ROUTES)('%s', async (route, permission) => {
-      await expect(outcomeOf(route, actor)).resolves.toBe(expectedFor(permission, actor));
+      await expect(outcomeOf(route, actor)).resolves.toBe(expectedAt(route, permission, actor));
     });
   });
 });

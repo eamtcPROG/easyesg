@@ -72,7 +72,9 @@ test('a member of nothing founds an organization and lands in it (UC-49, D-1)', 
   await expect(page.getByLabel('Țara', { exact: true })).toHaveText(/Republica Moldova/);
 
   // Task 177: the screen says what the act creates — the team's account, and its first company.
-  await expect(page.getByText('Odată cu ea creăm și prima companie', { exact: false })).toBeVisible();
+  await expect(page.getByText('o creăm odată cu ea pe prima', { exact: false })).toBeVisible();
+  // Task 116.5: a company is the choice already made, so a founder who reports for itself presses nothing new.
+  await expect(page.getByRole('radio', { name: 'Compania mea' })).toBeChecked();
   await page.getByLabel('Denumirea companiei').fill(name);
   await page.getByLabel(/E-mail pentru mesajele easyESG/).fill(`contact-${RUN_PREFIX}@example.md`);
   await page.getByRole('button', { name: 'Creați organizația' }).click();
@@ -123,3 +125,49 @@ test('the screen is live in all three locales', async ({ page }) => {
   await expect(page.getByLabel('Страна', { exact: true })).toHaveText(/Республика Молдова/);
 });
 
+/**
+ * An advisory firm founded from S-04 (task 116.5; FR-190, 182/8) and what it lands on (§12.5.6's task-116 row (8)):
+ * S-41, the request form, as its *Clients* entry — never S-05, which a firm holding no report has nothing to show on —
+ * and S-16 with the *Clients* column (116.6), its founder entering every client. A request to an address that names
+ * nothing answers as one that does (182/145), which is the one outcome a browser can see without a second tenant.
+ */
+test('an advisory firm is founded, lands on its request form, and asks a client in three locales (116.5, 116.7)', async ({
+  page,
+}) => {
+  await arriveAtCreateOrganization(page, 'firm');
+  const name = `${RUN_PREFIX} Consultanță`;
+
+  await page.getByRole('radio', { name: 'O firmă de consultanță' }).check();
+  // The field asks for the firm's name, and the reassurance says no company is created with it.
+  await page.getByLabel('Denumirea firmei').fill(name);
+  await expect(page.getByText('cereți acces fiecărui client', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Creați organizația' }).click();
+
+  await page.waitForURL('**/clients/request');
+  await expect(page.getByRole('heading', { name: 'Cereți acces unui client', level: 1 })).toBeVisible();
+  await expect(page.getByRole('banner').getByText(name)).toBeVisible();
+  // The band leads with *Clients* and offers no reports.
+  const sections = page.getByRole('navigation', { name: 'Secțiunile organizației' });
+  await expect(sections.getByRole('link', { name: 'Clienți' })).toHaveAttribute('aria-current', 'page');
+  await expect(sections.getByRole('link', { name: 'Rapoarte' })).toHaveCount(0);
+
+  await page.getByLabel('E-mailul administratorului clientului').fill(`${RUN_PREFIX}-nobody@example.md`);
+  await page.getByRole('button', { name: 'Trimiteți cererea' }).click();
+  await expect(page.getByText('Cererea a fost trimisă')).toBeVisible();
+  await expect(page.getByLabel('E-mailul administratorului clientului')).toHaveValue('');
+
+  // S-05 is not a firm's: its address leads to the request form.
+  await page.goto('/home');
+  await page.waitForURL('**/clients/request');
+
+  // S-16: the founder enters every client, and no reminder is offered to a firm.
+  await page.goto('/organization/users');
+  await expect(page.getByRole('columnheader', { name: 'Clienți' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Toți clienții activi' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Trimiteți un memento' })).toHaveCount(0);
+
+  await page.goto('/en/clients/request');
+  await expect(page.getByRole('heading', { name: 'Ask a client for access', level: 1 })).toBeVisible();
+  await page.goto('/ru/clients/request');
+  await expect(page.getByRole('heading', { name: 'Запросить доступ у клиента', level: 1 })).toBeVisible();
+});

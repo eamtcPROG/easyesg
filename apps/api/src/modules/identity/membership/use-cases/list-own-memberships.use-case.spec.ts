@@ -14,6 +14,7 @@ const membership = (organizationId: string, organizationName: string): AccountMe
   membershipId: `membership-${organizationId}`,
   organizationId,
   organizationName,
+  organizationType: 'direct_sme',
   role: MEMBERSHIP_ROLE.EDITOR,
   joinedAt: new Date('2026-08-01T00:00:00.000Z'),
 });

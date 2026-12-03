@@ -256,6 +256,26 @@ export type SwitchActiveOrganizationRequest =
 export type UpdateOrganizationRequest =
   components['schemas']['UpdateOrganizationProfileRequestDto'];
 export type CountryLegalForms = components['schemas']['CountryLegalFormsResponseDto'];
+
+// core — the advisor firm and its clients (task 116; FR-190 … FR-197, FR-203): the relationship's six states and the
+// organization types a screen gives a behaviour of its own, the request by address, the client's answer, the staff
+// member's client scope.
+export {
+  ORGANIZATION_TYPE,
+  RELATIONSHIP_STATE,
+  RELATIONSHIP_STATE_MIRRORS_WIRE,
+  isOrganizationType,
+  type OrganizationType,
+  type RelationshipState,
+} from './advisor';
+/** One relationship as either side reads it — the firm's list, and each answer the client gives. */
+export type AdvisorRelationship = components['schemas']['AdvisorRelationshipResponseDto'];
+export type RequestAdvisorAccessRequest = components['schemas']['RequestAdvisorAccessRequestDto'];
+export type GrantAdvisorAccessRequest = components['schemas']['GrantAdvisorAccessRequestDto'];
+export type DeclineAdvisorRequestRequest = components['schemas']['DeclineAdvisorRequestRequestDto'];
+/** The clients a staff member of the firm may reach — empty for none. */
+export type StaffScope = components['schemas']['StaffScopeResponseDto'];
+export type StaffScopeRequest = components['schemas']['StaffScopeRequestDto'];
 /** One activity code the S-13 picker offers — the key stored and the words it was chosen by
  *  (FR-17, task 30.4.1). Searched server-side: the classifier is 996 entries in three languages. */
 export type NaceCodeMatch = components['schemas']['NaceCodeResponseDto'];

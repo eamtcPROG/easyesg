@@ -12,16 +12,16 @@ every screen. Cite them; do not re-derive them.
 
 Identity, organization, periods, reports, entities, the wizard with its validation, the calculator, the notification centre and
 the profile are live, and preview and export since tasks 43 and 47, and S-12's change history since task 84, and S-29 the marketing home since task 74, and the help centre since task 77; checkout and billing are the
-nine addresses `AddressNotice` answers for — every one of them signed in, so the state's signed-out way back is drawn for no address today. What exists: 49 page routes across nine route groups,
-10 layouts, a not-found boundary, 10 route handlers, the next-intl wiring, 18 feature folders (15 built),
+nine addresses `AddressNotice` answers for — every one of them signed in, so the state's signed-out way back is drawn for no address today. What exists: 50 page routes across nine route groups,
+10 layouts, a not-found boundary, 10 route handlers, the next-intl wiring, 19 feature folders (16 built),
 5 boundary rules with fixtures, `features/identity/` on `@easyesg/ui`'s FocusShell with self-hosted
 fonts in `globals.css`, and `e2e/web/` at the repo root driving every journey in a real
 browser (`pnpm e2e:web`).
 
 **Live screens** (tasks 20 … 36; 97 … 131 for the chrome and the refactors): S-01 register and sign-in with its factor
-step and provider buttons, S-02 verify, reset and set-password, S-03 the invitation landing, S-04 create organization,
+step and provider buttons, S-02 verify, reset and set-password, S-03 the invitation landing, S-04 create organization — since task 116.5 asking the type, a company or an advisory firm, the firm founded with no reporting entity —,
 S-05 home — drawn as `EasyESG Workspace.dc.html`'s artboards since task 255: the board and its rail, the attention card with an administrator's invitations, the resume card's module strip, the table —, S-06 reports — a filed row naming the day it was filed, counting its files and downloading the latest since task 216 —, S-07 the wizard shell with autosave and the B1–B11 disclosure forms — a carried value confirmed unchanged since task 191, a computed figure rounded to the places its field is served and a share shown as a percentage since task 211, a text counted against the 32,767 characters one EFRAG template cell holds and refused at the field past it since task 259, a report on an archived entity read-only with the archive named as its cause since task 214, and since task 95 a conditional field's note naming the B1 answer that brought it and a hidden answer's notice where it stood, and since task 78 the report's scope changed on the report itself — *Add C1 – C9* beneath a Basic report's list, *Remove the Comprehensive Module* in the bar's ⋯ behind its consequence dialogue — with B1's basis for preparation shown as the scope rather than asked —, and since task 79.1 C1, the first Comprehensive form, opening with the day the module was added until it holds an answer, and C2 since 79.2, and since 79.3 C3 — each emission asked at its base and target year beside B3's figure, shown read-only, with the change sought and the change so far worked out from the answers the wizard holds — and since 79.4 … 79.9 C4 … C9, the Comprehensive Module complete: C5's and C9's ratios worked out from counts beneath the fields, and C8's benchmark exclusion from four yes/no questions drawn as the boolean cards are (`YesNoInputControl`), every step in the standard's presentation order since task 79.6, and since task 80.1 a follow-on asked after its yes appearing beneath it as the answer is stored — the step read again when an answer that governs another field on it changes (`use-follow-on-reread.ts`) — with its note naming the module its answer is in, and C3's transition plan by sector — S-39 the creation flow, asking the scope since task 78, S-13 entities, S-14
-periods, S-15 organization profile, S-16 users with, since task 50.3, its reminder panel, S-09 since task 39.1 —
+periods, S-15 organization profile, S-16 users with, since task 50.3, its reminder panel — and since task 116.6, for an advisory firm, a *Clients* column and a row action choosing each colleague's clients (`?panel=clients&person=<account>`), its reminder withdrawn —, S-41 the advisory firm's request for a client since task 116.7 — the firm's Home and its *Clients* entry until the roster S-40 (`features/advisor/`; a firm's workspace sections are `FIRM_SECTIONS`, and S-05's overview is not drawn for it) —, S-09 since task 39.1 —
 invoice lines by source and site, the monthly form, every line through the wizard's queue — and since 39.2 what they
 come to, each line's derivation at its own address, *use these figures in B3* and UX-44's notice, and since 39.3 UC-34's
 acts — a line's tonnes replaced with a reason on S-09, and on S-07's B3 a scope replaced, explained or put back — with,
@@ -458,7 +458,7 @@ src/
 ├─ proxy.ts        Next 16's middleware. Locale AND session — see below
 ├─ i18n/           next-intl: routing · navigation · request · formats · page (the per-page ritual)
 ├─ app/            routes only, thin. No logic, no data access
-├─ features/       18 domains, mirroring apps/api/src/modules names where one exists (`credentials` and `profile` are S-28's and S-27's)
+├─ features/       19 domains, mirroring apps/api/src/modules names where one exists (`credentials` and `profile` are S-28's and S-27's)
 │                 └─ a domain serving SEVERAL screens splits per screen — see below
 ├─ shared/         chrome owned by no single feature (GlobalTier, AccountCorner, SiteFooter), S-37's gate
 ├─ server/         server-only: session/ · api/ · sealed/ · data/ · messages/
@@ -947,7 +947,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **277 files here are Client Components**, so the three
+  **282 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

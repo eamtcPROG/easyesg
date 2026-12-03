@@ -1,0 +1,161 @@
+import type { LegalDate } from '@api/contracts/types/time';
+import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
+import type { AdvisorClientCandidate, AdvisorClientDirectory } from '../interfaces/advisor-client-directory.interface';
+import type { AdvisorRelationshipStore } from '../interfaces/advisor-relationship-store.interface';
+import type { AdvisorRequestStore } from '../interfaces/advisor-request-store.interface';
+import type { AdvisorStaffScopeStore, StaffScope } from '../interfaces/advisor-staff-scope-store.interface';
+import type { RelationshipExpiryDirectory } from '../interfaces/relationship-expiry-directory.interface';
+import {
+  OPEN_RELATIONSHIP_STATES,
+  RELATIONSHIP_STATE,
+  type AdvisorRelationship,
+} from '../models/advisor-relationship.model';
+
+/**
+ * Test doubles for `core/advisor` (task 116). **They write rather than record calls**, so a spec asserts the row as it
+ * then stands — and the relationship store's `settle` keeps the store's own guard, answering null where the row is no
+ * longer in `from`, which is what makes a race a unit case.
+ */
+
+export const FIRM_ID = '00000000-0000-0000-0000-00000000f001';
+export const CLIENT_ID = '00000000-0000-0000-0000-00000000c001';
+
+export const aRelationship = (overrides: Partial<AdvisorRelationship> = {}): AdvisorRelationship => ({
+  id: '00000000-0000-0000-0000-0000000000e1',
+  firmOrganizationId: FIRM_ID,
+  clientOrganizationId: CLIENT_ID,
+  clientName: 'Brutăria Lina',
+  state: RELATIONSHIP_STATE.PENDING,
+  entityScope: [],
+  expiresOn: null,
+  requestedBy: null,
+  declineReason: null,
+  requestedAt: new Date('2026-12-01T09:00:00.000Z'),
+  stateChangedAt: new Date('2026-12-01T09:00:00.000Z'),
+  ...overrides,
+});
+
+export class FakeAdvisorRelationshipStore implements AdvisorRelationshipStore {
+  constructor(public rows: AdvisorRelationship[] = [aRelationship()]) {}
+
+  findRelationship(id: string): Promise<AdvisorRelationship | null> {
+    return Promise.resolve(this.rows.find((row) => row.id === id) ?? null);
+  }
+
+  listFirmOpen(): Promise<readonly AdvisorRelationship[]> {
+    return Promise.resolve(this.rows.filter((row) => OPEN_RELATIONSHIP_STATES.includes(row.state)));
+  }
+
+  settle(input: Parameters<AdvisorRelationshipStore['settle']>[0]): Promise<AdvisorRelationship | null> {
+    const index = this.rows.findIndex((row) => row.id === input.id);
+    if (index < 0 || !input.from.includes(this.rows[index].state)) return Promise.resolve(null);
+    const settled: AdvisorRelationship = {
+      ...this.rows[index],
+      state: input.to,
+      ...(input.grant === undefined
+        ? {}
+        : {
+            entityScope: input.grant.entityScope,
+            expiresOn: input.grant.expiresOn,
+            clientName: input.grant.clientName,
+          }),
+      ...(input.declineReason === undefined ? {} : { declineReason: input.declineReason }),
+    };
+    this.rows[index] = settled;
+    return Promise.resolve(settled);
+  }
+}
+
+/** The firm's request rows, by client: when each was created and whether it is open. */
+export class FakeAdvisorRequestStore implements AdvisorRequestStore {
+  locked = false;
+  created: { clientOrganizationId: string; clientName: string }[] = [];
+
+  constructor(
+    public existing: { clientOrganizationId: string; createdAt: Date; open: boolean }[] = [],
+    private readonly racedBy: ReadonlySet<string> = new Set(),
+  ) {}
+
+  lockFirm(): Promise<void> {
+    this.locked = true;
+    return Promise.resolve();
+  }
+
+  hasOpen(input: { readonly clientOrganizationId: string }): Promise<boolean> {
+    return Promise.resolve(
+      this.existing.some((row) => row.clientOrganizationId === input.clientOrganizationId && row.open),
+    );
+  }
+
+  lastRequestedAt(input: { readonly clientOrganizationId: string }): Promise<Date | null> {
+    const times = this.existing
+      .filter((row) => row.clientOrganizationId === input.clientOrganizationId)
+      .map((row) => row.createdAt.getTime());
+    return Promise.resolve(times.length === 0 ? null : new Date(Math.max(...times)));
+  }
+
+  countOpen(): Promise<number> {
+    return Promise.resolve(this.existing.filter((row) => row.open).length + this.created.length);
+  }
+
+  createPending(input: { readonly clientOrganizationId: string; readonly clientName: string }): Promise<boolean> {
+    if (this.racedBy.has(input.clientOrganizationId)) return Promise.resolve(false);
+    this.created.push({ clientOrganizationId: input.clientOrganizationId, clientName: input.clientName });
+    return Promise.resolve(true);
+  }
+}
+
+export class FakeAdvisorClientDirectory implements AdvisorClientDirectory {
+  asked: string[] = [];
+
+  constructor(private readonly byEmail: Readonly<Record<string, readonly AdvisorClientCandidate[]>> = {}) {}
+
+  administeredBy(input: { readonly email: string }): Promise<readonly AdvisorClientCandidate[]> {
+    this.asked.push(input.email);
+    return Promise.resolve(this.byEmail[input.email] ?? []);
+  }
+}
+
+export class FakeAdvisorStaffScopeStore implements AdvisorStaffScopeStore {
+  constructor(
+    private readonly roles: Readonly<Record<string, MembershipRole>> = {},
+    public scopes: Record<string, readonly string[]> = {},
+  ) {}
+
+  memberRole(input: { readonly accountId: string }): Promise<MembershipRole | null> {
+    return Promise.resolve(this.roles[input.accountId] ?? null);
+  }
+
+  clientsOf(input: { readonly accountId: string }): Promise<readonly string[]> {
+    return Promise.resolve(this.scopes[input.accountId] ?? []);
+  }
+
+  allScopes(): Promise<readonly StaffScope[]> {
+    return Promise.resolve(
+      Object.entries(this.scopes)
+        .filter(([, clients]) => clients.length > 0)
+        .map(([accountId, clientOrganizationIds]) => ({ accountId, clientOrganizationIds })),
+    );
+  }
+
+  replace(input: { readonly accountId: string; readonly clientOrganizationIds: readonly string[] }): Promise<void> {
+    this.scopes[input.accountId] = [...input.clientOrganizationIds];
+    return Promise.resolve();
+  }
+}
+
+export class FakeRelationshipExpiryDirectory implements RelationshipExpiryDirectory {
+  expired: string[] = [];
+
+  constructor(public active: { id: string; expiresOn: LegalDate }[] = []) {}
+
+  activeWithExpiry(): Promise<readonly { readonly id: string; readonly expiresOn: LegalDate }[]> {
+    return Promise.resolve(this.active.filter((row) => !this.expired.includes(row.id)));
+  }
+
+  expire(ids: readonly string[]): Promise<number> {
+    const moving = ids.filter((id) => !this.expired.includes(id));
+    this.expired.push(...moving);
+    return Promise.resolve(moving.length);
+  }
+}

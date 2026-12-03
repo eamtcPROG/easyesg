@@ -79,6 +79,8 @@ export const NOTICE_REGION = {
   INVITE: 'invite',
   /** The reminder dialogue (task 50.3; a dialogue since 28 Sep 2026), above the form it refused. */
   REMIND: 'remind',
+  /** A colleague's clients (task 116.6), above the choice it refused. */
+  CLIENTS: 'clients',
 } as const;
 
 export type NoticeRegion = (typeof NOTICE_REGION)[keyof typeof NOTICE_REGION];
@@ -87,6 +89,7 @@ export type NoticeRegion = (typeof NOTICE_REGION)[keyof typeof NOTICE_REGION];
 export const PANEL_NOTICE_REGION: Readonly<Record<AccessPanel, NoticeRegion>> = {
   [ACCESS_PANEL.INVITE]: NOTICE_REGION.INVITE,
   [ACCESS_PANEL.REMIND]: NOTICE_REGION.REMIND,
+  [ACCESS_PANEL.CLIENTS]: NOTICE_REGION.CLIENTS,
 };
 
 /** A notice and the region that renders it. */

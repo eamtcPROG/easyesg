@@ -457,6 +457,20 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /support-access/:requestId/decline': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /support-access/:requestId/end': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
 
+  // ── The advisor relationship (task 116; FR-191 … FR-197). The Organization Administrator's on both sides: the
+  // Advisor Administrator is an advisor organization's (D-1, 182/2), and a client's grant, decline and revocation are its
+  // administrator's (UC-201 … UC-203). Which side may act is the use case's — a client acting for the firm, or a firm
+  // that is not an advisor, is refused `insufficient-role` inside the route, past this gate.
+  'GET /advisor/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor/clients/:relationshipId/end': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /advisor/staff': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /advisor/staff/:accountId/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'PUT /advisor/staff/:accountId/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor-access/:relationshipId/grant': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor-access/:relationshipId/decline': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor-access/:relationshipId/revoke': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+
   // ── Founding an organization, and the vocabulary the founding form is built from (UC-49).
   // `account`, not `role`, for `GET /memberships`' reason exactly: S-04's caller is a verified
   // account with **no** memberships, and `@RequiresRole` refuses the member-of-nothing this route

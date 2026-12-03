@@ -186,6 +186,12 @@
     },
     "ticket-reference-unknown": {
       "title": "Unknown reference"
+    },
+    "organization-holds-no-reports": {
+      "title": "Organization holds no reports"
+    },
+    "advisor-requests-unavailable": {
+      "title": "Advisor requests unavailable"
     }
   },
   "validation": {
@@ -339,7 +345,9 @@
   "core": {
     "organization": {
       "country_not_supported": "The platform does not operate in the country you chose yet, so the organization was not created. Choose one of the countries offered, or write to us if you need another one.",
-      "not_found": "The active organization could not be found, so its details were not shown. Refresh the page, and if it happens again choose another organization from the switcher."
+      "not_found": "The active organization could not be found, so its details were not shown. Refresh the page, and if it happens again choose another organization from the switcher.",
+      "type_not_registered": "The organization type chosen is not one the platform offers, so the organization was not created. Choose one of the types the form offers, then try again.",
+      "holds_no_reports": "This organization is an advisory firm, which reports inside its clients’ organizations, so it cannot hold reporting entities or periods of its own. Enter the client’s organization from the switcher and work there."
     },
     "entity": {
       "not_found": "That entity does not exist in this organization, so it could not be shown. Refresh the list to see the entities that do.",
@@ -636,6 +644,17 @@
         }
       },
       "activity": "{code} · {label}"
+    },
+    "advisor": {
+      "relationship_not_found": "Your organization is not part of that advisor relationship, so nothing was changed. Open the list of advisor firms again and choose from it.",
+      "state_conflict": "That advisor relationship has already moved on — it was answered, ended or has expired — so nothing was changed. Reload the page to see where it stands now.",
+      "expiry_before_today": "The last day you chose has already passed, so access was not granted. Choose today or a later day, or leave the end date empty.",
+      "grant_invalid": "One of the reporting entities you chose does not belong to your organization, or the end date is not a real day, so access was not granted. Choose again from your own entities and check the date.",
+      "relationship_open": "Your firm already has a waiting or granted request with that organization, so no new one was sent. Wait for its answer, or see it in your client list.",
+      "request_throttled": "Your firm asked that organization very recently, so this request was not sent. Try again after a day has passed.",
+      "requests_unavailable": "Requests to new clients cannot be checked right now, so nothing was sent. Try again later; if it keeps happening, contact support.",
+      "staff_scope_administrator": "This person administers your firm and can already work for every client, so no client list was set. Choose a colleague without the administrator role.",
+      "staff_scope_invalid": "One of the clients you chose has no waiting or granted request with your firm, so the list was not saved. Choose only from your current clients."
     }
   },
   "notification": {

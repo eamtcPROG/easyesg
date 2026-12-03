@@ -2158,7 +2158,7 @@
             }
           },
           "400": {
-            "description": "The country registers no legal-form vocabulary, so the platform does not operate there yet (problem type country-not-supported). No edit to the request will change the answer — GET /organizations/legal-forms lists the countries this route accepts.",
+            "description": "The country registers no legal-form vocabulary, so the platform does not operate there yet (problem type country-not-supported). No edit to the request will change the answer — GET /organizations/legal-forms lists the countries this route accepts. Or a type the organization-type vocabulary does not register (problem type validation-failed).",
             "content": {
               "application/problem+json": {}
             }
@@ -5535,6 +5535,551 @@
         "summary": "The export’s file, exactly as it was produced (UC-44; FR-53)",
         "tags": [
           "export"
+        ]
+      }
+    },
+    "/api/v1/advisor-access/{relationshipId}/grant": {
+      "post": {
+        "description": "Lets the firm work in the chosen reporting entities — none, if none is chosen — until the last day given, included, or with no end.",
+        "operationId": "AdvisorAccessController_grant",
+        "parameters": [
+          {
+            "name": "relationshipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantAdvisorAccessRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Granted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/AdvisorRelationshipResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An entity the organization does not hold, or a last day before today in its zone (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The organization is the firm in this relationship, not its client (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "The organization is no side of such a relationship (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The request is no longer pending (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Grant an advisor firm’s request",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/advisor-access/{relationshipId}/decline": {
+      "post": {
+        "description": "Recorded with its reason, if one is given; the firm may ask again later.",
+        "operationId": "AdvisorAccessController_decline",
+        "parameters": [
+          {
+            "name": "relationshipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeclineAdvisorRequestRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Declined.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/AdvisorRelationshipResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is the firm in this relationship, not its client (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "The organization is no side of such a relationship (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The request is no longer pending (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Decline an advisor firm’s request",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/advisor-access/{relationshipId}/revoke": {
+      "post": {
+        "description": "The firm is refused from its next request.",
+        "operationId": "AdvisorAccessController_revoke",
+        "parameters": [
+          {
+            "name": "relationshipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/AdvisorRelationshipResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is the firm in this relationship, not its client (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "The organization is no side of such a relationship (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The access is not active (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Revoke an advisor firm’s access",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/advisor/clients": {
+      "get": {
+        "description": "Every client whose request waits or whose access is granted, oldest first — what a staff scope may name.",
+        "operationId": "AdvisorClientsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The firm’s open clients.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/AdvisorRelationshipResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is not an advisor firm (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The firm’s open clients",
+        "tags": [
+          "core"
+        ]
+      },
+      "post": {
+        "description": "Asks every organization the address’s account administers. The answer is the same whether or not the address matched anything, so it cannot be used to learn which organizations exist; the organization answers the request.",
+        "operationId": "AdvisorClientsController_request",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestAdvisorAccessRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. Empty by design."
+          },
+          "400": {
+            "description": "The address is malformed (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The organization is not an advisor firm (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The firm already has a waiting or granted relationship with that organization (problem type conflict), or the plan’s client limit is reached (problem type entitlement-quota-exceeded, with limit and used).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "429": {
+            "description": "The firm asked that organization too recently (problem type rate-limited).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Requests cannot be judged right now (problem type advisor-requests-unavailable).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Ask an organization to let the firm work for it",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/advisor/clients/{relationshipId}/end": {
+      "post": {
+        "description": "The firm stops working for the organization; what its people changed there stays in its history.",
+        "operationId": "AdvisorClientsController_end",
+        "parameters": [
+          {
+            "name": "relationshipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/AdvisorRelationshipResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is the client in this relationship, not its firm (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "The organization is no side of such a relationship (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The relationship has already closed (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "End an engagement, or withdraw a waiting request",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/advisor/staff": {
+      "get": {
+        "description": "One entry per member whose clients name any; a member not listed may enter no client.",
+        "operationId": "AdvisorStaffController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The firm’s staff scopes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/StaffScopeResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is not an advisor firm (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Every staff member’s clients",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/advisor/staff/{accountId}/clients": {
+      "get": {
+        "operationId": "AdvisorStaffController_read",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The member’s clients — none until set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/StaffScopeResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is not an advisor firm (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No active member of the firm has that account (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The clients a member of the firm may enter",
+        "tags": [
+          "core"
+        ]
+      },
+      "put": {
+        "description": "Replaces the member’s clients with exactly these. Each must have a waiting or granted relationship.",
+        "operationId": "AdvisorStaffController_replace",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffScopeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The member’s clients as now set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/StaffScopeResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A client the firm has no waiting or granted relationship with (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The organization is not an advisor firm (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No active member of the firm has that account (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The member is the firm’s administrator, whom no client list limits (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Set the clients a member of the firm may enter",
+        "tags": [
+          "core"
         ]
       }
     },
@@ -13357,6 +13902,11 @@
             "type": "string",
             "description": "Shown in the organization switcher and on the home screen."
           },
+          "organizationType": {
+            "type": "string",
+            "description": "The organization’s type, a key of the registered organization-type vocabulary: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own.",
+            "example": "direct_sme"
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -13379,6 +13929,7 @@
           "id",
           "organizationId",
           "organizationName",
+          "organizationType",
           "role",
           "joinedAt",
           "active"
@@ -13696,6 +14247,11 @@
             "type": "string",
             "description": "The organization’s name — the account’s, shown to its members."
           },
+          "type": {
+            "type": "string",
+            "example": "direct_sme",
+            "description": "The organization’s type, a key of the registered organization-type vocabulary, set at creation and never changed: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own."
+          },
           "countryCode": {
             "type": "string",
             "example": "MD",
@@ -13733,6 +14289,7 @@
         "required": [
           "id",
           "name",
+          "type",
           "countryCode",
           "contactEmail",
           "contactPhone",
@@ -13753,6 +14310,12 @@
             "type": "string",
             "example": "MD",
             "description": "ISO 3166-1 alpha-2, case-insensitive and stored upper case. It is not merely an address line: it selects the legal-form vocabulary, so a country the platform does not yet register one for is refused with problem type country-not-supported. GET /organizations/legal-forms is the list of countries this accepts."
+          },
+          "type": {
+            "type": "string",
+            "example": "advisor",
+            "maxLength": 64,
+            "description": "The organization’s type, a key of the registered organization-type vocabulary — direct_sme for a company that reports, advisor for a firm that reports on its clients’ behalf and holds no reports of its own. Omitted means direct_sme. A type the vocabulary does not register is refused with validation-failed. Only a direct SME is founded with its first reporting entity; the creator is the organization’s administrator whatever its type."
           },
           "contactEmail": {
             "type": "string",
@@ -17899,6 +18462,173 @@
         },
         "required": [
           "languages"
+        ]
+      },
+      "AdvisorRelationshipResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firmOrganizationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The advisor firm."
+          },
+          "clientOrganizationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The client organization."
+          },
+          "clientName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The client’s name as copied when the firm asked and again at each grant."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "revoked",
+              "expired",
+              "declined",
+              "ended"
+            ]
+          },
+          "entityScope": {
+            "description": "The client’s reporting entities the grant covers.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "expiresOn": {
+            "nullable": true,
+            "description": "The grant’s last day, included; null for none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "declineReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the client declined, where it said."
+          },
+          "requestedAt": {
+            "type": "integer",
+            "description": "When the firm asked — epoch milliseconds."
+          },
+          "stateChangedAt": {
+            "type": "integer",
+            "description": "When the state last moved — epoch milliseconds."
+          }
+        },
+        "required": [
+          "id",
+          "firmOrganizationId",
+          "clientOrganizationId",
+          "clientName",
+          "state",
+          "entityScope",
+          "expiresOn",
+          "declineReason",
+          "requestedAt",
+          "stateChangedAt"
+        ]
+      },
+      "GrantAdvisorAccessRequestDto": {
+        "type": "object",
+        "properties": {
+          "entityIds": {
+            "maxItems": 100,
+            "description": "The organization’s reporting entities the firm may work in. Empty grants access to none.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "expiresOn": {
+            "nullable": true,
+            "description": "The last day the firm may work in the organization, included; null for no end. Not before today.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entityIds",
+          "expiresOn"
+        ]
+      },
+      "DeclineAdvisorRequestRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
+      },
+      "RequestAdvisorAccessRequestDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 320,
+            "description": "The account address of an administrator of the organization the firm asks to work for."
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "StaffScopeResponseDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientOrganizationIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "accountId",
+          "clientOrganizationIds"
+        ]
+      },
+      "StaffScopeRequestDto": {
+        "type": "object",
+        "properties": {
+          "clientOrganizationIds": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "clientOrganizationIds"
         ]
       },
       "SupportAccessReportResponseDto": {

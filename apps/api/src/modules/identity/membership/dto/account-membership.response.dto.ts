@@ -30,6 +30,14 @@ export class AccountMembershipResponseDto {
   organizationName: string;
 
   @ApiProperty({
+    description:
+      'The organization’s type, a key of the registered organization-type vocabulary: direct_sme, or advisor for a ' +
+      'firm that reports on its clients’ behalf and holds no reports of its own.',
+    example: 'direct_sme',
+  })
+  organizationType: string;
+
+  @ApiProperty({
     enum: Object.values(MEMBERSHIP_ROLE),
     description: 'The role held in THIS organization. It may differ in each of them.',
   })
@@ -52,6 +60,7 @@ export class AccountMembershipResponseDto {
     this.id = membership.membershipId;
     this.organizationId = membership.organizationId;
     this.organizationName = membership.organizationName;
+    this.organizationType = membership.organizationType;
     this.role = membership.role;
     this.joinedAt = membership.joinedAt.getTime();
     this.active = membership.active;

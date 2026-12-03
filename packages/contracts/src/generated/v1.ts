@@ -1931,6 +1931,151 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/advisor-access/{relationshipId}/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grant an advisor firm’s request
+         * @description Lets the firm work in the chosen reporting entities — none, if none is chosen — until the last day given, included, or with no end.
+         */
+        post: operations["AdvisorAccessController_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor-access/{relationshipId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline an advisor firm’s request
+         * @description Recorded with its reason, if one is given; the firm may ask again later.
+         */
+        post: operations["AdvisorAccessController_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor-access/{relationshipId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke an advisor firm’s access
+         * @description The firm is refused from its next request.
+         */
+        post: operations["AdvisorAccessController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The firm’s open clients
+         * @description Every client whose request waits or whose access is granted, oldest first — what a staff scope may name.
+         */
+        get: operations["AdvisorClientsController_list"];
+        put?: never;
+        /**
+         * Ask an organization to let the firm work for it
+         * @description Asks every organization the address’s account administers. The answer is the same whether or not the address matched anything, so it cannot be used to learn which organizations exist; the organization answers the request.
+         */
+        post: operations["AdvisorClientsController_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/clients/{relationshipId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End an engagement, or withdraw a waiting request
+         * @description The firm stops working for the organization; what its people changed there stays in its history.
+         */
+        post: operations["AdvisorClientsController_end"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every staff member’s clients
+         * @description One entry per member whose clients name any; a member not listed may enter no client.
+         */
+        get: operations["AdvisorStaffController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/staff/{accountId}/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The clients a member of the firm may enter */
+        get: operations["AdvisorStaffController_read"];
+        /**
+         * Set the clients a member of the firm may enter
+         * @description Replaces the member’s clients with exactly these. Each must have a waiting or granted relationship.
+         */
+        put: operations["AdvisorStaffController_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/support-access": {
         parameters: {
             query?: never;
@@ -4549,6 +4694,11 @@ export interface components {
             /** @description Shown in the organization switcher and on the home screen. */
             organizationName: string;
             /**
+             * @description The organization’s type, a key of the registered organization-type vocabulary: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own.
+             * @example direct_sme
+             */
+            organizationType: string;
+            /**
              * @description The role held in THIS organization. It may differ in each of them.
              * @enum {string}
              */
@@ -4713,6 +4863,11 @@ export interface components {
             /** @description The organization’s name — the account’s, shown to its members. */
             name: string;
             /**
+             * @description The organization’s type, a key of the registered organization-type vocabulary, set at creation and never changed: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own.
+             * @example direct_sme
+             */
+            type: string;
+            /**
              * @description ISO 3166-1 alpha-2, upper case.
              * @example MD
              */
@@ -4738,6 +4893,11 @@ export interface components {
              * @example MD
              */
             countryCode: string;
+            /**
+             * @description The organization’s type, a key of the registered organization-type vocabulary — direct_sme for a company that reports, advisor for a firm that reports on its clients’ behalf and holds no reports of its own. Omitted means direct_sme. A type the vocabulary does not register is refused with validation-failed. Only a direct SME is founded with its first reporting entity; the creator is the organization’s administrator whatever its type.
+             * @example advisor
+             */
+            type?: string;
             /**
              * Format: email
              * @description Where the platform writes to about this organization. Distinct from the billing contact (FR-106).
@@ -6402,6 +6562,58 @@ export interface components {
         };
         ExportLanguagesResponseDto: {
             languages: components["schemas"]["ExportLanguageDto"][];
+        };
+        AdvisorRelationshipResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The advisor firm.
+             */
+            firmOrganizationId: string;
+            /**
+             * Format: uuid
+             * @description The client organization.
+             */
+            clientOrganizationId: string;
+            /** @description The client’s name as copied when the firm asked and again at each grant. */
+            clientName: string | null;
+            /** @enum {string} */
+            state: "pending" | "active" | "revoked" | "expired" | "declined" | "ended";
+            /** @description The client’s reporting entities the grant covers. */
+            entityScope: string[];
+            /** @description The grant’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the client declined, where it said. */
+            declineReason: string | null;
+            /** @description When the firm asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+        };
+        GrantAdvisorAccessRequestDto: {
+            /** @description The organization’s reporting entities the firm may work in. Empty grants access to none. */
+            entityIds: string[];
+            /** @description The last day the firm may work in the organization, included; null for no end. Not before today. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+        };
+        DeclineAdvisorRequestRequestDto: {
+            reason?: string | null;
+        };
+        RequestAdvisorAccessRequestDto: {
+            /**
+             * Format: email
+             * @description The account address of an administrator of the organization the firm asks to work for.
+             */
+            email: string;
+        };
+        StaffScopeResponseDto: {
+            /** Format: uuid */
+            accountId: string;
+            clientOrganizationIds: string[];
+        };
+        StaffScopeRequestDto: {
+            clientOrganizationIds: string[];
         };
         SupportAccessReportResponseDto: {
             /** Format: uuid */
@@ -10007,7 +10219,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The country registers no legal-form vocabulary, so the platform does not operate there yet (problem type country-not-supported). No edit to the request will change the answer — GET /organizations/legal-forms lists the countries this route accepts. */
+            /** @description The country registers no legal-form vocabulary, so the platform does not operate there yet (problem type country-not-supported). No edit to the request will change the answer — GET /organizations/legal-forms lists the countries this route accepts. Or a type the organization-type vocabulary does not register (problem type validation-failed). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -12394,6 +12606,462 @@ export interface operations {
                 };
             };
             /** @description The export is still being produced, or failed (problem type export-file-unavailable). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorAccessController_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantAdvisorAccessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Granted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description An entity the organization does not hold, or a last day before today in its zone (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is the firm in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request is no longer pending (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorAccessController_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineAdvisorRequestRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Declined. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the firm in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request is no longer pending (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorAccessController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the firm in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The access is not active (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorClientsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The firm’s open clients. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["AdvisorRelationshipResponseDto"][];
+                    };
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorClientsController_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestAdvisorAccessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Accepted. Empty by design. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The address is malformed (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The firm already has a waiting or granted relationship with that organization (problem type conflict), or the plan’s client limit is reached (problem type entitlement-quota-exceeded, with limit and used). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The firm asked that organization too recently (problem type rate-limited). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Requests cannot be judged right now (problem type advisor-requests-unavailable). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorClientsController_end: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ended. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the client in this relationship, not its firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The relationship has already closed (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorStaffController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The firm’s staff scopes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["StaffScopeResponseDto"][];
+                    };
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorStaffController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The member’s clients — none until set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["StaffScopeResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No active member of the firm has that account (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorStaffController_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffScopeRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The member’s clients as now set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["StaffScopeResponseDto"];
+                    };
+                };
+            };
+            /** @description A client the firm has no waiting or granted relationship with (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No active member of the firm has that account (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The member is the firm’s administrator, whom no client list limits (problem type conflict). */
             409: {
                 headers: {
                     [name: string]: unknown;

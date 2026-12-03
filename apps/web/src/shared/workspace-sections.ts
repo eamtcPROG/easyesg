@@ -48,7 +48,24 @@ export const WORKSPACE_SECTIONS = [
   { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
 ] as const;
 
-export type WorkspaceSectionKey = (typeof WORKSPACE_SECTIONS)[number]['key'];
+/**
+ * An advisory firm's tier (task 116.5; `architecture.md` §12.5.6's task-116 row (8)): its clients, then the
+ * organization and its people. **A firm holds no reports**, so S-05's overview of periods, *Reports* and *Entities* are
+ * not offered — an address among them still answers from the api, which refuses a firm an entity or a period.
+ *
+ * *Clients* leads to S-41, the request form, **until task 118.1 puts the roster S-40 there**. It is not
+ * administration: S-40 will be every staff member's, and a staff member who reaches S-41 meets its own permission
+ * state, which names the firm's Administrator (`design_spec.md` S-41).
+ */
+export const FIRM_SECTIONS = [
+  { key: 'clients', href: ROUTES.CLIENT_REQUEST, administration: false },
+  { key: 'organization', href: ROUTES.ORGANIZATION, administration: true },
+  { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
+] as const;
+
+export type WorkspaceSectionKey =
+  | (typeof WORKSPACE_SECTIONS)[number]['key']
+  | (typeof FIRM_SECTIONS)[number]['key'];
 
 /** A section as one reader's tier draws it: open, or locked because their role may not open it. */
 export interface WorkspaceSection {
@@ -59,16 +76,22 @@ export interface WorkspaceSection {
 
 /**
  * The sections as a reader draws them, given whether their membership administers the organization
- * (task 173). **Computed on the server, where the membership is read**, and handed to the three
+ * (task 173), and whether that organization is an advisory firm (task 116.5). **Computed on the server, where the
+ * membership is read**, and handed to the three
  * surfaces as data — the band, the compact drawer and the account rail — so none of them holds a
  * belief about a role. `mayAdminister` answers `false` for no membership at all, so a reader whose
  * organization is unresolved sees the administration sections locked: the safe direction.
  */
-export const workspaceSectionsFor = (administers: boolean): readonly WorkspaceSection[] =>
-  WORKSPACE_SECTIONS.map(({ key, href, administration }) => ({
+export const workspaceSectionsFor = (reader: {
+  /** Whether the membership administers the organization — `mayAdminister`'s answer. */
+  readonly administers: boolean;
+  /** Whether the organization is an advisory firm — `isFirm`'s answer (task 116.5). */
+  readonly firm: boolean;
+}): readonly WorkspaceSection[] =>
+  (reader.firm ? FIRM_SECTIONS : WORKSPACE_SECTIONS).map(({ key, href, administration }) => ({
     key,
     href,
-    locked: administration && !administers,
+    locked: administration && !reader.administers,
   }));
 
 /** The address is the section's, or lies beneath it — by whole segments, so `/entitiesx` is not `/entities`. */

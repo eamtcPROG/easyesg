@@ -95,6 +95,9 @@ export const ROUTES = {
    *  It is a static sibling of `(wizard)`'s `[reportId]`, which resolves because a static segment
    *  wins over a dynamic one; verified against the build rather than assumed. */
   REPORT_NEW: '/reports/new',
+  /** S-41 — an advisory firm asks a company for access (task 116.7; UC-198). Beneath `/clients`, the roster S-40's
+   *  address once task 118.1 builds it; until then it is the firm's *Clients* entry and its landing. */
+  CLIENT_REQUEST: '/clients/request',
 } as const;
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];

@@ -306,6 +306,8 @@ const unclassifiedAuditTables = (x: Executor) =>
 const FIELD_AUDITED_TABLES = [
   'core.organization',
   'core.org_relationship',
+  // A firm's staff client scope (task 116.6): who was given which client, and by whom, is an access decision.
+  'core.advisor_staff_scope',
   'core.reporting_entity',
   'core.site',
   'core.consolidation_member',

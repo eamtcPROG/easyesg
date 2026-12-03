@@ -97,6 +97,9 @@ import { SupportRequestContext1795046400000 } from './1795046400000-support-requ
 import { SupportAttachment1795132800000 } from './1795132800000-support-attachment';
 import { SupportAccessWithRequest1795219200000 } from './1795219200000-support-access-with-request';
 import { SupportRequestStatus1795305600000 } from './1795305600000-support-request-status';
+import { OrganizationType1795392000000 } from './1795392000000-organization-type';
+import { AdvisorRelationship1795478400000 } from './1795478400000-advisor-relationship';
+import { AdvisorStaffScope1795564800000 } from './1795564800000-advisor-staff-scope';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -214,4 +217,7 @@ export const migrations = [
   SupportAttachment1795132800000,
   SupportAccessWithRequest1795219200000,
   SupportRequestStatus1795305600000,
+  OrganizationType1795392000000,
+  AdvisorRelationship1795478400000,
+  AdvisorStaffScope1795564800000,
 ];

@@ -11,13 +11,16 @@ import {
   type AccessColumnKey,
   type AccessRow,
 } from '../../../tools/access';
+import { FIRM_ARM } from '../../../tools/firm-staff';
+import { useAccess } from '../../shared/access-context';
+import { ClientsCell } from './clients-cell';
 import { PersonCell } from './person-cell';
 import { RoleCell } from './role-cell';
 import { StandingCell } from './standing-cell';
 import { RowActions } from './row-actions';
 
 /**
- * S-16's four columns and its action column.
+ * S-16's four columns and its action column — and, for an advisory firm, a fifth after the role (task 116.6).
  *
  * **The table's columns, not the screen's.** They live here rather than inline in the list because
  * they are the one part of the Index that is genuinely about *this* data — how a standing becomes a
@@ -36,6 +39,10 @@ import { RowActions } from './row-actions';
 export function useAccessColumns(): readonly DataTableColumn<AccessRow, AccessColumnKey>[] {
   const t = useTranslations(ACCESS_MESSAGES);
   const format = useFormatter();
+  // Whether the *Clients* column is drawn (task 116.6): an advisory firm's alone. The cell reads the scopes itself,
+  // so only the arm's presence is a dependency here — a changed scope re-renders the cells, not the columns.
+  const { firm } = useAccess();
+  const firmColumns = firm.arm !== FIRM_ARM.NOT_FIRM;
 
   // Memoised on the two things that can actually change it, both locale-bound. Without it the
   // array is a new object every render and `DataTable` re-renders its whole body on any state
@@ -60,6 +67,17 @@ export function useAccessColumns(): readonly DataTableColumn<AccessRow, AccessCo
         sortable: true,
         cell: (row: AccessRow) => <RoleCell row={row} />,
       },
+      // Which clients each person may enter (task 116.6; `design_spec.md` S-16's firm half). Not sortable: the order is
+      // the server's, and nothing it orders by is the scope.
+      ...(firmColumns
+        ? [
+            {
+              key: ACCESS_COLUMN.CLIENTS,
+              header: t('columns.clients'),
+              cell: (row: AccessRow) => <ClientsCell row={row} />,
+            },
+          ]
+        : []),
       {
         key: ACCESS_COLUMN.STANDING,
         header: t('columns.standing'),
@@ -84,7 +102,7 @@ export function useAccessColumns(): readonly DataTableColumn<AccessRow, AccessCo
         cell: (row: AccessRow) => <RowActions row={row} />,
       },
     ],
-    [format, t],
+    [firmColumns, format, t],
   );
 }
 

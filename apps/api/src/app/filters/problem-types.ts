@@ -110,6 +110,12 @@ export const ProblemType = {
   /** FR-20/UC-55: the entity is archived, so its master data is read-only. Its reports and exports
    *  stay retrievable, which is why this is a state refusal (409) and not a 404. */
   EntityArchived: 'entity-archived',
+  /** FR-190 behaviour 4 / task 116.1: a reporting entity or period created against an organization whose type holds
+   *  no reports — the advisor type. A state refusal (409), as `entity-archived` is, with a slug of its own because its
+   *  way out — report from the client's organization, not the firm's — is one no generic slug names (182/147). */
+  OrganizationHoldsNoReports: 'organization-holds-no-reports',
+  /** The advisor request throttle cannot be read (task 116.7; §12.5.6's task-116 row (4)). */
+  AdvisorRequestsUnavailable: 'advisor-requests-unavailable',
   /** FR-19/UC-54: `consolidated` with nothing inside the boundary. Its own slug because S-13 must
    *  name the way out — list the subsidiaries, or report on an individual basis. */
   ConsolidationBoundaryEmpty: 'consolidation-boundary-empty',

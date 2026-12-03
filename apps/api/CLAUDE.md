@@ -9,7 +9,7 @@ user-facing-text conventions. This file carries only what you need in your hands
 
 ## Current state
 
-Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 130, 131); the notification core (49) — its store since 50.1.1, each notice recorded once and each delivery a row per recipient and channel, each recipient's centre since 50.1.2, cancellation since 50.1.3, every notice the platform sends on the record since 50.1.4, its first producer through `raise()` since 50.3 (UC-175's reminder), and each person's preferences, honoured at dispatch, with FR-169's one-click unsubscribe since task 52, and NFR-106's raise-to-dispatch histogram per channel since 202.1, served by the worker alone on `METRICS_PORT` (`infrastructure/observability/`, the first instrument); the calculator (37 … 39); validation's rule set, run, findings and roll-up over `@easyesg/validation`'s interpreter (41), with NFR-87's version-pinned suite over both (201); FR-164's and FR-165's notices on the worker's first scheduled job (51.2), and the cookie banner's answers purged by its second (223), the notices NFR-109's retention has run out on by its fourth (163), and the accounts OQ-52's seven days have run out on by its fifth (200), and S-32's searches past twelve months by its sixth (232); the PDF export's job on the worker, printed by the renderer service, stored and recorded (44), and the Excel export's beside it, written into the EFRAG template the report pins through a map per template version (46); an export's request, history, file and the filed mark (47); the change trail's three reads, every entry worded (84); and the help centre's published content and the request to support (76, 77). What is not live is the last bullet of "Live, by area". `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must, `docs/build-log.md` what it cost, and `architecture.md` §12.5.6 holds the decisions. What follows is what a reader needs in hand: the foundation's guarantees, the live slices' shape, and the traps each one left — grouped by area rather than by the task that built it.
+Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 130, 131); the notification core (49) — its store since 50.1.1, each notice recorded once and each delivery a row per recipient and channel, each recipient's centre since 50.1.2, cancellation since 50.1.3, every notice the platform sends on the record since 50.1.4, its first producer through `raise()` since 50.3 (UC-175's reminder), and each person's preferences, honoured at dispatch, with FR-169's one-click unsubscribe since task 52, and NFR-106's raise-to-dispatch histogram per channel since 202.1, served by the worker alone on `METRICS_PORT` (`infrastructure/observability/`, the first instrument); the calculator (37 … 39); validation's rule set, run, findings and roll-up over `@easyesg/validation`'s interpreter (41), with NFR-87's version-pinned suite over both (201); FR-164's and FR-165's notices on the worker's first scheduled job (51.2), and the cookie banner's answers purged by its second (223), the notices NFR-109's retention has run out on by its fourth (163), and the accounts OQ-52's seven days have run out on by its fifth (200), and S-32's searches past twelve months by its sixth (232), and advisor relationships past their last day by its seventh (116); the PDF export's job on the worker, printed by the renderer service, stored and recorded (44), and the Excel export's beside it, written into the EFRAG template the report pins through a map per template version (46); an export's request, history, file and the filed mark (47); the change trail's three reads, every entry worded (84); and the help centre's published content and the request to support (76, 77). What is not live is the last bullet of "Live, by area". `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must, `docs/build-log.md` what it cost, and `architecture.md` §12.5.6 holds the decisions. What follows is what a reader needs in hand: the foundation's guarantees, the live slices' shape, and the traps each one left — grouped by area rather than by the task that built it.
 
 ### The foundation, and what each piece guarantees
 
@@ -242,13 +242,29 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   articles in force and refusing to save one that is not; and `GET /reports/{id}/field-standings?elements=`, every
   member's, answering where each element asked stands on the step that presents it, read through `ReadWizardStep` once
   per module (`core/disclosure`'s `ReadFieldStandings`, `domain/field-standing.ts`).
+- **Advisor** (`core/advisor`, with the organization's type in `core/organization`; task 116; §12.5.6's task-116 row):
+  an organization records its type (`core.organization.type`, a key of the `organization_relationship_type` artefact,
+  defaulting to `direct_sme`), and `POST /organizations` founds an `advisor` with no reporting entity, and the api refuses such an organization
+  periods or entities. **A relationship is one row both sides read** — `core.org_relationship`, owned by the firm, its
+  SELECT and UPDATE policies admitting either side and its INSERT and DELETE the firm's alone — carrying the six states
+  (`RELATIONSHIP_STATE`), the client's entity scope, the expiry as a date with its zone, and the client's name copied
+  onto it (row (9)); one open relationship per firm and client is `org_relationship_open_key`. The firm's routes are
+  `GET`/`POST /advisor/clients` — the request by an administrator's address, 202 with no body whatever it matched, judged
+  per administered organization for the open relationship, the throttle (`advisor_request_throttle`) and the quota — and
+  `POST /advisor/clients/{id}/end`; the client's are `POST /advisor-access/{id}/{grant,decline,revoke}`; a staff
+  member's client scope is `core.advisor_staff_scope`, read whole by `GET /advisor/staff` and one person's by
+  `GET`/`PUT /advisor/staff/{account}/clients`, open (pending or active) clients only. **Who may act is the use case's,
+  against the bound organization** (`act-on-relationship.ts`, `admit-firm.ts`), never a policy's. **Enterable today is
+  one function**, `domain/relationship-expiry.ts`, which the worker's nightly `advisor.relationship_expiry`
+  (00:05 Chișinău, `esg_worker` under `org_relationship_worker_*`) reads and 117.1's entry check will; nothing enters a
+  client before 117.
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).
 - **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`).
 - **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19, A-21, A-22, A-23 and A-24 (68, 70), the production edge and
   deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain
-  (116 … 121).
+  beyond the relationship (117 … 121).
 
 ### Traps and load-bearing facts, by area
 
@@ -1172,7 +1188,7 @@ src/
 ├─ app/          cross-cutting only: dto/ filters/ interceptors/ guards/ decorators/ constants/ interfaces/ messages/
 ├─ config/       ConfigService schema. Never process.env in business logic
 ├─ contracts/    the ONLY cross-context surface: ports, events/, types/
-├─ modules/      core/(9) identity/(6) billing/(13) platform/(12) — 40, plus the four context modules: 47 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
+├─ modules/      core/(10) identity/(6) billing/(13) platform/(12) — 41, plus the four context modules: 48 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
 └─ infrastructure/  persistence/ outbox/ queue/ adapters/ openapi/ observability/ configuration/ provisioning/
 ```
 

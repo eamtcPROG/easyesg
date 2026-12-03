@@ -61,6 +61,7 @@
       "home": "Acasă",
       "reports": "Rapoarte",
       "entities": "Entități",
+      "clients": "Clienți",
       "organization": "Organizația",
       "users": "Utilizatori și acces",
       "lockedNote": "(doar pentru administratorii organizației)"
@@ -608,9 +609,16 @@
     },
     "create": {
       "title": "Configurați-vă organizația",
-      "subtitle": "Organizația este contul echipei dumneavoastră în easyESG. Odată cu ea creăm și prima companie — cea despre care este raportul. Deveniți administratorul ei și puteți invita colegi imediat.",
+      "subtitle": "Organizația este contul echipei dumneavoastră în easyESG. Dacă raportați pentru propria companie, o creăm odată cu ea pe prima — cea despre care este raportul. Deveniți administratorul ei și puteți invita colegi imediat.",
+      "typeLabel": "Ce configurați?",
+      "typeCompany": "Compania mea",
+      "typeCompanyDescription": "Pregătiți raportul de sustenabilitate al propriei companii.",
+      "typeFirm": "O firmă de consultanță",
+      "typeFirmDescription": "Lucrați la rapoartele clienților, cu acordul fiecăruia. Nu se creează nicio companie: rapoartele rămân ale clienților.",
       "nameLabel": "Denumirea companiei",
       "nameHelp": "Ca în registrul de stat. Organizația și prima companie primesc amândouă această denumire; o puteți schimba ulterior la oricare dintre ele.",
+      "firmNameLabel": "Denumirea firmei",
+      "firmNameHelp": "Ca în registrul de stat. Clienții vă văd sub această denumire când le cereți acces.",
       "nameRequired": "Scrieți denumirea companiei, altfel organizația nu poate fi creată.",
       "nameTooLong": "Denumirea depășește 200 de caractere și nu poate fi salvată. Scurtați-o.",
       "countryLabel": "Țara",
@@ -624,6 +632,7 @@
       "contactPhoneHelp": "În orice format. Nu se tipărește niciodată într-un raport.",
       "contactPhoneTooLong": "Numărul depășește 40 de caractere și nu poate fi salvat. Lăsați doar numărul de telefon.",
       "oneIsEnough": "O singură organizație este de ajuns. Dacă raportați pentru mai multe companii, le adăugați pe celelalte la Entități, după ce o creați.",
+      "firmNote": "După creare, cereți acces fiecărui client după adresa de e-mail a administratorului său. Nu vedeți nimic din datele unui client până nu vă acordă acces.",
       "submit": "Creați organizația",
       "waitingForInvitation": "Așteptați o invitație? Rugați-vă administratorul să invite această adresă.",
       "problemTitle": "Organizația nu a putut fi creată",
@@ -1419,6 +1428,7 @@
       "columns": {
         "person": "Persoană",
         "role": "Rol",
+        "clients": "Clienți",
         "standing": "Situație",
         "activity": "Ultima activitate",
         "actions": "Acțiuni"
@@ -1501,8 +1511,36 @@
           "retry": "Încercați din nou"
         }
       },
+      "clients": {
+        "every": "Toți clienții activi",
+        "none": "Niciunul",
+        "unreadable": "Nu au putut fi citiți",
+        "unnamed": "Client fără denumire"
+      },
+      "clientsDialog": {
+        "heading": "Clienții lui {name}",
+        "headingAnyone": "Clienții unui coleg",
+        "intro": "Bifați clienții la care poate lucra această persoană. Fără bifă nu are acces la niciunul; administratorul firmei lucrează la toți.",
+        "legend": "Clienții firmei",
+        "waiting": "Așteaptă răspunsul clientului. Persoana poate intra după ce clientul acordă accesul.",
+        "unnamed": "Client fără denumire",
+        "cancel": "Anulați",
+        "submit": "Salvați clienții",
+        "saved": "Clienții lui {name} au fost salvați",
+        "savedBody": "Persoana poate intra doar la clienții bifați, de îndată ce aceștia au acordat accesul.",
+        "unavailable": {
+          "body": "Clienții firmei nu au putut fi citiți, așa că nu îi puteți alege acum. Reîncărcați pagina peste câteva minute."
+        },
+        "unknownPerson": {
+          "body": "Adresa nu numește un coleg din această listă căruia să-i alegeți clienții. Deschideți alegerea din rândul persoanei."
+        },
+        "noClients": {
+          "body": "Firma nu are încă niciun client. Cereți acces unui client la Clienți; după aceea îl puteți atribui colegilor aici."
+        }
+      },
       "actions": {
         "changeRole": "Rolul lui {email}",
+        "clients": "Alegeți clienții…",
         "remind": "Amintiți-i…",
         "remove": "Retrageți accesul…",
         "resend": "Retrimiteți invitația",
@@ -2471,6 +2509,39 @@
       "modules": "{done} din {counted} module finalizate",
       "outstanding": "De rezolvat: {count}",
       "unchecked": "Neverificat încă"
+    }
+  },
+  "advisor": {
+    "request": {
+      "title": "Cereți acces unui client",
+      "lede": "Scrieți adresa de e-mail a administratorului organizației clientului. Îi cerem acordul în numele firmei dumneavoastră.",
+      "emailLabel": "E-mailul administratorului clientului",
+      "emailHelp": "Adresa cu care administratorul se conectează la easyESG.",
+      "emailRequired": "Scrieți adresa administratorului clientului, altfel cererea nu poate fi trimisă.",
+      "emailInvalid": "Adresa nu are forma unei adrese de e-mail, așa că cererea nu poate fi trimisă. Verificați dacă ați scris corect, de exemplu director@companie.md.",
+      "consequences": {
+        "title": "Ce se întâmplă după trimitere",
+        "asked": "Administratorul clientului primește cererea și decide dacă vă acordă acces.",
+        "nothingUntilGranted": "Până atunci nu vedeți nimic din datele clientului.",
+        "noneUntilChosen": "Chiar și după acord, vedeți doar companiile pe care clientul le alege."
+      },
+      "submit": "Trimiteți cererea",
+      "sent": {
+        "title": "Cererea a fost trimisă",
+        "body": "Dacă adresa aparține administratorului unei companii din easyESG, acesta a primit cererea. Veți afla răspunsul când îl dă."
+      },
+      "unreachable": {
+        "title": "Cererea nu a putut fi trimisă",
+        "body": "Nu am putut ajunge la easyESG, așa că nimeni nu a primit cererea. Adresa a rămas în câmp: încercați din nou peste câteva minute."
+      },
+      "permission": {
+        "title": "Doar administratorul firmei cere acces",
+        "body": "Cererile de acces către clienți le trimite administratorul firmei dumneavoastră. Rugați-l să o facă; după acord, vă poate atribui clienții la care lucrați."
+      },
+      "notFirm": {
+        "title": "Această organizație raportează pentru sine",
+        "body": "Cererile de acces către clienți sunt ale firmelor de consultanță. Rapoartele organizației dumneavoastră se află la Rapoarte."
+      }
     }
   },
   "supportAccess": {

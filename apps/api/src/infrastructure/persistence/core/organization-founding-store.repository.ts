@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import type { OrganizationFoundingStore } from '@api/modules/core/organization/interfaces/organization-founding-store.interface';
-import type { Organization } from '@api/modules/core/organization/models/organization.model';
+import type { NewOrganization, Organization } from '@api/modules/core/organization/models/organization.model';
 import {
   MEMBERSHIP_ROLE,
   MEMBERSHIP_STATUS,
@@ -12,6 +12,7 @@ import { CORE_DATA_SOURCE } from '../data-source';
 interface OrganizationRow {
   id: string;
   name: string;
+  type: string;
   country_code: string;
   contact_email: string | null;
   contact_phone: string | null;
@@ -19,7 +20,7 @@ interface OrganizationRow {
   updated_at: Date;
 }
 
-const RETURNED_COLUMNS = `id, name, country_code, contact_email, contact_phone, created_at, updated_at`;
+const RETURNED_COLUMNS = `id, name, type, country_code, contact_email, contact_phone, created_at, updated_at`;
 
 /**
  * The `OrganizationFoundingStore` adapter — UC-49's two writes in one transaction (FR-13, D-1).
@@ -63,12 +64,8 @@ export class OrganizationFoundingStoreRepository implements OrganizationFounding
   constructor(@InjectDataSource(CORE_DATA_SOURCE) private readonly dataSource: DataSource) {}
 
   async createWithFoundingAdministrator(input: {
-    readonly organization: {
-      readonly name: string;
-      readonly countryCode: string;
-      readonly contactEmail: string | null;
-      readonly contactPhone: string | null;
-    };
+    readonly organization: NewOrganization;
+    readonly foundsFirstEntity: boolean;
     readonly founderAccountId: string;
     readonly sessionId: string;
   }): Promise<Organization> {
@@ -88,12 +85,13 @@ export class OrganizationFoundingStoreRepository implements OrganizationFounding
       await queryRunner.query('SELECT set_config($1, $2, true)', ['app.current_org', id]);
 
       const organization = (await queryRunner.query(
-        `INSERT INTO core.organization (id, name, country_code, contact_email, contact_phone)
-              VALUES ($1, $2, $3, $4, $5)
+        `INSERT INTO core.organization (id, name, type, country_code, contact_email, contact_phone)
+              VALUES ($1, $2, $3, $4, $5, $6)
            RETURNING ${RETURNED_COLUMNS}`,
         [
           id,
           input.organization.name,
+          input.organization.type,
           input.organization.countryCode,
           input.organization.contactEmail,
           input.organization.contactPhone,
@@ -115,10 +113,13 @@ export class OrganizationFoundingStoreRepository implements OrganizationFounding
       // nothing saying why; a group adds its other companies on S-13. In this transaction because an organization
       // committed without it is the state this write exists to end, and bound as the rest are, so the insert passes
       // the entity's tenant policy and the capture trigger attributes it to the founder.
-      await queryRunner.query(
-        `INSERT INTO core.reporting_entity (organization_id, name) VALUES ($1, $2)`,
-        [id, input.organization.name],
-      );
+      // Not for every type (task 116.4, 182/8): an advisor organization holds no reports, so it is founded with none.
+      if (input.foundsFirstEntity) {
+        await queryRunner.query(
+          `INSERT INTO core.reporting_entity (organization_id, name) VALUES ($1, $2)`,
+          [id, input.organization.name],
+        );
+      }
 
       // The session write, and it belongs in this transaction rather than after it: without it a
       // member of one organization who founds a second is left with two memberships and no stated
@@ -142,6 +143,7 @@ export class OrganizationFoundingStoreRepository implements OrganizationFounding
       return {
         id: row.id,
         name: row.name,
+        type: row.type,
         countryCode: row.country_code,
         contactEmail: row.contact_email,
         contactPhone: row.contact_phone,

@@ -61,6 +61,7 @@
       "home": "Home",
       "reports": "Reports",
       "entities": "Entities",
+      "clients": "Clients",
       "organization": "Organisation",
       "users": "Users & access",
       "lockedNote": "(organisation administrators only)"
@@ -608,9 +609,16 @@
     },
     "create": {
       "title": "Set up your organisation",
-      "subtitle": "Your organisation is your team’s account on easyESG. We create your first company with it — the one your report is about. You become the administrator and can invite colleagues straight away.",
+      "subtitle": "Your organisation is your team’s account on easyESG. If you report for your own company, we create it with the organisation — the one your report is about. You become the administrator and can invite colleagues straight away.",
+      "typeLabel": "What are you setting up?",
+      "typeCompany": "My company",
+      "typeCompanyDescription": "You prepare your own company’s sustainability report.",
+      "typeFirm": "An advisory firm",
+      "typeFirmDescription": "You work on your clients’ reports, with each one’s consent. No company is created: the reports stay your clients’.",
       "nameLabel": "Company name",
       "nameHelp": "As it appears in the state register. Your organisation and your first company both take this name; you can rename either later.",
+      "firmNameLabel": "Firm name",
+      "firmNameHelp": "As in the state register. Your clients see this name when you ask them for access.",
       "nameRequired": "Enter the company name, or the organisation cannot be created.",
       "nameTooLong": "The name is longer than 200 characters and cannot be saved. Shorten it.",
       "countryLabel": "Country",
@@ -624,6 +632,7 @@
       "contactPhoneHelp": "Any format. It is never printed on a report.",
       "contactPhoneTooLong": "The number is longer than 40 characters and cannot be saved. Leave only the phone number.",
       "oneIsEnough": "One organisation is enough. If you report for several companies, add the others under Entities once it exists.",
+      "firmNote": "Once it exists, ask each client for access by their administrator’s email address. You see none of a client’s data until they grant it.",
       "submit": "Create organisation",
       "waitingForInvitation": "Waiting for an invitation instead? Ask your administrator to invite this address.",
       "problemTitle": "The organisation could not be created",
@@ -1419,6 +1428,7 @@
       "columns": {
         "person": "Person",
         "role": "Role",
+        "clients": "Clients",
         "standing": "Standing",
         "activity": "Last activity",
         "actions": "Actions"
@@ -1501,8 +1511,36 @@
           "retry": "Try again"
         }
       },
+      "clients": {
+        "every": "Every active client",
+        "none": "None",
+        "unreadable": "Could not be read",
+        "unnamed": "Unnamed client"
+      },
+      "clientsDialog": {
+        "heading": "{name}’s clients",
+        "headingAnyone": "A colleague’s clients",
+        "intro": "Tick the clients this person may work on. With none ticked they can enter none; your firm’s administrator works on them all.",
+        "legend": "Your firm’s clients",
+        "waiting": "Waiting for the client’s answer. The person can enter once the client grants access.",
+        "unnamed": "Unnamed client",
+        "cancel": "Cancel",
+        "submit": "Save clients",
+        "saved": "{name}’s clients saved",
+        "savedBody": "They can enter only the ticked clients, as soon as each has granted access.",
+        "unavailable": {
+          "body": "Your firm’s clients could not be read, so you cannot choose them now. Reload the page in a few minutes."
+        },
+        "unknownPerson": {
+          "body": "This address names no colleague in this list whose clients you can choose. Open the choice from the person’s row."
+        },
+        "noClients": {
+          "body": "Your firm has no clients yet. Ask a client for access under Clients; you can then assign them to colleagues here."
+        }
+      },
       "actions": {
         "changeRole": "Role for {email}",
+        "clients": "Choose clients…",
         "remind": "Remind…",
         "remove": "Withdraw access…",
         "resend": "Send the invitation again",
@@ -2471,6 +2509,39 @@
       "modules": "{done} of {counted} modules complete",
       "outstanding": "Outstanding: {count}",
       "unchecked": "Not checked yet"
+    }
+  },
+  "advisor": {
+    "request": {
+      "title": "Ask a client for access",
+      "lede": "Enter the email address of the administrator of your client’s organisation. We ask for their consent on your firm’s behalf.",
+      "emailLabel": "Client administrator’s email",
+      "emailHelp": "The address the administrator signs in to easyESG with.",
+      "emailRequired": "Enter the client administrator’s address, or the request cannot be sent.",
+      "emailInvalid": "This is not shaped like an email address, so the request cannot be sent. Check the spelling, for example director@company.md.",
+      "consequences": {
+        "title": "What happens when you send it",
+        "asked": "The client’s administrator receives the request and decides whether to grant you access.",
+        "nothingUntilGranted": "Until then you see none of the client’s data.",
+        "noneUntilChosen": "Even once granted, you see only the companies the client chooses."
+      },
+      "submit": "Send request",
+      "sent": {
+        "title": "Request sent",
+        "body": "If the address belongs to the administrator of a company on easyESG, they have received the request. You will see their answer once they give it."
+      },
+      "unreachable": {
+        "title": "The request could not be sent",
+        "body": "We could not reach easyESG, so nobody received the request. The address is still in the field: try again in a few minutes."
+      },
+      "permission": {
+        "title": "Only your firm’s administrator asks for access",
+        "body": "Requests to clients are sent by your firm’s administrator. Ask them to send it; once it is granted, they can assign you the clients you work on."
+      },
+      "notFirm": {
+        "title": "This organisation reports for itself",
+        "body": "Requests for access to clients are for advisory firms. Your organisation’s reports are under Reports."
+      }
     }
   },
   "supportAccess": {

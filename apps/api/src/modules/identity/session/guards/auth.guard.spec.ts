@@ -248,6 +248,7 @@ describe('AuthGuard — the member’s last activity', () => {
     membershipId: 'membership-lina',
     organizationId: 'organization-lina',
     organizationName: 'Brutăria Lina',
+    organizationType: 'direct_sme',
     role: 'editor',
     joinedAt: new Date('2026-09-01T00:00:00Z'),
   } as const;

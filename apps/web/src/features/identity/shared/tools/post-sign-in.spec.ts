@@ -6,6 +6,7 @@ const membership = (organizationId: string, active = false): AccountMembership =
   id: `m-${organizationId}`,
   organizationId,
   organizationName: `Org ${organizationId}`,
+  organizationType: 'direct_sme',
   role: 'editor',
   joinedAt: 1_787_000_000_000,
   // `false` unless a case says otherwise: a session just created has chosen nothing, and among several

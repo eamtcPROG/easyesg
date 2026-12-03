@@ -12,6 +12,7 @@ import { AmbiguousBoundOrganizationError } from '@api/modules/core/organization/
 interface OrganizationRow {
   id: string;
   name: string;
+  type: string;
   country_code: string;
   contact_email: string | null;
   contact_phone: string | null;
@@ -31,7 +32,7 @@ const PATCHABLE = {
   contactPhone: 'contact_phone',
 } as const satisfies Record<keyof OrganizationProfilePatch, string>;
 
-const SELECTED_COLUMNS = `o.id, o.name, o.country_code, o.contact_email, o.contact_phone, o.created_at, o.updated_at`;
+const SELECTED_COLUMNS = `o.id, o.name, o.type, o.country_code, o.contact_email, o.contact_phone, o.created_at, o.updated_at`;
 
 /**
  * FR-15's attribution, answered from the trail that already records it (task 30.3).
@@ -67,6 +68,7 @@ const LAST_CHANGE_COLUMNS = `lc.occurred_at AS last_changed_at,
 const toOrganization = (row: OrganizationRow): Organization => ({
   id: row.id,
   name: row.name,
+  type: row.type,
   countryCode: row.country_code,
   contactEmail: row.contact_email,
   contactPhone: row.contact_phone,

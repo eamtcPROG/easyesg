@@ -10,6 +10,7 @@ import { API_OUTCOME } from '@/lib/api-outcome';
 import { sendReminderAction } from '../../../actions/actions';
 import { DEFAULT_ACCESS_VIEW, type AccessPage } from '../../../tools/access';
 import { REMINDER_ARM, type ReminderRegion } from '../../../tools/reminder';
+import { FIRM_ARM } from '../../../tools/firm-staff';
 import { seatRegion } from '../../../tools/seats';
 import { AccessNotice } from '../../board/regions/access-notice';
 import { AccessProvider } from '../../shared/access-context';
@@ -75,6 +76,7 @@ const screenWith = (reminder: ReminderRegion) => (
       page={emptyPage}
       view={DEFAULT_ACCESS_VIEW}
       seats={seatRegion({ allowance: 10, used: 2 })}
+      firm={{ arm: FIRM_ARM.NOT_FIRM }}
       selfAccountId="account-ana"
     >
       <AccessNotice />

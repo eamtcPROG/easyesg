@@ -16,6 +16,7 @@ interface AccountMembershipRow {
   id: string;
   organization_id: string;
   organization_name: string;
+  organization_type: string;
   role: MembershipRole;
   created_at: Date;
 }
@@ -53,7 +54,7 @@ export class AccountMembershipStoreRepository implements AccountMembershipStore 
     try {
       await queryRunner.query('SELECT set_config($1, $2, true)', ['app.current_user', accountId]);
       const rows = (await queryRunner.query(
-        `SELECT m.id, m.organization_id, o.name AS organization_name, m.role, m.created_at
+        `SELECT m.id, m.organization_id, o.name AS organization_name, o.type AS organization_type, m.role, m.created_at
            FROM identity.membership m
            JOIN core.organization o ON o.id = m.organization_id
           WHERE m.status = $1
@@ -66,6 +67,7 @@ export class AccountMembershipStoreRepository implements AccountMembershipStore 
         membershipId: row.id,
         organizationId: row.organization_id,
         organizationName: row.organization_name,
+        organizationType: row.organization_type,
         role: row.role,
         joinedAt: row.created_at,
       }));

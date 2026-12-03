@@ -1,17 +1,20 @@
 import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
-import { readActiveMembership } from '@/server/data/memberships';
+import { readFirmStaff } from '@/server/data/firm-staff';
+import { isFirm, readActiveMembership } from '@/server/data/memberships';
 import { readSession } from '@/server/session/session';
 import { ACCESS_READ, readOrganizationAccess } from '@/server/data/organization-access';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
 import { readAccessView } from '../../tools/access';
+import { FIRM_ARM, firmRegion, type FirmRegion } from '../../tools/firm-staff';
 import { seatRegion } from '../../tools/seats';
 import { AccessBoard } from '../board/section/access-board';
 import { AccessProvider } from '../shared/access-context';
 import { ACCESS_MESSAGES } from '../shared/access-messages';
+import { ClientsMember } from '../clients/section/clients-member';
 import { InviteMember } from '../invite/section/invite-member';
 import { RemindSection } from '../remind/section/remind-section';
 import { RemindLoading } from '../remind/section/remind-loading';
@@ -41,6 +44,10 @@ import styles from '../styles/access.module.css';
  * in this request — so an `access.changed` frame for another organization moves nothing. **Since task 238
  * *Support access* follows the people** (`support/`): the organization's grants to support and every read under them,
  * a region under its own boundary like the reminder, on the ready arm because only an administrator reaches it.
+ * **Since task 116.6 an advisory firm's half** (`firm-staff.ts`): its clients and its people's scopes are read beside
+ * the list, after the membership says it is a firm — the membership is the global tier's cached read, so the two
+ * reads start with the list's — and the provider carries them to the *Clients* column, the row's control and the
+ * dialogue. A failure of either is the column's partial state, never the list's.
  */
 export async function AccessSection({
   searchParams,
@@ -48,10 +55,11 @@ export async function AccessSection({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const view = readAccessView(await searchParams);
-  const [read, membership, session, t] = await Promise.all([
+  const [read, membership, session, firm, t] = await Promise.all([
     readOrganizationAccess(view),
     readActiveMembership(),
     readSession(),
+    readFirm(),
     getTranslations(ACCESS_MESSAGES),
   ]);
 
@@ -92,16 +100,21 @@ export async function AccessSection({
         page={read.page}
         view={view}
         seats={seats}
+        firm={firm}
         selfAccountId={session?.account.id ?? null}
       >
         <AccessBoard />
         {/* Two dialogues over the list, each open while the address says so; where they sit here is
             only where they mount. */}
         <InviteMember />
+        {/* Task 116.6: an advisory firm's colleague's clients — a firm holds no report, so it is offered no reminder. */}
+        <ClientsMember />
         {/* A region of its own, under its own boundary: the list does not wait on its reads. */}
-        <Suspense fallback={<RemindLoading />}>
-          <RemindSection />
-        </Suspense>
+        {firm.arm === FIRM_ARM.NOT_FIRM ? (
+          <Suspense fallback={<RemindLoading />}>
+            <RemindSection />
+          </Suspense>
+        ) : null}
         {/* Task 238: every grant to support and every read under it, beneath the people — under its own boundary too. */}
         <Suspense fallback={<SupportGrantsLoading />}>
           <SupportGrantsSection view={view} />
@@ -128,4 +141,10 @@ export async function AccessSection({
       {body}
     </div>
   );
+}
+
+/** The firm region (task 116.6): nothing read for an organization that reports for itself. */
+async function readFirm(): Promise<FirmRegion> {
+  const firm = isFirm(await readActiveMembership());
+  return firmRegion({ firm, staff: firm ? await readFirmStaff() : null });
 }

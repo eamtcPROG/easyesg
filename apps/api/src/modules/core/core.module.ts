@@ -8,6 +8,7 @@ import { ValidationModule } from './validation/validation.module';
 import { ComparativesModule } from './comparatives/comparatives.module';
 import { ExportModule } from './export/export.module';
 import { TraceModule } from './trace/trace.module';
+import { AdvisorModule } from './advisor/advisor.module';
 
 /** Namespace barrel for `modules/core/*` (architecture.md §5.2, §6.7). */
 @Module({
@@ -21,6 +22,7 @@ import { TraceModule } from './trace/trace.module';
     ComparativesModule,
     ExportModule,
     TraceModule,
+    AdvisorModule,
   ],
 })
 export class CoreModule {}

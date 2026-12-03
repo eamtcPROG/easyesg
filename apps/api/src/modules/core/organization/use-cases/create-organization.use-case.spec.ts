@@ -1,5 +1,5 @@
 import { CreateOrganization } from './create-organization.use-case';
-import { CountryNotSupportedError } from '../errors/organization.errors';
+import { CountryNotSupportedError, OrganizationTypeNotRegisteredError } from '../errors/organization.errors';
 import {
   FakeOrganizationFoundingStore,
   FakeOrganizationVocabulary,
@@ -17,6 +17,7 @@ describe('CreateOrganization (UC-49)', () => {
     countryCode: 'MD',
     contactEmail: null,
     contactPhone: null,
+    type: null,
     founderAccountId: '00000000-0000-0000-0000-0000000000f1',
     sessionId: '00000000-0000-0000-0000-0000000000e1',
   };
@@ -33,10 +34,13 @@ describe('CreateOrganization (UC-49)', () => {
       {
         organization: {
           name: 'Fabrica de Cașcaval',
+          // An omitted type is a direct SME (182/8), so no caller written before task 116.4 changes.
+          type: 'direct_sme',
           countryCode: 'MD',
           contactEmail: null,
           contactPhone: null,
         },
+        foundsFirstEntity: true,
         founderAccountId: '00000000-0000-0000-0000-0000000000f1',
         // The session is carried too, and it is what stops a founder who already had one
         // membership from ending the request with no active organization at all.
@@ -89,5 +93,39 @@ describe('CreateOrganization (UC-49)', () => {
     // the test that says why: the second is an editing mistake in configuration, and collapsing it
     // into the first would make a mistake indistinguishable from the deliberate country limit.
     expect(store.founded).toHaveLength(1);
+  });
+
+  describe('the organization’s type (task 116.4)', () => {
+    const withAdvisor = () =>
+      build(new FakeOrganizationVocabulary(undefined, ['direct_sme', 'advisor']));
+
+    it('founds an advisor organization without its first reporting entity, its creator still the administrator', async () => {
+      const { store, useCase } = withAdvisor();
+
+      const organization = await useCase.execute({ ...command, type: 'advisor' });
+
+      expect(organization.type).toBe('advisor');
+      expect(store.founded[0]).toMatchObject({
+        organization: { type: 'advisor' },
+        foundsFirstEntity: false,
+        founderAccountId: command.founderAccountId,
+      });
+    });
+
+    it('refuses a type the vocabulary does not register, writing nothing', async () => {
+      const { store, useCase } = build();
+
+      await expect(useCase.execute({ ...command, type: 'advisor' })).rejects.toBeInstanceOf(
+        OrganizationTypeNotRegisteredError,
+      );
+      expect(store.founded).toEqual([]);
+    });
+
+    it('refuses even the omitted type where the vocabulary no longer registers it', async () => {
+      const { store, useCase } = build(new FakeOrganizationVocabulary(undefined, []));
+
+      await expect(useCase.execute(command)).rejects.toBeInstanceOf(OrganizationTypeNotRegisteredError);
+      expect(store.founded).toEqual([]);
+    });
   });
 });

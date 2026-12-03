@@ -1,7 +1,8 @@
-import type { Organization } from '../models/organization.model';
+import { ORGANIZATION_TYPE, type Organization } from '../models/organization.model';
 import type { OrganizationFoundingStore } from '../interfaces/organization-founding-store.interface';
 import type { OrganizationVocabulary } from '../interfaces/organization-vocabulary.interface';
-import { CountryNotSupportedError } from '../errors/organization.errors';
+import { CountryNotSupportedError, OrganizationTypeNotRegisteredError } from '../errors/organization.errors';
+import { foundsFirstEntity } from '../domain/organization-type';
 
 /**
  * UC-49's command. One object, per CLAUDE.md — and here the rule earns itself twice: `name` and
@@ -14,6 +15,11 @@ export interface CreateOrganizationCommand {
   readonly countryCode: string;
   readonly contactEmail: string | null;
   readonly contactPhone: string | null;
+  /**
+   * A key of the registered `organization_relationship_type` vocabulary, or `null` where the body named none — which
+   * means `direct_sme`, so no caller written before task 116.4 changes (182/8).
+   */
+  readonly type: string | null;
   /** Resolved from the session by the service — never from the body (D-1: the *creator* is the OA). */
   readonly founderAccountId: string;
   /**
@@ -25,7 +31,8 @@ export interface CreateOrganizationCommand {
 }
 
 /**
- * UC-49 — create an organization, and become its Organization Administrator (FR-13, FR-14, D-1).
+ * UC-49 — create an organization, and become its Organization Administrator (FR-13, FR-14, D-1); since task 116.4
+ * of a type, an advisor organization's creator becoming its Advisor Administrator by the same grant (FR-190, 182/2).
  *
  * **The founding grant is not in this class**, and that placement is the requirement rather than a
  * layering preference. FR-13 makes the role automatic, so the two writes must commit together or
@@ -55,13 +62,20 @@ export class CreateOrganization {
     // the port keeps the two apart so this refusal cannot be reached by an editing mistake.
     if (this.vocabulary.legalFormsFor(countryCode) === null) throw new CountryNotSupportedError();
 
+    // Admitted against the vocabulary at request time, the omitted default included: NFR-9's fourth type arrives as a
+    // registration, and a type the store no longer registers is not one an organization may be founded with.
+    const type = command.type ?? ORGANIZATION_TYPE.DIRECT_SME;
+    if (!this.vocabulary.relationshipTypes().includes(type)) throw new OrganizationTypeNotRegisteredError();
+
     return this.store.createWithFoundingAdministrator({
       organization: {
         name: command.name,
+        type,
         countryCode,
         contactEmail: command.contactEmail,
         contactPhone: command.contactPhone,
       },
+      foundsFirstEntity: foundsFirstEntity(type),
       founderAccountId: command.founderAccountId,
       sessionId: command.sessionId,
     });

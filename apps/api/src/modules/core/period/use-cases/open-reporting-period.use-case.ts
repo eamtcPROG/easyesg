@@ -4,6 +4,9 @@ import type { TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { ENTITY_STATUS } from '@api/modules/core/entity/models/reporting-entity.model';
 import type { ReportingEntityStore } from '@api/modules/core/entity/interfaces/reporting-entity-store.interface';
 import { EntityArchivedError, EntityNotFoundError } from '@api/modules/core/entity/errors/entity.errors';
+import type { OrganizationStore } from '@api/modules/core/organization/interfaces/organization-store.interface';
+import { holdsReports } from '@api/modules/core/organization/domain/organization-type';
+import { OrganizationHoldsNoReportsError } from '@api/modules/core/organization/errors/organization.errors';
 import type {
   NewReportingPeriod,
   ReportingPeriod,
@@ -56,11 +59,17 @@ export class OpenReportingPeriod {
     private readonly entities: ReportingEntityStore,
     private readonly taxonomy: TaxonomyRegistry,
     private readonly now: Clock,
+    private readonly organizations: OrganizationStore,
   ) {}
 
   async open(command: OpenPeriodCommand): Promise<ReportingPeriod> {
     const { period } = command;
     admitDates(period);
+
+    // FR-190 behaviour 4 (task 116.1): an advisor organization holds no periods. Asked before the entity, so the
+    // refusal names the organization's type whatever the entity id — an advisor holds no entity a period could name.
+    const organization = await this.organizations.findBoundOrganization();
+    if (organization !== null && !holdsReports(organization.type)) throw new OrganizationHoldsNoReportsError();
 
     // FR-20: an archived entity keeps its history and takes no new work. Reading the entity here
     // also proves it belongs to the bound tenant — RLS answers null for another organization's id,

@@ -23,6 +23,7 @@ import {
 } from '../src/infrastructure/persistence/migrations/1792886400000-template-release-pins';
 import { CONSOLE_ROLES, grantEveryConsoleRole } from '../src/infrastructure/persistence/migrations/1793750400000-console-roles';
 import { backfillReportUpdateCause } from '../src/infrastructure/persistence/migrations/1794182400000-report-update-cause';
+import { backfillOrganizationType } from '../src/infrastructure/persistence/migrations/1795392000000-organization-type';
 import { connectAs } from './support/database';
 
 /**
@@ -162,6 +163,35 @@ describe('the migrations’ data steps, against rows (task 164)', () => {
         [before]: { ...factorParams, cause: 'factors', version: '' },
         [after]: { reach: 'one', cause: 'migrated', version: '2', entityName: 'E', fiscalYear: '2026' },
         [reminder]: {},
+      });
+    });
+  });
+
+  it('task 116.4’s backfill makes every existing organization a direct SME, and keeps a type already set', async () => {
+    await inRolledBack(async (runner) => {
+      const [untyped, typed] = [randomUUID(), randomUUID()];
+      // The state `up` leaves between adding the column and constraining it: every existing row untyped.
+      await runner.query(`ALTER TABLE core.organization ALTER COLUMN type DROP NOT NULL`);
+      await unforced(runner, 'core.organization', async () => {
+        await runner.query(
+          `INSERT INTO core.organization (id, name, type, country_code) VALUES ($1, 'Untyped', NULL, 'MD'), ($2, 'Typed', 'advisor', 'MD')`,
+          [untyped, typed],
+        );
+      });
+
+      await backfillOrganizationType(runner);
+
+      const rows = await unforced(
+        runner,
+        'core.organization',
+        () =>
+          runner.query(`SELECT id, type FROM core.organization WHERE id = ANY($1::uuid[])`, [[untyped, typed]]) as Promise<
+            { id: string; type: string }[]
+          >,
+      );
+      expect(Object.fromEntries(rows.map((row) => [row.id, row.type]))).toEqual({
+        [untyped]: 'direct_sme',
+        [typed]: 'advisor',
       });
     });
   });

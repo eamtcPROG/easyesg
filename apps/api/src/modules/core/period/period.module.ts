@@ -10,6 +10,11 @@ import {
   REPORTING_ENTITY_STORE,
   type ReportingEntityStore,
 } from '@api/modules/core/entity/interfaces/reporting-entity-store.interface';
+import { OrganizationStoreRepository } from '@api/infrastructure/persistence/core/organization-store.repository';
+import {
+  ORGANIZATION_STORE,
+  type OrganizationStore,
+} from '@api/modules/core/organization/interfaces/organization-store.interface';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
 import { TaxonomyModule } from '@api/modules/platform/taxonomy/taxonomy.module';
 import {
@@ -61,6 +66,9 @@ const httpProviders: Provider[] = [
   PeriodService,
   { provide: REPORTING_PERIOD_STORE, useClass: ReportingPeriodStoreRepository },
   { provide: REPORTING_ENTITY_STORE, useClass: ReportingEntityStoreRepository },
+  // The bound organization's type, which refuses a period to an advisor (task 116.1) — re-provided, as `EntityModule`
+  // re-provides it, rather than importing the organization module for one read.
+  { provide: ORGANIZATION_STORE, useClass: OrganizationStoreRepository },
   { provide: CLOCK, useValue: () => new Date() },
   {
     provide: LockReportingPeriod,
@@ -75,13 +83,14 @@ const httpProviders: Provider[] = [
   },
   {
     provide: OpenReportingPeriod,
-    inject: [REPORTING_PERIOD_STORE, REPORTING_ENTITY_STORE, TAXONOMY_REGISTRY, CLOCK],
+    inject: [REPORTING_PERIOD_STORE, REPORTING_ENTITY_STORE, TAXONOMY_REGISTRY, CLOCK, ORGANIZATION_STORE],
     useFactory: (
       store: ReportingPeriodStore,
       entities: ReportingEntityStore,
       taxonomy: TaxonomyRegistry,
       now: Clock,
-    ) => new OpenReportingPeriod(store, entities, taxonomy, now),
+      organizations: OrganizationStore,
+    ) => new OpenReportingPeriod(store, entities, taxonomy, now, organizations),
   },
 ];
 

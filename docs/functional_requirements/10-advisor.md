@@ -14,7 +14,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 **Who acts.** The Advisor Administrator (`AD`) holds no authority over any client organization by virtue of the role. Every capability inside a client is exercised as a Reporting Contributor (`RC`), under the entity scope the client's Organization Administrator selected, and is attributed to the advisor user in the client's change history (UC-205; `actors.md` AD). The firm requests and the client grants: **there is no path by which an advisor attaches itself to an organization** (D-15). The client's half (FR-195 … FR-198) belongs to the Organization Administrator alone (`actors.md` §5).
 
-**The state of the group.** No requirement here is built. Tasks 116, 117, 118, 119 and 121 are `TODO` in Stage 5 of `task.md`; task 120 is `TODO` in Stage 9, because it follows tasks 53, 54, 63 and 68. Tasks 28, 29, 30, 41, 42, 49, 51, 52 and 83 are `DONE`: the guard chain, the organization and its typed relationship table, the users screen, validation and its roll-up, the notification core, the email channel, preferences and the organization switch (`PUT /session/organization`). Tasks 53, 54, 63 and 68 are open. `core.org_relationship` today carries `kind` and `organization_type` and has no state, scope or expiry column; `organization_relationship_type` is seeded with `direct_sme` only; no advisor route appears in `packages/contracts/openapi/v1.json`.
+**The state of the group.** FR-190 is built and the relationship's half of FR-191 … FR-197 and FR-203 is (task 116, 3 Dec 2026): the type, the six states with scope and expiry, the request, the client's three answers, the end of an engagement, the staff scope and the expiry job, with S-04's type, S-41 and S-16's client column. Tasks 117, 118, 119 and 121 are `TODO` in Stage 5 of `task.md`; task 120 is `TODO` in Stage 9, because it follows tasks 53, 54, 63 and 68. Tasks 28, 29, 30, 41, 42, 49, 51, 52 and 83 are `DONE`: the guard chain, the organization and its typed relationship table, the users screen, validation and its roll-up, the notification core, the email channel, preferences and the organization switch (`PUT /session/organization`). Tasks 53, 54, 63 and 68 are open. Since task 116 `core.org_relationship` carries the state, the scope, the expiry and its zone, `organization_relationship_type` registers `advisor` beside `direct_sme`, and the advisor routes are in `packages/contracts/openapi/v1.json`; no advisor can yet enter a client (117).
 
 **Task coverage** (§12.5.6 task-182 advisor row, 182/168). 116.5 builds the creation screen (FR-190); 116.6 the invitation and the scope control (FR-191); 116.7 the request form (FR-192); 116.8 the ending of an engagement (FR-194); 119.3 the client's revoke control; 119.4 changing a grant; 119.5 the access code. None has an artboard (`design_spec.md` §1.4), so each is composed from the shared archetypes, as 118.1 composes the roster. Tasks 118 and 119 build the roster, entry, board, export and the client's half.
 
@@ -22,7 +22,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-190 — The advisor organization
 
-**Status.** Not started — delivered none · remaining 116.4 (the organization's own type), 116 (116.1), 116.5 (the creation screen)
+**Status.** Built — delivered 116.1 (the advisor type, registered), 116.4 (the organization's own type), 116.5 (the creation screen)
 
 **Obligation.** The system shall allow an organization of the advisor type to be created from a verified account, shall automatically grant the creating user the Advisor Administrator role over it, and shall hold no reporting entities or reporting periods against it.
 
@@ -62,7 +62,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-191 — Advisor staff and their client scope
 
-**Status.** Not started — delivered none · remaining 116.6 (the invitation, the scope record and its control), 117.1 (the enforcement at entry)
+**Status.** Partial — delivered 116.6 (the invitation, the scope record and its control) · remaining 117.1 (the enforcement at entry)
 
 **Obligation.** The system shall allow an Advisor Administrator to invite staff into the advisor organization and to set, per staff member, which clients on the roster that staff member may enter, enforcing the restriction at the point of entry rather than by omission from the interface.
 
@@ -100,7 +100,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-192 — Request access to a client organization
 
-**Status.** Not started — delivered none · remaining 116 (116.2), 116.7 (the request form), 119.5 (the access code), 121.1 (the notice to the client)
+**Status.** Partial — delivered 116.2, 116.7 (the request by an administrator's address, and its form) · remaining 119.5 (the access code), 121.1 (the notice to the client)
 
 **Obligation.** The system shall allow an advisor organization to request access to a client organization, creating a relationship in a pending state that confers no access to any of the client's data.
 
@@ -146,7 +146,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-193 — The client roster
 
-**Status.** Not started — delivered none · remaining 116.2, 118.1
+**Status.** Partial — delivered 116.2 (the states, and `GET /advisor/clients`) · remaining 118.1
 
 **Obligation.** The system shall present to the Advisor Administrator a roster of every client organization the firm has requested or been granted access to, with relationship state, granted entity scope, expiry date where set, and the client's plan.
 
@@ -180,7 +180,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-194 — End an engagement from the advisor side
 
-**Status.** Not started — delivered none · remaining 116.8 (the act and its screen)
+**Status.** Partial — delivered 116.8 (the act and its route) · remaining 118.1 (its control on S-40)
 
 **Obligation.** The system shall allow an Advisor Administrator to end a client relationship from the advisor side without requiring an action by the client, retaining the attribution of that firm's historical contributions in the client's change history.
 
@@ -213,7 +213,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-195 — Grant an advisor request over a chosen scope
 
-**Status.** Not started — delivered none · remaining 116.2, 116.3, 117.3 (the entity dimension), 119.4 (changing a grant), 119.1
+**Status.** Partial — delivered 116.2, 116.3 (the grant and its scope) · remaining 117.3 (the entity dimension), 119.4 (changing a grant), 119.1
 
 **Obligation.** The system shall allow an Organization Administrator to grant a pending advisor request over a selected set of reporting entities and an optional expiry date, defaulting the entity scope to none.
 
@@ -254,7 +254,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-196 — Decline an advisor request
 
-**Status.** Not started — delivered none · remaining 116.3, 119.1, 121.1 (the outcome notice)
+**Status.** Partial — delivered 116.3 (the decline) · remaining 119.1, 121.1 (the outcome notice)
 
 **Obligation.** The system shall allow an Organization Administrator to decline a pending advisor request with an optional reason, recording the declined request rather than deleting it.
 
@@ -287,7 +287,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-197 — Revoke advisor access
 
-**Status.** Not started — delivered none · remaining 116.3, 119.3 (the revoke control), 121.1 (the outcome notice)
+**Status.** Partial — delivered 116.3 (the revocation and its route) · remaining 117.1 (the bite at the next request), 119.3 (the revoke control), 121.1 (the outcome notice)
 
 **Obligation.** The system shall allow an Organization Administrator to revoke an active advisor relationship, withdrawing access at the advisor's next request and terminating any advisor session then inside the organization at its next action.
 
@@ -508,7 +508,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-203 — Expiry, and notice of every change of access
 
-**Status.** Not started — delivered none · remaining 116.3 (the expiry job), 121.1
+**Status.** Partial — delivered 116.3 (the expiry job) · remaining 121.1
 
 **Obligation.** The system shall end an advisor relationship automatically on its expiry date and shall notify the client's Organization Administrator and the advisor firm of a request and of each subsequent grant, change, decline, revocation, ending or expiry, as a transactional notification category.
 

@@ -6,6 +6,8 @@ import type {
   IssueInvitationRequest,
   Member,
   SendReportReminderRequest,
+  StaffScope,
+  StaffScopeRequest,
 } from '@easyesg/contracts';
 import { revalidatePath } from 'next/cache';
 import { mapOutcome } from '@/lib/api-outcome';
@@ -126,5 +128,20 @@ export async function sendReminderAction(input: {
     membershipId: input.membershipId,
     note: input.note,
   });
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-197 — the clients an advisory firm's colleague may enter (task 116.6; FR-191), replaced with exactly these. The
+ * screen's *Clients* column reads them, so the screen is revalidated; entry is 117.1's, and reads the scope itself.
+ */
+export async function setStaffClientsAction(input: {
+  readonly accountId: string;
+  readonly clientOrganizationIds: readonly string[];
+}): Promise<AccessActionResult> {
+  const outcome = await api.put<StaffScopeRequest, StaffScope>(`/advisor/staff/${input.accountId}/clients`, {
+    clientOrganizationIds: [...input.clientOrganizationIds],
+  });
+  revalidateAccess();
   return mapOutcome(outcome, () => null);
 }

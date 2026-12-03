@@ -38029,3 +38029,122 @@ named it on the next push.
   - `FactorSetCatalog`'s revision 999999: a browser journey's deliberate unknown pin.
   - The outbox's *Custom Id cannot contain :*: `pnpm e2e`'s case of task 206's refusal.
 
+
+## Task 116 — The advisor organization and its relationship lifecycle · 2026-12-03
+
+An organization now records its type, and an advisory firm can be founded on S-04. It holds no reporting entity, and
+the api refuses it one, and a period too. The firm asks a company for access on S-41, by an Organization
+Administrator's address, and gets the same answer whether or not anything matched. The company grants, declines or
+revokes; the firm ends an engagement; a nightly job expires a grant past its last day. On S-16 the firm's Administrator
+chooses which clients each colleague may enter. Nobody can enter a client yet: that is task 117.1, which reads this
+task's definition of *enterable today*. The owner answered two batches of four questions and one more, each with the
+recommended option, and one decision was taken in the task and recorded. All ten are `architecture.md` §12.5.6's
+task-116 row, (1) to (10). Amended with them: `design_spec.md` S-16's firm half and OQ-26 (1) and (5), S-41's
+built shape, the three sub-rows' expected results (116.3, 116.7, 116.8, per row (2)) and the two rows that inherit their halves — 117.1 the bite on a revoked firm (FR-197) and 118.1 the end-engagement control (FR-194), each row's Covered FR moving with it, which `docs:check` asked for —, §17.5's new `core/advisor` row,
+the registered entitlement keys, and the statuses in `functional_requirements/10-advisor.md`.
+
+### What landed
+
+- **The organization's type** (116.4, 116.1; migration `1795392000000-organization-type`, expand → migrate →
+  contract). `core.organization.type` is a key of the `organization_relationship_type` artefact, which now registers
+  `advisor` beside `direct_sme`; the database guards only that it is a key. `POST /organizations` takes an optional
+  `type`, refuses one the artefact does not register with 400, and founds an `advisor` with no first entity. A
+  reporting entity or period on a firm is 409 `organization-holds-no-reports`. `GET /memberships` and every membership
+  read carry `organizationType`, so the web knows a firm without a read of its own.
+- **The relationship** (116.2; migration `1795478400000-advisor-relationship`). `core.org_relationship` gained the
+  state, the client's entity scope (`uuid[]`, empty by default), the expiry with its zone, the requester, the state's
+  time, a decline's reason and the client's name. One row both sides read (row (1)): SELECT and UPDATE admit either
+  side, INSERT and DELETE stay the firm's. `org_relationship_open_key`, a partial unique index over the open states,
+  replaces the old `UNIQUE (organization_id, related_organization_id, kind)`. `RELATIONSHIP_STATE` mirrors the
+  `CHECK`, and `RELATIONSHIP_STATE_MIRRORS_WIRE` holds it to the generated enum.
+- **The acts** (116.3, 116.7, 116.8). `POST /advisor/clients` creates a pending relationship to each organization the
+  address's account administers whose type holds reports (rows (5), (6)), each judged for an open relationship, the
+  throttle and the quota, and answers 202 with no body. A refusal surfaces only where the address named a client and
+  none took a relationship. The throttle is the `advisor_request_throttle` artefact, 24 hours (row (4)); an unreadable
+  one is 503 `advisor-requests-unavailable`. The quota is `org.clients.max` through the entitlement port, judged before
+  each creation under the firm's lock. `POST /advisor-access/{id}/{grant,decline,revoke}` are the client
+  administrator's; `POST /advisor/clients/{id}/end` the firm's. Who may act on which side is the use case's, against
+  the bound organization (`act-on-relationship.ts`, `admit-firm.ts`), never a policy's.
+- **The expiry** (116.3). `domain/relationship-expiry.ts` is the one definition of *enterable today*: access ends at
+  the start of the day after the date, in the zone stored with it (row (3)). The worker's `advisor.relationship_expiry`
+  runs it daily at 00:05 Chișinău as `esg_worker`, unbound, under two worker policies, with an `UPDATE` grant on the
+  state's three columns alone.
+- **The staff scope** (116.6; migration `1795564800000-advisor-staff-scope`). `core.advisor_staff_scope`, one row per
+  staff member and client, empty for none. `PUT /advisor/staff/{account}/clients` replaces a colleague's list and
+  refuses a client with no open relationship (row (7)) and the Administrator, who is bound by none; `GET` reads one
+  person's, and `GET /advisor/staff` everyone's, which S-16 reads in one request.
+- **The contract** grew from 193 to 200 paths. `advisor.ts` holds the two vocabularies and `isOrganizationType`.
+- **Web.** S-04 asks the type as a radio group, the company preselected, with the firm's name and a note (116.5). A
+  firm's workspace sections are `FIRM_SECTIONS`: *Clients*, *Organization*, *Users & access*. Its Home redirects to
+  S-41, which is its *Clients* entry until 118.1 builds the roster (row (8)). S-41 (`features/advisor/`) is the address
+  field, what the request does, and *send request*; a staff member and a company each meet a statement instead. On
+  S-16, for a firm only, a *Clients* column names each colleague's clients (the Administrator: every client), and a row
+  action opens a dialogue of checkboxes, `?panel=clients&person=<account>`, a pending client marked as waiting. The
+  reminder is not offered to a firm (OQ-26 (12)).
+
+### Derived, and said so in the row
+
+- **The default on `core.organization.type`** (row (10)). The api always sends a type, so the default decides nothing
+  the product does. It exists for the insert that names none: about sixty SQL fixtures across the three suites. The
+  first `pnpm e2e` after the contract step ran 47 suites red on the `NOT NULL`, every one of them a fixture. The
+  default states 182/8's *an omitted type means `direct_sme`* once instead of at sixty sites.
+- **`GET /advisor/staff`** was not in the row. S-16 needs every colleague's clients for its column, and one read per
+  row would be a waterfall on a server-rendered list.
+- **The dialogue's checkboxes are react-hook-form** (`FormCheckbox` inside a `Fieldset`), with the chosen ids sent in
+  the firm's client order, so the stored list's order is the screen's.
+
+### Found on the way
+
+- **The test stack carried a migration this task had since rewritten**, so the first e2e run read a schema the files no
+  longer described. `pnpm test:down` and a fresh stack fixed it. Nothing in the suites detects a changed migration
+  that has already been applied; this is the second time it has cost a run here, and the cheap remedy is to discard the
+  test stack whenever a migration of the task's own is edited.
+- **A revert on the dev stack failed half-way** while I iterated on the relationship migration, leaving a column its
+  `down` expected gone. I re-added it by hand and reverted cleanly; `migrations:check` then proved apply → revert →
+  apply on the test stack and apply on the dev stack.
+- **Searched for the shape**: every `INSERT INTO core.organization` in the api and browser suites — 49 files, one of
+  which names a type, the migration case that seeds an untyped row on purpose — so the default covers the rest; every
+  caller of `workspaceSectionsFor` — the band, the rail and the drawer, each passing `isFirm` beside `mayAdminister`;
+  and S-16's one `RemindSection`, now drawn only for a company.
+
+- **Three suites named the surface as it was, and only the full runs said so.** The worker's boot case lists every
+  daily job, and the new `advisor.relationship_expiry` was not in it. The audit case lists every field an organization's
+  insert records, and `type` now is one, `direct_sme` by the default. And the route matrix met the firm's two reads
+  refusing its administrator: its organization is a company, and a firm-side route refuses a company inside the route
+  with the guard's own `insufficient-role` (182/147), which no response can tell from the guard's. The matrix now names
+  those two in `REFUSED_TO_A_COMPANY`, with a case holding each to an administrator's route on the surface; a firm's
+  administrator is admitted to both in `advisor-relationship.e2e-spec.ts`. The other firm-side routes refuse the
+  matrix's empty body or invented id first and read as admitted. An earlier worker run had been killed before it
+  reported, which is why the boot case surfaced only now.
+
+### Read against
+
+- `one-idea-per-file` and `one-kind-per-folder`: S-16's clients dialogue is `components/clients/` with `section/`,
+  `form/` and `states/`, its pure half `tools/firm-staff.ts` with a spec; S-41 is `features/advisor/` with
+  `actions/ · components/`. The api's module follows "Module anatomy", one behaviour per file.
+- `vercel-react-best-practices`: the firm's two reads run in parallel with S-16's others; the access context's new
+  members are inside its existing memo, and the column list's dependencies are named.
+- `nestjs-best-practices`: the use cases are framework-free and registered by `useFactory`; each controller calls its
+  service only.
+
+### Verified
+
+- **api**: `pnpm --filter @easyesg/api test`: 423 suites and 3,283 tests, including the advisor domain's specs, the
+  organization type's and `set-staff-scope`'s new case for the whole-firm read. `pnpm e2e`: 103 suites and 2,767
+  tests, three of which failed on the first run (above); the two files were fixed and re-run alone, 1,074 tests green.
+  `pnpm e2e:worker`: 28, after the boot case's fix. `pnpm migrations:check`: 69 invariants on both stacks.
+  `pnpm openapi:check`: 200 paths, after staging the regenerated contract. Neither e2e run's output carries an unhandled
+  rejection or a Nest dependency warning; the catalogue and BullMQ id lines are the known ones.
+- **The first e2e runs of the task** were red for the reasons under *Found on the way*, a stale test stack and then the
+  `NOT NULL` on sixty fixtures; neither result counts here.
+- **web**: `pnpm --filter @easyesg/web test`: 284 files and 2,499 tests, including `firm-staff.spec.ts`,
+  `clients-member.spec.tsx` and the access board's three firm cases. `pnpm e2e:web --project identity --project
+  expansion`: 416 of 416, including the new journey in `create-organization.spec.ts` — a firm founded, landing on S-41,
+  its band and nav, a request sent, Home redirecting, S-16's *Clients* column with no reminder, and S-41 in English and
+  Russian. Its server log carries 27 `destination stream closed early` lines, all one digest (`3090537951` in this
+  checkout), the known abandoned-stream shape.
+- **packages**: `@easyesg/i18n`: 186. `@easyesg/contracts`: typecheck green; it has no test script.
+- **Anything**: `pnpm lint`, the api's, web's and contracts' `typecheck`, and `pnpm docs:check` (48 claims, after the
+  counts moved).
+- **Skipped**: `pnpm events:check`, since no event changed; `pnpm gates:clean` and the three review agents, since task
+  116 does not end Stage 5, where 117 … 121 remain. CI runs the rest on the push.

@@ -186,6 +186,12 @@
     },
     "ticket-reference-unknown": {
       "title": "Referință necunoscută"
+    },
+    "organization-holds-no-reports": {
+      "title": "Organizația nu ține rapoarte"
+    },
+    "advisor-requests-unavailable": {
+      "title": "Cererile firmelor de consultanță sunt indisponibile"
     }
   },
   "validation": {
@@ -339,7 +345,9 @@
   "core": {
     "organization": {
       "country_not_supported": "Platforma nu funcționează încă în țara pe care ați ales-o, așa că organizația nu a fost creată. Alegeți una dintre țările propuse în listă sau scrieți-ne dacă aveți nevoie de alta.",
-      "not_found": "Organizația activă nu a putut fi găsită, așa că datele ei nu au fost afișate. Reîmprospătați pagina, iar dacă situația se repetă alegeți altă organizație din comutator."
+      "not_found": "Organizația activă nu a putut fi găsită, așa că datele ei nu au fost afișate. Reîmprospătați pagina, iar dacă situația se repetă alegeți altă organizație din comutator.",
+      "type_not_registered": "Tipul de organizație ales nu este oferit de platformă, așa că organizația nu a fost creată. Alegeți unul dintre tipurile propuse în formular, apoi încercați din nou.",
+      "holds_no_reports": "Această organizație este o firmă de consultanță, care raportează în organizațiile clienților săi, așa că nu poate avea entități raportoare sau perioade proprii. Intrați în organizația clientului din comutator și lucrați acolo."
     },
     "entity": {
       "not_found": "Entitatea indicată nu există în această organizație, așa că nu a putut fi afișată. Reîmprospătați lista pentru a vedea entitățile curente.",
@@ -636,6 +644,17 @@
         }
       },
       "activity": "{code} · {label}"
+    },
+    "advisor": {
+      "relationship_not_found": "Organizația dvs. nu face parte din această relație cu o firmă de consultanță, așa că nu s-a schimbat nimic. Deschideți din nou lista firmelor de consultanță și alegeți din ea.",
+      "state_conflict": "Această relație cu firma de consultanță a avansat deja — a primit un răspuns, s-a încheiat sau a expirat — așa că nu s-a schimbat nimic. Reîncărcați pagina pentru a vedea situația actuală.",
+      "expiry_before_today": "Ultima zi aleasă a trecut deja, așa că accesul nu a fost acordat. Alegeți ziua de azi sau o zi ulterioară ori lăsați data de încheiere goală.",
+      "grant_invalid": "Una dintre entitățile raportoare alese nu aparține organizației dvs. sau data de încheiere nu este o zi reală, așa că accesul nu a fost acordat. Alegeți din nou dintre entitățile proprii și verificați data.",
+      "relationship_open": "Firma dvs. are deja o cerere în așteptare sau acceptată la această organizație, așa că nu s-a trimis una nouă. Așteptați răspunsul sau consultați-o în lista de clienți.",
+      "request_throttled": "Firma dvs. a contactat această organizație foarte recent, așa că cererea nu a fost trimisă. Încercați din nou după ce trece o zi.",
+      "requests_unavailable": "Cererile către clienți noi nu pot fi verificate acum, așa că nu s-a trimis nimic. Încercați mai târziu; dacă problema persistă, contactați asistența.",
+      "staff_scope_administrator": "Această persoană administrează firma dvs. și poate lucra deja pentru toți clienții, așa că nu s-a stabilit nicio listă de clienți. Alegeți un coleg fără rolul de administrator.",
+      "staff_scope_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu firma dvs., așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali."
     }
   },
   "notification": {

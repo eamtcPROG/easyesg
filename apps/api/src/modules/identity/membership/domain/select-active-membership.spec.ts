@@ -5,6 +5,7 @@ const membershipIn = (organizationId: string, name: string): AccountMembership =
   membershipId: `m-${organizationId}`,
   organizationId,
   organizationName: name,
+  organizationType: 'direct_sme',
   role: MEMBERSHIP_ROLE.EDITOR,
   joinedAt: new Date('2026-07-01T00:00:00Z'),
 });

@@ -14,6 +14,7 @@ import {
   type AccessRow,
   type AccessPage,
 } from '../../../tools/access';
+import { FIRM_ARM, type FirmRegion } from '../../../tools/firm-staff';
 import { seatRegion } from '../../../tools/seats';
 import { resendInvitationAction } from '../../../actions/actions';
 import { AccessBoard } from './access-board';
@@ -144,7 +145,9 @@ const pageOf = (given: readonly AccessRow[]): AccessPage => ({
  * NFR-34 makes the zone the thing that decides which day an instant falls on, and a spec that
  * inherits the runner's zone asserts something that changes with the machine.
  */
-const board = (given: readonly AccessRow[] = rows()) => (
+const NOT_FIRM: FirmRegion = { arm: FIRM_ARM.NOT_FIRM };
+
+const board = (given: readonly AccessRow[] = rows(), firm: FirmRegion = NOT_FIRM) => (
   <NextIntlClientProvider
     locale="ro"
     formats={formats}
@@ -155,6 +158,7 @@ const board = (given: readonly AccessRow[] = rows()) => (
       page={pageOf(given)}
       view={DEFAULT_ACCESS_VIEW}
       seats={seatRegion({ allowance: 10, used: given.length })}
+      firm={firm}
       selfAccountId={READER}
     >
       <AccessBoard />
@@ -355,6 +359,7 @@ describe('AccessBoard · the two empty states', () => {
           page={{ ...pageOf(given), rows: [], matched: 0 }}
           view={DEFAULT_ACCESS_VIEW}
           seats={seatRegion({ allowance: 10, used: given.length })}
+          firm={NOT_FIRM}
           selfAccountId={READER}
         >
           <AccessBoard />
@@ -410,6 +415,79 @@ describe('AccessBoard · reminding a member from their row', () => {
     await user.click(itemIn(await openMenu(user, 'ivan@example.md'), remindLabel));
 
     expect(push).toHaveBeenCalledWith(null, '', '/organization/users?role=editor&panel=remind&person=m-2');
+    push.mockRestore();
+  });
+});
+
+/**
+ * An advisory firm's people and their clients (task 116.6; `design_spec.md` S-16's firm half): the *Clients* column on
+ * every row, the administrator's saying every active client, a colleague's naming theirs or none, the control on a
+ * colleague's row alone, and no reminder — a firm holds no report to remind anyone about.
+ */
+describe('AccessBoard · an advisory firm’s clients', () => {
+  const ivan: AccessRow = {
+    kind: ACCESS_ROW_KIND.MEMBER,
+    id: 'm-2',
+    accountId: 'a-2',
+    email: 'ivan@example.md',
+    displayName: 'Ivan Rusu',
+    role: MEMBERSHIP_ROLE.EDITOR,
+    standing: ACCESS_STANDING.ACTIVE,
+    emailSuppressed: false,
+    lastActiveAt: null,
+    joinedAt: NOW - DAY,
+  };
+  const firm = (scopes: Record<string, readonly string[]>): FirmRegion => ({
+    arm: FIRM_ARM.READY,
+    clients: [
+      { id: 'c-1', name: 'Brutăria Lina', waiting: false },
+      { id: 'c-2', name: 'Vinăria Nord', waiting: true },
+    ],
+    scopes,
+  });
+  const CLIENTS = ro.organization.access.clients;
+  const chooseLabel = ACTIONS.clients;
+
+  it('says every active client for the administrator, a colleague’s own clients, and none by default', () => {
+    const { rerender } = render(board([...rows(), ivan], firm({})));
+    expect(screen.getByRole('columnheader', { name: ro.organization.access.columns.clients })).toBeInTheDocument();
+    expect(screen.getByText(CLIENTS.every)).toBeInTheDocument();
+    // Ivan, and both invitations: none until the administrator adds one.
+    expect(screen.getAllByText(CLIENTS.none)).toHaveLength(3);
+
+    rerender(board([...rows(), ivan], firm({ 'a-2': ['c-2', 'c-1'] })));
+    expect(screen.getByText('Brutăria Lina și Vinăria Nord')).toBeInTheDocument();
+    expect(screen.getAllByText(CLIENTS.none)).toHaveLength(2);
+  });
+
+  it('says when the clients could not be read, and draws no column for a company', () => {
+    const { rerender } = render(board([...rows(), ivan], { arm: FIRM_ARM.UNREADABLE }));
+    // Ivan's alone: the administrator enters every client whatever was read, and an invitation holds no account.
+    expect(screen.getAllByText(CLIENTS.unreadable)).toHaveLength(1);
+    expect(screen.getByText(CLIENTS.every)).toBeInTheDocument();
+
+    rerender(board([...rows(), ivan]));
+    expect(screen.queryByRole('columnheader', { name: ro.organization.access.columns.clients })).toBeNull();
+  });
+
+  it('offers the client choice on a colleague’s row only, and the reminder on none', async () => {
+    const user = userEvent.setup();
+    const push = vi.spyOn(window.history, 'pushState');
+    window.history.replaceState(null, '', '/organization/users');
+    render(board([...rows(), ivan], firm({})));
+
+    const offeredOn: string[] = [];
+    for (const email of ['ana@example.md', 'bogdan@example.md', 'corina@example.md', 'ivan@example.md']) {
+      const items = await openMenu(user, email);
+      expect(items.some((item) => item.textContent === ACTIONS.remind)).toBe(false);
+      if (items.some((item) => item.textContent === chooseLabel)) offeredOn.push(email);
+      await user.keyboard('{Escape}');
+    }
+    expect(offeredOn).toEqual(['ivan@example.md']);
+    expect(screen.queryByRole('button', { name: ro.organization.access.remind.open })).toBeNull();
+
+    await user.click(itemIn(await openMenu(user, 'ivan@example.md'), chooseLabel));
+    expect(push).toHaveBeenCalledWith(null, '', '/organization/users?panel=clients&person=a-2');
     push.mockRestore();
   });
 });

@@ -117,7 +117,9 @@ describe('per-field audit capture (FR-54, FR-55, P-11)', () => {
         // paid by every future column on every audited table. Task 34 is where it stops being
         // academic: `core.report_disclosure_value` carries four mutually exclusive value columns,
         // so every disclosure written would record three empty fields on the highest-volume table
-        // in the system. That task should weigh it with the volumes in hand.
+        // in the system. That task should weigh it with the volumes in hand. Task 116 took it to seven: the
+        // organization's type, which the insert above names none of and the column's default fills (§12.5.6's task-116
+        // row (10)) — recorded as `direct_sme`, the value the row was created with.
         expect(rows.map((r) => r.field_name)).toEqual([
           'contact_email',
           'contact_phone',
@@ -125,7 +127,9 @@ describe('per-field audit capture (FR-54, FR-55, P-11)', () => {
           'created_at',
           'id',
           'name',
+          'type',
         ]);
+        expect(rows.find((r) => r.field_name === 'type')?.new_value).toBe('direct_sme');
         expect(rows.every((r) => r.operation === 'INSERT')).toBe(true);
         expect(rows.every((r) => r.old_value === null)).toBe(true);
         expect(rows.every((r) => r.actor_id === ACTOR)).toBe(true);

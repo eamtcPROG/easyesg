@@ -25,6 +25,7 @@ import type {
 export const anOrganization = (overrides: Partial<Organization> = {}): Organization => ({
   id: '00000000-0000-0000-0000-0000000000a1',
   name: 'Fabrica de Cașcaval',
+  type: 'direct_sme',
   countryCode: 'MD',
   contactEmail: null,
   contactPhone: null,
@@ -73,6 +74,7 @@ export class FakeOrganizationFoundingStore implements OrganizationFoundingStore 
 
   createWithFoundingAdministrator(input: {
     organization: NewOrganization;
+    foundsFirstEntity: boolean;
     founderAccountId: string;
     sessionId: string;
   }): Promise<Organization> {
@@ -81,6 +83,7 @@ export class FakeOrganizationFoundingStore implements OrganizationFoundingStore 
       anOrganization({
         id: `00000000-0000-0000-0000-00000000${String(this.founded.length).padStart(4, '0')}`,
         name: input.organization.name,
+        type: input.organization.type,
         countryCode: input.organization.countryCode,
         contactEmail: input.organization.contactEmail,
         contactPhone: input.organization.contactPhone,

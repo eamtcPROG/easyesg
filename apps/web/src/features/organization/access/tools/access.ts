@@ -166,7 +166,7 @@ export type AccessSort = (typeof ACCESS_SORT)[keyof typeof ACCESS_SORT];
  * edit here — and so the two cannot disagree about how a column is spelled, which is what the
  * `sort=` parameter and the header both read.
  */
-export const ACCESS_COLUMN = { ...ACCESS_SORT, ACTIONS: 'actions' } as const;
+export const ACCESS_COLUMN = { ...ACCESS_SORT, CLIENTS: 'clients', ACTIONS: 'actions' } as const;
 
 export type AccessColumnKey = (typeof ACCESS_COLUMN)[keyof typeof ACCESS_COLUMN];
 

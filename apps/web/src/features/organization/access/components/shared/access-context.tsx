@@ -35,9 +35,11 @@ import {
   ACCESS_PANEL,
   accessPanelHref,
   readAccessPanel,
+  readClientsPerson,
   readRemindPerson,
   type AccessPanel,
 } from '../../tools/access-panel';
+import type { FirmRegion } from '../../tools/firm-staff';
 import type { SeatRegion } from '../../tools/seats';
 import type { AccessActionResult } from '../../actions/action-results';
 
@@ -102,6 +104,14 @@ interface AccessContextValue extends AccessState {
   readonly selfAccountId: string | null;
   /** The membership a reminder opened with, from its row's action — `null` when opened any other way. */
   readonly remindPerson: string | null;
+  /**
+   * An advisory firm's clients and its people's scopes (task 116.6), read by the section like `seats` and held here for
+   * the same reason: the column, the row's action and the dialogue are each reached through the provider. Its
+   * `not_firm` arm is every organization that reports for itself, for which none of the three draws anything.
+   */
+  readonly firm: FirmRegion;
+  /** The account whose clients are being chosen, from its row's action — `null` unless that dialogue is open. */
+  readonly clientsPerson: string | null;
   /** True while a navigation this screen started is in flight. */
   readonly navigating: boolean;
   readonly setView: (next: Partial<AccessView>) => void;
@@ -132,6 +142,8 @@ interface AccessContextValue extends AccessState {
    */
   readonly openInvite: () => void;
   readonly openReminder: (person?: string) => void;
+  /** A colleague's row opens their client choice (task 116.6), the address carrying their account. */
+  readonly openClients: (accountId: string) => void;
   readonly closePanel: () => void;
 }
 
@@ -156,12 +168,14 @@ export function AccessProvider({
   page,
   view,
   seats,
+  firm,
   selfAccountId,
   children,
 }: {
   readonly page: AccessPage;
   readonly view: AccessView;
   readonly seats: SeatRegion;
+  readonly firm: FirmRegion;
   readonly selfAccountId: string | null;
   readonly children: ReactNode;
 }) {
@@ -173,6 +187,7 @@ export function AccessProvider({
   const address = useSearchParams();
   const panel = readAccessPanel(address);
   const remindPerson = readRemindPerson(address);
+  const clientsPerson = readClientsPerson(address);
   const [state, dispatch] = useReducer(accessReducer, panel, (open) => ({
     ...INITIAL_ACCESS_STATE,
     panel: open,
@@ -257,6 +272,10 @@ export function AccessProvider({
     (person?: string) => showPanel({ panel: ACCESS_PANEL.REMIND, person: person ?? null }),
     [],
   );
+  const openClients = useCallback(
+    (accountId: string) => showPanel({ panel: ACCESS_PANEL.CLIENTS, person: accountId }),
+    [],
+  );
   const closePanel = useCallback(() => showPanel({ panel: null }), []);
 
   const value = useMemo<AccessContextValue>(
@@ -265,8 +284,10 @@ export function AccessProvider({
       page,
       view,
       seats,
+      firm,
       selfAccountId,
       remindPerson,
+      clientsPerson,
       navigating,
       setView,
       perform,
@@ -276,6 +297,7 @@ export function AccessProvider({
       report,
       openInvite,
       openReminder,
+      openClients,
       closePanel,
     }),
     [
@@ -283,8 +305,10 @@ export function AccessProvider({
       page,
       view,
       seats,
+      firm,
       selfAccountId,
       remindPerson,
+      clientsPerson,
       navigating,
       setView,
       perform,
@@ -294,6 +318,7 @@ export function AccessProvider({
       report,
       openInvite,
       openReminder,
+      openClients,
       closePanel,
     ],
   );

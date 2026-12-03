@@ -1,6 +1,7 @@
 /**
  * S-16's dialogues in the address (28 Sep 2026, project owner): `?panel=invite` is the invitation form
- * open over the list and `?panel=remind` the reminder's, so a reload or a pasted link reopens either —
+ * open over the list, `?panel=remind` the reminder's and, for an advisory firm, `?panel=clients` a colleague's clients
+ * (task 116.6), so a reload or a pasted link reopens any —
  * UX-4, as §5.2 applies it to A-08's invitation form, whose spelling this is. A reminder opened from a
  * person's row carries them as `&person=<membership>`, so the form opens with them chosen.
  *
@@ -20,6 +21,8 @@ export const ACCESS_PANEL = {
   INVITE: 'invite',
   /** UC-175 — the reminder form. */
   REMIND: 'remind',
+  /** UC-197 — an advisory firm's colleague's clients (task 116.6), opened from their row with them chosen. */
+  CLIENTS: 'clients',
 } as const;
 
 export type AccessPanel = (typeof ACCESS_PANEL)[keyof typeof ACCESS_PANEL];
@@ -47,9 +50,20 @@ export const readRemindPerson = (params: Pick<URLSearchParams, 'get'>): string |
 };
 
 /**
+ * The account a client choice is for (task 116.6), or none — and none unless that dialogue is open. `person` carries an
+ * account here, where the reminder's carries a membership: the scope is the account's, as the api names it. Whether it
+ * is a colleague whose clients may be chosen is the dialogue's question, answered against the rows it was drawn with.
+ */
+export const readClientsPerson = (params: Pick<URLSearchParams, 'get'>): string | null => {
+  if (readAccessPanel(params) !== ACCESS_PANEL.CLIENTS) return null;
+  const person = params.get(ACCESS_PERSON_PARAM);
+  return person === null || person === '' ? null : person;
+};
+
+/**
  * The address with a dialogue opened or closed, **everything else kept** — the filter, the order and
  * the page stay what the reader was looking at, so closing returns them to the same list. `person`
- * travels with the reminder alone, and leaves with it.
+ * travels with the reminder and the client choice alone, and leaves with them.
  */
 export const accessPanelHref = (input: {
   readonly pathname: string;
@@ -60,7 +74,8 @@ export const accessPanelHref = (input: {
   const params = new URLSearchParams(input.search);
   if (input.panel === null) params.delete(ACCESS_PANEL_PARAM);
   else params.set(ACCESS_PANEL_PARAM, input.panel);
-  const person = input.panel === ACCESS_PANEL.REMIND ? (input.person ?? null) : null;
+  const person =
+    input.panel === ACCESS_PANEL.REMIND || input.panel === ACCESS_PANEL.CLIENTS ? (input.person ?? null) : null;
   if (person === null) params.delete(ACCESS_PERSON_PARAM);
   else params.set(ACCESS_PERSON_PARAM, person);
   const query = params.toString();
