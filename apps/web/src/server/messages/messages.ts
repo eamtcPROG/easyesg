@@ -58,6 +58,10 @@ import sharedRu from '@easyesg/i18n/catalogues/ru.json';
  * out from is called — the shared catalogue's `core.export.document.inputs`, since the PDF prints each under its
  * figure. They moved out of this app's `organization.wizard.derivationInput`, where S-07 named them alone; their help,
  * which only S-07 shows, stayed.
+ *
+ * **And `clientBoard`** (task 118.3): S-42's seven columns, its sheet and the roll-up's three states, as the board's
+ * Excel export words them — the shared catalogue's `core.advisor.board`. The screen and the workbook carry the same
+ * columns (FR-201), so one wording heads both.
  */
 const CATALOGUES: Readonly<Record<Locale, MessageCatalogue>> = {
   ro: {
@@ -66,6 +70,7 @@ const CATALOGUES: Readonly<Record<Locale, MessageCatalogue>> = {
     vocabulary: sharedRo.vocabulary,
     reportModules: sharedRo.core.export.document.modules,
     derivationInputNames: sharedRo.core.export.document.inputs,
+    clientBoard: sharedRo.core.advisor.board,
   },
   en: {
     ...en,
@@ -73,6 +78,7 @@ const CATALOGUES: Readonly<Record<Locale, MessageCatalogue>> = {
     vocabulary: sharedEn.vocabulary,
     reportModules: sharedEn.core.export.document.modules,
     derivationInputNames: sharedEn.core.export.document.inputs,
+    clientBoard: sharedEn.core.advisor.board,
   },
   ru: {
     ...ru,
@@ -80,6 +86,7 @@ const CATALOGUES: Readonly<Record<Locale, MessageCatalogue>> = {
     vocabulary: sharedRu.vocabulary,
     reportModules: sharedRu.core.export.document.modules,
     derivationInputNames: sharedRu.core.export.document.inputs,
+    clientBoard: sharedRu.core.advisor.board,
   },
 };
 

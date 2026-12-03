@@ -1,12 +1,17 @@
 import { Module, type Provider } from '@nestjs/common';
 import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
+import { CLIENT_WORK, type ClientWork } from '@api/contracts/client-work.port';
 import { ENTITLEMENT_PORT, type EntitlementPort } from '@api/contracts/entitlement.port';
+import { ORGANIZATION_PLANS, type OrganizationPlans } from '@api/contracts/organization-plans.port';
+import { BoardWorkbookModule } from '@api/infrastructure/adapters/workbook/board-workbook.module';
+import { AdvisorClientReadsRepository } from '@api/infrastructure/persistence/core/advisor-client-reads.repository';
 import { AdvisorClientDirectoryRepository } from '@api/infrastructure/persistence/core/advisor-client-directory.repository';
 import { AdvisorRelationshipStoreRepository } from '@api/infrastructure/persistence/core/advisor-relationship-store.repository';
 import { AdvisorRequestStoreRepository } from '@api/infrastructure/persistence/core/advisor-request-store.repository';
 import { AdvisorStaffScopeStoreRepository } from '@api/infrastructure/persistence/core/advisor-staff-scope-store.repository';
 import { OrganizationStoreRepository } from '@api/infrastructure/persistence/core/organization-store.repository';
+import { RequestClientWork } from '@api/infrastructure/persistence/request-client-work';
 import { RelationshipExpiryDirectoryRepository } from '@api/infrastructure/persistence/core/relationship-expiry-directory.repository';
 import { ReportingEntityStoreRepository } from '@api/infrastructure/persistence/core/reporting-entity-store.repository';
 import {
@@ -21,6 +26,9 @@ import { RelationshipExpiryHandler } from './consumers/relationship-expiry.handl
 import { AdvisorAccessController } from './controllers/advisor-access.controller';
 import { AdvisorClientsController } from './controllers/advisor-clients.controller';
 import { AdvisorStaffController } from './controllers/advisor-staff.controller';
+import { AdvisorWorkspaceController } from './controllers/advisor-workspace.controller';
+import { BOARD_WORKBOOK_WRITER, type BoardWorkbookWriter } from './interfaces/board-workbook-writer.interface';
+import { CLIENT_READS, type ClientReads } from './interfaces/client-reads.interface';
 import { ADVISOR_CLIENT_DIRECTORY, type AdvisorClientDirectory } from './interfaces/advisor-client-directory.interface';
 import {
   ADVISOR_RELATIONSHIP_STORE,
@@ -36,12 +44,16 @@ import {
 import { AdvisorAccessService } from './services/advisor-access.service';
 import { AdvisorFirmService } from './services/advisor-firm.service';
 import { AdvisorRequestThrottleService } from './services/advisor-request-throttle.service';
+import { AdvisorWorkspaceService } from './services/advisor-workspace.service';
 import { DeclineAdvisorRequest } from './use-cases/decline-advisor-request.use-case';
 import { EndEngagement } from './use-cases/end-engagement.use-case';
+import { ExportBoard } from './use-cases/export-board.use-case';
 import { ExpireRelationships } from './use-cases/expire-relationships.use-case';
 import { GrantAdvisorAccess } from './use-cases/grant-advisor-access.use-case';
 import { ListFirmClients } from './use-cases/list-firm-clients.use-case';
 import { ListStaffScopes } from './use-cases/list-staff-scopes.use-case';
+import { ReadBoard } from './use-cases/read-board.use-case';
+import { ReadRoster } from './use-cases/read-roster.use-case';
 import { ReadStaffScope } from './use-cases/read-staff-scope.use-case';
 import { RequestAdvisorAccess } from './use-cases/request-advisor-access.use-case';
 import { RevokeAdvisorAccess } from './use-cases/revoke-advisor-access.use-case';
@@ -52,7 +64,8 @@ import { SetStaffScope } from './use-cases/set-staff-scope.use-case';
  *
  * The advisor firm's relationship to its clients on FR-14's typed edge: the request, the client's grant, decline and
  * revocation, the firm's ending, the staff's client scopes, and the night's expiry. Entry into a client is 117's, the
- * roster and board 118's, the client's screens 119's.
+ * roster, board and its workbook 118's (each client read in its own scoped query, `CLIENT_WORK`), the client's screens
+ * 119's.
  *
  * Boundary: `modules/core/**` and `modules/billing/**` may not import each other. The client quota is asked through
  * `ENTITLEMENT_PORT`, which is global.
@@ -67,6 +80,9 @@ const { mode } = configuration();
 const httpProviders: Provider[] = [
   AdvisorAccessService,
   AdvisorFirmService,
+  AdvisorWorkspaceService,
+  { provide: CLIENT_WORK, useClass: RequestClientWork },
+  { provide: CLIENT_READS, useClass: AdvisorClientReadsRepository },
   { provide: ADVISOR_RELATIONSHIP_STORE, useClass: AdvisorRelationshipStoreRepository },
   { provide: ADVISOR_REQUEST_STORE, useClass: AdvisorRequestStoreRepository },
   { provide: ADVISOR_CLIENT_DIRECTORY, useClass: AdvisorClientDirectoryRepository },
@@ -146,6 +162,45 @@ const httpProviders: Provider[] = [
       relationships: AdvisorRelationshipStore,
     ) => new SetStaffScope(organizations, scopes, relationships),
   },
+  {
+    provide: ReadRoster,
+    inject: [
+      ORGANIZATION_STORE,
+      ADVISOR_RELATIONSHIP_STORE,
+      ADVISOR_REQUEST_STORE,
+      ENTITLEMENT_PORT,
+      ORGANIZATION_PLANS,
+      CLIENT_WORK,
+      CLIENT_READS,
+      CLOCK,
+    ],
+    useFactory: (
+      organizations: OrganizationStore,
+      relationships: AdvisorRelationshipStore,
+      requests: AdvisorRequestStore,
+      entitlements: EntitlementPort,
+      plans: OrganizationPlans,
+      clientWork: ClientWork,
+      clientReads: ClientReads,
+      now: Clock,
+    ) => new ReadRoster(organizations, relationships, requests, entitlements, plans, clientWork, clientReads, now),
+  },
+  {
+    provide: ReadBoard,
+    inject: [ORGANIZATION_STORE, ADVISOR_RELATIONSHIP_STORE, CLIENT_WORK, CLIENT_READS, CLOCK],
+    useFactory: (
+      organizations: OrganizationStore,
+      relationships: AdvisorRelationshipStore,
+      clientWork: ClientWork,
+      clientReads: ClientReads,
+      now: Clock,
+    ) => new ReadBoard(organizations, relationships, clientWork, clientReads, now),
+  },
+  {
+    provide: ExportBoard,
+    inject: [ReadBoard, BOARD_WORKBOOK_WRITER],
+    useFactory: (board: ReadBoard, writer: BoardWorkbookWriter) => new ExportBoard(board, writer),
+  },
 ];
 
 const workerProviders: Provider[] = [
@@ -159,8 +214,11 @@ const workerProviders: Provider[] = [
 ];
 
 @Module({
+  imports: mode === APP_MODE.WORKER ? [] : [BoardWorkbookModule],
   controllers:
-    mode === APP_MODE.WORKER ? [] : [AdvisorAccessController, AdvisorClientsController, AdvisorStaffController],
+    mode === APP_MODE.WORKER
+      ? []
+      : [AdvisorAccessController, AdvisorClientsController, AdvisorStaffController, AdvisorWorkspaceController],
   providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,
 })
 export class AdvisorModule {}

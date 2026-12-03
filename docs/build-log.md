@@ -38290,3 +38290,170 @@ All of it is `architecture.md` §12.5.6's task-117 row, (1) to (5). Amended with
 - **Skipped**: `pnpm events:check`, since no event changed; `pnpm gates:clean` and the three review agents, since task
   117 does not end Stage 5, where 118, 119 and 121 remain. CI runs the rest on the push.
 
+
+## Task 118 — The advisor workspace · 2026-12-03
+
+A firm's administrator now has a workspace of its own. S-40 lists every client the firm has asked for, in its six
+states, and is the firm's *Clients* entry and Home in S-41's place. Each client a person may enter is in the switcher,
+said to be reached *through* the firm. S-42 lays out every open period of every granted entity, the soonest deadline
+first, and exports the board as a workbook of its seven columns. The owner answered four questions, each with the
+recommended option, all of them `architecture.md` §12.5.6's task-118 row (1) to (4):
+
+- `GET /memberships` lists the clients beside the memberships, amending the task-117 row (4);
+- the roster names a grant's entities for an active entry only;
+- the workbook is written by a one-sheet writer in `packages/xlsx-patch`;
+- the export is synchronous, amending `design_spec.md` S-42, OQ-26 (8) and the 118.4 sub-step.
+
+Amended with them:
+
+- FR-193, FR-194, FR-196 AC-5, FR-199, FR-200 and FR-201: their statuses, the ACs that waited on 118, and a history
+  line for each decision;
+- the task row, its 118.4 now saying synchronous.
+
+### What landed
+
+- **The read inside a client** (118.1, 118.3). Every read inside a client goes through `CLIENT_WORK`
+  (`contracts/client-work.port.ts`, `persistence/request-client-work.ts`), the request tier's sibling of
+  `TENANT_WORK`. It is a `READ ONLY` transaction of its own as `esg_app`, bound by the one `setTenantContext` to the
+  client, the acting person and the grant's entities. So AD-2, DR-5 and task 117's entity dimension apply unmodified,
+  and no new policy was needed. It opens only for a relationship the firm's own bound read found enterable today.
+  `AdvisorClientReadsRepository` holds the two reads that use it: the roster entry's entities and plan, and the
+  board's rows.
+- **The roster** (118.1). `GET /advisor/roster` is the Administrator's alone. It answers every relationship, newest
+  first within a client and the clients A to Z, with:
+  - the grant's entities by name for an active entry, `null` where they could not be read;
+  - a count for a closed entry;
+  - the plan for an active entry, read inside the client (`ORGANIZATION_PLANS`, none until 54.4);
+  - the quota, pending and active entries counting.
+
+  An active row past its last day reads `expired` (`domain/state-as-read.ts`), as entry judges it.
+- **The clients beside the memberships** (118.2). `domain/enterable-clients.ts` folds task 117's paths into one entry
+  per client the person enters today. Each entry carries:
+  - the carried role;
+  - `firms`, the firms it is reached through, by name;
+  - `active` where the request is inside it.
+
+  A direct membership wins. `organizationType` is `null` on such an entry. `AccountMembershipResponseDto` gained
+  `firms`, empty on every membership.
+- **The board** (118.3). `GET /advisor/board`, with `?client=` for a retry, reads each active client in its own
+  `CLIENT_WORK`. Its rows are the open periods (unlocked, entity not archived) of the granted entities. Each row
+  carries:
+  - the due date and FR-165's days remaining;
+  - completion from the stored roll-up, resolved and reasoned over all, rounded down;
+  - the roll-up's `completionStatus` as the validation state.
+
+  A period with no report, or a report never validated, reads *not started* with no percentage. A client whose read
+  throws is answered `unavailable` with no rows. The order is `domain/board-order.ts`'s.
+- **The workbook** (118.4). `GET /advisor/board/export` answers
+  `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` as an attachment, nothing stored, and refuses
+  whole (500) where any client's read failed. `XlsxBoardWorkbookWriter` words the seven headers and the validation
+  state from the shared catalogue's `core.advisor.board`, in the reader's language. `@easyesg/xlsx-patch`'s one-sheet
+  writer writes over the package's own zip codec: inline strings and numbers, a header row, no styles, so no
+  dependency was added. The two board keys, `advisor.board` and `advisor.board.export`, are checked through the
+  entitlement port (`entitlement-seams.ts`). `EntitlementNotGranted` joined `PROBLEM_TYPE`, which the web reads the
+  gate by.
+- **The web.**
+  - S-40 (`features/advisor/roster/`): the Index skeleton over the api's order. It has a state facet, the client
+    counter, *request access*, and per row:
+    - *enter*, through `useOrganizationSwitch().choose`, landing on the client's S-05;
+    - a ⋯ with *end engagement* or *withdraw request* behind its consequence dialogue.
+
+    A success notice is shown above the list. A staff member and a company's administrator get different refusals.
+  - S-42 (`features/advisor/board/`): the client, validation and deadline facets in the address. Its headers and
+    validation words are the workbook's own catalogue (`clientBoard`), so the screen and the file say the same thing.
+    It has:
+    - a callout naming each client whose read failed, with its own retry (a Server Action over `?client=`, its three
+      values one reducer, `board-retry.ts`);
+    - a callout naming the clients with nothing opened;
+    - the entitlement gate in the api's words.
+  - *Export to Excel* is `client/client-board/save-board.ts`. It is a fetch rather than S-06's link, so the gate and
+    a refused board are said on the screen rather than saved as JSON.
+  - S-41 gained its breadcrumb, arrow and *cancel* to S-40, the success's link to the roster and the counter above
+    the form. A request now revalidates S-40.
+  - The firm's sections are *Clients*, *Client board*, *Organization*, *Users*. `FirmLanding` and S-04's advisor
+    branch lead to `/clients`.
+  - The switcher draws *Through {firms}* in place of the role for a client entry.
+
+### Decisions taken in the build, and why
+
+- **The plan cell says *No plan* for an active entry, and nothing for any other.** The api answers none until task
+  54.4 names plans, and a plan's name has no words to resolve before then. FR-193 stays `Partial` on AC-3 with 54.4
+  as what remains, rather than calling a cell that can only say *none* built.
+- **`complete` is worded *Ready* in the shared catalogue** (*Gata*, *Готов*). The board's state is the roll-up's, and
+  *complete* would read as *filed* to a bookkeeper. No api test asserted the old word.
+- **`usageRegion` moved from `organization/access/tools/seats.ts` to `lib/usage-region.ts`** when the client counter
+  became its second reader, outside S-16. Searched for the shape: every importer of `seats.ts` (four components, one
+  action's comment, four specs) moved with it, and no other copy of the bounded/unbounded split exists.
+- **`features/advisor/` split per screen** (`roster/`, `board/`, `request/`) once it served three. The client counter
+  is in `advisor/shared/`, read by S-40 and S-41. `vi.mock` paths and `prove-boundaries.sh` name nothing under
+  `features/advisor/`.
+- **S-41 has a `loading.tsx` of its own.** `clients/loading.tsx` wraps every route below it and would otherwise draw
+  the roster's heading over the form, the trap `apps/web/CLAUDE.md` names for a record route under an index.
+- **A client's name may be `null`** (the relationship's copy, task-116 row (9)). Every surface words it *Unnamed
+  client*, the wording S-16 already uses.
+
+### Skills read against the diff
+
+- `vercel-react-best-practices`: the sections read in one `Promise.all` (`async-parallel`). S-41's second read waits
+  on the membership, which is `cache()`d and already awaited by the global tier, so it costs no round trip. Every
+  column array is memoised on `[format, t]` (and `tWords`), and the handlers it closes over are stable: `setEnded`, the
+  reducer's `dispatch` and `useCallback`. Conditionals are ternaries.
+- `one-kind-per-folder`: the per-screen split above. `advisor/shared/` carries its admission test.
+  `folder-shape.spec.ts` is green.
+- `one-idea-per-file`: each component, the reducer, the export client and each api use case, domain function and
+  repository is a file.
+
+### Verified
+
+The close ran what the change reaches, one suite at a time with the dev servers stopped: `apps/api`, `apps/web`,
+`packages/xlsx-patch`, `packages/i18n` and `packages/contracts` with every dependent's row.
+
+| Gate | Result |
+| --- | --- |
+| `@easyesg/xlsx-patch` test | Green |
+| `@easyesg/i18n` test | Green |
+| `@easyesg/contracts` typecheck | Green |
+| `@easyesg/api` test | 432 suites, 3,356 tests, green |
+| `openapi:check` | Green: 203 paths, the generated types diffed |
+| `pnpm e2e` | **Red on its first run**, 2,858 of 2,861 passing |
+| `pnpm e2e:worker` | Green |
+| `@easyesg/admin` test | Green |
+| `routes:check` | Green |
+| `e2e:web` (identity, expansion, admin) | **Red on its first run**, 454 of 455 passing |
+| `lint` | Green |
+| The api, web, admin, i18n and xlsx-patch typechecks | Green |
+| `boundaries` | Green |
+| `@easyesg/web` test | 288 files, 2,536 tests, green |
+
+The two failures:
+
+- **`pnpm e2e`'s three failures were `route-matrix.e2e-spec.ts`, one cause.** The matrix acts as a company's
+  administrator. The three new firm-side reads (`GET /advisor/roster`, `/advisor/board`, `/advisor/board/export`)
+  validate nothing before their use case, so a company meets the route's own `insufficient-role` past an admitting
+  guard: the shape task 116 named `REFUSED_TO_A_COMPANY` for. They joined that set, whose own test holds each to the
+  administrator's declaration. `advisor-workspace.e2e-spec.ts` is where a firm's administrator is proved admitted and a
+  company refused. Searched for the shape: every other firm-side route takes a body or an id the matrix's request
+  fails first. Re-run: the matrix and the workspace spec, 1,095 tests, green.
+- **`e2e:web`'s one failure was task 116.5's firm journey**, which waited for S-41 after founding. Since 118.1 a firm
+  lands on S-40, so the journey was stale, not the screen. It now walks the new path:
+  - founded onto S-40's first-use state;
+  - its *Request access* to S-41;
+  - the sent request's link back to S-40;
+  - `/home` leading to S-40.
+
+  Its band locator matches *Clients* exactly, because *Client board* now shares the word. Searched: no other browser
+  spec waits for `/clients/request`. Re-run: the spec, 4 tests, green.
+
+The logs, read rather than only their assertions, carry no unhandled rejection and no Nest dependency warning. The
+standalone server's 25 *"The destination stream closed early"* are the abandoned stream of 13 Sep 2026's entry.
+
+`docs:check` is green: 48 claims. Before that it found two stale claims:
+
+- the rows of tasks 54 and 121 lacked FR-193 and FR-194, whose Status lines now name 54.4 and 121.1 as what remains;
+- `apps/web`'s Client Components now number 289.
+
+**Skipped:**
+
+- `gates:clean` and the three review agents: Stage 5 does not end here;
+- `migrations:check`: no migration;
+- `events:check`: no event changed.

@@ -157,12 +157,19 @@ const TENANT_ROUTES = Object.entries(SURFACE).filter(
  * **The firm's reads, refused to this file's administrator inside the route** (task 116; 182/147). This file's
  * organization is a company, and a firm-side route refuses any organization that is not an advisory firm with the
  * guard's own `insufficient-role` — so where the request reaches the use case, the administrator the guard admitted
- * reads as refused, and nothing in the response can tell the two apart. The two named here are the firm-side routes
+ * reads as refused, and nothing in the response can tell the two apart. Those named here are the firm-side routes
  * whose request carries nothing validated before the use case; the others refuse the matrix's empty body or invented
- * id first, and read as admitted like any route. **A firm's administrator is admitted to both** in
- * `advisor-relationship.e2e-spec.ts`, which is where the guard's admission of them is proved.
+ * id first, and read as admitted like any route. **A firm's administrator is admitted to each** in
+ * `advisor-relationship.e2e-spec.ts` (task 116's two) and `advisor-workspace.e2e-spec.ts` (task 118's roster, board
+ * and workbook), which is where the guard's admission of them is proved.
  */
-const REFUSED_TO_A_COMPANY = new Set(['GET /advisor/clients', 'GET /advisor/staff']);
+const REFUSED_TO_A_COMPANY = new Set([
+  'GET /advisor/clients',
+  'GET /advisor/staff',
+  'GET /advisor/roster',
+  'GET /advisor/board',
+  'GET /advisor/board/export',
+]);
 
 /** What `actor` should meet at `route`: the declaration's answer, but for a company's administrator at a firm's read. */
 const expectedAt = (route: string, permission: Permission, actor: ActorName): string =>

@@ -17,6 +17,20 @@ export interface AdvisorEntryPath {
 }
 
 /**
+ * One way a person may reach some client, with what names it (task 118.2; §12.5.6's task-118 row (1)): the path
+ * `judgeAdvisorEntry` reads, the client it leads into and the firm it runs through by name, and the relationship's id.
+ * Read by `GET /memberships`, which lists every client a person may enter today beside their memberships.
+ */
+export interface AdvisorClientPath extends AdvisorEntryPath {
+  readonly relationshipId: string;
+  readonly clientOrganizationId: string;
+  /** The client's name as the relationship copies it (§12.5.6's task-116 row (9)). */
+  readonly clientName: string | null;
+  /** The firm's own name — an organization the person is a member of, so theirs to read. */
+  readonly firmName: string;
+}
+
+/**
  * Why a person may not enter a client — the `standing` member of a 403 `advisor-access-refused` (182/147; §12.5.6's
  * task-117 row). The relationship's closed states, `pending` too, and `outside_staff_scope` where the relationship would
  * admit the firm and the person's scope does not name the client. `expired` covers an `active` row past its last day that

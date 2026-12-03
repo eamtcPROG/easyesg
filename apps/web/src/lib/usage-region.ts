@@ -1,8 +1,10 @@
-import type { SeatConsumption } from '@easyesg/contracts';
 import { USAGE_STANDING, type UsageStanding } from '@easyesg/ui';
 
 /**
- * S-16's seat region, read off the numbers the API answers (task 142; UX-50, UX-52; task 54.2's plan ceiling).
+ * A usage region — a count against a plan's ceiling — read off the numbers the API answers (task 142; UX-50, UX-52;
+ * task 54.2's plan ceiling). S-16's seats were its first reader; **it moved here from `organization/access/tools/`
+ * when S-40's client counter became the second** (task 118.1), the two answering one shape, `{ allowance?, used }`,
+ * whose ceiling is the plan's and absent where the plan sets none.
  *
  * **Pure, and computed once, in the section** (`section-compute-once`): the counter in the heading
  * and the invitation dialogue must agree about whether the organization is full, and two derivations
@@ -15,7 +17,7 @@ import { USAGE_STANDING, type UsageStanding } from '@easyesg/ui';
  */
 
 /** The standings a ceiling can put the region in — derived, so a standing added to the vocabulary lands here. */
-export type BoundedSeatStanding = Exclude<UsageStanding, typeof USAGE_STANDING.UNKNOWN>;
+export type BoundedUsageStanding = Exclude<UsageStanding, typeof USAGE_STANDING.UNKNOWN>;
 
 /**
  * **A union rather than a nullable `limit`**, for `AccessRow`'s reason: with no ceiling there is no limit and nothing
@@ -25,17 +27,17 @@ export type BoundedSeatStanding = Exclude<UsageStanding, typeof USAGE_STANDING.U
  * unreadable state, so the *invitations paused* arm task 142 drew is gone. Room always remains, so its standing is
  * *within*, and the counter states the count alone.
  */
-export type SeatRegion = UnboundedSeatRegion | BoundedSeatRegion;
+export type UsageRegion = UnboundedUsageRegion | BoundedUsageRegion;
 
-export interface UnboundedSeatRegion {
+export interface UnboundedUsageRegion {
   readonly bounded: false;
   readonly standing: typeof USAGE_STANDING.WITHIN;
   readonly used: number;
 }
 
-export interface BoundedSeatRegion {
+export interface BoundedUsageRegion {
   readonly bounded: true;
-  readonly standing: BoundedSeatStanding;
+  readonly standing: BoundedUsageStanding;
   readonly used: number;
   readonly limit: number;
   /** Never negative: an organization over its ceiling — one whose plan shrank — has none left. */
@@ -48,11 +50,17 @@ export interface BoundedSeatRegion {
  */
 const APPROACHING_WHEN_REMAINING = 1;
 
-export const seatRegion = (seats: SeatConsumption): SeatRegion => {
+/** What a counted read answers: the count, and the plan's ceiling where it sets one. */
+export interface UsageFigures {
+  readonly allowance?: number;
+  readonly used: number;
+}
+
+export const usageRegion = (seats: UsageFigures): UsageRegion => {
   if (seats.allowance === undefined) return { bounded: false, standing: USAGE_STANDING.WITHIN, used: seats.used };
 
   const remaining = Math.max(seats.allowance - seats.used, 0);
-  let standing: BoundedSeatStanding = USAGE_STANDING.WITHIN;
+  let standing: BoundedUsageStanding = USAGE_STANDING.WITHIN;
   if (remaining === 0) standing = USAGE_STANDING.REACHED;
   else if (remaining === APPROACHING_WHEN_REMAINING) standing = USAGE_STANDING.APPROACHING;
 

@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import type { AdvisorEntryPaths } from '@api/modules/core/advisor/interfaces/advisor-entry-paths.interface';
-import type { AdvisorEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
+import type { AdvisorClientPath, AdvisorEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
 import { CORE_DATA_SOURCE } from '../data-source';
-import { readAdvisorEntryPaths } from './advisor-entry-paths.queries';
+import { readAdvisorClientPaths, readAdvisorEntryPaths } from './advisor-entry-paths.queries';
 
 /**
  * The `AdvisorEntryPaths` adapter (task 117.1): the shared statement on a transaction of its own, binding only
@@ -14,20 +14,31 @@ import { readAdvisorEntryPaths } from './advisor-entry-paths.queries';
 export class AdvisorEntryPathsRepository implements AdvisorEntryPaths {
   constructor(@InjectDataSource(CORE_DATA_SOURCE) private readonly dataSource: DataSource) {}
 
-  async pathsInto(input: {
+  pathsInto(input: {
     readonly accountId: string;
     readonly clientOrganizationId: string;
   }): Promise<readonly AdvisorEntryPath[]> {
+    return this.asPerson(input.accountId, (run) =>
+      readAdvisorEntryPaths(run, { clientOrganizationId: input.clientOrganizationId }),
+    );
+  }
+
+  clientPaths(input: { readonly accountId: string }): Promise<readonly AdvisorClientPath[]> {
+    return this.asPerson(input.accountId, readAdvisorClientPaths);
+  }
+
+  private async asPerson<T>(
+    accountId: string,
+    read: (run: (sql: string, parameters: unknown[]) => Promise<unknown>) => Promise<T>,
+  ): Promise<T> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
     try {
-      await queryRunner.query('SELECT set_config($1, $2, true)', ['app.current_user', input.accountId]);
-      const paths = await readAdvisorEntryPaths((sql, parameters) => queryRunner.query(sql, parameters), {
-        clientOrganizationId: input.clientOrganizationId,
-      });
+      await queryRunner.query('SELECT set_config($1, $2, true)', ['app.current_user', accountId]);
+      const answer = await read((sql, parameters) => queryRunner.query(sql, parameters));
       await queryRunner.commitTransaction();
-      return paths;
+      return answer;
     } catch (error) {
       if (queryRunner.isTransactionActive) await queryRunner.rollbackTransaction();
       throw error;

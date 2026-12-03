@@ -42,3 +42,19 @@ const TYPES: readonly string[] = Object.values(ORGANIZATION_TYPE);
 /** Whether an unvalidated value — a form's choice, say — is one of the two. Beside the vocabulary it narrows to. */
 export const isOrganizationType = (value: unknown): value is OrganizationType =>
   typeof value === 'string' && TYPES.includes(value);
+
+/**
+ * Whether a client's rows were read on S-42 (task 118.3) — the mirror of `apps/api`'s `BOARD_CLIENT_OUTCOME`. A client
+ * read as `unavailable` is named with a retry and nothing else (the board's *partial* state). Held to the wire.
+ */
+export const BOARD_CLIENT_OUTCOME = {
+  READ: 'read',
+  UNAVAILABLE: 'unavailable',
+} as const;
+
+export type BoardClientOutcome = (typeof BOARD_CLIENT_OUTCOME)[keyof typeof BOARD_CLIENT_OUTCOME];
+
+export const BOARD_CLIENT_OUTCOME_MIRRORS_WIRE: SameSet<
+  BoardClientOutcome,
+  components['schemas']['BoardClientDto']['outcome']
+> = true;

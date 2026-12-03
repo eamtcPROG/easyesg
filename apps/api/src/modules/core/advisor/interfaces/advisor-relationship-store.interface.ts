@@ -17,6 +17,12 @@ export interface AdvisorRelationshipStore {
   listFirmOpen(): Promise<readonly AdvisorRelationship[]>;
 
   /**
+   * Every relationship the bound firm has asked for, in every state, by client name then newest first — S-40's roster
+   * (task 118.1; FR-193). A client asked again after a decline is two entries, the earlier one its record (182/146).
+   */
+  listFirm(): Promise<readonly AdvisorRelationship[]>;
+
+  /**
    * Moves the relationship from one of `from` to `to`, writing what the act carries, and answers the row as it then
    * stands — or **null where it no longer stands in `from`**, the guard every transition relies on: two acts racing
    * cannot both apply, and the loser is told rather than overwriting.

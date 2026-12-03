@@ -662,6 +662,23 @@
         "expired": "The access this organisation gave your firm has run out, so you can no longer work in its account. Choose another organisation; for new access, contact the organisation.",
         "ended": "Your firm ended its engagement with this organisation, so you can no longer work in its account. Choose another organisation; to work together again, send a new request.",
         "outside_staff_scope": "Your firm's administrator has not given you access to this organisation, so you cannot work in its account. Ask them to add it to your list of clients."
+      },
+      "board": {
+        "sheet": "Client board",
+        "column": {
+          "client": "Client",
+          "entity": "Reporting entity",
+          "period": "Reporting period",
+          "due_date": "Due date",
+          "days_remaining": "Days remaining",
+          "completion": "Completion (%)",
+          "validation": "Validation state"
+        },
+        "validation": {
+          "not_started": "Not started",
+          "in_progress": "In progress",
+          "complete": "Ready"
+        }
       }
     }
   },

@@ -15,7 +15,7 @@ import {
   type AccessPage,
 } from '../../../tools/access';
 import { FIRM_ARM, type FirmRegion } from '../../../tools/firm-staff';
-import { seatRegion } from '../../../tools/seats';
+import { usageRegion } from '@/lib/usage-region';
 import { resendInvitationAction } from '../../../actions/actions';
 import { AccessBoard } from './access-board';
 import { AccessProvider } from '../../shared/access-context';
@@ -157,7 +157,7 @@ const board = (given: readonly AccessRow[] = rows(), firm: FirmRegion = NOT_FIRM
     <AccessProvider
       page={pageOf(given)}
       view={DEFAULT_ACCESS_VIEW}
-      seats={seatRegion({ allowance: 10, used: given.length })}
+      seats={usageRegion({ allowance: 10, used: given.length })}
       firm={firm}
       selfAccountId={READER}
     >
@@ -358,7 +358,7 @@ describe('AccessBoard · the two empty states', () => {
         <AccessProvider
           page={{ ...pageOf(given), rows: [], matched: 0 }}
           view={DEFAULT_ACCESS_VIEW}
-          seats={seatRegion({ allowance: 10, used: given.length })}
+          seats={usageRegion({ allowance: 10, used: given.length })}
           firm={NOT_FIRM}
           selfAccountId={READER}
         >

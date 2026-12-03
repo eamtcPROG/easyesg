@@ -6089,6 +6089,137 @@
         ]
       }
     },
+    "/api/v1/advisor/roster": {
+      "get": {
+        "description": "Every relationship the firm has asked for, its state as read today, with the entities and the plan of each granted client read inside that client, and the plan’s client quota.",
+        "operationId": "AdvisorWorkspaceController_roster",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The roster.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RosterResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is not an advisor firm (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The firm’s clients in every state",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/advisor/board": {
+      "get": {
+        "description": "Per client the firm may enter today, each open period of each entity its grant covers: the due date, the days remaining, the completion and the validation state. A client whose read fails is listed as unavailable.",
+        "operationId": "AdvisorWorkspaceController_board",
+        "parameters": [
+          {
+            "name": "client",
+            "required": false,
+            "in": "query",
+            "description": "One client organization alone.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The board, a client at a time.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/BoardClientDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The client is not an id (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The firm’s plan does not include it (problem type entitlement-not-granted).\n\nThe organization is not an advisor firm (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The open reporting periods across the firm’s clients",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/advisor/board/export": {
+      "get": {
+        "description": "The board’s seven columns in the reader’s language, soonest due first — no disclosure value, count or finding. Written in the request and not kept. Answered as itself, not inside the response envelope.",
+        "operationId": "AdvisorWorkspaceController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The workbook, as an attachment.",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {}
+            }
+          },
+          "403": {
+            "description": "The firm’s plan does not include it (problem type entitlement-not-granted).\n\nThe organization is not an advisor firm (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "500": {
+            "description": "A client could not be read, so nothing was written.",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The board as a workbook",
+        "tags": [
+          "core"
+        ]
+      }
+    },
     "/api/v1/admin/support-access": {
       "get": {
         "description": "UC-86. Every support-access request, newest first: who asked, over which organization, for what reason, what the organization decided and who decided it, how it ended, and every read made under it. Read-only: nothing edits an entry. Reading it is recorded in the same log.",
@@ -13891,6 +14022,22 @@
           "role"
         ]
       },
+      "AccountMembershipFirmDto": {
+        "type": "object",
+        "properties": {
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "organizationId",
+          "organizationName"
+        ]
+      },
       "AccountMembershipResponseDto": {
         "type": "object",
         "properties": {
@@ -13910,7 +14057,8 @@
           },
           "organizationType": {
             "type": "string",
-            "description": "The organization’s type, a key of the registered organization-type vocabulary: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own.",
+            "nullable": true,
+            "description": "The organization’s type, a key of the registered organization-type vocabulary: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own. Null on a client entered through a firm, whose type is not the firm’s to read — a client always holds reports.",
             "example": "direct_sme"
           },
           "role": {
@@ -13929,6 +14077,13 @@
           "active": {
             "type": "boolean",
             "description": "Whether this request is acting for this organization. Exactly one membership carries it once a preference is settled; **none does** while the caller holds several and has stated no preference, which is a normal state and the one the organization switcher resolves. It is resolved per request from the session and is never a property of the membership row."
+          },
+          "firms": {
+            "description": "The advisor firms the caller reaches this organization through — empty for a membership held directly; for a client, every firm whose access admits the caller today. The id is then the firm’s latest grant, the role the one carried into the client and joinedAt the moment that grant was given.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountMembershipFirmDto"
+            }
           }
         },
         "required": [
@@ -13938,7 +14093,8 @@
           "organizationType",
           "role",
           "joinedAt",
-          "active"
+          "active",
+          "firms"
         ]
       },
       "SwitchActiveOrganizationRequestDto": {
@@ -18635,6 +18791,262 @@
         },
         "required": [
           "clientOrganizationIds"
+        ]
+      },
+      "RosterEntityDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "RosterEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firmOrganizationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The advisor firm."
+          },
+          "clientOrganizationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The client organization."
+          },
+          "clientName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The client’s name as copied when the firm asked and again at each grant."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "revoked",
+              "expired",
+              "declined",
+              "ended"
+            ],
+            "description": "The state as read today: an active grant past its last day reads expired."
+          },
+          "entityScope": {
+            "description": "The client’s reporting entities the grant covers.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "expiresOn": {
+            "nullable": true,
+            "description": "The grant’s last day, included; null for none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "declineReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the client declined, where it said."
+          },
+          "requestedAt": {
+            "type": "integer",
+            "description": "When the firm asked — epoch milliseconds."
+          },
+          "stateChangedAt": {
+            "type": "integer",
+            "description": "When the state last moved — epoch milliseconds."
+          },
+          "entities": {
+            "nullable": true,
+            "description": "The entities the grant opens, by name — for an active entry alone; null for every other state, and for an active one whose names could not be read.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RosterEntityDto"
+            }
+          },
+          "entityCount": {
+            "type": "integer",
+            "description": "How many entities the grant covered — what a closed entry says of it."
+          },
+          "plan": {
+            "type": "string",
+            "nullable": true,
+            "description": "The client’s plan, as a label key — for an active entry alone; null otherwise and where none is held."
+          }
+        },
+        "required": [
+          "id",
+          "firmOrganizationId",
+          "clientOrganizationId",
+          "clientName",
+          "state",
+          "entityScope",
+          "expiresOn",
+          "declineReason",
+          "requestedAt",
+          "stateChangedAt",
+          "entities",
+          "entityCount",
+          "plan"
+        ]
+      },
+      "ClientQuotaDto": {
+        "type": "object",
+        "properties": {
+          "allowance": {
+            "type": "integer",
+            "description": "How many clients the plan admits at once, waiting and granted together. Absent where it sets no ceiling."
+          },
+          "used": {
+            "type": "integer",
+            "description": "The firm’s waiting and granted relationships now."
+          }
+        },
+        "required": [
+          "used"
+        ]
+      },
+      "RosterResponseDto": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "description": "Every relationship, by client name, newest first within one.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RosterEntryDto"
+            }
+          },
+          "quota": {
+            "$ref": "#/components/schemas/ClientQuotaDto"
+          }
+        },
+        "required": [
+          "entries",
+          "quota"
+        ]
+      },
+      "BoardRowDto": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityName": {
+            "type": "string"
+          },
+          "periodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "periodStart": {
+            "$ref": "#/components/schemas/LegalDateDto"
+          },
+          "periodEnd": {
+            "$ref": "#/components/schemas/LegalDateDto"
+          },
+          "dueDate": {
+            "nullable": true,
+            "description": "The period’s due date; null where none is set.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "daysRemaining": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Whole days to the due date in its own zone — 0 on the day, negative once overdue; null with no due date."
+          },
+          "completionPercent": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Resolved and reasoned fields over all fields of the last validation, rounded down to a whole percent; null where the period has no report or it was never validated."
+          },
+          "validation": {
+            "type": "string",
+            "enum": [
+              "not_started",
+              "in_progress",
+              "complete"
+            ],
+            "description": "The last validation’s state."
+          }
+        },
+        "required": [
+          "entityId",
+          "entityName",
+          "periodId",
+          "fiscalYear",
+          "periodStart",
+          "periodEnd",
+          "dueDate",
+          "daysRemaining",
+          "completionPercent",
+          "validation"
+        ]
+      },
+      "BoardClientDto": {
+        "type": "object",
+        "properties": {
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientOrganizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The client’s name as the relationship copies it."
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "read",
+              "unavailable"
+            ],
+            "description": "Whether the client’s rows were read; unavailable names the client and nothing else."
+          },
+          "rows": {
+            "description": "Its open periods — empty for a grant covering no entity, and for an unavailable read.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardRowDto"
+            }
+          }
+        },
+        "required": [
+          "relationshipId",
+          "clientOrganizationId",
+          "clientName",
+          "outcome",
+          "rows"
         ]
       },
       "SupportAccessReportResponseDto": {

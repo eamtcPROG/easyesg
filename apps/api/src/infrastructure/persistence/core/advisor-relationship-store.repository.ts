@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { AdvisorRelationshipStore } from '@api/modules/core/advisor/interfaces/advisor-relationship-store.interface';
 import type { AdvisorRelationship } from '@api/modules/core/advisor/models/advisor-relationship.model';
+import { collated } from '../collation';
 import { returnedRows } from '../returned-rows';
 import { TenantRepository } from '../tenant-repository';
 import {
@@ -43,6 +44,16 @@ export class AdvisorRelationshipStoreRepository
         WHERE r.organization_id = NULLIF(current_setting('app.current_org', true), '')::uuid
           AND ${IS_ADVISOR_EDGE} AND r.state IN ('pending', 'active')
         ORDER BY r.created_at, r.id`,
+    );
+    return rows.map(toAdvisorRelationship);
+  }
+
+  async listFirm(): Promise<readonly AdvisorRelationship[]> {
+    // As `listFirmOpen`: the firm's own rows, not the ones it is the client of.
+    const rows = await this.manager.query<AdvisorRelationshipRow[]>(
+      `SELECT ${ADVISOR_RELATIONSHIP_COLUMNS} FROM core.org_relationship r
+        WHERE r.organization_id = NULLIF(current_setting('app.current_org', true), '')::uuid AND ${IS_ADVISOR_EDGE}
+        ORDER BY ${collated('r.client_name')}, r.created_at DESC, r.id DESC`,
     );
     return rows.map(toAdvisorRelationship);
   }

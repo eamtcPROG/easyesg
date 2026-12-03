@@ -25,3 +25,10 @@ export const ADVISOR_REQUEST_THROTTLE_CONFIG_SCOPE = 'global';
  * `org.seats.max` is named in its seam's module.
  */
 export const CLIENT_QUOTA_ENTITLEMENT_KEY = 'org.clients.max';
+
+/**
+ * The board's two keys (FR-202; §12.5.6's task-118 row, *the two board keys*): reading S-42, and exporting it. Asked
+ * through the entitlement port at the routes, which admits every key until task 120 sets the advisor plan's.
+ */
+export const BOARD_ENTITLEMENT_KEY = 'advisor.board';
+export const BOARD_EXPORT_ENTITLEMENT_KEY = 'advisor.board.export';

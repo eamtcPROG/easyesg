@@ -2,7 +2,7 @@
 
 import { EntitlementGate } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import type { BoundedSeatRegion } from '../../../tools/seats';
+import type { BoundedUsageRegion } from '@/lib/usage-region';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
 
 /**
@@ -17,7 +17,7 @@ import { ACCESS_MESSAGES } from '../../shared/access-messages';
  *
  * A client part because the dialogue it sits in is one; it holds no state of its own.
  */
-export function SeatsFull({ region }: { readonly region: BoundedSeatRegion }) {
+export function SeatsFull({ region }: { readonly region: BoundedUsageRegion }) {
   const t = useTranslations(`${ACCESS_MESSAGES}.seats.gate`);
 
   return (

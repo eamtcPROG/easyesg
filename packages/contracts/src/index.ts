@@ -261,10 +261,13 @@ export type CountryLegalForms = components['schemas']['CountryLegalFormsResponse
 // organization types a screen gives a behaviour of its own, the request by address, the client's answer, the staff
 // member's client scope.
 export {
+  BOARD_CLIENT_OUTCOME,
+  BOARD_CLIENT_OUTCOME_MIRRORS_WIRE,
   ORGANIZATION_TYPE,
   RELATIONSHIP_STATE,
   RELATIONSHIP_STATE_MIRRORS_WIRE,
   isOrganizationType,
+  type BoardClientOutcome,
   type OrganizationType,
   type RelationshipState,
 } from './advisor';
@@ -273,6 +276,14 @@ export type AdvisorRelationship = components['schemas']['AdvisorRelationshipResp
 export type RequestAdvisorAccessRequest = components['schemas']['RequestAdvisorAccessRequestDto'];
 export type GrantAdvisorAccessRequest = components['schemas']['GrantAdvisorAccessRequestDto'];
 export type DeclineAdvisorRequestRequest = components['schemas']['DeclineAdvisorRequestRequestDto'];
+// The firm's workspace (task 118; FR-193, FR-199 … FR-201): S-40's roster and its entries, S-42's board a client at a
+// time, and the firms a client entered through a firm is reached through on `GET /memberships`.
+export type AdvisorRoster = components['schemas']['RosterResponseDto'];
+export type AdvisorRosterEntry = components['schemas']['RosterEntryDto'];
+export type ClientQuota = components['schemas']['ClientQuotaDto'];
+export type BoardClient = components['schemas']['BoardClientDto'];
+export type BoardRow = components['schemas']['BoardRowDto'];
+export type MembershipFirm = components['schemas']['AccountMembershipFirmDto'];
 /** The clients a staff member of the firm may reach — empty for none. */
 export type StaffScope = components['schemas']['StaffScopeResponseDto'];
 export type StaffScopeRequest = components['schemas']['StaffScopeRequestDto'];

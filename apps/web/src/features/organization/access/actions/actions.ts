@@ -42,7 +42,7 @@ import type { AccessActionResult } from './action-results';
  *
  * An action is a projection and nothing more. Every rule stays on the API: FR-60's lockout, both
  * invitation collisions, the seat ceiling (task 142). The screen mirrors the lockout and the ceiling
- * only to avoid *offering* an action that will be refused (`isLastAdministrator`, `seatRegion`), and
+ * only to avoid *offering* an action that will be refused (`isLastAdministrator`, `usageRegion`), and
  * the refusal remains authoritative — between a render and a click, someone else may have been
  * demoted, or invited.
  *

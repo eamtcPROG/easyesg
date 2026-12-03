@@ -14,9 +14,9 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 **Who acts.** The Advisor Administrator (`AD`) holds no authority over any client organization by virtue of the role. Every capability inside a client is exercised as a Reporting Contributor (`RC`), under the entity scope the client's Organization Administrator selected, and is attributed to the advisor user in the client's change history (UC-205; `actors.md` AD). The firm requests and the client grants: **there is no path by which an advisor attaches itself to an organization** (D-15). The client's half (FR-195 … FR-198) belongs to the Organization Administrator alone (`actors.md` §5).
 
-**The state of the group.** FR-190 is built and the relationship's half of FR-191 … FR-197 and FR-203 is (task 116, 3 Dec 2026): the type, the six states with scope and expiry, the request, the client's three answers, the end of an engagement, the staff scope and the expiry job, with S-04's type, S-41 and S-16's client column. Tasks 118, 119 and 121 are `TODO` in Stage 5 of `task.md`; task 120 is `TODO` in Stage 9, because it follows tasks 53, 54, 63 and 68. Tasks 28, 29, 30, 41, 42, 49, 51, 52 and 83 are `DONE`: the guard chain, the organization and its typed relationship table, the users screen, validation and its roll-up, the notification core, the email channel, preferences and the organization switch (`PUT /session/organization`). Tasks 53, 54, 63 and 68 are open. Since task 116 `core.org_relationship` carries the state, the scope, the expiry and its zone, `organization_relationship_type` registers `advisor` beside `direct_sme`, and the advisor routes are in `packages/contracts/openapi/v1.json`; since task 117 (3 Dec 2026) a firm's people enter a granted client through `PUT /session/organization`, judged on every request, and the grant's entities bound every entity-owned table by row security (`app.current_entities`).
+**The state of the group.** FR-190 is built and the relationship's half of FR-191 … FR-197 and FR-203 is (task 116, 3 Dec 2026): the type, the six states with scope and expiry, the request, the client's three answers, the end of an engagement, the staff scope and the expiry job, with S-04's type, S-41 and S-16's client column. Task 118 closed on 3 Dec 2026 — the roster S-40, clients in the switcher, the board S-42 and its workbook — and tasks 119 and 121 are `TODO` in Stage 5 of `task.md`; task 120 is `TODO` in Stage 9, because it follows tasks 53, 54, 63 and 68. Tasks 28, 29, 30, 41, 42, 49, 51, 52 and 83 are `DONE`: the guard chain, the organization and its typed relationship table, the users screen, validation and its roll-up, the notification core, the email channel, preferences and the organization switch (`PUT /session/organization`). Tasks 53, 54, 63 and 68 are open. Since task 116 `core.org_relationship` carries the state, the scope, the expiry and its zone, `organization_relationship_type` registers `advisor` beside `direct_sme`, and the advisor routes are in `packages/contracts/openapi/v1.json`; since task 117 (3 Dec 2026) a firm's people enter a granted client through `PUT /session/organization`, judged on every request, and the grant's entities bound every entity-owned table by row security (`app.current_entities`).
 
-**Task coverage** (§12.5.6 task-182 advisor row, 182/168). 116.5 builds the creation screen (FR-190); 116.6 the invitation and the scope control (FR-191); 116.7 the request form (FR-192); 116.8 the ending of an engagement (FR-194); 119.3 the client's revoke control; 119.4 changing a grant; 119.5 the access code. None has an artboard (`design_spec.md` §1.4), so each is composed from the shared archetypes, as 118.1 composes the roster. Tasks 118 and 119 build the roster, entry, board, export and the client's half.
+**Task coverage** (§12.5.6 task-182 advisor row, 182/168). 116.5 builds the creation screen (FR-190); 116.6 the invitation and the scope control (FR-191); 116.7 the request form (FR-192); 116.8 the ending of an engagement (FR-194); 119.3 the client's revoke control; 119.4 changing a grant; 119.5 the access code. None has an artboard (`design_spec.md` §1.4), so each is composed from the shared archetypes, as 118.1 composes the roster. Task 118 built the roster, entry, board and export; task 119 builds the client's half.
 
 ## 1. Advisor domain (index §3.32)
 
@@ -146,7 +146,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-193 — The client roster
 
-**Status.** Partial — delivered 116.2 (the states, and `GET /advisor/clients`) · remaining 118.1
+**Status.** Partial — delivered 116.2 (the states, and `GET /advisor/clients`), 118.1 (S-40 over `GET /advisor/roster`) · remaining 54.4 (a plan for AC-3 to name)
 
 **Obligation.** The system shall present to the Advisor Administrator a roster of every client organization the firm has requested or been granted access to, with relationship state, granted entity scope, expiry date where set, and the client's plan.
 
@@ -170,17 +170,18 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 **Acceptance criteria.**
 - **AC-1** Given a firm that has requested and been granted clients, then every one is listed. *(source: FR text; UC-199 step 1)*
 - **AC-2** Given a roster entry, then it shows its state among pending, active, revoked, expired, declined and ended, with its granted scope and any expiry. *(source: FR AC; UC-199 step 2; §12.5.6 task-182 advisor row, 182/140)*
-- **AC-3** Given an active roster entry, then it shows the client's own plan; given a pending, declined, revoked, expired or ended entry, then it shows none. *(source: FR text; UC-199 step 2; §12.5.6 task-182 advisor row, 182/151)*
+- **AC-3** Given an active roster entry, then it shows the client's own plan; given a pending, declined, revoked, expired or ended entry, then it shows none. *(source: FR text; UC-199 step 2; §12.5.6 task-182 advisor row, 182/151)* The active entry's plan is read inside the client and reads *no plan* until task 54.4 names plans; unmet until 54.4.
 - **AC-4** Given a request that is still pending, then it is listed. *(source: FR text, "requested or been granted")*
 - **AC-5** Given a staff member who is not the Administrator, then the roster is refused with 403 `insufficient-role`. *(source: FR text, "to the Advisor Administrator"; §12.5.6 task-182 advisor row, 182/144)*
 
 **History.**
 - 11 Sep 2026 · promotion out of `use_cases.md` §7.1 · added with UC-196 … UC-211 · index §3.32; `use_cases.md` §4.6
 - 5 Oct 2026 · project owner · the roster has six states, shows the plan for an active entry only, counts pending and active entries, and is the Administrator's alone · §12.5.6 task-182 advisor row (182/140, 182/151, 182/149, 182/144)
+- 3 Dec 2026 · project owner · the roster names a grant's entities for an active entry only, read inside the client · §12.5.6 task-118 row (2)
 
 ### FR-194 — End an engagement from the advisor side
 
-**Status.** Partial — delivered 116.8 (the act and its route) · remaining 118.1 (its control on S-40)
+**Status.** Partial — delivered 116.8 (the act and its route), 118.1 (its control on S-40) · remaining 121.1 (AC-5's notice)
 
 **Obligation.** The system shall allow an Advisor Administrator to end a client relationship from the advisor side without requiring an action by the client, retaining the attribution of that firm's historical contributions in the client's change history.
 
@@ -279,7 +280,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 - **AC-2** Given a declined request, then it remains visible to the organization with its date and any stated reason. *(source: FR AC; UC-202 rule; §12.5.6 task-182 advisor row, 182/140)*
 - **AC-3** Given a declined request, then the outcome reaches the requesting firm. *(source: FR AC; UC-202 step 2)* Unmet until 121.1.
 - **AC-4** Given a declined request, then no user of the firm can enter the client. *(source: UC-205 precondition, an active relationship)*
-- **AC-5** Given a declined request, then the requesting firm's roster lists it in the state `declined`. *(source: §12.5.6 task-182 advisor row, 182/140)* Unmet until 118.1.
+- **AC-5** Given a declined request, then the requesting firm's roster lists it in the state `declined`. *(source: §12.5.6 task-182 advisor row, 182/140)*
 
 **History.**
 - 11 Sep 2026 · promotion out of `use_cases.md` §7.1 · added with UC-196 … UC-211 · index §3.32; `use_cases.md` §4.6
@@ -356,7 +357,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-199 — Entering a client resolves to exactly one tenant
 
-**Status.** Partial — delivered 117.1, 117.2, 117.3 · remaining 118.2 (the switcher)
+**Status.** Built — delivered 117.1, 117.2, 117.3, 118.2 (the switcher, over `GET /memberships`)
 
 **Obligation.** The system shall, when an advisor user enters a client organization, verify that the relationship is active, unexpired and within that staff member's scope, and shall set the tenant context to exactly one client organization for the resulting session.
 
@@ -394,10 +395,11 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 **History.**
 - 11 Sep 2026 · promotion out of `use_cases.md` §7.1 · added with UC-196 … UC-211 · index §3.32; `use_cases.md` §4.6, D-15
 - 5 Oct 2026 · project owner · entry that is refused is a 403 advisor-access-refused, and the entity scope is enforced by the database · §12.5.6 task-182 advisor row (182/147, 182/139)
+- 3 Dec 2026 · project owner · `GET /memberships` lists the clients a person may enter, which the switcher draws · §12.5.6 task-118 row (1)
 
 ### FR-200 — The consolidated client status board
 
-**Status.** Not started — delivered none · remaining 118.3 (over 42.2's roll-up and 41.3)
+**Status.** Built — delivered 118.3 (`GET /advisor/board` and S-42, over 41.3's stored roll-up)
 
 **Obligation.** The system shall present to the Advisor Administrator a consolidated board showing, for every active client, each reporting entity and open period with due date, days remaining, completion percentage and validation state, assembled by a scoped query per client rather than by a query spanning organizations.
 
@@ -422,10 +424,10 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 - **AC-1** Given active client relationships, then the board reflects every active client. *(source: FR AC; UC-206)*
 - **AC-2** Given the board is built, then no query backing it selects across organizations. *(source: FR AC; task-118.3 row)*
 - **AC-3** Given the board is built, then no query backing it runs under a privilege that bypasses row-level isolation. *(source: FR AC; task-118.3 row)*
-- **AC-4** Given an entity and open period of an active client, then the board shows its due date, days remaining, completion percentage and validation state. *(source: FR text; UC-206 step 2)* Unmet until 118.3. Days remaining is counted as FR-165 counts it. *(source: §12.5.6 task-182 notifications row, 182/133)*
+- **AC-4** Given an entity and open period of an active client, then the board shows its due date, days remaining, completion percentage and validation state. *(source: FR text; UC-206 step 2)* Days remaining is counted as FR-165 counts it. *(source: §12.5.6 task-182 notifications row, 182/133)*
 - **AC-5** Given a client whose relationship is pending, revoked, declined, expired or ended, then it is not on the board. *(source: FR text, "every active client"; §12.5.6 task-182 advisor row, 182/140)*
-- **AC-6** Given an active client whose grant covers entity A and not entity B, then the board shows A and not B. *(source: §12.5.6 task-182 advisor row, 182/148)* Unmet until 118.3.
-- **AC-7** Given an active client whose grant covers no entity, then it appears with a note and no rows. *(source: §12.5.6 task-182 advisor row, 182/148)* Unmet until 118.3.
+- **AC-6** Given an active client whose grant covers entity A and not entity B, then the board shows A and not B. *(source: §12.5.6 task-182 advisor row, 182/148)*
+- **AC-7** Given an active client whose grant covers no entity, then it appears with a note and no rows. *(source: §12.5.6 task-182 advisor row, 182/148)*
 - **AC-8** Given a staff member who is not the Administrator, then the board is refused with 403 `insufficient-role`. *(source: §12.5.6 task-182 advisor row, 182/144)*
 
 **History.**
@@ -434,7 +436,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-201 — Export the board as status and deadlines only
 
-**Status.** Not started — delivered none · remaining 118.4
+**Status.** Built — delivered 118.4 (`GET /advisor/board/export`, synchronous)
 
 **Obligation.** The system shall restrict the export of the consolidated board to status and deadline metadata, excluding disclosure content.
 
@@ -442,7 +444,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 |---|---|
 | **Actors** | The Advisor Administrator. |
 | **Traces** | UC-207 (UC-42, UC-43, UC-206) · D-15 · FR-48, FR-49, FR-200 · `actors.md` AD |
-| **Surfaces** | The export action on the board (task 118.4, web and worker). · S-42 |
+| **Surfaces** | The export action on the board (task 118.4), written by the api on the request — no worker job and nothing stored (§12.5.6's task-118 row (4)). · S-42 |
 
 **Preconditions.** The board is available to the acting user (UC-207).
 
@@ -458,11 +460,12 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 - **AC-1** Given an exported board, then the file contains no disclosure field value from any client. *(source: FR AC; UC-207 rule)*
 - **AC-2** Given an exported board, then it carries, for each row of the board, the client, entity, period, due date, days remaining, completion percentage and validation state word, and nothing else. *(source: FR text; task-118.4 row; §12.5.6 task-182 advisor row, 182/153)*
 - **AC-3** Given a firm whose plan does not grant board export, then the export is not allowed. *(source: FR-202; AD-5)*
-- **AC-4** Given an exported board, then it contains no count of findings, no taxonomy element name and no finding text. *(source: §12.5.6 task-182 advisor row, 182/153)* Unmet until 118.4.
+- **AC-4** Given an exported board, then it contains no count of findings, no taxonomy element name and no finding text. *(source: §12.5.6 task-182 advisor row, 182/153)*
 
 **History.**
 - 11 Sep 2026 · promotion out of `use_cases.md` §7.1 · added with UC-196 … UC-211 · index §3.32; `use_cases.md` §4.6
 - 5 Oct 2026 · project owner · the board export carries the board's columns, completion as a percentage and validation as a state word, and no counts, element names or finding text · §12.5.6 task-182 advisor row (182/153)
+- 3 Dec 2026 · project owner · the export is synchronous, written by `packages/xlsx-patch`'s one-sheet writer, and fails whole where a client cannot be read · §12.5.6 task-118 row (3), (4)
 
 ### FR-202 — The Advisor plan, evaluated on the advisor organization
 

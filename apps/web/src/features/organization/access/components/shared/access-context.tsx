@@ -40,7 +40,7 @@ import {
   type AccessPanel,
 } from '../../tools/access-panel';
 import type { FirmRegion } from '../../tools/firm-staff';
-import type { SeatRegion } from '../../tools/seats';
+import type { UsageRegion } from '@/lib/usage-region';
 import type { AccessActionResult } from '../../actions/action-results';
 
 /**
@@ -95,7 +95,7 @@ interface AccessContextValue extends AccessState {
    * the invite dialogue's arm read one value. Server state like `page`, and held here for `page`'s
    * reason — the dialogue is reached through the provider, not handed props by the section.
    */
-  readonly seats: SeatRegion;
+  readonly seats: UsageRegion;
   /**
    * The reader's own account — the sender a reminder is from, so the list offers no *remind* on their own
    * row (§12.5.6's task-50.3 row (4)). `null` where no session could be read, which offers it on no row
@@ -174,7 +174,7 @@ export function AccessProvider({
 }: {
   readonly page: AccessPage;
   readonly view: AccessView;
-  readonly seats: SeatRegion;
+  readonly seats: UsageRegion;
   readonly firm: FirmRegion;
   readonly selfAccountId: string | null;
   readonly children: ReactNode;

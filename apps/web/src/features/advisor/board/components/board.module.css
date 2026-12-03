@@ -1,0 +1,30 @@
+/* S-42 (task 118.3). Spacing and column rhythm only, S-06's and S-40's: the board is the same Index skeleton. */
+
+.screen { display: flex; flex-direction: column; gap: var(--space-6); }
+
+.title { margin: 0; }
+.lede { margin: var(--space-2) 0 0; color: var(--text-body); max-width: var(--measure-text); }
+
+/* Three facets at the start, *Export to Excel* at the end on their baseline; one column below `wide`. */
+.toolbar { display: flex; flex-direction: column; gap: var(--space-5); }
+.filters { display: grid; gap: var(--space-5); }
+.toolbar .toolbarButton { min-block-size: var(--field-block-size); }
+
+/* The export and what came of it, beneath the button: the outcome belongs to the control that asked. */
+.export { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
+
+@media (min-width: 64rem) {
+  .toolbar { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .filters { flex: 1 1 auto; grid-template-columns: repeat(3, minmax(0, 15rem)); }
+  .toolbar .toolbarButton { flex-shrink: 0; }
+  .export { align-items: flex-end; max-inline-size: 28rem; }
+}
+
+/* The clients a callout names — one per line, each with its retry where it has one. */
+.named { margin: var(--space-3) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.namedItem { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+
+/* An overdue row's days, in the error colour — the words carry it too (UX-102). */
+.overdue { color: var(--state-error); }
+
+.actions { display: flex; justify-content: flex-end; }

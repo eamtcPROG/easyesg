@@ -30,7 +30,10 @@ const arrange = (input: { readonly member: boolean; readonly paths?: readonly Ad
       return Promise.resolve(true);
     },
   };
-  const paths: AdvisorEntryPaths = { pathsInto: () => Promise.resolve(input.paths ?? []) };
+  const paths: AdvisorEntryPaths = {
+    pathsInto: () => Promise.resolve(input.paths ?? []),
+    clientPaths: () => Promise.resolve([]),
+  };
   return { useCase: new SwitchActiveOrganization(store, paths, () => NOW), asked };
 };
 

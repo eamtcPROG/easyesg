@@ -168,7 +168,17 @@ export interface AccountMembership {
  * deliberate), so the honest projection is a list with nothing marked. That is the state the
  * switcher exists to resolve.
  */
-export interface AccountMembershipView extends AccountMembership {
+export interface AccountMembershipView extends Omit<AccountMembership, 'organizationType'> {
+  /**
+   * The organization's type — `null` on a client entered through a firm (task 118.2), whose type is not the firm's to
+   * read; a client always holds reports (§12.5.6's task-118 row (1)).
+   */
+  readonly organizationType: string | null;
   /** Whether THIS request resolved to this organization — the guard's answer, not the row's. */
   readonly active: boolean;
+  /**
+   * The firms the person reaches this organization through, by name (task 118.2) — empty for a membership, which is
+   * held directly; a client entered through a firm names every firm whose path admits the person today.
+   */
+  readonly firms: readonly { readonly organizationId: string; readonly organizationName: string }[];
 }

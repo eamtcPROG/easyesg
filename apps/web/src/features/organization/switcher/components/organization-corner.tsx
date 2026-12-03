@@ -2,7 +2,7 @@
 
 import type { AccountMembership } from '@easyesg/contracts';
 import { OrganizationSwitcher, type SwitcherTone } from '@easyesg/ui';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
 import { useOrganizationSwitch } from './organization-switch-provider';
@@ -19,9 +19,13 @@ import { SWITCH_MESSAGES } from './switch-messages';
  * (`account-menu.tsx`'s recorded hazard, and the switcher's docblock repeats it).
  *
  * **It renders nothing without an active organization** — the caller renders it only with one, and S-37 is
- * where a reader without one chooses. The role is the only detail per row, task 30.1's decision, and
+ * where a reader without one chooses. The role is the detail of a membership's row, task 30.1's decision, and
  * `organization.access.roles` stays a literal here, as at its other readers, until someone decides the
  * namespace's feature-level home (`shared-namespace-declared-once`).
+ *
+ * **A client entered through a firm says so instead** (task 118.2; FR-199): *Through Contabil Plus* — the firm, or
+ * firms, whose relationship opens it (`firms` on the read), so a bookkeeper's own company and their clients are told
+ * apart in one list. Marked current as any membership is, by the read's `active`.
  */
 export function OrganizationCorner({
   memberships,
@@ -32,6 +36,7 @@ export function OrganizationCorner({
 }) {
   const t = useTranslations(SWITCH_MESSAGES);
   const roles = useTranslations('organization.access.roles');
+  const format = useFormatter();
   const { choose, pendingOrganizationId, unsynced } = useOrganizationSwitch();
 
   const current = memberships.find((membership) => membership.active);
@@ -43,7 +48,15 @@ export function OrganizationCorner({
       organizations={memberships.map((membership) => ({
         key: membership.organizationId,
         name: membership.organizationName,
-        detail: roles(membership.role),
+        detail:
+          membership.firms.length > 0
+            ? t('throughFirm', {
+                firms: format.list(
+                  membership.firms.map((firm) => firm.organizationName),
+                  'enumeration',
+                ),
+              })
+            : roles(membership.role),
       }))}
       currentKey={current.organizationId}
       onChoose={choose}

@@ -662,6 +662,23 @@
         "expired": "Accesul acordat firmei dvs. de această organizație a expirat, așa că nu mai puteți lucra în contul ei. Alegeți altă organizație; pentru acces nou, contactați organizația.",
         "ended": "Firma dvs. a încheiat colaborarea cu această organizație, așa că nu mai puteți lucra în contul ei. Alegeți altă organizație; pentru o colaborare nouă, trimiteți o cerere nouă.",
         "outside_staff_scope": "Administratorul firmei dvs. nu v-a dat acces la această organizație, așa că nu puteți lucra în contul ei. Cereți administratorului să o adauge în lista dvs. de clienți."
+      },
+      "board": {
+        "sheet": "Situația clienților",
+        "column": {
+          "client": "Client",
+          "entity": "Entitate raportoare",
+          "period": "Perioada de raportare",
+          "due_date": "Termen de depunere",
+          "days_remaining": "Zile rămase",
+          "completion": "Completare (%)",
+          "validation": "Starea validării"
+        },
+        "validation": {
+          "not_started": "Neînceput",
+          "in_progress": "În lucru",
+          "complete": "Gata"
+        }
       }
     }
   },

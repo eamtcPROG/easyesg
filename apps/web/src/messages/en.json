@@ -30,6 +30,7 @@
     },
     "organizationSwitcher": {
       "label": "Active organisation",
+      "throughFirm": "Through {firms}",
       "create": "Create another organisation",
       "unsent": "{count, plural, one {One answer has not been sent yet; it is sent before switching.} other {# answers have not been sent yet; they are sent before switching.}}",
       "confirm": {
@@ -62,6 +63,7 @@
       "reports": "Reports",
       "entities": "Entities",
       "clients": "Clients",
+      "board": "Client board",
       "organization": "Organisation",
       "users": "Users & access",
       "lockedNote": "(organisation administrators only)"
@@ -2515,6 +2517,7 @@
     "request": {
       "title": "Ask a client for access",
       "lede": "Enter the email address of the administrator of your client’s organisation. We ask for their consent on your firm’s behalf.",
+      "back": "Back to the client roster",
       "emailLabel": "Client administrator’s email",
       "emailHelp": "The address the administrator signs in to easyESG with.",
       "emailRequired": "Enter the client administrator’s address, or the request cannot be sent.",
@@ -2528,7 +2531,8 @@
       "submit": "Send request",
       "sent": {
         "title": "Request sent",
-        "body": "If the address belongs to the administrator of a company on easyESG, they have received the request. You will see their answer once they give it."
+        "body": "If the address belongs to the administrator of a company on easyESG, they have received the request. You will see their answer once they give it.",
+        "action": "See the client roster"
       },
       "unreachable": {
         "title": "The request could not be sent",
@@ -2541,7 +2545,189 @@
       "notFirm": {
         "title": "This organisation reports for itself",
         "body": "Requests for access to clients are for advisory firms. Your organisation’s reports are under Reports."
-      }
+      },
+      "cancel": "Cancel",
+      "loading": "Loading the form…"
+    },
+    "roster": {
+      "title": "Clients",
+      "lede": "Every company your firm has asked for access, and where each one stands. Enter a client to work in its reports.",
+      "searchLabel": "Search by client name",
+      "filter": {
+        "state": "State",
+        "any": "All states"
+      },
+      "request": "Request access",
+      "counter": {
+        "within": "Clients: {used} of {limit}",
+        "unbounded": "Clients: {used}",
+        "approaching": "Clients: {used} of {limit} · one place left",
+        "reached": "Clients: {used} of {limit} · none left"
+      },
+      "caption": "Your firm’s clients",
+      "columns": {
+        "client": "Client",
+        "state": "State",
+        "entities": "Opened to your firm",
+        "expiry": "Access until",
+        "plan": "Client’s plan",
+        "actions": "Actions"
+      },
+      "state": {
+        "pending": "Waiting for the client’s answer",
+        "active": "Access granted",
+        "revoked": "Access withdrawn by the client",
+        "expired": "Access expired",
+        "declined": "Request declined",
+        "ended": "Engagement ended"
+      },
+      "entities": {
+        "none": "Nothing yet: the client has opened none of its companies",
+        "pending": "Nothing until the client answers",
+        "closed": "{count, plural, =0 {Opened nothing} one {Opened one company} other {Opened # companies}}",
+        "unreadable": "The companies opened could not be read just now"
+      },
+      "expiry": {
+        "none": "No end date",
+        "until": "Through {date}"
+      },
+      "plan": {
+        "none": "No plan"
+      },
+      "enter": "Enter",
+      "enterNamed": "Enter {client}",
+      "menu": "Actions for {client}",
+      "ending": {
+        "end": {
+          "item": "End engagement",
+          "title": "End the engagement?",
+          "consequence": "Nobody at your firm can enter the client any longer, and anyone working inside it now is stopped at their next action. The client’s administrators are told.",
+          "retained": "What your firm contributed stays attributed to it in the client’s change history. The entry stays on this list as an ended record and gives back its place against your client quota.",
+          "confirm": "End engagement",
+          "success": {
+            "title": "Engagement ended",
+            "body": "{client} is no longer open to your firm. Its administrators have been told."
+          }
+        },
+        "withdraw": {
+          "item": "Withdraw request",
+          "title": "Withdraw the request?",
+          "consequence": "The request is withdrawn and the client is told. Nothing of theirs was open to your firm.",
+          "retained": "The entry stays on this list as an ended record and gives back its place against your client quota.",
+          "confirm": "Withdraw request",
+          "success": {
+            "title": "Request withdrawn",
+            "body": "The request to {client} is withdrawn, and the client has been told."
+          }
+        },
+        "cancel": "Keep it",
+        "unreachable": {
+          "title": "Nothing was changed",
+          "body": "We could not reach easyESG, so the entry stands as it was. Try again in a few minutes."
+        }
+      },
+      "empty": {
+        "firstUse": {
+          "title": "No clients yet",
+          "body": "A client is a company that lets your firm work in its reports. Your firm asks, the company chooses which of its companies to open, and nothing of theirs is readable until it does.",
+          "action": "Request access"
+        },
+        "filtered": {
+          "title": "No client matches",
+          "body": "Clients exist, but none matches this search and state. Clear them to see every client.",
+          "action": "Clear filters"
+        }
+      },
+      "error": {
+        "permission": {
+          "title": "Only your firm’s administrator sees the roster",
+          "body": "The client roster belongs to your firm’s administrator. Ask them for the clients you work on: once they assign one to you, you enter it from the organisation menu at the top."
+        },
+        "notFirm": {
+          "title": "This organisation reports for itself",
+          "body": "The client roster is for advisory firms. Your organisation’s reports are under Reports."
+        },
+        "unreachable": {
+          "title": "The roster could not be loaded",
+          "body": "We could not reach easyESG, so your clients are not shown. Reload the page in a few minutes."
+        }
+      },
+      "unnamed": "Unnamed client",
+      "loading": "Loading your clients…"
+    },
+    "board": {
+      "title": "Client board",
+      "lede": "Which of your clients are behind: every open reporting period of every company your clients have opened to you, the soonest deadline first.",
+      "searchLabel": "Search by client or company",
+      "filter": {
+        "client": "Client",
+        "anyClient": "All clients",
+        "validation": "Validation state",
+        "anyValidation": "All states",
+        "overdue": "Deadline",
+        "anyDeadline": "All deadlines",
+        "overdueOnly": "Deadline passed"
+      },
+      "caption": "Your clients’ open reporting periods",
+      "actionsColumn": "Actions",
+      "periodValue": "{start} – {end}",
+      "noDue": "No due date",
+      "days": "{count, plural, =0 {Due today} one {One day left} other {# days left}}",
+      "overdue": "{count, plural, one {One day overdue} other {# days overdue}}",
+      "completion": "{percent}",
+      "noCompletion": "Not checked yet",
+      "enter": "Enter",
+      "enterNamed": "Enter {client}",
+      "export": {
+        "action": "Export to Excel",
+        "ready": {
+          "title": "Board exported",
+          "body": "The workbook holds the board’s columns for every client, and no figure from any client’s report."
+        },
+        "unreachable": {
+          "title": "The board was not exported",
+          "body": "We could not reach easyESG, so no file was written. Try again in a few minutes."
+        }
+      },
+      "nothingGranted": {
+        "title": "Clients with nothing opened yet",
+        "body": "These clients have granted your firm access but opened none of their companies, so they have no rows here. They choose what to open."
+      },
+      "missing": {
+        "title": "Some clients could not be read",
+        "body": "Their rows are missing from the board below; every other client is complete. Try each one again.",
+        "retry": "Try {client} again",
+        "stillMissing": "{client} still could not be read. Try again in a few minutes."
+      },
+      "empty": {
+        "firstUse": {
+          "title": "No client has granted access yet",
+          "body": "The board fills as your clients grant your firm access: every company they open brings its open reporting periods here, the soonest deadline first.",
+          "roster": "See your clients",
+          "request": "Request access"
+        },
+        "filtered": {
+          "title": "No period matches",
+          "body": "Periods exist, but none matches this search and these filters. Clear them to see the whole board.",
+          "action": "Clear filters"
+        }
+      },
+      "error": {
+        "permission": {
+          "title": "Only your firm’s administrator sees the board",
+          "body": "The client board belongs to your firm’s administrator. Your clients’ reports are open to you by entering each client from the organisation menu at the top."
+        },
+        "notFirm": {
+          "title": "This organisation reports for itself",
+          "body": "The client board is for advisory firms. Your organisation’s reports are under Reports."
+        },
+        "unreachable": {
+          "title": "The board could not be loaded",
+          "body": "We could not reach easyESG, so your clients’ periods are not shown. Reload the page in a few minutes."
+        }
+      },
+      "unnamed": "Unnamed client",
+      "loading": "Loading your clients’ periods…"
     }
   },
   "supportAccess": {

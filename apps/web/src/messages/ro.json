@@ -30,6 +30,7 @@
     },
     "organizationSwitcher": {
       "label": "Organizația activă",
+      "throughFirm": "Prin {firms}",
       "create": "Creați o altă organizație",
       "unsent": "{count, plural, one {Un răspuns nu a fost încă trimis; va fi trimis înainte de schimbare.} few {# răspunsuri nu au fost încă trimise; vor fi trimise înainte de schimbare.} other {# de răspunsuri nu au fost încă trimise; vor fi trimise înainte de schimbare.}}",
       "confirm": {
@@ -62,6 +63,7 @@
       "reports": "Rapoarte",
       "entities": "Entități",
       "clients": "Clienți",
+      "board": "Panoul clienților",
       "organization": "Organizația",
       "users": "Utilizatori și acces",
       "lockedNote": "(doar pentru administratorii organizației)"
@@ -2515,6 +2517,7 @@
     "request": {
       "title": "Cereți acces unui client",
       "lede": "Scrieți adresa de e-mail a administratorului organizației clientului. Îi cerem acordul în numele firmei dumneavoastră.",
+      "back": "Înapoi la lista clienților",
       "emailLabel": "E-mailul administratorului clientului",
       "emailHelp": "Adresa cu care administratorul se conectează la easyESG.",
       "emailRequired": "Scrieți adresa administratorului clientului, altfel cererea nu poate fi trimisă.",
@@ -2528,7 +2531,8 @@
       "submit": "Trimiteți cererea",
       "sent": {
         "title": "Cererea a fost trimisă",
-        "body": "Dacă adresa aparține administratorului unei companii din easyESG, acesta a primit cererea. Veți afla răspunsul când îl dă."
+        "body": "Dacă adresa aparține administratorului unei companii din easyESG, acesta a primit cererea. Veți afla răspunsul când îl dă.",
+        "action": "Vedeți lista clienților"
       },
       "unreachable": {
         "title": "Cererea nu a putut fi trimisă",
@@ -2541,7 +2545,189 @@
       "notFirm": {
         "title": "Această organizație raportează pentru sine",
         "body": "Cererile de acces către clienți sunt ale firmelor de consultanță. Rapoartele organizației dumneavoastră se află la Rapoarte."
-      }
+      },
+      "cancel": "Renunțați",
+      "loading": "Se încarcă formularul…"
+    },
+    "roster": {
+      "title": "Clienți",
+      "lede": "Toate companiile cărora firma dumneavoastră le-a cerut acces și unde se află fiecare. Intrați într-un client pentru a lucra în rapoartele lui.",
+      "searchLabel": "Căutați după numele clientului",
+      "filter": {
+        "state": "Starea",
+        "any": "Toate stările"
+      },
+      "request": "Cereți acces",
+      "counter": {
+        "within": "Clienți: {used} din {limit}",
+        "unbounded": "Clienți: {used}",
+        "approaching": "Clienți: {used} din {limit} · a mai rămas un loc",
+        "reached": "Clienți: {used} din {limit} · nu mai e niciun loc"
+      },
+      "caption": "Clienții firmei dumneavoastră",
+      "columns": {
+        "client": "Client",
+        "state": "Starea",
+        "entities": "Deschis firmei",
+        "expiry": "Acces până la",
+        "plan": "Planul clientului",
+        "actions": "Acțiuni"
+      },
+      "state": {
+        "pending": "Se așteaptă răspunsul clientului",
+        "active": "Acces acordat",
+        "revoked": "Acces retras de client",
+        "expired": "Acces expirat",
+        "declined": "Cerere refuzată",
+        "ended": "Colaborare încheiată"
+      },
+      "entities": {
+        "none": "Nimic deocamdată: clientul nu a deschis niciuna dintre companiile sale",
+        "pending": "Nimic până nu răspunde clientul",
+        "closed": "{count, plural, =0 {Nu a deschis nimic} one {A deschis o companie} few {A deschis # companii} other {A deschis # de companii}}",
+        "unreadable": "Companiile deschise nu au putut fi citite acum"
+      },
+      "expiry": {
+        "none": "Fără dată de încheiere",
+        "until": "Până la {date} inclusiv"
+      },
+      "plan": {
+        "none": "Fără plan"
+      },
+      "enter": "Intrați",
+      "enterNamed": "Intrați în {client}",
+      "menu": "Acțiuni pentru {client}",
+      "ending": {
+        "end": {
+          "item": "Încheiați colaborarea",
+          "title": "Încheiați colaborarea?",
+          "consequence": "Nimeni din firma dumneavoastră nu mai poate intra în client, iar cei care lucrează acum în el sunt opriți la următoarea acțiune. Administratorii clientului sunt anunțați.",
+          "retained": "Contribuțiile firmei dumneavoastră rămân atribuite ei în istoricul modificărilor clientului. Intrarea rămâne în această listă ca înregistrare încheiată și își eliberează locul din cota de clienți.",
+          "confirm": "Încheiați colaborarea",
+          "success": {
+            "title": "Colaborare încheiată",
+            "body": "{client} nu mai este deschis firmei dumneavoastră. Administratorii lui au fost anunțați."
+          }
+        },
+        "withdraw": {
+          "item": "Retrageți cererea",
+          "title": "Retrageți cererea?",
+          "consequence": "Cererea este retrasă, iar clientul este anunțat. Nimic de-al său nu a fost deschis firmei dumneavoastră.",
+          "retained": "Intrarea rămâne în această listă ca înregistrare încheiată și își eliberează locul din cota de clienți.",
+          "confirm": "Retrageți cererea",
+          "success": {
+            "title": "Cerere retrasă",
+            "body": "Cererea către {client} a fost retrasă, iar clientul a fost anunțat."
+          }
+        },
+        "cancel": "Păstrați",
+        "unreachable": {
+          "title": "Nu s-a schimbat nimic",
+          "body": "Nu am putut contacta easyESG, deci intrarea a rămas cum era. Încercați din nou peste câteva minute."
+        }
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Niciun client deocamdată",
+          "body": "Un client este o companie care permite firmei dumneavoastră să lucreze în rapoartele sale. Firma cere, compania alege care dintre companiile sale le deschide, iar nimic de-al ei nu poate fi citit până nu o face.",
+          "action": "Cereți acces"
+        },
+        "filtered": {
+          "title": "Niciun client nu corespunde",
+          "body": "Există clienți, dar niciunul nu corespunde acestei căutări și stări. Ștergeți-le pentru a vedea toți clienții.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "permission": {
+          "title": "Doar administratorul firmei vede lista clienților",
+          "body": "Lista clienților aparține administratorului firmei dumneavoastră. Cereți-i clienții la care lucrați: după ce vi-i atribuie, intrați în ei din meniul organizației, sus."
+        },
+        "notFirm": {
+          "title": "Această organizație raportează pentru sine",
+          "body": "Lista clienților este pentru firmele de consultanță. Rapoartele organizației dumneavoastră se află la Rapoarte."
+        },
+        "unreachable": {
+          "title": "Lista clienților nu a putut fi încărcată",
+          "body": "Nu am putut contacta easyESG, deci clienții dumneavoastră nu sunt afișați. Reîncărcați pagina peste câteva minute."
+        }
+      },
+      "unnamed": "Client fără denumire",
+      "loading": "Se încarcă lista clienților…"
+    },
+    "board": {
+      "title": "Panoul clienților",
+      "lede": "Care dintre clienții dumneavoastră sunt în urmă: fiecare perioadă de raportare deschisă a fiecărei companii pe care clienții v-au deschis-o, cu termenul cel mai apropiat întâi.",
+      "searchLabel": "Căutați după client sau companie",
+      "filter": {
+        "client": "Client",
+        "anyClient": "Toți clienții",
+        "validation": "Starea validării",
+        "anyValidation": "Toate stările",
+        "overdue": "Termen",
+        "anyDeadline": "Toate termenele",
+        "overdueOnly": "Termen depășit"
+      },
+      "caption": "Perioadele de raportare deschise ale clienților dumneavoastră",
+      "actionsColumn": "Acțiuni",
+      "periodValue": "{start} – {end}",
+      "noDue": "Fără termen",
+      "days": "{count, plural, =0 {Termenul este azi} one {A mai rămas o zi} few {Au mai rămas # zile} other {Au mai rămas # de zile}}",
+      "overdue": "{count, plural, one {Depășit cu o zi} few {Depășit cu # zile} other {Depășit cu # de zile}}",
+      "completion": "{percent}",
+      "noCompletion": "Neverificat încă",
+      "enter": "Intrați",
+      "enterNamed": "Intrați în {client}",
+      "export": {
+        "action": "Exportați în Excel",
+        "ready": {
+          "title": "Panoul a fost exportat",
+          "body": "Registrul conține coloanele panoului pentru fiecare client și nicio cifră din rapoartele clienților."
+        },
+        "unreachable": {
+          "title": "Panoul nu a fost exportat",
+          "body": "Nu am putut contacta easyESG, deci nu a fost scris niciun fișier. Încercați din nou peste câteva minute."
+        }
+      },
+      "nothingGranted": {
+        "title": "Clienți care nu au deschis încă nimic",
+        "body": "Acești clienți au acordat acces firmei dumneavoastră, dar nu au deschis niciuna dintre companiile lor, deci nu au rânduri aici. Ei aleg ce deschid."
+      },
+      "missing": {
+        "title": "Unii clienți nu au putut fi citiți",
+        "body": "Rândurile lor lipsesc din panoul de mai jos; ceilalți clienți sunt compleți. Încercați din nou pentru fiecare.",
+        "retry": "Încercați din nou {client}",
+        "stillMissing": "{client} tot nu a putut fi citit. Încercați din nou peste câteva minute."
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Niciun client nu a acordat încă acces",
+          "body": "Panoul se umple pe măsură ce clienții acordă acces firmei dumneavoastră: fiecare companie pe care o deschid își aduce aici perioadele de raportare deschise, cu termenul cel mai apropiat întâi.",
+          "roster": "Vedeți clienții",
+          "request": "Cereți acces"
+        },
+        "filtered": {
+          "title": "Nicio perioadă nu corespunde",
+          "body": "Există perioade, dar niciuna nu corespunde acestei căutări și acestor filtre. Ștergeți-le pentru a vedea întregul panou.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "permission": {
+          "title": "Doar administratorul firmei vede panoul",
+          "body": "Panoul clienților aparține administratorului firmei dumneavoastră. Rapoartele clienților vă sunt deschise intrând în fiecare client din meniul organizației, sus."
+        },
+        "notFirm": {
+          "title": "Această organizație raportează pentru sine",
+          "body": "Panoul clienților este pentru firmele de consultanță. Rapoartele organizației dumneavoastră se află la Rapoarte."
+        },
+        "unreachable": {
+          "title": "Panoul nu a putut fi încărcat",
+          "body": "Nu am putut contacta easyESG, deci perioadele clienților nu sunt afișate. Reîncărcați pagina peste câteva minute."
+        }
+      },
+      "unnamed": "Client fără denumire",
+      "loading": "Se încarcă perioadele clienților…"
     }
   },
   "supportAccess": {

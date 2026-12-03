@@ -32,6 +32,7 @@ const membership = (organizationId: string, organizationName: string, role: Acco
     role,
     joinedAt: 1_787_000_000_000,
     active: false,
+    firms: [],
   }) satisfies AccountMembership;
 
 const MEMBERSHIPS = [

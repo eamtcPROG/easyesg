@@ -35,6 +35,9 @@ export const APP_LAYOUT_PATH = '/[locale]/(app)';
 /** S-05, home — its second-factor prompt goes once *not now* is answered (task 190). */
 export const HOME_PATH = '/[locale]/(app)/(workspace)/home';
 
+/** S-40, the advisory firm's roster (task 118.1): a request, an ending and a withdrawal each change an entry. */
+export const CLIENTS_PATH = '/[locale]/(app)/(workspace)/clients';
+
 /** S-06's index. Creating a report changes what it shows. */
 export const REPORTS_PATH = '/[locale]/(app)/(workspace)/reports';
 

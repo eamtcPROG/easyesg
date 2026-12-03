@@ -10,7 +10,7 @@ import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
 import { readAccessView } from '../../tools/access';
 import { FIRM_ARM, firmRegion, type FirmRegion } from '../../tools/firm-staff';
-import { seatRegion } from '../../tools/seats';
+import { usageRegion } from '@/lib/usage-region';
 import { AccessBoard } from '../board/section/access-board';
 import { AccessProvider } from '../shared/access-context';
 import { ACCESS_MESSAGES } from '../shared/access-messages';
@@ -93,7 +93,7 @@ export async function AccessSection({
       </Callout>
     );
   } else {
-    const seats = seatRegion(read.seats);
+    const seats = usageRegion(read.seats);
     counter = <SeatCounter region={seats} />;
     body = (
       <AccessProvider

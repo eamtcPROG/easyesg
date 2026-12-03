@@ -1,4 +1,4 @@
-import type { AdvisorEntryPath } from '../models/advisor-entry.model';
+import type { AdvisorClientPath, AdvisorEntryPath } from '../models/advisor-entry.model';
 
 /**
  * A person's ways into a client through the firms they belong to (task 117.1; FR-199) — read by the switch, before the
@@ -11,6 +11,12 @@ export interface AdvisorEntryPaths {
   pathsInto(input: { readonly accountId: string; readonly clientOrganizationId: string }): Promise<
     readonly AdvisorEntryPath[]
   >;
+
+  /**
+   * Every client the account's firms have a relationship with, the latest one per firm and client — what
+   * `GET /memberships` judges to list the clients the person may enter (task 118.2). Same transaction, same policies.
+   */
+  clientPaths(input: { readonly accountId: string }): Promise<readonly AdvisorClientPath[]>;
 }
 
 /** DI token beside the interface, so a consumer imports one thing (CLAUDE.md, P-7). */

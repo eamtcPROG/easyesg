@@ -49,16 +49,18 @@ export const WORKSPACE_SECTIONS = [
 ] as const;
 
 /**
- * An advisory firm's tier (task 116.5; `architecture.md` §12.5.6's task-116 row (8)): its clients, then the
- * organization and its people. **A firm holds no reports**, so S-05's overview of periods, *Reports* and *Entities* are
- * not offered — an address among them still answers from the api, which refuses a firm an entity or a period.
+ * An advisory firm's tier (task 116.5; `architecture.md` §12.5.6's task-116 row (8)): its clients and their board, then
+ * the organization and its people. **A firm holds no reports**, so S-05's overview of periods, *Reports* and *Entities*
+ * are not offered — an address among them still answers from the api, which refuses a firm an entity or a period.
  *
- * *Clients* leads to S-41, the request form, **until task 118.1 puts the roster S-40 there**. It is not
- * administration: S-40 will be every staff member's, and a staff member who reaches S-41 meets its own permission
- * state, which names the firm's Administrator (`design_spec.md` S-41).
+ * *Clients* is the roster S-40 and *Client board* S-42 (task 118). **Both are administration**: each is the
+ * Administrator's alone (182/144; FR-193 AC-5, FR-200 AC-8), so a staff member sees them locked, as an editor sees
+ * *Organization* — and reaches a client through the switcher, within their scope. The address still answers from the
+ * api's refusal, which each screen draws as its permission state naming the Administrator.
  */
 export const FIRM_SECTIONS = [
-  { key: 'clients', href: ROUTES.CLIENT_REQUEST, administration: false },
+  { key: 'clients', href: ROUTES.CLIENTS, administration: true },
+  { key: 'board', href: ROUTES.CLIENT_BOARD, administration: true },
   { key: 'organization', href: ROUTES.ORGANIZATION, administration: true },
   { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
 ] as const;

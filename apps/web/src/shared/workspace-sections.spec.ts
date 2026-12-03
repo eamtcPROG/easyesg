@@ -30,18 +30,27 @@ describe('workspaceSectionsFor', () => {
     expect(workspaceSectionsFor({ administers: true, firm: false }).map((section) => section.key)).toEqual(order);
   });
 
-  it('offers an advisory firm its clients, the organization and its people, and nothing of a report', () => {
+  it('offers an advisory firm its clients, their board, the organization and its people, and nothing of a report', () => {
     // Task 116.5: a firm holds no reports, so Home's overview, Reports and Entities are not drawn (§12.5.6's task-116
-    // row (8)); *Clients* leads to the request form until task 118.1's roster.
-    const order = ['clients', 'organization', 'users'];
+    // row (8)); *Clients* is the roster S-40 and *Client board* S-42 (task 118).
+    const order = ['clients', 'board', 'organization', 'users'];
+    const sections = workspaceSectionsFor({ administers: true, firm: true });
 
-    expect(workspaceSectionsFor({ administers: true, firm: true }).map((section) => section.key)).toEqual(order);
-    expect(workspaceSectionsFor({ administers: true, firm: true })[0].href).toBe('/clients/request');
+    expect(sections.map((section) => section.key)).toEqual(order);
+    expect(sections.map((section) => section.href).slice(0, 2)).toEqual(['/clients', '/clients/board']);
   });
 
-  it('locks a firm’s organization and its users for a staff member, never its clients', () => {
-    expect(lockedFor(false, true)).toEqual(['organization', 'users']);
+  it('locks every section of a firm for a staff member, the roster and the board being the Administrator’s', () => {
+    // 182/144: FR-193 AC-5 and FR-200 AC-8 — a staff member enters a client through the switcher instead.
+    expect(lockedFor(false, true)).toEqual(['clients', 'board', 'organization', 'users']);
     expect(lockedFor(true, true)).toEqual([]);
+  });
+
+  it('marks the board current on its own address, and the roster on the request form beneath it', () => {
+    const sections = workspaceSectionsFor({ administers: true, firm: true });
+    expect(currentSectionKey(sections, '/clients/board')).toBe('board');
+    expect(currentSectionKey(sections, '/clients/request')).toBe('clients');
+    expect(currentSectionKey(sections, '/clients')).toBe('clients');
   });
 });
 

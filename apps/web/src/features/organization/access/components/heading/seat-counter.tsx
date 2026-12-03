@@ -1,6 +1,6 @@
 import { USAGE_STANDING, UsageCounter } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
-import type { SeatRegion } from '../../tools/seats';
+import type { UsageRegion } from '@/lib/usage-region';
 import { ACCESS_MESSAGES } from '../shared/access-messages';
 
 /**
@@ -14,7 +14,7 @@ import { ACCESS_MESSAGES } from '../shared/access-messages';
  * A Server Component: it renders once per read and holds no state, so its catalogue stays out of the
  * bundle.
  */
-export async function SeatCounter({ region }: { readonly region: SeatRegion }) {
+export async function SeatCounter({ region }: { readonly region: UsageRegion }) {
   const t = await getTranslations(`${ACCESS_MESSAGES}.seats`);
 
   // No ceiling (task 54.2): the count alone, with nothing to warn about and no limit to state.

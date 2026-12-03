@@ -26,9 +26,7 @@ export function judgeAdvisorEntry(input: { readonly paths: readonly AdvisorEntry
   if (input.paths.length === 0) throw new Error('judgeAdvisorEntry needs at least one path');
 
   const enterable = input.paths.filter((path) => isEnterable({ relationship: path.relationship, now: input.now }));
-  const usable = enterable.filter(
-    (path) => path.firmRole === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR || path.inStaffScope,
-  );
+  const usable = enterable.filter(reachesClient);
 
   if (usable.length > 0) {
     const roles = usable.map((path) => CLIENT_ROLE_OF[path.firmRole]);
@@ -41,6 +39,17 @@ export function judgeAdvisorEntry(input: { readonly paths: readonly AdvisorEntry
 
   return { kind: ADVISOR_ENTRY.REFUSED, standing: standingOf({ paths: input.paths, enterable }) };
 }
+
+/** Whether the person may use a path the relationship admits: the firm's administrator, or a scope naming the client. */
+const reachesClient = (path: AdvisorEntryPath): boolean =>
+  path.firmRole === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR || path.inStaffScope;
+
+/**
+ * Whether one path admits the person today — enterable, and theirs to use (task 118.2 reads it to name the firms a
+ * client is reached through; the judge above reads the same two tests).
+ */
+export const isUsablePath = (input: { readonly path: AdvisorEntryPath; readonly now: Date }): boolean =>
+  isEnterable({ relationship: input.path.relationship, now: input.now }) && reachesClient(input.path);
 
 /**
  * A firm role as held in a client (row (3)). Never the administrator's: a firm administers its own organization, not

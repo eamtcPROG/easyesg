@@ -73,8 +73,9 @@ const httpProviders: Provider[] = [
   },
   {
     provide: ListOwnMemberships,
-    inject: [ACCOUNT_MEMBERSHIP_STORE],
-    useFactory: (store: AccountMembershipStore) => new ListOwnMemberships(store),
+    inject: [ACCOUNT_MEMBERSHIP_STORE, ADVISOR_ENTRY_PATHS, CLOCK],
+    useFactory: (store: AccountMembershipStore, paths: AdvisorEntryPaths, now: Clock) =>
+      new ListOwnMemberships(store, paths, now),
   },
   {
     provide: ChangeMemberRole,

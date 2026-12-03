@@ -10,7 +10,7 @@ import { API_OUTCOME } from '@/lib/api-outcome';
 import { setStaffClientsAction } from '../../../actions/actions';
 import { ACCESS_ROW_KIND, ACCESS_STANDING, DEFAULT_ACCESS_VIEW, type AccessPage, type AccessRow } from '../../../tools/access';
 import { FIRM_ARM, type FirmRegion } from '../../../tools/firm-staff';
-import { seatRegion } from '../../../tools/seats';
+import { usageRegion } from '@/lib/usage-region';
 import { AccessNotice } from '../../board/regions/access-notice';
 import { AccessProvider } from '../../shared/access-context';
 import { ClientsMember } from './clients-member';
@@ -85,7 +85,7 @@ const open = (firm: FirmRegion) =>
       timeZone="Europe/Chisinau"
       messages={{ organization: ro.organization, identity: ro.identity, forms: ro.forms, chrome: ro.chrome }}
     >
-      <AccessProvider page={page} view={DEFAULT_ACCESS_VIEW} seats={seatRegion({ allowance: 10, used: 2 })} firm={firm} selfAccountId={ANA}>
+      <AccessProvider page={page} view={DEFAULT_ACCESS_VIEW} seats={usageRegion({ allowance: 10, used: 2 })} firm={firm} selfAccountId={ANA}>
         <AccessNotice />
         <ClientsMember />
       </AccessProvider>

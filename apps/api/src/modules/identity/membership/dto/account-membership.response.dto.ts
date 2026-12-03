@@ -2,6 +2,20 @@ import { ApiProperty } from '@nestjs/swagger';
 import { MEMBERSHIP_ROLE } from '../models/membership.model';
 import type { AccountMembershipView } from '../models/membership.model';
 
+/** An advisor firm a client is reached through, by name (task 118.2). */
+export class AccountMembershipFirmDto {
+  @ApiProperty({ format: 'uuid' })
+  organizationId: string;
+
+  @ApiProperty()
+  organizationName: string;
+
+  constructor(firm: { readonly organizationId: string; readonly organizationName: string }) {
+    this.organizationId = firm.organizationId;
+    this.organizationName = firm.organizationName;
+  }
+}
+
 /**
  * One organization the caller belongs to (UC-16's view half, FR-12) — what S-05's membership list
  * renders and what the global-tier switcher chooses among.
@@ -30,12 +44,15 @@ export class AccountMembershipResponseDto {
   organizationName: string;
 
   @ApiProperty({
+    type: String,
+    nullable: true,
     description:
       'The organization’s type, a key of the registered organization-type vocabulary: direct_sme, or advisor for a ' +
-      'firm that reports on its clients’ behalf and holds no reports of its own.',
+      'firm that reports on its clients’ behalf and holds no reports of its own. Null on a client entered through a ' +
+      'firm, whose type is not the firm’s to read — a client always holds reports.',
     example: 'direct_sme',
   })
-  organizationType: string;
+  organizationType: string | null;
 
   @ApiProperty({
     enum: Object.values(MEMBERSHIP_ROLE),
@@ -56,6 +73,15 @@ export class AccountMembershipResponseDto {
   })
   active: boolean;
 
+  @ApiProperty({
+    type: [AccountMembershipFirmDto],
+    description:
+      'The advisor firms the caller reaches this organization through — empty for a membership held directly; for a ' +
+      'client, every firm whose access admits the caller today. The id is then the firm’s latest grant, the role the ' +
+      'one carried into the client and joinedAt the moment that grant was given.',
+  })
+  firms: AccountMembershipFirmDto[];
+
   constructor(membership: AccountMembershipView) {
     this.id = membership.membershipId;
     this.organizationId = membership.organizationId;
@@ -64,5 +90,6 @@ export class AccountMembershipResponseDto {
     this.role = membership.role;
     this.joinedAt = membership.joinedAt.getTime();
     this.active = membership.active;
+    this.firms = membership.firms.map((firm) => new AccountMembershipFirmDto(firm));
   }
 }

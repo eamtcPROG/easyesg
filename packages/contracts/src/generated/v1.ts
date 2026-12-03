@@ -2076,6 +2076,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/advisor/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The firm’s clients in every state
+         * @description Every relationship the firm has asked for, its state as read today, with the entities and the plan of each granted client read inside that client, and the plan’s client quota.
+         */
+        get: operations["AdvisorWorkspaceController_roster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The open reporting periods across the firm’s clients
+         * @description Per client the firm may enter today, each open period of each entity its grant covers: the due date, the days remaining, the completion and the validation state. A client whose read fails is listed as unavailable.
+         */
+        get: operations["AdvisorWorkspaceController_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/board/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The board as a workbook
+         * @description The board’s seven columns in the reader’s language, soonest due first — no disclosure value, count or finding. Written in the request and not kept. Answered as itself, not inside the response envelope.
+         */
+        get: operations["AdvisorWorkspaceController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/support-access": {
         parameters: {
             query?: never;
@@ -4680,6 +4740,11 @@ export interface components {
              */
             role: "editor" | "viewer" | "organization_administrator";
         };
+        AccountMembershipFirmDto: {
+            /** Format: uuid */
+            organizationId: string;
+            organizationName: string;
+        };
         AccountMembershipResponseDto: {
             /**
              * Format: uuid
@@ -4694,10 +4759,10 @@ export interface components {
             /** @description Shown in the organization switcher and on the home screen. */
             organizationName: string;
             /**
-             * @description The organization’s type, a key of the registered organization-type vocabulary: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own.
+             * @description The organization’s type, a key of the registered organization-type vocabulary: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own. Null on a client entered through a firm, whose type is not the firm’s to read — a client always holds reports.
              * @example direct_sme
              */
-            organizationType: string;
+            organizationType: string | null;
             /**
              * @description The role held in THIS organization. It may differ in each of them.
              * @enum {string}
@@ -4707,6 +4772,8 @@ export interface components {
             joinedAt: number;
             /** @description Whether this request is acting for this organization. Exactly one membership carries it once a preference is settled; **none does** while the caller holds several and has stated no preference, which is a normal state and the one the organization switcher resolves. It is resolved per request from the session and is never a property of the membership row. */
             active: boolean;
+            /** @description The advisor firms the caller reaches this organization through — empty for a membership held directly; for a client, every firm whose access admits the caller today. The id is then the firm’s latest grant, the role the one carried into the client and joinedAt the moment that grant was given. */
+            firms: components["schemas"]["AccountMembershipFirmDto"][];
         };
         SwitchActiveOrganizationRequestDto: {
             /**
@@ -6614,6 +6681,95 @@ export interface components {
         };
         StaffScopeRequestDto: {
             clientOrganizationIds: string[];
+        };
+        RosterEntityDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        RosterEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The advisor firm.
+             */
+            firmOrganizationId: string;
+            /**
+             * Format: uuid
+             * @description The client organization.
+             */
+            clientOrganizationId: string;
+            /** @description The client’s name as copied when the firm asked and again at each grant. */
+            clientName: string | null;
+            /**
+             * @description The state as read today: an active grant past its last day reads expired.
+             * @enum {string}
+             */
+            state: "pending" | "active" | "revoked" | "expired" | "declined" | "ended";
+            /** @description The client’s reporting entities the grant covers. */
+            entityScope: string[];
+            /** @description The grant’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the client declined, where it said. */
+            declineReason: string | null;
+            /** @description When the firm asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+            /** @description The entities the grant opens, by name — for an active entry alone; null for every other state, and for an active one whose names could not be read. */
+            entities: components["schemas"]["RosterEntityDto"][] | null;
+            /** @description How many entities the grant covered — what a closed entry says of it. */
+            entityCount: number;
+            /** @description The client’s plan, as a label key — for an active entry alone; null otherwise and where none is held. */
+            plan: string | null;
+        };
+        ClientQuotaDto: {
+            /** @description How many clients the plan admits at once, waiting and granted together. Absent where it sets no ceiling. */
+            allowance?: number;
+            /** @description The firm’s waiting and granted relationships now. */
+            used: number;
+        };
+        RosterResponseDto: {
+            /** @description Every relationship, by client name, newest first within one. */
+            entries: components["schemas"]["RosterEntryDto"][];
+            quota: components["schemas"]["ClientQuotaDto"];
+        };
+        BoardRowDto: {
+            /** Format: uuid */
+            entityId: string;
+            entityName: string;
+            /** Format: uuid */
+            periodId: string;
+            fiscalYear: number;
+            periodStart: components["schemas"]["LegalDateDto"];
+            periodEnd: components["schemas"]["LegalDateDto"];
+            /** @description The period’s due date; null where none is set. */
+            dueDate: components["schemas"]["LegalDateDto"] | null;
+            /** @description Whole days to the due date in its own zone — 0 on the day, negative once overdue; null with no due date. */
+            daysRemaining: number | null;
+            /** @description Resolved and reasoned fields over all fields of the last validation, rounded down to a whole percent; null where the period has no report or it was never validated. */
+            completionPercent: number | null;
+            /**
+             * @description The last validation’s state.
+             * @enum {string}
+             */
+            validation: "not_started" | "in_progress" | "complete";
+        };
+        BoardClientDto: {
+            /** Format: uuid */
+            relationshipId: string;
+            /** Format: uuid */
+            clientOrganizationId: string;
+            /** @description The client’s name as the relationship copies it. */
+            clientName: string | null;
+            /**
+             * @description Whether the client’s rows were read; unavailable names the client and nothing else.
+             * @enum {string}
+             */
+            outcome: "read" | "unavailable";
+            /** @description Its open periods — empty for a grant covering no entity, and for an unavailable read. */
+            rows: components["schemas"]["BoardRowDto"][];
         };
         SupportAccessReportResponseDto: {
             /** Format: uuid */
@@ -13072,6 +13228,126 @@ export interface operations {
             };
             /** @description The member is the firm’s administrator, whom no client list limits (problem type conflict). */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorWorkspaceController_roster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The roster. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RosterResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorWorkspaceController_board: {
+        parameters: {
+            query?: {
+                /** @description One client organization alone. */
+                client?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The board, a client at a time. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["BoardClientDto"][];
+                    };
+                };
+            };
+            /** @description The client is not an id (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /**
+             * @description The firm’s plan does not include it (problem type entitlement-not-granted).
+             *
+             *     The organization is not an advisor firm (problem type insufficient-role).
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorWorkspaceController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The workbook, as an attachment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /**
+             * @description The firm’s plan does not include it (problem type entitlement-not-granted).
+             *
+             *     The organization is not an advisor firm (problem type insufficient-role).
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A client could not be read, so nothing was written. */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

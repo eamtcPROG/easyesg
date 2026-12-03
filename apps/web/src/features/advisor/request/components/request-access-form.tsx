@@ -1,13 +1,15 @@
 'use client';
 
-import { Button, ExpiringCallout, Panel, useDismissible } from '@easyesg/ui';
+import { Button, BUTTON_VARIANT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
 import { FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
+import { Link } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { EMAIL_SHAPE } from '@/lib/email-shape';
 import { noticeFromOutcome } from '@/lib/notice';
+import { ROUTES } from '@/lib/routes';
 import { requestClientAccessAction } from '../actions/actions';
 import { REQUEST_ACCESS_MESSAGES } from './request-access-messages';
 import styles from './request-access.module.css';
@@ -74,7 +76,16 @@ export function RequestAccessForm() {
         <ExpiringCallout
           intent={notice.intent}
           title={notice.title}
-          action={notice.action}
+          action={
+            // A request sent is on the roster now, as *pending* (task 118.1): the success's way on is there.
+            shown?.status === API_OUTCOME.Ok ? (
+              <TextLink asChild>
+                <Link href={ROUTES.CLIENTS}>{t('sent.action')}</Link>
+              </TextLink>
+            ) : (
+              notice.action
+            )
+          }
           dismissLabel={tForms('closeMessage')}
           onDismiss={dismiss}
         >
@@ -110,9 +121,14 @@ export function RequestAccessForm() {
           </ul>
         </section>
 
-        <Button type="submit" busy={pending}>
-          {t('submit')}
-        </Button>
+        <div className={styles.actions}>
+          <Button type="submit" busy={pending}>
+            {t('submit')}
+          </Button>
+          <Button asChild variant={BUTTON_VARIANT.SUBTLE}>
+            <Link href={ROUTES.CLIENTS}>{t('cancel')}</Link>
+          </Button>
+        </div>
       </Panel>
     </form>
   );

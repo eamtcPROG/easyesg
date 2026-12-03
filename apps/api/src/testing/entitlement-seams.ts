@@ -1,4 +1,8 @@
 import type { RequiredEntitlement } from '@api/app/constants/entitlement.constants';
+import {
+  BOARD_ENTITLEMENT_KEY,
+  BOARD_EXPORT_ENTITLEMENT_KEY,
+} from '@api/modules/core/advisor/constants/advisor.constants';
 import { ENTITIES_ENTITLEMENT_KEY } from '@api/modules/core/entity/constants/entitlement.constants';
 import { REPORTS_ENTITLEMENT_KEY } from '@api/modules/core/disclosure/constants/entitlement.constants';
 import { EXPORT_ENTITLEMENT_KEYS } from '@api/modules/core/export/constants/entitlement.constants';
@@ -16,12 +20,14 @@ import { SEAT_ENTITLEMENT_KEY } from '@api/modules/identity/access/constants/sea
  * marks them, so `USE_CASE_SEAMS` is their record, and each gate's own spec pins the key it asks with.
  *
  * **What is not here is not a seam**, by the same row: organization creation (182/13), the manual reminder, the prior
- * period's read (182/67), and every read. Task 62.2's capture emits at these same seams — one list, two consumers.
+ * period's read (182/67), and every read but the advisor board's two (FR-202; task 118). Task 62.2's capture emits at these same seams — one list, two consumers.
  *
  * In `testing/` with the route table, for its reason: it describes the surface for the gates and has no runtime
  * caller.
  */
 export const ROUTE_SEAMS: Readonly<Record<string, RequiredEntitlement>> = {
+  'GET /advisor/board': BOARD_ENTITLEMENT_KEY,
+  'GET /advisor/board/export': BOARD_EXPORT_ENTITLEMENT_KEY,
   'POST /entities': ENTITIES_ENTITLEMENT_KEY,
   'POST /reports': REPORTS_ENTITLEMENT_KEY,
   'POST /reports/:id/exports': { byBody: 'format', keys: EXPORT_ENTITLEMENT_KEYS },

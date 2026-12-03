@@ -125,8 +125,8 @@ export function CreateOrganizationForm({ countries }: CreateOrganizationFormProp
         // revalidated the `(app)` layout — see `createOrganizationAction`, and note that a
         // `router.refresh()` here would refresh the screen being left rather than the layout
         // above the one being entered.
-        // A firm's landing is its *Clients* entry (task 116.5); `/home` would send it there too, one redirect later.
-        router.push(type === ORGANIZATION_TYPE.ADVISOR ? ROUTES.CLIENT_REQUEST : ROUTES.HOME);
+        // A firm's landing is its roster S-40 (tasks 116.5, 118.1); `/home` would send it there too, one redirect later.
+        router.push(type === ORGANIZATION_TYPE.ADVISOR ? ROUTES.CLIENTS : ROUTES.HOME);
         return;
       }
       setFailure(result);

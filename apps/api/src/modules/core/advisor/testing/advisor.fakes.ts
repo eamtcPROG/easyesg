@@ -5,6 +5,10 @@ import type { AdvisorRelationshipStore } from '../interfaces/advisor-relationshi
 import type { AdvisorRequestStore } from '../interfaces/advisor-request-store.interface';
 import type { AdvisorStaffScopeStore, StaffScope } from '../interfaces/advisor-staff-scope-store.interface';
 import type { RelationshipExpiryDirectory } from '../interfaces/relationship-expiry-directory.interface';
+import type { ClientWork } from '@api/contracts/client-work.port';
+import type { ClientReads } from '../interfaces/client-reads.interface';
+import type { ClientPeriod } from '../models/board.model';
+import type { NamedEntity } from '../models/roster.model';
 import {
   OPEN_RELATIONSHIP_STATES,
   RELATIONSHIP_STATE,
@@ -44,6 +48,10 @@ export class FakeAdvisorRelationshipStore implements AdvisorRelationshipStore {
 
   listFirmOpen(): Promise<readonly AdvisorRelationship[]> {
     return Promise.resolve(this.rows.filter((row) => OPEN_RELATIONSHIP_STATES.includes(row.state)));
+  }
+
+  listFirm(): Promise<readonly AdvisorRelationship[]> {
+    return Promise.resolve([...this.rows]);
   }
 
   settle(input: Parameters<AdvisorRelationshipStore['settle']>[0]): Promise<AdvisorRelationship | null> {
@@ -157,5 +165,56 @@ export class FakeRelationshipExpiryDirectory implements RelationshipExpiryDirect
     const moving = ids.filter((id) => !this.expired.includes(id));
     this.expired.push(...moving);
     return Promise.resolve(moving.length);
+  }
+}
+
+/**
+ * `CLIENT_WORK` and `CLIENT_READS` together (task 118): a client's entities and periods keyed by organization, the
+ * work run with the scope it was asked for recorded — so a spec asserts **which clients were entered, with which
+ * entities**, the board's and the roster's whole D-15 claim — and the reads answering only the entered client's rows
+ * within the bound scope, as row security would. A client in `failing` throws inside its work.
+ */
+export class FakeClientWorld {
+  readonly entered: { organizationId: string; entityScope: readonly string[] }[] = [];
+  private bound: { organizationId: string; entityScope: readonly string[] } | null = null;
+
+  constructor(
+    public readonly entities: Record<string, readonly NamedEntity[]> = {},
+    public readonly periods: Record<string, readonly ClientPeriod[]> = {},
+    public readonly failing: ReadonlySet<string> = new Set(),
+  ) {}
+
+  readonly work: ClientWork = {
+    inClient: async <T>(
+      scope: { readonly organizationId: string; readonly entityScope: readonly string[] },
+      work: () => Promise<T>,
+    ): Promise<T> => {
+      this.entered.push({ organizationId: scope.organizationId, entityScope: [...scope.entityScope] });
+      if (this.failing.has(scope.organizationId)) throw new Error(`the read of ${scope.organizationId} failed`);
+      this.bound = scope;
+      try {
+        return await work();
+      } finally {
+        this.bound = null;
+      }
+    },
+  };
+
+  readonly reads: ClientReads = {
+    grantedEntities: () => {
+      const bound = this.boundScope();
+      return Promise.resolve((this.entities[bound.organizationId] ?? []).filter((e) => bound.entityScope.includes(e.id)));
+    },
+    openPeriods: () => {
+      const bound = this.boundScope();
+      return Promise.resolve(
+        (this.periods[bound.organizationId] ?? []).filter((p) => bound.entityScope.includes(p.entityId)),
+      );
+    },
+  };
+
+  private boundScope(): { organizationId: string; entityScope: readonly string[] } {
+    if (this.bound === null) throw new Error('a client read outside inClient — no client is bound');
+    return this.bound;
   }
 }

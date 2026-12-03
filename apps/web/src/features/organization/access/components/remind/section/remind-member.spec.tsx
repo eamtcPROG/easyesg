@@ -11,7 +11,7 @@ import { sendReminderAction } from '../../../actions/actions';
 import { DEFAULT_ACCESS_VIEW, type AccessPage } from '../../../tools/access';
 import { REMINDER_ARM, type ReminderRegion } from '../../../tools/reminder';
 import { FIRM_ARM } from '../../../tools/firm-staff';
-import { seatRegion } from '../../../tools/seats';
+import { usageRegion } from '@/lib/usage-region';
 import { AccessNotice } from '../../board/regions/access-notice';
 import { AccessProvider } from '../../shared/access-context';
 import { RemindMember } from './remind-member';
@@ -75,7 +75,7 @@ const screenWith = (reminder: ReminderRegion) => (
     <AccessProvider
       page={emptyPage}
       view={DEFAULT_ACCESS_VIEW}
-      seats={seatRegion({ allowance: 10, used: 2 })}
+      seats={usageRegion({ allowance: 10, used: 2 })}
       firm={{ arm: FIRM_ARM.NOT_FIRM }}
       selfAccountId="account-ana"
     >

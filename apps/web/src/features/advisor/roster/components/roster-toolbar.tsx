@@ -1,0 +1,52 @@
+'use client';
+
+import { Button, Select } from '@easyesg/ui';
+import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
+import { Link } from '@/i18n/navigation';
+import { ROUTES } from '@/lib/routes';
+import { ROSTER_STATE_FILTERS, ROSTER_FILTER_ANY, type RosterView } from '../tools/roster';
+import { ROSTER_MESSAGES } from './roster-messages';
+import styles from './roster.module.css';
+
+/**
+ * S-40's filter row (§4.6; `design_spec.md` S-40): the state facet, and at the row's end the client counter and
+ * *request access*, S-06's convention — the action stands with the list it adds to, on the facets' baseline.
+ *
+ * **The counter arrives drawn** — `ClientCounter` is a Server Component the section renders, handed here as a node
+ * this component places and never introspects, so nothing slots across the boundary. **At the quota the action stays**
+ * (S-40): S-41 is where its refusal is said, in the api's words.
+ */
+export function RosterToolbar({
+  view,
+  counter,
+  onViewChangeAction,
+}: {
+  readonly view: RosterView;
+  readonly counter: ReactNode;
+  readonly onViewChangeAction: (next: Partial<RosterView>) => void;
+}) {
+  const t = useTranslations(ROSTER_MESSAGES);
+
+  return (
+    <div className={styles.toolbar}>
+      <div className={styles.filters}>
+        <Select
+          label={t('filter.state')}
+          value={view.state}
+          onValueChange={(next) => onViewChangeAction({ state: next as RosterView['state'] })}
+          options={ROSTER_STATE_FILTERS.map((option) => ({
+            value: option,
+            label: option === ROSTER_FILTER_ANY ? t('filter.any') : t(`state.${option}`),
+          }))}
+        />
+      </div>
+      <div className={styles.toolbarEnd}>
+        {counter}
+        <Button asChild className={styles.toolbarButton}>
+          <Link href={ROUTES.CLIENT_REQUEST}>{t('request')}</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}

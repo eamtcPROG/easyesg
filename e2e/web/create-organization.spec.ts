@@ -126,12 +126,13 @@ test('the screen is live in all three locales', async ({ page }) => {
 });
 
 /**
- * An advisory firm founded from S-04 (task 116.5; FR-190, 182/8) and what it lands on (§12.5.6's task-116 row (8)):
- * S-41, the request form, as its *Clients* entry — never S-05, which a firm holding no report has nothing to show on —
- * and S-16 with the *Clients* column (116.6), its founder entering every client. A request to an address that names
+ * An advisory firm founded from S-04 (task 116.5; FR-190, 182/8) and what it lands on: S-40, its roster, as its
+ * *Clients* entry and Home since task 118.1 (S-41 until then, §12.5.6's task-116 row (8)) — never S-05, which a firm
+ * holding no report has nothing to show on — S-41 a step from it and back, and S-16 with the *Clients* column (116.6),
+ * its founder entering every client. A request to an address that names
  * nothing answers as one that does (182/145), which is the one outcome a browser can see without a second tenant.
  */
-test('an advisory firm is founded, lands on its request form, and asks a client in three locales (116.5, 116.7)', async ({
+test('an advisory firm is founded, lands on its roster, and asks a client in three locales (116.5, 116.7, 118.1)', async ({
   page,
 }) => {
   await arriveAtCreateOrganization(page, 'firm');
@@ -143,22 +144,33 @@ test('an advisory firm is founded, lands on its request form, and asks a client 
   await expect(page.getByText('cereți acces fiecărui client', { exact: false })).toBeVisible();
   await page.getByRole('button', { name: 'Creați organizația' }).click();
 
-  await page.waitForURL('**/clients/request');
-  await expect(page.getByRole('heading', { name: 'Cereți acces unui client', level: 1 })).toBeVisible();
+  await page.waitForURL(/\/clients$/);
+  await expect(page.getByRole('heading', { name: 'Clienți', level: 1 })).toBeVisible();
+  // The first-use empty state, which leads to S-41 as the toolbar does.
+  const firstUse = page.getByRole('status').filter({ hasText: 'Niciun client deocamdată' });
+  await expect(firstUse).toBeVisible();
   await expect(page.getByRole('banner').getByText(name)).toBeVisible();
   // The band leads with *Clients* and offers no reports.
   const sections = page.getByRole('navigation', { name: 'Secțiunile organizației' });
-  await expect(sections.getByRole('link', { name: 'Clienți' })).toHaveAttribute('aria-current', 'page');
+  await expect(sections.getByRole('link', { name: 'Clienți', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(sections.getByRole('link', { name: 'Rapoarte' })).toHaveCount(0);
+
+  await firstUse.getByRole('link', { name: 'Cereți acces' }).click();
+  await page.waitForURL('**/clients/request');
+  await expect(page.getByRole('heading', { name: 'Cereți acces unui client', level: 1 })).toBeVisible();
 
   await page.getByLabel('E-mailul administratorului clientului').fill(`${RUN_PREFIX}-nobody@example.md`);
   await page.getByRole('button', { name: 'Trimiteți cererea' }).click();
   await expect(page.getByText('Cererea a fost trimisă')).toBeVisible();
   await expect(page.getByLabel('E-mailul administratorului clientului')).toHaveValue('');
+  // The success leads back to the roster (118.1).
+  await page.getByRole('link', { name: 'Vedeți lista clienților' }).click();
+  await page.waitForURL(/\/clients$/);
+  await expect(page.getByRole('heading', { name: 'Clienți', level: 1 })).toBeVisible();
 
-  // S-05 is not a firm's: its address leads to the request form.
+  // S-05 is not a firm's: its address leads to the roster.
   await page.goto('/home');
-  await page.waitForURL('**/clients/request');
+  await page.waitForURL(/\/clients$/);
 
   // S-16: the founder enters every client, and no reminder is offered to a firm.
   await page.goto('/organization/users');

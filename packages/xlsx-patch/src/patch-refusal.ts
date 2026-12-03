@@ -34,6 +34,8 @@ export const PATCH_REFUSAL = {
   MALFORMED_NUMBER: 'malformed_number',
   /** Text that is not well-formed UTF-16, or longer than the 32,767 characters a cell holds. */
   MALFORMED_TEXT: 'malformed_text',
+  /** A workbook written from nothing names its sheet with a name Excel would refuse to open (task 118.4). */
+  MALFORMED_SHEET_NAME: 'malformed_sheet_name',
 } as const;
 export type PatchRefusal = (typeof PATCH_REFUSAL)[keyof typeof PATCH_REFUSAL];
 

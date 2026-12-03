@@ -9,7 +9,7 @@ import { API_OUTCOME } from '@/lib/api-outcome';
 import { inviteMemberAction } from '../../../actions/actions';
 import { DEFAULT_ACCESS_VIEW, type AccessPage } from '../../../tools/access';
 import { FIRM_ARM } from '../../../tools/firm-staff';
-import { seatRegion } from '../../../tools/seats';
+import { usageRegion } from '@/lib/usage-region';
 import { AccessNotice } from '../../board/regions/access-notice';
 import { AccessProvider } from '../../shared/access-context';
 import { InviteMember } from './invite-member';
@@ -73,7 +73,7 @@ const screenWith = (seats: { allowance?: number; used: number }) => (
     timeZone="Europe/Chisinau"
     messages={{ organization: ro.organization, identity: ro.identity, forms: ro.forms, chrome: ro.chrome }}
   >
-    <AccessProvider page={emptyPage} view={DEFAULT_ACCESS_VIEW} seats={seatRegion(seats)} firm={{ arm: FIRM_ARM.NOT_FIRM }} selfAccountId={null}>
+    <AccessProvider page={emptyPage} view={DEFAULT_ACCESS_VIEW} seats={usageRegion(seats)} firm={{ arm: FIRM_ARM.NOT_FIRM }} selfAccountId={null}>
       <AccessNotice />
       <InviteMember />
     </AccessProvider>

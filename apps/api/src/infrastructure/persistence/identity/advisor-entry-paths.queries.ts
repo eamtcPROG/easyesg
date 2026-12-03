@@ -1,4 +1,4 @@
-import type { AdvisorEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
+import type { AdvisorClientPath, AdvisorEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
 import { MEMBERSHIP_STATUS, type MembershipRole } from '@api/modules/identity/membership/models/membership.model';
 import {
   ADVISOR_RELATIONSHIP_COLUMNS,
@@ -45,18 +45,59 @@ export async function readAdvisorEntryPaths(
     [input.clientOrganizationId, MEMBERSHIP_STATUS.ACTIVE],
   )) as EntryPathRow[];
 
+  return rows.map(entryPathOf);
+}
+
+const entryPathOf = (row: EntryPathRow): AdvisorEntryPath => {
+  const relationship = toAdvisorRelationship(row);
+  return {
+    firmOrganizationId: relationship.firmOrganizationId,
+    firmRole: row.firm_role,
+    inStaffScope: row.in_staff_scope,
+    relationship: {
+      state: relationship.state,
+      entityScope: relationship.entityScope,
+      expiresOn: relationship.expiresOn,
+      stateChangedAt: relationship.stateChangedAt,
+    },
+  };
+};
+
+interface ClientPathRow extends EntryPathRow {
+  firm_name: string;
+}
+
+/**
+ * Every client the person's firms reach, the latest relationship per firm and client (task 118.2) — the statement
+ * above with the client left open, and the firm named: `organization_directory_select` lets the person read each
+ * organization they are a member of while no organization is bound, which is this statement's binding too.
+ */
+export async function readAdvisorClientPaths(run: Run): Promise<readonly AdvisorClientPath[]> {
+  const rows = (await run(
+    `SELECT DISTINCT ON (r.related_organization_id, r.organization_id)
+            ${ADVISOR_RELATIONSHIP_COLUMNS},
+            m.role AS firm_role,
+            f.name AS firm_name,
+            EXISTS (SELECT 1
+                      FROM core.advisor_staff_scope s
+                     WHERE s.organization_id = r.organization_id
+                       AND s.client_organization_id = r.related_organization_id) AS in_staff_scope
+       FROM core.org_relationship r
+       JOIN identity.membership m ON m.organization_id = r.organization_id AND m.status = $1
+       JOIN core.organization f ON f.id = r.organization_id
+      WHERE ${IS_ADVISOR_EDGE}
+      ORDER BY r.related_organization_id, r.organization_id, r.created_at DESC, r.id DESC`,
+    [MEMBERSHIP_STATUS.ACTIVE],
+  )) as ClientPathRow[];
+
   return rows.map((row) => {
     const relationship = toAdvisorRelationship(row);
     return {
-      firmOrganizationId: relationship.firmOrganizationId,
-      firmRole: row.firm_role,
-      inStaffScope: row.in_staff_scope,
-      relationship: {
-        state: relationship.state,
-        entityScope: relationship.entityScope,
-        expiresOn: relationship.expiresOn,
-        stateChangedAt: relationship.stateChangedAt,
-      },
+      ...entryPathOf(row),
+      relationshipId: relationship.id,
+      clientOrganizationId: relationship.clientOrganizationId,
+      clientName: relationship.clientName,
+      firmName: row.firm_name,
     };
   });
 }
