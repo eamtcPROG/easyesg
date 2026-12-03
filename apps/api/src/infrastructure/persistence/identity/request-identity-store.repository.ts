@@ -6,6 +6,7 @@ import type { Account } from '@api/modules/identity/account/models/account.model
 import type {
   RequestIdentityStore,
   ResolvedRequestIdentity,
+  SessionOrganizationRelease,
 } from '@api/modules/identity/session/interfaces/request-identity-store.interface';
 import {
   MEMBERSHIP_STATUS,
@@ -14,6 +15,7 @@ import {
 } from '@api/modules/identity/membership/models/membership.model';
 import { collated } from '../collation';
 import { CORE_DATA_SOURCE } from '../data-source';
+import { readAdvisorEntryPaths } from './advisor-entry-paths.queries';
 import { acceptedLegalVersionsColumn, toAcceptedLegalVersions } from './legal-acceptance.queries';
 
 interface SessionRow {
@@ -90,6 +92,15 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
         session.account_id,
       ]);
       const memberships = await this.readDirectory(queryRunner);
+      // Task 117.1: a fourth statement, only for a session that names an organization it holds no membership in — a
+      // client entered through a firm, or a choice gone stale. Same binding, so the firm's rows read as its member's.
+      const preferred = session.active_organization_id;
+      const entryPaths =
+        preferred !== null && !memberships.some((membership) => membership.organizationId === preferred)
+          ? await readAdvisorEntryPaths((sql, parameters) => queryRunner.query(sql, parameters), {
+              clientOrganizationId: preferred,
+            })
+          : [];
       await queryRunner.commitTransaction();
 
       return {
@@ -114,6 +125,7 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
         revokedAt: session.revoked_at,
         preferredOrganizationId: session.active_organization_id,
         memberships,
+        entryPaths,
       };
     } catch (error) {
       if (queryRunner.isTransactionActive) await queryRunner.rollbackTransaction();
@@ -167,5 +179,26 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
       role: row.role,
       joinedAt: row.created_at,
     }));
+  }
+}
+
+/**
+ * The `SessionOrganizationRelease` adapter (task 117.1): one conditional `UPDATE` on `identity.session`, which carries
+ * no row security, so the session is found by both its id and its account — and by the organization judged.
+ */
+@Injectable()
+export class SessionOrganizationReleaseRepository implements SessionOrganizationRelease {
+  constructor(@InjectDataSource(CORE_DATA_SOURCE) private readonly dataSource: DataSource) {}
+
+  async release(input: {
+    readonly sessionId: string;
+    readonly accountId: string;
+    readonly organizationId: string;
+  }): Promise<void> {
+    await this.dataSource.query(
+      `UPDATE identity.session SET active_organization_id = NULL
+        WHERE id = $1 AND account_id = $2 AND active_organization_id = $3`,
+      [input.sessionId, input.accountId, input.organizationId],
+    );
   }
 }

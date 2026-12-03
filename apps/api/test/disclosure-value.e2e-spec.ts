@@ -554,15 +554,21 @@ describe('the disclosure value store (task 34.1)', () => {
       // or exposing it to another". The adapter never attempts it — it takes organization_id from
       // the report — which is exactly why the database guard needs its own probe: replacing the
       // composite FK with a plain `REFERENCES core.report(id)` left every other test green.
+      //
+      // Since task 117.3 the row's entity is copied from its report by a trigger reading under the writer's policies, so
+      // bound to the other tenant it would find no report and stop at the column's `NOT NULL` before the key is reached.
+      // The report's policy is lifted for the owner inside the transaction, which the refusal rolls back, so the
+      // composite key is what refuses — and the probe still fails where it is replaced.
       await expect(
-        asOrganization(owner, OTHER_ORG, (run) =>
-          run(
+        asOrganization(owner, OTHER_ORG, async (run) => {
+          await run(`ALTER TABLE core.report NO FORCE ROW LEVEL SECURITY`);
+          return run(
             `INSERT INTO core.report_disclosure_value
                  (organization_id, report_id, element_key, state)
                VALUES ($1, $2, 'TotalEnergyConsumption', 'ok')`,
             [OTHER_ORG, reportId],
-          ),
-        ),
+          );
+        }),
       ).rejects.toMatchObject({ code: '23503' });
     });
   });

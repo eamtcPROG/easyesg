@@ -14,7 +14,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 **Who acts.** The Advisor Administrator (`AD`) holds no authority over any client organization by virtue of the role. Every capability inside a client is exercised as a Reporting Contributor (`RC`), under the entity scope the client's Organization Administrator selected, and is attributed to the advisor user in the client's change history (UC-205; `actors.md` AD). The firm requests and the client grants: **there is no path by which an advisor attaches itself to an organization** (D-15). The client's half (FR-195 … FR-198) belongs to the Organization Administrator alone (`actors.md` §5).
 
-**The state of the group.** FR-190 is built and the relationship's half of FR-191 … FR-197 and FR-203 is (task 116, 3 Dec 2026): the type, the six states with scope and expiry, the request, the client's three answers, the end of an engagement, the staff scope and the expiry job, with S-04's type, S-41 and S-16's client column. Tasks 117, 118, 119 and 121 are `TODO` in Stage 5 of `task.md`; task 120 is `TODO` in Stage 9, because it follows tasks 53, 54, 63 and 68. Tasks 28, 29, 30, 41, 42, 49, 51, 52 and 83 are `DONE`: the guard chain, the organization and its typed relationship table, the users screen, validation and its roll-up, the notification core, the email channel, preferences and the organization switch (`PUT /session/organization`). Tasks 53, 54, 63 and 68 are open. Since task 116 `core.org_relationship` carries the state, the scope, the expiry and its zone, `organization_relationship_type` registers `advisor` beside `direct_sme`, and the advisor routes are in `packages/contracts/openapi/v1.json`; no advisor can yet enter a client (117).
+**The state of the group.** FR-190 is built and the relationship's half of FR-191 … FR-197 and FR-203 is (task 116, 3 Dec 2026): the type, the six states with scope and expiry, the request, the client's three answers, the end of an engagement, the staff scope and the expiry job, with S-04's type, S-41 and S-16's client column. Tasks 118, 119 and 121 are `TODO` in Stage 5 of `task.md`; task 120 is `TODO` in Stage 9, because it follows tasks 53, 54, 63 and 68. Tasks 28, 29, 30, 41, 42, 49, 51, 52 and 83 are `DONE`: the guard chain, the organization and its typed relationship table, the users screen, validation and its roll-up, the notification core, the email channel, preferences and the organization switch (`PUT /session/organization`). Tasks 53, 54, 63 and 68 are open. Since task 116 `core.org_relationship` carries the state, the scope, the expiry and its zone, `organization_relationship_type` registers `advisor` beside `direct_sme`, and the advisor routes are in `packages/contracts/openapi/v1.json`; since task 117 (3 Dec 2026) a firm's people enter a granted client through `PUT /session/organization`, judged on every request, and the grant's entities bound every entity-owned table by row security (`app.current_entities`).
 
 **Task coverage** (§12.5.6 task-182 advisor row, 182/168). 116.5 builds the creation screen (FR-190); 116.6 the invitation and the scope control (FR-191); 116.7 the request form (FR-192); 116.8 the ending of an engagement (FR-194); 119.3 the client's revoke control; 119.4 changing a grant; 119.5 the access code. None has an artboard (`design_spec.md` §1.4), so each is composed from the shared archetypes, as 118.1 composes the roster. Tasks 118 and 119 build the roster, entry, board, export and the client's half.
 
@@ -62,7 +62,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-191 — Advisor staff and their client scope
 
-**Status.** Partial — delivered 116.6 (the invitation, the scope record and its control) · remaining 117.1 (the enforcement at entry)
+**Status.** Built — delivered 116.6, 117.1
 
 **Obligation.** The system shall allow an Advisor Administrator to invite staff into the advisor organization and to set, per staff member, which clients on the roster that staff member may enter, enforcing the restriction at the point of entry rather than by omission from the interface.
 
@@ -80,7 +80,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 3. The scope is enforced when the staff member attempts to switch into a client (UC-205), by the server and not by hiding entries in the interface (UC-197 rule; FR text).
 4. Entry needs both the client's grant (FR-195) and this per-staff scope (UC-205 step 2).
 
-**Refusals.** A staff member outside a client's scope, requesting entry → 403 `advisor-access-refused`, its `standing` member naming the staff scope (FR text; task-117.1 row; §12.5.6 task-182 advisor row, 182/147)
+**Refusals.** A staff member outside a client's scope, requesting entry → 403 `advisor-access-refused`, its `standing` member `outside_staff_scope` (FR text; task-117.1 row; §12.5.6 task-182 advisor row, 182/147; §12.5.6's task-117 row)
 
 **Configuration-held values.** The staff-seat ceiling is an entitlement key of the Advisor plan (FR-202), counted as task 142 counts seats: members plus the invitations that hold one (§12.5.6 task-182 advisor row, 182/149).
 
@@ -92,7 +92,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 - **AC-3** Given the same staff member and a request that names the client directly rather than through the interface, then the server still refuses. *(source: FR text, "rather than by omission from the interface"; UC-197 rule)*
 - **AC-4** Given a staff member within a client's scope and an active, unexpired relationship, then entry succeeds. *(source: UC-197 step 3; UC-205 step 2)*
 - **AC-5** Given a newly invited staff member, or a client that has just become active, then no staff member can enter that client until the Administrator adds it to their scope. *(source: §12.5.6 task-182 advisor row, 182/144)* Unmet until 116.6.
-- **AC-6** Given the Advisor Administrator and an active, unexpired relationship, then entry succeeds whatever any staff member's scope is. *(source: §12.5.6 task-182 advisor row, 182/144)* Unmet until 117.1.
+- **AC-6** Given the Advisor Administrator and an active, unexpired relationship, then entry succeeds whatever any staff member's scope is. *(source: §12.5.6 task-182 advisor row, 182/144)*
 
 **History.**
 - 11 Sep 2026 · promotion out of `use_cases.md` §7.1 · added with UC-196 … UC-211 · index §3.32; `use_cases.md` §4.6
@@ -213,7 +213,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-195 — Grant an advisor request over a chosen scope
 
-**Status.** Partial — delivered 116.2, 116.3 (the grant and its scope) · remaining 117.3 (the entity dimension), 119.4 (changing a grant), 119.1
+**Status.** Partial — delivered 116.2, 116.3, 117.3 (the grant, its scope and the entity dimension) · remaining 119.4 (changing a grant), 119.1
 
 **Obligation.** The system shall allow an Organization Administrator to grant a pending advisor request over a selected set of reporting entities and an optional expiry date, defaulting the entity scope to none.
 
@@ -231,7 +231,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 3. The Administrator optionally sets a date on which the grant expires automatically (step 3). The date is a calendar date in the organization's timezone and its last day is included: access ends at the start of the following day. A date before today is refused with 400 `validation-failed`, and no upper bound is set. The scheduled job and the entry check use this one definition (FR-203; §12.5.6 task-182 advisor row, 182/142).
 4. The system activates the relationship within that scope, and the scope and any expiry are recorded against the relationship (step 4; FR AC).
 5. An active relationship with an empty scope reaches no entity (task-116.2 row).
-6. Inside the client, the firm's users hold Reporting Contributor rights over the entities the grant covers (UC-205 step 4). **The scope is enforced by the database.** The row-security policy of every entity-scoped table gains an entity dimension, and a request binds the granted entity set as a second setting beside the organization, which stays in every predicate. A direct member's request binds no entity set and is narrowed by nothing (§12.5.6 task-182 advisor row, 182/139).
+6. Inside the client, the firm's users hold Reporting Contributor rights over the entities the grant covers (UC-205 step 4). **The scope is enforced by the database.** The row-security policy of every entity-scoped table gains an entity dimension, and a request binds the granted entity set as a second setting beside the organization, which stays in every predicate. A direct member's request binds no entity set and is narrowed by nothing (§12.5.6 task-182 advisor row, 182/139). As built (§12.5.6's task-117 row (1), (2)): the setting is `app.current_entities`; each of the eighteen tables that belongs to an entity carries one restrictive policy over it, the thirteen that reach their entity through a parent holding a copy of it the database fills; an empty grant binds an empty set, which reaches no entity; and the change trail files each new row under its entity, a row written before the dimension showing only where it belongs to no entity.
 7. **The Organization Administrator may change the scope and the expiry of an active grant at any time**, a weaker act than the revocation UC-203 allows at any time. The firm is told (FR-203's "changed" notice), and the new scope takes effect at the firm's next request, since the entity set is bound per request (§12.5.6 task-182 advisor row, 182/141).
 
 **Refusals.** A grant or a change by a member who is not an Organization Administrator → 403 `insufficient-role` (`actors.md` §5; §12.5.6 task-182 advisor row, 182/147). An expiry date before today → 400 `validation-failed` (182/142).
@@ -242,7 +242,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 - **AC-1** Given a pending request, when the Administrator grants it without selecting any entity, then the relationship is active and confers access to no entity. *(source: FR AC; UC-201 rule; task-116.2 row)*
 - **AC-2** Given a pending request, when the Administrator grants it over selected entities and an expiry, then the scope and the expiry are recorded against the relationship. *(source: FR AC; UC-201 steps 2 to 4)*
 - **AC-3** Given the grant form, then no entity is preselected. *(source: UC-201 rule; task-119.1 row)* Unmet until 119.1.
-- **AC-4** Given a grant over entity A and not entity B, then a user of the firm inside the client reaches A and does not reach B. *(source: FR text; UC-205 step 4; task-117.1 row; §12.5.6 task-182 advisor row, 182/139)* Unmet until 117.3 and 117.1.
+- **AC-4** Given a grant over entity A and not entity B, then a user of the firm inside the client reaches A and does not reach B. *(source: FR text; UC-205 step 4; task-117.1 row; §12.5.6 task-182 advisor row, 182/139)*
 - **AC-5** Given a member of the client who is not an Organization Administrator, then the grant is refused with 403 `insufficient-role`. *(source: `actors.md` §5; UC-201 primary actor; §12.5.6 task-182 advisor row, 182/147)*
 - **AC-6** Given a grant with an expiry date, then access ends at the start of the following day in the organization's timezone, the last day being included. *(source: §12.5.6 task-182 advisor row, 182/142)* Unmet until 116.3.
 - **AC-7** Given an expiry date before today, then the grant is refused with 400 `validation-failed` and nothing is stored. *(source: §12.5.6 task-182 advisor row, 182/142)* Unmet until 116.3.
@@ -287,7 +287,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-197 — Revoke advisor access
 
-**Status.** Partial — delivered 116.3 (the revocation and its route) · remaining 117.1 (the bite at the next request), 119.3 (the revoke control), 121.1 (the outcome notice)
+**Status.** Partial — delivered 116.3, 117.1 (the revocation, its route and the bite at the next request) · remaining 119.3 (the revoke control), 121.1 (the outcome notice)
 
 **Obligation.** The system shall allow an Organization Administrator to revoke an active advisor relationship, withdrawing access at the advisor's next request and terminating any advisor session then inside the organization at its next action.
 
@@ -306,7 +306,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 4. The requesting firm is told of the revocation (UC-211).
 5. A firm removed mid-engagement loses access at once (UC-203 rule).
 
-**Refusals.** After revocation, the next request from any user of the firm is refused with 403 `advisor-access-refused`, its `standing` member `revoked`, and the reason is shown (FR AC; §12.5.6 task-182 advisor row, 182/147).
+**Refusals.** After revocation, the next request from any user of the firm is refused with 403 `advisor-access-refused`, its `standing` member `revoked`, and the reason is shown (FR AC; §12.5.6 task-182 advisor row, 182/147). As built, the request that finds the session inside the revoked client clears the session's active organization and is itself the one refused; the next resolves as a session that has chosen nothing (§12.5.6's task-117 row).
 
 **Boundaries.** The advisor's own ending is FR-194. The notice is FR-203's. The state a revoked relationship holds is `revoked` (§12.5.6 task-182 advisor row, 182/140).
 
@@ -356,7 +356,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-199 — Entering a client resolves to exactly one tenant
 
-**Status.** Not started — delivered none · remaining 117.3 (the entity dimension), 117.1, 117.2, 118.2
+**Status.** Partial — delivered 117.1, 117.2, 117.3 · remaining 118.2 (the switcher)
 
 **Obligation.** The system shall, when an advisor user enters a client organization, verify that the relationship is active, unexpired and within that staff member's scope, and shall set the tenant context to exactly one client organization for the resulting session.
 
@@ -372,12 +372,12 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 1. Mechanically this is UC-16 with membership resolved through the relationship rather than through a membership record. It is the single extension point the whole advisor group rests on (UC-205 rule). A caller's organizations resolve from memberships **and** active relationships (task-117 row). The session shape and the route matrix do not change (task-117.1 row).
 2. The system verifies that the relationship is active, unexpired and within the staff member's own scope (UC-205 step 2).
 3. The system sets the tenant context to that single client organization (step 3). **The tenant context of an advisor session is exactly one organization**, so no isolation exception arises (D-15), and a test fails if it is ever two (task-117 row, 117.2).
-4. The user works in the client's context as a Reporting Contributor over the entities the grant covers (step 4). The entity scope is enforced by the database as FR-195 behaviour 6 states (§12.5.6 task-182 advisor row, 182/139).
+4. The user works in the client's context as a Reporting Contributor over the entities the grant covers (step 4). The entity scope is enforced by the database as FR-195 behaviour 6 states (§12.5.6 task-182 advisor row, 182/139). **The role carried is the person's role in the firm** (project owner, 3 Dec 2026; §12.5.6's task-117 row (3)): the firm's administrator and an editor hold `editor` in the client, a viewer `viewer`, and no one holds the client's Organization Administrator rights. Where a person reaches the client through more than one firm, the usable grants are united and the higher role applies; a direct membership of the client wins over every relationship (row (5)).
 5. Actions taken here are attributed to the advisor user in the client's change history (UC-47), not to the client (UC-205 rule; FR-54).
 6. Inside the client, the client's plan governs. An advisor working there is bound by the client's plan, not the firm's (D-16).
 7. An advisor's clients join the switcher's menu and the current client is marked as any organization is, rather than through a parallel menu (task-118.2 row).
 
-**Refusals.** The relationship inactive, expired, or the staff member out of scope → 403 `advisor-access-refused` at the route (task-117.1 row; §12.5.6 task-182 advisor row, 182/147). Its `standing` member names the relationship's state, or the staff scope where the relationship is active and the staff member is outside it; the member values are fixed when 117.1 builds the route and recorded in §12.5.6.
+**Refusals.** The relationship inactive, expired, or the staff member out of scope → 403 `advisor-access-refused` at the route (task-117.1 row; §12.5.6 task-182 advisor row, 182/147). Its `standing` member is one of `pending`, `declined`, `revoked`, `expired`, `ended` and `outside_staff_scope` — the last where a relationship would admit the firm and the person's scope does not name the client, and `expired` for an active relationship past its last day the night's job has not yet recorded (§12.5.6's task-117 row). The same refusal answers any request a session already inside the client makes once entry no longer holds, and clears the session's choice (FR-197). A client no firm of the person's is related to → 404 `not-found`, as for an organization the person is not a member of.
 
 **Boundaries.** The tenancy mechanism is AD-2 and DR-5 and is not redesigned here. The consolidated board, which reads several clients in one request through a scoped query each, is FR-200. `architecture.md` OQ-26 (permission scoping across a relationship) is closed there for the advisor type by 182/139.
 
@@ -389,7 +389,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 - **AC-5** Given any advisor session, then its tenant context never spans two organizations, and a test fails if it does. *(source: FR text; task-117.2 row)*
 - **AC-6** Given the cross-tenant isolation probe suite, then it passes unmodified with the advisor path present. *(source: D-15; `use_cases.md` §4.6; task-117.2 row)*
 - **AC-7** Given a change made by an advisor user inside a client, then the client's change history names the advisor user. *(source: UC-205 rule; FR-54)*
-- **AC-8** Given an entity outside the grant's scope, then the advisor user reaches nothing of it. *(source: UC-205 step 4; §12.5.6 task-182 advisor row, 182/139)* Unmet until 117.3 and 117.1.
+- **AC-8** Given an entity outside the grant's scope, then the advisor user reaches nothing of it. *(source: UC-205 step 4; §12.5.6 task-182 advisor row, 182/139)*
 
 **History.**
 - 11 Sep 2026 · promotion out of `use_cases.md` §7.1 · added with UC-196 … UC-211 · index §3.32; `use_cases.md` §4.6, D-15

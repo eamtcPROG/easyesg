@@ -32,6 +32,7 @@ export async function openTenantTransaction(dataSource: DataSource): Promise<voi
     await setTenantContext(queryRunner, {
       organizationId: ctx.organizationId,
       actorId: ctx.actorId,
+      entityScope: ctx.entityScope,
     });
   } catch (error) {
     // The runner is connected but the transaction may not have started; releasing is safe either

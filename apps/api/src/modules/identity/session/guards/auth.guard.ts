@@ -15,7 +15,13 @@ import { ADMITS_ACCOUNT_IN_SETUP } from '../constants/account-setup-gate.constan
 import { ADMITS_PENDING_LEGAL_ACCEPTANCE } from '../constants/legal-acceptance-gate.constants';
 import { ADMITS_VISITOR } from '../constants/visitor-gate.constants';
 import type { AccessTokenVerifier } from '../interfaces/access-token-signer.interface';
-import type { RequestIdentityStore } from '../interfaces/request-identity-store.interface';
+import type {
+  RequestIdentityStore,
+  SessionOrganizationRelease,
+} from '../interfaces/request-identity-store.interface';
+import { judgeAdvisorEntry } from '@api/modules/core/advisor/domain/advisor-entry';
+import { ADVISOR_ENTRY } from '@api/modules/core/advisor/models/advisor-entry.model';
+import { AdvisorAccessRefusedError } from '@api/modules/core/advisor/errors/advisor.errors';
 import type { MemberActivityStore } from '../interfaces/member-activity-store.interface';
 import { activityRecordedSince } from '../domain/member-activity';
 import { sessionHasExpired } from '../domain/session-expiry';
@@ -80,6 +86,15 @@ const BEARER = /^Bearer (.+)$/;
  * the write `identity.membership.last_active_at` was created for and nothing had made, so S-16 said
  * *not signed in yet* of everyone. At `member-activity.ts`'s grain, and through a port of its own whose
  * statement runs outside the request's transaction.
+ *
+ * **A session inside a client entered through a firm is judged on every request** (task 117.1; FR-199, FR-197; §12.5.6's
+ * task-117 row). Where the session names an organization the account holds no membership in, the identity read brings
+ * the account's paths into it through its firms, and `judgeAdvisorEntry` — the switch's own judge — decides: entered,
+ * the request acts for the client with the carried role and the grant's entities, bound beside the organization by
+ * `TenantTransactionGuard`; refused, the session's choice is cleared and this one request answers 403
+ * `advisor-access-refused` with its standing, so a revocation reaches the firm at its next request (182/143). Judged
+ * **before** `selectActiveMembership`, whose stale-preference fallback would otherwise land a one-firm member in the
+ * firm silently. No activity is recorded inside a client: `last_active_at` is a membership's, and there is none.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -88,6 +103,7 @@ export class AuthGuard implements CanActivate {
     private readonly verifier: AccessTokenVerifier,
     private readonly store: RequestIdentityStore,
     private readonly activity: MemberActivityStore,
+    private readonly release: SessionOrganizationRelease,
     private readonly now: Clock,
   ) {}
 
@@ -149,6 +165,24 @@ export class AuthGuard implements CanActivate {
       !marked(ADMITS_VISITOR)
     ) {
       throw new LegalAcceptanceRequiredError();
+    }
+
+    const preferred = identity.preferredOrganizationId;
+    if (preferred !== null && identity.entryPaths.length > 0) {
+      const entry = judgeAdvisorEntry({ paths: identity.entryPaths, now });
+      if (entry.kind === ADVISOR_ENTRY.REFUSED) {
+        await this.release.release({ sessionId, accountId: identity.accountId, organizationId: preferred });
+        throw new AdvisorAccessRefusedError(entry.standing);
+      }
+      const ctx = requestContext();
+      if (ctx) {
+        ctx.actorId = identity.accountId;
+        ctx.sessionId = sessionId;
+        ctx.organizationId = preferred;
+        ctx.role = entry.role;
+        ctx.entityScope = entry.entityScope;
+      }
+      return true;
     }
 
     const active = selectActiveMembership({

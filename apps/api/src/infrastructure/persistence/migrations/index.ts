@@ -100,6 +100,8 @@ import { SupportRequestStatus1795305600000 } from './1795305600000-support-reque
 import { OrganizationType1795392000000 } from './1795392000000-organization-type';
 import { AdvisorRelationship1795478400000 } from './1795478400000-advisor-relationship';
 import { AdvisorStaffScope1795564800000 } from './1795564800000-advisor-staff-scope';
+import { EntityDimension1795651200000 } from './1795651200000-entity-dimension';
+import { AdvisorEntry1795737600000 } from './1795737600000-advisor-entry';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -220,4 +222,6 @@ export const migrations = [
   OrganizationType1795392000000,
   AdvisorRelationship1795478400000,
   AdvisorStaffScope1795564800000,
+  EntityDimension1795651200000,
+  AdvisorEntry1795737600000,
 ];

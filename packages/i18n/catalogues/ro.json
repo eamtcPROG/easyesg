@@ -654,7 +654,15 @@
       "request_throttled": "Firma dvs. a contactat această organizație foarte recent, așa că cererea nu a fost trimisă. Încercați din nou după ce trece o zi.",
       "requests_unavailable": "Cererile către clienți noi nu pot fi verificate acum, așa că nu s-a trimis nimic. Încercați mai târziu; dacă problema persistă, contactați asistența.",
       "staff_scope_administrator": "Această persoană administrează firma dvs. și poate lucra deja pentru toți clienții, așa că nu s-a stabilit nicio listă de clienți. Alegeți un coleg fără rolul de administrator.",
-      "staff_scope_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu firma dvs., așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali."
+      "staff_scope_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu firma dvs., așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali.",
+      "access_refused": {
+        "pending": "Organizația nu a răspuns încă cererii firmei dvs., așa că nu puteți lucra în contul ei. Așteptați să acorde accesul; veți putea intra după aceea.",
+        "declined": "Organizația a refuzat cererea firmei dvs., așa că nu puteți lucra în contul ei. Dacă este nevoie, contactați-o și trimiteți o cerere nouă.",
+        "revoked": "Organizația a retras accesul firmei dvs., așa că nu mai puteți lucra în contul ei iar sesiunea dvs. în el s-a încheiat. Alegeți altă organizație; pentru acces nou, contactați organizația.",
+        "expired": "Accesul acordat firmei dvs. de această organizație a expirat, așa că nu mai puteți lucra în contul ei. Alegeți altă organizație; pentru acces nou, contactați organizația.",
+        "ended": "Firma dvs. a încheiat colaborarea cu această organizație, așa că nu mai puteți lucra în contul ei. Alegeți altă organizație; pentru o colaborare nouă, trimiteți o cerere nouă.",
+        "outside_staff_scope": "Administratorul firmei dvs. nu v-a dat acces la această organizație, așa că nu puteți lucra în contul ei. Cereți administratorului să o adauge în lista dvs. de clienți."
+      }
     }
   },
   "notification": {

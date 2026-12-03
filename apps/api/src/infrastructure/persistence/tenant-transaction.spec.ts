@@ -72,13 +72,28 @@ describe('tenant transaction lifecycle', () => {
       // Each set_config's third argument is `true` — transaction-local. Session scope would leak to
       // the next borrower of a pooled connection, which is the most common way RLS multi-tenancy
       // is broken in production, and PgBouncer's transaction pooling makes it certain rather than
-      // likely. One statement for both since task 244.
+      // likely. One statement for both since task 244, and the entity set in it since task 117.3 — the empty string
+      // here, a direct member's request, which narrows nothing.
       expect(runner.calls).toEqual([
         'start',
-        'SELECT set_config($1, $2, true), set_config($3, $4, true) ["app.current_org","org-1","app.current_user","user-1"]',
+        'SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true) ' +
+          '["app.current_org","org-1","app.current_user","user-1","app.current_entities",""]',
       ]);
       expect(requestContext()?.queryRunner).toBe(runner);
     });
+  });
+
+  it('binds an entered client’s entity set as a uuid[] literal, and an empty grant as the empty array', async () => {
+    for (const [entityScope, literal] of [
+      [['e-1', 'e-2'], '{e-1,e-2}'],
+      [[], '{}'],
+    ] as const) {
+      const { runner, dataSource } = fakeDataSource();
+      await withContext({ organizationId: 'org-1', actorId: 'user-1', entityScope }, async () => {
+        await openTenantTransaction(dataSource);
+        expect(runner.calls[1]).toContain(`"app.current_entities","${literal}"]`);
+      });
+    }
   });
 
   it('opens nothing when no organization is bound, so /health needs no database', async () => {

@@ -1,5 +1,6 @@
 import { DomainError } from '@api/app/filters/domain.error';
 import { ProblemType, type ProblemTypeSlug } from '@api/app/filters/problem-types';
+import type { AdvisorAccessStanding } from '../models/advisor-entry.model';
 
 /**
  * The advisor relationship's refusals (task 116; FR-192 … FR-197; §12.5.6's task-182 advisor row, 182/142, 182/146,
@@ -110,5 +111,20 @@ export class StaffScopeInvalidError extends DomainError {
 
   constructor() {
     super('core.advisor.staff_scope_invalid');
+  }
+}
+
+/**
+ * Entry into a client refused (task 117.1; FR-199 AC-2 … AC-4, FR-191 AC-2, FR-197 AC-1; 182/147, §12.5.6's task-117
+ * row). **It carries the standing as a problem extension**, as `invitation-not-acceptable` does, and a message per
+ * standing, so each reads NFR-79's three parts in its own words. Raised by the switch, and by `AuthGuard` on the request
+ * that finds a session inside a client it can no longer enter — after clearing the session's choice (182/143).
+ */
+export class AdvisorAccessRefusedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.AdvisorAccessRefused;
+  readonly status = 403;
+
+  constructor(readonly standing: AdvisorAccessStanding) {
+    super(`core.advisor.access_refused.${standing}`, undefined, { standing });
   }
 }

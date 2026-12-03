@@ -851,3 +851,192 @@ describe.each([
     expect(await visibleOrganizations(table)).toEqual([]);
   });
 });
+
+/**
+ * Task 117.2: the probes AD-2 owes the advisor's way in (FR-195, FR-199; §12.5.6's task-117 row). Three properties, each
+ * at the database boundary as every probe here is, and each as the runtime role and as the owner FORCE subjects:
+ *
+ * - **The grant's entities bound every entity-owned table** (117.3): with `app.current_entities` naming one entity a bare
+ *   `SELECT` of each of the eighteen tables reaches that entity's row and never the other's; an empty set reaches none;
+ *   unset, nothing narrows, which is every direct member's request. A write naming the withheld entity is refused.
+ * - **A binding never spans two organizations**: `app.current_org` is one `uuid`, so a list in it raises rather than
+ *   widening, and there is no second setting a resolver could fill.
+ * - **Bound to the firm, the client is invisible** — the board's path, which reads with the firm bound: an active
+ *   relationship and a member of the firm with the client in their scope reach none of the client's rows, the
+ *   relationship's own row aside, which both sides read by design (task 116).
+ *
+ * Seeded once as the owner, committed, and deleted with the organizations.
+ */
+describe.each([
+  ['esg_app — the runtime role', 'DB_USER', 'DB_PASSWORD', 'easyesg-isolation-entity-scope-app'],
+  [
+    'esg_migrator — the table owner, which only FORCE subjects to policy',
+    'DB_MIGRATOR_USER',
+    'DB_MIGRATOR_PASSWORD',
+    'easyesg-isolation-entity-scope-owner',
+  ],
+])('an advisor’s reach is bound to one organization and the granted entities, as %s (task 117.2)', (_label, userKey, passwordKey, applicationName) => {
+  const FIRM = randomUUID();
+  const CLIENT = randomUUID();
+  const ADVISOR = randomUUID();
+  const ENTITIES = [randomUUID(), randomUUID()] as const;
+  const REPORTS: string[] = [];
+  /** One table of each shape: an entity named by `id`, by its own column, and inherited from a period and a report. */
+  const TABLES = [
+    'core.reporting_entity',
+    'core.site',
+    'core.reporting_period',
+    'core.report',
+    'core.report_disclosure_value',
+  ] as const;
+  let owner: DataSource;
+  let dataSource: DataSource;
+  let runner: QueryRunner;
+
+  beforeAll(async () => {
+    owner = await connect(required('DB_MIGRATOR_USER'), required('DB_MIGRATOR_PASSWORD'), `${applicationName}-seed`);
+    await owner.query(`INSERT INTO identity.account (id, email, locale) VALUES ($1, $2, 'ro')`, [
+      ADVISOR,
+      `${ADVISOR}@entity-scope.test`,
+    ]);
+    await asOrganization(owner, FIRM, async (run) => {
+      await run(`INSERT INTO core.organization (id, name, country_code, type) VALUES ($1, 'Firma SRL', 'MD', 'advisor')`, [FIRM]);
+      await run(`INSERT INTO identity.membership (account_id, organization_id, role) VALUES ($1, $2, 'editor')`, [ADVISOR, FIRM]);
+    });
+    await asOrganization(owner, CLIENT, async (run) => {
+      await run(`INSERT INTO core.organization (id, name, country_code) VALUES ($1, 'Client SRL', 'MD')`, [CLIENT]);
+      for (const entityId of ENTITIES) {
+        await run(`INSERT INTO core.reporting_entity (id, organization_id, name) VALUES ($1, $2, $3)`, [
+          entityId,
+          CLIENT,
+          `Entitate ${entityId.slice(0, 4)}`,
+        ]);
+        await run(`INSERT INTO core.site (organization_id, reporting_entity_id, name) VALUES ($1, $2, 'Sediu')`, [CLIENT, entityId]);
+        const [period] = (await run(
+          `INSERT INTO core.reporting_period (organization_id, reporting_entity_id, fiscal_year,
+                                              period_start, period_start_tz, period_end, period_end_tz,
+                                              template_version, taxonomy_version)
+                VALUES ($1, $2, 2026, '2026-01-01', 'Europe/Chisinau', '2026-12-31', 'Europe/Chisinau',
+                        '1.3.0', '2026-05-01') RETURNING id`,
+          [CLIENT, entityId],
+        )) as { id: string }[];
+        const [report] = (await run(
+          `INSERT INTO core.report (organization_id, reporting_period_id, scope, status, template_version, taxonomy_version)
+                VALUES ($1, $2, 'basic', 'open', '1.3.0', '2026-05-01') RETURNING id`,
+          [CLIENT, period.id],
+        )) as { id: string }[];
+        REPORTS.push(report.id);
+        await run(
+          `INSERT INTO core.report_disclosure_value (organization_id, report_id, element_key, state)
+                VALUES ($1, $2, 'TotalEnergyConsumption', 'ok')`,
+          [CLIENT, report.id],
+        );
+      }
+    });
+    await asOrganization(owner, FIRM, async (run) => {
+      await run(
+        `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, state, entity_scope)
+              VALUES ($1, $2, 'peer', 'advisor', 'active', ARRAY[$3]::uuid[])`,
+        [FIRM, CLIENT, ENTITIES[0]],
+      );
+      await run(`INSERT INTO core.advisor_staff_scope (organization_id, account_id, client_organization_id) VALUES ($1, $2, $3)`, [
+        FIRM,
+        ADVISOR,
+        CLIENT,
+      ]);
+    });
+    dataSource = await connect(required(userKey), required(passwordKey), applicationName);
+  }, 30_000);
+
+  afterAll(async () => {
+    if (dataSource?.isInitialized) await dataSource.destroy();
+    for (const organizationId of [FIRM, CLIENT]) {
+      await asOrganization(owner, organizationId, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [organizationId]));
+    }
+    await owner.query(`DELETE FROM identity.account WHERE id = $1`, [ADVISOR]);
+    await owner.destroy();
+  });
+
+  beforeEach(async () => {
+    runner = dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+  });
+
+  afterEach(async () => {
+    await runner.rollbackTransaction();
+    await runner.release();
+  });
+
+  const bindEntities = (entities: string) =>
+    runner.query(`SELECT set_config('app.current_entities', $1, true)`, [entities]);
+
+  /** The entities a table's rows belong to, with no `WHERE` clause — that absence is the assertion. */
+  const visibleEntities = async (table: string): Promise<string[]> => {
+    const column = table === 'core.reporting_entity' ? 'id' : 'reporting_entity_id';
+    const rows = (await runner.query(`SELECT ${column}::text AS entity FROM ${table}`)) as { entity: string }[];
+    return rows.map((row) => row.entity);
+  };
+
+  it.each(TABLES)('reaches only the granted entity’s rows of %s', async (table) => {
+    await bind(runner, { organizationId: CLIENT, accountId: ADVISOR });
+    await bindEntities(`{${ENTITIES[0]}}`);
+    expect(await visibleEntities(table)).toEqual([ENTITIES[0]]);
+  });
+
+  it.each(TABLES)('reaches no row of %s under a grant of nothing', async (table) => {
+    await bind(runner, { organizationId: CLIENT, accountId: ADVISOR });
+    await bindEntities('{}');
+    expect(await visibleEntities(table)).toEqual([]);
+  });
+
+  it.each(TABLES)('narrows nothing of %s where no entity set is bound, which is a direct member’s request', async (table) => {
+    await bind(runner, { organizationId: CLIENT, accountId: ADVISOR });
+    expect([...(await visibleEntities(table))].sort()).toEqual([...ENTITIES].sort());
+  });
+
+  /**
+   * The report is invisible to the writer, so the trigger finds no entity for the value, and the entity scope's
+   * `WITH CHECK` — which PostgreSQL applies before the column's `NOT NULL` — refuses the row.
+   */
+  it('refuses a value written into the withheld entity’s report, its entity being unreadable to the writer', async () => {
+    await bind(runner, { organizationId: CLIENT, accountId: ADVISOR });
+    await bindEntities(`{${ENTITIES[0]}}`);
+    await expect(
+      runner.query(
+        `INSERT INTO core.report_disclosure_value (organization_id, report_id, element_key, state)
+              VALUES ($1, $2, 'Turnover', 'ok')`,
+        [CLIENT, REPORTS[1]],
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('refuses an entity moved out of the grant (WITH CHECK)', async () => {
+    await bind(runner, { organizationId: CLIENT, accountId: ADVISOR });
+    await bindEntities(`{${ENTITIES[0]}}`);
+    await expect(
+      runner.query(`UPDATE core.site SET reporting_entity_id = $1 WHERE reporting_entity_id = $2`, [ENTITIES[1], ENTITIES[0]]),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('cannot bind two organizations at once: a list in the binding raises rather than widening', async () => {
+    await bind(runner, { organizationId: `{${FIRM},${CLIENT}}`, accountId: ADVISOR });
+    await expect(runner.query(`SELECT id FROM core.organization`)).rejects.toMatchObject({ code: '22P02' });
+  });
+
+  it('shows the firm none of the client’s rows while the firm is bound, whatever its relationship and scope say', async () => {
+    await bind(runner, { organizationId: FIRM, accountId: ADVISOR });
+    const clientRows = (await runner.query(
+      `SELECT 'organization' AS kind FROM core.organization WHERE id = $1
+       UNION ALL SELECT 'entity' FROM core.reporting_entity
+       UNION ALL SELECT 'report' FROM core.report
+       UNION ALL SELECT 'value' FROM core.report_disclosure_value`,
+      [CLIENT],
+    )) as unknown[];
+    expect(clientRows).toEqual([]);
+    const relationships = (await runner.query(`SELECT related_organization_id FROM core.org_relationship`)) as {
+      related_organization_id: string;
+    }[];
+    expect(relationships).toEqual([{ related_organization_id: CLIENT }]);
+  });
+});

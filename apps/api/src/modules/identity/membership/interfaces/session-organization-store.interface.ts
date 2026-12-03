@@ -29,6 +29,19 @@ export interface SessionOrganizationStore {
     readonly accountId: string;
     readonly organizationId: string;
   }): Promise<boolean>;
+
+  /**
+   * Points the session at a client the account enters through a firm (task 117.1; FR-199), and answers whether it did.
+   * **Called only after the switch has judged the entry** — `judgeAdvisorEntry` over the paths `AdvisorEntryPaths`
+   * read — so the statement checks only that the session is the account's. The two are not one statement, and need not
+   * be: `AuthGuard` judges the entry again on every request, so a grant revoked between the judgement and the write
+   * refuses the next request and clears the choice (182/143).
+   */
+  pointSessionAtClient(input: {
+    readonly sessionId: string;
+    readonly accountId: string;
+    readonly organizationId: string;
+  }): Promise<boolean>;
 }
 
 /** DI token beside the interface, so a consumer imports one thing (CLAUDE.md, P-7). */

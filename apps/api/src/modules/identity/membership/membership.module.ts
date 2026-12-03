@@ -18,6 +18,11 @@ import {
 } from './interfaces/session-organization-store.interface';
 import { AccountMembershipStoreRepository } from '@api/infrastructure/persistence/identity/account-membership-store.repository';
 import { SessionOrganizationStoreRepository } from '@api/infrastructure/persistence/identity/session-organization-store.repository';
+import { AdvisorEntryPathsRepository } from '@api/infrastructure/persistence/identity/advisor-entry-paths.repository';
+import {
+  ADVISOR_ENTRY_PATHS,
+  type AdvisorEntryPaths,
+} from '@api/modules/core/advisor/interfaces/advisor-entry-paths.interface';
 import { MembershipService } from './services/membership.service';
 import { ChangeMemberRole } from './use-cases/change-member-role.use-case';
 import { ListMembers } from './use-cases/list-members.use-case';
@@ -58,6 +63,8 @@ const httpProviders: Provider[] = [
   { provide: ACCOUNT_MEMBERSHIP_STORE, useClass: AccountMembershipStoreRepository },
   // The switch's write (task 83.1) — its own port, on the account store's transaction discipline.
   { provide: SESSION_ORGANIZATION_STORE, useClass: SessionOrganizationStoreRepository },
+  // A person's ways into a client through a firm (task 117.1), read by the switch before the session names it.
+  { provide: ADVISOR_ENTRY_PATHS, useClass: AdvisorEntryPathsRepository },
   { provide: CLOCK, useValue: () => new Date() },
   {
     provide: ListMembers,
@@ -81,8 +88,9 @@ const httpProviders: Provider[] = [
   },
   {
     provide: SwitchActiveOrganization,
-    inject: [SESSION_ORGANIZATION_STORE],
-    useFactory: (store: SessionOrganizationStore) => new SwitchActiveOrganization(store),
+    inject: [SESSION_ORGANIZATION_STORE, ADVISOR_ENTRY_PATHS, CLOCK],
+    useFactory: (store: SessionOrganizationStore, paths: AdvisorEntryPaths, now: Clock) =>
+      new SwitchActiveOrganization(store, paths, now),
   },
 ];
 

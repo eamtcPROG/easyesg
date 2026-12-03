@@ -4711,7 +4711,7 @@ export interface components {
         SwitchActiveOrganizationRequestDto: {
             /**
              * Format: uuid
-             * @description The organization this session acts for from its next request on — one the signed-in account is an active member of, as `GET /memberships` lists them. Choosing the organization already active is permitted and changes nothing.
+             * @description The organization this session acts for from its next request on — one the signed-in account is an active member of, as `GET /memberships` lists them, or a client an advisor firm it belongs to may enter on its behalf. Choosing the organization already active is permitted and changes nothing.
              */
             organizationId: string;
         };
@@ -9858,7 +9858,16 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description The signed-in account is not an active member of that organization — it never was, its access was removed, or no organization has that id; one answer for all three (problem type not-found). The session keeps the organization it had. */
+            /** @description The organization is a client the account reaches through an advisor firm, and entry is refused — the relationship is pending, declined, revoked, expired or ended, or the firm has not given this person the client (problem type advisor-access-refused, its standing member saying which). The session keeps the organization it had. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The signed-in account is not an active member of that organization and no firm it belongs to has a relationship with it — it never was, its access was removed, or no organization has that id; one answer for all three (problem type not-found). The session keeps the organization it had. */
             404: {
                 headers: {
                     [name: string]: unknown;

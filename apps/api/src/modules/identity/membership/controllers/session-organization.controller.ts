@@ -48,10 +48,19 @@ export class SessionOrganizationController {
     content: { 'application/problem+json': {} },
   })
   @ApiResponse({
+    status: 403,
+    description:
+      'The organization is a client the account reaches through an advisor firm, and entry is refused — the ' +
+      'relationship is pending, declined, revoked, expired or ended, or the firm has not given this person the client ' +
+      '(problem type advisor-access-refused, its standing member saying which). The session keeps the organization it had.',
+    content: { 'application/problem+json': {} },
+  })
+  @ApiResponse({
     status: 404,
     description:
-      'The signed-in account is not an active member of that organization — it never was, its ' +
-      'access was removed, or no organization has that id; one answer for all three (problem type ' +
+      'The signed-in account is not an active member of that organization and no firm it belongs to has a ' +
+      'relationship with it — it never was, its access was removed, or no organization has that id; one answer for ' +
+      'all three (problem type ' +
       'not-found). The session keeps the organization it had.',
     content: { 'application/problem+json': {} },
   })

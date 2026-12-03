@@ -22,7 +22,7 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   committed catalogues (OQ-43); the api resolves wording because the worker has no client.
 - **The migration runner**: §7.1's schemas — five from the baseline, `notification` since task
   50.1.1 — plus `btree_gist`, `core.organization` as the tenant root, applying and reverting
-  cleanly from an empty database, with seventeen §7 invariants each proving its own rule bites (59 cases),
+  cleanly from an empty database, with eighteen §7 invariants each proving its own rule bites (65 cases),
   asserted by `migrations:check`.
 - **RLS `ENABLED` and `FORCED`** from `core.organization` down, proven isolated as both `esg_app`
   and the owning role, with a test that drops `FORCE` in a rolled-back transaction and watches
@@ -256,15 +256,24 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   `GET`/`PUT /advisor/staff/{account}/clients`, open (pending or active) clients only. **Who may act is the use case's,
   against the bound organization** (`act-on-relationship.ts`, `admit-firm.ts`), never a policy's. **Enterable today is
   one function**, `domain/relationship-expiry.ts`, which the worker's nightly `advisor.relationship_expiry`
-  (00:05 Chișinău, `esg_worker` under `org_relationship_worker_*`) reads and 117.1's entry check will; nothing enters a
-  client before 117.
+  (00:05 Chișinău, `esg_worker` under `org_relationship_worker_*`) reads and the entry check reads too. **Since task 117 a
+  firm's people enter a client** (§12.5.6's task-117 row): `PUT /session/organization` falls back from a membership to the
+  account's paths through its firms, and `AuthGuard` judges a session naming an organization it holds no membership in on
+  every request, by the switch's own judge, `domain/advisor-entry.ts` — entered, the request acts for the client with the
+  firm role carried (an administrator's as `editor`) and the grant's entities bound as `app.current_entities`; refused,
+  the session's choice is cleared through `SESSION_ORGANIZATION_RELEASE` and that request answers 403
+  `advisor-access-refused` with its `standing`. The paths are read in the identity read's own transaction, under two
+  policies that hold only while no organization is bound (`org_relationship_member_select`,
+  `advisor_staff_scope_self_select`). **The grant's entities are the database's** — see "The entity dimension" under
+  Tenancy.
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).
 - **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`).
 - **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19, A-21, A-22, A-23 and A-24 (68, 70), the production edge and
   deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain
-  beyond the relationship (117 … 121).
+  beyond the relationship and entry (118 … 121) — the switcher, the roster and the socket's admission into a client
+  among them: `AdmitSocket` still joins membership organizations alone.
 
 ### Traps and load-bearing facts, by area
 
@@ -1373,6 +1382,27 @@ ORDER BY ${collated('name')}, id
 - **Nothing mechanical catches an omission on this machine.** The dev cluster is `en_US.utf8`, which
   agrees with ICU on every value the suite tests, so a missing `collated()` breaks only on a `C`
   cluster. What stands in is that the helper is the one spelling — imported, not remembered.
+
+### The entity dimension (task 117.3)
+
+A request may be narrowed to some of its organization's reporting entities: `app.current_entities`, a `uuid[]` literal
+bound by `setTenantContext` beside the organization — **empty or unset narrows nothing**, which is every direct member's
+request, and `{}` is a grant of nothing. `core.entity_in_scope(uuid)` is its one spelling, and each of the eighteen
+tables an entity reaches carries one `RESTRICTIVE` policy `FOR ALL` calling it (§12.5.6's task-117 row (1)). Four things
+to know:
+
+- **Thirteen tables hold `reporting_entity_id` the database fills**: `core.inherit_reporting_entity`, a `BEFORE INSERT
+  OR UPDATE` trigger, copies it from the parent named by the row's key, read under the writer's own policies — so an
+  insert naming a parent the writer cannot see is refused by the entity policy's `WITH CHECK`, and **a suite seeding
+  a child as the owner lifts `FORCE` on the parent too**, or the child is refused. The column is withheld from
+  `esg_app` wherever its table has column grants (`APP_IMMUTABLE_COLUMNS`).
+- **A table added under an entity, a period or a report owes the column, the trigger and the policy**:
+  `schema-invariants.e2e-spec.ts` walks the foreign keys from `core.reporting_entity` all the way down and refuses a
+  table it reaches without the policy.
+- **`core.field_change` files new rows under their entity** and shows a row with none only for the
+  organization-level tables (row (2)); its history before the dimension stays unfiled, being append-only.
+- **Nothing but `AuthGuard`'s advisor entry binds an entity set today.** The worker's `TENANT_WORK`, the support grant's
+  reads and every own-transaction binder bind none, and so read the whole organization, as before.
 
 ### Adding a tenant table
 

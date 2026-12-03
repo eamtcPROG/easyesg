@@ -533,6 +533,9 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     // the task making it choosable will do; until then a per-report choice is, in task 30.2's own
     // words, "an abstraction with one member".
     'reporting_currency',
+    // The entity the report is filed under (task 117.3): derived from its period by `core.inherit_reporting_entity` on
+    // every insert, so no request names it — and the same on every table that inherits it below.
+    'reporting_entity_id',
     'reporting_period_id',
     // DR-4's pin. The two this table exists to protect.
     'taxonomy_version',
@@ -557,6 +560,7 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     // request tier, so no caller can name someone else as the person who made an override.
     'overridden_by',
     'report_id',
+    'reporting_entity_id',
   ],
   /**
    * A delivery is FR-170's evidence, and the request tier writes two things on it: the recipient's own read and
@@ -575,6 +579,7 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     // Who replaced the line's tonnes (task 39.4) — the trigger's, from the binding, as on a disclosure value.
     'override_by',
     'report_id',
+    'reporting_entity_id',
   ],
   /**
    * A run and the inputs it retains (task 38.1; P-11, NFR-19), **withheld whole**: no column of either is the request
@@ -592,13 +597,14 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     'override_tonnes',
     'quantity',
     'report_id',
+    'reporting_entity_id',
     'run_id',
     'site_ordinal',
     'source_id',
     'source_key',
     'unit_code',
   ],
-  'core.calc_result': ['element_key', 'id', 'organization_id', 'report_id', 'run_id', 'value_numeric'],
+  'core.calc_result': ['element_key', 'id', 'organization_id', 'report_id', 'reporting_entity_id', 'run_id', 'value_numeric'],
   'core.calc_run': [
     'factor_set_country',
     'factor_set_revision',
@@ -607,6 +613,7 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     'recorded_at',
     'recorded_by',
     'report_id',
+    'reporting_entity_id',
   ],
   // Task 41.2: a run and its findings are replaced, never edited — no column is the request tier's to update.
   'core.validation_finding': [
@@ -620,6 +627,7 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     'position',
     'related',
     'report_id',
+    'reporting_entity_id',
     'rule_id',
     'verdict',
   ],
@@ -630,6 +638,7 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     'outstanding_fields',
     'reasoned',
     'report_id',
+    'reporting_entity_id',
     'resolved',
   ],
   'core.validation_run': [
@@ -639,6 +648,7 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     'outstanding',
     'reasoned',
     'report_id',
+    'reporting_entity_id',
     'resolved',
     'rules_on',
     'rules_on_tz',
@@ -658,7 +668,7 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
    * A derivation input (task 38.4's derivations): the request tier rewrites its value, never which report, which input
    * or which tenant it belongs to. Missed until Stage 3's close, when the list became derived from the catalogue.
    */
-  'core.report_derivation_input': ['created_at', 'id', 'input_key', 'organization_id', 'report_id'],
+  'core.report_derivation_input': ['created_at', 'id', 'input_key', 'organization_id', 'report_id', 'reporting_entity_id'],
   /**
    * A migrated report's record (task 67.19): the request tier writes only the organization's decision — `status`,
    * `decided_at`, `decided_by` — and never the retained state a decline restores, which the worker writes once and
@@ -674,6 +684,7 @@ const APP_IMMUTABLE_COLUMNS: Record<string, string[]> = {
     'prior_inputs',
     'prior_values',
     'report_id',
+    'reporting_entity_id',
     'run_id',
     'to_taxonomy_version',
     'to_template_version',
@@ -1024,6 +1035,44 @@ const readableRlsExemptTables = (x: Executor) =>
         AND a.privilege_type = 'SELECT'
       ORDER BY 1`,
     [RLS_EXEMPT_TABLES],
+  );
+
+/**
+ * **Every table that belongs to a reporting entity is bounded by the grant's entities** (task 117.3; FR-195; §12.5.6's
+ * task-117 row (1)). An advisor's request binds `app.current_entities`, and only a table carrying the restrictive
+ * `core.entity_in_scope` policy honours it — a table added under a report with its organization's policies alone would
+ * hand every advisor the entities their client withheld, and every probe of the eighteen tables today would stay green.
+ *
+ * **Reachability is the foreign key, followed all the way down** from `core.reporting_entity`: a calculator result hangs
+ * off its run, which hangs off the report, which hangs off the period, which names the entity. A policy counts where it
+ * is `RESTRICTIVE`, applies to every command, and calls the function in both its `USING` and its `WITH CHECK`. The root
+ * is cast to `regclass`, so a rename raises rather than leaving the walk matching nothing.
+ */
+const ENTITY_ROOT = 'core.reporting_entity';
+
+/** Tables reached from an entity that deliberately carry no entity scope, each with its reason. None today. */
+const ENTITY_SCOPE_EXEMPT_TABLES: string[] = [];
+
+const entityOwnedTablesUnscoped = (x: Executor) =>
+  x.query<{ location: string }[]>(
+    `WITH RECURSIVE owned(rel) AS (
+       SELECT $1::regclass
+       UNION
+       SELECT c.conrelid FROM pg_constraint c JOIN owned o ON c.confrelid = o.rel
+        WHERE c.contype = 'f' AND c.conrelid <> c.confrelid
+     )
+     SELECT o.rel::regclass::text AS location
+       FROM owned o
+      WHERE o.rel::regclass::text <> ALL($2)
+        AND NOT EXISTS (
+              SELECT 1 FROM pg_policy p
+               WHERE p.polrelid = o.rel
+                 AND NOT p.polpermissive
+                 AND p.polcmd = '*'
+                 AND pg_get_expr(p.polqual, p.polrelid) LIKE '%entity_in_scope%'
+                 AND pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%entity_in_scope%')
+      ORDER BY 1`,
+    [ENTITY_ROOT, ENTITY_SCOPE_EXEMPT_TABLES],
   );
 
 describe('schema invariants (§7)', () => {
@@ -1531,6 +1580,65 @@ describe('schema invariants (§7)', () => {
     });
   });
 
+  describe('every table belonging to a reporting entity is bounded by the grant’s entities (task 117.3)', () => {
+    it('holds — every table reached from an entity carries the restrictive entity scope, or is exempt', async () => {
+      expect((await entityOwnedTablesUnscoped(db)).map((r) => r.location)).toEqual([]);
+    });
+
+    /** The shape it will arrive in: a report child with its organization's policies and no entity's. */
+    it('catches a table added under a report with no entity scope', async () => {
+      const caught = await provingViolation(
+        `CREATE TABLE core.__probe_report_child (
+           id uuid PRIMARY KEY, organization_id uuid NOT NULL, report_id uuid NOT NULL,
+           FOREIGN KEY (report_id, organization_id) REFERENCES core.report (id, organization_id));
+         CREATE POLICY probe_tenant ON core.__probe_report_child
+           USING (organization_id = NULLIF(current_setting('app.current_org', true), '')::uuid)`,
+        entityOwnedTablesUnscoped,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.__probe_report_child']);
+    });
+
+    /** Two levels down — a run's child — which a rule reading only direct keys into the report would never reach. */
+    it('catches a table two keys below the report', async () => {
+      const caught = await provingViolation(
+        `CREATE TABLE core.__probe_run_child (
+           id uuid PRIMARY KEY, calc_run_id uuid NOT NULL REFERENCES core.calc_run (id))`,
+        entityOwnedTablesUnscoped,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.__probe_run_child']);
+    });
+
+    /** A permissive policy calling the function is an `OR` beside the others: it narrows nothing. */
+    it('catches the entity scope written as a permissive policy', async () => {
+      const caught = await provingViolation(
+        `DROP POLICY site_entity_scope ON core.site;
+         CREATE POLICY site_entity_scope ON core.site
+           USING (core.entity_in_scope(reporting_entity_id)) WITH CHECK (core.entity_in_scope(reporting_entity_id))`,
+        entityOwnedTablesUnscoped,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.site']);
+    });
+
+    it('catches a scope that reads and does not check what is written', async () => {
+      const caught = await provingViolation(
+        `DROP POLICY site_entity_scope ON core.site;
+         CREATE POLICY site_entity_scope ON core.site AS RESTRICTIVE
+           USING (core.entity_in_scope(reporting_entity_id)) WITH CHECK (true)`,
+        entityOwnedTablesUnscoped,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.site']);
+    });
+
+    it('ignores a table no entity reaches', async () => {
+      const caught = await provingViolation(
+        `CREATE TABLE core.__probe_outside (
+           id uuid PRIMARY KEY, organization_id uuid NOT NULL REFERENCES core.organization (id))`,
+        entityOwnedTablesUnscoped,
+      );
+      expect(caught).toEqual([]);
+    });
+  });
+
   describe('a recoverable secret is unrepresentable in plaintext (NFR-61, task 27.1)', () => {
     it('holds — every column claimed as encrypted carries the domain type', async () => {
       expect(await encryptedColumnsNotTyped(db)).toEqual([]);
@@ -1706,6 +1814,7 @@ describe('schema invariants (§7)', () => {
   it.each([
       ['UNAUDITED_TABLES', UNAUDITED_TABLES],
       ['LOCK_GUARD_EXEMPT_TABLES', LOCK_GUARD_EXEMPT_TABLES],
+      ['ENTITY_SCOPE_EXEMPT_TABLES', ENTITY_SCOPE_EXEMPT_TABLES],
       ['FIELD_AUDITED_TABLES', FIELD_AUDITED_TABLES],
       ['RLS_EXEMPT_TABLES', RLS_EXEMPT_TABLES],
       ['MUTABLE_AUDIT_TABLES', MUTABLE_AUDIT_TABLES],

@@ -1,0 +1,115 @@
+import type { AdvisorEntryPath } from '../models/advisor-entry.model';
+import { judgeAdvisorEntry } from './advisor-entry';
+
+const NOW = new Date('2026-12-03T10:00:00Z');
+const ZONE = 'Europe/Chisinau';
+
+const path = (over: {
+  readonly firmRole?: AdvisorEntryPath['firmRole'];
+  readonly inStaffScope?: boolean;
+  readonly state?: AdvisorEntryPath['relationship']['state'];
+  readonly entityScope?: readonly string[];
+  readonly expiresOn?: string | null;
+  readonly changed?: string;
+}): AdvisorEntryPath => ({
+  firmOrganizationId: 'firm',
+  firmRole: over.firmRole ?? 'editor',
+  inStaffScope: over.inStaffScope ?? true,
+  relationship: {
+    state: over.state ?? 'active',
+    entityScope: over.entityScope ?? ['e-1'],
+    expiresOn: over.expiresOn ? { date: over.expiresOn, timezone: ZONE } : null,
+    stateChangedAt: new Date(over.changed ?? '2026-11-01T00:00:00Z'),
+  },
+});
+
+describe('judgeAdvisorEntry (task 117.1; FR-199, FR-191)', () => {
+  it('admits a staff member whose scope names the client, as an editor over the grant', () => {
+    expect(judgeAdvisorEntry({ paths: [path({})], now: NOW })).toEqual({
+      kind: 'entered',
+      role: 'editor',
+      entityScope: ['e-1'],
+    });
+  });
+
+  it('admits the firm’s administrator with no scope, as an editor and never as an administrator (182/144, row (3))', () => {
+    const entry = judgeAdvisorEntry({
+      paths: [path({ firmRole: 'organization_administrator', inStaffScope: false })],
+      now: NOW,
+    });
+    expect(entry).toEqual({ kind: 'entered', role: 'editor', entityScope: ['e-1'] });
+  });
+
+  it('keeps a firm viewer a viewer inside the client (row (3))', () => {
+    expect(judgeAdvisorEntry({ paths: [path({ firmRole: 'viewer' })], now: NOW })).toMatchObject({ role: 'viewer' });
+  });
+
+  it('enters an empty grant with an empty entity set, which reaches nothing (FR-195 behaviour 5)', () => {
+    expect(judgeAdvisorEntry({ paths: [path({ entityScope: [] })], now: NOW })).toEqual({
+      kind: 'entered',
+      role: 'editor',
+      entityScope: [],
+    });
+  });
+
+  it('refuses a staff member the scope does not name, though the relationship would admit the firm (FR-191 AC-2)', () => {
+    expect(judgeAdvisorEntry({ paths: [path({ inStaffScope: false })], now: NOW })).toEqual({
+      kind: 'refused',
+      standing: 'outside_staff_scope',
+    });
+  });
+
+  it.each(['pending', 'declined', 'revoked', 'expired', 'ended'] as const)(
+    'refuses a %s relationship with its own state as the standing (FR-199 AC-2)',
+    (state) => {
+      expect(judgeAdvisorEntry({ paths: [path({ state })], now: NOW })).toEqual({ kind: 'refused', standing: state });
+    },
+  );
+
+  it('refuses an active relationship past its last day as expired before the night’s job records it (182/142)', () => {
+    expect(judgeAdvisorEntry({ paths: [path({ expiresOn: '2026-12-02' })], now: NOW })).toEqual({
+      kind: 'refused',
+      standing: 'expired',
+    });
+  });
+
+  it('still admits on the last day itself, which is included', () => {
+    expect(judgeAdvisorEntry({ paths: [path({ expiresOn: '2026-12-03' })], now: NOW })).toMatchObject({
+      kind: 'entered',
+    });
+  });
+
+  it('unites the usable grants and takes the higher role across two firms (row (5))', () => {
+    const entry = judgeAdvisorEntry({
+      paths: [
+        path({ firmRole: 'viewer', entityScope: ['e-2', 'e-1'] }),
+        path({ firmRole: 'editor', entityScope: ['e-3', 'e-1'] }),
+        path({ state: 'revoked', entityScope: ['e-9'] }),
+      ],
+      now: NOW,
+    });
+    expect(entry).toEqual({ kind: 'entered', role: 'editor', entityScope: ['e-1', 'e-2', 'e-3'] });
+  });
+
+  it('names the standing nearest to entry across several refusing paths', () => {
+    expect(
+      judgeAdvisorEntry({
+        paths: [path({ state: 'revoked' }), path({ inStaffScope: false }), path({ expiresOn: '2026-01-01' })],
+        now: NOW,
+      }),
+    ).toMatchObject({ standing: 'outside_staff_scope' });
+    expect(
+      judgeAdvisorEntry({ paths: [path({ state: 'revoked' }), path({ expiresOn: '2026-01-01' })], now: NOW }),
+    ).toMatchObject({ standing: 'expired' });
+    expect(
+      judgeAdvisorEntry({
+        paths: [path({ state: 'declined', changed: '2026-10-01' }), path({ state: 'ended', changed: '2026-11-20' })],
+        now: NOW,
+      }),
+    ).toMatchObject({ standing: 'ended' });
+  });
+
+  it('throws when asked with no path, which no caller should do', () => {
+    expect(() => judgeAdvisorEntry({ paths: [], now: NOW })).toThrow();
+  });
+});

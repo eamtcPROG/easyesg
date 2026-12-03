@@ -116,6 +116,10 @@ export const ProblemType = {
   OrganizationHoldsNoReports: 'organization-holds-no-reports',
   /** The advisor request throttle cannot be read (task 116.7; §12.5.6's task-116 row (4)). */
   AdvisorRequestsUnavailable: 'advisor-requests-unavailable',
+  /** FR-199, FR-191, FR-197 / task 117.1: entry into a client refused — the relationship is not enterable, or the
+   *  person's staff scope does not name the client. 403 with a `standing` member, the shape `invitation-not-acceptable`
+   *  has, so a front end branches on the member and not on wording (182/147; §12.5.6's task-117 row). */
+  AdvisorAccessRefused: 'advisor-access-refused',
   /** FR-19/UC-54: `consolidated` with nothing inside the boundary. Its own slug because S-13 must
    *  name the way out — list the subsidiaries, or report on an individual basis. */
   ConsolidationBoundaryEmpty: 'consolidation-boundary-empty',

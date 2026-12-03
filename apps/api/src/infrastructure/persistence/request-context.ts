@@ -57,6 +57,13 @@ export interface RequestContext {
    */
   role?: MembershipRole;
   /**
+   * The reporting entities this request may reach inside `organizationId` — written by `AuthGuard` only where the
+   * organization was entered through an advisor relationship, as the union of the grants the person may use (task
+   * 117.1; §12.5.6's task-117 row (5)). **Absent for every direct member**, which binds nothing and narrows nothing; an
+   * empty list reaches no entity. `TenantTransactionGuard` binds it beside the organization.
+   */
+  entityScope?: readonly string[];
+  /**
    * The operator an admin-realm request acts for — written by `AdminRealmGuard` (task 67.3), and
    * **never** into `actorId`, which is the tenant actor `core.capture_field_change` attributes
    * writes to. The two realms keep separate tables (NFR-65); their actors keep separate fields.

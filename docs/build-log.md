@@ -38148,3 +38148,145 @@ the registered entitlement keys, and the statuses in `functional_requirements/10
   counts moved).
 - **Skipped**: `pnpm events:check`, since no event changed; `pnpm gates:clean` and the three review agents, since task
   116 does not end Stage 5, where 117 … 121 remain. CI runs the rest on the push.
+
+## Task 117 — Membership resolution through a relationship · 2026-12-03
+
+A firm's people can now enter a client. `PUT /session/organization` takes an organization the account holds no
+membership in, finds the account's paths into it through its firms, and judges them. Every request the session makes
+there is judged again by the same function. A relationship that has closed, or a staff scope that no longer names the
+client, ends the session's stay at its next request: the choice is cleared and that request answers 403
+`advisor-access-refused` with a `standing`. Inside the client the database bounds what the request reaches to the
+grant's entities, by a third transaction-local setting beside the organization and the actor. The owner answered four
+questions and one more, each with the recommended option except the first. They chose a denormalized entity column on
+every table over a policy that joins to its parent, and decided that the change trail takes the column with no backfill.
+All of it is `architecture.md` §12.5.6's task-117 row, (1) to (5). Amended with it: FR-191, FR-195, FR-197 and FR-199
+(statuses, the standing values, the role carried and behaviour 4), UC-205's business rules, §6.5's paragraph, and the
+117.3 sub-step's wording ("a migration of policies and a derived column").
+
+### What landed
+
+- **The entity dimension** (117.3; migration `1795651200000-entity-dimension`, expand → migrate → contract).
+  `core.entity_in_scope(uuid)` reads `app.current_entities`: unset or empty narrows nothing, and `{}` is a grant of
+  nothing. Eighteen tables belong to an entity. Five already named it, `core.reporting_entity` by its `id` and four by
+  `reporting_entity_id`. The other thirteen gained `reporting_entity_id`, `NOT NULL` with no foreign key of its own:
+  `report` and `period_reopening` from their period, and eleven report children from their report. It is filled by
+  `core.inherit_reporting_entity`, a `BEFORE INSERT OR UPDATE` trigger that reads the parent under the writer's own
+  policies. Each of the eighteen carries one `RESTRICTIVE` policy, `FOR ALL`, `USING` and `WITH CHECK`
+  (`<table>_entity_scope`), so every organization predicate stays in force. `core.field_change` takes the column for
+  new rows, written by the capture function. `field_change_entity_scope` shows a row with no entity only for the
+  organization-level tables (row (2)). The backfill is the exported `backfillReportingEntity`.
+- **The binding.** `setTenantContext` sets three settings in one statement. `RequestContext` and `TenantBinding`
+  carry `entityScope`, and `entityScopeSetting` writes the `uuid[]` literal.
+- **The judge** (117.1). `domain/advisor-entry.ts`'s `judgeAdvisorEntry` treats a path as usable where its
+  relationship is enterable today (116's one definition) and the person is the firm's administrator or their staff
+  scope names the client. Entered, the role is the higher carried role (row (3): administrator and editor become
+  `editor`, a viewer stays `viewer`) and the entities are the union of the usable grants (row (5)). Refused, the
+  standing is the one nearest to entry: `outside_staff_scope`, then `expired` for an active relationship past its last
+  day, then the latest relationship's own state. The six values are `ADVISOR_ACCESS_STANDING`, closing 182/147's *named
+  when 117.1 builds them*.
+- **The paths** are read by `readAdvisorEntryPaths`, one statement: per firm the person is an active member of, the
+  latest advisor relationship with the client, the person's firm role and whether their scope names the client. It runs
+  with `app.current_user` bound and no organization, under two policies (migration `1795737600000-advisor-entry`,
+  `TO esg_app`, conditioned on no organization bound): `org_relationship_member_select` and
+  `advisor_staff_scope_self_select`.
+- **The switch.** A membership wins. Otherwise the paths are judged; with none the answer is the 404 it always was,
+  refused is 403 with the standing and the session keeps what it had, and entered points the session at the client.
+- **The guard.** `ResolvedRequestIdentity` gains `entryPaths`, read in the identity read's own transaction **only
+  where the session names an organization none of the account's memberships is**, so a direct member's request pays
+  nothing. `AuthGuard` judges them before `selectActiveMembership`, whose stale-preference fallback would otherwise land
+  a one-firm member in the firm silently. Entered, it writes the client, the carried role and the entities to the
+  context and records no activity, since `last_active_at` is a membership's. Refused, it clears the session's choice
+  through `SESSION_ORGANIZATION_RELEASE` (a conditional `UPDATE` on the organization judged) and throws.
+- **Wording.** `core.advisor.access_refused.<standing>` in three locales, three-part, gender-neutral in Romanian and
+  Russian. The switch's 403 and reworded 404 are in the contract; the path count is unchanged at 200.
+
+### Derived, and said so in the row
+
+- **The firm role carries** (row (3)) is the owner's answer. FR-199 behaviour 4 said "Reporting Contributor", which a
+  firm viewer would have exceeded.
+- **A membership wins; otherwise the usable grants unite and the higher role applies** (row (5)) — the owner's answer
+  for a person with two ways in.
+- **`GET /memberships` is unchanged** (row (4)): listing an advisor's clients is 118.2's read, and the switch takes a
+  client the list does not name.
+- **The guard refuses only the request that finds the session inside a closed relationship.** The next request is a
+  session that has chosen nothing. 182/143 says the session is "terminated at its next action", and this is that
+  action.
+
+### Found on the way
+
+- **The entity policy's `WITH CHECK` refuses before the column's `NOT NULL`.** A child written under a parent the
+  writer cannot see reaches the trigger, which finds no entity, and PostgreSQL applies row security's check before the
+  constraint, so the refusal is `42501`, not `23502`. The probe asserts the code it gets.
+- **An existing suite wrote a report row as the owner with the period’s policy in force**
+  (`migration-data-steps.e2e-spec.ts`'s task-45.3 seed). The trigger then found no period and the report was refused.
+  The seed lifts `FORCE` on the period while the report is inserted. `apps/api/CLAUDE.md` now says so under "The entity
+  dimension".
+- **`reporting_entity_id` is withheld from `esg_app`** on the eleven tables with column grants, which
+  `APP_IMMUTABLE_COLUMNS` now declares. Nothing writes it but the trigger.
+
+### Searched
+
+- **Every tenant binder** (`setTenantContext` and every `set_config('app.current_org'…)` in `src/`): the request
+  transaction binds the context's entity set, and every own-transaction binder binds none. Those binders are the
+  worker's `TENANT_WORK`, the notification store, the support-access granted reads, the support request's sender read,
+  member activity, organization founding and the invitation bearer. Each reads at organization level, or for the
+  worker or the platform, so none is narrowed and none needs to be.
+- **Every reader of `ResolvedRequestIdentity`**: the guard and the socket's admission. `AdmitSocket` joins membership
+  organizations only, so a session inside a client gets no client frames. That is 118's to decide with the switcher,
+  and the api's "Not live" bullet names it.
+
+### The probes (117.2)
+
+- `tenant-isolation.e2e-spec.ts`, as `esg_app` and as the owner, checks one table of each shape. Under a binding
+  naming entity A, a bare `SELECT` reaches A's row and never B's; under `{}`, none; unset, both. A value written into
+  B's report is refused, and a site moved out of the grant is refused by `WITH CHECK`. A list in `app.current_org`
+  raises `22P02` rather than widening. Bound to the firm, with an active relationship and the advisor's scope naming
+  the client, the client's organization, entities, reports and values are invisible; only the relationship row both
+  sides read is visible.
+- `schema-invariants.e2e-spec.ts`, invariant eighteen: from `core.reporting_entity` the walk follows foreign keys all
+  the way down and refuses any table it reaches without a restrictive `FOR ALL` policy calling `entity_in_scope` in
+  both clauses. It is proven against a report child with only its organization's policy, a table two keys below the
+  report, the scope written permissive, a scope with `WITH CHECK (true)`, and a table no entity reaches. The walk
+  finds exactly the eighteen today.
+- `migration-data-steps.e2e-spec.ts`: the backfill against a locked filing emptied to the expand half's state. It
+  fills the report from its period and the value from its report, leaves `FORCE` and every trigger in place, and
+  writes no trail row. With the step's `NO FORCE` removed the case fails (measured).
+- `advisor-entry.e2e-spec.ts`, end to end, covers:
+  - the administrator switching in;
+  - entities, periods and reports cut to the grant, the withheld report 404 to read and to write;
+  - a value written as theirs, filed under the entity;
+  - `GET /members` refused as `insufficient-role`, with no activity recorded;
+  - a scoped editor entering and a firm viewer entering read-only;
+  - `outside_staff_scope` and `pending` refused;
+  - a firm with no relationship answered 404;
+  - an expiry and a revocation each refusing the next request and clearing the session, the revocation's switch back
+    refused `revoked`.
+
+### Skills read against the diff
+
+- `nestjs-best-practices` and `nestjs-auth`: the judge and the switch are framework-free, and the guard and the use
+  case are registered by `useFactory` with their ports. The release is a port of its own rather than a method on the
+  identity store, whose second reader, the socket's admission, only reads (`di-use-interfaces-tokens`).
+- `one-idea-per-file`: the judge, its model, its port, the query, the repository and each migration are a file each.
+
+### Verified
+
+- **api**: `pnpm --filter @easyesg/api test`: 424 suites and 3,305 tests. `pnpm e2e`: 104 suites and 2,828 tests,
+  one of which failed: `disclosure-value.e2e-spec.ts`'s composite-key probe, which wrote a value across tenants as the
+  owner and now stopped at the entity column's `NOT NULL`, the trigger finding no report, before the key was reached.
+  The probe lifts the report's `FORCE` inside its own rolled-back transaction, so the composite key is again what
+  refuses, and that file re-ran green (38). That was the only `23503` probe in the suites, which is the search for its
+  shape. Later, after a lint fix, `advisor-entry.e2e-spec.ts` re-ran alone (14). `pnpm e2e:worker`: 28.
+  `pnpm migrations:check`: 76 invariant cases on both stacks. `pnpm openapi:check`: 200 paths, after staging the
+  regenerated contract. Neither api run's output carries an unhandled rejection or a Nest dependency warning.
+- **packages**: `@easyesg/i18n`: 186; `@easyesg/contracts` and `@easyesg/i18n` typecheck green. Both are shared, so
+  every dependent's row ran.
+- **web**: `pnpm --filter @easyesg/web test`: 284 files and 2,499 tests. **admin**: 68 files and 520 tests, then
+  `pnpm routes:check`. `pnpm e2e:web --project identity --project expansion --project admin`: 455 of 455. Its server
+  log carries 29 `destination stream closed early` lines, all digest `3090537951`, the known abandoned-stream shape.
+- **Anything**: `pnpm lint` (one `no-unnecessary-type-assertion` in the new suite, fixed), the api's, web's, admin's,
+  contracts' and i18n's `typecheck`, `pnpm boundaries`, `pnpm docs:check` (48 claims, after the archive's and the
+  invariants' counts moved).
+- **Skipped**: `pnpm events:check`, since no event changed; `pnpm gates:clean` and the three review agents, since task
+  117 does not end Stage 5, where 118, 119 and 121 remain. CI runs the rest on the push.
+

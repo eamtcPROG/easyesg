@@ -25,7 +25,21 @@ import type { QueryRunner } from 'typeorm';
 export interface TenantBinding {
   readonly organizationId: string;
   readonly actorId: string;
+  /**
+   * The reporting entities the request may reach inside the organization — an advisor's grant (task 117.3; 182/139,
+   * §12.5.6's task-117 row (1)). **Absent is narrowed by nothing**, every direct member's request; an empty list is a
+   * grant of nothing. Bound as `app.current_entities`, which every entity-scoped table's restrictive policy reads
+   * through `core.entity_in_scope`.
+   */
+  readonly entityScope?: readonly string[];
 }
+
+/**
+ * The setting's value: a `uuid[]` literal, or the empty string, which the policy's `NULLIF` reads as unset. The ids are
+ * the relationship row's own `uuid[]`, so they need no quoting; the cast in the policy refuses anything else.
+ */
+export const entityScopeSetting = (entityScope: readonly string[] | undefined): string =>
+  entityScope === undefined ? '' : `{${entityScope.join(',')}}`;
 
 export async function setTenantContext(
   queryRunner: QueryRunner,
@@ -33,10 +47,14 @@ export async function setTenantContext(
 ): Promise<void> {
   // One statement for both (task 244): each binding is a round trip on every request's transaction otherwise, and the
   // two are set together or the request fails together either way.
-  await queryRunner.query('SELECT set_config($1, $2, true), set_config($3, $4, true)', [
+  // The entity set rides in the same statement (task 117.3), and is written on every binding — the empty string where
+  // none — so a transaction never inherits a value it did not set.
+  await queryRunner.query('SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true)', [
     'app.current_org',
     binding.organizationId,
     'app.current_user',
     binding.actorId,
+    'app.current_entities',
+    entityScopeSetting(binding.entityScope),
   ]);
 }

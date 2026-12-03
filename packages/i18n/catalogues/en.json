@@ -654,7 +654,15 @@
       "request_throttled": "Your firm asked that organization very recently, so this request was not sent. Try again after a day has passed.",
       "requests_unavailable": "Requests to new clients cannot be checked right now, so nothing was sent. Try again later; if it keeps happening, contact support.",
       "staff_scope_administrator": "This person administers your firm and can already work for every client, so no client list was set. Choose a colleague without the administrator role.",
-      "staff_scope_invalid": "One of the clients you chose has no waiting or granted request with your firm, so the list was not saved. Choose only from your current clients."
+      "staff_scope_invalid": "One of the clients you chose has no waiting or granted request with your firm, so the list was not saved. Choose only from your current clients.",
+      "access_refused": {
+        "pending": "The organisation has not yet answered your firm's request, so you cannot work in its account. Wait until it grants access; you can enter then.",
+        "declined": "The organisation declined your firm's request, so you cannot work in its account. If you still need access, contact it and send a new request.",
+        "revoked": "The organisation withdrew your firm's access, so you can no longer work in its account and have been taken out of it. Choose another organisation; for new access, contact the organisation.",
+        "expired": "The access this organisation gave your firm has run out, so you can no longer work in its account. Choose another organisation; for new access, contact the organisation.",
+        "ended": "Your firm ended its engagement with this organisation, so you can no longer work in its account. Choose another organisation; to work together again, send a new request.",
+        "outside_staff_scope": "Your firm's administrator has not given you access to this organisation, so you cannot work in its account. Ask them to add it to your list of clients."
+      }
     }
   },
   "notification": {
