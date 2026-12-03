@@ -3,6 +3,7 @@ import type { ListQuery } from '@/lib/pagination';
 import {
   INVITED_ROLE,
   MEMBERSHIP_ROLE,
+  administersOrganization,
   type MembershipRole,
 } from '@easyesg/contracts';
 
@@ -321,7 +322,7 @@ export const isLastAdministrator = (input: {
   readonly row: AccessRow;
 }): boolean =>
   input.row.kind === ACCESS_ROW_KIND.MEMBER &&
-  input.row.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR &&
+  administersOrganization(input.row.role) &&
   input.administrators <= 1;
 
 /** The roles an invitation may carry, in the order the form offers them. */

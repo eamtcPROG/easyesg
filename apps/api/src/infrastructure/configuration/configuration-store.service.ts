@@ -48,6 +48,15 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
   private timer?: NodeJS.Timeout;
   private version = -1n;
   private entries: ScheduledEntry[] = [];
+  /**
+   * The refresh in flight, which the next one waits behind. Two may be asked for at once — the timer's poll and a
+   * publication's own (`legal-controller-store.repository.ts` and its siblings) — and each reads the version and then
+   * the schedule on connections of their own, so the one that began first, on an older version, could finish last and
+   * put back the cache the other had just built: a replica serving what was in force before a publication it had
+   * itself confirmed, until the next poll. Found by A-21's journey at Stage 4's close; one at a time, each reads after
+   * the last has written, and a cache never moves backwards.
+   */
+  private refreshing: Promise<unknown> = Promise.resolve();
 
   constructor(@InjectDataSource(CORE_DATA_SOURCE) private readonly dataSource: DataSource) {}
 
@@ -144,7 +153,14 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
   }
 
   /** Returns true when the cache was rebuilt, which is what the propagation test asserts on. */
-  async refreshIfStale(): Promise<boolean> {
+  refreshIfStale(): Promise<boolean> {
+    const refresh = this.refreshing.then(() => this.rebuildIfStale());
+    // The queue continues past a failed refresh; the caller still hears of the failure through `refresh`.
+    this.refreshing = refresh.catch(() => undefined);
+    return refresh;
+  }
+
+  private async rebuildIfStale(): Promise<boolean> {
     // A type argument, not a cast: `DataSource.query` is generic, unlike `QueryRunner.query`.
     const versionRows = await this.dataSource.query<{ version: string }[]>(
       `SELECT version::text AS version FROM config.store_version`,

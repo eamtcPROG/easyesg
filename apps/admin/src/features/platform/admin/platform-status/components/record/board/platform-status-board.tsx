@@ -11,6 +11,7 @@ import {
 import { PlatformStatusNotice } from '../notice/platform-status-notice';
 import { PlatformStatusAttribution } from './platform-status-attribution';
 import { PlatformStatusForm } from './platform-status-form';
+import { PLATFORM_STATUS_MESSAGES } from '../shared/platform-status-messages';
 
 /**
  * A-24's record, ready (task 233) — §4.6's Record: the identity header, the notice, the change attribution and
@@ -27,7 +28,7 @@ import { PlatformStatusForm } from './platform-status-form';
  * React's own, so it never changes (`reactCompiler` is off, AD-9).
  */
 export function PlatformStatusBoard({ record }: { readonly record: PlatformStatusRecord }) {
-  const t = useTranslations('platform.platformStatus');
+  const t = useTranslations(PLATFORM_STATUS_MESSAGES);
   const titleId = useId();
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(platformStatusSaveReducer, INITIAL_PLATFORM_STATUS_SAVE_STATE);

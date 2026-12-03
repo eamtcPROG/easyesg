@@ -2,12 +2,15 @@ import { API_OUTCOME, type Report } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import { TextLink } from '@easyesg/ui';
+import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
-import { originStepOf } from '@/lib/help-origin';
+import { contactStartsGranting } from '@/lib/help-contact-access';
+import { helpOriginOf, originStepOf } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
 import { readHelpArticles } from '@/server/data/help-content';
 import { readOwnSupportRequests, readReaderReports, readReportFactorSet } from '@/server/data/help-work';
 import { readSupportChannel } from '@/server/data/support-channel';
+import { type HelpSearchParams } from '../../../shared/help-address';
 import pageStyles from '../../../shared/help-page.module.css';
 import { HelpTrail } from '../../../shared/help-trail';
 import { openDraftOf } from '../../../shared/open-draft';
@@ -41,18 +44,20 @@ import styles from '../shared/contact.module.css';
 export async function ContactSupport({
   reader,
   locale,
-  origin,
-  userAgent,
-  startsGranting,
+  searchParams,
 }: {
   readonly reader: KnownReader | null;
   readonly locale: Locale;
-  /** Where the help was opened from, or `null`. */
-  readonly origin: string | null;
-  readonly userAgent: string | null;
-  /** Whether support access starts on, as S-32's *Grant temporary access* asks (task 238). */
-  readonly startsGranting: boolean;
+  /**
+   * The address: where the help was opened from (`from`, UX-4) and whether S-32's *Grant temporary access* opened it
+   * (`access`, task 238), which starts the support-access switch on.
+   */
+  readonly searchParams: HelpSearchParams;
 }) {
+  const [address, requestHeaders] = await Promise.all([searchParams, headers()]);
+  const origin = helpOriginOf(address.from);
+  const startsGranting = contactStartsGranting(address.access);
+  const userAgent = requestHeaders.get('user-agent');
   const [t, tArticle, channel, library, reportsRead, earlierRead] = await Promise.all([
     getTranslations(CONTACT_MESSAGES),
     getTranslations('help.article'),

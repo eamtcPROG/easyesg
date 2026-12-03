@@ -117,3 +117,26 @@ counsel approves it (row (11)), as version 1.0 was until task 226. **This item b
 
 Record the mailbox checked, the reference of the test request, counsel's approval of 1.1, and who checked the holidays
 against which text, in the release's notes.
+
+## The help centre's downloads, before the pilot (FR-61, NFR-23; task 234)
+
+**Why by hand.** The nine files S-32 offers to save — the data checklist, VSME in one page and the energy worksheet, each
+in Romanian, English and Russian (`config/downloads/`, written by `tools/write-help-downloads.mjs`) — were drafted by the
+people who built the product, like the starter library above (`architecture.md` §12.5.6's task-234 row). The store
+refuses a file whose digest differs from its artefact, and `help-downloads.artefact.spec.ts` holds the worksheet's factors
+to the latest factor set the seed carries; neither can say whether a checklist asks for the right documents or whether a
+page reads as written in its language. And the worksheet does not follow a factor-set publication made on A-05 after the
+release (task 266). **This item binds the release that opens the pilot (task 48).**
+
+**Before that release:**
+
+1. **Each file says only what the platform does in that release** — the sections the one-page summary names, the
+   documents the checklist asks for, the sources and units the worksheet lists — read against the product.
+2. **The content team has reviewed each of the nine files in its language** (NFR-23), and any change is made in the
+   generator's sources and the files written again, never edited by hand: the digest in the artefact must move with the
+   file.
+3. **The worksheet's factors are the factor set in force on the release candidate.** Until task 266 makes it follow a
+   publication, a factor set published on A-05 after the release leaves the worksheet computing with the one before;
+   whoever publishes one says so in its notes and regenerates the worksheet in the next release.
+
+Record the reviewers and the files each signed off in the release's notes.

@@ -22,14 +22,21 @@ export const readReaderReports = cache(() => api.getList<Report>('/reports'));
 export const readSavedArticles = cache(() => api.getList<SavedHelpArticle>('/account/saved-articles'));
 
 /**
- * S-33's *Apply this to your report*: where each of the article's fields stands in the report. The fields are one
- * comma-joined string, so `cache()` keys on a value rather than on an array's identity.
+ * The read itself, positional because `cache()` keys on its arguments by identity: the fields are one comma-joined
+ * string, a value rather than an array. Unexported — callers name both arguments through `readFieldStandings`.
  */
-export const readFieldStandings = cache((reportId: string, elements: string) =>
+const fieldStandingsOf = cache((reportId: string, elements: string) =>
   api.getList<FieldStanding>(
     `/reports/${encodeURIComponent(reportId)}/field-standings?elements=${encodeURIComponent(elements)}`,
   ),
 );
+
+/**
+ * S-33's *Apply this to your report*: where each of the article's fields stands in the report. Takes one object, since
+ * a report id and a list of fields swapped would compile and ask for the wrong report (Stage 4's close review).
+ */
+export const readFieldStandings = (input: { readonly reportId: string; readonly elements: readonly string[] }) =>
+  fieldStandingsOf(input.reportId, input.elements.join(','));
 
 /**
  * S-34's *Sent with your message* (task 236; §12.5.6's task-236 row (3)): the factor set a report's figures use — its

@@ -2,9 +2,10 @@ import { API_OUTCOME } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import { notFound } from 'next/navigation';
-import { helpOriginQuery, originStepOf } from '@/lib/help-origin';
+import { helpOriginOf, helpOriginQuery, originStepOf } from '@/lib/help-origin';
 import { readHelpArticle, readHelpArticleVotes, readHelpTopics } from '@/server/data/help-content';
 import { readFieldStandings, readReaderReports, readSavedArticles } from '@/server/data/help-work';
+import { addressValue, type HelpSearchParams } from '../../../shared/help-address';
 import { HelpAccountCard } from '../../../shared/help-account-card';
 import { helpLanguageOf, helpLanguageQuery, languageOf } from '../../../shared/help-language';
 import pageStyles from '../../../shared/help-page.module.css';
@@ -45,20 +46,19 @@ import styles from './help-article.module.css';
 export async function HelpArticle({
   articleKey,
   page,
-  requestedContent,
+  searchParams,
   signedIn,
-  origin,
 }: {
   readonly articleKey: string;
   /** The page's language — the interface's. */
   readonly page: Locale;
-  /** The help's language the address names, as given. */
-  readonly requestedContent: string | undefined;
+  /** The address: the help's language it names (`content`) and where the help was opened from (`from`, task 235). */
+  readonly searchParams: HelpSearchParams;
   readonly signedIn: boolean;
-  /** Where the reader opened the help from, as the address carries it (task 235) — read, never followed. */
-  readonly origin: string | null;
 }) {
-  const content = helpLanguageOf({ requested: requestedContent, page });
+  const address = await searchParams;
+  const origin = helpOriginOf(address.from);
+  const content = helpLanguageOf({ requested: addressValue(address.content), page });
   const [read, topics, votes, reports, savedRead] = await Promise.all([
     readHelpArticle(articleKey, content),
     readHelpTopics(content),
@@ -136,6 +136,9 @@ async function applyFieldIn(input: {
   readonly fields: Parameters<typeof applyFieldOf>[0]['fields'];
 }) {
   if (input.fields.length === 0) return null;
-  const standings = await readFieldStandings(input.draft.report.id, input.fields.map((field) => field.key).join(','));
+  const standings = await readFieldStandings({
+    reportId: input.draft.report.id,
+    elements: input.fields.map((field) => field.key),
+  });
   return standings.status === API_OUTCOME.Ok ? applyFieldOf({ fields: input.fields, standings: standings.value.items }) : null;
 }

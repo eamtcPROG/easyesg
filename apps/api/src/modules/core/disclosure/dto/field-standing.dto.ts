@@ -2,6 +2,13 @@ import { ApiProperty } from '@nestjs/swagger';
 import type { FieldStanding } from '../domain/field-standing';
 
 /**
+ * How many elements one field-standings read answers — an article names a few, and each costs a step read. A bound on
+ * the route's query, so it sits with the wire shape: the service applies it and the controller describes it, and
+ * neither reaches into `domain/` for it (`controllers-not-to-use-cases`; Stage 4's close).
+ */
+export const FIELD_STANDINGS_LIMIT = 20;
+
+/**
  * Where one field stands in a report (task 235; `architecture.md` §12.5.6's task-235 row (4)) — the step that presents
  * it, its first row's address and whether it is answered, which S-33's *Apply this to your report* opens and words.
  */

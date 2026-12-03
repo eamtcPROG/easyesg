@@ -3,6 +3,7 @@ import type { DeliverNoticeCommand } from '@api/contracts/notification-delivery.
 import { NOTIFICATION_CATEGORY } from '@api/contracts/notification.port';
 import { supportMailParams } from '../domain/support-mail-params';
 import type { SupportRequestStore } from '../interfaces/support-request-store.interface';
+import { ATTACHMENT_VERDICT } from '../models/support-attachment.model';
 import { SUPPORT_TOPIC, type SupportRequest } from '../models/support-request.model';
 import { SupportRequestCopyHandler } from './support-request-copy.handler';
 
@@ -52,6 +53,29 @@ describe('SupportRequestCopyHandler (FR-212 behaviour 3, AC-8; task 236)', () =>
         params: { ...supportMailParams(REQUEST), files: [] },
       },
     ]);
+  });
+
+  it('names a clean file and what became of it, and links none — the sender holds their files already (task 237)', async () => {
+    const withFile: SupportRequest = {
+      ...REQUEST,
+      attachments: [
+        {
+          id: '0192f000-0000-7000-8000-0000000000f1',
+          name: 'factura.pdf',
+          kind: 'pdf',
+          byteSize: 1_572_864,
+          verdict: ATTACHMENT_VERDICT.CLEAN,
+        },
+      ],
+    };
+    const { handler, delivered } = handlerOver({ request: withFile, address: 'ajutor@easyesg.md' });
+    await handler.handle(PAYLOAD, JOB as never);
+
+    // Support's mail links this very file (`support-request-email.handler.spec.ts`); the copy's row has no link at all.
+    expect(delivered.map(({ params }) => params.files)).toEqual([
+      [{ state: ATTACHMENT_VERDICT.CLEAN, name: 'factura.pdf', amount: 1.5, unit: 'mb' }],
+    ]);
+    expect(delivered.map(({ secretParams }) => secretParams)).toEqual([undefined]);
   });
 
   it('fails the job, to be retried, while no support address is readable to reply to', async () => {

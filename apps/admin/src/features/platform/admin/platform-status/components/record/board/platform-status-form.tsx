@@ -1,9 +1,9 @@
-import { PLATFORM_STATE, isPlatformState, type PlatformStatusRecord, type PublishPlatformStatusRequest } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, RadioGroup } from '@easyesg/ui';
-import { FormCheckbox, FormDateField, FormSummary, FormTextArea, FormTextField, useBoundField } from '@easyesg/ui/forms';
+import { type PlatformStatusRecord, type PublishPlatformStatusRequest } from '@easyesg/contracts';
+import { BUTTON_VARIANT, Button } from '@easyesg/ui';
+import { FormCheckbox, FormDateField, FormSummary, FormTextArea, FormTextField } from '@easyesg/ui/forms';
 import { LOCALES, SOURCE_LOCALE } from '@easyesg/i18n';
 import { useId } from 'react';
-import { useForm, useWatch, type Control } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import {
   characterCount,
@@ -12,39 +12,11 @@ import {
   publicationRequestOf,
   type PlatformStatusFields,
 } from '../../../tools/platform-status-fields';
+import { PLATFORM_STATUS_MESSAGES } from '../shared/platform-status-messages';
+import { PlatformStatusStateChoice } from './platform-status-state-choice';
 
 /** The api's bound on one language's message, in characters (`architecture.md` §12.5.6's task-233 row (3)). */
 const MESSAGE_MAX = 500;
-
-/**
- * A-24's state, as three choices (task 233; row (1)) — §11.5's radio group, bound through `useBoundField`'s `choice`, so
- * the id, the error and the summary's link come from the form's `control` like every other field's.
- */
-function StateChoice({ control }: { readonly control: Control<PlatformStatusFields> }) {
-  const t = useTranslations('platform.platformStatus.form');
-  const { id, error, choice } = useBoundField({
-    control,
-    name: 'state',
-    rules: { validate: (value) => isPlatformState(value) || t('stateMissing') },
-  });
-
-  return (
-    <RadioGroup
-      id={id}
-      label={t('stateLabel')}
-      help={t('stateHelp')}
-      error={error}
-      name={choice.name}
-      value={isPlatformState(choice.value) ? choice.value : undefined}
-      onValueChange={choice.onValueChange}
-      options={Object.values(PLATFORM_STATE).map((state) => ({
-        value: state,
-        label: t('stateOption', { state }),
-        description: t('stateOptionHelp', { state }),
-      }))}
-    />
-  );
-}
 
 /**
  * A-24's one group of fields (task 233; `architecture.md` §12.5.6's task-233 row) — the state, the message in each
@@ -66,7 +38,7 @@ export function PlatformStatusForm({
   readonly pending: boolean;
   readonly onSave: (request: PublishPlatformStatusRequest) => void;
 }) {
-  const t = useTranslations('platform.platformStatus.form');
+  const t = useTranslations(`${PLATFORM_STATUS_MESSAGES}.form`);
   const titleId = useId();
   const effectId = useId();
   const { control, handleSubmit, reset, formState } = useForm<PlatformStatusFields>({
@@ -76,7 +48,7 @@ export function PlatformStatusForm({
   const announce = useWatch({ control, name: 'announce' });
 
   const submit = handleSubmit((fields) => {
-    // `StateChoice`'s rule has refused anything else before this runs.
+    // `PlatformStatusStateChoice`'s rule has refused anything else before this runs.
     if (fields.state === null) return;
     onSave(publicationRequestOf({ fields: { ...fields, state: fields.state }, revision: record.revision }));
   });
@@ -96,7 +68,7 @@ export function PlatformStatusForm({
       <form method="post" onSubmit={(event) => void submit(event)} noValidate className="flex flex-col gap-[var(--space-4)]">
         <FormSummary control={control} title={t('summaryTitle')} />
 
-        <StateChoice control={control} />
+        <PlatformStatusStateChoice control={control} />
 
         {LOCALES.map((locale) => (
           <FormTextArea

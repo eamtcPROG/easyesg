@@ -1,12 +1,13 @@
 import { SKELETON_SHAPE, Skeleton } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
+import { PLATFORM_STATUS_MESSAGES } from '../shared/platform-status-messages';
 
 /** One placeholder per group the record holds — the state, the message, the maintenance. */
 const PLACEHOLDER_GROUPS = 3;
 
 /** A-24's *loading — initial* (task 233), announced once. */
 export function PlatformStatusLoading() {
-  const t = useTranslations('platform.platformStatus');
+  const t = useTranslations(PLATFORM_STATUS_MESSAGES);
 
   return (
     <div className="flex flex-col gap-[var(--space-5)]" aria-busy="true">

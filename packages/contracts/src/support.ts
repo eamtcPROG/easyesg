@@ -48,6 +48,13 @@ const STATUSES: readonly string[] = Object.values(SUPPORT_REQUEST_STATUS);
 export const isSupportRequestStatus = (value: unknown): value is SupportRequestStatus =>
   typeof value === 'string' && STATUSES.includes(value);
 
+/**
+ * The statuses a request may be marked with from where it stands — every other one, since any moves to any, in the
+ * vocabulary's order. Beside the vocabulary rather than with A-22, its reader (Stage 4's close review).
+ */
+export const marksFrom = (status: SupportRequestStatus): readonly SupportRequestStatus[] =>
+  Object.values(SUPPORT_REQUEST_STATUS).filter((other) => other !== status);
+
 export const SUPPORT_REQUEST_STATUS_MIRRORS_WIRE: SameSet<
   SupportRequestStatus,
   components['schemas']['SupportRequestStandingDto']['status']

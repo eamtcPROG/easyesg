@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsObject, IsOptional, IsString, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
+import { IsInt, IsObject, IsString, MaxLength, Min, ValidateIf, ValidateNested } from 'class-validator';
 import type { EpochMillis } from '@api/contracts/types/time';
 import { PLATFORM_STATUS_MESSAGE_MAX_LENGTH } from '@api/modules/platform/support/constants/platform-status.constants';
 import { PLATFORM_STATE, type PlatformState } from '@api/modules/platform/support/domain/platform-status';
@@ -16,22 +16,29 @@ import type { PlatformStatusPublication, StoredPlatformStatus } from '../models/
 const MESSAGE_COST_MAX = PLATFORM_STATUS_MESSAGE_MAX_LENGTH * 2;
 const STATE_COST_MAX = 32;
 
+/**
+ * A message may be left out, never sent as `null` (Stage 4's close review, `support-request.dto.ts`'s reason):
+ * `@IsOptional()` skips every rule for `null` too, so `{ "ro": null }` reached the use case. This validates any value
+ * but `undefined`, so `null` is refused as not a string.
+ */
+const presentOrNull = (_: object, value: unknown): boolean => value !== undefined;
+
 /** The operator's message per language — each optional; Romanian whenever any, which the use case judges. */
 export class PlatformStatusMessagesDto {
   @ApiProperty({ required: false, maxLength: MESSAGE_COST_MAX, description: 'The message in Romanian.' })
-  @IsOptional()
+  @ValidateIf(presentOrNull)
   @IsString()
   @MaxLength(MESSAGE_COST_MAX)
   ro?: string;
 
   @ApiProperty({ required: false, maxLength: MESSAGE_COST_MAX, description: 'The message in English.' })
-  @IsOptional()
+  @ValidateIf(presentOrNull)
   @IsString()
   @MaxLength(MESSAGE_COST_MAX)
   en?: string;
 
   @ApiProperty({ required: false, maxLength: MESSAGE_COST_MAX, description: 'The message in Russian.' })
-  @IsOptional()
+  @ValidateIf(presentOrNull)
   @IsString()
   @MaxLength(MESSAGE_COST_MAX)
   ru?: string;

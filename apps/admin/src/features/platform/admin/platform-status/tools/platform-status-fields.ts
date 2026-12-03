@@ -56,7 +56,7 @@ export const platformStatusFieldsOf = (record: PlatformStatusRecord): PlatformSt
 };
 
 /** The instant a day and a time typed on A-24 name in Chișinău. The form has checked both before it asks. */
-const instantOf = (day: string, time: string): number =>
+const instantOf = ({ day, time }: { readonly day: string; readonly time: string }): number =>
   instantOfWallClock({ day, minutes: minutesOf(time) ?? 0, timeZone: CONSOLE_TIME_ZONE }).getTime();
 
 /**
@@ -80,7 +80,10 @@ export const publicationRequestOf = ({
     state: fields.state,
     messages,
     maintenance: fields.announce
-      ? { startsAt: instantOf(fields.startDay, fields.startTime), endsAt: instantOf(fields.endDay, fields.endTime) }
+      ? {
+          startsAt: instantOf({ day: fields.startDay, time: fields.startTime }),
+          endsAt: instantOf({ day: fields.endDay, time: fields.endTime }),
+        }
       : null,
     revision,
   };

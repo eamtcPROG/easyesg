@@ -113,9 +113,9 @@ const draw = async (input: { requestedContent?: string; signedIn?: boolean; orig
     await HelpArticle({
       articleKey: 'energy',
       page: 'en',
-      requestedContent: input.requestedContent,
+      // The address as the route hands it on, unawaited: `content` and `from` (Stage 4's close review).
+      searchParams: Promise.resolve({ content: input.requestedContent, from: input.origin }),
       signedIn: input.signedIn ?? false,
-      origin: input.origin ?? null,
     }),
   );
 
@@ -211,10 +211,10 @@ describe('HelpArticle (S-33; tasks 77, 227, 230, 231)', () => {
       );
       await draw({ signedIn: true, origin: `/reports/${REPORT}/B3` });
 
-      expect(readStandings).toHaveBeenCalledWith(
-        REPORT,
-        'GrossScope1GreenhouseGasEmissions,GrossLocationBasedScope2GreenhouseGasEmissions',
-      );
+      expect(readStandings).toHaveBeenCalledWith({
+        reportId: REPORT,
+        elements: ['GrossScope1GreenhouseGasEmissions', 'GrossLocationBasedScope2GreenhouseGasEmissions'],
+      });
       expect(screen.getByText(`apply ${REPORT} B3 Scope 2 unanswered`)).toBeInTheDocument();
       expect(screen.getByText('toggle saved')).toBeInTheDocument();
       expect(screen.queryByText(/save card/)).toBeNull();
@@ -234,7 +234,11 @@ describe('HelpArticle (S-33; tasks 77, 227, 230, 231)', () => {
       readArticle.mockResolvedValue({ status: API_OUTCOME.Ok, value: WITH_FIELDS, messages: [] });
       readStandings.mockResolvedValue({ status: API_OUTCOME.Unreachable });
       const member = await draw({ signedIn: true });
-      expect(readStandings).toHaveBeenCalledWith('other', expect.any(String));
+      // No origin, so the open report changed last — and the article's fields, as asked.
+      expect(readStandings).toHaveBeenCalledWith({
+        reportId: 'other',
+        elements: ['GrossScope1GreenhouseGasEmissions', 'GrossLocationBasedScope2GreenhouseGasEmissions'],
+      });
       expect(screen.queryByText(/^apply /)).toBeNull();
       expect(screen.getByText('save card')).toBeInTheDocument();
       member.unmount();

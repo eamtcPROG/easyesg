@@ -1,8 +1,8 @@
-import type { ConsoleSupportRequest, SupportRequestStatus } from '@easyesg/contracts';
+import { marksFrom, type ConsoleSupportRequest, type SupportRequestStatus } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button, StatusChip, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
-import { SUPPORT_REQUEST_STATUS_TONE, marksFrom } from '../../../tools/support-request-status';
+import { SUPPORT_REQUEST_STATUS_TONE } from '../../../tools/support-request-status';
 import { SUPPORT_REQUESTS_MESSAGES } from '../shared/support-requests-messages';
 
 export const SUPPORT_REQUESTS_COLUMN = {

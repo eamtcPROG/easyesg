@@ -220,7 +220,7 @@ opening because the last push run on dev's head was green, and the owner correct
 | --- | --- | --- |
 | [problem_overview.md](docs/problem_overview.md) | Problem framing, scope boundary, closed decisions | — |
 | [actors.md](docs/actors.md) | Actors and permissions | CA, RC, OA, PA, BO, SYS, VI, AD, MO |
-| [use_cases.md](docs/use_cases.md) | Behaviour, design constraints | UC-01…235, D-1…18 |
+| [use_cases.md](docs/use_cases.md) | Behaviour, design constraints | UC-01…237, D-1…18 |
 | [functional_requirements.md](docs/functional_requirements.md) and its twelve parts in [functional_requirements/](docs/functional_requirements/) | What it does — an index row per requirement, and a block per requirement in its part: status, actors, refusals, effects, sourced acceptance criteria (task 182) | FR-1…229 |
 | [non_functional_requirements.md](docs/non_functional_requirements.md) | How well | NFR-1…93, 106…110 (+94…105 deferred) |
 | [architecture.md](docs/architecture.md) | How it's built | AD-1…15, DR-1…11 |
@@ -235,8 +235,8 @@ what is wrong.
 
 | File | Owns | Use it |
 | --- | --- | --- |
-| [task.md](docs/task.md) | **What is left**, in the Stage order authored 12 Sep 2026 and re-cut on 17 Nov 2026 so that everything needing no order, payment or subscription comes first: nine Stages, the free-tier pilot milestone (Stage 8) before billing (Stage 9), independent of the task numbers and of §15.4, which is unamended. Stage 1, Identity, **closed on 6 Oct 2026**; Stage 2, Calculator and validation, **closed on 9 Oct 2026** with task 189; Stage 3, Operations and the console without billing, **closed on 30 Nov 2026** with task 252. A group sits in the Stage of its earliest **open** sub-step (amended 1 Oct 2026); **263 tasks across the two plan files**, of which 46 tasks are here and 217 have closed | Read before starting work to find the next task. **Numbers are appended, never inserted** — they are cited in `architecture.md`, migrations and source comments. **A Stage is an ordering, never an identifier**: cite a task number, never a Stage |
-| [archived_tasks.md](docs/archived_tasks.md) | **What has closed** — 217 numbers, 330 rows, filed under the §15.4 phase headings they were sliced under (the historical build order). Tasks 74–77 are §15.4 #9, the public tier (appended 24 Aug 2026); 78–84 are Phase 10, the Comprehensive Module; **116–121 are Phase 11**, the Advisor domain (appended 11 Sep 2026 when UC-196 … UC-211 were promoted out of `use_cases.md` §7.1). **85 onward sit under *Appended — work found outside the plan***, because filing unplanned work under the last phase misstated that phase's progress | **Move a row here when it goes `DONE`**, with its group. This is what a task number cited in a commit, a migration docblock or §12.5.6 resolves against |
+| [task.md](docs/task.md) | **What is left**, in the Stage order authored 12 Sep 2026 and re-cut on 17 Nov 2026 so that everything needing no order, payment or subscription comes first: nine Stages, the free-tier pilot milestone (Stage 8) before billing (Stage 9), independent of the task numbers and of §15.4, which is unamended. Stage 1, Identity, **closed on 6 Oct 2026**; Stage 2, Calculator and validation, **closed on 9 Oct 2026** with task 189; Stage 3, Operations and the console without billing, **closed on 30 Nov 2026** with task 252; Stage 4, Help centre and public tier, **closed on 3 Dec 2026** with task 263. A group sits in the Stage of its earliest **open** sub-step (amended 1 Oct 2026); **266 tasks across the two plan files**, of which 48 tasks are here and 218 have closed | Read before starting work to find the next task. **Numbers are appended, never inserted** — they are cited in `architecture.md`, migrations and source comments. **A Stage is an ordering, never an identifier**: cite a task number, never a Stage |
+| [archived_tasks.md](docs/archived_tasks.md) | **What has closed** — 218 numbers, 331 rows, filed under the §15.4 phase headings they were sliced under (the historical build order). Tasks 74–77 are §15.4 #9, the public tier (appended 24 Aug 2026); 78–84 are Phase 10, the Comprehensive Module; **116–121 are Phase 11**, the Advisor domain (appended 11 Sep 2026 when UC-196 … UC-211 were promoted out of `use_cases.md` §7.1). **85 onward sit under *Appended — work found outside the plan***, because filing unplanned work under the last phase misstated that phase's progress | **Move a row here when it goes `DONE`**, with its group. This is what a task number cited in a commit, a migration docblock or §12.5.6 resolves against |
 | [build-log.md](docs/build-log.md) | What a finished task actually cost: decisions taken, deviations, how it was verified | **Write an entry when a task closes**, while the reasons are still in hand. Not a changelog — `git log` already exists; record only what a diff cannot show |
 
 **Closing a task is a three-part edit: set the Status, move the row into `archived_tasks.md`, write the
@@ -652,7 +652,7 @@ Layer inward: **domain → application (use cases) → interface adapters → fr
 - **The dependency rule is absolute: dependencies point inward only.** Domain and use-case
   code must not import NestJS, TypeORM, Express, Redis, BullMQ or any HTTP/ORM type. If a
   domain file needs a decorator or a repository class to compile, the layering is wrong.
-- **Use cases are first-class.** UC-01…235 are named in `use_cases.md`; application services
+- **Use cases are first-class.** UC-01…237 are named in `use_cases.md`; application services
   should read as those use cases, orchestrating domain objects and ports — not as thin
   pass-throughs from controller to repository.
 - **Frameworks live at the edge and are replaceable details.** Controllers, TypeORM

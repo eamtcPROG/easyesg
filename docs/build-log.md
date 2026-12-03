@@ -37791,3 +37791,241 @@ amended in the same change. A-22 is the console's twenty-second administrative s
   moved).
 - **Skipped**: `pnpm gates:clean` and the three review agents. Task 239 does not end Stage 4, where task 263 remains.
   CI runs the rest on the push.
+
+## Task 263 — Browser journeys for S-49, A-04 and A-05, and a version registered over HTTP · 2026-12-03
+
+Stage 3's specification review found that task 67 shipped S-49, A-04 and A-05 with their api suites and unit specs but
+no browser journey, and that no suite registered a candidate taxonomy version through `POST /admin/taxonomy/versions`,
+since every artefact `config/efrag/` holds is already registered (FR-65 AC-7). This task adds both, and nothing in the
+product changed for them. Two journeys landed beside the console's existing ones, driven against the built bundles and
+the real api and worker.
+
+### What landed
+
+- **`e2e/admin/taxonomy-console.spec.ts`** — A-04 and S-49, three journeys run in series.
+  - **A version registered over HTTP**, through A-04's own button rather than a bare request, so the route and the
+    screen that calls it are proven together. The candidate is `2000-01-01`, a version EFRAG will never publish. It
+    sorts before both registered versions, so A-04's open pair stays theirs. The suite places it under
+    `config/taxonomy-candidates/2000-01-01/` as the newest version's three artefacts restated under its own version
+    (182/48), and removes it afterwards. FR-65's inputs and AC-7 now name that directory. A-08's log holds the
+    registration and the adoption as two rows (182/52).
+  - **A compatible run**: one organization's two reports moved; one of them refused by the database; the run retried
+    for that one and reverted.
+  - **A breaking run**: each report held for its Organization Administrator, who keeps one and puts the other back
+    on S-49 in the tenant app, in a second browser context. A platform revert then leaves both as decided. A third,
+    undecided report is what the revert visibly moves, so the check waits on something rather than reading the pins
+    before the worker acts.
+  - Axe runs on A-04, the start's blast radius, the run's revert and both of S-49's states.
+- **`e2e/admin/rules-console.spec.ts`** — A-05. One slot of each family is published against the revision it read:
+  Moldova's factor set, the applicability thresholds and the validation rule set. Each comes back at a later revision
+  and still as one slot. A text that is not JSON is stopped at the field, and pressing *Publicați* on it leaves the slot
+  at the revision it was read at. A-08's log holds the three publications. Axe runs on the board.
+- **`e2e/admin/support/configuration-schedule.ts`** snapshots a slot's whole schedule and puts it back exactly: every
+  window, the version each points at, and each version's state. It rewrites the rows around the publication trigger
+  as the migration owner, as the api suites' cleanups do. **`e2e/admin/support/taxonomy.ts`** places and removes the
+  candidate, unregisters it, founds organizations, refuses one report's move, reads pins and deletes runs.
+
+### Decisions, each a routine call inside the task
+
+- **The failed move is injected by a trigger.** Nothing in the product fails one move on demand: a run skips a locked
+  or archived report rather than failing it. So the journey has the database refuse the pin's change for one report,
+  keyed by the suite's own UUID. The worker meets that refusal as it would any write it cannot make, rolling back that
+  report's transaction and recording it `failed`. The trigger is dropped before the retry.
+- **Schedules are restored exactly, not republished.** A-04's adoption narrows the open window and opens another, and
+  A-05 publishes for a dated window. `provider-config.ts`'s single-payload restore, which republishes one undated slot,
+  cannot say what was there before.
+- **One Platform Administrator per journey.** A TOTP code is spent once per step, so two journeys signing in within
+  the same thirty seconds had the second refused as a replay. That cost two red runs before it was read.
+- **The worker's follow-ups are awaited by reloading.** A-04's run page polls only while reports are pending
+  (`runIsMoving`). A retry or a revert is carried out by the worker after the api answers, so the page stops polling
+  before the worker's answer lands and shows it only when read again. `reloadUntil` stands in for that, and **task
+  264** records the fix as A-04's: poll while a retry or a revert is outstanding.
+- **Counts are read from this run's organizations.** A run moves every report on the older version that the store
+  holds, so a count read across the store would depend on what other suites left behind.
+
+### Searched
+
+For other journeys that restore a configuration slot by republishing it — only `provider-config.ts`, whose slots
+have a single undated window, where republishing is exact. For other admin journeys that share one operator across
+`test()`s: none, since each other spec signs in once.
+
+### Verified
+
+The two journeys' own runs: `./tools/with-test-stack.sh pnpm exec playwright test --config e2e/playwright.config.ts
+--project=admin taxonomy-console rules-console`. That command was red three times — the TOTP replay, and the worker's
+follow-ups not yet shown — and then 4 of 4. The full set ran with Stage 4's close, below. There the S-49 journey failed
+intermittently and found a defect in S-49 itself, and the A-21 journey found one in the configuration store's refresh.
+Both are fixed, and both are recorded under the Stage's *Verified*.
+
+## Stage 4 closes · 2026-12-03
+
+**Stage 4 — Help centre and public tier — is empty, and closes with task 263.** Its last rows were tasks 228 … 239,
+the help centre built as its four artboards draw it, and 263, which Stage 3's close had appended.
+
+**The Stage diff** runs from `9c256ef4`, the commit that ended Stage 3, to the commit carrying this entry, task
+263's (`git log --grep '^Task 263'`). The next Stage's diff starts there. It covers thirteen commits before that one
+and about 610 files: tasks 228 … 239, Stage 3's naming fix-up (`12108c85`), and task 263 with this close.
+
+**The order was Stage 3's**: the three reviews first, then their fixes, then one `pnpm gates:clean` over the final tree.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+- **`spec-review` — 14 findings, and two it was unsure of.** No register row was closed in passing.
+  1. The energy worksheet assumed a factor set changes only at a release, which A-05 contradicts, and nothing recorded
+     that.
+  2. The nine download files are provisional, and no release item tracked their review.
+  3. FR-65 AC-7 named the wrong directory for a candidate version.
+  4. A-23 and A-24 traced to no use case, which UX-7 forbids.
+  5. FR-198 behaviour 3 still said what task 238 reversed.
+  6. UC-180 and UC-181 said reading leaves nothing behind.
+  7. `actors.md`'s Visitor contradicted the readings, votes and searches, and the copy mail.
+  8. FR-81's and FR-173's lists missed this Stage's additions.
+  9. §12.5.7's retention table missed four new categories.
+  10. §9.1's token kinds missed the attachment link.
+  11. §6's route map was not amended.
+  12. The console navigation section contradicted itself and the code.
+  13. Task 263 still owed its status lines.
+  14. The tracking files had drifted: `task.md`'s Stage 4 narrative, OQ-27's amendment in the owner column, FR-212's
+      history and AC order, and §12.5.6's sources columns.
+
+  The two it was unsure of: NFR-30 against `config.help_search`'s free text, and §6.1's console row.
+- **`gate-integrity-review` — 11 checks that would not fail on their subject.**
+  1. S-49's *a platform revert leaves the decision* read the pins before the worker acted.
+  2. *Its window in Chișinău time* checked only the label, and so did S-34's reply hour.
+  3. *A prefetch counts nothing* never checked that a prefetch had happened.
+  4. *Recorded once* let a late duplicate through.
+  5. A-05's *nothing is sent* never pressed *Publicați*, and *one slot* was never counted after publishing.
+  6. *What the page set out is what was recorded* checked only that a factor set was not null.
+  7. The copy mail's *links none* passed vacuously.
+  8. A-24's error count was count-agnostic.
+  9. `status_changed_at` was bounded with `>=`.
+  10. *The failed report retried alone* cannot be told apart from a whole-run retry.
+  11. The print test's `details` counts would pass with no `<details>` at all.
+- **`convention-review` — 12 findings.**
+  1. `@IsOptional()` let `null` through A-24's three messages.
+  2. The administrator predicate was spelled again at two sites.
+  3. S-34's route file read and decided.
+  4. A-24's message namespace was a literal at eight sites, and A-21's, which it was copied from, likewise.
+  5. Two console filters were not `FilterBar`.
+  6. Two components shared one file each.
+  7. A Suspense fallback sat in `states/`, beside its older twin.
+  8. Two pairs of adjacent same-typed parameters.
+  9. Two controllers parsed a comma-separated query.
+  10. A-23's text tie-break had no `collated()`.
+  11. `marksFrom` sat with its caller rather than its vocabulary.
+  12. Two loose locators.
+
+  Outside its rules, it noted that `apps/web/CLAUDE.md`'s `client/` line missed `support-request/`.
+
+### What was done with them
+
+**The owner's three decisions** (AskUserQuestion, one batch, each the recommended option):
+- **UX-7: two use cases.** UC-236 *Curate what the help centre's readers searched for* and UC-237 *Publish the
+  platform's status*, both PA, written into `use_cases.md` with its counts, `actors.md`'s counts and matrix, and
+  `design_spec.md`'s inventory and traceability. A third UX-7 exemption class was declined.
+- **The worksheet: deferred, as task 266.** Recorded on the task-234 row (7) with what is assumed meanwhile, and
+  carried by a new release-checklist item for the nine files, which also answers finding 2.
+- **NFR-30: accepted.** A search's words are what the reader typed, kept twelve months with nothing naming them, and
+  the owner accepted the residual risk. Recorded on the task-232 row (6).
+
+**Fixed**
+- **Every spec finding except §12.5.6's sources columns.**
+  - FR-65's inputs and AC-7 name `config/taxonomy-candidates/<version>/`.
+  - FR-198 behaviour 3 states task 238's reversal, and 182/152 is annotated.
+  - UC-180's and UC-181's postconditions are amended.
+  - The Visitor's responsibilities, permissions and channels are amended, and the PA's responsibilities.
+  - FR-81 behaviour 5 lists the taxonomy, rules, metrics, chip, status and mark actions, with its status line.
+  - FR-173 counts eleven categories.
+  - §12.5.7 gains three rows, §9.1 a fifth token kind, and §6 the Stage's routes.
+  - The console navigation is the thirteen destinations in built order.
+  - Status lines name 263 across FR-65 … FR-74.
+  - `task.md`'s Stage 4 narrative is current, OQ-27's amendment has moved to its resolution column, and FR-212 gains
+    its task-239 history line and AC-12, its ACs back in order.
+- **Gate findings 1 … 9 and 11**, each made to fail on its subject:
+  - S-49's journey seeds a third, undecided report and waits for the revert to move it.
+  - Both clocks are computed with `Intl` in `Europe/Chisinau` from what the api serves.
+  - Both prefetch checks await a request carrying `next-router-prefetch`.
+  - The search record is asserted as the whole list.
+  - A-05 presses *Publicați* on the invalid text and recounts each slot after publishing.
+  - The recorded factor set equals the page's.
+  - The copy's *links none* moved to the handler's spec, which builds the files with no link source. It was proven to
+    fail when given one, because the template renders a link it is handed by design.
+  - A-24's count is exactly two: the field and the summary.
+  - `status_changed_at` must move strictly.
+  - The print test counts `details` and opens and closes each.
+- **Convention findings 1 … 4 and 6 … 12.**
+  - A-24's DTO validates with `presentOrNull`.
+  - `administersOrganization` from `@easyesg/contracts` at both sites.
+  - S-34's route hands `searchParams` on unawaited.
+  - `PLATFORM_STATUS_MESSAGES`, and `LEGAL_CONTROLLER_MESSAGES` for A-21.
+  - `platform-status-state-choice.tsx` and `article-blocks.tsx`.
+  - Both loading states moved to `section/`.
+  - `instantOf({ day, time })` and `readFieldStandings({ reportId, elements })`.
+  - Both controllers hand the raw comma-separated value on. Their services parse it with
+    `contracts/types/comma-separated.ts`, which has its own spec.
+  - `${collated('words')}` on both orderings.
+  - `marksFrom` beside `SUPPORT_REQUEST_STATUS` in `packages/contracts`.
+  - The Russian download picked by name, the ranked list by its exact count.
+  - The `client/` line now names `support-request/` and `selection/`.
+
+**Declined, each with its reason**
+- **Gate finding 10.** Re-moving a report the run already moved changes nothing, by design, so a retry of the failed
+  report alone and a retry of the whole run cannot be told apart from outside. The comment says what the journey
+  shows.
+- **Convention finding 5, `FilterBar`.** A-22 and A-23 draw a pressed choice among three or four values. That is not
+  `FilterBar`'s anatomy, whose fields submit. The same group is drawn by hand in the wizard's panel filters and the
+  notification panel's tabs too, so the answer is an inventory addition, not a select: **task 265**.
+- **§12.5.6's sources columns** for tasks 228 … 239. Those rows end after their decision text, as 76's, 77's and
+  227's always have. Adding a column to twelve rows is a reformat no reader has asked for, and each row already
+  says which points were the owner's and which were derived.
+- **The A-04 run page's refresh** after a retry or a revert, found by task 263: **task 264**.
+
+**The defect a close could not see.** `apps/api/test/support-requests.e2e-spec.ts` declared the channel's read without
+task 239's `medianReplyWorkingMinutes`, so `apps/api`'s `typecheck` was red at `519370d0`. Task 239's close ran the
+workspace typecheck before that spec gained its use, and nothing since 233 has been pushed (`origin/dev` is
+`f25f9521`), so CI never saw it. The fix is the field. It cost minutes here, not a Stage's unpicking: CI would have
+named it on the next push.
+
+### Verified
+
+**`pnpm gates:clean` was red twice, and then the browser suite three times more before it was green.**
+- **The first cold run stopped at `boundaries`**: my own fix to a review finding had moved `FIELD_STANDINGS_LIMIT`
+  into `domain/`, which `wizard.controller.ts` then imported (`controllers-not-to-use-cases`). It moved to
+  `dto/field-standing.dto.ts`, beside the wire shape it bounds, which the service and the controller both read.
+- **The second ran every gate green through `migrations:check`**: api unit 414 suites and 3,231 tests, web 2,478, admin
+  520, `docs:check`'s 48 claims, NFR-88's floors held. `pnpm e2e` failed one case once,
+  `notification-retention.e2e-spec.ts`'s organization ended during setup, which passed alone (9 of 9) and in the next
+  chained run (2,682 of 2,682). It is outside the Stage, and nothing in the Stage touches it. **Recorded, not chased:
+  if it recurs, it is an order dependence in that suite.** `pnpm e2e:worker` 27.
+- **`pnpm e2e:web` failed two journeys, then one, then four.** Three were tests and two were product defects:
+  - **S-32's maintenance window** (my review tightening): the window is the caption's second sentence, after *Publicat
+    azi la …*, so an exact match of the sentence alone matched nothing. It now holds the caption whole, by a pattern
+    anchored at both ends.
+  - **S-49 kept a report and said there was nothing to decide.** Each decision called `revalidatePath` on its own
+    screen, and in a Server Action that re-renders the current route into the same response
+    (Next 16.3's Server Actions guide). The section then read *nothing awaits* and drew its own callout in place of
+    the review, unmounting the outcome whenever the new tree was committed before the review's state. **A trace
+    showed it**: the review drawn, the acceptance answered 200 in 42 ms, then the generic callout. The two actions no
+    longer revalidate, and `REPORT_MIGRATION_PATH` is gone; a later visit renders the dynamic route afresh. It was
+    task 67.20's from Stage 3, and only a journey could see it.
+  - **A-21's terms page named the operator in force before the save it had confirmed**, 1.1 s after it. The api's
+    publication calls `ConfigurationStore.poll()`, and so does the timer. Two refreshes read the version and then the
+    schedule on connections of their own, so the timer's, begun on an older version, could finish last and put the
+    older cache back until the next poll. Refreshes now queue behind the one in flight. The new
+    `configuration-store.service.spec.ts` holds the older read until the newer has finished, and it fails with the
+    queue removed (measured). It is the same shape A-04's adoption failure would take through
+    `DIGITAL_TEMPLATE_REGISTRY`'s cached read; that failure was seen once, untraced, and not since.
+  - **S-07's preview** failed only under `--trace retain-on-failure`, whose snapshotter injects script into the
+    sandboxed frame. It is not a defect.
+- **The final run, after both fixes**, one suite at a time: api unit 415 and 3,233, web unit 2,478, `pnpm e2e` 2,682,
+  `pnpm e2e:worker` 27, and `pnpm e2e:web` 454 of 454. Admin's unit suite, `routes:check` and the hermetic gates were
+  not rerun after the two fixes, since neither reaches `apps/admin` or a generated artefact. `lint` and the two
+  typechecks were rerun over the changed files.
+- **Logs read**:
+  - 30 to 34 *destination stream closed early* lines per browser run, every one with the one digest, 3090537951: the
+    known abandoned stream.
+  - The `initialiseCatalogue` lines: task 79.1's.
+  - `ScheduleTicker`'s failure: its spec's deliberate case.
+  - `FactorSetCatalog`'s revision 999999: a browser journey's deliberate unknown pin.
+  - The outbox's *Custom Id cannot contain :*: `pnpm e2e`'s case of task 206's refusal.
+

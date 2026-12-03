@@ -707,7 +707,21 @@ export interface SeedReportInput {
    * only a report whose scope asks its module. Omitted means Basic.
    */
   readonly comprehensive?: boolean;
+  /**
+   * The two pins the period and its report carry (task 263) — A-04's migration runs move a report off an older version,
+   * which a fixture written on the newer one can never be. Omitted means `2026-05-01` with template `1.3.0`, every caller
+   * before it.
+   */
+  readonly pins?: ReportPins;
 }
+
+/** A taxonomy version and the EFRAG template release registered for it, as a period and its report pin them. */
+export interface ReportPins {
+  readonly taxonomyVersion: string;
+  readonly templateVersion: string;
+}
+
+const NEWEST_PINS: ReportPins = { taxonomyVersion: '2026-05-01', templateVersion: '1.3.0' };
 
 /**
  * S-06's fixture (task 32.2.2): the report id, as every caller before this task expected.
@@ -739,6 +753,7 @@ async function seedFiling(input: {
   readonly dueDate?: string;
   readonly archived?: boolean;
   readonly comprehensive?: boolean;
+  readonly pins?: ReportPins;
   readonly withReport: boolean;
 }): Promise<{
   readonly entityId: string;
@@ -753,6 +768,7 @@ async function seedFiling(input: {
     dueDate,
     archived = false,
     comprehensive = false,
+    pins = NEWEST_PINS,
     withReport,
   } = input;
   const client = new Client(asOwner());
@@ -805,7 +821,7 @@ async function seedFiling(input: {
           template_version, taxonomy_version, entity_snapshot_id)
        VALUES ($1, $2, $3, $4, $5, 'Europe/Chisinau', $6, 'Europe/Chisinau',
                $7, CASE WHEN $7::date IS NULL THEN NULL ELSE 'Europe/Chisinau' END,
-               '1.3.0', '2026-05-01', $8)`,
+               $9, $10, $8)`,
       [
         periodId,
         organizationId,
@@ -815,6 +831,8 @@ async function seedFiling(input: {
         `${fiscalYear}-12-31`,
         dueDate ?? null,
         snapshotId,
+        pins.templateVersion,
+        pins.taxonomyVersion,
       ],
     );
     if (withReport) {
@@ -822,8 +840,15 @@ async function seedFiling(input: {
       await client.query(
         `INSERT INTO core.report
            (id, organization_id, reporting_period_id, scope, status, template_version, taxonomy_version)
-         VALUES ($1, $2, $3, $4, 'open', '1.3.0', '2026-05-01')`,
-        [reportId, organizationId, periodId, comprehensive ? 'basic_and_comprehensive' : 'basic'],
+         VALUES ($1, $2, $3, $4, 'open', $5, $6)`,
+        [
+          reportId,
+          organizationId,
+          periodId,
+          comprehensive ? 'basic_and_comprehensive' : 'basic',
+          pins.templateVersion,
+          pins.taxonomyVersion,
+        ],
       );
     }
     await client.query('COMMIT');

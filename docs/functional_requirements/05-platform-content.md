@@ -184,7 +184,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 
 ### FR-65 — Register a template and taxonomy version
 
-**Status.** Partial — delivered 31.1, 33.1, 33.3, 67.17 (the determination held per pair), 67.21 (the api), 67.6 (the console's registration) · remaining 73.6 (the rehearsal AC-5 waits on)
+**Status.** Partial — delivered 31.1, 33.1, 33.3, 67.17 (the determination held per pair), 67.21 (the api), 67.6 (the console's registration), 263 (AC-7 exercised in a browser) · remaining 73.6 (the rehearsal AC-5 waits on)
 
 **Obligation.** The system shall allow a new VSME Digital Template or XBRL taxonomy version to be registered from its committed artefact, with an explicit backwards-compatibility determination recorded for the pair it forms with the version before it, and pinned by periods opened from that point forward.
 
@@ -194,7 +194,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 | **Traces** | UC-75 · NFR-3, NFR-86 · DR-4, AD-3, AD-4 · R-7 · OQ-45 · BR-VER-1 · entity *Template / taxonomy version* |
 | **Surfaces** | A-04 · the `vsme_taxonomy`, `vsme_*_classification` and `reporting_taxonomy` artefacts · `TAXONOMY_REGISTRY` |
 
-**Inputs.** The version's identifier, EFRAG's own release identifier verbatim (`YYYY-MM-DD`; OQ-45). The artefact (UC-75 step 2), which is **committed in the release under `config/efrag/` and registered, not uploaded** (182/48). The compatibility determination (UC-75 step 3), which is **not a property of the version but of a pair of versions**: it is recorded with the FR-67 mapping for that pair, and FR-69 reads it to choose bulk or report-by-report (182/39).
+**Inputs.** The version's identifier, EFRAG's own release identifier verbatim (`YYYY-MM-DD`; OQ-45). The artefact (UC-75 step 2), which is **committed in the release under `config/taxonomy-candidates/<version>/` — extracted offline, the template binary beside it under `config/efrag/<release>/` — and registered, not uploaded** (182/48; §12.5.6's task-67.21 row). The compatibility determination (UC-75 step 3), which is **not a property of the version but of a pair of versions**: it is recorded with the FR-67 mapping for that pair, and FR-69 reads it to choose bulk or report-by-report (182/39).
 
 **Behaviour.**
 1. The identifier is EFRAG's release identifier and not a platform sequence. It sorts chronologically as text, and it is the configuration scope of the registered version, so every registered version stays readable by name (OQ-45; DR-4).
@@ -219,7 +219,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 - **AC-4** Given two registered versions, then the pair carries an explicit backwards-compatibility determination, recorded with its mapping, and the adoption artefact carries none. *(source: FR text; UC-75 step 3; §12.5.6 task-182 content row, 182/39)* Met in the store by 67.17, and on the console by 67.6.
 - **AC-5** Given a backwards-compatible version, then it is registered and rolled out with no change to application code, its labels and typed facade shipping in a content release. *(source: NFR-86 as amended; §12.5.6 task-182 content row, 182/47)* Unmet until 73.6's rehearsal.
 - **AC-6** Given no registered version, when a period is opened, then it is refused with 409. *(source: §12.5.6 task-89 row)*
-- **AC-7** Given an artefact committed under `config/efrag/` and not yet registered, when an operator registers it in A-04, then the version is registered and nothing is uploaded. *(source: §12.5.6 task-182 content row, 182/48)* Built by 67.6 (`POST /admin/taxonomy/versions`) and not yet exercised end to end: every artefact `config/efrag/` holds is registered, so no candidate exists to register — task 263's.
+- **AC-7** Given an artefact committed under `config/taxonomy-candidates/<version>/` and not yet registered, when an operator registers it in A-04, then the version is registered and nothing is uploaded. *(source: §12.5.6 task-182 content row, 182/48; the task-67.21 row)* Built by 67.6 (`POST /admin/taxonomy/versions`) and exercised end to end by task 263: the browser suite places a fixture candidate under `config/taxonomy-candidates/`, registers it through A-04's button over HTTP, and reads the registration in A-08's log apart from the adoption (`e2e/admin/taxonomy-console.spec.ts`).
 - **AC-8** Given a version registered and, separately, the adoption schedule changed, then the system audit log holds two different actions. *(source: §12.5.6 task-182 content row, 182/52)* Met by 67.6.
 
 **History.**
@@ -266,7 +266,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 
 ### FR-67 — Author the field mapping between two versions
 
-**Status.** Built — delivered 67.17 (the mapping and its determination as a store artefact), 67.21 (the api), 67.6 (the console's editor)
+**Status.** Built — delivered 67.17 (the mapping and its determination as a store artefact), 67.21 (the api), 67.6 (the console's editor), 263 (its browser journey)
 
 **Obligation.** The system shall allow the field mapping between an outgoing and an incoming version to be authored deliberately, covering added, removed and semantically altered fields.
 
@@ -300,7 +300,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 
 ### FR-68 — The exposure view
 
-**Status.** Built — delivered 67.22 (the exposure read), 67.6 (UC-77's view), 67.7 (the run's blast radius)
+**Status.** Built — delivered 67.22 (the exposure read), 67.6 (UC-77's view), 67.7 (the run's blast radius), 263 (its browser journey)
 
 **Obligation.** The system shall list every report still pinned to a superseded version, grouped by organization and by version, as the exposure view preceding any migration.
 
@@ -331,7 +331,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 
 ### FR-69 — Execute a migration run
 
-**Status.** Partial — delivered 67.18 (the worker's right to move a pin), 67.19 (the retained pre-migration state), 67.20 (the organization's acceptance), 67.23 (the run's route), 67.24 (the run's worker job), 67.7 (the console's run) · remaining 73.6 (the rehearsal AC-6 waits on)
+**Status.** Partial — delivered 67.18 (the worker's right to move a pin), 67.19 (the retained pre-migration state), 67.20 (the organization's acceptance), 67.23 (the run's route), 67.24 (the run's worker job), 67.7 (the console's run), 263 (a run started, retried and reverted in a browser, and S-49's two decisions) · remaining 73.6 (the rehearsal AC-6 waits on)
 
 **Obligation.** The system shall execute a migration run against a selected set of reports, in bulk for a compatible change or report-by-report with manual review for a breaking one, preserving the pre-migration state rather than overwriting in place.
 
@@ -410,7 +410,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 
 ### FR-71 — Emission and conversion factor sets as data
 
-**Status.** Built — delivered 16, 37.1, 37.2, 37.3, 37.4, 201 (the version-pinned regression suite), 67.8 (A-05's editor, and its 400)
+**Status.** Built — delivered 16, 37.1, 37.2, 37.3, 37.4, 201 (the version-pinned regression suite), 67.8 (A-05's editor, and its 400), 263 (A-05's publication in a browser)
 
 **Obligation.** The system shall maintain versioned, effective-dated emission and conversion factor sets as data, one artefact per country, so that a set serves the periods that start within its window and no two sets are in force for one period.
 
@@ -458,7 +458,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 
 ### FR-72 — Applicability thresholds as configuration
 
-**Status.** Built — delivered 16, 91.3, 67.8 (A-05's editor, and the publication rule)
+**Status.** Built — delivered 16, 91.3, 67.8 (A-05's editor, and the publication rule), 263 (A-05's publication in a browser)
 
 **Obligation.** The system shall maintain conditional-applicability thresholds as effective-dated configuration rather than code, read as of today so that a published change reaches reports already in progress.
 
@@ -497,7 +497,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 
 ### FR-73 — Validation rule definitions as configuration
 
-**Status.** Built — delivered 40 (the rule definition, its reader and the interpreter, run identically in both runtimes), 41.1 (the rule set from the store, read as at a date, refused at publication without wording), 201 (the version-pinned regression suite), 67.8 (A-05's editor, and the 400 its publication answers)
+**Status.** Built — delivered 40 (the rule definition, its reader and the interpreter, run identically in both runtimes), 41.1 (the rule set from the store, read as at a date, refused at publication without wording), 201 (the version-pinned regression suite), 67.8 (A-05's editor, and the 400 its publication answers), 263 (A-05's publication in a browser)
 
 **Obligation.** The system shall maintain validation rule definitions as configuration, each naming the message it fires by a key whose wording is committed in the catalogues, separately from applicability thresholds.
 
@@ -541,7 +541,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 
 ### FR-74 — Content-only and rule-only changes without a redeploy
 
-**Status.** Partial — delivered 16, 67.5, 67.10, 67.11, 172, 67.8 (the editors) · remaining 73.5 (the timed rehearsal)
+**Status.** Partial — delivered 16, 67.5, 67.10, 67.11, 172, 67.8 (the editors), 263 (A-05's three families published on a running stack in a browser) · remaining 73.5 (the timed rehearsal)
 
 **Obligation.** The system shall apply content-only and rule-only changes without a redeploy, supporting a quarterly regulatory-watch cadence. Content is FR-61's. A rule is a threshold, a factor set, a validation rule, an effective date or a notification behaviour.
 
@@ -860,7 +860,7 @@ The administrative console is a separate application on a separate host, a clien
 
 ### FR-81 — The platform-wide system audit log
 
-**Status.** Built — delivered 13, 28.4, 67.4, 67.5, 67.6, 67.7, 67.8 (the rollout, publication, migration and factor-set events, with their screens), 67.9, 67.10, 67.11, 67.12, 67.13, 69.1 (the metrics export), 167
+**Status.** Built — delivered 13, 28.4, 67.4, 67.5, 67.6, 67.7, 67.8 (the rollout, publication, migration and factor-set events, with their screens), 67.9, 67.10, 67.11, 67.12, 67.13, 69.1 (the metrics export), 167, 232 (a search offered and withdrawn), 233 (the status published), 239 (a request marked)
 
 **Obligation.** The system shall maintain a platform-wide system audit log of version rollouts, content publications, migration runs, factor-set updates and administrator account changes, each attributed and timestamped.
 
@@ -875,7 +875,7 @@ The administrative console is a separate application on a separate host, a clien
 2. **`AuditInterceptor` records every successful state-changing admin-realm request**, one row each, under the action its route declares (`@AuditAction`). A route that declares none is refused by the route-permission spec. The row holds the operator, the action, the target and the time (§12.5.6 task-67.4 row (5)).
 3. A use case writes explicitly only where no session-bearing request carries the event: every sign-in attempt (task 28.4), an invitation's acceptance, and the provisioning CLI (task-67.4 row (5)).
 4. **Both outcomes of a sign-in are recorded**, so the log answers who tried as well as who got in. A row carries a `subject`, the SHA-256 of the normalised presented address and never the address (§12.5.6 task-28.4 row).
-5. The actions recorded today: sign-in (succeeded, credential refused, factor refused, blocked, throttled, recovered, recovery refused), invitation (issued, resent, revoked, accepted), account (suspended, reactivated, removed, lockout released, provisioned), credentials (password changed, re-enrolment started, re-enrolled, recovery codes issued), support access (requested, ended), identity provider (configured, enabled, disabled), notification category (published, reverted), legal controller (published), a member's phone disclosed, an account's console roles changed (task 67.13), content drafted, sent to review, discarded, published, reverted and the locale registration changed (task 67.5), and a member's lockout released, the row carrying the operator's reason (task 67.12) (`SYSTEM_AUDIT_ACTION`).
+5. The actions recorded today: sign-in (succeeded, credential refused, factor refused, blocked, throttled, recovered, recovery refused), invitation (issued, resent, revoked, accepted), account (suspended, reactivated, removed, lockout released, provisioned), credentials (password changed, re-enrolment started, re-enrolled, recovery codes issued), support access (requested, ended), identity provider (configured, enabled, disabled), notification category (published, reverted), legal controller (published), a member's phone disclosed, an account's console roles changed (task 67.13), content drafted, sent to review, discarded, published, reverted and the locale registration changed (task 67.5), a member's lockout released, the row carrying the operator's reason (task 67.12), a taxonomy version registered, a mapping published, an adoption changed and a migration run started, retried or reverted (tasks 67.6, 67.7), a factor set, threshold or rule set published (task 67.8), the metrics exported (task 69.1), a search offered to members and withdrawn (task 232), the platform's status published (task 233) and a request to support marked (task 239) (`SYSTEM_AUDIT_ACTION`).
 6. Reading it is an acquisition of the cross-tenant role, logged before the read (task-67.4 row (6)).
 7. Tenant mutations are not this log's. `core.field_change` attributes them per field (FR-54) and billing's ledger its own (DR-6) (task-67.4 row (5)).
 8. A version rollout is **two actions**: a taxonomy version registered, and the adoption schedule changed. Registering is not adopting (OQ-45), and either can be what an operator is asked about (182/52).

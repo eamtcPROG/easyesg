@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { commaSeparatedKeys } from '@api/contracts/types/comma-separated';
 
 import { requestLocale } from '@api/infrastructure/persistence/request-context';
 import type { ReportingEntity } from '../models/reporting-entity.model';
@@ -39,27 +40,24 @@ export class EntityService {
   ) {}
 
   /**
-   * S-13's activity picker (task 30.4.1).
+   * S-13's activity picker (task 30.4.1): the codes a record already holds, when the query names any, else what matches
+   * the words typed. Read here from the query as given (Stage 4's close review moved the reading out of the controller).
    *
-   * **The locale is resolved here and not taken from the wire**, which is `AccountService`'s rule
-   * and the reason this method exists at all rather than the controller calling the use case: the
-   * request's negotiated `Accept-Language` (OQ-46) is ambient context, and a locale a caller could
-   * name would let one ask for another reader's language — harmless here, and the same shape as an
-   * account id in a query string, which is exactly what this layer exists to prevent.
+   * **`codes` wins where both are sent**, rather than combining them. They are two questions — *what matches this text*
+   * and *what do these mean* — and a route that answered both at once would return a list whose order means nothing,
+   * since one flow answers in classifier order and the other in the caller's.
+   *
+   * **The locale is resolved here and not taken from the wire**, which is `AccountService`'s rule: the request's
+   * negotiated `Accept-Language` (OQ-46) is ambient context, and a locale a caller could name would let one ask for
+   * another reader's language — harmless here, and the same shape as an account id in a query string, which is exactly
+   * what this layer exists to prevent.
    */
-  searchActivityCodes(input: { readonly query: string; readonly limit: number }): Promise<NaceCodeMatch[]> {
-    return this.naceCodes.search({
-      ...input,
-      locale: requestLocale(),
-    });
-  }
-
-  /** The words for codes a record already holds — S-13's Index and Record both render them. */
-  resolveActivityCodes(input: { readonly codes: readonly string[] }): Promise<NaceCodeMatch[]> {
-    return this.naceCodes.resolve({
-      ...input,
-      locale: requestLocale(),
-    });
+  activityCodes(input: { readonly query: string; readonly codes: unknown; readonly limit: number }): Promise<NaceCodeMatch[]> {
+    const codes = commaSeparatedKeys({ raw: input.codes });
+    const locale = requestLocale();
+    return codes.length > 0
+      ? this.naceCodes.resolve({ codes, locale })
+      : this.naceCodes.search({ query: input.query, limit: input.limit, locale });
   }
 
   list(): Promise<ReportingEntity[]> {

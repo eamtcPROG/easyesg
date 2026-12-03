@@ -16,7 +16,7 @@ This document is the canonical use case specification for the ESG Platform MVP. 
 
 A use case here is a single, distinct outcome an actor sets out to achieve in the platform, stated from the actor's point of view rather than the system's. Each one stands on its own: registering an account, verifying it, and logging in are three use cases, not one, because they have different preconditions, different failure modes, and can be designed, built, and tested independently. A use case is not a screen and not a feature — one screen may serve several use cases, and one use case may span several screens or run with no interface at all.
 
-**In scope.** The 235 MVP use cases covering the reporting platform (UC-01 … UC-88, UC-183 … UC-195, UC-212 … UC-215), the billing, payment and subscription domain (UC-89 … UC-164), notifications (UC-165 … UC-176), the public tier (UC-177 … UC-182), the advisor domain (UC-196 … UC-211) and the monitoring domain (UC-216 … UC-235); the design decisions `D-1` … `D-18` that resolve contradictions and gaps between them; the external Moldovan payment and fiscal constraints the billing use cases are shaped around; traceability from use case to actor and to functional requirement.
+**In scope.** The 237 MVP use cases covering the reporting platform (UC-01 … UC-88, UC-183 … UC-195, UC-212 … UC-215, UC-236, UC-237), the billing, payment and subscription domain (UC-89 … UC-164), notifications (UC-165 … UC-176), the public tier (UC-177 … UC-182), the advisor domain (UC-196 … UC-211) and the monitoring domain (UC-216 … UC-235); the design decisions `D-1` … `D-18` that resolve contradictions and gaps between them; the external Moldovan payment and fiscal constraints the billing use cases are shaped around; traceability from use case to actor and to functional requirement.
 
 **Out of scope of this document.** The functional requirement statements themselves, held in `functional_requirements.md`; non-functional requirements, held in `non_functional_requirements.md`; interface and interaction design, held in `design_spec.md`; system decomposition, held in `architecture.md`. FR definitions and the FR → UC source mapping are held in `functional_requirements.md`.
 
@@ -26,7 +26,7 @@ A use case here is a single, distinct outcome an actor sets out to achieve in th
 
 ## 2. Use case model conventions
 
-**ID scheme.** Use case identifiers take the form `UC-nn`. Identifiers UC-01 … UC-09 are zero-padded; UC-10 … UC-235 are not; the zero-padding is preserved. IDs are stable: they are never reused and never renumbered once assigned, so they can be cited from designs, backlog items, and test cases.
+**ID scheme.** Use case identifiers take the form `UC-nn`. Identifiers UC-01 … UC-09 are zero-padded; UC-10 … UC-237 are not; the zero-padding is preserved. IDs are stable: they are never reused and never renumbered once assigned, so they can be cited from designs, backlog items, and test cases.
 
 **Level.** Every entry in this register is a user-goal-level use case — a single distinct outcome, not a sub-step and not a business summary. Sub-steps that cannot fail, be built, or be tested independently are not registered as use cases; they appear inside a flow.
 
@@ -300,8 +300,10 @@ Priority is MVP for every entry. "Related FRs" inverts the `Source UC` column of
 | UC-233 | Send a reminder to late clients | MO | Prompt the clients that are behind without waiting for the schedule | MVP | FR-228 |
 | UC-234 | Keep the shared figures in step | SYS | Make the monitor's copy follow the client's saves, and leave nothing behind when access ends | MVP | FR-229 |
 | UC-235 | Notify both sides of requests, outcomes, due dates and filing | SYS | Ensure no monitor gains or loses access silently, and nobody is surprised by a due date | MVP | FR-228 |
+| UC-236 | Curate what the help centre's readers searched for | PA | Find what the library fails to answer, and offer members the searches worth repeating | MVP | FR-61, FR-81 |
+| UC-237 | Publish the platform's status | PA | Tell readers of the help centre what is wrong, or what is planned, before they ask | MVP | FR-74, FR-81 |
 
-**Count:** 235 use cases — 23 CA, 43 RC, 59 OA, **24 PA**, 28 BO, 30 SYS, 6 VI, 9 AD, 13 MO, across 50 modules. UC-01 … UC-88 cover the reporting platform, UC-89 … UC-164 the billing, payment and subscription domain, and UC-165 … UC-176 notifications. Later use cases are appended, never inserted, so each sits in the module its entry names, not where its number falls. The additions:
+**Count:** 237 use cases — 23 CA, 43 RC, 59 OA, **26 PA**, 28 BO, 30 SYS, 6 VI, 9 AD, 13 MO, across 50 modules. UC-01 … UC-88 cover the reporting platform, UC-89 … UC-164 the billing, payment and subscription domain, and UC-165 … UC-176 notifications. Later use cases are appended, never inserted, so each sits in the module its entry names, not where its number falls. The additions:
 
 - **UC-177 … UC-182**, the public tier, added 24 Aug 2026 with the Visitor actor, closing `design_spec.md` OQ-12 (UX-7: every screen traces to a use case).
 - **UC-183 … UC-192**, added 25 Aug 2026 with the Comprehensive Module's promotion into MVP scope (`problem_overview.md` OQ-12). They are RC use cases in the reporting-platform group.
@@ -310,6 +312,7 @@ Priority is MVP for every entry. "Related FRs" inverts the `Source UC` column of
 - **UC-212**, added 12 Sep 2026 with FR-80's amendment (admin-realm credential self-service). A Billing Operator performs it too since 14 Sep 2026 (project owner, task 144), with the same realm credential and no second-factor reset on A-08; it is counted once, under PA.
 - **UC-213 and UC-214**, added 5 Oct 2026 (task 182): report deletion (OA) and a lockout released by a Platform Administrator.
 - **UC-215**, added 7 Oct 2026 (task 204): importing consumption lines from a spreadsheet, which `design_spec.md` §4.7 listed among S-09's elements with no use case behind it. It is an RC use case in the Carbon calculator module.
+- **UC-236 and UC-237**, added 3 Dec 2026 (project owner, at Stage 4's close): A-23 and A-24 were built (tasks 232, 233) tracing to no use case of their own, which UX-7 forbids; the owner chose a use case for each over a third UX-7 exemption class. They are PA use cases, in Content & localization and Support & audit.
 - **UC-216 … UC-235**, added 17 Nov 2026 (project owner) with the promotion of the monitoring half of the Corporate Buyer out of section 7.1 into MVP scope and the registration of the `MO` actor. They introduce six modules (Monitoring organization, Monitored-client relationship, Monitoring access, Report requests, Monitoring workspace, Shared figures).
 
 ---
@@ -342,11 +345,11 @@ Seven groups (§4.1 … §4.7), fifty modules. Modules are a reading and estimat
 | Plan & oversight | UC-65 … UC-67 | OA |
 | Admin access | UC-68, UC-69, UC-214 | PA |
 | Identity providers | UC-70 | PA |
-| Content & localization | UC-71 … UC-74 | PA |
+| Content & localization | UC-71 … UC-74, UC-236 | PA |
 | Taxonomy & versioning | UC-75 … UC-79 | PA |
 | Calculation & rules | UC-80 … UC-82 | PA |
 | Metrics | UC-83, UC-84 | PA |
-| Support & audit | UC-85 … UC-88, UC-212 | PA |
+| Support & audit | UC-85 … UC-88, UC-212, UC-237 | PA |
 
 ### 4.2 Billing, payment and subscription (UC-89 … UC-164)
 
@@ -3249,10 +3252,10 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Main success scenario:**
   1. The reader browses articles grouped by what they are doing.
   2. The reader opens one (UC-181), or contacts support (UC-182).
-- **Postconditions:** None on the platform.
+- **Postconditions:** A search the reader made is recorded with nothing naming them, and so is what they say nothing answered — kept twelve months, then purged — for UC-236 (task 232). **Amended 3 Dec 2026** (Stage 4's close review), which found *None on the platform* standing after tasks 230 … 232.
 - **Business rules:** **UX-109** (WCAG 2.2, Consistent Help) puts help in the same place on every screen, so this screen has one entry affordance and it does not move. Articles are the FR-61 configuration store's published entries, so a wording correction reaches the reader without a release; an unpublished version has no address.
 - **Related FRs:** FR-61
-- **Related UCs:** UC-71, UC-72, UC-181, UC-182
+- **Related UCs:** UC-71, UC-72, UC-181, UC-182, UC-236, UC-237
 
 ### UC-181 — Read a published help article
 
@@ -3264,7 +3267,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Main success scenario:**
   1. The reader reads the article in the active locale.
   2. The reader returns to the help centre, follows the article into the product, or contacts support.
-- **Postconditions:** None on the platform. A locale fallback is reported (FR-64), which applies to FR-61 content because catalogue gaps fail the build instead.
+- **Postconditions:** A reading of the article is counted, naming no reader (task 230), and a reader's answer to *Did this answer your question?* adds to the month's counts (task 231); both are kept with no limit. **Amended 3 Dec 2026** (Stage 4's close review), which found *None on the platform* standing. A locale fallback is reported (FR-64), which applies to FR-61 content because catalogue gaps fail the build instead.
 - **Business rules:** Articles are written for people who run a business, not for people who read standards. No article may carry an internal identifier — `FR-`, an enum member, a taxonomy element key — under the user-facing-text rule.
 - **Related FRs:** FR-61
 - **Related UCs:** UC-180, UC-182, UC-71
@@ -3783,6 +3786,41 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Related FRs:** FR-228
 - **Related UCs:** UC-168, UC-170, UC-172, UC-173, UC-211
 
+### UC-236 — Curate what the help centre's readers searched for
+
+**Added 3 Dec 2026** (project owner, at Stage 4's close) for A-23, built by task 232.
+
+- **Primary actor:** PA
+- **Module:** Content & localization
+- **Stakeholders and interests:** Content team — wants to see where the library fails its readers; member — wants the searches others found worth making offered to them; reader — wants nothing they typed to name them.
+- **Preconditions:** An elevated session holding the content permissions. Readers have searched the help centre (UC-180).
+- **Trigger:** A routine review of the library, or a run of questions to support that the library should have answered.
+- **Main success scenario:**
+  1. The Administrator reads, for one language and the last thirty days, the searches made most often and the searches nothing answered, each with how often and when last.
+  2. The Administrator chooses a search to offer members beneath S-32's search, under a label of their own, up to five a language, or removes one chosen earlier.
+  3. Each choice and each removal is recorded in the system audit log.
+- **Business rules:** A search is recorded with nothing naming its reader, its words folded so that one question asked two ways counts once, and purged after twelve months (`architecture.md` §12.5.6's task-232 row). The words a reader types are content, not analytics about a person: no row links them to a reader, the purge bounds how long they stay, and the privacy notice 1.1 covers them — so NFR-30 is met as the row is written (project owner, 3 Dec 2026, at Stage 4's close; the task-232 row's addendum). Reading the lists is the content team's; choosing what members are offered needs the permission to publish.
+- **Related FRs:** FR-61, FR-81
+- **Related UCs:** UC-71, UC-72, UC-180
+
+### UC-237 — Publish the platform's status
+
+**Added 3 Dec 2026** (project owner, at Stage 4's close) for A-24, built by task 233.
+
+- **Primary actor:** PA
+- **Module:** Support & audit
+- **Stakeholders and interests:** Member — wants to know a slow export is the platform's fault and when it will pass, before writing to support; support — wants fewer requests about a known incident.
+- **Preconditions:** An elevated session holding the permission to publish the platform's status.
+- **Trigger:** An incident begins or ends, or maintenance is planned.
+- **Main success scenario:**
+  1. The Administrator reads the status in force: its state, its message in each language and any planned window.
+  2. The Administrator chooses a state — working normally, slower than usual, or unavailable — adds a message if one helps, Romanian first, and at most one maintenance window in Chișinău time.
+  3. The Administrator publishes it against the revision they read; it reaches S-32 within the store's poll, and the publication is recorded in the system audit log.
+- **Alternate flows:** 3a. Another publication has landed since the read: the publication is refused and the Administrator reads again. 3b. The publication changes nothing: it is refused.
+- **Business rules:** The status is configuration, published without a release (FR-74), read whole or not at all, and shown to a signed-in member alone (`architecture.md` §12.5.6's task-233 row). A message in English or Russian with no Romanian one is refused; a window already over is refused.
+- **Related FRs:** FR-74, FR-81
+- **Related UCs:** UC-180, UC-182
+
 ---
 
 ## 6. Use case design decisions and constraints
@@ -3918,13 +3956,13 @@ There is no per-notification ownership or assignment model and no escalation cha
 | CA | Common Access | UC-01 … UC-16, UC-165 … UC-168, UC-193 … UC-195 | 23 |
 | RC | Reporting Contributor | UC-17 … UC-48, UC-183 … UC-192, UC-215 | 43 |
 | OA | Organization Administrator | UC-49 … UC-67, UC-96 … UC-108, UC-110 … UC-122, UC-132, UC-153, UC-157, UC-175, UC-201 … UC-204, UC-213, UC-221 … UC-224, UC-227 | 59 |
-| PA | Platform Administrator | UC-68 … UC-88, UC-176, UC-212, UC-214 | 24 |
+| PA | Platform Administrator | UC-68 … UC-88, UC-176, UC-212, UC-214, UC-236, UC-237 | 26 |
 | BO | Billing Operator | UC-89 … UC-95, UC-130, UC-133 … UC-135, UC-137, UC-139, UC-140, UC-144 … UC-146, UC-154 … UC-156, UC-158 … UC-164, UC-208 | 28 |
 | SYS | System (scheduled/event-driven) | UC-109, UC-123 … UC-129, UC-131, UC-136, UC-138, UC-141 … UC-143, UC-147 … UC-152, UC-169 … UC-174, UC-210, UC-211, UC-234, UC-235 | 30 |
 | VI | Visitor | UC-177 … UC-182 | 6 |
 | AD | Advisor Administrator | UC-196 … UC-200, UC-205 … UC-207, UC-209 | 9 |
 | MO | Monitoring Organization Administrator | UC-216 … UC-220, UC-225, UC-226, UC-228 … UC-233 | 13 |
-| | | **Total** | **235** |
+| | | **Total** | **237** |
 
 The counts above are reconciled against section 3's count line, which is authoritative.
 
@@ -3936,7 +3974,7 @@ The per-use-case FR links are held in the register in section 3 and repeated in 
 
 Coverage observations from that inversion:
 
-- Every use case UC-01 … UC-235 maps to at least one MVP functional requirement. In the public tier, UC-177, UC-178 and UC-179 map to FR-204, FR-205 and FR-206 (5 Oct 2026, project owner, task 182), UC-180 and UC-181 map to FR-61, and UC-182 maps to FR-212 (30 Oct 2026, task 77.1; `functional_requirements.md` G-9, closed).
+- Every use case UC-01 … UC-237 maps to at least one MVP functional requirement. UC-236 and UC-237 map to the requirements their acts fall under — FR-61's published content and FR-74's change without a redeploy, and FR-81's system audit log, which records each — and their behaviour has no requirement block of its own: its decisions are `architecture.md` §12.5.6's task-232 and task-233 rows (Stage 4's close review, recorded rather than closed). In the public tier, UC-177, UC-178 and UC-179 map to FR-204, FR-205 and FR-206 (5 Oct 2026, project owner, task 182), UC-180 and UC-181 map to FR-61, and UC-182 maps to FR-212 (30 Oct 2026, task 77.1; `functional_requirements.md` G-9, closed).
 - Seven functional requirements have no source use case because they are cross-cutting obligations no single use case owns: **FR-153** (documented API surface), **FR-154** (compliance core free of plan/price/tenant dependency, testable by disabling billing and re-running UC-17 … UC-48), **FR-155** (VSME-mirroring internal schema), **FR-156** (third-party components behind internal interfaces), **FR-157** (one channel-agnostic notification mechanism), **FR-158** (server-side RBAC on every request), **FR-159** (attribution of every state-changing action). **FR-172** (asynchronous notification dispatch) is likewise architectural.
 - One-to-many and many-to-one relationships are normal and are not forced into alignment: FR-24 serves UC-18 and UC-19 … UC-29; UC-116 is served by FR-114, FR-115 and FR-116.
 

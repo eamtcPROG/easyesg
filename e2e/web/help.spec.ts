@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
+import { STACK_API_BASE } from '../stack';
 import { expect, test, type Locator, type Page } from '../support/test';
 import {
   cleanupAccounts,
@@ -65,6 +66,35 @@ const QUESTION = 'Cum transform facturile de energie electrică în emisii pentr
 const DOWNLOADS = ['Lista datelor de strâns', 'Ce cere VSME, pe o singură pagină', 'Foaia de lucru pentru consumul de energie'];
 /** The api writes the readings it gathered every five seconds (§12.5.6's task-230 row (1)); a little past one interval. */
 const READINGS_WRITTEN_MS = 6_500;
+/**
+ * Chișinău's wall clock, as a reader of the help is told the time — restated here rather than imported, so the page is
+ * held to what the reader should see, not to whatever the web's named formats say (Stage 4's close review).
+ */
+const SUPPORT_TIME_ZONE = 'Europe/Chisinau';
+const STATUS_WINDOW: Intl.DateTimeFormatOptions = {
+  day: 'numeric',
+  month: 'long',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: SUPPORT_TIME_ZONE,
+};
+const supportClock = (at: number): string =>
+  new Intl.DateTimeFormat('ro', { timeStyle: 'short', timeZone: SUPPORT_TIME_ZONE }).format(new Date(at));
+
+/** The router's prefetch of an address, answered — a request Next marks with its prefetch header. */
+async function prefetchOf(page: Page, matches: (url: URL) => boolean): Promise<void> {
+  await page.waitForResponse(
+    (response) => response.request().headers()['next-router-prefetch'] !== undefined && matches(new URL(response.url())),
+    { timeout: 15_000 },
+  );
+}
+
+/** When the api says a request sent now is answered by, on Chișinău's clock — the channel S-34 reads, with no session. */
+async function replyHourInChisinau(): Promise<string> {
+  const response = await fetch(`${STACK_API_BASE}/support/channel`);
+  const body = (await response.json()) as { object: { replyExpectedBy: number } };
+  return supportClock(body.object.replyExpectedBy);
+}
 
 /** A seeded download's committed digest, as its artefact in `config/seed` names it — what the saved bytes must hash to. */
 const committedDigest = (input: { readonly key: string; readonly locale: string }): string =>
@@ -214,12 +244,11 @@ test.describe('S-32, the library', () => {
     await card.getByRole('button', { name: 'Trimiteți' }).click();
     await expect(card.getByRole('status')).toContainText('Vă mulțumim');
     await expect(field).toHaveCount(0);
-    expect((await helpSearchesEndingWith(RUN_PREFIX)).at(-1)).toEqual({
-      kind: 'report',
-      words: `factura de energie pe care nu o platim ${RUN_PREFIX}`,
-      locale: 'ro',
-      matched: null,
-    });
+    // The whole of what this run recorded: the search, then the report — nothing else, and nothing twice.
+    expect(await helpSearchesEndingWith(RUN_PREFIX)).toEqual([
+      { kind: 'search', words: `cautare ${RUN_PREFIX}`, locale: 'ro', matched: 0 },
+      { kind: 'report', words: `factura de energie pe care nu o platim ${RUN_PREFIX}`, locale: 'ro', matched: null },
+    ]);
   });
 
   test('offers a member the searches an operator chose, and a prefetch of one records nothing (the task-232 row (5))', async ({
@@ -233,12 +262,15 @@ test.describe('S-32, the library', () => {
       await expect(page.getByText('Alții au căutat')).toHaveCount(0);
 
       await signedIn(page, 'chips');
+      // Asked for before the page loads, since a link in view may be prefetched before it is hovered.
+      const prefetched = prefetchOf(page, (url) => url.pathname === '/help' && url.searchParams.get('q') === label);
       await page.goto('/help');
       const chips = page.getByRole('list', { name: 'Alții au căutat' });
       await expect(chips.getByRole('link')).toHaveText([label]);
-      // Hovered, the chip's page is prefetched — rendered on the server, mounting nothing — so nothing is recorded.
+      // Hovered, the chip's page is prefetched — rendered on the server, mounting nothing — so nothing is recorded. The
+      // prefetch is awaited, so the count below is of one that happened rather than of one never made.
       await chips.getByRole('link', { name: label }).hover();
-      await page.waitForLoadState('networkidle');
+      await prefetched;
       await page.waitForTimeout(2_000);
       expect(await helpSearchesEndingWith(RUN_PREFIX)).not.toContainEqual(
         expect.objectContaining({ words: `energie ${RUN_PREFIX}` }),
@@ -290,7 +322,11 @@ test.describe('S-32, the platform’s status', () => {
       await expect(
         status.getByText('Unele servicii merg mai lent decât de obicei sau sunt parțial indisponibile', { exact: true }),
       ).toHaveCount(1);
-      await expect(status.getByText(/Mentenanță planificată: .+, ora Chișinăului\.$/u)).toHaveCount(1);
+      // The window as Chișinău's wall clock reads it, whatever zone the server runs in — the caption's second sentence,
+      // after the publication's own.
+      const window = new Intl.DateTimeFormat('ro', STATUS_WINDOW).formatRange(new Date(startsAt), new Date(startsAt + 2 * 3_600_000));
+      const caption = new RegExp(`^Publicat azi la \\d{2}:\\d{2}\\. Mentenanță planificată: ${window.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}, ora Chișinăului\\.$`, 'u');
+      await expect(status.getByText(caption)).toHaveCount(1);
     } finally {
       await restoreSlot(slot);
     }
@@ -316,7 +352,7 @@ test.describe('S-32, the downloads', () => {
 
     // In the help's language: an English reader's help in Russian saves the Russian file, its title marked as Russian.
     await page.goto('/en/help?content=ru');
-    const russian = page.getByRole('region', { name: 'Free to download' }).getByRole('link').first();
+    const russian = page.getByRole('region', { name: 'Free to download' }).getByRole('link', { name: /^Список данных для сбора/u });
     await expect(russian).toHaveAttribute('href', '/api/v1/content/help/downloads/data-checklist/file?locale=ru');
     await expect(russian.locator('[lang="ru"]')).toHaveText('Список данных для сбора');
   });
@@ -361,12 +397,15 @@ test.describe('S-33, an article', () => {
     const article = 'what-the-report-asks';
     // A visitor's *Asked before signing up* links it — the visitor's topic cards name no articles. Hovering prefetches
     // it, which renders it on the server and mounts nothing.
+    const before = (await helpReadingCounts()).get(article) ?? 0;
+    // Asked for before the page loads, since a link in view may be prefetched before it is hovered.
+    const prefetched = prefetchOf(page, (url) => url.pathname === `/help/${article}`);
     await page.goto('/help');
     const link = page.getByRole('region', { name: 'Întrebări de dinainte de înregistrare' }).locator(`a[href="/help/${article}"]`);
     await expect(link).toHaveCount(1);
-    const before = (await helpReadingCounts()).get(article) ?? 0;
     await link.hover();
-    await page.waitForLoadState('networkidle');
+    // Awaited, so the count below is of a prefetch that happened rather than of one never made.
+    await prefetched;
     await page.waitForTimeout(READINGS_WRITTEN_MS);
     expect((await helpReadingCounts()).get(article) ?? 0).toBe(before);
 
@@ -452,10 +491,13 @@ test.describe('S-33, an article', () => {
     await save.click();
     expect(await page.evaluate(() => (window as unknown as { printed: number }).printed)).toBe(1);
     const article = page.getByRole('article', { name: ENERGY });
-    await expect(article.locator('details:not([open])')).toHaveCount(0);
+    // Every disclosed section, counted, so the two counts below are of sections that exist rather than of none.
+    const sections = await article.locator('details').count();
+    expect(sections).toBeGreaterThan(0);
+    await expect(article.locator('details[open]')).toHaveCount(sections);
     // Once printed, the sections it opened are closed again.
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
-    await expect(article.locator('details[open]')).toHaveCount(0);
+    await expect(article.locator('details:not([open])')).toHaveCount(sections);
 
     await page.emulateMedia({ media: 'print' });
     await expect(article).toBeVisible();
@@ -542,6 +584,7 @@ test.describe('S-32 and S-33, help that knows the work (task 235)', () => {
 test.describe('S-34, writing to support', () => {
   test('a visitor gives a name and an address, and is given the request’s reference', async ({ page }) => {
     const email = `${RUN_PREFIX}-visitor@example.md`;
+    const hours = [await replyHourInChisinau()];
     await page.goto('/help/contact');
 
     // Nothing filled: the form refuses on the page, and sends nothing.
@@ -556,6 +599,11 @@ test.describe('S-34, writing to support', () => {
     await expect(reply).toContainText(
       /Asistența răspunde în cel mult o zi lucrătoare\. Trimisă acum, cererea dumneavoastră primește răspuns (astăzi|mâine|până)[ ,].*la ora \d{2}:00\./,
     );
+    // The hour is the api's, read as Chișinău's clock reads it — asked of the api either side of the page's own read, so
+    // an hour that turns between them still names one of the two.
+    hours.push(await replyHourInChisinau());
+    const said = (await reply.textContent()) ?? '';
+    expect(hours.some((hour) => said.includes(`la ora ${hour}.`))).toBe(true);
     await expect(reply.getByRole('definition')).toContainText('09:00–18:00');
 
     await page.getByRole('radio', { name: 'Exporturi și transmiterea raportului' }).check();
@@ -625,8 +673,11 @@ test.describe('S-34, writing to support', () => {
         links.map((link) => link.getAttribute('href')?.replace(/^\/help\//, '').replace(/\?.*$/, '') ?? ''),
       );
     const counted = await helpReadingCounts();
-    expect(ranked.length).toBeGreaterThan(0);
-    expect(ranked.length).toBeLessThanOrEqual(5);
+    // Exactly as many as were read in the thirty days, up to five — the suite runs on one worker, so nothing reads
+    // between the page's ranking and this count. At least one: S-33's journeys above read articles.
+    const read = [...counted.values()].filter((count) => count > 0).length;
+    expect(read).toBeGreaterThan(0);
+    expect(ranked).toHaveLength(Math.min(5, read));
     const readings = ranked.map((key) => counted.get(key) ?? 0);
     expect(readings.every((count) => count > 0)).toBe(true);
     expect(readings).toEqual([...readings].sort((a, b) => b - a));
@@ -727,7 +778,13 @@ test.describe('S-34, writing to support', () => {
     const known = page.getByRole('region', { name: KNOWN });
     await expect(known).toContainText(`Raport${entity} · 2026`);
     await expect(known).toContainText('Versiunea taxonomiei2026-05-01');
-    await expect(known).toContainText('Set de factori');
+    // The factor set's label, read off the page so the record can be held to it below.
+    const factorSetFact = known
+      .locator('div')
+      .filter({ has: page.getByRole('term').filter({ hasText: 'Set de factori' }) })
+      .getByRole('definition');
+    const factorSet = ((await factorSetFact.textContent()) ?? '').trim();
+    expect(factorSet).not.toBe('');
 
     // *While you write* matches the library once the question says enough (row (5)), and links into the help.
     await page.getByRole('radio', { name: 'O cifră sau o întrebare dintr-un modul' }).check();
@@ -758,7 +815,7 @@ test.describe('S-34, writing to support', () => {
       interface_locale: 'ro',
     });
     // What the page set out is what was recorded.
-    expect(stored.factor_set).not.toBeNull();
+    expect(stored.factor_set).toBe(factorSet);
     await expect(known).toHaveCount(0);
 
     // Sent, the draft is gone: the form opens empty again.

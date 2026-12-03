@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { MEMBERSHIP_ROLE, type AccountMembership } from '@easyesg/contracts';
+import { MEMBERSHIP_ROLE, administersOrganization, type AccountMembership } from '@easyesg/contracts';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { api } from '../api/api-client';
 
@@ -78,4 +78,4 @@ export const mayWrite = (membership: AccountMembership | null): boolean =>
  * `null` reads as not, the safe direction.
  */
 export const mayAdminister = (membership: AccountMembership | null): boolean =>
-  membership?.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR;
+  administersOrganization(membership?.role);

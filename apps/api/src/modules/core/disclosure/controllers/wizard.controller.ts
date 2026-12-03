@@ -9,7 +9,7 @@ import {
   WriteDerivationInputsRequestDto,
   WriteDisclosureValuesRequestDto,
 } from '../dto/wizard-step.dto';
-import { FieldStandingDto } from '../dto/field-standing.dto';
+import { FIELD_STANDINGS_LIMIT, FieldStandingDto } from '../dto/field-standing.dto';
 import { WriteDerivationInputsResponseDto, WriteDisclosureValuesResponseDto } from '../dto/write-outcome.dto';
 import { NO_SUCH_REPORT } from '../errors/report.errors';
 import { WizardService } from '../services/wizard.service';
@@ -34,9 +34,6 @@ import { WizardService } from '../services/wizard.service';
  *
  * **Recorded deferral: no entitlement gate until task 54**, like its neighbours.
  */
-/** How many elements one field-standings read answers — an article names a few, and each costs a step read. */
-const FIELD_STANDINGS_LIMIT = 20;
-
 @ApiTags('report')
 @Controller('reports')
 export class WizardController {
@@ -89,14 +86,9 @@ export class WizardController {
   @ApiResponse({ status: 404, description: NO_SUCH_REPORT })
   async fieldStandings(
     @Param('id', ParseUUIDPipe) reportId: string,
-    @Query('elements') elements = '',
+    @Query('elements') elements: unknown,
   ): Promise<FieldStandingDto[]> {
-    const elementKeys = elements
-      .split(',')
-      .map((key) => key.trim())
-      .filter((key) => key !== '')
-      .slice(0, FIELD_STANDINGS_LIMIT);
-    const standings = await this.wizard.fieldStandings({ reportId, elementKeys });
+    const standings = await this.wizard.fieldStandings({ reportId, elements });
     return standings.map((standing) => new FieldStandingDto(standing));
   }
 

@@ -32,6 +32,15 @@ export const MEMBERSHIP_ROLE = {
 export type MembershipRole = (typeof MEMBERSHIP_ROLE)[keyof typeof MEMBERSHIP_ROLE];
 
 /**
+ * Whether a role is an Organization Administrator's — the one role that gives or ends support access, answers a
+ * support-access request, and administers the organization. Beside the vocabulary for the root `CLAUDE.md`'s rule (Stage
+ * 4's close review found it spelled inline at two help-centre sites beside `apps/web`'s `mayAdminister`). Presentation
+ * only, wherever it is read: the api refuses anyone else. A missing role reads as not, the safe direction.
+ */
+export const administersOrganization = (role: MembershipRole | null | undefined): boolean =>
+  role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR;
+
+/**
  * The roles an **invitation** may carry — FR-57's "edit or view-only".
  *
  * Derived from `MEMBERSHIP_ROLE` rather than restated, so the two cannot disagree about how a role

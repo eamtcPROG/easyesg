@@ -5,6 +5,7 @@ import {
   PLATFORM_STATUS_NOTICE,
   type PlatformStatusNotice as Notice,
 } from '../../../tools/platform-status-save-state';
+import { PLATFORM_STATUS_MESSAGES } from '../shared/platform-status-messages';
 
 /**
  * A-24's *success* state, its *conflict* state and its refusals (task 233), above the form. **The conflict is worded
@@ -19,7 +20,7 @@ export function PlatformStatusNotice({
   readonly notice: Notice | null;
   readonly onDismiss: () => void;
 }) {
-  const t = useTranslations('platform.platformStatus.notice');
+  const t = useTranslations(`${PLATFORM_STATUS_MESSAGES}.notice`);
   const tChrome = useTranslations('chrome');
   if (notice === null) return null;
 

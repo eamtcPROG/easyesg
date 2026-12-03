@@ -122,23 +122,10 @@ export class EntitiesController {
   })
   async searchNaceCodes(
     @Query('q') query = '',
-    @Query('codes') codes = '',
+    @Query('codes') codes: unknown,
     @Query('limit', new DefaultValuePipe(NACE_SEARCH_DEFAULT_LIMIT), ParseIntPipe) limit: number,
   ): Promise<NaceCodeResponseDto[]> {
-    // **`codes` wins where both are sent**, rather than combining them. They are two questions —
-    // *what matches this text* and *what do these mean* — and a route that answered both at once
-    // would return a list whose order means nothing, since one flow answers in classifier order
-    // and the other in the caller's.
-    const requested = codes
-      .split(',')
-      .map((code) => code.trim())
-      .filter((code) => code !== '');
-
-    const matches =
-      requested.length > 0
-        ? await this.entityService.resolveActivityCodes({ codes: requested })
-        : await this.entityService.searchActivityCodes({ query, limit });
-
+    const matches = await this.entityService.activityCodes({ query, codes, limit });
     return matches.map((match) => new NaceCodeResponseDto(match));
   }
 

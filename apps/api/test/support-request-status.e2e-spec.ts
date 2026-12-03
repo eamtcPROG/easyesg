@@ -258,6 +258,7 @@ describe('a request’s status: A-22, the sender’s S-34 and the median (task 2
     const first = await stamps(id);
     expect(first.status).toBe('answered');
     expect(first.first_answered_at).not.toBeNull();
+    expect(first.status_changed_at).not.toBeNull();
 
     // Back to *With us* when the sender writes again, then answered and closed: the first answer stands.
     await mark(support, id, 'open').expect(204);
@@ -266,7 +267,8 @@ describe('a request’s status: A-22, the sender’s S-34 and the median (task 2
     const last = await stamps(id);
     expect(last.status).toBe('closed');
     expect(last.first_answered_at?.getTime()).toBe(first.first_answered_at?.getTime());
-    expect(last.status_changed_at?.getTime()).toBeGreaterThanOrEqual(first.status_changed_at?.getTime() ?? 0);
+    // Each mark moves it: three marks later it is past the first's, which it would equal if a mark left it alone.
+    expect(last.status_changed_at?.getTime()).toBeGreaterThan(first.status_changed_at?.getTime() ?? Number.POSITIVE_INFINITY);
 
     const unchanged = await mark(support, id, 'closed').expect(409);
     expect(problemType(unchanged)).toBe(problemTypeUri(ProblemType.Conflict));

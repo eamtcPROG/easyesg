@@ -339,7 +339,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 **Behaviour.**
 1. The Administrator sees direct members as in UC-59, and in the same place any advisor organizations holding access, each with its granted scope, its expiry, and the individual advisor users currently able to enter (UC-204 steps 1 and 2).
 2. Advisor access is presented **distinctly from direct membership**, beside the members and not merged into the list, because a firm and a person are revoked by different actions (UC-204 rule; task-119.2 row).
-3. "Who can see our ESG data" has one complete answer. An access path that does not appear on this screen is one the client cannot govern (UC-204 rule). The paths counted are those a client-side person or firm holds: direct members and advisor organizations. A platform support-access grant (UC-85) is not listed here; it keeps its own surface and banner (§12.5.6 task-182 advisor row, 182/152).
+3. "Who can see our ESG data" has one complete answer. An access path that does not appear on this screen is one the client cannot govern (UC-204 rule). The paths counted are those a client-side person or firm holds: direct members and advisor organizations. A platform support-access grant (UC-85) is listed in S-16's *Support access* region, beside these paths and not merged into them, with every read made under it, and keeps its banner across the tenant screens — 182/152 said it was not listed here, and task 238 reversed that for S-16 (§12.5.6's task-238 row (2), which amends FR-79 behaviour 6).
 4. The advisor users able to enter are those within the relationship's staff scope (UC-204; UC-197).
 
 **Boundaries.** Revoking is FR-197. Granting and declining are FR-195 and FR-196.

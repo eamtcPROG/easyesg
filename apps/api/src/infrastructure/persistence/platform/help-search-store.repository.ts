@@ -17,6 +17,7 @@ import type {
   HelpSearchChip,
   UnansweredSearch,
 } from '@api/modules/platform/content/models/help-search.model';
+import { collated } from '../collation';
 import { CORE_DATA_SOURCE } from '../data-source';
 
 interface ChipRow {
@@ -75,7 +76,7 @@ export class HelpSearchStoreRepository implements HelpSearchStore {
          FROM config.help_search
         WHERE kind = $1 AND locale = $2 AND searched_at >= ${dayStart('$3')}
         GROUP BY words
-        ORDER BY searches DESC, last_searched_at DESC, words
+        ORDER BY searches DESC, last_searched_at DESC, ${collated('words')}
         LIMIT $4`,
       [HELP_SEARCH_KIND.SEARCH, input.locale, input.from, input.limit],
     );
@@ -100,7 +101,7 @@ export class HelpSearchStoreRepository implements HelpSearchStore {
          FROM config.help_search
         WHERE (kind = $1 OR matched = 0) AND locale = $2 AND searched_at >= ${dayStart('$3')}
         GROUP BY words
-        ORDER BY times DESC, last_searched_at DESC, words
+        ORDER BY times DESC, last_searched_at DESC, ${collated('words')}
         LIMIT $4`,
       [HELP_SEARCH_KIND.REPORT, input.locale, input.from, input.limit],
     );

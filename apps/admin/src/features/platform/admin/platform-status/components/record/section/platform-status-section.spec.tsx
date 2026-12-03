@@ -89,7 +89,8 @@ describe('A-24 · what a publication sends', () => {
     await user.type(await screen.findByLabelText('Mesajul în engleză'), 'Exports are slow.');
     await user.click(screen.getByRole('button', { name: 'Publicați starea' }));
 
-    expect(await screen.findAllByText(/Mesajul în română lipsește/u)).not.toHaveLength(0);
+    // Once at the field and once in the summary above the form, which links to it.
+    expect(await screen.findAllByText(/Mesajul în română lipsește/u)).toHaveLength(2);
     expect(screen.getByLabelText('Mesajul în română')).toHaveAttribute('aria-invalid', 'true');
     expect(mocks.publish).not.toHaveBeenCalled();
   });

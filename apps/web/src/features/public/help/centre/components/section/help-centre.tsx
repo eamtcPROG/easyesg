@@ -1,8 +1,8 @@
-import { API_OUTCOME, MEMBERSHIP_ROLE, type MembershipRole } from '@easyesg/contracts';
+import { API_OUTCOME, administersOrganization, type MembershipRole } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import type { ReactNode } from 'react';
-import { helpOriginQuery, originStepOf } from '@/lib/help-origin';
+import { helpOriginOf, helpOriginQuery, originStepOf } from '@/lib/help-origin';
 import {
   readChosenSearches,
   readHelpArticles,
@@ -14,6 +14,7 @@ import { readReaderReports, readSavedArticles } from '@/server/data/help-work';
 import { readPlatformStatus } from '@/server/data/platform-status';
 import { readSupportChannel } from '@/server/data/support-channel';
 import { HelpAccountCard } from '../../../shared/help-account-card';
+import { addressValue, type HelpSearchParams } from '../../../shared/help-address';
 import { openDraftOf } from '../../../shared/open-draft';
 import { helpLanguageOf, helpLanguageQuery } from '../../../shared/help-language';
 import pageStyles from '../../../shared/help-page.module.css';
@@ -60,29 +61,27 @@ import { SavedArticles } from '../work/saved-articles';
  */
 export async function HelpCentre({
   page,
-  requestedContent,
-  topic,
-  query,
+  searchParams,
   reader,
-  origin,
 }: {
   /** The page's language — the interface's. */
   readonly page: Locale;
-  /** The help's language the address names, as given. */
-  readonly requestedContent: string | undefined;
-  /** The topic the address narrows to, as given. */
-  readonly topic: string | undefined;
-  /** What the reader searched for, as given. */
-  readonly query: string;
+  /**
+   * The address: the help's language it names (`content`), the topic it narrows to (`topic`), what the reader searched
+   * for (`q`) and where the help was opened from (`from`, task 235 — read, never followed).
+   */
+  readonly searchParams: HelpSearchParams;
   /**
    * A signed-in reader's name and role in the active organization, or `null` for a visitor — the role since task 238,
    * which decides whether *Let support see your screen* is offered.
    */
   readonly reader: { readonly name: string; readonly role: MembershipRole | null } | null;
-  /** Where the reader opened the help from, as the address carries it (task 235) — read, never followed. */
-  readonly origin: string | null;
 }) {
-  const content = helpLanguageOf({ requested: requestedContent, page });
+  const address = await searchParams;
+  const topic = addressValue(address.topic);
+  const query = addressValue(address.q) ?? '';
+  const origin = helpOriginOf(address.from);
+  const content = helpLanguageOf({ requested: addressValue(address.content), page });
   const [topics, articles, channel, downloads, mostRead, chosenSearches, platformStatus, reports, savedRead] =
     await Promise.all([
     readHelpTopics(content),
@@ -151,7 +150,7 @@ export async function HelpCentre({
       <>
         <AskAPerson channel={published} origin={origin} />
         {/* Task 238: an Organization Administrator's alone, since only they may give support access. */}
-        {reader.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR ? <LetSupportSee origin={origin} /> : null}
+        {administersOrganization(reader.role) ? <LetSupportSee origin={origin} /> : null}
         {/* Task 233: left out where it cannot be read — a status is not guessed. */}
         {status === null ? null : <PlatformStatus status={status} page={page} />}
         {takeAway}

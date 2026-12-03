@@ -58,6 +58,8 @@ interface SupportChannelRead {
   readonly closesAt: string;
   readonly replyWithinHours: number;
   readonly replyExpectedBy: number;
+  /** Since task 239: the median working minutes to a first answer over the last 30 days, or null below five. */
+  readonly medianReplyWorkingMinutes: number | null;
 }
 
 interface StoredRequest {

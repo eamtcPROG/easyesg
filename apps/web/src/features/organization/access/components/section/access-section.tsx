@@ -14,10 +14,10 @@ import { AccessProvider } from '../shared/access-context';
 import { ACCESS_MESSAGES } from '../shared/access-messages';
 import { InviteMember } from '../invite/section/invite-member';
 import { RemindSection } from '../remind/section/remind-section';
-import { RemindLoading } from '../remind/states/remind-loading';
+import { RemindLoading } from '../remind/section/remind-loading';
 import { SeatCounter } from '../heading/seat-counter';
 import { SupportGrantsSection } from '../support/section/support-grants-section';
-import { SupportGrantsLoading } from '../support/states/support-grants-loading';
+import { SupportGrantsLoading } from '../support/section/support-grants-loading';
 import { AccessPoll } from '../poll/access-poll';
 import styles from '../styles/access.module.css';
 

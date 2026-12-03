@@ -196,6 +196,15 @@ describe('the platform’s status from the console and in the help centre (A-24,
     }).expect(400);
     expect((over.body as { fault?: string }).fault).toBe('maintenance_over');
 
+    // A message is left out or a string — `null` is refused at the body, never read as no message (Stage 4's review).
+    const nullMessage = await publish({
+      state: 'degraded',
+      messages: { ro: null },
+      maintenance: null,
+      revision: current.revision,
+    }).expect(400);
+    expect(problemType(nullMessage)).toBe(problemTypeUri(ProblemType.ValidationFailed));
+
     const unchanged = await publish({
       state: current.state,
       messages: current.messages,

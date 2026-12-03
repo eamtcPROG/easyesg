@@ -99,6 +99,7 @@ export {
   INVITED_ROLE,
   MEMBERSHIP_ROLE,
   MEMBERSHIP_STATUS,
+  administersOrganization,
   type InvitedRole,
   type MembershipRole,
   type MembershipStatus,
@@ -206,6 +207,7 @@ export {
   SUPPORT_REQUEST_STATUS_MIRRORS_MARK,
   SUPPORT_REQUEST_STATUS_MIRRORS_WIRE,
   isSupportRequestStatus,
+  marksFrom,
   type SupportRequestStatus,
 } from './support';
 /** One of a member's earlier requests, as `GET /account/support-requests` lists it on S-34. */

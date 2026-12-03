@@ -1,6 +1,6 @@
 'use client';
 
-import { API_OUTCOME, MEMBERSHIP_ROLE, type HelpArticleSummary } from '@easyesg/contracts';
+import { API_OUTCOME, administersOrganization, type HelpArticleSummary } from '@easyesg/contracts';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import { BUTTON_VARIANT, Button, Callout } from '@easyesg/ui';
 import { FormSelect, FormSummary, FormTextArea, FormTextField } from '@easyesg/ui/forms';
@@ -104,7 +104,7 @@ export function ContactForm({
   const [pending, startTransition] = useTransition();
   const [attached, setAttached] = useState<AttachedFiles>(NO_ATTACHED_FILES);
   // An Organization Administrator's alone to give (task 238); held apart from the fields so the draft never keeps it.
-  const mayGrantAccess = reader?.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR;
+  const mayGrantAccess = administersOrganization(reader?.role);
   const [granting, setGranting] = useState(startsGranting);
   const { control, handleSubmit, getValues, setValue, reset } = useForm<ContactFields>({
     mode: 'onTouched',

@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { commaSeparatedKeys } from '@api/contracts/types/comma-separated';
 import { FIELD_CHANGE_COUNTS, type FieldChangeCounts } from '@api/contracts/field-change-counts.port';
 import {
   ELEMENT_PRECISION,
@@ -18,6 +19,7 @@ import type { WordedRefusedInput, WordedRefusedValue } from '../models/refused-w
 import type { DisclosureModuleSummary, PresentedDisclosureStep } from '../models/wizard-step.model';
 import { ClearOutstandingNotice } from '../use-cases/clear-outstanding-notice.use-case';
 import type { FieldStanding } from '../domain/field-standing';
+import { FIELD_STANDINGS_LIMIT } from '../dto/field-standing.dto';
 import { MeterSavedAnswers } from '../use-cases/meter-saved-answers.use-case';
 import { ReadFieldStandings } from '../use-cases/read-field-standings.use-case';
 import { ReadWizardStep } from '../use-cases/read-wizard-step.use-case';
@@ -59,9 +61,16 @@ export class WizardService {
     return this.reads.modules({ ...query, locale: requestLocale() });
   }
 
-  /** Where each element asked stands in the report (task 235), read in the request's language as the steps are. */
-  fieldStandings(query: { readonly reportId: string; readonly elementKeys: readonly string[] }): Promise<FieldStanding[]> {
-    return this.standings.execute({ ...query, locale: requestLocale() });
+  /**
+   * Where each element asked stands in the report (task 235), read in the request's language as the steps are. The
+   * elements arrive as the query gave them, and are read here rather than in the controller (Stage 4's close review).
+   */
+  fieldStandings(query: { readonly reportId: string; readonly elements: unknown }): Promise<FieldStanding[]> {
+    return this.standings.execute({
+      reportId: query.reportId,
+      elementKeys: commaSeparatedKeys({ raw: query.elements, max: FIELD_STANDINGS_LIMIT }),
+      locale: requestLocale(),
+    });
   }
 
   async step(query: { readonly reportId: string; readonly module: string }): Promise<PresentedDisclosureStep> {
