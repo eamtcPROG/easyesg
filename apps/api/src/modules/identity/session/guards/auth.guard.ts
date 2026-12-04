@@ -15,10 +15,8 @@ import { ADMITS_ACCOUNT_IN_SETUP } from '../constants/account-setup-gate.constan
 import { ADMITS_PENDING_LEGAL_ACCEPTANCE } from '../constants/legal-acceptance-gate.constants';
 import { ADMITS_VISITOR } from '../constants/visitor-gate.constants';
 import type { AccessTokenVerifier } from '../interfaces/access-token-signer.interface';
-import type {
-  RequestIdentityStore,
-  SessionOrganizationRelease,
-} from '../interfaces/request-identity-store.interface';
+import type { RequestIdentityStore } from '../interfaces/request-identity-store.interface';
+import { REQUIRES_ACCOUNT } from '@api/modules/identity/membership/constants/membership.constants';
 import { judgeAdvisorEntry } from '@api/modules/core/advisor/domain/advisor-entry';
 import { ADVISOR_ENTRY } from '@api/modules/core/advisor/models/advisor-entry.model';
 import { AdvisorAccessRefusedError } from '@api/modules/core/advisor/errors/advisor.errors';
@@ -91,8 +89,12 @@ const BEARER = /^Bearer (.+)$/;
  * task-117 row). Where the session names an organization the account holds no membership in, the identity read brings
  * the account's paths into it through its firms, and `judgeAdvisorEntry` — the switch's own judge — decides: entered,
  * the request acts for the client with the carried role and the grant's entities, bound beside the organization by
- * `TenantTransactionGuard`; refused, the session's choice is cleared and this one request answers 403
- * `advisor-access-refused` with its standing, so a revocation reaches the firm at its next request (182/143). Judged
+ * `TenantTransactionGuard`; refused, every request that acts for an organization answers 403 `advisor-access-refused`
+ * with its standing and the client's name, so a revocation reaches the firm at its next request (182/143) — and at
+ * every one after it until the person chooses again (§12.5.6's task-267 row (5)): the session keeps naming the client,
+ * so the reason is not spent by whichever request happens first, a browser's poll or an autosave. A route that acts for
+ * no organization — `@RequiresAccount` and the kinds composing it, `@AdmitsVisitor` — is admitted as acting for none,
+ * which is how S-37 lists the memberships and the switch moves the session on. Judged
  * **before** `selectActiveMembership`, whose stale-preference fallback would otherwise land a one-firm member in the
  * firm silently. No activity is recorded inside a client: `last_active_at` is a membership's, and there is none.
  */
@@ -103,7 +105,6 @@ export class AuthGuard implements CanActivate {
     private readonly verifier: AccessTokenVerifier,
     private readonly store: RequestIdentityStore,
     private readonly activity: MemberActivityStore,
-    private readonly release: SessionOrganizationRelease,
     private readonly now: Clock,
   ) {}
 
@@ -171,8 +172,15 @@ export class AuthGuard implements CanActivate {
     if (preferred !== null && identity.entryPaths.length > 0) {
       const entry = judgeAdvisorEntry({ paths: identity.entryPaths, now });
       if (entry.kind === ADVISOR_ENTRY.REFUSED) {
-        await this.release.release({ sessionId, accountId: identity.accountId, organizationId: preferred });
-        throw new AdvisorAccessRefusedError(entry.standing);
+        if (!marked(REQUIRES_ACCOUNT) && !marked(ADMITS_VISITOR)) throw new AdvisorAccessRefusedError(entry);
+        // Acting for no organization: never the stale-preference fallback below, which would land a one-firm member in
+        // the firm while the session still names the client — S-37 is where they choose.
+        const ctx = requestContext();
+        if (ctx) {
+          ctx.actorId = identity.accountId;
+          ctx.sessionId = sessionId;
+        }
+        return true;
       }
       const ctx = requestContext();
       if (ctx) {

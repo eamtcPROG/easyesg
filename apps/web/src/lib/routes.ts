@@ -1,3 +1,4 @@
+import { refusalQuery, type AdvisorRefusal } from './advisor-refusal';
 import { PERIODS_FROM_PARAM, type PeriodsFrom } from './periods-from';
 
 /**
@@ -225,6 +226,13 @@ const isAcceptTermsAddress = (path: string): boolean =>
  */
 export const chooseOrganizationRoute = (returnTo?: string | null): string =>
   withQuery(ROUTES.CHOOSE_ORGANIZATION, returnTo ? `return=${encodeURIComponent(returnTo)}` : '');
+
+/**
+ * S-37 carrying why a firm's person was taken out of a client, and which (task 267) — never a `?return=`, since the
+ * address asked for was the client's. `lib/advisor-refusal.ts` writes the query and reads it back.
+ */
+export const advisorRefusalRoute = (refusal: AdvisorRefusal | null): string =>
+  withQuery(ROUTES.CHOOSE_ORGANIZATION, refusalQuery(refusal));
 
 /**
  * S-07's steps (task 35.1). **The module is in the path, not in a query or in React state** — UX-4

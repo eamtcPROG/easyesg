@@ -145,13 +145,21 @@ export class StaffScopeInvalidError extends DomainError {
  * Entry into a client refused (task 117.1; FR-199 AC-2 … AC-4, FR-191 AC-2, FR-197 AC-1; 182/147, §12.5.6's task-117
  * row). **It carries the standing as a problem extension**, as `invitation-not-acceptable` does, and a message per
  * standing, so each reads NFR-79's three parts in its own words. Raised by the switch, and by `AuthGuard` on the request
- * that finds a session inside a client it can no longer enter — after clearing the session's choice (182/143).
+ * that finds a session inside a client it can no longer enter — after clearing the session's choice (182/143). **Since
+ * task 267 it carries the client's name too**, as `organizationName` where a relationship copies one, so S-37 can name
+ * the client the person was taken out of (`design_spec.md` S-37; §12.5.6's task-267 row).
  */
 export class AdvisorAccessRefusedError extends DomainError {
   readonly problemType: ProblemTypeSlug = ProblemType.AdvisorAccessRefused;
   readonly status = 403;
 
-  constructor(readonly standing: AdvisorAccessStanding) {
-    super(`core.advisor.access_refused.${standing}`, undefined, { standing });
+  readonly standing: AdvisorAccessStanding;
+
+  constructor(refusal: { readonly standing: AdvisorAccessStanding; readonly clientName: string | null }) {
+    super(`core.advisor.access_refused.${refusal.standing}`, undefined, {
+      standing: refusal.standing,
+      ...(refusal.clientName === null ? {} : { organizationName: refusal.clientName }),
+    });
+    this.standing = refusal.standing;
   }
 }

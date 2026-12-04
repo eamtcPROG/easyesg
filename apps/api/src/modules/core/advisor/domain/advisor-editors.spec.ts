@@ -25,6 +25,7 @@ const member = (
       entityScope: over.entityScope ?? ['e-1'],
       expiresOn: over.expiresOn === undefined ? null : { date: over.expiresOn, timezone: ZONE },
       stateChangedAt: new Date('2026-11-01T00:00:00Z'),
+      clientName: 'Brutăria Lina',
     },
   },
 });

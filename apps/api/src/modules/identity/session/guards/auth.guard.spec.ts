@@ -12,11 +12,11 @@ import type { MemberActivityStore } from '../interfaces/member-activity-store.in
 import type {
   RequestIdentityStore,
   ResolvedRequestIdentity,
-  SessionOrganizationRelease,
 } from '../interfaces/request-identity-store.interface';
 import { AdvisorAccessRefusedError } from '@api/modules/core/advisor/errors/advisor.errors';
 import type { AdvisorEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
 import { runInRequestContext, type RequestContext } from '@api/infrastructure/persistence/request-context';
+import { REQUIRES_ACCOUNT } from '@api/modules/identity/membership/constants/membership.constants';
 import { AuthGuard } from './auth.guard';
 
 /** Records what the guard asked to record — the activity port's only behaviour a guard spec can observe. */
@@ -29,18 +29,6 @@ const recordingActivity = () => {
     },
   };
   return { store, recorded };
-};
-
-/** Records the sessions the guard asked to release — the release port's only behaviour a guard spec can observe. */
-const recordingRelease = () => {
-  const released: Parameters<SessionOrganizationRelease['release']>[0][] = [];
-  const port: SessionOrganizationRelease = {
-    release: (input) => {
-      released.push(input);
-      return Promise.resolve();
-    },
-  };
-  return { port, released };
 };
 
 /**
@@ -68,7 +56,7 @@ describe('AuthGuard — the setup gate (task 155)', () => {
       verify: () => Promise.resolve('01920000-0000-7000-8000-000000000001'),
     } as unknown as AccessTokenVerifier;
     const store: RequestIdentityStore = { resolve: () => Promise.resolve(resolved) };
-    return new AuthGuard(new Reflector(), verifier, store, recordingActivity().store, recordingRelease().port, () => now);
+    return new AuthGuard(new Reflector(), verifier, store, recordingActivity().store, () => now);
   };
 
   class Controller {}
@@ -143,7 +131,7 @@ describe('AuthGuard — the legal acceptance gate (task 195)', () => {
       verify: () => Promise.resolve('01920000-0000-7000-8000-000000000001'),
     } as unknown as AccessTokenVerifier;
     const store: RequestIdentityStore = { resolve: () => Promise.resolve(resolved) };
-    return new AuthGuard(new Reflector(), verifier, store, recordingActivity().store, recordingRelease().port, () => now);
+    return new AuthGuard(new Reflector(), verifier, store, recordingActivity().store, () => now);
   };
 
   class Controller {}
@@ -217,7 +205,7 @@ describe('AuthGuard — a route a visitor reaches (task 223)', () => {
       verify: () => Promise.resolve('01920000-0000-7000-8000-000000000001'),
     } as unknown as AccessTokenVerifier;
     const store: RequestIdentityStore = { resolve: () => Promise.resolve(resolved) };
-    return new AuthGuard(new Reflector(), verifier, store, recordingActivity().store, recordingRelease().port, () => now);
+    return new AuthGuard(new Reflector(), verifier, store, recordingActivity().store, () => now);
   };
 
   class Controller {}
@@ -291,7 +279,6 @@ describe('AuthGuard — the member’s last activity', () => {
       { verify: () => Promise.resolve('01920000-0000-7000-8000-000000000001') },
       { resolve: () => Promise.resolve(resolved) },
       activity.store,
-      recordingRelease().port,
       () => now,
     );
     const context = {
@@ -340,7 +327,7 @@ describe('AuthGuard — the member’s last activity', () => {
 /**
  * Task 117.1: a session inside a client entered through a firm, judged on every request (FR-199, FR-197; §12.5.6's
  * task-117 row). The judgement itself is `advisor-entry.spec.ts`'s; what is here is what the guard does with it — the
- * context an entry writes, the release and the refusal, and that neither records activity — and that a membership in
+ * context an entry writes, the refusal and what a refused session may still reach, and that neither records activity — and that a membership in
  * hand is never asked about a relationship.
  */
 describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
@@ -362,6 +349,7 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
       entityScope: ['entity-a'],
       expiresOn: null,
       stateChangedAt: new Date('2026-11-01T00:00:00Z'),
+      clientName: 'Brutăria Lina',
       ...over,
     },
   });
@@ -377,19 +365,25 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
     entryPaths,
   });
 
-  const run = async (resolved: ResolvedRequestIdentity) => {
+  /** A handler carrying `marks`' metadata, as a route's decorators would set it. */
+  const handlerMarked = (marks: readonly string[]) => {
+    const handler = () => undefined;
+    for (const mark of marks) Reflect.defineMetadata(mark, true, handler);
+    return handler;
+  };
+
+  const run = async (resolved: ResolvedRequestIdentity, marks: readonly string[] = []) => {
     const activity = recordingActivity();
-    const release = recordingRelease();
     const guard = new AuthGuard(
       new Reflector(),
       { verify: () => Promise.resolve('session-1') },
       { resolve: () => Promise.resolve(resolved) },
       activity.store,
-      release.port,
       () => now,
     );
+    const handler = handlerMarked(marks);
     const context = {
-      getHandler: () => () => undefined,
+      getHandler: () => handler,
       getClass: () => class {},
       switchToHttp: () => ({ getRequest: () => ({ header: () => 'Bearer token' }) }),
     } as unknown as ExecutionContext;
@@ -397,11 +391,11 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
     const outcome = await runInRequestContext(ctx, () =>
       guard.canActivate(context).catch((error: unknown) => error),
     );
-    return { outcome, ctx, recorded: activity.recorded, released: release.released };
+    return { outcome, ctx, recorded: activity.recorded };
   };
 
   it('acts for the client with the carried role and the grant’s entities, recording no activity', async () => {
-    const { outcome, ctx, recorded, released } = await run(identity([path()]));
+    const { outcome, ctx, recorded } = await run(identity([path()]));
 
     expect(outcome).toBe(true);
     expect(ctx).toEqual({
@@ -414,19 +408,34 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
       entityScope: ['entity-a'],
     });
     expect(recorded).toEqual([]);
-    expect(released).toEqual([]);
   });
 
-  /** 182/143: the next request after a revocation refuses, and the session no longer names the client. */
-  it('releases the session and refuses with the standing where the relationship has closed', async () => {
-    const { outcome, ctx, recorded, released } = await run(identity([path({ state: 'revoked' })]));
+  /** 182/143 and task 267 row (5): a route acting for an organization is refused, each time the session asks. */
+  it('refuses with the standing and the client’s name where the relationship has closed', async () => {
+    const { outcome, ctx, recorded } = await run(identity([path({ state: 'revoked' })]));
 
     expect(outcome).toBeInstanceOf(AdvisorAccessRefusedError);
-    expect(outcome).toMatchObject({ status: 403, standing: 'revoked' });
-    expect(released).toEqual([
-      { sessionId: 'session-1', accountId: 'account-1', organizationId: 'organization-client' },
-    ]);
+    expect(outcome).toMatchObject({
+      status: 403,
+      standing: 'revoked',
+      extensions: { standing: 'revoked', organizationName: 'Brutăria Lina' },
+    });
     expect(ctx.organizationId).toBeUndefined();
+    expect(recorded).toEqual([]);
+  });
+
+  /**
+   * Task 267 row (5): S-37's list and the switch act for no organization, so a refused session reaches them — acting for
+   * none, never landing in the firm by the stale-preference fallback while the session still names the client.
+   */
+  it.each([
+    ['an account route', [REQUIRES_ACCOUNT]],
+    ['a visitor route', [ADMITS_VISITOR]],
+  ])('admits %s as acting for no organization where the relationship has closed', async (_kind, marks) => {
+    const { outcome, ctx, recorded } = await run(identity([path({ state: 'revoked' })]), marks);
+
+    expect(outcome).toBe(true);
+    expect(ctx).toEqual({ correlationId: 'c-1', locale: 'ro', actorId: 'account-1', sessionId: 'session-1' });
     expect(recorded).toEqual([]);
   });
 
@@ -435,11 +444,10 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
    * answered it: with no paths in hand the guard lands in the firm, which is the direct member's ordinary case.
    */
   it('falls back to the membership only where the account holds no path into the preferred organization', async () => {
-    const { outcome, ctx, released } = await run(identity([]));
+    const { outcome, ctx } = await run(identity([]));
 
     expect(outcome).toBe(true);
     expect(ctx).toMatchObject({ organizationId: 'organization-firm', role: 'editor' });
     expect(ctx.entityScope).toBeUndefined();
-    expect(released).toEqual([]);
   });
 });

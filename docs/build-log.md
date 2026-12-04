@@ -38729,3 +38729,202 @@ tree as committed.
 
 Both reds in the stack suites were the new category reaching a place it is meant to reach, which an older assertion
 had not foreseen. Neither was a product defect.
+
+## Task 267 — The reason an advisor session was refused, shown on S-37 · 2026-12-04
+
+Appended by Stage 5's specification review at task 121's close, which found FR-197 AC-2 and AC-3 built at the api
+alone: task 117 refuses a firm's request inside a client it may no longer enter, and clears the session's choice, but
+the web read that refusal only on an explicit switch, so a firm's person reloading inside a revoked client met a
+generic error and S-37 said nothing.
+
+### What landed
+
+- **The api names the client in the refusal.** `judgeAdvisorEntry`'s refused arm carries `clientName`, the latest
+  relationship's copy of the client's name, read with the rest of the relationship now that `AdvisorEntryPath` picks
+  `clientName`. `AdvisorAccessRefusedError` takes the refusal whole and sends it as the problem's `organizationName`
+  extension beside `standing`, absent where no relationship copies a name. The switch's 403 documents it, so the contract
+  moved by one description.
+- **`@easyesg/contracts`**: `ADVISOR_ACCESS_STANDING` with `isAdvisorAccessStanding`, and `AdvisorAccessRefused` in
+  `PROBLEM_TYPE`.
+- **The web's api client sends the reader to S-37**, a third redirect beside the ended session and the acceptance owed:
+  any request that carried the bearer and is refused `advisor-access-refused` goes to
+  `/choose-organization?refused=<standing>&client=<name>`. `lib/advisor-refusal.ts` reads the problem, writes the query
+  and reads it back; `server/session/advisor-refusal-redirect.ts` sends.
+- **The switch keeps its own refusal**: `switchingApi.put`, a fourth request context, hands that one refusal back and
+  still redirects an ended session or an acceptance owed. The switcher, S-37's choice and `resumeSession` use it.
+- **S-37** draws a three-part Callout above the list for each of the six standings, named or not, in three locales. With
+  a reason it renders where §4.3's branch would open S-05, and its subtitle drops *several*. `tools/choice-arrival.ts`
+  holds that rule.
+
+### Decisions taken in the build, and why
+
+The task met one question, put to the project owner before any code: S-37's spec names the client, and nothing could
+read the name after the refusal. The owner chose to have the api add the name and the address carry it, over naming no
+client and over keeping the refusal on the session row (§12.5.6's task-267 row (1)). The other three decisions sit in
+that row as (2) to (4):
+- the switch is exempt, which is a named client rather than a path check, so the exemption is visible at its callers;
+- with a reason S-37 renders over S-05, because FR-197 AC-3 says the reader lands there;
+- the standing is mirrored by hand, because a problem's extension has no schema to generate from.
+
+**Found by the spec rather than by reading:** the first cut of `switchingApi` lost the session-ended and acceptance
+redirects too, because both arms tested `context === Ambient`. The spec written for the switch's ended session failed,
+and both arms now read `answersEndings`, which admits the switch.
+
+Not done: `resumeSession`, restoring a client the firm no longer reaches after re-authentication, still ignores the
+switch's answer as it always has, so the reader meets what the session resolves to rather than S-37's reason: the
+refused switch leaves the new session naming no client, and the guard has nothing to refuse. It is task 92's behaviour,
+left as it was and not exercised here.
+
+### Reshaped at the Stage's close, by the owner's two answers
+
+Stage 5's specification review found the first cut short of FR-197 AC-3: `AuthGuard` released the session on the
+request that met the refusal, so the reason could be told once — and a browser's own request through the pass-through
+(the band's sixty-second unread-count poll, an autosave) spent it silently, the next page landing on S-37 or S-05 with no
+reason. The owner chose **the api stops releasing** over a cookie the pass-through would set, over each browser fetcher
+navigating itself and over a deferral (§12.5.6's task-267 row (5), amending 182/143, UC-203 step 3 and FR-197's AC-3):
+- `AuthGuard` writes nothing on a refusal. A route acting for an organization answers `advisor-access-refused` on every
+  request; a `@RequiresAccount` or `@AdmitsVisitor` route is admitted as acting for none, **never through
+  `selectActiveMembership`'s stale-preference fallback**, which would have landed a one-firm member in the firm while
+  the session still named the client. `SESSION_ORGANIZATION_RELEASE`, its adapter and its provider are deleted.
+- The web's frame had one read acting for an organization on every page, the support-access banners; they now read
+  only where a membership is active, or S-37 would have sent itself to S-37. The band's other organization-scoped parts
+  were already drawn only where one is.
+
+The same review found S-37's spec offering *ask the client again from S-41* with nothing built. The owner chose a control
+for a firm's administrator (row (6)). It is **a button, not a link**: S-41 acts for the firm, and a refused session acts for
+none until it chooses, so a link would be refused straight back to S-37. *Send a new request* runs S-37's own choice for
+the one firm the reader administers with S-41 as the way on (`askAgainFrom`, `ask-again.tsx`); anyone else, and an
+administrator of two firms the refusal cannot tell apart, keeps the sentence. The administrator's *what now* is its own
+copy, `nextAdministrator`, since the first cut told that administrator to ask their administrator.
+
+The reviews' other findings, fixed: row (1) said the latest relationship's name where the code takes the latest that
+holds one; FR-197's refusals and FR-199's refusal members did not mention `organizationName`; S-37's *Entry points*
+contradicted the amendment; *Delivered* is not one of §2.8's four status words, and was on eight rows across two parts
+(now *Built — delivered*); the Romanian *revoked* consequence dropped *and have been taken out of it*; two docblocks
+counted callers outside their file; `REFUSAL_PARAM` was exported with no reader outside its file; S-37's section decided
+the `?return=` rule inline beside its sibling in `tools/` (now `choiceReturn`, with a spec); and two Stage fixtures took
+adjacent same-typed strings (`read-board.use-case.spec.ts`, `clients-member.spec.tsx`).
+
+### Tests added
+
+- `lib/advisor-refusal.spec.ts`: recognised by type, read without casting, the query's round trip with an encoded name,
+  and an edited address read as no reason or no name, the name cut to 200 characters.
+- `api-client.spec.ts`: a read, a list, a write and §4.3's branch all sent to S-37 with standing and name; an unknown
+  standing sent with no reason; the switch handed its refusal; the switch still sent to sign in on an ended session.
+- `choice-arrival.spec.ts`: S-37 over S-05 only with a reason, never over the account's own answers.
+- api: the judge's name taken from the latest relationship that copies one and null where none does; the guard's and
+  the switch's refusals carrying `organizationName`, and none sent rather than an empty one.
+- `e2e/web/advisor-access.spec.ts`: the firm's administrator enters the client from S-40 before the change and the
+  revocation; after the revocation a `fetch` through the pass-through is refused 403 first, as the poll would be, and the
+  firm's reload still lands on S-37 with `refused=revoked`, the Callout naming the company and the firm the one
+  organization left; *Send a new request* chooses the firm and opens S-41.
+- At the Stage's close: `auth.guard.spec.ts` — a refused session refused on an organization's route, admitted acting for
+  none on an account route and a visitor route; `test/advisor-entry.e2e-spec.ts` — the refusal repeated after expiry and
+  after revocation with `organizationName`, the unread count refused too, `GET /memberships` marking nothing active, and
+  the switch to the firm ending it; `advisor-refusal.spec.ts` — all six wire literals read and round-tripped;
+  `choice-arrival.spec.ts` — `choiceReturn` and `askAgainFrom`; the switcher's and S-37's actions, each mocking
+  `switchingApi` alone, so a switch moved back onto `api` fails.
+
+### Verified
+
+| Run | Result |
+| --- | --- |
+| `pnpm --filter @easyesg/api test` (identity, advisor, infrastructure), before the cold run | 125 suites, 1,088 tests |
+| `pnpm --filter @easyesg/web test`, before the cold run | 294 files, 2,594 tests |
+| `pnpm --filter @easyesg/api test:e2e test/advisor-entry.e2e-spec.ts` | 14 of 14, no unhandled rejection |
+| `pnpm e2e:web advisor-access --project identity` | 1 of 1, 24.4 s, no browser console error |
+| `pnpm lint`, both typechecks, `pnpm docs:check` | green; 48 claims, after the `'use client'` count moved 300 → 301 |
+| `pnpm gates:clean`, the Stage's cold run over the final tree | every gate green — the table in *Stage 5 closes* below |
+
+### Skills read against the diff
+
+- `vercel-react-best-practices`: the section and the Callout are Server Components. The section adds the search params to
+  its existing `Promise.all` rather than awaiting them apart (`async-parallel`), and the Callout reads its own translator.
+  The support-access banners now await the membership before their read — a deliberate sequence, and no round trip,
+  since `readMemberships` is the per-request cache the global tier fills (`server-cache-react`). `ask-again.tsx` is the
+  one client component, `OrganizationChoices`' shape: one `useTransition`, one refusal notice.
+- `one-idea-per-file`: the arrival rule moved out of the section into `tools/` with a spec (`pure-extract-with-spec`).
+- `one-kind-per-folder`: `choice/components/` and `choice/tools/` stay files only.
+
+## Stage 5 closes · 2026-12-04
+
+**Stage 5 — Advisor domain — is empty, and closes with task 267.** Its rows were tasks 116 … 119 and 121, the advisor
+domain's two sides, and 267, which this Stage's own specification review appended at task 121's close. Task 120, the
+advisor plan, is billing's and sits in Stage 9.
+
+**The Stage diff** runs from `5d922d2c`, the commit that ended Stage 4 (task 263's), to the commit carrying this entry,
+task 267's (`git log --grep '^Task 267'`). The next Stage's diff starts there. It covers five commits before that one
+(`e9e3f8d2` … `8b902f0a`, tasks 116 … 121) and task 267 with this close, about 380 files.
+
+**The order was Stage 4's, with one restart**: the three reviews, then the owner's two answers and every fix, then one
+`pnpm gates:clean` over the final tree. A first cold run started beside the reviews was stopped once the answers changed
+`AuthGuard`, because its e2e suites would have run over a tree being edited; it had passed every gate up to
+`boundaries:prove` and proves nothing now.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+- **`spec-review` — five findings, and a recommendation not to close.**
+  1. FR-197 AC-3 unmet for the browser: the guard released the session on the first refused request, so a request
+     through the pass-through — the band's poll, an autosave — spent the reason silently.
+  2. S-37's *ask the client again from S-41* had nothing built, and the *what now* told a firm's administrator to ask
+     their administrator.
+  3. Row (1) said the latest relationship's name where the code takes the latest that holds one.
+  4. FR-197's refusals and FR-199's refusal members omitted `organizationName`.
+  5. *Delivered* is not one of §2.8's four status words, on eight rows.
+
+  Its notes: the Stage close was claimed in `task.md` and here before this entry existed (now true), and S-37's
+  *Entry points* contradicted the amendment.
+- **`gate-integrity-review` — three checks that would not fail on their subject.**
+  1. Nothing held the switcher and S-37's choice to `switchingApi`.
+  2. Only `revoked` was tested against the wire.
+  3. The api e2e did not assert `organizationName`.
+- **`convention-review` — four findings.** It read the whole of `apps/web/CLAUDE.md`, `packages/ui/CLAUDE.md`, both
+  folder and file skills, and `apps/api/CLAUDE.md`'s current state, commands, pipeline and contract sections, searching
+  the rest; `apps/admin/CLAUDE.md` it did not open, the Stage touching the console at one label file and one key.
+  1. Two new docblocks counted callers outside their file.
+  2. `REFUSAL_PARAM` was exported with no reader outside its file.
+  3. S-37's section decided the `?return=` rule inline, its sibling decision in `tools/`.
+  4. Two Stage fixtures took adjacent same-typed strings (tasks 118, 119).
+
+  Outside its rules it noted the browser gap (spec finding 1's), `observingApi`'s readers sent to S-37, a seventh copy of
+  *the first value of a search param*, the organization name's 200-character bound restated without a shared constant
+  and cut by UTF-16 unit, `switchingApi.put` accepting any path, and the Romanian *revoked* consequence missing a clause.
+
+### What was done with them
+
+**The owner's two answers** (AskUserQuestion, one batch):
+- **Spec finding 1: the api stops releasing** — chosen over the recommended cookie the pass-through would set, over each
+  browser fetcher navigating, and over a deferral. §12.5.6's task-267 row (5), amending 182/143, the task-117 row,
+  UC-203 step 3 and FR-197; the build is task 267's entry above.
+- **Spec finding 2: a control for a firm's administrator**, the recommended option. Row (6): a button choosing the firm
+  and opening S-41, since a link would be refused back.
+
+**Fixed**: spec findings 3 … 5 and both notes; gate findings 1 … 3, each made to fail on its subject (the two action
+specs mock `switchingApi` alone, the six literals are read and round-tripped, and the e2e asserts the name); convention
+findings 1 … 4; and, outside its rules, the Romanian clause. `observingApi`'s readers needed nothing: under row (5) the
+three of them read only routes acting for no organization, which a refused session reaches.
+
+**Declined, each with its reason**
+- **The seventh copy of a search param's first value**, the **200-character bound's shared constant** and
+  **`switchingApi.put`'s path** — peripheral, recorded rather than fixed in passing (root `CLAUDE.md`, *Where effort
+  goes*). The UTF-16 cut can split a surrogate pair only in a name past 200 characters, which FR-13 refuses at founding.
+
+### Verified
+
+**`pnpm gates:clean` over the final tree: green on its first full run** (log ends `exit=0`).
+
+| Gate | Result |
+| --- | --- |
+| `lint`, `eslint:prove`, `typecheck`, `image:check`, `docs:check` (48 claims) | green |
+| `test:coverage` | api 440 suites, 3,440 tests · web 294 files, 2,594 tests · admin 68 files, 520 tests · packages 109 files, 1,131 tests; NFR-88's floors held |
+| `boundaries`, `boundaries:prove`, `build`, `openapi:check`, `events:check`, `facade:check`, `routes:check` | green |
+| `migrations:check` | green, both stacks |
+| `pnpm e2e` | 107 suites, 2,908 tests |
+| `pnpm e2e:worker` | 29 tests, the worker's boot proof among them |
+| `pnpm e2e:web` | 456 of 456 in 15.8 min — identity, expansion and admin projects |
+
+The log carries no unhandled rejection, no Nest dependency warning and no page error. Its one `ERROR` line is
+`schedule-ticker.service.spec.ts`'s own injected *connection lost*, which that spec asserts.
+
+**Nothing from a close survived to this Stage's end** to record against the per-close rule: every finding above was a
+review's, none a gate's.

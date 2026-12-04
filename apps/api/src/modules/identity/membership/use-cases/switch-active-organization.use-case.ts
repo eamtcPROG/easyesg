@@ -53,7 +53,7 @@ export class SwitchActiveOrganization {
     if (paths.length === 0) throw new MembershipNotHeldError();
 
     const entry = judgeAdvisorEntry({ paths, now: this.now() });
-    if (entry.kind === ADVISOR_ENTRY.REFUSED) throw new AdvisorAccessRefusedError(entry.standing);
+    if (entry.kind === ADVISOR_ENTRY.REFUSED) throw new AdvisorAccessRefusedError(entry);
 
     const entered = await this.store.pointSessionAtClient({
       sessionId: command.sessionId,

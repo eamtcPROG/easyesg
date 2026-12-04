@@ -20,6 +20,7 @@ const path = (overrides: Partial<AdvisorClientPath> & { state?: AdvisorClientPat
       entityScope: ['e1'],
       expiresOn: null,
       stateChangedAt: new Date('2026-11-01T09:00:00.000Z'),
+      clientName: 'Brutăria Lina',
     },
     ...rest,
   };

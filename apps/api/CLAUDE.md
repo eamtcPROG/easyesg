@@ -261,8 +261,12 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   account's paths through its firms, and `AuthGuard` judges a session naming an organization it holds no membership in on
   every request, by the switch's own judge, `domain/advisor-entry.ts` — entered, the request acts for the client with the
   firm role carried (an administrator's as `editor`) and the grant's entities bound as `app.current_entities`; refused,
-  the session's choice is cleared through `SESSION_ORGANIZATION_RELEASE` and that request answers 403
-  `advisor-access-refused` with its `standing`. The paths are read in the identity read's own transaction, under two
+  every request acting for an organization answers 403 `advisor-access-refused` with its `standing` — and since task 267
+  `organizationName`, the client's name as the relationships copy it, which S-37 words and nothing else can read once
+  entry is refused. **Since task 267 nothing is cleared** (§12.5.6's task-267 row (5)): the session keeps naming the
+  client and the refusal repeats until the person switches, while a `@RequiresAccount` or `@AdmitsVisitor` route is
+  admitted as acting for no organization — never through the stale-preference fallback — which is how S-37 lists and the
+  switch moves on. The paths are read in the identity read's own transaction, under two
   policies that hold only while no organization is bound (`org_relationship_member_select`,
   `advisor_staff_scope_self_select`). **The grant's entities are the database's** — see "The entity dimension" under
   Tenancy. **Since task 118 the firm's workspace** (§12.5.6's task-118 row): `GET /memberships` lists beside the

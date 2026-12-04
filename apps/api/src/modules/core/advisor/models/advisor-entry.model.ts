@@ -13,7 +13,7 @@ export interface AdvisorEntryPath {
   readonly firmRole: MembershipRole;
   /** Whether the person's staff scope names the client. The firm's administrator is bound by none (182/144). */
   readonly inStaffScope: boolean;
-  readonly relationship: Pick<AdvisorRelationship, 'state' | 'entityScope' | 'expiresOn' | 'stateChangedAt'>;
+  readonly relationship: Pick<AdvisorRelationship, 'state' | 'entityScope' | 'expiresOn' | 'stateChangedAt' | 'clientName'>;
 }
 
 /**
@@ -61,4 +61,13 @@ export type AdvisorEntry =
       /** The entities the request may reach: the union of the usable paths' grants, sorted, possibly empty. */
       readonly entityScope: readonly string[];
     }
-  | { readonly kind: typeof ADVISOR_ENTRY.REFUSED; readonly standing: AdvisorAccessStanding };
+  | {
+      readonly kind: typeof ADVISOR_ENTRY.REFUSED;
+      readonly standing: AdvisorAccessStanding;
+      /**
+       * The client's name as the latest of its relationships copies it, or null where none does (task 267; S-37) — for
+       * the refusal to name the client the person was taken out of, since nothing of the client's is theirs to read once
+       * entry is refused.
+       */
+      readonly clientName: string | null;
+    };

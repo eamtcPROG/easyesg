@@ -37,7 +37,7 @@ non-modal panel at the window's end, every entry worded by the api, opened from 
 and S-15's attribution line for an editor or the administrator (`features/history/`'s `HistoryScope` decides) — S-27 profile,
 languages and notification preferences, S-28 credentials — both since 24 Sep 2026 under the account
 layout's rail, as their artboards draw them, rather than the workspace band — S-35 organization unavailable, S-36
-complete your account, S-37 choose organization, S-38 unsubscribe from an email, S-49 the review of a migrated report since task 67.20 — the move, the fields it touches by label, and the Organization Administrator's two decisions, the put-back behind its consequence dialogue, opened from a breaking run's notice and from S-06's status cell —, S-43 accept the terms since task 195 —
+complete your account, S-37 choose organization — since task 267 saying why a firm's person was taken out of a client —, S-38 unsubscribe from an email, S-49 the review of a migrated report since task 67.20 — the move, the fields it touches by label, and the Organization Administrator's two decisions, the put-back behind its consequence dialogue, opened from a breaking run's notice and from S-06's status cell —, S-43 accept the terms since task 195 —
 the documents owed with their standing and the acceptance S-01's register step carries too, a required checkbox; S-29 the marketing home since task 74.3 — eight bands over the `--content-max` measure, the hero's and the answering band's pictures drawn by the wizard's own inventory components, read-only and `inert`, the eleven Basic sections named as the exported report names them (`reportModules`), and no pricing section until task 222 — **the one page the build prerenders**, per locale, revalidated hourly (task 74.4), its canonical beside its alternates in the `Link` header (task 74.5); S-30 the legal set since task 75 — the cookie policy, and the terms and the
 privacy notice naming the platform operator A-21 keeps, each with its standing — approved by counsel, and no longer marked provisional, since task 226 — its contents docked beside the text at `wide` and kept in view; S-32, S-33 and S-34 the help
 centre since task 77 — the library by topic, narrowed on the server by a GET form's topic and words, an article in the reader's language
@@ -194,6 +194,17 @@ a reader and never which step they see; and **on S-02's path the password step i
 challenge's shape), because that account has no session until the password is set — **inside
 `(session-issuing)`**, because completing it issues one, so UX-136's layout turns away a reader who
 already holds a session. (Under a segment outside the group a signed-in reader could replace their session.) `route-access.spec.ts` compares that group's first segments with `SESSION_ISSUING_SEGMENTS`, which is why the step lives under `register` rather than a new segment.
+
+**A firm's person taken out of a client** (task 267; §12.5.6's task-267 row). The api client's third redirect, beside
+the ended session and the acceptance owed: a request carrying the bearer that is refused `advisor-access-refused` sends
+the reader to S-37 with `?refused=<standing>&client=<name>` (`lib/advisor-refusal.ts` writes and reads both, `server/session/advisor-refusal-redirect.ts`
+sends), and with a reason S-37 renders over S-05 too. **The switch is the exception**: its refusal moves nothing and is
+answered where it was asked, so `PUT /session/organization` goes through `switchingApi` — today the switcher, S-37's
+choice and `resumeSession` — which hands that one refusal back. A new caller of the switch uses it too. **The api keeps
+refusing until the reader chooses** (row (5)), so **nothing S-37 renders may read an organization's data**: the band draws
+its organization-scoped parts only where a membership is active, and the support-access banners read only then — a new
+read in the `(app)` frame follows the same rule, or S-37 sends itself to S-37. A firm's administrator is offered
+*Send a new request* there (row (6)), which chooses the firm and opens S-41 — never a link, S-41 acting for the firm.
 
 **An account owing an acceptance of the terms** (task 195; §12.5.6's task-195 row (2)). **The web learns it from the
 api's refusal and from nowhere else** — `legal-acceptance-required`, read by `lib/legal-acceptance-standing.ts` — and the
@@ -947,7 +958,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **300 files here are Client Components**, so the three
+  **301 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

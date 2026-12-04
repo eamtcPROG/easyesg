@@ -607,7 +607,51 @@
       "unreachable": {
         "title": "Your choice did not reach EasyESG",
         "body": "The organisation you chose could not be opened, so nothing has changed. Try again in a moment."
-      }
+      },
+      "subtitleAfterRefusal": "Choose the organisation you are working in for this session; you can change it at any time from “Active organisation”, in the header or in the menu.",
+      "refused": {
+        "revoked": {
+          "named": "Your firm’s access to {client} has been withdrawn",
+          "unnamed": "Your firm’s access to this client has been withdrawn",
+          "consequence": "The organisation withdrew it, so you can no longer work in its account and have been taken out of it. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. To work together again, your firm’s administrator can send a new request.",
+          "nextAdministrator": "Choose another organisation below, or send the client a new request from your firm."
+        },
+        "expired": {
+          "named": "Your firm’s access to {client} has run out",
+          "unnamed": "Your firm’s access to this client has run out",
+          "consequence": "The last day of the access the organisation gave your firm has passed, so you can no longer work in its account. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. To work together again, your firm’s administrator can send a new request.",
+          "nextAdministrator": "Choose another organisation below, or send the client a new request from your firm."
+        },
+        "ended": {
+          "named": "Your firm’s engagement with {client} has ended",
+          "unnamed": "Your firm’s engagement with this client has ended",
+          "consequence": "Your firm ended it, so you can no longer work in the organisation’s account. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. To work together again, your firm’s administrator can send a new request.",
+          "nextAdministrator": "Choose another organisation below, or send the client a new request from your firm."
+        },
+        "declined": {
+          "named": "{client} declined your firm’s request",
+          "unnamed": "The client declined your firm’s request",
+          "consequence": "Without access granted, you cannot work in the organisation’s account. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. If you still need access, your firm’s administrator can send a new request.",
+          "nextAdministrator": "Choose another organisation below. If you still need access, send the client a new request from your firm."
+        },
+        "pending": {
+          "named": "{client} has not yet answered your firm’s request",
+          "unnamed": "The client has not yet answered your firm’s request",
+          "consequence": "Until the organisation grants access, you cannot work in its account. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. You can enter once access is granted."
+        },
+        "outside_staff_scope": {
+          "named": "{client} is not among your clients",
+          "unnamed": "This client is not among your clients",
+          "consequence": "Your firm’s administrator has not given you access to this organisation, so you cannot work in its account. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below, or ask your firm’s administrator to add it to your list of clients."
+        }
+      },
+      "askAgain": "Send a new request"
     },
     "create": {
       "title": "Set up your organisation",

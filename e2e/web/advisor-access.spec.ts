@@ -19,7 +19,9 @@ import {
  *
  * What it proves that the unit specs cannot: that the code the dialogue shows once is the code the api spends, that a
  * request by code lands on the issuing company's S-16 naming the person who sent it, that a grant's people able to
- * enter are read from inside the firm, and that the revocation takes the entry off the region.
+ * enter are read from inside the firm, and that the revocation takes the entry off the region — and, since task 267,
+ * that the firm's person inside the client at that moment lands on S-37 at their next page, signed in, told why and
+ * which client, a browser's request in between spending nothing, and is offered the request again (FR-197 AC-2, AC-3).
  */
 const RUN_PREFIX = `e2e-web-advisor-${process.pid}-${Date.now()}`;
 const addressFor = (label: string) => `${RUN_PREFIX}-${label}@example.md`;
@@ -59,11 +61,12 @@ async function signIn(page: Page, input: { email: string; landing: string }): Pr
 
 const advisorRegion = (page: Page) => page.getByRole('region', { name: 'Acces pentru consultanți' });
 
-test('a company gives a firm a code, then grants, changes and revokes its access (task 119)', async ({ page, browser }) => {
+test('a company gives a firm a code, then grants, changes and revokes its access (tasks 119, 267)', async ({ page, browser }) => {
   // The company: its administrator, one entity with a report.
   const companyEmail = addressFor('company');
   await registerAndVerify(page, { email: companyEmail, given: 'Ana', family: 'Popescu' });
-  const companyId = await grantMembership({ email: companyEmail, organizationName: `${RUN_PREFIX} Brutăria` });
+  const companyName = `${RUN_PREFIX} Brutăria`;
+  const companyId = await grantMembership({ email: companyEmail, organizationName: companyName });
   organizations.push(companyId);
   const entityName = `${RUN_PREFIX} Brutăria Nord`;
   await seedReport({ organizationId: companyId, name: entityName });
@@ -99,7 +102,6 @@ test('a company gives a firm a code, then grants, changes and revokes its access
   await firmPage.getByLabel('Codul de acces al clientului').fill(code.toLowerCase());
   await firmPage.getByRole('button', { name: 'Trimiteți cererea' }).click();
   await expect(firmPage.getByText('Dacă codul este valabil', { exact: false })).toBeVisible();
-  await firmContext.close();
 
   // 119.1 — the request is on the company's S-16, naming who asked; the picker starts empty.
   await page.reload();
@@ -120,6 +122,11 @@ test('a company gives a firm a code, then grants, changes and revokes its access
   await expect(entry.getByText('Fără dată de încheiere')).toBeVisible();
   await expect(entry.getByRole('definition').filter({ hasText: 'Mara Ciobanu' })).toBeVisible();
 
+  // 267 — the firm's administrator enters the client from the roster, and is working in it when the grant changes.
+  await firmPage.goto('/clients');
+  await firmPage.getByRole('button', { name: `Intrați în ${companyName}` }).click();
+  await firmPage.waitForURL('**/home');
+
   // 119.4 — the change starts from the grant in force.
   await entry.getByRole('button', { name: `Mai multe pentru ${firmName}` }).click();
   await page.getByRole('menuitem', { name: 'Modificați accesul…' }).click();
@@ -136,4 +143,24 @@ test('a company gives a firm a code, then grants, changes and revokes its access
   await page.getByRole('button', { name: 'Retrageți accesul', exact: true }).click();
   await expect(region.getByText(`Accesul firmei ${firmName} a fost retras`)).toBeVisible();
   await expect(region.getByRole('listitem').filter({ hasText: firmName })).toHaveCount(0);
+
+  // 267 row (5) — a browser's own request meets the refusal first, through the pass-through, as the band's poll would;
+  // it spends nothing, so the page that follows still says why.
+  const polled = await firmPage.evaluate(async () => (await fetch('/api/v1/notifications/unread-count')).status);
+  expect(polled).toBe(403);
+
+  // 267 — the firm's next page lands on S-37, signed in, with the reason naming the client; the firm is the one
+  // organization left to choose.
+  await firmPage.reload();
+  await firmPage.waitForURL(/\/choose-organization\?refused=revoked&client=/u);
+  await expect(firmPage.getByText(`Accesul firmei dumneavoastră la ${companyName} a fost retras`)).toBeVisible();
+  await expect(firmPage.getByText('nu mai puteți lucra în contul ei', { exact: false })).toBeVisible();
+  const choices = firmPage.getByRole('list', { name: 'Organizațiile dumneavoastră' }).getByRole('listitem');
+  await expect(choices).toHaveCount(1);
+
+  // 267 row (6) — the firm's administrator is offered the request itself, which chooses the firm and opens S-41.
+  await firmPage.getByRole('button', { name: 'Trimiteți o cerere nouă' }).click();
+  await firmPage.waitForURL(/\/clients\/request$/u);
+  await expect(firmPage.getByRole('radio', { name: 'Un cod de acces' })).toBeVisible();
+  await firmContext.close();
 });

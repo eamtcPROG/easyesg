@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { API_OUTCOME, mapOutcome, type ApiOutcome } from '@/lib/api-outcome';
 import { APP_LAYOUT_PATH } from '@/lib/revalidate-paths';
 import { ROUTES } from '@/lib/routes';
-import { api } from '@/server/api/api-client';
+import { api, switchingApi } from '@/server/api/api-client';
 import { isPermissionRefusal } from '@/server/data/tenant-read';
 import { PROBE_SHAPE, switchLanding, type SwitchLanding } from '../tools/switch-landing';
 
@@ -35,7 +35,7 @@ export async function switchOrganizationAction(command: {
   /** The address switched on, without its locale — `switchLanding`'s input. */
   readonly from: string;
 }): Promise<ApiOutcome<{ readonly href: string }>> {
-  const outcome = await api.put<SwitchActiveOrganizationRequest, undefined>('/session/organization', {
+  const outcome = await switchingApi.put<SwitchActiveOrganizationRequest, undefined>('/session/organization', {
     organizationId: command.organizationId,
   });
   if (outcome.status !== API_OUTCOME.Ok) return outcome;

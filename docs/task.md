@@ -1,7 +1,7 @@
 # Tasks
 
 **What is left, in the order it will be delivered.** The closed rows are in
-[archived_tasks.md](archived_tasks.md) — 223 numbers and 336 of them — and moving them out is what
+[archived_tasks.md](archived_tasks.md) — 224 numbers and 337 of them — and moving them out is what
 lets this file answer *what is left* without a reader filtering a third of it away first.
 
 The order is the **Stage** sequence below, authored 12 Sep 2026 and **independent of the task
@@ -191,9 +191,12 @@ exactly one tenant, so the RLS predicate and task 12's isolation proof apply unm
 (`use_cases.md` D-18) — an advisor *enters* organizations one at a time, a monitor *reads across* them, and does so without an
 exception because the figures it reads are rows in its own tenant — and it is worth a failing test rather than a paragraph.
 
+**Task `121` closed on 4 Dec 2026**, the advisor notices; the Stage's specification review appended task `267`, the
+reason a refused advisor session is shown on S-37, which **closed the same day, and the Stage closed with it**. Task
+`120`, the Advisor plan, is Stage 9's.
+
 | # | Name | Scope | Description | Expected result | Related documents | Covered FR | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **267** | **The reason an advisor session was refused, shown on S-37** | web+pkg:contracts+i18n | **Appended 4 Dec 2026** by Stage 5's specification review, which found 119.3's *with the reason shown* built at the api alone. FR-197 AC-2 and AC-3 and S-37's *"where a revoked, expired or ended advisor session lands, and says why"* (`design_spec.md` S-37; 182/143, 182/147): task 117 answers a firm's request inside a client it may no longer enter with 403 `advisor-access-refused` and its `standing`, and clears the session's choice, but the web reads that refusal only on an explicit switch. The tenant reads take the refusal as they take `membership-required`, landing on S-37 with the standing, and S-37 says why in the reader's language — the standing a vocabulary in `packages/contracts`, held to the api's, its words authored in three locales → A firm's person inside a client that revokes, ends or lets the grant run out lands on S-37 at their next action, signed in, told why; the browser journey drives the firm's next request after 119's revocation | The refusal of an advisor session reaches its person as a reason, not as an error | UC-203 · S-37 · 182/143 · 182/147 · arch §12.5.6 task-117 row | FR-197 | TODO |
 
 ## Stage 6 — Monitoring domain
 

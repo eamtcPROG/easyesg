@@ -44,6 +44,29 @@ export const isOrganizationType = (value: unknown): value is OrganizationType =>
   typeof value === 'string' && TYPES.includes(value);
 
 /**
+ * Why a person may not enter a client (task 267; FR-197, FR-199; 182/147) — the `standing` member of a 403
+ * `advisor-access-refused`, the mirror of `apps/api`'s `ADVISOR_ACCESS_STANDING`. **A problem's extension has no
+ * schema to generate an enum from**, so it is held as `PROBLEM_TYPE` is: a copy changed with its source by hand, and
+ * the browser journey that drives a revocation to S-37 reads the wire value. S-37 says each in its own words.
+ */
+export const ADVISOR_ACCESS_STANDING = {
+  PENDING: 'pending',
+  DECLINED: 'declined',
+  REVOKED: 'revoked',
+  EXPIRED: 'expired',
+  ENDED: 'ended',
+  OUTSIDE_STAFF_SCOPE: 'outside_staff_scope',
+} as const;
+
+export type AdvisorAccessStanding = (typeof ADVISOR_ACCESS_STANDING)[keyof typeof ADVISOR_ACCESS_STANDING];
+
+const STANDINGS: readonly string[] = Object.values(ADVISOR_ACCESS_STANDING);
+
+/** Whether an unvalidated value — a refusal's extension, an address's parameter — is one of the standings. */
+export const isAdvisorAccessStanding = (value: unknown): value is AdvisorAccessStanding =>
+  typeof value === 'string' && STANDINGS.includes(value);
+
+/**
  * Whether a client's rows were read on S-42 (task 118.3) — the mirror of `apps/api`'s `BOARD_CLIENT_OUTCOME`. A client
  * read as `unavailable` is named with a retry and nothing else (the board's *partial* state). Held to the wire.
  */

@@ -11,6 +11,7 @@ const path = (over: {
   readonly entityScope?: readonly string[];
   readonly expiresOn?: string | null;
   readonly changed?: string;
+  readonly clientName?: string | null;
 }): AdvisorEntryPath => ({
   firmOrganizationId: 'firm',
   firmRole: over.firmRole ?? 'editor',
@@ -20,6 +21,7 @@ const path = (over: {
     entityScope: over.entityScope ?? ['e-1'],
     expiresOn: over.expiresOn ? { date: over.expiresOn, timezone: ZONE } : null,
     stateChangedAt: new Date(over.changed ?? '2026-11-01T00:00:00Z'),
+    clientName: over.clientName === undefined ? 'Brutăria Lina' : over.clientName,
   },
 });
 
@@ -56,13 +58,18 @@ describe('judgeAdvisorEntry (task 117.1; FR-199, FR-191)', () => {
     expect(judgeAdvisorEntry({ paths: [path({ inStaffScope: false })], now: NOW })).toEqual({
       kind: 'refused',
       standing: 'outside_staff_scope',
+      clientName: 'Brutăria Lina',
     });
   });
 
   it.each(['pending', 'declined', 'revoked', 'expired', 'ended'] as const)(
     'refuses a %s relationship with its own state as the standing (FR-199 AC-2)',
     (state) => {
-      expect(judgeAdvisorEntry({ paths: [path({ state })], now: NOW })).toEqual({ kind: 'refused', standing: state });
+      expect(judgeAdvisorEntry({ paths: [path({ state })], now: NOW })).toEqual({
+        kind: 'refused',
+        standing: state,
+        clientName: 'Brutăria Lina',
+      });
     },
   );
 
@@ -70,6 +77,7 @@ describe('judgeAdvisorEntry (task 117.1; FR-199, FR-191)', () => {
     expect(judgeAdvisorEntry({ paths: [path({ expiresOn: '2026-12-02' })], now: NOW })).toEqual({
       kind: 'refused',
       standing: 'expired',
+      clientName: 'Brutăria Lina',
     });
   });
 
@@ -107,6 +115,24 @@ describe('judgeAdvisorEntry (task 117.1; FR-199, FR-191)', () => {
         now: NOW,
       }),
     ).toMatchObject({ standing: 'ended' });
+  });
+
+  it('names the client as the latest relationship that copies a name has it, and nothing where none does (task 267)', () => {
+    expect(
+      judgeAdvisorEntry({
+        paths: [
+          path({ state: 'revoked', changed: '2026-10-01', clientName: 'Brutăria Lina' }),
+          path({ state: 'ended', changed: '2026-11-20', clientName: 'Brutăria Lina SRL' }),
+          path({ state: 'declined', changed: '2026-11-25', clientName: null }),
+        ],
+        now: NOW,
+      }),
+    ).toEqual({ kind: 'refused', standing: 'declined', clientName: 'Brutăria Lina SRL' });
+    expect(judgeAdvisorEntry({ paths: [path({ state: 'revoked', clientName: null })], now: NOW })).toEqual({
+      kind: 'refused',
+      standing: 'revoked',
+      clientName: null,
+    });
   });
 
   it('throws when asked with no path, which no caller should do', () => {

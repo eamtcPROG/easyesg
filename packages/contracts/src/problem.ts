@@ -124,6 +124,10 @@ export const PROBLEM_TYPE = {
   /** A plan switch the organization's plan does not hold (task 54.2's seam) — S-42 draws its gate where the board or its
    *  export is refused it, rather than the permission state a role refusal gets (task 118). */
   EntitlementNotGranted: 'https://easyesg.md/problems/entitlement-not-granted',
+  /** Entry into a client through a firm refused (task 117.1; FR-199, FR-197), its `standing` and `organizationName`
+   *  extensions saying why and which client. A firm's request inside a client it may no longer enter sends the reader
+   *  to S-37 with both (task 267); the switch's own refusal is the switcher's notice. */
+  AdvisorAccessRefused: 'https://easyesg.md/problems/advisor-access-refused',
   /** The report's period is locked (FR-22). S-49 (task 67.20) branches on it: a migrated report cannot be put back until
    *  its period is reopened, so the screen points to S-14 rather than offering the decline again. */
   ReportNotEditable: 'https://easyesg.md/problems/report-not-editable',

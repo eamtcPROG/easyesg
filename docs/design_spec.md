@@ -1217,7 +1217,9 @@ task-83 row carries the decisions.
   chosen organization has since removed the account (FR-59), which leaves a choice that no longer
   resolves. No navigation links to it; arriving is always a consequence. A reader for whom an
   organization is resolved, or who holds no membership at all, is answered by §4.3's branch rather than
-  by this screen — UX-136's reading, applied to organization scope.
+  by this screen — UX-136's reading, applied to organization scope — **except a firm's person taken out of a
+  client, who is sent here with the reason whatever the branch would answer** (task 267, the amendment of
+  4 Dec 2026 below).
 - **Layout and regions:** single column, centred (the Focus fixed elements); the organizations as one
   list, each entry the choice itself.
 - **Content and data shown:** each organization the account is an active member of, with its name and
@@ -1237,6 +1239,7 @@ task-83 row carries the decisions.
 - **Use cases:** UC-16. **Also** UC-203 — the advisor amendment of 6 Oct 2026. **Also** UC-223 — a revoked or expired monitoring session lands here (OQ-28).
 - **FRs:** FR-12. **Also** FR-197 — the advisor amendment of 6 Oct 2026 (OQ-26). **Also** FR-219 — the monitoring amendment of 17 Nov 2026 (OQ-28).
 - **Amended 6 Oct 2026 (project owner): S-37 is also where a revoked, expired or ended advisor session lands, and says why** (UC-203 step 3; FR-197; 182/143). "Terminated at its next action" clears the session's active organization, shows the reason and leaves the user signed in here, because the same sign-in may serve other clients and the firm's own organization. The reason is a three-part Callout above the list, naming the client and saying whether access was revoked, expired or ended, what that means — the firm no longer reaches it — and what to do (choose another organization, or ask the client again from S-41). **The list offers an advisor's clients beside the memberships**, as the switcher does (OQ-26 (6): landing on the client's S-05; open periods only).
+- **Amended 4 Dec 2026 (project owner, task 267; `architecture.md` §12.5.6's task-267 row): how the reason arrives.** The request that finds the session inside a client it may no longer enter sends the reader here with the reason and the client's name in the address (`?refused=<standing>&client=<name>`), and **with a reason the screen answers even where one organization is left** — the firm, which §4.3's branch would otherwise open as S-05; the branch's other answers still come first. Each of the six standings — pending, declined, revoked, expired, ended, and the firm's staff scope not naming the client — has its own three parts, worded without a name where the address carries none, and the subtitle drops *several*. A reason does not keep `?return=`: the address asked for was the client's. The switch's own refusal is not this screen's: it moves nothing, and the switcher says it. **The session keeps naming the client until the reader chooses here**, and the api refuses every request acting for an organization meanwhile, so any request — a page, a browser's poll, an autosave — keeps the reason for the next page (row (5)). **"Ask the client again from S-41" is a control for a firm's administrator** (row (6)): where the standing is revoked, expired, ended or declined and the reader administers exactly one advisor firm, the Callout's *what now* offers *Send a new request*, which chooses that firm and opens S-41; anyone else is told to ask the firm's administrator.
 
 ### S-38 — Unsubscribe from an email
 

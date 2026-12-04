@@ -607,7 +607,51 @@
       "unreachable": {
         "title": "Alegerea nu a ajuns la EasyESG",
         "body": "Nu am putut deschide organizația aleasă, așa că nu s-a schimbat nimic. Încercați din nou peste câteva momente."
-      }
+      },
+      "subtitleAfterRefusal": "Alegeți organizația în care lucrați în această sesiune; o puteți schimba oricând din „Organizația activă”, în antet sau în meniu.",
+      "refused": {
+        "revoked": {
+          "named": "Accesul firmei dumneavoastră la {client} a fost retras",
+          "unnamed": "Accesul firmei dumneavoastră la acest client a fost retras",
+          "consequence": "Organizația a retras accesul, așa că nu mai puteți lucra în contul ei, iar EasyESG v-a scos din el. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a lucra din nou împreună, administratorul firmei poate trimite o cerere nouă.",
+          "nextAdministrator": "Alegeți mai jos o altă organizație sau trimiteți clientului o cerere nouă din partea firmei dumneavoastră."
+        },
+        "expired": {
+          "named": "Accesul firmei dumneavoastră la {client} a expirat",
+          "unnamed": "Accesul firmei dumneavoastră la acest client a expirat",
+          "consequence": "Ultima zi a accesului acordat de organizație a trecut, așa că nu mai puteți lucra în contul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a lucra din nou împreună, administratorul firmei poate trimite o cerere nouă.",
+          "nextAdministrator": "Alegeți mai jos o altă organizație sau trimiteți clientului o cerere nouă din partea firmei dumneavoastră."
+        },
+        "ended": {
+          "named": "Colaborarea firmei dumneavoastră cu {client} s-a încheiat",
+          "unnamed": "Colaborarea firmei dumneavoastră cu acest client s-a încheiat",
+          "consequence": "Firma a încheiat colaborarea, așa că nu mai puteți lucra în contul organizației. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a lucra din nou împreună, administratorul firmei poate trimite o cerere nouă.",
+          "nextAdministrator": "Alegeți mai jos o altă organizație sau trimiteți clientului o cerere nouă din partea firmei dumneavoastră."
+        },
+        "declined": {
+          "named": "{client} a refuzat cererea firmei dumneavoastră",
+          "unnamed": "Clientul a refuzat cererea firmei dumneavoastră",
+          "consequence": "Fără acces acordat, nu puteți lucra în contul organizației. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Dacă accesul este încă necesar, administratorul firmei poate trimite o cerere nouă.",
+          "nextAdministrator": "Alegeți mai jos o altă organizație. Dacă accesul este încă necesar, trimiteți clientului o cerere nouă din partea firmei dumneavoastră."
+        },
+        "pending": {
+          "named": "{client} nu a răspuns încă cererii firmei dumneavoastră",
+          "unnamed": "Clientul nu a răspuns încă cererii firmei dumneavoastră",
+          "consequence": "Până când organizația acordă accesul, nu puteți lucra în contul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Veți putea intra după ce accesul este acordat."
+        },
+        "outside_staff_scope": {
+          "named": "{client} nu este printre clienții dumneavoastră",
+          "unnamed": "Acest client nu este printre clienții dumneavoastră",
+          "consequence": "Administratorul firmei nu v-a dat acces la această organizație, așa că nu puteți lucra în contul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație sau rugați administratorul firmei să o adauge la lista dumneavoastră de clienți."
+        }
+      },
+      "askAgain": "Trimiteți o cerere nouă"
     },
     "create": {
       "title": "Configurați-vă organizația",

@@ -6,7 +6,6 @@ import type { Account } from '@api/modules/identity/account/models/account.model
 import type {
   RequestIdentityStore,
   ResolvedRequestIdentity,
-  SessionOrganizationRelease,
 } from '@api/modules/identity/session/interfaces/request-identity-store.interface';
 import {
   MEMBERSHIP_STATUS,
@@ -179,26 +178,5 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
       role: row.role,
       joinedAt: row.created_at,
     }));
-  }
-}
-
-/**
- * The `SessionOrganizationRelease` adapter (task 117.1): one conditional `UPDATE` on `identity.session`, which carries
- * no row security, so the session is found by both its id and its account — and by the organization judged.
- */
-@Injectable()
-export class SessionOrganizationReleaseRepository implements SessionOrganizationRelease {
-  constructor(@InjectDataSource(CORE_DATA_SOURCE) private readonly dataSource: DataSource) {}
-
-  async release(input: {
-    readonly sessionId: string;
-    readonly accountId: string;
-    readonly organizationId: string;
-  }): Promise<void> {
-    await this.dataSource.query(
-      `UPDATE identity.session SET active_organization_id = NULL
-        WHERE id = $1 AND account_id = $2 AND active_organization_id = $3`,
-      [input.sessionId, input.accountId, input.organizationId],
-    );
   }
 }

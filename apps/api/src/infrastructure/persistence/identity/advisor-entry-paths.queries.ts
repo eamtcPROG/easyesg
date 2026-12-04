@@ -59,6 +59,7 @@ const entryPathOf = (row: EntryPathRow): AdvisorEntryPath => {
       entityScope: relationship.entityScope,
       expiresOn: relationship.expiresOn,
       stateChangedAt: relationship.stateChangedAt,
+      clientName: relationship.clientName,
     },
   };
 };

@@ -6,7 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { APP_LAYOUT_PATH } from '@/lib/revalidate-paths';
-import { api } from '@/server/api/api-client';
+import { switchingApi } from '@/server/api/api-client';
 import { choiceExit } from '../tools/choice-exit';
 
 /**
@@ -32,7 +32,7 @@ export async function chooseOrganizationAction(command: {
   /** The address S-37 was reached with — the reader's to edit, so judged by `choiceExit`. */
   readonly returnTo?: string;
 }): Promise<ApiFailure | undefined> {
-  const outcome = await api.put<SwitchActiveOrganizationRequest, undefined>('/session/organization', {
+  const outcome = await switchingApi.put<SwitchActiveOrganizationRequest, undefined>('/session/organization', {
     organizationId: command.organizationId,
   });
   if (outcome.status !== API_OUTCOME.Ok) return outcome;

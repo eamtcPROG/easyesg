@@ -10133,7 +10133,7 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description The organization is a client the account reaches through an advisor firm, and entry is refused — the relationship is pending, declined, revoked, expired or ended, or the firm has not given this person the client (problem type advisor-access-refused, its standing member saying which). The session keeps the organization it had. */
+            /** @description The organization is a client the account reaches through an advisor firm, and entry is refused — the relationship is pending, declined, revoked, expired or ended, or the firm has not given this person the client (problem type advisor-access-refused, its standing member saying which, and its organizationName member naming the client where a relationship copies a name). The session keeps the organization it had. */
             403: {
                 headers: {
                     [name: string]: unknown;

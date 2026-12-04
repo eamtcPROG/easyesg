@@ -17,8 +17,8 @@ import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } fro
  * grant's entities bounding what they reach there (117.3; FR-195) — through the routes, as `esg_app`, with the entity
  * dimension's policies in force. The judgement's every branch is `advisor-entry.spec.ts`'s; what is here is what only
  * the stack can say: the switch and the next request agree, the database withholds the entity the grant leaves out, a
- * closed relationship reaches the firm at its next request with the session released, and a change made inside a
- * client names the advisor who made it.
+ * closed relationship reaches the firm at its next request and every one after it until the person chooses again
+ * (task 267 row (5)), and a change made inside a client names the advisor who made it.
  */
 
 const EMAILS = {
@@ -35,6 +35,7 @@ const CHISINAU = 'Europe/Chisinau';
 interface Problem {
   type?: string;
   standing?: string;
+  organizationName?: string;
 }
 
 describe('entering a client through a relationship (task 117)', () => {
@@ -292,7 +293,7 @@ describe('entering a client through a relationship (task 117)', () => {
   });
 
   describe('a relationship closing under a session inside the client (117.1; FR-197, 182/143)', () => {
-    it('refuses the next request once the last day has passed, releasing the session', async () => {
+    it('refuses every request once the last day has passed, the session still naming the client', async () => {
       await enter(staff, clientId).expect(204);
       await asOrganization(owner, firmId, (run) =>
         run(`UPDATE core.org_relationship SET expires_on = '2020-01-01', expires_on_tz = $2 WHERE id = $1`, [
@@ -302,25 +303,35 @@ describe('entering a client through a relationship (task 117)', () => {
       );
       const response = await http().get('/api/v1/reports').set(staff.authorization).expect(403);
       refused(response.body, 'expired');
-      expect(await activeOrganizationOf(staff)).toBeNull();
+      const again = await http().get('/api/v1/reports').set(staff.authorization).expect(403);
+      refused(again.body, 'expired');
+      expect(await activeOrganizationOf(staff)).toBe(clientId);
 
       await asOrganization(owner, firmId, (run) =>
         run(`UPDATE core.org_relationship SET expires_on = NULL, expires_on_tz = NULL WHERE id = $1`, [relationshipId]),
       );
     });
 
-    it('refuses the firm’s next request after the client revokes, and only that one', async () => {
+    it('refuses the firm’s requests after the client revokes, naming the client, until the firm chooses again', async () => {
       await enter(firm, clientId).expect(204);
       await http().post(`/api/v1/advisor-access/${relationshipId}/revoke`).set(client.authorization).expect(200);
 
       const response = await http().get('/api/v1/reports').set(firm.authorization).expect(403);
       refused(response.body, 'revoked');
-      expect(await activeOrganizationOf(firm)).toBeNull();
+      expect((response.body as Problem).organizationName).toBe('Livada Nordului SRL');
+      // A browser's poll spends nothing: the next request is told the same (task 267 row (5)).
+      const again = await http().get('/api/v1/notifications/unread-count').set(firm.authorization).expect(403);
+      refused(again.body, 'revoked');
+      expect(await activeOrganizationOf(firm)).toBe(clientId);
 
+      // S-37's list acts for no organization, so it answers — the client gone and nothing active.
       const memberships = await http().get('/api/v1/memberships').set(firm.authorization).expect(200);
-      expect((memberships.body as { objects: { organizationId: string }[] }).objects.map((row) => row.organizationId)).toEqual([
-        firmId,
-      ]);
+      const rows = (memberships.body as { objects: { organizationId: string; active: boolean }[] }).objects;
+      expect(rows.map((row) => [row.organizationId, row.active])).toEqual([[firmId, false]]);
+
+      // Choosing the firm ends the refusal.
+      await enter(firm, firmId).expect(204);
+      await http().get('/api/v1/reports').set(firm.authorization).expect(200);
     });
 
     it('refuses a switch back in with the same standing', async () => {

@@ -25,15 +25,21 @@ const period = (entityId: string, overrides: Partial<ClientPeriod> = {}): Client
   ...overrides,
 });
 
-const active = (id: string, client: string, entityScope: string[], extra = {}) =>
-  aRelationship({ id, clientOrganizationId: client, state: RELATIONSHIP_STATE.ACTIVE, entityScope, ...extra });
+const active = (input: { id: string; client: string; entityScope: string[] }, extra = {}) =>
+  aRelationship({
+    id: input.id,
+    clientOrganizationId: input.client,
+    state: RELATIONSHIP_STATE.ACTIVE,
+    entityScope: input.entityScope,
+    ...extra,
+  });
 
 const relationships = () =>
   new FakeAdvisorRelationshipStore([
-    active('r1', ONE, ['e1']),
-    active('r2', TWO, ['e3']),
-    active('r3', EMPTY, []),
-    active('r4', RUN_OUT, ['e7'], { expiresOn: { date: '2026-12-01', timezone: ZONE } }),
+    active({ id: 'r1', client: ONE, entityScope: ['e1'] }),
+    active({ id: 'r2', client: TWO, entityScope: ['e3'] }),
+    active({ id: 'r3', client: EMPTY, entityScope: [] }),
+    active({ id: 'r4', client: RUN_OUT, entityScope: ['e7'] }, { expiresOn: { date: '2026-12-01', timezone: ZONE } }),
     aRelationship({ id: 'r5', clientOrganizationId: ENDED, state: RELATIONSHIP_STATE.ENDED, entityScope: ['e8'] }),
     aRelationship({ id: 'r6', clientOrganizationId: '00000000-0000-0000-0000-00000000c006' }),
   ]);

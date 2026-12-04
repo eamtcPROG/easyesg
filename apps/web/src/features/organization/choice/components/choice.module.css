@@ -6,6 +6,10 @@
   color: var(--text-default);
 }
 
+.refusal {
+  margin: 0 0 var(--space-6);
+}
+
 .subtitle {
   margin: 0 0 var(--space-6);
   color: var(--text-body);

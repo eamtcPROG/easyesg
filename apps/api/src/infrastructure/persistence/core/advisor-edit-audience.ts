@@ -61,6 +61,7 @@ export async function advisorEditAudience(
           entityScope: relationship.entityScope,
           expiresOn: relationship.expiresOn,
           stateChangedAt: relationship.stateChangedAt,
+          clientName: relationship.clientName,
         },
       },
     };

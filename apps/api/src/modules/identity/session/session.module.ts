@@ -12,16 +12,8 @@ import {
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { SessionController } from './controllers/session.controller';
 import { AuthGuard } from './guards/auth.guard';
-import {
-  REQUEST_IDENTITY_STORE,
-  SESSION_ORGANIZATION_RELEASE,
-  type RequestIdentityStore,
-  type SessionOrganizationRelease,
-} from './interfaces/request-identity-store.interface';
-import {
-  RequestIdentityStoreRepository,
-  SessionOrganizationReleaseRepository,
-} from '@api/infrastructure/persistence/identity/request-identity-store.repository';
+import { REQUEST_IDENTITY_STORE, type RequestIdentityStore } from './interfaces/request-identity-store.interface';
+import { RequestIdentityStoreRepository } from '@api/infrastructure/persistence/identity/request-identity-store.repository';
 import { MemberActivityStoreRepository } from '@api/infrastructure/persistence/identity/member-activity-store.repository';
 import {
   MEMBER_ACTIVITY_STORE,
@@ -100,7 +92,6 @@ const httpProviders: Provider[] = [
   { provide: ACCESS_TOKEN_VERIFIER, useExisting: ACCESS_TOKEN_SIGNER },
   { provide: REQUEST_IDENTITY_STORE, useClass: RequestIdentityStoreRepository },
   { provide: MEMBER_ACTIVITY_STORE, useClass: MemberActivityStoreRepository },
-  { provide: SESSION_ORGANIZATION_RELEASE, useClass: SessionOrganizationReleaseRepository },
   {
     provide: AuthGuard,
     inject: [
@@ -108,7 +99,6 @@ const httpProviders: Provider[] = [
       ACCESS_TOKEN_VERIFIER,
       REQUEST_IDENTITY_STORE,
       MEMBER_ACTIVITY_STORE,
-      SESSION_ORGANIZATION_RELEASE,
       CLOCK,
     ],
     useFactory: (
@@ -116,9 +106,8 @@ const httpProviders: Provider[] = [
       verifier: AccessTokenVerifier,
       store: RequestIdentityStore,
       activity: MemberActivityStore,
-      release: SessionOrganizationRelease,
       now: Clock,
-    ) => new AuthGuard(reflector, verifier, store, activity, release, now),
+    ) => new AuthGuard(reflector, verifier, store, activity, now),
   },
   {
     /**

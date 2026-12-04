@@ -3391,7 +3391,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Main success scenario:**
   1. The Administrator revokes the relationship.
   2. The system withdraws access at the advisor's next request.
-  3. Any advisor session currently inside the organization is terminated at its next action, with the reason shown. Terminated means that the session's active organization is cleared and the user, still signed in, lands on the choose-organization screen S-37 (amended 5 Oct 2026, 182/143).
+  3. Any advisor session currently inside the organization is terminated at its next action, with the reason shown. Terminated means that the session acts for no organization — every request that would act for one is refused with the reason until the user chooses another — and the user, still signed in, lands on the choose-organization screen S-37 (amended 5 Oct 2026, 182/143; amended 4 Dec 2026, `architecture.md` §12.5.6's task-267 row (5)).
 - **Business rules:** Revocation takes effect on the next request rather than at the next login, matching the immediacy rule already applied to a role downgrade (UC-62). A firm removed mid-engagement loses access at once.
 - **Related FRs:** FR-197
 - **Related UCs:** UC-62, UC-63, UC-200, UC-204

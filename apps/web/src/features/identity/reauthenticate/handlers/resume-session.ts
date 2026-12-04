@@ -1,6 +1,6 @@
 import 'server-only';
 import type { SessionResponse, SignOutRequest, SwitchActiveOrganizationRequest } from '@easyesg/contracts';
-import { api } from '@/server/api/api-client';
+import { api, switchingApi } from '@/server/api/api-client';
 import { establishSession } from '@/server/session/session';
 import { REAUTHENTICATION } from '../tools/reauthentication-answer';
 
@@ -35,8 +35,9 @@ export async function resumeSession(input: {
 
   await establishSession({ session: input.session, remembered: input.remembered });
   if (input.organizationId !== null) {
-    // `api` attaches the bearer from the cookie just written, as §4.3's branch does after sign-in.
-    await api.put<SwitchActiveOrganizationRequest, undefined>('/session/organization', {
+    // `switchingApi` attaches the bearer from the cookie just written, as §4.3's branch does after sign-in, and hands
+    // a refused client back unread (task 267): the step's own read meets what follows.
+    await switchingApi.put<SwitchActiveOrganizationRequest, undefined>('/session/organization', {
       organizationId: input.organizationId,
     });
   }

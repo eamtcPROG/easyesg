@@ -259,14 +259,17 @@ export type CountryLegalForms = components['schemas']['CountryLegalFormsResponse
 
 // core — the advisor firm and its clients (tasks 116, 119; FR-190 … FR-198, FR-203): the relationship's six states and the
 // organization types a screen gives a behaviour of its own, the request by address or code, the client's answer, the staff
-// member's client scope.
+// member's client scope; since task 267 why entry into a client was refused.
 export {
+  ADVISOR_ACCESS_STANDING,
   BOARD_CLIENT_OUTCOME,
   BOARD_CLIENT_OUTCOME_MIRRORS_WIRE,
   ORGANIZATION_TYPE,
   RELATIONSHIP_STATE,
   RELATIONSHIP_STATE_MIRRORS_WIRE,
+  isAdvisorAccessStanding,
   isOrganizationType,
+  type AdvisorAccessStanding,
   type BoardClientOutcome,
   type OrganizationType,
   type RelationshipState,

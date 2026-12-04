@@ -59,7 +59,7 @@ const clientPath = (overrides: Partial<AdvisorClientPath> = {}): AdvisorClientPa
   firmName: 'Contabil Plus',
   firmRole: MEMBERSHIP_ROLE.VIEWER,
   inStaffScope: true,
-  relationship: { state: 'active', entityScope: ['e1'], expiresOn: null, stateChangedAt: new Date('2026-11-01T09:00:00.000Z') },
+  relationship: { state: 'active', entityScope: ['e1'], expiresOn: null, stateChangedAt: new Date('2026-11-01T09:00:00.000Z'), clientName: 'Brutăria Lina' },
   ...overrides,
 });
 

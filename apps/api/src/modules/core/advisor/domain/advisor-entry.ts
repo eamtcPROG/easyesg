@@ -37,8 +37,20 @@ export function judgeAdvisorEntry(input: { readonly paths: readonly AdvisorEntry
     };
   }
 
-  return { kind: ADVISOR_ENTRY.REFUSED, standing: standingOf({ paths: input.paths, enterable }) };
+  return {
+    kind: ADVISOR_ENTRY.REFUSED,
+    standing: standingOf({ paths: input.paths, enterable }),
+    clientName: clientNameOf(input.paths),
+  };
 }
+
+/** The paths, the latest relationship first — the one a refusal's standing and name are read from. */
+const latestFirst = (paths: readonly AdvisorEntryPath[]): readonly AdvisorEntryPath[] =>
+  [...paths].sort((a, b) => b.relationship.stateChangedAt.getTime() - a.relationship.stateChangedAt.getTime());
+
+/** The client's name as the latest relationship that copies one has it (task 267). */
+const clientNameOf = (paths: readonly AdvisorEntryPath[]): string | null =>
+  latestFirst(paths).find((path) => path.relationship.clientName !== null)?.relationship.clientName ?? null;
 
 /** Whether the person may use a path the relationship admits: the firm's administrator, or a scope naming the client. */
 const reachesClient = (path: AdvisorEntryPath): boolean =>
@@ -82,9 +94,7 @@ function standingOf(input: {
   if (input.paths.some((path) => path.relationship.state === RELATIONSHIP_STATE.ACTIVE)) {
     return ADVISOR_ACCESS_STANDING.EXPIRED;
   }
-  const latest = [...input.paths].sort(
-    (a, b) => b.relationship.stateChangedAt.getTime() - a.relationship.stateChangedAt.getTime(),
-  )[0];
+  const latest = latestFirst(input.paths)[0];
   const state = latest.relationship.state;
   // Unreachable: an `active` relationship either is enterable or is past its last day, both answered above.
   return state === RELATIONSHIP_STATE.ACTIVE ? ADVISOR_ACCESS_STANDING.EXPIRED : STANDING_OF_STATE[state];

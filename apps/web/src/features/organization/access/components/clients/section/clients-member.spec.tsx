@@ -45,7 +45,15 @@ beforeEach(() => {
   window.history.replaceState(null, '', `/organization/users?panel=clients&person=${IVAN}`);
 });
 
-const member = (accountId: string, displayName: string, role: AccessRow['role']): AccessRow => ({
+const member = ({
+  accountId,
+  displayName,
+  role,
+}: {
+  accountId: string;
+  displayName: string;
+  role: AccessRow['role'];
+}): AccessRow => ({
   kind: ACCESS_ROW_KIND.MEMBER,
   id: `membership-${accountId}`,
   accountId,
@@ -59,7 +67,10 @@ const member = (accountId: string, displayName: string, role: AccessRow['role'])
 });
 
 const page: AccessPage = {
-  rows: [member(ANA, 'Ana Popescu', MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR), member(IVAN, 'Ivan Rusu', MEMBERSHIP_ROLE.EDITOR)],
+  rows: [
+    member({ accountId: ANA, displayName: 'Ana Popescu', role: MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR }),
+    member({ accountId: IVAN, displayName: 'Ivan Rusu', role: MEMBERSHIP_ROLE.EDITOR }),
+  ],
   matched: 2,
   total: 2,
   page: 1,

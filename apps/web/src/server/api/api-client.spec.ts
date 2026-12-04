@@ -26,10 +26,14 @@ const redirectToSignIn = vi.hoisted(() =>
   vi.fn(() => Promise.reject(new Error('NEXT_REDIRECT sign-in'))),
 );
 vi.mock('../session/sign-in-redirect', () => ({ redirectToSignIn }));
+const redirectToAdvisorRefusal = vi.hoisted(() =>
+  vi.fn<(refusal: unknown) => Promise<never>>(() => Promise.reject(new Error('NEXT_REDIRECT choose-organization'))),
+);
+vi.mock('../session/advisor-refusal-redirect', () => ({ redirectToAdvisorRefusal }));
 
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { REFRESH_COOKIE } from '@/lib/session-cookie';
-import { api, observingApi } from './api-client';
+import { api, observingApi, switchingApi } from './api-client';
 import { sealSession, type SessionPayload } from '../session/session-codec';
 
 const fetchMock = vi.fn();
@@ -52,6 +56,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   fetchMock.mockReset();
   redirectToSignIn.mockClear();
+  redirectToAdvisorRefusal.mockClear();
 });
 
 const lastCall = () => {
@@ -511,5 +516,81 @@ describe('a request the api refuses because the session has ended (task 161)', (
     expect(list.status).toBe(API_OUTCOME.Problem);
     expect(lastCall().init.headers).toMatchObject({ authorization: 'Bearer revoked-elsewhere' });
     expect(redirectToSignIn).not.toHaveBeenCalled();
+  });
+});
+
+describe('a request the api refuses because the session may no longer enter its client (task 267)', () => {
+  const SECRET = 'spec-secret-0000000000000000000000000000';
+
+  const holdSession = () =>
+    cookieJar.set(
+      REFRESH_COOKIE,
+      sealSession(
+        {
+          accessToken: 'inside-a-client',
+          accessTokenExpiresAt: Date.now() + 10 * 60 * 1000,
+          refreshToken: 'refresh-token-1',
+          refreshTokenExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+          remembered: false,
+          account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active' },
+        },
+        SECRET,
+      ),
+    );
+
+  const refuse = (extensions: Record<string, unknown>) =>
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        jsonResponse(
+          { type: 'https://easyesg.md/problems/advisor-access-refused', status: 403, title: 't', ...extensions },
+          { status: 403, contentType: 'application/problem+json' },
+        ),
+      ),
+    );
+
+  it.each([
+    ['a read', () => api.get('/reports')],
+    ['a list read', () => api.getList('/reports')],
+    ['a write', () => api.patch('/reports/r-1', {})],
+    ["§4.3's branch", () => observingApi.getList('/memberships')],
+  ])('sends %s to S-37 with the standing and the client’s name', async (_label, call) => {
+    holdSession();
+    refuse({ standing: 'revoked', organizationName: 'Brutăria Lina' });
+
+    await expect(call()).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirectToAdvisorRefusal).toHaveBeenCalledExactlyOnceWith({ standing: 'revoked', clientName: 'Brutăria Lina' });
+  });
+
+  it('still goes to S-37 where the standing cannot be read, with no reason rather than a wrong one', async () => {
+    holdSession();
+    refuse({ standing: 'withdrawn-by-a-later-release' });
+
+    await expect(api.get('/reports')).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirectToAdvisorRefusal).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it('hands the switch its own refusal, which moved nothing', async () => {
+    holdSession();
+    refuse({ standing: 'outside_staff_scope', organizationName: 'Brutăria Lina' });
+
+    const outcome = await switchingApi.put('/session/organization', { organizationId: 'client-1' });
+
+    expect(outcome.status).toBe(API_OUTCOME.Problem);
+    expect(redirectToAdvisorRefusal).not.toHaveBeenCalled();
+  });
+
+  it('still sends the switch to sign in when the session has ended', async () => {
+    holdSession();
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        jsonResponse(
+          { type: 'https://easyesg.md/problems/session-expired', status: 401, title: 't' },
+          { status: 401, contentType: 'application/problem+json' },
+        ),
+      ),
+    );
+
+    await expect(switchingApi.put('/session/organization', {})).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirectToSignIn).toHaveBeenCalledOnce();
   });
 });

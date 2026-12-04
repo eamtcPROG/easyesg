@@ -14,7 +14,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 **Who acts.** The Advisor Administrator (`AD`) holds no authority over any client organization by virtue of the role. Every capability inside a client is exercised as a Reporting Contributor (`RC`) — or read-only by a firm viewer, whose role carries in as `viewer` (§12.5.6's task-117 row (3)) — under the entity scope the client's Organization Administrator selected, and is attributed to the advisor user in the client's change history (UC-205; `actors.md` AD). The firm requests and the client grants: **there is no path by which an advisor attaches itself to an organization** (D-15). The client's half (FR-195 … FR-198) belongs to the Organization Administrator alone (`actors.md` §5).
 
-**The state of the group.** FR-190 is built and the relationship's half of FR-191 … FR-197 and FR-203 is (task 116, 3 Dec 2026): the type, the six states with scope and expiry, the request, the client's three answers, the end of an engagement, the staff scope and the expiry job, with S-04's type, S-41 and S-16's client column. Task 118 closed on 3 Dec 2026 — the roster S-40, clients in the switcher, the board S-42 and its workbook — task 119 closed on 4 Dec 2026 — S-16's advisor region, the change of a grant and the access code — and task 121 on 4 Dec 2026 — FR-203's eight notices and the advisor half of the edit audience; task 120 is `TODO` in Stage 9, because it follows tasks 53, 54, 63 and 68. Tasks 28, 29, 30, 41, 42, 49, 51, 52 and 83 are `DONE`: the guard chain, the organization and its typed relationship table, the users screen, validation and its roll-up, the notification core, the email channel, preferences and the organization switch (`PUT /session/organization`). Tasks 53, 54, 63 and 68 are open. Since task 116 `core.org_relationship` carries the state, the scope, the expiry and its zone, `organization_relationship_type` registers `advisor` beside `direct_sme`, and the advisor routes are in `packages/contracts/openapi/v1.json`; since task 117 (3 Dec 2026) a firm's people enter a granted client through `PUT /session/organization`, judged on every request, and the grant's entities bound every entity-owned table by row security (`app.current_entities`).
+**The state of the group.** FR-190 is built and the relationship's half of FR-191 … FR-197 and FR-203 is (task 116, 3 Dec 2026): the type, the six states with scope and expiry, the request, the client's three answers, the end of an engagement, the staff scope and the expiry job, with S-04's type, S-41 and S-16's client column. Task 118 closed on 3 Dec 2026 — the roster S-40, clients in the switcher, the board S-42 and its workbook — task 119 closed on 4 Dec 2026 — S-16's advisor region, the change of a grant and the access code — and task 121 on 4 Dec 2026 — FR-203's eight notices and the advisor half of the edit audience — and task 267 the same day, the reason a refused advisor session is shown on S-37; task 120 is `TODO` in Stage 9, because it follows tasks 53, 54, 63 and 68. Tasks 28, 29, 30, 41, 42, 49, 51, 52 and 83 are `DONE`: the guard chain, the organization and its typed relationship table, the users screen, validation and its roll-up, the notification core, the email channel, preferences and the organization switch (`PUT /session/organization`). Tasks 53, 54, 63 and 68 are open. Since task 116 `core.org_relationship` carries the state, the scope, the expiry and its zone, `organization_relationship_type` registers `advisor` beside `direct_sme`, and the advisor routes are in `packages/contracts/openapi/v1.json`; since task 117 (3 Dec 2026) a firm's people enter a granted client through `PUT /session/organization`, judged on every request, and the grant's entities bound every entity-owned table by row security (`app.current_entities`).
 
 **Task coverage** (§12.5.6 task-182 advisor row, 182/168). 116.5 builds the creation screen (FR-190); 116.6 the invitation and the scope control (FR-191); 116.7 the request form (FR-192); 116.8 the ending of an engagement (FR-194); 119.3 the client's revoke control; 119.4 changing a grant; 119.5 the access code. None has an artboard (`design_spec.md` §1.4), so each is composed from the shared archetypes, as 118.1 composes the roster. Task 118 built the roster, entry, board and export; task 119 builds the client's half.
 
@@ -100,7 +100,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-192 — Request access to a client organization
 
-**Status.** Delivered — 116.2, 116.7 (the request by an administrator's address, and its form), 119.5 (the access code, generated on S-16 and presented on S-41), 121.1 (the notice to the client)
+**Status.** Built — delivered 116.2, 116.7 (the request by an administrator's address, and its form), 119.5 (the access code, generated on S-16 and presented on S-41), 121.1 (the notice to the client)
 
 **Obligation.** The system shall allow an advisor organization to request access to a client organization, creating a relationship in a pending state that confers no access to any of the client's data.
 
@@ -181,7 +181,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-194 — End an engagement from the advisor side
 
-**Status.** Delivered — 116.8 (the act and its route), 118.1 (its control on S-40), 121.1 (AC-5's notice)
+**Status.** Built — delivered 116.8 (the act and its route), 118.1 (its control on S-40), 121.1 (AC-5's notice)
 
 **Obligation.** The system shall allow an Advisor Administrator to end a client relationship from the advisor side without requiring an action by the client, retaining the attribution of that firm's historical contributions in the client's change history.
 
@@ -214,7 +214,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-195 — Grant an advisor request over a chosen scope
 
-**Status.** Delivered — 116.2, 116.3, 117.3 (the grant, its scope and the entity dimension), 119.1 (the review on S-16), 119.4 (changing a grant, `POST /advisor-access/{id}/change`), 121.1 (AC-8's notice to the firm)
+**Status.** Built — delivered 116.2, 116.3, 117.3 (the grant, its scope and the entity dimension), 119.1 (the review on S-16), 119.4 (changing a grant, `POST /advisor-access/{id}/change`), 121.1 (AC-8's notice to the firm)
 
 **Obligation.** The system shall allow an Organization Administrator to grant a pending advisor request over a selected set of reporting entities and an optional expiry date, defaulting the entity scope to none.
 
@@ -255,7 +255,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-196 — Decline an advisor request
 
-**Status.** Delivered — 116.3 (the decline), 119.1 (its control on S-16, the reason kept from the firm), 121.1 (the outcome notice)
+**Status.** Built — delivered 116.3 (the decline), 119.1 (its control on S-16, the reason kept from the firm), 121.1 (the outcome notice)
 
 **Obligation.** The system shall allow an Organization Administrator to decline a pending advisor request with an optional reason, recording the declined request rather than deleting it.
 
@@ -288,7 +288,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-197 — Revoke advisor access
 
-**Status.** Partial — delivered 116.3, 117.1 (the revocation, its route and the bite at the next request), 119.3 (the revoke control on S-16), 121.1 (the outcome notice) · remaining 267 (the reason shown on S-37, AC-2 and AC-3's browser half)
+**Status.** Built — delivered 116.3, 117.1 (the revocation, its route and the bite at the next request), 119.3 (the revoke control on S-16), 121.1 (the outcome notice), 267 (the reason shown on S-37, naming the client — AC-2 and AC-3's browser half)
 
 **Obligation.** The system shall allow an Organization Administrator to revoke an active advisor relationship, withdrawing access at the advisor's next request and terminating any advisor session then inside the organization at its next action.
 
@@ -303,18 +303,18 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 **Behaviour.**
 1. The Administrator revokes the relationship (UC-203 step 1).
 2. The system withdraws access at the advisor's next request (step 2), **not at the next login**, matching the immediacy already required of a role downgrade (UC-62; FR-58). The role and the organization are read server-side on every request (AD-12), and revocation bites on the next request (task-116.3 row).
-3. Any advisor session currently inside the organization is terminated at its next action, with the reason shown (step 3). "Terminated" clears the session's active organization and shows the reason; the user stays signed in and lands on the choose-organization screen (S-37), because the same sign-in may serve other clients and the firm's own organization (§12.5.6 task-182 advisor row, 182/143).
+3. Any advisor session currently inside the organization is terminated at its next action, with the reason shown (step 3). "Terminated" means the session acts for no organization and the reason is shown; the user stays signed in and lands on the choose-organization screen (S-37), because the same sign-in may serve other clients and the firm's own organization (§12.5.6 task-182 advisor row, 182/143). The session keeps naming the client until the user chooses again, and every request that would act for an organization meanwhile is refused with the reason, so the reason is not spent by whichever request happens first (§12.5.6's task-267 row (5)).
 4. The requesting firm is told of the revocation (UC-211).
 5. A firm removed mid-engagement loses access at once (UC-203 rule).
 
-**Refusals.** After revocation, the next request from any user of the firm is refused with 403 `advisor-access-refused`, its `standing` member `revoked`, and the reason is shown (FR AC; §12.5.6 task-182 advisor row, 182/147). As built, the request that finds the session inside the revoked client clears the session's active organization and is itself the one refused; the next resolves as a session that has chosen nothing (§12.5.6's task-117 row).
+**Refusals.** After revocation, the next request from any user of the firm is refused with 403 `advisor-access-refused`, its `standing` member `revoked`, and the reason is shown (FR AC; §12.5.6 task-182 advisor row, 182/147). The refusal carries the client's name as its `organizationName` member, absent where no relationship copies one (§12.5.6's task-267 row (1)). It answers every request that would act for an organization until the user chooses another; a request that acts for none — the user's organizations, the choice itself, the account's own screens — is admitted as acting for none (§12.5.6's task-267 row (5)).
 
 **Boundaries.** The advisor's own ending is FR-194. The notice is FR-203's. The state a revoked relationship holds is `revoked` (§12.5.6 task-182 advisor row, 182/140).
 
 **Acceptance criteria.**
 - **AC-1** Given a revoked relationship, when any user of the firm makes their next request into the client, then it is refused with 403 `advisor-access-refused`. *(source: FR AC; UC-203 step 2; §12.5.6 task-182 advisor row, 182/147)*
 - **AC-2** Given the refusal, then the reason is shown to the user. *(source: FR AC; UC-203 step 3)*
-- **AC-3** Given an advisor session inside the client at the moment of revocation, then its active organization is cleared at its next action and the reason is shown, the user staying signed in. *(source: FR text; UC-203 step 3; §12.5.6 task-182 advisor row, 182/143)*
+- **AC-3** Given an advisor session inside the client at the moment of revocation, then from its next action it acts for no organization and the reason is shown, the user staying signed in, until the user chooses another organization. *(source: FR text; UC-203 step 3; §12.5.6 task-182 advisor row, 182/143; §12.5.6's task-267 row (5))*
 - **AC-4** Given a user of the firm holding a valid sign-in, then revocation takes effect with no re-authentication and without waiting for their next login. *(source: UC-203 rule; FR-58; AD-12)*
 - **AC-5** Given a revoked relationship, then it no longer appears among the paths with access in FR-198's view. *(source: FR-198 AC)*
 - **AC-6** Given a revoked relationship, then the requesting firm is notified. *(source: UC-211 step 2; task-121.1 row)*
@@ -322,6 +322,8 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 **History.**
 - 11 Sep 2026 · promotion out of `use_cases.md` §7.1 · added with UC-196 … UC-211 · index §3.32; `use_cases.md` §4.6
 - 5 Oct 2026 · project owner · a revoked advisor session loses its active organization and stays signed in, and the next request is a 403 with standing revoked · §12.5.6 task-182 advisor row (182/143, 182/147)
+- 4 Dec 2026 · project owner · the refusal carries the client's name, and the web carries it with the standing to S-37 in the address · §12.5.6's task-267 row (1)
+- 4 Dec 2026 · project owner · the session is no longer cleared: it keeps naming the client and every request acting for an organization is refused with the reason until the user chooses another, so a browser's poll or an autosave cannot spend it · §12.5.6's task-267 row (5)
 
 ### FR-198 — Advisor access alongside direct members
 
@@ -378,7 +380,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 6. Inside the client, the client's plan governs. An advisor working there is bound by the client's plan, not the firm's (D-16).
 7. An advisor's clients join the switcher's menu and the current client is marked as any organization is, rather than through a parallel menu (task-118.2 row).
 
-**Refusals.** The relationship inactive, expired, or the staff member out of scope → 403 `advisor-access-refused` at the route (task-117.1 row; §12.5.6 task-182 advisor row, 182/147). Its `standing` member is one of `pending`, `declined`, `revoked`, `expired`, `ended` and `outside_staff_scope` — the last where a relationship would admit the firm and the person's scope does not name the client, and `expired` for an active relationship past its last day the night's job has not yet recorded (§12.5.6's task-117 row). The same refusal answers any request a session already inside the client makes once entry no longer holds, and clears the session's choice (FR-197). A client no firm of the person's is related to → 404 `not-found`, as for an organization the person is not a member of.
+**Refusals.** The relationship inactive, expired, or the staff member out of scope → 403 `advisor-access-refused` at the route (task-117.1 row; §12.5.6 task-182 advisor row, 182/147). Its `standing` member is one of `pending`, `declined`, `revoked`, `expired`, `ended` and `outside_staff_scope` — the last where a relationship would admit the firm and the person's scope does not name the client, and `expired` for an active relationship past its last day the night's job has not yet recorded (§12.5.6's task-117 row). The same refusal, with the client's name as `organizationName`, answers every request acting for an organization that a session already inside the client makes once entry no longer holds, until the person chooses another (FR-197; §12.5.6's task-267 row (5)). A client no firm of the person's is related to → 404 `not-found`, as for an organization the person is not a member of.
 
 **Boundaries.** The tenancy mechanism is AD-2 and DR-5 and is not redesigned here. The consolidated board, which reads several clients in one request through a scoped query each, is FR-200. `architecture.md` OQ-26 (permission scoping across a relationship) is closed there for the advisor type by 182/139.
 
@@ -511,7 +513,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-203 — Expiry, and notice of every change of access
 
-**Status.** Delivered — 116.3 (the expiry job), 121.1 (the notices)
+**Status.** Built — delivered 116.3 (the expiry job), 121.1 (the notices)
 
 **Obligation.** The system shall end an advisor relationship automatically on its expiry date and shall notify the client's Organization Administrator and the advisor firm of a request and of each subsequent grant, change, decline, revocation, ending or expiry, as a transactional notification category.
 

@@ -15,7 +15,7 @@ const pathInto = (state: AdvisorEntryPath['relationship']['state'], inStaffScope
   firmOrganizationId: 'firm',
   firmRole: 'editor',
   inStaffScope,
-  relationship: { state, entityScope: ['e-1'], expiresOn: null, stateChangedAt: NOW },
+  relationship: { state, entityScope: ['e-1'], expiresOn: null, stateChangedAt: NOW, clientName: 'Brutăria Lina' },
 });
 
 const arrange = (input: { readonly member: boolean; readonly paths?: readonly AdvisorEntryPath[] }) => {
@@ -82,8 +82,19 @@ describe('SwitchActiveOrganization (FR-12, UC-16 switch half; FR-199)', () => {
     await expect(useCase.execute(COMMAND)).rejects.toMatchObject({
       status: 403,
       problemType: 'advisor-access-refused',
-      extensions: { standing },
+      extensions: { standing, organizationName: 'Brutăria Lina' },
     });
     expect(asked.map((entry) => entry.through)).toEqual(['membership']);
+  });
+
+  it('sends no name where no relationship copies one, rather than an empty one (task 267)', async () => {
+    const { useCase } = arrange({
+      member: false,
+      paths: [{ ...pathInto('revoked'), relationship: { ...pathInto('revoked').relationship, clientName: null } }],
+    });
+
+    const refusal = await useCase.execute(COMMAND).catch((error: unknown) => error);
+    expect(refusal).toMatchObject({ problemType: 'advisor-access-refused' });
+    expect((refusal as { extensions: unknown }).extensions).toEqual({ standing: 'revoked' });
   });
 });

@@ -17,7 +17,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-13 — Create an organization
 
-**Status.** Delivered — 12, 29.1, 30.2, 175, 116.4 (the organization's own type)
+**Status.** Built — delivered 12, 29.1, 30.2, 175, 116.4 (the organization's own type)
 
 **Obligation.** The system shall allow an organization to be created from a verified account and shall automatically grant the creating user the Organization Administrator role over it.
 
@@ -71,7 +71,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-14 — Typed relationships between organizations
 
-**Status.** Delivered — 29.1, 116.1 (the advisor type registered)
+**Status.** Built — delivered 29.1, 116.1 (the advisor type registered)
 
 **Obligation.** The system shall model organizations with typed parent, child and peer relationships to other organizations, with the direct SME organization type and, from task 116.1, the advisor type active at MVP, and from task 245.1 the monitoring type, so that Licensee and further Buyer types can be added without a schema change.
 

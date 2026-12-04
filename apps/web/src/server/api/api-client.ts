@@ -13,9 +13,11 @@ import { REFRESH_COOKIE } from '@/lib/session-cookie';
 import { env } from '@/lib/env';
 import { outcomeEndsSession } from '@/lib/session-standing';
 import { outcomeOwesLegalAcceptance } from '@/lib/legal-acceptance-standing';
+import { advisorRefusalOf, outcomeRefusesAdvisorEntry } from '@/lib/advisor-refusal';
 import { unsealLiveSession } from '../session/session-codec';
 import { redirectToSignIn } from '../session/sign-in-redirect';
 import { redirectToLegalAcceptance } from '../session/legal-acceptance-redirect';
+import { redirectToAdvisorRefusal } from '../session/advisor-refusal-redirect';
 
 /**
  * The typed client for the public API. **The only place that knows the wire conventions — and
@@ -114,6 +116,11 @@ const REQUEST_CONTEXT = {
    * branch alone — `observingApi` below says why.
    */
   Observed: 'observed',
+  /**
+   * Ambient context, and **a refused entry into a client handed back** (task 267) — the switch's own refusal, which
+   * keeps the session's organization and is the switcher's notice, not S-37's. For `switchingApi` alone.
+   */
+  Switching: 'switching',
   Detached: 'detached',
 } as const;
 
@@ -224,16 +231,30 @@ async function send(
     // Only unparseable JSON reaches null here — `readProblemDocument` repairs everything else.
     if (!problem) return { status: API_OUTCOME.Unreachable };
     const failure = { status: API_OUTCOME.Problem, problem } as const;
+    // The switch is ambient for every refusal but its own (task 267): an ended session or an acceptance owed is still
+    // answered here, whoever asked.
+    const answersEndings = context === REQUEST_CONTEXT.Ambient || context === REQUEST_CONTEXT.Switching;
     // **Only where this seam sent the bearer**: without one the refusal is the caller's to answer —
     // S-02's setup grant holds no session — and a public route never reads a bearer, so sign-in's own
     // reads cannot send it to itself.
-    if (context === REQUEST_CONTEXT.Ambient && 'authorization' in authorization && outcomeEndsSession(failure)) {
+    if (answersEndings && 'authorization' in authorization && outcomeEndsSession(failure)) {
       return redirectToSignIn();
     }
     // Task 195, the same shape: the account owes an acceptance of the terms in force, which only the api knows — a
     // release moves a version while sessions are held — so the first request it refuses sends the reader to S-43.
-    if (context === REQUEST_CONTEXT.Ambient && 'authorization' in authorization && outcomeOwesLegalAcceptance(failure)) {
+    if (answersEndings && 'authorization' in authorization && outcomeOwesLegalAcceptance(failure)) {
       return redirectToLegalAcceptance();
+    }
+    // Task 267: a request that found the session inside a client it may no longer enter. The api refuses every such
+    // request until the reader chooses again, so the reader goes to S-37, signed in, told why and which client — from a
+    // read or a write, and from §4.3's branch too, which would otherwise read the refusal as *could not load*. Never from
+    // the switch, whose refusal moves nothing and is answered where it was asked.
+    if (
+      context !== REQUEST_CONTEXT.Switching &&
+      'authorization' in authorization &&
+      outcomeRefusesAdvisorEntry(failure)
+    ) {
+      return redirectToAdvisorRefusal(advisorRefusalOf(failure.problem));
     }
     return failure;
   }
@@ -347,6 +368,17 @@ export const observingApi = {
 
   getList: <TObject>(path: string, query?: ListQuery): Promise<ApiOutcome<ListResult<TObject>>> =>
     requestList<TObject>(path, query, REQUEST_CONTEXT.Observed),
+} as const;
+
+/**
+ * The session's switch with **a refused entry into a client handed back** (task 267) — `PUT /session/organization`
+ * alone. Its refusal keeps the organization the session had, so it is the switcher's notice, S-37's own list's, or —
+ * restoring after re-authentication — nobody's; sent to S-37 instead, it would say *taken out* of a client the reader
+ * never entered. Every caller of the switch takes it — today the switcher, S-37's choice and `resumeSession`.
+ */
+export const switchingApi = {
+  put: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<TObject>> =>
+    requestObject<TObject>(METHOD.Put, path, body, REQUEST_CONTEXT.Switching),
 } as const;
 
 /**

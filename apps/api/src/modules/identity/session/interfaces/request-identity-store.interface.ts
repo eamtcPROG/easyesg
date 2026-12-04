@@ -57,18 +57,3 @@ export interface RequestIdentityStore {
 }
 
 export const REQUEST_IDENTITY_STORE = Symbol('REQUEST_IDENTITY_STORE');
-
-/**
- * Clears a session's choice of a client it can no longer enter (task 117.1; FR-197 AC-3; 182/143) — the write
- * `AuthGuard` makes on the request that finds the session inside a client whose relationship has closed, or whose
- * staff scope no longer names it, before refusing that request. The person stays signed in, and the next request
- * resolves as a session that has chosen nothing.
- *
- * **A port of its own**, not a method on `RequestIdentityStore`, whose second reader — the socket's admission — only
- * reads. Conditional on the organization still being the one judged, so a switch landing in between is not undone.
- */
-export interface SessionOrganizationRelease {
-  release(input: { readonly sessionId: string; readonly accountId: string; readonly organizationId: string }): Promise<void>;
-}
-
-export const SESSION_ORGANIZATION_RELEASE = Symbol('SESSION_ORGANIZATION_RELEASE');
