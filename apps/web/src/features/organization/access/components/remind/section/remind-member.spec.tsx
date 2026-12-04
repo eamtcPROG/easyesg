@@ -12,7 +12,8 @@ import { DEFAULT_ACCESS_VIEW, type AccessPage } from '../../../tools/access';
 import { REMINDER_ARM, type ReminderRegion } from '../../../tools/reminder';
 import { FIRM_ARM } from '../../../tools/firm-staff';
 import { usageRegion } from '@/lib/usage-region';
-import { AccessNotice } from '../../board/regions/access-notice';
+import { AccessNotice } from '../../shared/access-notice';
+import { NOTICE_REGION } from '../../../tools/access-state';
 import { AccessProvider } from '../../shared/access-context';
 import { RemindMember } from './remind-member';
 
@@ -79,7 +80,7 @@ const screenWith = (reminder: ReminderRegion) => (
       firm={{ arm: FIRM_ARM.NOT_FIRM }}
       selfAccountId="account-ana"
     >
-      <AccessNotice />
+      <AccessNotice region={NOTICE_REGION.LIST} />
       <RemindMember region={reminder} />
     </AccessProvider>
   </NextIntlClientProvider>

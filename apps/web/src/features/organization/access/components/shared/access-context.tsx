@@ -35,6 +35,7 @@ import {
   ACCESS_PANEL,
   accessPanelHref,
   readAccessPanel,
+  readAdvisorRelationship,
   readClientsPerson,
   readRemindPerson,
   type AccessPanel,
@@ -112,6 +113,11 @@ interface AccessContextValue extends AccessState {
   readonly firm: FirmRegion;
   /** The account whose clients are being chosen, from its row's action — `null` unless that dialogue is open. */
   readonly clientsPerson: string | null;
+  /**
+   * The advisor relationship a review, change or revocation is about (task 119), from its entry's control — `null`
+   * unless one of those dialogues is open.
+   */
+  readonly advisorRelationship: string | null;
   /** True while a navigation this screen started is in flight. */
   readonly navigating: boolean;
   readonly setView: (next: Partial<AccessView>) => void;
@@ -144,8 +150,20 @@ interface AccessContextValue extends AccessState {
   readonly openReminder: (person?: string) => void;
   /** A colleague's row opens their client choice (task 116.6), the address carrying their account. */
   readonly openClients: (accountId: string) => void;
+  /**
+   * An advisor entry's control opens its review, change or revocation with the relationship, and the region opens the
+   * access code with none (task 119).
+   */
+  readonly openAdvisor: (input: { readonly panel: AdvisorPanel; readonly relationship?: string }) => void;
   readonly closePanel: () => void;
 }
+
+/** The dialogues the *Advisor access* region opens (task 119). */
+type AdvisorPanel =
+  | typeof ACCESS_PANEL.REVIEW
+  | typeof ACCESS_PANEL.CHANGE
+  | typeof ACCESS_PANEL.REVOKE
+  | typeof ACCESS_PANEL.CODE;
 
 const AccessContext = createContext<AccessContextValue | null>(null);
 
@@ -188,6 +206,7 @@ export function AccessProvider({
   const panel = readAccessPanel(address);
   const remindPerson = readRemindPerson(address);
   const clientsPerson = readClientsPerson(address);
+  const advisorRelationship = readAdvisorRelationship(address);
   const [state, dispatch] = useReducer(accessReducer, panel, (open) => ({
     ...INITIAL_ACCESS_STATE,
     panel: open,
@@ -276,6 +295,10 @@ export function AccessProvider({
     (accountId: string) => showPanel({ panel: ACCESS_PANEL.CLIENTS, person: accountId }),
     [],
   );
+  const openAdvisor = useCallback<AccessContextValue['openAdvisor']>(
+    ({ panel: advisorPanel, relationship }) => showPanel({ panel: advisorPanel, relationship: relationship ?? null }),
+    [],
+  );
   const closePanel = useCallback(() => showPanel({ panel: null }), []);
 
   const value = useMemo<AccessContextValue>(
@@ -288,6 +311,7 @@ export function AccessProvider({
       selfAccountId,
       remindPerson,
       clientsPerson,
+      advisorRelationship,
       navigating,
       setView,
       perform,
@@ -298,6 +322,7 @@ export function AccessProvider({
       openInvite,
       openReminder,
       openClients,
+      openAdvisor,
       closePanel,
     }),
     [
@@ -309,6 +334,7 @@ export function AccessProvider({
       selfAccountId,
       remindPerson,
       clientsPerson,
+      advisorRelationship,
       navigating,
       setView,
       perform,
@@ -319,6 +345,7 @@ export function AccessProvider({
       openInvite,
       openReminder,
       openClients,
+      openAdvisor,
       closePanel,
     ],
   );
@@ -331,7 +358,11 @@ export function AccessProvider({
  * `history.pushState` and `useSearchParams` with it, and the server is not asked — nothing it reads
  * changed (`access-panel.ts`).
  */
-function showPanel(input: { readonly panel: AccessPanel | null; readonly person?: string | null }): void {
+function showPanel(input: {
+  readonly panel: AccessPanel | null;
+  readonly person?: string | null;
+  readonly relationship?: string | null;
+}): void {
   const { pathname, search } = window.location;
   const next = accessPanelHref({ pathname, search, ...input });
   // A sent form closes its dialogue, and the reader may have closed it while the send was in flight —

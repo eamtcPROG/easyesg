@@ -2,16 +2,20 @@ import { Module, type Provider } from '@nestjs/common';
 import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { CLIENT_WORK, type ClientWork } from '@api/contracts/client-work.port';
+import { FIRM_WORK, type FirmWork } from '@api/contracts/firm-work.port';
 import { ENTITLEMENT_PORT, type EntitlementPort } from '@api/contracts/entitlement.port';
 import { ORGANIZATION_PLANS, type OrganizationPlans } from '@api/contracts/organization-plans.port';
 import { BoardWorkbookModule } from '@api/infrastructure/adapters/workbook/board-workbook.module';
+import { AccessCodeStoreRepository } from '@api/infrastructure/persistence/core/access-code-store.repository';
 import { AdvisorClientReadsRepository } from '@api/infrastructure/persistence/core/advisor-client-reads.repository';
 import { AdvisorClientDirectoryRepository } from '@api/infrastructure/persistence/core/advisor-client-directory.repository';
 import { AdvisorRelationshipStoreRepository } from '@api/infrastructure/persistence/core/advisor-relationship-store.repository';
 import { AdvisorRequestStoreRepository } from '@api/infrastructure/persistence/core/advisor-request-store.repository';
 import { AdvisorStaffScopeStoreRepository } from '@api/infrastructure/persistence/core/advisor-staff-scope-store.repository';
+import { FirmReadsRepository } from '@api/infrastructure/persistence/core/firm-reads.repository';
 import { OrganizationStoreRepository } from '@api/infrastructure/persistence/core/organization-store.repository';
 import { RequestClientWork } from '@api/infrastructure/persistence/request-client-work';
+import { RequestFirmWork } from '@api/infrastructure/persistence/request-firm-work';
 import { RelationshipExpiryDirectoryRepository } from '@api/infrastructure/persistence/core/relationship-expiry-directory.repository';
 import { ReportingEntityStoreRepository } from '@api/infrastructure/persistence/core/reporting-entity-store.repository';
 import {
@@ -27,8 +31,12 @@ import { AdvisorAccessController } from './controllers/advisor-access.controller
 import { AdvisorClientsController } from './controllers/advisor-clients.controller';
 import { AdvisorStaffController } from './controllers/advisor-staff.controller';
 import { AdvisorWorkspaceController } from './controllers/advisor-workspace.controller';
+import { mintAccessCode } from './domain/access-code';
+import { ACCESS_CODE_LIFETIME, type AccessCodeLifetime } from './interfaces/access-code-lifetime.interface';
+import { ACCESS_CODE_STORE, type AccessCodeStore } from './interfaces/access-code-store.interface';
 import { BOARD_WORKBOOK_WRITER, type BoardWorkbookWriter } from './interfaces/board-workbook-writer.interface';
 import { CLIENT_READS, type ClientReads } from './interfaces/client-reads.interface';
+import { FIRM_READS, type FirmReads } from './interfaces/firm-reads.interface';
 import { ADVISOR_CLIENT_DIRECTORY, type AdvisorClientDirectory } from './interfaces/advisor-client-directory.interface';
 import {
   ADVISOR_RELATIONSHIP_STORE,
@@ -41,15 +49,19 @@ import {
   RELATIONSHIP_EXPIRY_DIRECTORY,
   type RelationshipExpiryDirectory,
 } from './interfaces/relationship-expiry-directory.interface';
+import { AdvisorAccessCodeLifetimeService } from './services/advisor-access-code-lifetime.service';
 import { AdvisorAccessService } from './services/advisor-access.service';
 import { AdvisorFirmService } from './services/advisor-firm.service';
 import { AdvisorRequestThrottleService } from './services/advisor-request-throttle.service';
 import { AdvisorWorkspaceService } from './services/advisor-workspace.service';
+import { ChangeAdvisorGrant } from './use-cases/change-advisor-grant.use-case';
 import { DeclineAdvisorRequest } from './use-cases/decline-advisor-request.use-case';
 import { EndEngagement } from './use-cases/end-engagement.use-case';
 import { ExportBoard } from './use-cases/export-board.use-case';
 import { ExpireRelationships } from './use-cases/expire-relationships.use-case';
+import { GenerateAccessCode } from './use-cases/generate-access-code.use-case';
 import { GrantAdvisorAccess } from './use-cases/grant-advisor-access.use-case';
+import { ListClientAccess } from './use-cases/list-client-access.use-case';
 import { ListFirmClients } from './use-cases/list-firm-clients.use-case';
 import { ListStaffScopes } from './use-cases/list-staff-scopes.use-case';
 import { ReadBoard } from './use-cases/read-board.use-case';
@@ -60,12 +72,12 @@ import { RevokeAdvisorAccess } from './use-cases/revoke-advisor-access.use-case'
 import { SetStaffScope } from './use-cases/set-staff-scope.use-case';
 
 /**
- * `core/advisor` — FR-190 … FR-197, FR-203 (task 116)
+ * `core/advisor` — FR-190 … FR-198, FR-203 (task 116)
  *
  * The advisor firm's relationship to its clients on FR-14's typed edge: the request, the client's grant, decline and
  * revocation, the firm's ending, the staff's client scopes, and the night's expiry. Entry into a client is 117's, the
  * roster, board and its workbook 118's (each client read in its own scoped query, `CLIENT_WORK`), the client's screens
- * 119's.
+ * 119's — its region read inside each firm's own scoped query (`FIRM_WORK`), the change, and the access code.
  *
  * Boundary: `modules/core/**` and `modules/billing/**` may not import each other. The client quota is asked through
  * `ENTITLEMENT_PORT`, which is global.
@@ -83,6 +95,10 @@ const httpProviders: Provider[] = [
   AdvisorWorkspaceService,
   { provide: CLIENT_WORK, useClass: RequestClientWork },
   { provide: CLIENT_READS, useClass: AdvisorClientReadsRepository },
+  { provide: FIRM_WORK, useClass: RequestFirmWork },
+  { provide: FIRM_READS, useClass: FirmReadsRepository },
+  { provide: ACCESS_CODE_STORE, useClass: AccessCodeStoreRepository },
+  { provide: ACCESS_CODE_LIFETIME, useClass: AdvisorAccessCodeLifetimeService },
   { provide: ADVISOR_RELATIONSHIP_STORE, useClass: AdvisorRelationshipStoreRepository },
   { provide: ADVISOR_REQUEST_STORE, useClass: AdvisorRequestStoreRepository },
   { provide: ADVISOR_CLIENT_DIRECTORY, useClass: AdvisorClientDirectoryRepository },
@@ -100,6 +116,37 @@ const httpProviders: Provider[] = [
       organizations: OrganizationStore,
       now: Clock,
     ) => new GrantAdvisorAccess(store, entities, organizations, now),
+  },
+  {
+    provide: ChangeAdvisorGrant,
+    inject: [ADVISOR_RELATIONSHIP_STORE, REPORTING_ENTITY_STORE, ORGANIZATION_STORE, CLOCK],
+    useFactory: (
+      store: AdvisorRelationshipStore,
+      entities: ReportingEntityStore,
+      organizations: OrganizationStore,
+      now: Clock,
+    ) => new ChangeAdvisorGrant(store, entities, organizations, now),
+  },
+  {
+    provide: ListClientAccess,
+    inject: [ADVISOR_RELATIONSHIP_STORE, REPORTING_ENTITY_STORE, FIRM_WORK, FIRM_READS, CLOCK],
+    useFactory: (
+      relationships: AdvisorRelationshipStore,
+      entities: ReportingEntityStore,
+      firmWork: FirmWork,
+      firmReads: FirmReads,
+      now: Clock,
+    ) => new ListClientAccess(relationships, entities, firmWork, firmReads, now),
+  },
+  {
+    provide: GenerateAccessCode,
+    inject: [ORGANIZATION_STORE, ACCESS_CODE_STORE, ACCESS_CODE_LIFETIME, CLOCK],
+    useFactory: (
+      organizations: OrganizationStore,
+      codes: AccessCodeStore,
+      lifetime: AccessCodeLifetime,
+      now: Clock,
+    ) => new GenerateAccessCode(organizations, codes, lifetime, now, mintAccessCode),
   },
   {
     provide: DeclineAdvisorRequest,
@@ -124,6 +171,7 @@ const httpProviders: Provider[] = [
       ADVISOR_REQUEST_STORE,
       ADVISOR_REQUEST_THROTTLE,
       ENTITLEMENT_PORT,
+      ACCESS_CODE_STORE,
       CLOCK,
     ],
     useFactory: (
@@ -132,8 +180,9 @@ const httpProviders: Provider[] = [
       store: AdvisorRequestStore,
       throttle: AdvisorRequestThrottle,
       entitlements: EntitlementPort,
+      codes: AccessCodeStore,
       now: Clock,
-    ) => new RequestAdvisorAccess(organizations, directory, store, throttle, entitlements, now),
+    ) => new RequestAdvisorAccess(organizations, directory, store, throttle, entitlements, codes, now),
   },
   {
     provide: ListFirmClients,

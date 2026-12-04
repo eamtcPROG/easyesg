@@ -1639,6 +1639,103 @@
           "body": "The people above are up to date; only this list could not be fetched. Try again in a few moments.",
           "retry": "Try again"
         }
+      },
+      "advisor": {
+        "heading": "Advisor access",
+        "lede": "Advisory firms that work in your reports, and the ones that have asked to.",
+        "generate": "Generate an access code",
+        "loading": "Loading advisor access…",
+        "states": {
+          "pending": "Waiting for your answer",
+          "active": "Access granted",
+          "declined": "Declined"
+        },
+        "asked": "Asked by {person} on {date}",
+        "askedUnknown": "Asked on {date}",
+        "unknownPerson": "an account that no longer exists",
+        "opens": "Opens",
+        "opensNone": "No entity",
+        "lastDay": "Last day",
+        "noEnd": "No end date",
+        "enterers": "Can enter now",
+        "enterersNone": "Nobody at the firm yet",
+        "declinedOn": "Declined on {date}",
+        "reason": "Reason",
+        "actions": {
+          "review": "Answer the request…",
+          "change": "Change access…",
+          "menu": "More for {firm}",
+          "revoke": "Revoke access…"
+        },
+        "empty": {
+          "title": "No advisory firm has asked for access",
+          "body": "An advisory firm, such as your accountant, can help you fill in your reports. A firm cannot add itself: it asks for access, and you choose what it may open. To identify you, give it an access code or the address you sign in with."
+        },
+        "unavailable": {
+          "title": "Advisor access could not be loaded",
+          "body": "We could not read the firms that asked for access or hold it. Nothing has changed in the meantime. Try again in a few moments.",
+          "retry": "Try again"
+        },
+        "done": {
+          "granted": "{firm} has access",
+          "grantedBody": "The firm can work in the entities you chose from its next request.",
+          "declined": "The request from {firm} was declined",
+          "declinedBody": "The firm sees on its client list that the request was declined, and may ask again later.",
+          "changed": "Access for {firm} was changed",
+          "changedBody": "The change applies from the firm’s next request.",
+          "revoked": "Access for {firm} was revoked",
+          "revokedBody": "The firm is refused from its next request. What it filled in stays in your reports."
+        },
+        "grant": {
+          "legend": "What the firm may open",
+          "help": "Nothing is ticked at first: tick only the entities the firm needs to work in.",
+          "opens": "As chosen, the firm will be able to open: {names}.",
+          "opensNothing": "As chosen, the firm will not be able to open any entity. You can add one at any time later.",
+          "lastDay": "Last day of access (optional)",
+          "lastDayHelp": "The firm can work until the end of this day, inclusive. Leave it empty if the access has no end date.",
+          "entitiesUnavailable": "Your organisation’s entities could not be read, so access cannot be granted or changed right now. Close this window and try again in a few moments."
+        },
+        "review": {
+          "heading": "Request from {firm}",
+          "headingAnyone": "A firm’s request",
+          "intro": "{person} at {firm} asked on {date} to work in your reports.",
+          "introUnknown": "{firm} asked on {date} to work in your reports.",
+          "declineLegend": "If you decline",
+          "reason": "Reason for declining (optional)",
+          "reasonHelp": "Kept on this page for your records; the firm does not see it.",
+          "cancel": "Cancel",
+          "decline": "Decline",
+          "submit": "Grant access",
+          "gone": "This request is no longer waiting for an answer. It may already have one, or the firm withdrew it. Close this window to see the list as it is now.",
+          "reasonCount": "{used} of {limit} characters",
+          "reasonTooLong": "The reason is longer than {limit} characters, so the decline cannot be sent. Shorten it to {limit} characters or fewer."
+        },
+        "change": {
+          "heading": "Change access for {firm}",
+          "headingAnyone": "Change a firm’s access",
+          "intro": "What is ticked is what applies now. The change applies from the firm’s next request, and the firm sees it on its client list.",
+          "cancel": "Cancel",
+          "submit": "Save the change",
+          "gone": "This access is no longer active. It may have been revoked or have expired in the meantime. Close this window to see the list as it is now."
+        },
+        "revoke": {
+          "title": "Revoke the firm’s access?",
+          "consequence": "The firm’s access ends at its next request, not its next sign-in. Anyone from the firm working in your reports now is stopped at their next action and told why. The firm sees on its client list that access was revoked.",
+          "retained": "What the firm filled in stays in the change history, under the names of the people who entered it.",
+          "confirm": "Revoke access",
+          "cancel": "Keep access",
+          "gone": "This access is no longer active, so there is nothing left to revoke. Close this window to see the list as it is now."
+        },
+        "code": {
+          "heading": "Access code for a firm",
+          "intro": "Give this code to the advisory firm you want to work with. The firm enters it instead of your address when it asks for access, and the request still comes to you.",
+          "replaces": "A new code replaces the unused one, if you generated one before.",
+          "generate": "Generate the code",
+          "label": "Your access code",
+          "once": "It works once, until {time}.",
+          "shownOnce": "Copy it now: for your security, it is not shown again.",
+          "close": "Done"
+        }
       }
     },
     "wizard": {
@@ -2516,7 +2613,7 @@
   "advisor": {
     "request": {
       "title": "Ask a client for access",
-      "lede": "Enter the email address of the administrator of your client’s organisation. We ask for their consent on your firm’s behalf.",
+      "lede": "Identify the client by the address of its organisation’s administrator, or by the access code they gave you. We ask for their consent on your firm’s behalf.",
       "back": "Back to the client roster",
       "emailLabel": "Client administrator’s email",
       "emailHelp": "The address the administrator signs in to easyESG with.",
@@ -2532,7 +2629,8 @@
       "sent": {
         "title": "Request sent",
         "body": "If the address belongs to the administrator of a company on easyESG, they have received the request. You will see their answer once they give it.",
-        "action": "See the client roster"
+        "action": "See the client roster",
+        "bodyCode": "If the code is valid, the client’s administrator has received the request and the code cannot be used again. You will see their answer once they give it."
       },
       "unreachable": {
         "title": "The request could not be sent",
@@ -2547,7 +2645,13 @@
         "body": "Requests for access to clients are for advisory firms. Your organisation’s reports are under Reports."
       },
       "cancel": "Cancel",
-      "loading": "Loading the form…"
+      "loading": "Loading the form…",
+      "way": "How you identify the client",
+      "wayEmail": "The administrator’s address",
+      "wayCode": "An access code",
+      "codeLabel": "The client’s access code",
+      "codeHelp": "Twelve characters, for example K7MD-2QXP-9F3A. Upper or lower case and dashes do not matter.",
+      "codeRequired": "Enter the access code the client gave you, or the request cannot be sent."
     },
     "roster": {
       "title": "Clients",

@@ -11,7 +11,8 @@ import { setStaffClientsAction } from '../../../actions/actions';
 import { ACCESS_ROW_KIND, ACCESS_STANDING, DEFAULT_ACCESS_VIEW, type AccessPage, type AccessRow } from '../../../tools/access';
 import { FIRM_ARM, type FirmRegion } from '../../../tools/firm-staff';
 import { usageRegion } from '@/lib/usage-region';
-import { AccessNotice } from '../../board/regions/access-notice';
+import { AccessNotice } from '../../shared/access-notice';
+import { NOTICE_REGION } from '../../../tools/access-state';
 import { AccessProvider } from '../../shared/access-context';
 import { ClientsMember } from './clients-member';
 
@@ -86,7 +87,7 @@ const open = (firm: FirmRegion) =>
       messages={{ organization: ro.organization, identity: ro.identity, forms: ro.forms, chrome: ro.chrome }}
     >
       <AccessProvider page={page} view={DEFAULT_ACCESS_VIEW} seats={usageRegion({ allowance: 10, used: 2 })} firm={firm} selfAccountId={ANA}>
-        <AccessNotice />
+        <AccessNotice region={NOTICE_REGION.LIST} />
         <ClientsMember />
       </AccessProvider>
     </NextIntlClientProvider>,

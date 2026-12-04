@@ -92,6 +92,33 @@ export class AdvisorRequestsUnavailableError extends DomainError {
 }
 
 /**
+ * The access code's lifetime cannot be read (task 119.5; §12.5.6's task-119 row (2)) — 503, no code minted. Fails
+ * closed, as the throttle does: a code with no stated end is not one the dialogue could describe.
+ */
+export class AdvisorCodesUnavailableError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.AdvisorCodesUnavailable;
+  readonly status = 503;
+
+  constructor() {
+    super('core.advisor.codes_unavailable');
+  }
+}
+
+/**
+ * An access code asked for by an organization whose type holds no reports (task 119.5): a firm is nobody's client
+ * (§12.5.6's task-116 row (6)), so it has nothing a code could open. 409 `organization-holds-no-reports`, the state
+ * refusal task 116.1 named, worded for this act.
+ */
+export class AccessCodeForFirmError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.OrganizationHoldsNoReports;
+  readonly status = 409;
+
+  constructor() {
+    super('core.advisor.code_for_firm');
+  }
+}
+
+/**
  * A staff scope set on the firm's Advisor Administrator, whom no scope binds (182/144) — 409 `conflict`: the request
  * is understood, and the member's role is what makes a scope meaningless.
  */

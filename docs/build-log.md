@@ -38457,3 +38457,119 @@ standalone server's 25 *"The destination stream closed early"* are the abandoned
 - `gates:clean` and the three review agents: Stage 5 does not end here;
 - `migrations:check`: no migration;
 - `events:check`: no event changed.
+
+## Task 119 — Advisor access in the client's own screens · 2026-12-04
+
+A company's Organization Administrator now governs advisor access on S-16. An *Advisor access* region, above *Support
+access*, lists each firm that asked: pending, active or declined. An active grant shows its entities, its last day and
+the firm's people able to enter today. From the region the administrator reviews a request (grant or decline), changes
+an active grant, revokes one, and generates a single-use access code. A firm can now present that code on S-41 instead
+of an administrator's address. The owner answered the task's one batch of four questions, each with the recommended
+option, all of them `architecture.md` §12.5.6's task-119 row (1) to (4):
+
+- the client reads the firm's side through a read bound to the firm, `FIRM_WORK`, adding or widening no policy;
+- the code lives seven days, `advisor_access_code_lifetime`, `{ lifetimeHours: 168 }` — **the value this row was to
+  seed and record**;
+- an organization holds one live code, spent by the deletion of its row on the request that creates the relationship;
+- a grant is changed by a fourth act, `POST /advisor-access/{id}/change`, moving no state time.
+
+Amended with them: FR-192, FR-195, FR-196, FR-197 and FR-198's statuses and notes (FR-198 *Built*); `design_spec.md`
+S-16 and S-41's as-built notes; §17.5's `core/advisor` row; task 121's Covered FR, which now names FR-195, since the
+firm's *changed* notice (FR-195 AC-8) is 121.1's.
+
+### What landed
+
+- **The api** (`core/advisor`).
+  - `GET /advisor-access`, the client's administrator's, in FR-198's order — pending, active, declined, newest first
+    within each; an active row past its last day reads `expired` and is not listed. The firm's name, who asked and an
+    active grant's people are read inside the firm through `FIRM_WORK` (`contracts/firm-work.port.ts`,
+    `persistence/request-firm-work.ts`), opened only for a relationship the client's own bound read lists.
+    `readInOrganization` is now the one body of `CLIENT_WORK` and `FIRM_WORK`, which differ in whom they bind.
+  - `POST /advisor-access/{id}/change` over `settleGrant`, the collaborator the grant and the change share: the client's
+    own entities only, a last day before today refused 400, the client's name copied again.
+  - `POST /advisor-access/codes`: `domain/access-code.ts` mints twelve Crockford characters (sixty bits), groups them
+    for reading and normalises what is typed back; `core.advisor_access_code` holds the SHA-256, one row per
+    organization, upserted so a second generation replaces the first. 409 `organization-holds-no-reports` for a firm,
+    503 `advisor-codes-unavailable` when the lifetime cannot be read.
+  - `POST /advisor/clients` takes `{ email }` or `{ code }`, exactly one. A code binds `app.current_access_code` on the
+    request's own transaction, and the bearer `DELETE` policy admits only the unexpired row the hash names: the spend is
+    the deletion, rolled back with a request refused for an open relationship, the throttle or the quota, and the
+    answer is the same 202 whether or not the code named anything.
+- **The web** (`features/organization/access/components/advisor/`).
+  - The region streams behind its own boundary, drawn only for an organization that reports for itself.
+  - Four dialogues on the access screen's provider, addressed `?panel=review|change|revoke|code&relationship=<id>`.
+    Review starts with no entity ticked and offers *grant* only where the entities could be read; change starts from
+    the grant; revoke is the consequence dialogue; the code is generated only on a press inside its dialogue and shown
+    once with its last moment.
+  - S-41: a choice of the address or the code above one field; the success for a code says the same whatever matched.
+  - `e2e/web/advisor-access.spec.ts`: a company generates a code, a firm founded in another browser asks by it typed in
+    lower case, and the company reviews, grants, changes to no entity and revokes.
+
+### Decisions taken in the build, and why
+
+- **The access code's table is field-audited, its hash left out — reversed at the close.** The migration first declared
+  it unaudited, a credential rather than report data, but never added it to `UNAUDITED_TABLES`, so
+  `migrations:check`'s classification sweep failed it (four cases) and `pnpm e2e` with it. Two precedents settled the
+  answer under 182/4. First, `identity.invitation`, a credential opening access, is audited with `token_hash` excluded,
+  so *the hash would be copied into the trail* was not an argument. Second, a regeneration overwrites the row's own
+  `created_by`, so without the trail who gave out an earlier key is lost. The trigger is
+  `core.capture_field_change('organization_id', 'created_at', 'code_hash')`. The capture files a change under the row's
+  `id`, which a table keyed by its organization lacked, so the table gained `id` (`uuidv7()`), with `organization_id`
+  kept `UNIQUE` for the upsert. A spend's deletion is attributed to the firm's person who presented the code, under the
+  client's organization. `advisor-client-access.e2e-spec.ts` asserts the trail holds the generation, attributed, and no
+  hash; recreating the trigger without the exclusion on the test stack turned it red (`code_hash` among the fields), and
+  it was restored.
+- **A refused revocation is reported at the region's head, and the dialogue closes.** `ConsequenceDialogue` has no slot
+  for a notice, and a refusal inside it would mean a second dialogue component. `PANEL_NOTICE_REGION[REVOKE]` is the
+  advisor region, and `NOTICE_REGION.REVOKE`, which nothing read once the move was made, was removed.
+- **`AccessNotice` moved from `components/board/regions/` to `components/shared/`** when the advisor region became its
+  second reader outside the board. Searched for the shape: every importer (the board, the invite, remind and clients
+  specs) moved with it, and no other copy of the placed notice exists.
+- **No copy control beside the code.** The only copy button is S-28's, feature-local in `credentials/`; moving it to
+  the inventory for one more reader is a §11.5 addition this task did not need, and the code is selectable text.
+  Recorded rather than built.
+- **The decline reason's bound is the api DTO's, 500**, restated as `DECLINE_REASON_MAX_LENGTH` in
+  `tools/advisor-access.ts` and counted at the field; the browser judges nothing the api does not.
+- **The region's words say the firm *sees* an outcome on its client list**, not that it is told: the notices are
+  121.1's, and a sentence promising one would be false until then.
+
+### Skills read against the diff
+
+- `vercel-react-best-practices`: the section reads the region and the grantable entities in one `Promise.all`
+  (`async-parallel`), behind a `Suspense` with its own skeleton so the people stand while it loads. The dialogue forms
+  are keyed by opening, so each starts from its own defaults rather than a reset effect; `useWatch` subscribes to the
+  one field the live summary reads. `useAdvisorAct`'s callback depends on the provider's memoised `report`, `closePanel` and `starting`, its region and the translator.
+- `one-kind-per-folder`: `advisor/` holds `section/ heading/ list/ states/ dialogs/ shared/`, mirroring the region's
+  return. `folder-shape.spec.ts` is green.
+- `one-idea-per-file`: each dialogue, form, list part and state is a file; the grant's fields are shared by review and
+  change in `grant-fields.tsx`.
+- Declined: a reducer for the code dialogue — one value with no transitions, a single `useState`.
+
+### Verified
+
+The close ran what the change reaches, one suite at a time with the dev servers stopped: `apps/api`, `apps/web`,
+`config/seed`, and `packages/contracts` and `packages/i18n` with every dependent's row, `apps/admin` included.
+
+| Gate | Result |
+| --- | --- |
+| `pnpm lint`; typecheck of api, web, admin, contracts, i18n | Green |
+| `@easyesg/contracts` test | No test script; its typecheck is the row |
+| `@easyesg/i18n` test | 11 files, 186 tests, green |
+| `@easyesg/api` test | 435 suites, 3,377 tests, green |
+| `openapi:check` | **Red on its first run**: the check diffs against the index, and the contract was not yet staged. Green once staged: 206 paths, 18 under `/auth`, the generated types diffed |
+| `migrations:check` | **Red on its first run**: the access code's table in neither audit list (above). Green after the fix, on both stacks, 76 invariants each; the dev stack's earlier copy reverted first |
+| `pnpm e2e` | **Red on its first run** for the same four cases, every other suite green. Green after the fix: 106 suites, 2,895 tests |
+| `pnpm e2e:worker` | 28 tests, green, before and after the fix |
+| `@easyesg/web` test | 290 files, 2,557 tests, green |
+| `@easyesg/admin` test | 68 files, 520 tests, green |
+| `routes:check` | Green |
+| `pnpm e2e:web --project identity --project expansion --project admin` | 456 passed. Its 27 *destination stream closed early* lines share one digest, the abandoned-stream signature `apps/web/CLAUDE.md` describes, and no other `⨯` line was printed |
+| `docs:check` | 48 claims, green — after the archive's counts, the two Client Component and form-binding counts, and task 121's Covered FR were brought up to date |
+
+The browser journey's first run never reached a browser: `next build` refused the new spec's `as const` result,
+whose `readonly []` is not `AccessActionResult`'s array. The web's typecheck reads specs too, so the earlier green
+typecheck did not cover that line as it then stood — why is not established (the program is `incremental`). Typed as
+`AccessActionResult`, the typecheck and the build pass and the journey passed.
+
+Skipped, as the close rules allow within a Stage: `gates:clean` and the three review agents (Stage 5 continues with
+task 121), `events:check` and `facade:check`, which nothing here reaches.

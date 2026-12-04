@@ -5,7 +5,7 @@ import { ListFirmClients } from '../use-cases/list-firm-clients.use-case';
 import type { StaffScope } from '../interfaces/advisor-staff-scope-store.interface';
 import { ListStaffScopes } from '../use-cases/list-staff-scopes.use-case';
 import { ReadStaffScope } from '../use-cases/read-staff-scope.use-case';
-import { RequestAdvisorAccess } from '../use-cases/request-advisor-access.use-case';
+import { RequestAdvisorAccess, type RequestAdvisorAccessCommand } from '../use-cases/request-advisor-access.use-case';
 import { SetStaffScope } from '../use-cases/set-staff-scope.use-case';
 import { boundOrganizationId } from './bound-organization';
 
@@ -24,7 +24,7 @@ export class AdvisorFirmService {
     private readonly setScope: SetStaffScope,
   ) {}
 
-  request(input: { readonly email: string }): Promise<void> {
+  request(input: RequestAdvisorAccessCommand): Promise<void> {
     return this.requestAccess.execute(input);
   }
 

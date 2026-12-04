@@ -13,20 +13,30 @@ import {
 import type { AdvisorClientCandidate, AdvisorClientDirectory } from '../interfaces/advisor-client-directory.interface';
 import type { AdvisorRequestStore } from '../interfaces/advisor-request-store.interface';
 import type { AdvisorRequestThrottle } from '../interfaces/advisor-request-throttle.interface';
+import type { AccessCodeStore } from '../interfaces/access-code-store.interface';
+import { accessCodeHash } from '../domain/access-code';
 import { admitFirm } from './admit-firm';
 
-export interface RequestAdvisorAccessCommand {
-  /** An Organization Administrator's account address, as the firm typed it (182/145). */
-  readonly email: string;
-}
+/** An organization the request may create a relationship to, with the name the relationship copies. */
+type Candidate = Pick<AdvisorClientCandidate, 'organizationId' | 'name'>;
+
+/**
+ * How the firm identifies the client (182/145; OQ-26 (3)): an Organization Administrator's account address, as the firm
+ * typed it, or a code the client generated on S-16 (task 119.5). Exactly one — the DTO refuses both and neither.
+ */
+export type RequestAdvisorAccessCommand = { readonly email: string } | { readonly code: string };
 
 /**
  * UC-198 — the firm's Advisor Administrator asks a client for access by its administrator's address (FR-192; task
  * 116.7). Creates one `pending` relationship to each organization the address's account administers whose type holds
  * reports (§12.5.6's task-116 row (5), (6)), each judged on its own for an open relationship, the throttle and the
  * client quota, and **answers the same whatever it created** (182/145): only where the address named a client and none
- * took a relationship does a refusal surface (`refusalOf`). The code (119.5) and the notice to the client (121.1) are
- * later tasks'.
+ * took a relationship does a refusal surface (`refusalOf`). The notice to the client is 121.1's.
+ *
+ * **By a code** (task 119.5; §12.5.6's task-119 row (3)) the one organization it names is the candidate, judged as an
+ * address's is. **The code is spent before the judging, on the request's own transaction**: a refusal is thrown, which
+ * rolls the spending back with everything else the request wrote, so a code is spent only by the relationship it
+ * creates. A code naming nothing, ended or spent is no candidate, and the answer is the same as for a match.
  *
  * **A quota refusal is judged before each creation, under the firm's lock** — the roster as it stands plus the one this
  * would add — so no creation is undone and two requests of one firm cannot both take the last place.
@@ -38,6 +48,7 @@ export class RequestAdvisorAccess {
     private readonly store: AdvisorRequestStore,
     private readonly throttle: AdvisorRequestThrottle,
     private readonly entitlements: EntitlementPort,
+    private readonly codes: AccessCodeStore,
     private readonly now: Clock,
   ) {}
 
@@ -47,9 +58,7 @@ export class RequestAdvisorAccess {
     const windowMs = this.throttle.windowMs();
     if (windowMs === null) throw new AdvisorRequestsUnavailableError();
 
-    const candidates = (await this.directory.administeredBy({ email: command.email })).filter(
-      (candidate) => holdsReports(candidate.type) && candidate.organizationId !== firm.id,
-    );
+    const candidates = (await this.identify(command)).filter((candidate) => candidate.organizationId !== firm.id);
     if (candidates.length === 0) return;
 
     await this.store.lockFirm();
@@ -78,8 +87,23 @@ export class RequestAdvisorAccess {
     }
   }
 
+  /**
+   * Who the command names that may be a client: every organization an address's account administers whose type holds
+   * reports (§12.5.6's task-116 row (6)), or the one a live code names — generated only by such an organization
+   * (`GenerateAccessCode`), so it needs no second look.
+   */
+  private async identify(command: RequestAdvisorAccessCommand): Promise<readonly Candidate[]> {
+    if ('email' in command) {
+      return (await this.directory.administeredBy({ email: command.email })).filter((candidate) =>
+        holdsReports(candidate.type),
+      );
+    }
+    const named = await this.codes.spend({ codeHash: accessCodeHash(command.code) });
+    return named === null ? [] : [{ organizationId: named.organizationId, name: named.organizationName }];
+  }
+
   private async judge(input: {
-    readonly candidate: AdvisorClientCandidate;
+    readonly candidate: Candidate;
     readonly windowMs: number;
     readonly held: number;
     readonly firmId: string;

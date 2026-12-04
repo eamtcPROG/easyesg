@@ -1,0 +1,139 @@
+import { expect, test, type Page } from '../support/test';
+import {
+  cleanupAccounts,
+  cleanupNotifications,
+  cleanupOrganizations,
+  grantMembership,
+  organizationIdsForAccount,
+  seedReport,
+  verificationTokenFor,
+} from './support/db';
+
+/**
+ * S-16's *Advisor access* and S-41's access code in a real browser (task 119; FR-192, FR-195 … FR-198).
+ *
+ * **Two tenants, two browser contexts, and every write through the shipped routes**: the company generates a code on
+ * S-16, the firm presents it on S-41, and the company answers, changes and revokes the grant on S-16. What is seeded is
+ * only what no route reaches in a journey about access — the company itself, its administrator and one entity with a
+ * report. The firm is founded from S-04, as a firm is.
+ *
+ * What it proves that the unit specs cannot: that the code the dialogue shows once is the code the api spends, that a
+ * request by code lands on the issuing company's S-16 naming the person who sent it, that a grant's people able to
+ * enter are read from inside the firm, and that the revocation takes the entry off the region.
+ */
+const RUN_PREFIX = `e2e-web-advisor-${process.pid}-${Date.now()}`;
+const addressFor = (label: string) => `${RUN_PREFIX}-${label}@example.md`;
+const PASSWORD = 'Parola123!';
+
+const organizations: string[] = [];
+const founders: string[] = [];
+
+test.afterAll(async () => {
+  for (const email of founders) organizations.push(...(await organizationIdsForAccount(email)));
+  await cleanupNotifications(organizations);
+  await cleanupOrganizations(organizations);
+  await cleanupAccounts(RUN_PREFIX);
+});
+
+async function registerAndVerify(page: Page, input: { email: string; given: string; family: string }): Promise<void> {
+  await page.goto('/register');
+  await page.getByLabel('Prenume').fill(input.given);
+  await page.getByLabel('Nume de familie').fill(input.family);
+  await page.getByLabel('E-mail de serviciu').fill(input.email);
+  await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
+  await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
+  await page.getByRole('button', { name: 'Creați contul' }).click();
+  await page.waitForURL('**/verify');
+  await page.goto(`/verify?token=${await verificationTokenFor(input.email)}`);
+  await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  await expect(page.getByText('Adresa este confirmată')).toBeVisible();
+}
+
+async function signIn(page: Page, input: { email: string; landing: string }): Promise<void> {
+  await page.goto('/sign-in');
+  await page.getByLabel('Adresa de e-mail').fill(input.email);
+  await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Intrați în cont' }).click();
+  await page.waitForURL(`**/${input.landing}`);
+}
+
+const advisorRegion = (page: Page) => page.getByRole('region', { name: 'Acces pentru consultanți' });
+
+test('a company gives a firm a code, then grants, changes and revokes its access (task 119)', async ({ page, browser }) => {
+  // The company: its administrator, one entity with a report.
+  const companyEmail = addressFor('company');
+  await registerAndVerify(page, { email: companyEmail, given: 'Ana', family: 'Popescu' });
+  const companyId = await grantMembership({ email: companyEmail, organizationName: `${RUN_PREFIX} Brutăria` });
+  organizations.push(companyId);
+  const entityName = `${RUN_PREFIX} Brutăria Nord`;
+  await seedReport({ organizationId: companyId, name: entityName });
+  await signIn(page, { email: companyEmail, landing: 'home' });
+
+  // 119.5 — the first-use state's one action opens the dialogue, which generates nothing until asked.
+  await page.goto('/organization/users');
+  const region = advisorRegion(page);
+  await expect(region.getByText('Nicio firmă de consultanță nu a cerut acces')).toBeVisible();
+  await region.getByRole('button', { name: 'Generați un cod de acces' }).click();
+  const codeDialog = page.getByRole('dialog', { name: 'Cod de acces pentru o firmă' });
+  await codeDialog.getByRole('button', { name: 'Generați codul' }).click();
+  const code = (await codeDialog.locator('output').innerText()).trim();
+  expect(code).toMatch(/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/u);
+  await codeDialog.getByRole('button', { name: 'Gata' }).click();
+  await expect(codeDialog).toHaveCount(0);
+
+  // The firm, in a browser of its own: founded from S-04, it asks by the code — typed lower-case, as a person might.
+  const firmContext = await browser.newContext();
+  const firmPage = await firmContext.newPage();
+  const firmEmail = addressFor('firm');
+  founders.push(firmEmail);
+  const firmName = `${RUN_PREFIX} Consultanță`;
+  await registerAndVerify(firmPage, { email: firmEmail, given: 'Mara', family: 'Ciobanu' });
+  await signIn(firmPage, { email: firmEmail, landing: 'create-organization' });
+  await firmPage.getByRole('radio', { name: 'O firmă de consultanță' }).check();
+  await firmPage.getByLabel('Denumirea firmei').fill(firmName);
+  await firmPage.getByRole('button', { name: 'Creați organizația' }).click();
+  await firmPage.waitForURL(/\/clients$/);
+  await firmPage.goto('/clients/request');
+  await firmPage.getByRole('radio', { name: 'Un cod de acces' }).check();
+  await expect(firmPage.getByLabel('E-mailul administratorului clientului')).toHaveCount(0);
+  await firmPage.getByLabel('Codul de acces al clientului').fill(code.toLowerCase());
+  await firmPage.getByRole('button', { name: 'Trimiteți cererea' }).click();
+  await expect(firmPage.getByText('Dacă codul este valabil', { exact: false })).toBeVisible();
+  await firmContext.close();
+
+  // 119.1 — the request is on the company's S-16, naming who asked; the picker starts empty.
+  await page.reload();
+  const entry = region.getByRole('listitem').filter({ hasText: firmName });
+  await expect(entry.getByText('Așteaptă răspunsul dumneavoastră')).toBeVisible();
+  await expect(entry.getByText('Cerut de Mara Ciobanu', { exact: false })).toBeVisible();
+  await entry.getByRole('button', { name: 'Răspundeți cererii…' }).click();
+  const review = page.getByRole('dialog', { name: `Cererea firmei ${firmName}` });
+  const entityChoice = review.getByRole('checkbox', { name: entityName });
+  await expect(entityChoice).not.toBeChecked();
+  await entityChoice.check();
+  await review.getByRole('button', { name: 'Acordați accesul' }).click();
+  await expect(region.getByText(`${firmName} are acces`)).toBeVisible();
+
+  // 119.2 — the grant names what it opens, that it has no end, and the firm's people able to enter today.
+  await expect(entry.getByText('Acces acordat')).toBeVisible();
+  await expect(entry.getByRole('definition').filter({ hasText: entityName })).toBeVisible();
+  await expect(entry.getByText('Fără dată de încheiere')).toBeVisible();
+  await expect(entry.getByRole('definition').filter({ hasText: 'Mara Ciobanu' })).toBeVisible();
+
+  // 119.4 — the change starts from the grant in force.
+  await entry.getByRole('button', { name: `Mai multe pentru ${firmName}` }).click();
+  await page.getByRole('menuitem', { name: 'Modificați accesul…' }).click();
+  const change = page.getByRole('dialog', { name: `Modificați accesul firmei ${firmName}` });
+  await expect(change.getByRole('checkbox', { name: entityName })).toBeChecked();
+  await change.getByRole('checkbox', { name: entityName }).uncheck();
+  await change.getByRole('button', { name: 'Salvați modificarea' }).click();
+  await expect(region.getByText(`Accesul firmei ${firmName} a fost modificat`)).toBeVisible();
+  await expect(entry.getByText('Nicio entitate')).toBeVisible();
+
+  // 119.3 — the revocation says what follows, and takes the entry off the region.
+  await entry.getByRole('button', { name: `Mai multe pentru ${firmName}` }).click();
+  await page.getByRole('menuitem', { name: 'Retrageți accesul…' }).click();
+  await page.getByRole('button', { name: 'Retrageți accesul', exact: true }).click();
+  await expect(region.getByText(`Accesul firmei ${firmName} a fost retras`)).toBeVisible();
+  await expect(region.getByRole('listitem').filter({ hasText: firmName })).toHaveCount(0);
+});

@@ -653,6 +653,8 @@
       "relationship_open": "Firma dvs. are deja o cerere în așteptare sau acceptată la această organizație, așa că nu s-a trimis una nouă. Așteptați răspunsul sau consultați-o în lista de clienți.",
       "request_throttled": "Firma dvs. a contactat această organizație foarte recent, așa că cererea nu a fost trimisă. Încercați din nou după ce trece o zi.",
       "requests_unavailable": "Cererile către clienți noi nu pot fi verificate acum, așa că nu s-a trimis nimic. Încercați mai târziu; dacă problema persistă, contactați asistența.",
+      "codes_unavailable": "Codurile de acces nu pot fi generate acum, așa că nu s-a creat niciun cod. Încercați mai târziu; dacă problema persistă, contactați asistența.",
+      "code_for_firm": "O firmă de consultanță nu poate genera coduri de acces, deoarece nu are rapoarte la care să dea acces. Codurile le generează organizațiile care raportează, din pagina Utilizatori și acces.",
       "staff_scope_administrator": "Această persoană administrează firma dvs. și poate lucra deja pentru toți clienții, așa că nu s-a stabilit nicio listă de clienți. Alegeți un coleg fără rolul de administrator.",
       "staff_scope_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu firma dvs., așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali.",
       "access_refused": {

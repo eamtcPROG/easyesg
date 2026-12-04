@@ -43,11 +43,17 @@ export class AdvisorClientsController {
   @ApiOperation({
     summary: 'Ask an organization to let the firm work for it',
     description:
-      'Asks every organization the address’s account administers. The answer is the same whether or not the address ' +
-      'matched anything, so it cannot be used to learn which organizations exist; the organization answers the request.',
+      'Asks every organization the address’s account administers, or the one organization an access code names — the ' +
+      'code is used up by the request it creates. The answer is the same whether or not either matched anything, so it ' +
+      'cannot be used to learn which organizations exist; the organization answers the request.',
   })
   @ApiResponse({ status: 202, description: 'Accepted. Empty by design.' })
-  @ApiResponse({ status: 400, description: 'The address is malformed (problem type validation-failed).', content: PROBLEM })
+  @ApiResponse({
+    status: 400,
+    description:
+      'The address or the code is malformed, or both or neither came (problem type validation-failed).',
+    content: PROBLEM,
+  })
   @ApiResponse(NOT_AN_ADVISOR)
   @ApiResponse({
     status: 409,
@@ -67,7 +73,8 @@ export class AdvisorClientsController {
     content: PROBLEM,
   })
   async request(@Body() body: RequestAdvisorAccessRequestDto): Promise<void> {
-    await this.firm.request({ email: body.email });
+    // The DTO admits exactly one of the two, so where no code came the address did.
+    await this.firm.request(body.code === undefined ? { email: body.email ?? '' } : { code: body.code });
   }
 
   @Post(`:${RELATIONSHIP_ID}/end`)

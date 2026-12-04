@@ -255,4 +255,23 @@ describe('accessReducer · the dialogues', () => {
 
     expect(accessReducer(refused, { type: ACCESS_EVENT.PANEL_CLOSED })).toEqual(INITIAL_ACCESS_STATE);
   });
+
+  /** An answered request reports at the advisor region's head and then closes its dialogue: the success stays. */
+  it('keeps the advisor region’s notice when its dialogue closes, and takes the review’s refusal with it', () => {
+    const opened = accessReducer(INITIAL_ACCESS_STATE, { type: ACCESS_EVENT.PANEL_OPENED, panel: ACCESS_PANEL.REVIEW });
+    const answered = accessReducer(opened, {
+      type: ACCESS_EVENT.ACTION_SETTLED,
+      notice: { ...NOTICE, region: NOTICE_REGION.ADVISOR },
+    });
+    expect(accessReducer(answered, { type: ACCESS_EVENT.PANEL_CLOSED })).toEqual({
+      ...INITIAL_ACCESS_STATE,
+      notice: { ...NOTICE, region: NOTICE_REGION.ADVISOR },
+    });
+
+    const refused = accessReducer(opened, {
+      type: ACCESS_EVENT.ACTION_SETTLED,
+      notice: { ...REFUSAL, region: NOTICE_REGION.REVIEW },
+    });
+    expect(accessReducer(refused, { type: ACCESS_EVENT.PANEL_CLOSED })).toEqual(INITIAL_ACCESS_STATE);
+  });
 });

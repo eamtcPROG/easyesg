@@ -81,16 +81,34 @@ export const NOTICE_REGION = {
   REMIND: 'remind',
   /** A colleague's clients (task 116.6), above the choice it refused. */
   CLIENTS: 'clients',
+  /** The *Advisor access* region (task 119), at its head: a firm's request answered, its grant changed or revoked. */
+  ADVISOR: 'advisor',
+  /** The review of a firm's request (task 119.1), above the answer it refused. */
+  REVIEW: 'review',
+  /** The change of a firm's grant (task 119.4), above the change it refused. */
+  CHANGE: 'change',
+  /** The access code (task 119.5), above the generation it refused. */
+  CODE: 'code',
 } as const;
 
 export type NoticeRegion = (typeof NOTICE_REGION)[keyof typeof NOTICE_REGION];
 
-/** Where each dialogue says a refusal: in itself. The list's region belongs to no dialogue. */
+/**
+ * Where each dialogue says a refusal: in itself — **but a revocation's** (task 119.3), whose consequence dialogue holds
+ * no notice: its refusal closes it and is said at the advisor region's head. The list's region belongs to no dialogue.
+ */
 export const PANEL_NOTICE_REGION: Readonly<Record<AccessPanel, NoticeRegion>> = {
   [ACCESS_PANEL.INVITE]: NOTICE_REGION.INVITE,
   [ACCESS_PANEL.REMIND]: NOTICE_REGION.REMIND,
   [ACCESS_PANEL.CLIENTS]: NOTICE_REGION.CLIENTS,
+  [ACCESS_PANEL.REVIEW]: NOTICE_REGION.REVIEW,
+  [ACCESS_PANEL.CHANGE]: NOTICE_REGION.CHANGE,
+  [ACCESS_PANEL.REVOKE]: NOTICE_REGION.ADVISOR,
+  [ACCESS_PANEL.CODE]: NOTICE_REGION.CODE,
 };
+
+/** The notices a region's head says, which outlive a dialogue's closing: the people's list and the advisor region. */
+const REGION_NOTICES: readonly NoticeRegion[] = [NOTICE_REGION.LIST, NOTICE_REGION.ADVISOR];
 
 /** A notice and the region that renders it. */
 export interface PlacedNotice extends Notice {
@@ -174,12 +192,12 @@ export function accessReducer(state: AccessState, event: AccessEvent): AccessSta
       return { ...state, panel: event.panel, notice: null };
 
     case ACCESS_EVENT.PANEL_CLOSED:
-      // A refusal goes with the dialogue it was said in. The list's notice stays — a sent form reports
-      // there and closes its dialogue, so clearing it here would erase the success it caused.
+      // A refusal goes with the dialogue it was said in. A region's notice stays — a sent form reports at
+      // its region's head and closes its dialogue, so clearing it here would erase the success it caused.
       return {
         ...state,
         panel: null,
-        notice: state.notice?.region === NOTICE_REGION.LIST ? state.notice : null,
+        notice: state.notice !== null && REGION_NOTICES.includes(state.notice.region) ? state.notice : null,
       };
 
     case ACCESS_EVENT.ACTION_STARTED:

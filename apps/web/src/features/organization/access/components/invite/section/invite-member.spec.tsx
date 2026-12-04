@@ -10,7 +10,8 @@ import { inviteMemberAction } from '../../../actions/actions';
 import { DEFAULT_ACCESS_VIEW, type AccessPage } from '../../../tools/access';
 import { FIRM_ARM } from '../../../tools/firm-staff';
 import { usageRegion } from '@/lib/usage-region';
-import { AccessNotice } from '../../board/regions/access-notice';
+import { AccessNotice } from '../../shared/access-notice';
+import { NOTICE_REGION } from '../../../tools/access-state';
 import { AccessProvider } from '../../shared/access-context';
 import { InviteMember } from './invite-member';
 
@@ -74,7 +75,7 @@ const screenWith = (seats: { allowance?: number; used: number }) => (
     messages={{ organization: ro.organization, identity: ro.identity, forms: ro.forms, chrome: ro.chrome }}
   >
     <AccessProvider page={emptyPage} view={DEFAULT_ACCESS_VIEW} seats={usageRegion(seats)} firm={{ arm: FIRM_ARM.NOT_FIRM }} selfAccountId={null}>
-      <AccessNotice />
+      <AccessNotice region={NOTICE_REGION.LIST} />
       <InviteMember />
     </AccessProvider>
   </NextIntlClientProvider>

@@ -257,8 +257,8 @@ export type UpdateOrganizationRequest =
   components['schemas']['UpdateOrganizationProfileRequestDto'];
 export type CountryLegalForms = components['schemas']['CountryLegalFormsResponseDto'];
 
-// core — the advisor firm and its clients (task 116; FR-190 … FR-197, FR-203): the relationship's six states and the
-// organization types a screen gives a behaviour of its own, the request by address, the client's answer, the staff
+// core — the advisor firm and its clients (tasks 116, 119; FR-190 … FR-198, FR-203): the relationship's six states and the
+// organization types a screen gives a behaviour of its own, the request by address or code, the client's answer, the staff
 // member's client scope.
 export {
   BOARD_CLIENT_OUTCOME,
@@ -276,6 +276,11 @@ export type AdvisorRelationship = components['schemas']['AdvisorRelationshipResp
 export type RequestAdvisorAccessRequest = components['schemas']['RequestAdvisorAccessRequestDto'];
 export type GrantAdvisorAccessRequest = components['schemas']['GrantAdvisorAccessRequestDto'];
 export type DeclineAdvisorRequestRequest = components['schemas']['DeclineAdvisorRequestRequestDto'];
+// The client's half on S-16 (task 119; FR-192, FR-195 … FR-198): the firms that asked or hold access, with who asked
+// and who may enter, read inside each firm's own query; and the access code, shown once.
+export type ClientAccessEntry = components['schemas']['ClientAccessEntryDto'];
+export type FirmPerson = components['schemas']['FirmPersonDto'];
+export type AccessCode = components['schemas']['AccessCodeResponseDto'];
 // The firm's workspace (task 118; FR-193, FR-199 … FR-201): S-40's roster and its entries, S-42's board a client at a
 // time, and the firms a client entered through a firm is reached through on `GET /memberships`.
 export type AdvisorRoster = components['schemas']['RosterResponseDto'];

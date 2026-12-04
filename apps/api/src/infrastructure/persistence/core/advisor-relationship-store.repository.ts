@@ -58,9 +58,26 @@ export class AdvisorRelationshipStoreRepository
     return rows.map(toAdvisorRelationship);
   }
 
+  async listClient(): Promise<readonly AdvisorRelationship[]> {
+    // `related_organization_id = bound` is a predicate here, as `listFirm`'s is: the policy admits the firm's side too.
+    const rows = await this.manager.query<AdvisorRelationshipRow[]>(
+      `SELECT ${ADVISOR_RELATIONSHIP_COLUMNS} FROM core.org_relationship r
+        WHERE r.related_organization_id = NULLIF(current_setting('app.current_org', true), '')::uuid
+          AND ${IS_ADVISOR_EDGE} AND r.state IN ('pending', 'active', 'declined')
+        ORDER BY r.created_at DESC, r.id DESC`,
+    );
+    return rows.map(toAdvisorRelationship);
+  }
+
   async settle(input: Parameters<AdvisorRelationshipStore['settle']>[0]): Promise<AdvisorRelationship | null> {
     const parameters: unknown[] = [input.id, input.from, input.to];
-    const assignments = ['state = $3', 'state_changed_at = now()', 'updated_at = now()'];
+    // The state's time moves with the state alone, so a change of an active grant keeps when it was granted (§12.5.6's
+    // task-119 row (4)).
+    const assignments = [
+      'state = $3',
+      'state_changed_at = CASE WHEN r.state = $3 THEN r.state_changed_at ELSE now() END',
+      'updated_at = now()',
+    ];
     if (input.grant !== undefined) {
       parameters.push(input.grant.entityScope);
       assignments.push(`entity_scope = $${parameters.length}::uuid[]`);

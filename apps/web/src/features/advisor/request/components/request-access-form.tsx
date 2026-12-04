@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, BUTTON_VARIANT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
+import { Button, BUTTON_VARIANT, ExpiringCallout, Panel, RadioGroup, TextLink, useDismissible } from '@easyesg/ui';
 import { FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
@@ -15,8 +15,9 @@ import { REQUEST_ACCESS_MESSAGES } from './request-access-messages';
 import styles from './request-access.module.css';
 
 /**
- * S-41's form (task 116.7; UC-198, FR-192; `design_spec.md` S-41): the client's Administrator's address, what the
- * request does, and *send request*.
+ * S-41's form (task 116.7; UC-198, FR-192; `design_spec.md` S-41): how the firm identifies the client — the client's
+ * Administrator's address or, since task 119.5, the access code the client generated on S-16 — what the request does,
+ * and *send request*.
  *
  * **Success says the same thing for every outcome** (182/145, NFR-64). `POST /advisor/clients` answers 202 with no body
  * whether the address named a company or nothing, so there is nothing to branch on and the sentence promises nothing:
@@ -28,32 +29,54 @@ import styles from './request-access.module.css';
  * drawn as any refusal is until a plan can deny one (the shipped entitlement port never does); S-41's entitlement gate
  * leading to S-17 arrives with the billing screens. Every refusal leaves the address in the field, as S-41 asks.
  *
- * **One `useState` for the outcome**, success or refusal: they are one value with a lifecycle, never true at once. The
- * address is cleared on a success, so the form is ready for the next client.
+ * **One `useState` for the outcome**, success or refusal: they are one value with a lifecycle, never true at once — held
+ * with the way the request was sent, since a code's success also says the code is spent. The way is a second
+ * `useState`: the reader moves it, and nothing else moves with it. The field is cleared on a success, so the form is
+ * ready for the next client. **Only the field of the way chosen is in the form** (`shouldUnregister`): a code is never
+ * sent beside an address, which the api refuses.
+ *
+ * **The code's shape is the api's to judge** — its alphabet and length are the platform's, and a malformed code comes
+ * back as a refusal rendered as received; this form asks only that something was typed.
  */
 interface RequestFields {
   email: string;
+  code: string;
 }
+
+/** How the firm identifies the client (task 119.5): one of the two, chosen above the field. */
+const REQUEST_WAY = {
+  EMAIL: 'email',
+  CODE: 'code',
+} as const;
+
+type RequestWay = (typeof REQUEST_WAY)[keyof typeof REQUEST_WAY];
+
+const isRequestWay = (value: string): value is RequestWay =>
+  (Object.values(REQUEST_WAY) as readonly string[]).includes(value);
 
 export function RequestAccessForm() {
   const t = useTranslations(REQUEST_ACCESS_MESSAGES);
   const tForms = useTranslations('forms');
   const consequencesHeading = useId();
   const [pending, startTransition] = useTransition();
-  const [outcome, setOutcome] = useState<ApiOutcome<null> | null>(null);
+  const [way, setWay] = useState<RequestWay>(REQUEST_WAY.EMAIL);
+  const [outcome, setOutcome] = useState<{ readonly result: ApiOutcome<null>; readonly way: RequestWay } | null>(null);
   // Leaves after a while, or when closed (design_spec.md §8.1, 28 Sep 2026); the next press's outcome is a new object.
   const [shown, dismiss] = useDismissible(outcome);
 
   const { control, handleSubmit, reset } = useForm<RequestFields>({
     mode: 'onTouched',
-    defaultValues: { email: '' },
+    shouldUnregister: true,
+    defaultValues: { email: '', code: '' },
   });
 
   const submit = handleSubmit((fields) => {
     setOutcome(null);
     startTransition(async () => {
-      const result = await requestClientAccessAction({ email: fields.email.trim() });
-      setOutcome(result);
+      const result = await requestClientAccessAction(
+        way === REQUEST_WAY.CODE ? { code: fields.code.trim() } : { email: fields.email.trim() },
+      );
+      setOutcome({ result, way });
       if (result.status !== API_OUTCOME.Ok) return;
       reset();
     });
@@ -63,8 +86,8 @@ export function RequestAccessForm() {
     shown === null
       ? null
       : noticeFromOutcome({
-          outcome: shown,
-          success: { title: t('sent.title'), body: t('sent.body') },
+          outcome: shown.result,
+          success: { title: t('sent.title'), body: shown.way === REQUEST_WAY.CODE ? t('sent.bodyCode') : t('sent.body') },
           unreachable: { title: t('unreachable.title'), body: t('unreachable.body') },
         });
 
@@ -78,7 +101,7 @@ export function RequestAccessForm() {
           title={notice.title}
           action={
             // A request sent is on the roster now, as *pending* (task 118.1): the success's way on is there.
-            shown?.status === API_OUTCOME.Ok ? (
+            shown?.result.status === API_OUTCOME.Ok ? (
               <TextLink asChild>
                 <Link href={ROUTES.CLIENTS}>{t('sent.action')}</Link>
               </TextLink>
@@ -94,19 +117,43 @@ export function RequestAccessForm() {
       )}
 
       <Panel className={styles.panel}>
-        <FormTextField
-          control={control}
-          name="email"
-          type="email"
-          label={t('emailLabel')}
-          help={t('emailHelp')}
-          autoComplete="email"
-          inputMode="email"
-          rules={{
-            required: t('emailRequired'),
-            pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
+        <RadioGroup
+          label={t('way')}
+          value={way}
+          onValueChange={(value) => {
+            if (isRequestWay(value)) setWay(value);
           }}
+          options={[
+            { value: REQUEST_WAY.EMAIL, label: t('wayEmail') },
+            { value: REQUEST_WAY.CODE, label: t('wayCode') },
+          ]}
         />
+        {way === REQUEST_WAY.CODE ? (
+          <FormTextField
+            control={control}
+            name="code"
+            label={t('codeLabel')}
+            help={t('codeHelp')}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            rules={{ required: t('codeRequired') }}
+          />
+        ) : (
+          <FormTextField
+            control={control}
+            name="email"
+            type="email"
+            label={t('emailLabel')}
+            help={t('emailHelp')}
+            autoComplete="email"
+            inputMode="email"
+            rules={{
+              required: t('emailRequired'),
+              pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
+            }}
+          />
+        )}
 
         {/* What the request does, stated before it is sent (S-41): asked, nothing readable until granted, none opened
             until chosen. */}

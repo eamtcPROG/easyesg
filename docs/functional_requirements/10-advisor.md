@@ -100,7 +100,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-192 — Request access to a client organization
 
-**Status.** Partial — delivered 116.2, 116.7 (the request by an administrator's address, and its form) · remaining 119.5 (the access code), 121.1 (the notice to the client)
+**Status.** Partial — delivered 116.2, 116.7 (the request by an administrator's address, and its form), 119.5 (the access code, generated on S-16 and presented on S-41) · remaining 121.1 (the notice to the client)
 
 **Obligation.** The system shall allow an advisor organization to request access to a client organization, creating a relationship in a pending state that confers no access to any of the client's data.
 
@@ -126,7 +126,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 - A request past the plan's client quota → 409 `entitlement-quota-exceeded`, carrying `limit` and `used` (182/149)
 - A request that identifies no client is **not refused**: the answer is the same as for a match and nothing is created (182/145)
 
-**Configuration-held values.** The relationship's states are a closed vocabulary held as an `as const` mirroring a `CHECK` constraint, in the shape task 78.1 established (task-116.2 row), not configuration data.
+**Configuration-held values.** The access code's lifetime, `advisor_access_code_lifetime` — 168 hours as seeded (§12.5.6's task-119 row (2)). The relationship's states are a closed vocabulary held as an `as const` mirroring a `CHECK` constraint, in the shape task 78.1 established (task-116.2 row), not configuration data.
 
 **Boundaries.** The client's reply is FR-195 and FR-196. The notice is FR-203's.
 
@@ -136,7 +136,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 - **AC-3** Given a pending relationship, when a user of the firm attempts to enter the client, then entry is refused. *(source: UC-205 precondition, an active relationship; D-15)*
 - **AC-4** Given a request is made, then the client's Organization Administrator is notified. *(source: FR text; UC-198 step 3)* Unmet until 121.1.
 - **AC-5** Given an email or a code that identifies no client, then the answer is indistinguishable from the answer for a client it identifies, and no relationship is created. *(source: §12.5.6 task-182 advisor row, 182/145)* Unmet until 116.7.
-- **AC-6** Given a code, then it identifies its organization once, and not again after it is used or after its lifetime. *(source: §12.5.6 task-182 advisor row, 182/145)* Unmet until 119.5.
+- **AC-6** Given a code, then it identifies its organization once, and not again after it is used or after its lifetime. *(source: §12.5.6 task-182 advisor row, 182/145)* As built (§12.5.6's task-119 row (2), (3)): the lifetime is 168 hours, an organization holds one live code, and a request refused for any reason leaves its code usable.
 - **AC-7** Given a pending or active relationship between the firm and a client, when the firm requests that client again, then the request is refused with 409 `conflict`; given a declined, revoked, expired or ended one, then the request is accepted as a new relationship. *(source: §12.5.6 task-182 advisor row, 182/146)* Unmet until 116.2.
 - **AC-8** Given requests to one client made faster than the configured throttle, then the later one is refused with 429 `rate-limited`. *(source: §12.5.6 task-182 advisor row, 182/146)* Unmet until 116.7.
 
@@ -214,7 +214,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-195 — Grant an advisor request over a chosen scope
 
-**Status.** Partial — delivered 116.2, 116.3, 117.3 (the grant, its scope and the entity dimension) · remaining 119.4 (changing a grant), 119.1
+**Status.** Partial — delivered 116.2, 116.3, 117.3 (the grant, its scope and the entity dimension), 119.1 (the review on S-16), 119.4 (changing a grant, `POST /advisor-access/{id}/change`) · remaining 121.1 (AC-8's notice to the firm)
 
 **Obligation.** The system shall allow an Organization Administrator to grant a pending advisor request over a selected set of reporting entities and an optional expiry date, defaulting the entity scope to none.
 
@@ -242,12 +242,12 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 **Acceptance criteria.**
 - **AC-1** Given a pending request, when the Administrator grants it without selecting any entity, then the relationship is active and confers access to no entity. *(source: FR AC; UC-201 rule; task-116.2 row)*
 - **AC-2** Given a pending request, when the Administrator grants it over selected entities and an expiry, then the scope and the expiry are recorded against the relationship. *(source: FR AC; UC-201 steps 2 to 4)*
-- **AC-3** Given the grant form, then no entity is preselected. *(source: UC-201 rule; task-119.1 row)* Unmet until 119.1.
+- **AC-3** Given the grant form, then no entity is preselected. *(source: UC-201 rule; task-119.1 row)*
 - **AC-4** Given a grant over entity A and not entity B, then a user of the firm inside the client reaches A and does not reach B. *(source: FR text; UC-205 step 4; task-117.1 row; §12.5.6 task-182 advisor row, 182/139)*
 - **AC-5** Given a member of the client who is not an Organization Administrator, then the grant is refused with 403 `insufficient-role`. *(source: `actors.md` §5; UC-201 primary actor; §12.5.6 task-182 advisor row, 182/147)*
 - **AC-6** Given a grant with an expiry date, then access ends at the start of the following day in the organization's timezone, the last day being included. *(source: §12.5.6 task-182 advisor row, 182/142)* Unmet until 116.3.
 - **AC-7** Given an expiry date before today, then the grant is refused with 400 `validation-failed` and nothing is stored. *(source: §12.5.6 task-182 advisor row, 182/142)* Unmet until 116.3.
-- **AC-8** Given an active grant, when the Organization Administrator changes its scope or expiry, then the new values apply from the firm's next request and the firm is notified. *(source: §12.5.6 task-182 advisor row, 182/141)* Unmet until 119.4.
+- **AC-8** Given an active grant, when the Organization Administrator changes its scope or expiry, then the new values apply from the firm's next request and the firm is notified. *(source: §12.5.6 task-182 advisor row, 182/141)* The change is built (task 119.4; §12.5.6's task-119 row (4)); the notice is unmet until 121.1.
 
 **History.**
 - 11 Sep 2026 · promotion out of `use_cases.md` §7.1 · added with UC-196 … UC-211 · index §3.32; `use_cases.md` §4.6
@@ -255,7 +255,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-196 — Decline an advisor request
 
-**Status.** Partial — delivered 116.3 (the decline) · remaining 119.1, 121.1 (the outcome notice)
+**Status.** Partial — delivered 116.3 (the decline), 119.1 (its control on S-16, the reason kept from the firm) · remaining 121.1 (the outcome notice)
 
 **Obligation.** The system shall allow an Organization Administrator to decline a pending advisor request with an optional reason, recording the declined request rather than deleting it.
 
@@ -288,7 +288,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-197 — Revoke advisor access
 
-**Status.** Partial — delivered 116.3, 117.1 (the revocation, its route and the bite at the next request) · remaining 119.3 (the revoke control), 121.1 (the outcome notice)
+**Status.** Partial — delivered 116.3, 117.1 (the revocation, its route and the bite at the next request), 119.3 (the revoke control on S-16) · remaining 121.1 (the outcome notice)
 
 **Obligation.** The system shall allow an Organization Administrator to revoke an active advisor relationship, withdrawing access at the advisor's next request and terminating any advisor session then inside the organization at its next action.
 
@@ -325,7 +325,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-198 — Advisor access alongside direct members
 
-**Status.** Not started — delivered none · remaining 119.2
+**Status.** Built — delivered 119.2 (`GET /advisor-access` and S-16's *Advisor access* region)
 
 **Obligation.** The system shall present to the Organization Administrator, in one place, both direct members and any advisor organizations holding access, with each advisor's granted scope, expiry and the individual advisor users able to enter.
 

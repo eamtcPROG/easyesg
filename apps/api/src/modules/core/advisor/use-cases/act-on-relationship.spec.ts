@@ -9,6 +9,7 @@ import {
 } from '../errors/advisor.errors';
 import { RELATIONSHIP_STATE } from '../models/advisor-relationship.model';
 import { CLIENT_ID, FIRM_ID, FakeAdvisorRelationshipStore, aRelationship } from '../testing/advisor.fakes';
+import { ChangeAdvisorGrant } from './change-advisor-grant.use-case';
 import { DeclineAdvisorRequest } from './decline-advisor-request.use-case';
 import { EndEngagement } from './end-engagement.use-case';
 import { GrantAdvisorAccess } from './grant-advisor-access.use-case';
@@ -16,6 +17,7 @@ import { RevokeAdvisorAccess } from './revoke-advisor-access.use-case';
 
 const RELATIONSHIP_ID = aRelationship().id;
 const ENTITY_ID = anEntity().id;
+const SECOND_ENTITY_ID = '00000000-0000-0000-0000-0000000000a2';
 const NOW = new Date('2026-12-03T10:00:00.000Z');
 const CHISINAU = 'Europe/Chisinau';
 
@@ -27,7 +29,15 @@ const grantWith = (store: FakeAdvisorRelationshipStore, clientName = 'Brutăria 
     () => NOW,
   );
 
-describe('the acts on an advisor relationship (task 116.3, 116.8)', () => {
+const changeWith = (store: FakeAdvisorRelationshipStore, clientName = 'Brutăria Lina SRL') =>
+  new ChangeAdvisorGrant(
+    store,
+    new FakeReportingEntityStore([anEntity(), anEntity({ id: SECOND_ENTITY_ID })]),
+    new FakeOrganizationStore(anOrganization({ id: CLIENT_ID, name: clientName })),
+    () => NOW,
+  );
+
+describe('the acts on an advisor relationship (task 116.3, 116.8, 119.4)', () => {
   describe('grant', () => {
     it('activates a pending request over the chosen entities and day, copying the client’s name', async () => {
       const store = new FakeAdvisorRelationshipStore();
@@ -99,6 +109,87 @@ describe('the acts on an advisor relationship (task 116.3, 116.8)', () => {
     it('refuses the firm granting its own request, as the wrong actor', async () => {
       await expect(
         grantWith(new FakeAdvisorRelationshipStore()).execute({
+          relationshipId: RELATIONSHIP_ID,
+          entityIds: [],
+          expiresOn: null,
+          organizationId: FIRM_ID,
+        }),
+      ).rejects.toBeInstanceOf(InsufficientRoleError);
+    });
+  });
+
+  describe('change', () => {
+    const granted = () =>
+      new FakeAdvisorRelationshipStore([
+        aRelationship({
+          state: RELATIONSHIP_STATE.ACTIVE,
+          entityScope: [ENTITY_ID],
+          expiresOn: { date: '2026-12-31', timezone: CHISINAU },
+          clientName: 'Brutăria Lina',
+        }),
+      ]);
+
+    it('replaces an active grant’s entities and last day, keeping it active and copying the name again', async () => {
+      const store = granted();
+      const changed = await changeWith(store).execute({
+        relationshipId: RELATIONSHIP_ID,
+        entityIds: [SECOND_ENTITY_ID],
+        expiresOn: null,
+        organizationId: CLIENT_ID,
+      });
+      expect(changed).toMatchObject({
+        state: 'active',
+        entityScope: [SECOND_ENTITY_ID],
+        expiresOn: null,
+        clientName: 'Brutăria Lina SRL',
+      });
+    });
+
+    it('narrows a grant to nothing where nothing is chosen', async () => {
+      const changed = await changeWith(granted()).execute({
+        relationshipId: RELATIONSHIP_ID,
+        entityIds: [],
+        expiresOn: null,
+        organizationId: CLIENT_ID,
+      });
+      expect(changed.entityScope).toEqual([]);
+    });
+
+    it('refuses a request still pending, which is granted rather than changed', async () => {
+      await expect(
+        changeWith(new FakeAdvisorRelationshipStore()).execute({
+          relationshipId: RELATIONSHIP_ID,
+          entityIds: [],
+          expiresOn: null,
+          organizationId: CLIENT_ID,
+        }),
+      ).rejects.toBeInstanceOf(RelationshipStateConflictError);
+    });
+
+    it('refuses an entity the organization does not hold, and a last day before today, as a grant does', async () => {
+      const store = granted();
+      await expect(
+        changeWith(store).execute({
+          relationshipId: RELATIONSHIP_ID,
+          entityIds: ['00000000-0000-0000-0000-0000000000ff'],
+          expiresOn: null,
+          organizationId: CLIENT_ID,
+        }),
+      ).rejects.toBeInstanceOf(GrantInvalidError);
+      await expect(
+        changeWith(store).execute({
+          relationshipId: RELATIONSHIP_ID,
+          entityIds: [],
+          expiresOn: { date: '2026-12-02', timezone: CHISINAU },
+          organizationId: CLIENT_ID,
+        }),
+      ).rejects.toBeInstanceOf(ExpiryBeforeTodayError);
+      expect(store.rows[0].entityScope).toEqual([ENTITY_ID]);
+    });
+
+    it('is the client’s act alone', async () => {
+      await expect(
+        changeWith(granted()).execute({
           relationshipId: RELATIONSHIP_ID,
           entityIds: [],
           expiresOn: null,

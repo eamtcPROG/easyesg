@@ -10,9 +10,11 @@ import {
 import {
   CLIENT_ID,
   FIRM_ID,
+  FakeAccessCodeStore,
   FakeAdvisorClientDirectory,
   FakeAdvisorRequestStore,
 } from '../testing/advisor.fakes';
+import { accessCodeHash } from '../domain/access-code';
 import { RequestAdvisorAccess } from './request-advisor-access.use-case';
 
 const EMAIL = 'ana@brutaria.md';
@@ -28,17 +30,20 @@ const build = (input: {
   readonly firmType?: string;
   readonly windowMs?: number | null;
   readonly ceiling?: number | null;
+  readonly codes?: FakeAccessCodeStore;
 }) => {
   const store = input.store ?? new FakeAdvisorRequestStore();
+  const codes = input.codes ?? new FakeAccessCodeStore(CLIENT_ID, () => NOW);
   const useCase = new RequestAdvisorAccess(
     new FakeOrganizationStore(anOrganization({ id: FIRM_ID, type: input.firmType ?? 'advisor' })),
     input.directory ?? new FakeAdvisorClientDirectory({ [EMAIL]: [client()] }),
     store,
     { windowMs: () => (input.windowMs === undefined ? DAY_MS : input.windowMs) },
     new FakeEntitlement(input.ceiling ?? null),
+    codes,
     () => NOW,
   );
-  return { useCase, store };
+  return { useCase, store, codes };
 };
 
 describe('RequestAdvisorAccess (task 116.7)', () => {
@@ -125,5 +130,46 @@ describe('RequestAdvisorAccess (task 116.7)', () => {
     await expect(build({ windowMs: null }).useCase.execute({ email: EMAIL })).rejects.toBeInstanceOf(
       AdvisorRequestsUnavailableError,
     );
+  });
+
+  describe('by an access code (task 119.5)', () => {
+    const CODE = 'K7MD2QXP9F3A';
+    const withCode = (expiresAt = new Date(NOW.getTime() + DAY_MS)) => {
+      const codes = new FakeAccessCodeStore(CLIENT_ID, () => NOW);
+      codes.codes.set(accessCodeHash(CODE), { organizationId: CLIENT_ID, organizationName: 'Brutăria Lina', expiresAt });
+      return codes;
+    };
+
+    it('creates a pending relationship to the organization the code names, with the name it copied, and spends it', async () => {
+      const codes = withCode();
+      const { useCase, store } = build({ codes });
+      await expect(useCase.execute({ code: 'k7md-2qxp-9f3a' })).resolves.toBeUndefined();
+      expect(store.created).toEqual([{ clientOrganizationId: CLIENT_ID, clientName: 'Brutăria Lina' }]);
+      expect(codes.codes.size).toBe(0);
+    });
+
+    it('answers a code spent, ended or naming nothing exactly as one that matched, and creates nothing', async () => {
+      const codes = withCode();
+      const first = build({ codes });
+      await first.useCase.execute({ code: CODE });
+      const again = build({ codes });
+      await expect(again.useCase.execute({ code: CODE })).resolves.toBeUndefined();
+      expect(again.store.created).toEqual([]);
+
+      const ended = build({ codes: withCode(NOW) });
+      await expect(ended.useCase.execute({ code: CODE })).resolves.toBeUndefined();
+      expect(ended.store.created).toEqual([]);
+
+      const unknown = build({});
+      await expect(unknown.useCase.execute({ code: 'ZZZZ-ZZZZ-ZZZZ' })).resolves.toBeUndefined();
+      expect(unknown.store.created).toEqual([]);
+    });
+
+    it('judges the organization a code names as an address’s, refusing where one is open', async () => {
+      const store = new FakeAdvisorRequestStore([{ clientOrganizationId: CLIENT_ID, createdAt: NOW, open: true }]);
+      await expect(build({ store, codes: withCode() }).useCase.execute({ code: CODE })).rejects.toBeInstanceOf(
+        RelationshipAlreadyOpenError,
+      );
+    });
   });
 });

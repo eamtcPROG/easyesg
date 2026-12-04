@@ -1931,6 +1931,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/advisor-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the advisor firms that asked for access or hold it
+         * @description Waiting requests, then granted access, then declined requests — newest first within each — with the firm’s name, who asked, and for granted access the entities it covers and the people able to enter.
+         */
+        get: operations["AdvisorAccessController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor-access/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate an access code for an advisor firm
+         * @description A single-use code a firm may identify the organization by instead of an administrator’s address. It replaces the organization’s unused code, works until the time answered, and is shown this once.
+         */
+        post: operations["AdvisorAccessController_generateCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/advisor-access/{relationshipId}/grant": {
         parameters: {
             query?: never;
@@ -1991,6 +2031,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/advisor-access/{relationshipId}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change an advisor firm’s granted access
+         * @description Replaces the entities the firm may work in and its last day; the access stays granted and applies from the firm’s next request.
+         */
+        post: operations["AdvisorAccessController_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/advisor/clients": {
         parameters: {
             query?: never;
@@ -2006,7 +2066,7 @@ export interface paths {
         put?: never;
         /**
          * Ask an organization to let the firm work for it
-         * @description Asks every organization the address’s account administers. The answer is the same whether or not the address matched anything, so it cannot be used to learn which organizations exist; the organization answers the request.
+         * @description Asks every organization the address’s account administers, or the one organization an access code names — the code is used up by the request it creates. The answer is the same whether or not either matched anything, so it cannot be used to learn which organizations exist; the organization answers the request.
          */
         post: operations["AdvisorClientsController_request"];
         delete?: never;
@@ -6630,6 +6690,65 @@ export interface components {
         ExportLanguagesResponseDto: {
             languages: components["schemas"]["ExportLanguageDto"][];
         };
+        FirmPersonDto: {
+            /** @description The person’s name, or their address where they gave none. */
+            displayName: string;
+            /** Format: email */
+            email: string;
+        };
+        RosterEntityDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ClientAccessEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The advisor firm.
+             */
+            firmOrganizationId: string;
+            /**
+             * Format: uuid
+             * @description The client organization.
+             */
+            clientOrganizationId: string;
+            /** @description The client’s name as copied when the firm asked and again at each grant. */
+            clientName: string | null;
+            /**
+             * @description Waiting, granted or declined — a grant past its last day is no longer listed.
+             * @enum {string}
+             */
+            state: "pending" | "active" | "declined";
+            /** @description The client’s reporting entities the grant covers. */
+            entityScope: string[];
+            /** @description The grant’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the client declined, where it said. */
+            declineReason: string | null;
+            /** @description When the firm asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+            /** @description The firm’s name as its record reads now. */
+            firmName: string;
+            /** @description Who at the firm asked — null where that account no longer exists. */
+            requester: components["schemas"]["FirmPersonDto"] | null;
+            /** @description The people able to enter the organization today — the firm’s administrators and the staff whose client scope names it — A to Z. Empty unless the access is granted. */
+            enterers: components["schemas"]["FirmPersonDto"][];
+            /** @description The entities the grant covers, by name. Empty unless granted. */
+            entities: components["schemas"]["RosterEntityDto"][];
+        };
+        AccessCodeResponseDto: {
+            /**
+             * @description The code, in three groups of four. Shown this once: it is stored only as a hash.
+             * @example K7MD-2QXP-9F3A
+             */
+            code: string;
+            /** @description When the code stops working — epoch milliseconds. */
+            expiresAt: number;
+        };
         AdvisorRelationshipResponseDto: {
             /** Format: uuid */
             id: string;
@@ -6670,9 +6789,14 @@ export interface components {
         RequestAdvisorAccessRequestDto: {
             /**
              * Format: email
-             * @description The account address of an administrator of the organization the firm asks to work for.
+             * @description The account address of an administrator of the organization the firm asks to work for. Required unless a code is given, and refused beside one.
              */
-            email: string;
+            email?: string;
+            /**
+             * @description The access code the organization generated — twelve characters, in any case, grouped or not. Single-use; refused beside an address.
+             * @example K7MD-2QXP-9F3A
+             */
+            code?: string;
         };
         StaffScopeResponseDto: {
             /** Format: uuid */
@@ -6681,11 +6805,6 @@ export interface components {
         };
         StaffScopeRequestDto: {
             clientOrganizationIds: string[];
-        };
-        RosterEntityDto: {
-            /** Format: uuid */
-            id: string;
-            name: string;
         };
         RosterEntryDto: {
             /** Format: uuid */
@@ -12781,6 +12900,68 @@ export interface operations {
             };
         };
     };
+    AdvisorAccessController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization’s advisor access. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ClientAccessEntryDto"][];
+                    };
+                };
+            };
+        };
+    };
+    AdvisorAccessController_generateCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Generated. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AccessCodeResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is an advisor firm, which is nobody’s client (problem type organization-holds-no-reports). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Codes cannot be generated right now (problem type advisor-codes-unavailable). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     AdvisorAccessController_grant: {
         parameters: {
             query?: never;
@@ -12951,6 +13132,70 @@ export interface operations {
             };
         };
     };
+    AdvisorAccessController_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantAdvisorAccessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Changed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description An entity the organization does not hold, or a last day before today in its zone (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is the firm in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The access is not active (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     AdvisorClientsController_list: {
         parameters: {
             query?: never;
@@ -13002,7 +13247,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The address is malformed (problem type validation-failed). */
+            /** @description The address or the code is malformed, or both or neither came (problem type validation-failed). */
             400: {
                 headers: {
                     [name: string]: unknown;

@@ -6,6 +6,10 @@ import type { AdvisorRequestStore } from '../interfaces/advisor-request-store.in
 import type { AdvisorStaffScopeStore, StaffScope } from '../interfaces/advisor-staff-scope-store.interface';
 import type { RelationshipExpiryDirectory } from '../interfaces/relationship-expiry-directory.interface';
 import type { ClientWork } from '@api/contracts/client-work.port';
+import type { FirmWork } from '@api/contracts/firm-work.port';
+import type { AccessCodeStore } from '../interfaces/access-code-store.interface';
+import type { FirmReads } from '../interfaces/firm-reads.interface';
+import type { FirmSide } from '../models/client-access.model';
 import type { ClientReads } from '../interfaces/client-reads.interface';
 import type { ClientPeriod } from '../models/board.model';
 import type { NamedEntity } from '../models/roster.model';
@@ -52,6 +56,16 @@ export class FakeAdvisorRelationshipStore implements AdvisorRelationshipStore {
 
   listFirm(): Promise<readonly AdvisorRelationship[]> {
     return Promise.resolve([...this.rows]);
+  }
+
+  /** The client's rows the region may list, newest first — the store's order (task 119.2). */
+  listClient(): Promise<readonly AdvisorRelationship[]> {
+    const listable: readonly string[] = [RELATIONSHIP_STATE.PENDING, RELATIONSHIP_STATE.ACTIVE, RELATIONSHIP_STATE.DECLINED];
+    return Promise.resolve(
+      this.rows
+        .filter((row) => listable.includes(row.state))
+        .sort((a, b) => b.requestedAt.getTime() - a.requestedAt.getTime()),
+    );
   }
 
   settle(input: Parameters<AdvisorRelationshipStore['settle']>[0]): Promise<AdvisorRelationship | null> {
@@ -217,4 +231,70 @@ export class FakeClientWorld {
     if (this.bound === null) throw new Error('a client read outside inClient — no client is bound');
     return this.bound;
   }
+}
+
+/**
+ * `ACCESS_CODE_STORE` (task 119.5): codes by hash, one per organization, as the table's primary key keeps them — and
+ * the bearer delete's own guard, answering null for a code that has ended, against the clock given.
+ */
+export class FakeAccessCodeStore implements AccessCodeStore {
+  readonly codes = new Map<string, { organizationId: string; organizationName: string; expiresAt: Date }>();
+
+  constructor(
+    /** The organization the request is bound to — whose code `replace` writes. */
+    private readonly boundOrganizationId: string = CLIENT_ID,
+    private readonly now: () => Date = () => new Date(),
+  ) {}
+
+  replace(input: { readonly codeHash: string; readonly organizationName: string; readonly expiresAt: Date }): Promise<void> {
+    for (const [hash, code] of this.codes) if (code.organizationId === this.boundOrganizationId) this.codes.delete(hash);
+    this.codes.set(input.codeHash, {
+      organizationId: this.boundOrganizationId,
+      organizationName: input.organizationName,
+      expiresAt: input.expiresAt,
+    });
+    return Promise.resolve();
+  }
+
+  spend(input: { readonly codeHash: string }): Promise<{ organizationId: string; organizationName: string } | null> {
+    const code = this.codes.get(input.codeHash);
+    if (code === undefined || code.expiresAt.getTime() <= this.now().getTime()) return Promise.resolve(null);
+    this.codes.delete(input.codeHash);
+    return Promise.resolve({ organizationId: code.organizationId, organizationName: code.organizationName });
+  }
+}
+
+/**
+ * `FIRM_WORK` and `FIRM_READS` together (task 119.2): each firm's side keyed by organization, the firms entered
+ * recorded in order — so a spec asserts **which firms were read** — and the read answering only the entered firm's,
+ * with the enterers only where asked for, as the repository's query would.
+ */
+export class FakeFirmWorld {
+  readonly entered: string[] = [];
+  readonly asked: { firm: string; clientOrganizationId: string; requestedBy: string | null; withEnterers: boolean }[] = [];
+  private bound: string | null = null;
+
+  constructor(public readonly sides: Record<string, FirmSide> = {}) {}
+
+  readonly work: FirmWork = {
+    inFirm: async <T>(scope: { readonly organizationId: string }, work: () => Promise<T>): Promise<T> => {
+      this.entered.push(scope.organizationId);
+      this.bound = scope.organizationId;
+      try {
+        return await work();
+      } finally {
+        this.bound = null;
+      }
+    },
+  };
+
+  readonly reads: FirmReads = {
+    firmSide: (input) => {
+      if (this.bound === null) throw new Error('a firm read outside inFirm — no firm is bound');
+      this.asked.push({ firm: this.bound, ...input });
+      const side = this.sides[this.bound];
+      if (side === undefined) throw new Error(`no firm ${this.bound}`);
+      return Promise.resolve(input.withEnterers ? side : { ...side, enterers: [] });
+    },
+  };
 }

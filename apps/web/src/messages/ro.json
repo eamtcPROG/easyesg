@@ -1639,6 +1639,103 @@
           "body": "Lista persoanelor de mai sus este la zi; doar această listă nu a putut fi adusă. Încercați din nou peste câteva momente.",
           "retry": "Încercați din nou"
         }
+      },
+      "advisor": {
+        "heading": "Acces pentru consultanți",
+        "lede": "Firmele de consultanță care lucrează la rapoartele dumneavoastră și cele care au cerut acest lucru.",
+        "generate": "Generați un cod de acces",
+        "loading": "Se încarcă accesul pentru consultanți…",
+        "states": {
+          "pending": "Așteaptă răspunsul dumneavoastră",
+          "active": "Acces acordat",
+          "declined": "Refuzat"
+        },
+        "asked": "Cerut de {person} la {date}",
+        "askedUnknown": "Cerut la {date}",
+        "unknownPerson": "un cont care nu mai există",
+        "opens": "Deschide",
+        "opensNone": "Nicio entitate",
+        "lastDay": "Ultima zi",
+        "noEnd": "Fără dată de încheiere",
+        "enterers": "Pot intra acum",
+        "enterersNone": "Încă nimeni de la firmă",
+        "declinedOn": "Refuzat la {date}",
+        "reason": "Motivul",
+        "actions": {
+          "review": "Răspundeți cererii…",
+          "change": "Modificați accesul…",
+          "menu": "Mai multe pentru {firm}",
+          "revoke": "Retrageți accesul…"
+        },
+        "empty": {
+          "title": "Nicio firmă de consultanță nu a cerut acces",
+          "body": "O firmă de consultanță, de exemplu contabilul dumneavoastră, vă poate ajuta să completați rapoartele. Firma nu se poate adăuga singură: ea cere acces, iar dumneavoastră alegeți ce poate deschide. Pentru a o identifica, îi puteți da un cod de acces sau adresa cu care vă conectați."
+        },
+        "unavailable": {
+          "title": "Accesul pentru consultanți nu a putut fi încărcat",
+          "body": "Nu am putut citi firmele care au cerut acces sau îl au. Nu s-a schimbat nimic între timp. Încercați din nou peste câteva momente.",
+          "retry": "Încercați din nou"
+        },
+        "done": {
+          "granted": "{firm} are acces",
+          "grantedBody": "Firma poate lucra la entitățile alese începând cu următoarea sa cerere.",
+          "declined": "Cererea firmei {firm} a fost refuzată",
+          "declinedBody": "Firma vede pe lista sa de clienți că cererea a fost refuzată și poate cere din nou mai târziu.",
+          "changed": "Accesul firmei {firm} a fost modificat",
+          "changedBody": "Modificarea se aplică de la următoarea cerere a firmei.",
+          "revoked": "Accesul firmei {firm} a fost retras",
+          "revokedBody": "Firma este refuzată de la următoarea sa cerere. Ce a completat rămâne în rapoarte."
+        },
+        "grant": {
+          "legend": "Ce poate deschide firma",
+          "help": "La început nu este bifat nimic: bifați doar entitățile la care firma trebuie să lucreze.",
+          "opens": "Așa cum ați ales, firma va putea deschide: {names}.",
+          "opensNothing": "Așa cum ați ales, firma nu va putea deschide nicio entitate. O puteți adăuga oricând mai târziu.",
+          "lastDay": "Ultima zi de acces (opțional)",
+          "lastDayHelp": "Firma poate lucra până la sfârșitul acestei zile, inclusiv. Lăsați câmpul gol dacă accesul nu are o dată de încheiere.",
+          "entitiesUnavailable": "Entitățile organizației nu au putut fi citite, așa că accesul nu poate fi acordat sau modificat acum. Închideți fereastra și încercați din nou peste câteva momente."
+        },
+        "review": {
+          "heading": "Cererea firmei {firm}",
+          "headingAnyone": "Cererea unei firme",
+          "intro": "{person} de la {firm} a cerut la {date} să lucreze la rapoartele dumneavoastră.",
+          "introUnknown": "Firma {firm} a cerut la {date} să lucreze la rapoartele dumneavoastră.",
+          "declineLegend": "Dacă refuzați",
+          "reason": "Motivul refuzului (opțional)",
+          "reasonHelp": "Rămâne pe această pagină pentru evidența dumneavoastră; firma nu îl vede.",
+          "cancel": "Anulați",
+          "decline": "Refuzați",
+          "submit": "Acordați accesul",
+          "gone": "Această cerere nu mai așteaptă un răspuns. Poate a primit deja unul sau a fost retrasă de firmă. Închideți fereastra pentru a vedea lista așa cum este acum.",
+          "reasonCount": "{used} din {limit} de caractere",
+          "reasonTooLong": "Motivul are mai mult de {limit} de caractere, așa că refuzul nu poate fi trimis. Scurtați-l la cel mult {limit} de caractere."
+        },
+        "change": {
+          "heading": "Modificați accesul firmei {firm}",
+          "headingAnyone": "Modificați accesul unei firme",
+          "intro": "Alegerea de acum este cea în vigoare. Modificarea se aplică de la următoarea cerere a firmei, iar firma o vede pe lista sa de clienți.",
+          "cancel": "Anulați",
+          "submit": "Salvați modificarea",
+          "gone": "Acest acces nu mai este activ. Poate a fost retras sau a expirat între timp. Închideți fereastra pentru a vedea lista așa cum este acum."
+        },
+        "revoke": {
+          "title": "Retrageți accesul firmei?",
+          "consequence": "Accesul firmei se încheie la următoarea sa cerere, nu la următoarea conectare. Oricine de la firmă lucrează acum la rapoartele dumneavoastră este oprit la următoarea acțiune și i se spune de ce. Firma vede pe lista sa de clienți că accesul a fost retras.",
+          "retained": "Ce a completat firma rămâne în istoricul modificărilor, pe numele persoanelor care au completat.",
+          "confirm": "Retrageți accesul",
+          "cancel": "Păstrați accesul",
+          "gone": "Acest acces nu mai este activ, așa că nu mai este nimic de retras. Închideți fereastra pentru a vedea lista așa cum este acum."
+        },
+        "code": {
+          "heading": "Cod de acces pentru o firmă",
+          "intro": "Dați acest cod firmei de consultanță cu care vreți să lucrați. Firma îl introduce în locul adresei dumneavoastră atunci când cere acces, iar cererea ajunge tot la dumneavoastră.",
+          "replaces": "Un cod nou îl înlocuiește pe cel nefolosit, dacă ați generat unul înainte.",
+          "generate": "Generați codul",
+          "label": "Codul dumneavoastră de acces",
+          "once": "Funcționează o singură dată, până la {time}.",
+          "shownOnce": "Copiați-l acum: din motive de securitate nu îl mai afișăm.",
+          "close": "Gata"
+        }
       }
     },
     "wizard": {
@@ -2516,7 +2613,7 @@
   "advisor": {
     "request": {
       "title": "Cereți acces unui client",
-      "lede": "Scrieți adresa de e-mail a administratorului organizației clientului. Îi cerem acordul în numele firmei dumneavoastră.",
+      "lede": "Identificați clientul după adresa administratorului organizației sale sau după codul de acces pe care vi l-a dat. Îi cerem acordul în numele firmei dumneavoastră.",
       "back": "Înapoi la lista clienților",
       "emailLabel": "E-mailul administratorului clientului",
       "emailHelp": "Adresa cu care administratorul se conectează la easyESG.",
@@ -2532,7 +2629,8 @@
       "sent": {
         "title": "Cererea a fost trimisă",
         "body": "Dacă adresa aparține administratorului unei companii din easyESG, acesta a primit cererea. Veți afla răspunsul când îl dă.",
-        "action": "Vedeți lista clienților"
+        "action": "Vedeți lista clienților",
+        "bodyCode": "Dacă codul este valabil, administratorul clientului a primit cererea, iar codul nu mai poate fi folosit. Veți vedea răspunsul său de îndată ce îl dă."
       },
       "unreachable": {
         "title": "Cererea nu a putut fi trimisă",
@@ -2547,7 +2645,13 @@
         "body": "Cererile de acces către clienți sunt ale firmelor de consultanță. Rapoartele organizației dumneavoastră se află la Rapoarte."
       },
       "cancel": "Renunțați",
-      "loading": "Se încarcă formularul…"
+      "loading": "Se încarcă formularul…",
+      "way": "Cum identificați clientul",
+      "wayEmail": "Adresa administratorului",
+      "wayCode": "Un cod de acces",
+      "codeLabel": "Codul de acces al clientului",
+      "codeHelp": "Douăsprezece caractere, de exemplu K7MD-2QXP-9F3A. Literele mari sau mici și cratimele nu contează.",
+      "codeRequired": "Introduceți codul de acces primit de la client, altfel cererea nu poate fi trimisă."
     },
     "roster": {
       "title": "Clienți",

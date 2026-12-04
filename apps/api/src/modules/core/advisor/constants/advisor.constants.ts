@@ -20,6 +20,13 @@ export const ADVISOR_REQUEST_THROTTLE_CONFIG_KIND = 'advisor_request_throttle';
 export const ADVISOR_REQUEST_THROTTLE_CONFIG_SCOPE = 'global';
 
 /**
+ * How long an access code lives (182/145; §12.5.6's task-119 row (2)), held in configuration: `{ lifetimeHours }`, 168
+ * as seeded. The generation reads it; a code carries its own end, so a later publication moves no code already given.
+ */
+export const ADVISOR_ACCESS_CODE_LIFETIME_CONFIG_KIND = 'advisor_access_code_lifetime';
+export const ADVISOR_ACCESS_CODE_LIFETIME_CONFIG_SCOPE = 'global';
+
+/**
  * The plan's ceiling on a firm's roster (182/149), counted over `pending` and `active` relationships by the request
  * itself and passed to the entitlement port as `held`, in the shape task 142 gave seats. Catalogue data, named here as
  * `org.seats.max` is named in its seam's module.

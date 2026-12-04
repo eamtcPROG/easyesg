@@ -23,9 +23,17 @@ export interface AdvisorRelationshipStore {
   listFirm(): Promise<readonly AdvisorRelationship[]>;
 
   /**
+   * The relationships the bound organization is the client of and still has a reason to show — `pending`, `active` and
+   * `declined` — newest first (task 119.2; S-16's *Advisor access*). Revoked, expired and ended ones are not paths with
+   * access and are not read (FR-197 AC-5; OQ-26 (7)).
+   */
+  listClient(): Promise<readonly AdvisorRelationship[]>;
+
+  /**
    * Moves the relationship from one of `from` to `to`, writing what the act carries, and answers the row as it then
    * stands — or **null where it no longer stands in `from`**, the guard every transition relies on: two acts racing
-   * cannot both apply, and the loser is told rather than overwriting.
+   * cannot both apply, and the loser is told rather than overwriting. The state's time moves only where the state does,
+   * so an `active` grant changed in place keeps when it was granted (task 119.4).
    */
   settle(input: {
     readonly id: string;

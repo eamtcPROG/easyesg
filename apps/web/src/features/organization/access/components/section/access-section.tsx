@@ -21,6 +21,8 @@ import { RemindLoading } from '../remind/section/remind-loading';
 import { SeatCounter } from '../heading/seat-counter';
 import { SupportGrantsSection } from '../support/section/support-grants-section';
 import { SupportGrantsLoading } from '../support/section/support-grants-loading';
+import { AdvisorAccessSection } from '../advisor/section/advisor-access-section';
+import { AdvisorAccessLoading } from '../advisor/section/advisor-access-loading';
 import { AccessPoll } from '../poll/access-poll';
 import styles from '../styles/access.module.css';
 
@@ -47,7 +49,9 @@ import styles from '../styles/access.module.css';
  * **Since task 116.6 an advisory firm's half** (`firm-staff.ts`): its clients and its people's scopes are read beside
  * the list, after the membership says it is a firm — the membership is the global tier's cached read, so the two
  * reads start with the list's — and the provider carries them to the *Clients* column, the row's control and the
- * dialogue. A failure of either is the column's partial state, never the list's.
+ * dialogue. A failure of either is the column's partial state, never the list's. **Since task 119 *Advisor access***
+ * (`advisor/`): the firms that asked this organization for access or hold it, with the access code — a region under its
+ * own boundary between the people and support, drawn for an organization that reports for itself, never for a firm.
  */
 export async function AccessSection({
   searchParams,
@@ -113,6 +117,13 @@ export async function AccessSection({
         {firm.arm === FIRM_ARM.NOT_FIRM ? (
           <Suspense fallback={<RemindLoading />}>
             <RemindSection />
+          </Suspense>
+        ) : null}
+        {/* Task 119: the advisory firms that asked for access or hold it — an organization that reports for itself only,
+            since a firm is never a client; under its own boundary, like the reminder. */}
+        {firm.arm === FIRM_ARM.NOT_FIRM ? (
+          <Suspense fallback={<AdvisorAccessLoading />}>
+            <AdvisorAccessSection />
           </Suspense>
         ) : null}
         {/* Task 238: every grant to support and every read under it, beneath the people — under its own boundary too. */}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ACCESS_PANEL, accessPanelHref, readAccessPanel, readRemindPerson } from './access-panel';
+import { ACCESS_PANEL, accessPanelHref, readAccessPanel, readAdvisorRelationship, readRemindPerson } from './access-panel';
 
 /**
  * The dialogues' address. The wire values are literals on purpose: a renamed parameter would break a
@@ -77,6 +77,30 @@ describe('accessPanelHref', () => {
     expect(accessPanelHref({ pathname, search, panel: null })).toBe(pathname);
     expect(accessPanelHref({ pathname, search, panel: ACCESS_PANEL.INVITE })).toBe(
       '/en/organization/users?panel=invite',
+    );
+  });
+});
+
+describe('the advisor dialogues (task 119)', () => {
+  const pathname = '/en/organization/users';
+
+  it('reads the relationship a review, change or revocation is about, and none beside any other dialogue', () => {
+    for (const panel of ['review', 'change', 'revoke']) {
+      expect(readAdvisorRelationship(new URLSearchParams(`panel=${panel}&relationship=r-1`))).toBe('r-1');
+    }
+    expect(readAdvisorRelationship(new URLSearchParams('panel=code&relationship=r-1'))).toBeNull();
+    expect(readAdvisorRelationship(new URLSearchParams('panel=review&relationship='))).toBeNull();
+    expect(readAdvisorRelationship(new URLSearchParams('relationship=r-1'))).toBeNull();
+  });
+
+  it('carries the relationship with its dialogue and takes it out with it, keeping the view', () => {
+    expect(
+      accessPanelHref({ pathname, search: '?page=2', panel: ACCESS_PANEL.REVIEW, relationship: 'r-1' }),
+    ).toBe('/en/organization/users?page=2&panel=review&relationship=r-1');
+    const search = '?page=2&panel=change&relationship=r-1';
+    expect(accessPanelHref({ pathname, search, panel: null })).toBe('/en/organization/users?page=2');
+    expect(accessPanelHref({ pathname, search, panel: ACCESS_PANEL.CODE, relationship: 'r-1' })).toBe(
+      '/en/organization/users?page=2&panel=code',
     );
   });
 });

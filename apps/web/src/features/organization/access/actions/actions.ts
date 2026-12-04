@@ -1,7 +1,11 @@
 'use server';
 
 import type {
+  AccessCode,
+  AdvisorRelationship,
   ChangeMemberRoleRequest,
+  DeclineAdvisorRequestRequest,
+  GrantAdvisorAccessRequest,
   Invitation,
   IssueInvitationRequest,
   Member,
@@ -10,7 +14,7 @@ import type {
   StaffScopeRequest,
 } from '@easyesg/contracts';
 import { revalidatePath } from 'next/cache';
-import { mapOutcome } from '@/lib/api-outcome';
+import { mapOutcome, type ApiOutcome } from '@/lib/api-outcome';
 import { api } from '@/server/api/api-client';
 import type { AccessActionResult } from './action-results';
 
@@ -144,4 +148,66 @@ export async function setStaffClientsAction(input: {
   });
   revalidateAccess();
   return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-201 — a firm's waiting request granted over the entities chosen, none included, until the last day given or with
+ * no end (task 119.1; FR-195). The *Advisor access* region reads it, so the screen is revalidated.
+ */
+export async function grantAdvisorAccessAction(input: {
+  readonly relationshipId: string;
+  readonly grant: GrantAdvisorAccessRequest;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<GrantAdvisorAccessRequest, AdvisorRelationship>(
+    `/advisor-access/${input.relationshipId}/grant`,
+    input.grant,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-202 — a firm's waiting request declined, with its reason where one was given (task 119.1; FR-196). */
+export async function declineAdvisorRequestAction(input: {
+  readonly relationshipId: string;
+  readonly reason: string | null;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<DeclineAdvisorRequestRequest, AdvisorRelationship>(
+    `/advisor-access/${input.relationshipId}/decline`,
+    input.reason === null ? {} : { reason: input.reason },
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** FR-195 behaviour 7 — a granted firm's entities and last day replaced, from its next request (task 119.4). */
+export async function changeAdvisorGrantAction(input: {
+  readonly relationshipId: string;
+  readonly grant: GrantAdvisorAccessRequest;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<GrantAdvisorAccessRequest, AdvisorRelationship>(
+    `/advisor-access/${input.relationshipId}/change`,
+    input.grant,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-203 — a granted firm's access revoked, refused from its next request (task 119.3; FR-197). */
+export async function revokeAdvisorAccessAction(input: {
+  readonly relationshipId: string;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<undefined, AdvisorRelationship>(
+    `/advisor-access/${input.relationshipId}/revoke`,
+    undefined,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-198's code (task 119.5; FR-192) — answered once, with when it stops working. **Nothing on S-16 changes**, so
+ * nothing is revalidated: the code is stored only as its hash, and the dialogue shows it from this answer alone.
+ */
+export async function generateAccessCodeAction(): Promise<ApiOutcome<AccessCode>> {
+  return api.post<undefined, AccessCode>('/advisor-access/codes', undefined);
 }

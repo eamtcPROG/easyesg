@@ -6,7 +6,8 @@ import { RELATIONSHIP_STATE, type RelationshipState } from '../models/advisor-re
  * first rather than overwriting it.
  *
  * **The side is half the rule.** The client grants, declines and revokes (FR-195 … FR-197, its Organization
- * Administrator's alone); the firm ends, a pending request included (FR-194); the system expires (FR-203). Neither
+ * Administrator's alone), and changes an active grant's scope and last day (FR-195 behaviour 7, 182/141; task 119.4); the
+ * firm ends, a pending request included (FR-194); the system expires (FR-203). Neither
  * side can do the other's act, which is what *there is no path by which an advisor attaches itself* means in a
  * transition table (D-15).
  */
@@ -15,6 +16,8 @@ export type RelationshipSide = (typeof RELATIONSHIP_SIDE)[keyof typeof RELATIONS
 
 export const RELATIONSHIP_ACT = {
   GRANT: 'grant',
+  /** An active grant's scope and last day replaced, the state staying `active` (task 119.4). */
+  CHANGE: 'change',
   DECLINE: 'decline',
   REVOKE: 'revoke',
   END: 'end',
@@ -32,6 +35,11 @@ export const RELATIONSHIP_TRANSITIONS: Readonly<Record<RelationshipAct, Relation
   [RELATIONSHIP_ACT.GRANT]: {
     side: RELATIONSHIP_SIDE.CLIENT,
     from: [RELATIONSHIP_STATE.PENDING],
+    to: RELATIONSHIP_STATE.ACTIVE,
+  },
+  [RELATIONSHIP_ACT.CHANGE]: {
+    side: RELATIONSHIP_SIDE.CLIENT,
+    from: [RELATIONSHIP_STATE.ACTIVE],
     to: RELATIONSHIP_STATE.ACTIVE,
   },
   [RELATIONSHIP_ACT.DECLINE]: {
