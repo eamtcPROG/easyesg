@@ -3,6 +3,7 @@ import type { ReportingEntityStore } from '@api/modules/core/entity/interfaces/r
 import type { OrganizationStore } from '@api/modules/core/organization/interfaces/organization-store.interface';
 import { RELATIONSHIP_ACT } from '../domain/relationship-transition';
 import type { AdvisorRelationshipStore } from '../interfaces/advisor-relationship-store.interface';
+import type { RelationshipAnnouncements } from '../interfaces/relationship-announcements.interface';
 import type { AdvisorRelationship } from '../models/advisor-relationship.model';
 import { settleGrant, type GrantTerms } from './settle-grant';
 
@@ -17,6 +18,7 @@ export type ChangeAdvisorGrantCommand = GrantTerms;
 export class ChangeAdvisorGrant {
   constructor(
     private readonly store: AdvisorRelationshipStore,
+    private readonly announcements: RelationshipAnnouncements,
     private readonly entities: ReportingEntityStore,
     private readonly organizations: OrganizationStore,
     private readonly now: Clock,
@@ -25,6 +27,7 @@ export class ChangeAdvisorGrant {
   execute(command: ChangeAdvisorGrantCommand): Promise<AdvisorRelationship> {
     return settleGrant({
       store: this.store,
+      announcements: this.announcements,
       entities: this.entities,
       organizations: this.organizations,
       now: this.now,

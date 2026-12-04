@@ -1,3 +1,4 @@
+import { RELATIONSHIP_NOTICE } from '@api/contracts/advisor-relationship-notice';
 import type { Clock } from '@api/contracts/clock.port';
 import { ENTITLEMENT_DECISION_KIND, type EntitlementDecision, type EntitlementPort } from '@api/contracts/entitlement.port';
 import { EntitlementNotGrantedError, EntitlementQuotaExceededError } from '@api/app/filters/entitlement.errors';
@@ -15,6 +16,7 @@ import type { AdvisorRequestStore } from '../interfaces/advisor-request-store.in
 import type { AdvisorRequestThrottle } from '../interfaces/advisor-request-throttle.interface';
 import type { AccessCodeStore } from '../interfaces/access-code-store.interface';
 import { accessCodeHash } from '../domain/access-code';
+import type { RelationshipAnnouncements } from '../interfaces/relationship-announcements.interface';
 import { admitFirm } from './admit-firm';
 
 /** An organization the request may create a relationship to, with the name the relationship copies. */
@@ -49,6 +51,7 @@ export class RequestAdvisorAccess {
     private readonly throttle: AdvisorRequestThrottle,
     private readonly entitlements: EntitlementPort,
     private readonly codes: AccessCodeStore,
+    private readonly announcements: RelationshipAnnouncements,
     private readonly now: Clock,
   ) {}
 
@@ -123,7 +126,16 @@ export class RequestAdvisorAccess {
     });
     if (decision.kind === ENTITLEMENT_DECISION_KIND.DENY) return { kind: REQUEST_OUTCOME.OVER_QUOTA, denial: decision };
 
-    const created = await this.store.createPending({ clientOrganizationId, clientName: input.candidate.name });
-    return { kind: created ? REQUEST_OUTCOME.CREATED : REQUEST_OUTCOME.OPEN };
+    const relationshipId = await this.store.createPending({ clientOrganizationId, clientName: input.candidate.name });
+    if (relationshipId === null) return { kind: REQUEST_OUTCOME.OPEN };
+    await this.announcements.announce({
+      relationshipId,
+      firmOrganizationId: input.firmId,
+      clientOrganizationId,
+      notice: RELATIONSHIP_NOTICE.REQUESTED,
+      expiresOn: null,
+      daysRemaining: 0,
+    });
+    return { kind: REQUEST_OUTCOME.CREATED };
   }
 }

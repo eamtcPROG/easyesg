@@ -67,7 +67,7 @@ export class CheckReportNotices {
       due.leadTime !== null && period.dueDate !== null ? { leadTime: due.leadTime, dueDate: period.dueDate } : null;
     if (!due.outstanding && deadline === null) return null;
 
-    const audience = await this.periods.editors();
+    const audience = await this.periods.editors({ entityId: period.entityId });
     if (period.report === null) {
       // A period with a due date and no report yet reads as not started; nothing is outstanding to name.
       if (deadline !== null && audience.length > 0) {

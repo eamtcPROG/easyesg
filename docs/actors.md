@@ -224,7 +224,8 @@ rather than being drawn into each client's billing. Keep engagements separated f
 frequently a contractual obligation and not a preference.
 
 **Permissions and authority.** None over any client organization by virtue of this role. Every capability inside a client is
-exercised as `RC`, under a scope that client's Organization Administrator selected and can withdraw at any time (UC-201,
+exercised as `RC` — a firm viewer's read-only, its role carrying in as `viewer` (`architecture.md` §12.5.6's task-117
+row (3), 3 Dec 2026) — under a scope that client's Organization Administrator selected and can withdraw at any time (UC-201,
 UC-203), and is attributed to the advisor user in that client's change history (UC-47). The firm requests; the client grants
 — **there is no path by which an advisor attaches itself to an organization** (D-15). Two properties follow, and they are
 what keep this actor from being the cross-tenant reader §6.2 still excludes:
@@ -287,7 +288,7 @@ billing and has no use case yet (`use_cases.md` §7.1).
 
 ## 5. Roles and permissions matrix
 
-Legend: **Y** granted; **—** not granted; **R** read-only; **T** time-boxed and audited on request; **S** granted through the system rather than a human action. An `AD` cell reading *as RC in a granted client* means the capability is exercised inside a client organization the firm has been granted access to, under that client's scope and plan, never against the advisor organization itself (D-15, D-16). Every cell traces to a statement in the sources; nothing is inferred where the sources are silent, and silence is recorded in §10.
+Legend: **Y** granted; **—** not granted; **R** read-only; **T** time-boxed and audited on request; **S** granted through the system rather than a human action. An `AD` cell reading *as RC in a granted client* (a firm viewer's read-only there; §12.5.6's task-117 row (3)) means the capability is exercised inside a client organization the firm has been granted access to, under that client's scope and plan, never against the advisor organization itself (D-15, D-16). Every cell traces to a statement in the sources; nothing is inferred where the sources are silent, and silence is recorded in §10.
 
 | Capability | CA | RC | OA | PA | BO | SYS | VI | AD | MO |
 |---|---|---|---|---|---|---|---|---|---|

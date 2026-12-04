@@ -51,12 +51,17 @@ const build = (world: World) => {
     return bound;
   };
 
+  // Task 121.2: the reports whose entities an advisor's grant must name to be told.
+  const audienceAsked: (readonly string[])[] = [];
   const users: FactorSetUsers = {
     organizationsUsing: (pin: FactorSetPin) => Promise.resolve(world.usersOf[pin.revision] ?? []),
   };
   const audience: ReportUpdateAudience = {
     affectedReports: () => Promise.resolve(world.reportsOf?.[boundOrganization()] ?? []),
-    editors: () => Promise.resolve(world.editorsOf?.[boundOrganization()] ?? [ANA]),
+    editors: (query) => {
+      audienceAsked.push(query.reportIds);
+      return Promise.resolve(world.editorsOf?.[boundOrganization()] ?? [ANA]);
+    },
   };
   const labels = world.labels ?? { 1: '2026.1', 2: '2026.2' };
   const factorSets: FactorSets = {
@@ -90,14 +95,14 @@ const build = (world: World) => {
   };
 
   const useCase = new NotifyFactorSetReplaced(users, audience, factorSets, tenantWork, notifications);
-  return { useCase, raised, cancelled, order };
+  return { useCase, raised, cancelled, order, audienceAsked };
 };
 
 const replaced = { country: 'md', leavingRevision: 1, enteringRevision: 2 };
 
 describe('NotifyFactorSetReplaced (task 37.3)', () => {
   it('raises one notice naming the report, the set its run used and the set now in force, to its editors', async () => {
-    const { useCase, raised } = build({
+    const { useCase, raised, audienceAsked } = build({
       usersOf: { 1: [ALPHA] },
       reportsOf: { [ALPHA]: [report('r-1')] },
       editorsOf: { [ALPHA]: [ANA, ION] },
@@ -105,6 +110,8 @@ describe('NotifyFactorSetReplaced (task 37.3)', () => {
 
     await useCase.execute(replaced);
 
+    // Task 121.2: the audience is asked for the affected reports, whose entities an advisor's grant must name.
+    expect(audienceAsked).toEqual([['r-1']]);
     expect(raised).toEqual([
       {
         bound: ALPHA,

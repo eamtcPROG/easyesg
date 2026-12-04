@@ -9,7 +9,7 @@ import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosure-value.model';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs } from './support/database';
+import { asOrganization, connectAs, deleteRelationshipChangesOf } from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
@@ -173,6 +173,7 @@ describe('entering a client through a relationship (task 117)', () => {
   }, 240_000);
 
   afterAll(async () => {
+    await deleteRelationshipChangesOf({ owner, organizationIds: organizations });
     for (const id of organizations) {
       await asOrganization(owner, id, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [id]));
     }
@@ -272,9 +273,11 @@ describe('entering a client through a relationship (task 117)', () => {
     });
 
     it('refuses a member the scope does not name, and the session keeps the firm', async () => {
+      const before = await activeOrganizationOf(outsider);
       const response = await enter(outsider, clientId).expect(403);
       refused(response.body, 'outside_staff_scope');
-      expect(await activeOrganizationOf(outsider)).not.toBe(clientId);
+      expect(await activeOrganizationOf(outsider)).toBe(before);
+      expect(before).not.toBe(clientId);
     });
 
     it('refuses a pending relationship, which confers nothing yet (FR-192)', async () => {

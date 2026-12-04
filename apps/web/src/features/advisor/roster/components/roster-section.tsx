@@ -8,7 +8,7 @@ import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { ClientCounter } from '../../shared/client-counter';
 import { applyRosterView, readRosterView } from '../tools/roster';
 import { RosterList } from './roster-list';
-import { ROSTER_MESSAGES } from './roster-messages';
+import { ROSTER_MESSAGES } from '../../shared/roster-messages';
 import styles from './roster.module.css';
 
 /**

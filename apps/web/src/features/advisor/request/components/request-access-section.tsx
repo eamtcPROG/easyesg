@@ -9,6 +9,7 @@ import { ClientCounter } from '../../shared/client-counter';
 import { RequestAccessForm } from './request-access-form';
 import { REQUEST_ACCESS_MESSAGES } from './request-access-messages';
 import styles from './request-access.module.css';
+import { ROSTER_MESSAGES } from '../../shared/roster-messages';
 
 /**
  * S-41's section (task 116.7; `design_spec.md` S-41): the heading, then the form — or the state that replaces it.
@@ -32,7 +33,7 @@ export async function RequestAccessSection() {
   const [membership, t, tRoster, tChrome] = await Promise.all([
     readActiveMembership(),
     getTranslations(REQUEST_ACCESS_MESSAGES),
-    getTranslations('advisor.roster'),
+    getTranslations(ROSTER_MESSAGES),
     getTranslations('chrome.breadcrumb'),
   ]);
   const administrator = isFirm(membership) && mayAdminister(membership);

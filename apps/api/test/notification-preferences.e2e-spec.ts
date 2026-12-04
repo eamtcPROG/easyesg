@@ -165,6 +165,16 @@ describe('notification preferences (UC-168, FR-163)', () => {
         mandatory: true,
         channels: [{ channel: 'email', enabled: true }],
       },
+      // FR-203's notices of an advisor relationship (task 121.1): transactional, in-app and by email — locked.
+      {
+        categoryKey: 'advisor.relationship',
+        categoryName: 'Accesul firmelor de consultanță',
+        mandatory: true,
+        channels: [
+          { channel: 'in_app', enabled: true },
+          { channel: 'email', enabled: true },
+        ],
+      },
     ]);
   });
 

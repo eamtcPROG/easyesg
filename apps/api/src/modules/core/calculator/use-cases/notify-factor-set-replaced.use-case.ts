@@ -77,7 +77,7 @@ export class NotifyFactorSetReplaced {
     // Runs on the revision, but none an open report's latest: nothing here is left to recalculate.
     if (reports.length === 0) return;
 
-    const recipients = await this.audience.editors();
+    const recipients = await this.audience.editors({ reportIds: reports.map((report) => report.reportId) });
     if (recipients.length === 0) return;
 
     const [only] = reports;

@@ -24,7 +24,7 @@ import { EXPORT_PDF_REQUESTED, EXPORT_XLSX_REQUESTED } from '../src/modules/core
 import { REPORT_NOTICE_CHECK, REPORT_NOTICE_SWEEP } from '../src/modules/core/validation/constants/validation.constants';
 import { COOKIE_CHOICE_PURGE } from '../src/modules/platform/legal/constants/cookie-choice.constants';
 import { HELP_SEARCH_PURGE } from '../src/modules/platform/content/constants/help-search.constants';
-import { RELATIONSHIP_EXPIRY } from '../src/modules/core/advisor/constants/advisor.constants';
+import { RELATIONSHIP_CHANGED, RELATIONSHIP_EXPIRY } from '../src/modules/core/advisor/constants/advisor.constants';
 import {
   SUPPORT_REQUEST_COPY,
   SUPPORT_REQUEST_PURGE,
@@ -173,6 +173,8 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       HELP_SEARCH_PURGE,
       // Task 116: the night's expiry of advisor relationships past their last day.
       RELATIONSHIP_EXPIRY,
+      // Task 121.1: a change of an advisor relationship, told to each side.
+      RELATIONSHIP_CHANGED,
     ])('routes %s to its handler', async (name) => {
       const job = { id: 'boot-probe', name, data: {}, attemptsMade: 0, opts: {} } as unknown as Job<
         Record<string, unknown>

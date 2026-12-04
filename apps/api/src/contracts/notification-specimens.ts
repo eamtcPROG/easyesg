@@ -1,3 +1,4 @@
+import { RELATIONSHIP_LAST_DAY, RELATIONSHIP_NOTICE, RELATIONSHIP_NOTICE_SIDE } from './advisor-relationship-notice';
 import type { NoticeParam } from './notice-params';
 import { NOTIFICATION_CATEGORY, type NotificationCategoryKey } from './notification.port';
 
@@ -110,6 +111,18 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
   [NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY]: {
     link: specimenLink('help'),
     ...SPECIMEN_SUPPORT_REQUEST,
+  },
+  // The firm told two weeks ahead that its grant runs out (task 121.1) — the arm that reads every value: both names,
+  // the last day and the days left. The other seven notices read a subset of the same.
+  [NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]: {
+    link: specimenLink('clients'),
+    notice: RELATIONSHIP_NOTICE.EXPIRING,
+    side: RELATIONSHIP_NOTICE_SIDE.FIRM,
+    firmName: 'Contabil Expert SRL',
+    clientName: SPECIMEN_ENTITY,
+    hasLastDay: RELATIONSHIP_LAST_DAY.YES,
+    lastDay: { calendarDate: '2027-05-31' },
+    daysRemaining: 14,
   },
 };
 

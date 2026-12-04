@@ -19,7 +19,9 @@ export class RelationshipExpiryHandler implements JobHandler {
 
   async handle(payload: Record<string, unknown>, context: JobContext): Promise<void> {
     const asOf = new Date(Math.floor(occurredAtMicrosOf(payload, context.jobName) / 1000));
-    const expired = await this.expire.execute({ asOf });
-    this.logger.log(`Expired ${expired} advisor relationship(s) past their last day`);
+    const night = await this.expire.execute({ asOf });
+    this.logger.log(
+      `Expired ${night.expired} advisor relationship(s) past their last day; announced ${night.announcedExpiring} expiring`,
+    );
   }
 }

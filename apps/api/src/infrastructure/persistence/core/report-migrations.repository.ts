@@ -16,7 +16,7 @@ import type {
   ReportMigrations,
 } from '@api/modules/platform/taxonomy/interfaces/report-migrations.interface';
 import { TenantRepository } from '../tenant-repository';
-import { editAudience } from './edit-audience';
+import { editAudience, entitiesOfReports } from './edit-audience';
 
 const BOUND = `NULLIF(current_setting('app.current_org', true), '')::uuid`;
 
@@ -147,8 +147,8 @@ export class ReportMigrationsRepository extends TenantRepository<never> implemen
     return restoreAnswerOf(row?.answer);
   }
 
-  editors(): Promise<readonly string[]> {
-    return editAudience(this.manager);
+  async editors(query: { readonly reportIds: readonly string[] }): Promise<readonly string[]> {
+    return editAudience(this.manager, { entityIds: await entitiesOfReports(this.manager, query.reportIds) });
   }
 
   async administrators(): Promise<readonly string[]> {

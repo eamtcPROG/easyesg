@@ -26,8 +26,11 @@ export interface ReportUpdateSubjects {
   subjects(query: { readonly reportIds: readonly string[] }): Promise<
     readonly { readonly reportId: string; readonly entityName: string; readonly fiscalYear: number }[]
   >;
-  /** The Editors and the Organization Administrator (182/135). */
-  editors(): Promise<readonly string[]>;
+  /**
+   * The Editors and the Organization Administrator (182/135) — and, since task 121.2, the firm members holding it through an advisor relationship whose grant names one of the reports'
+   * entities (`editAudience`).
+   */
+  editors(query: { readonly reportIds: readonly string[] }): Promise<readonly string[]>;
 }
 
 export const REPORT_UPDATE_SUBJECTS = Symbol('REPORT_UPDATE_SUBJECTS');

@@ -6,6 +6,13 @@
 export const RELATIONSHIP_EXPIRY = 'advisor.relationship_expiry';
 
 /**
+ * A change of a relationship made on the request tier, written on the act's own transaction for the worker to tell
+ * each side its notice (task 121.1; FR-203). Its payload is `RelationshipChange`; its job id, the row's key, is what
+ * makes each change its own notice.
+ */
+export const RELATIONSHIP_CHANGED = 'advisor.relationship_changed';
+
+/**
  * 00:05 in Chișinău: five minutes after the midnight on which a grant dated in Chișinău's zone ends, and clear of the
  * other nightly jobs (03:00 … 07:00). A grant dated in another zone is expired at the next run after its own midnight;
  * the entry check refuses it from that midnight either way (182/142).

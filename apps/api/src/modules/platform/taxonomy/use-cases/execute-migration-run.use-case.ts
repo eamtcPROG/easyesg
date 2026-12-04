@@ -62,7 +62,9 @@ export class ExecuteMigrationRun {
     const moved = (await this.migrations.outcomes({ runId: input.run.id })).filter((outcome) => outcome.status === landed);
     if (moved.length === 0) return;
 
-    const recipients = breaking ? await this.migrations.administrators() : await this.migrations.editors();
+    const recipients = breaking
+      ? await this.migrations.administrators()
+      : await this.migrations.editors({ reportIds: moved.map((outcome) => outcome.reportId) });
     if (recipients.length === 0) return;
 
     const one = moved.length === 1 ? moved[0] : null;

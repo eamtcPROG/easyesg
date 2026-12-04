@@ -22,4 +22,5 @@ export const NOTIFICATION_CATEGORY_LABEL = {
   [NOTIFICATION_CATEGORY.EXPORT_FINISHED]: 'exportFinished',
   [NOTIFICATION_CATEGORY.SUPPORT_REQUEST]: 'supportRequest',
   [NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY]: 'supportRequestCopy',
+  [NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]: 'advisorRelationship',
 } as const satisfies Record<NotificationCategoryKey, string>;

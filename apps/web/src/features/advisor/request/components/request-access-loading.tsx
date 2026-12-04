@@ -4,6 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
 import { REQUEST_ACCESS_MESSAGES } from './request-access-messages';
 import styles from './request-access.module.css';
+import { ROSTER_MESSAGES } from '../../shared/roster-messages';
 
 /**
  * S-41's **loading — initial** (§8.1; task 118.1), while the client counter is read. **Its own because S-40's would draw
@@ -13,7 +14,7 @@ import styles from './request-access.module.css';
 export async function RequestAccessLoading() {
   const [t, tRoster, tChrome] = await Promise.all([
     getTranslations(REQUEST_ACCESS_MESSAGES),
-    getTranslations('advisor.roster'),
+    getTranslations(ROSTER_MESSAGES),
     getTranslations('chrome.breadcrumb'),
   ]);
   return (

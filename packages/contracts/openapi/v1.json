@@ -4031,7 +4031,7 @@
             "name": "filters",
             "required": false,
             "in": "query",
-            "description": "Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request, platform.support_request_copy. A value outside these, or a field this route does not define, is ignored rather than refused.",
+            "description": "Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request, platform.support_request_copy, advisor.relationship. A value outside these, or a field this route does not define, is ignored rather than refused.",
             "schema": {}
           }
         ],
@@ -9407,7 +9407,8 @@
                 "reporting.report_deadline",
                 "reporting.export_finished",
                 "platform.support_request",
-                "platform.support_request_copy"
+                "platform.support_request_copy",
+                "advisor.relationship"
               ],
               "type": "string"
             }
@@ -9498,7 +9499,8 @@
                 "reporting.report_deadline",
                 "reporting.export_finished",
                 "platform.support_request",
-                "platform.support_request_copy"
+                "platform.support_request_copy",
+                "advisor.relationship"
               ],
               "type": "string"
             }
@@ -9595,7 +9597,8 @@
                 "reporting.report_deadline",
                 "reporting.export_finished",
                 "platform.support_request",
-                "platform.support_request_copy"
+                "platform.support_request_copy",
+                "advisor.relationship"
               ],
               "type": "string"
             }
@@ -17512,7 +17515,8 @@
               "reporting.report_deadline",
               "reporting.export_finished",
               "platform.support_request",
-              "platform.support_request_copy"
+              "platform.support_request_copy",
+              "advisor.relationship"
             ],
             "description": "What kind of notice this is — a key for the client to act on, never text to show."
           },
@@ -17607,7 +17611,8 @@
               "reporting.report_deadline",
               "reporting.export_finished",
               "platform.support_request",
-              "platform.support_request_copy"
+              "platform.support_request_copy",
+              "advisor.relationship"
             ],
             "description": "The category — a key for the client to act on, never text to show."
           },
@@ -17664,7 +17669,8 @@
               "reporting.report_deadline",
               "reporting.export_finished",
               "platform.support_request",
-              "platform.support_request_copy"
+              "platform.support_request_copy",
+              "advisor.relationship"
             ],
             "description": "The category — a key for the client to act on, never text to show."
           },
@@ -17686,7 +17692,7 @@
         "type": "object",
         "properties": {
           "switchedOff": {
-            "maxItems": 22,
+            "maxItems": 24,
             "description": "Every pair the person has switched off, among those the read offers; every offered pair not named is switched on. A pair the read does not offer — a mandatory category, or a channel the category does not travel on — refuses the whole write. Empty switches everything on.",
             "type": "array",
             "items": {
@@ -17723,7 +17729,8 @@
               "reporting.report_deadline",
               "reporting.export_finished",
               "platform.support_request",
-              "platform.support_request_copy"
+              "platform.support_request_copy",
+              "advisor.relationship"
             ],
             "description": "The category the link is about — a key to act on, never text to show. Absent when unusable."
           },
@@ -20633,7 +20640,8 @@
               "reporting.report_deadline",
               "reporting.export_finished",
               "platform.support_request",
-              "platform.support_request_copy"
+              "platform.support_request_copy",
+              "advisor.relationship"
             ],
             "nullable": true,
             "description": "The notification category, where the target is a category’s configuration version (task 67.10)."
@@ -21417,7 +21425,8 @@
               "reporting.report_deadline",
               "reporting.export_finished",
               "platform.support_request",
-              "platform.support_request_copy"
+              "platform.support_request_copy",
+              "advisor.relationship"
             ],
             "description": "A key for the console to act on, never text to show."
           },

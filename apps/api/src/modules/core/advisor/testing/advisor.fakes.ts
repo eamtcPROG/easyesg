@@ -4,7 +4,12 @@ import type { AdvisorClientCandidate, AdvisorClientDirectory } from '../interfac
 import type { AdvisorRelationshipStore } from '../interfaces/advisor-relationship-store.interface';
 import type { AdvisorRequestStore } from '../interfaces/advisor-request-store.interface';
 import type { AdvisorStaffScopeStore, StaffScope } from '../interfaces/advisor-staff-scope-store.interface';
-import type { RelationshipExpiryDirectory } from '../interfaces/relationship-expiry-directory.interface';
+import type {
+  DueExpiringNotice,
+  ExpiringRelationship,
+  RelationshipExpiryDirectory,
+} from '../interfaces/relationship-expiry-directory.interface';
+import type { RelationshipAnnouncements, RelationshipChange } from '../interfaces/relationship-announcements.interface';
 import type { ClientWork } from '@api/contracts/client-work.port';
 import type { FirmWork } from '@api/contracts/firm-work.port';
 import type { AccessCodeStore } from '../interfaces/access-code-store.interface';
@@ -120,10 +125,10 @@ export class FakeAdvisorRequestStore implements AdvisorRequestStore {
     return Promise.resolve(this.existing.filter((row) => row.open).length + this.created.length);
   }
 
-  createPending(input: { readonly clientOrganizationId: string; readonly clientName: string }): Promise<boolean> {
-    if (this.racedBy.has(input.clientOrganizationId)) return Promise.resolve(false);
+  createPending(input: { readonly clientOrganizationId: string; readonly clientName: string }): Promise<string | null> {
+    if (this.racedBy.has(input.clientOrganizationId)) return Promise.resolve(null);
     this.created.push({ clientOrganizationId: input.clientOrganizationId, clientName: input.clientName });
-    return Promise.resolve(true);
+    return Promise.resolve(`relationship-${input.clientOrganizationId}`);
   }
 }
 
@@ -169,16 +174,48 @@ export class FakeAdvisorStaffScopeStore implements AdvisorStaffScopeStore {
 export class FakeRelationshipExpiryDirectory implements RelationshipExpiryDirectory {
   expired: string[] = [];
 
-  constructor(public active: { id: string; expiresOn: LegalDate }[] = []) {}
+  constructor(public active: ExpiringRelationship[] = []) {}
 
-  activeWithExpiry(): Promise<readonly { readonly id: string; readonly expiresOn: LegalDate }[]> {
+  activeWithExpiry(): Promise<readonly ExpiringRelationship[]> {
     return Promise.resolve(this.active.filter((row) => !this.expired.includes(row.id)));
   }
 
-  expire(ids: readonly string[]): Promise<number> {
-    const moving = ids.filter((id) => !this.expired.includes(id));
+  /** The expiring notices announced, each once by its key, as the outbox's key would keep them. */
+  readonly expiring = new Map<string, DueExpiringNotice>();
+
+  expire(due: readonly ExpiringRelationship[]): Promise<number> {
+    const moving = due.map((row) => row.id).filter((id) => !this.expired.includes(id));
     this.expired.push(...moving);
     return Promise.resolve(moving.length);
+  }
+
+  announceExpiring(due: readonly DueExpiringNotice[]): Promise<number> {
+    let written = 0;
+    for (const notice of due) {
+      const key = `${notice.relationship.id}/${notice.relationship.expiresOn.date}/${notice.daysRemaining}`;
+      if (this.expiring.has(key)) continue;
+      this.expiring.set(key, notice);
+      written += 1;
+    }
+    return Promise.resolve(written);
+  }
+}
+
+/** An active relationship with a last day, as the expiry directory reads it — the firm and the client its own pair. */
+export const anExpiringRelationship = (id: string, expiresOn: LegalDate): ExpiringRelationship => ({
+  id,
+  firmOrganizationId: FIRM_ID,
+  clientOrganizationId: CLIENT_ID,
+  expiresOn,
+});
+
+/** Every change announced, in order — what a spec asserts an act told (task 121.1). */
+export class FakeRelationshipAnnouncements implements RelationshipAnnouncements {
+  readonly announced: RelationshipChange[] = [];
+
+  announce(change: RelationshipChange): Promise<void> {
+    this.announced.push(change);
+    return Promise.resolve();
   }
 }
 

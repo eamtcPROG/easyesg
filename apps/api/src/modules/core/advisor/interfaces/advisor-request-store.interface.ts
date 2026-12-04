@@ -19,11 +19,12 @@ export interface AdvisorRequestStore {
   countOpen(): Promise<number>;
 
   /**
-   * Creates the relationship `pending`, its requester the bound account. Answers false where the open-relationship key
-   * refused it — a request racing past `hasOpen` in another firm's lock cannot, but one of the same firm on another
-   * replica's transaction is the case the index exists for.
+   * Creates the relationship `pending`, its requester the bound account, and answers its id — which the request's
+   * notice names (task 121.1). Answers null where the open-relationship key refused it — a request racing past
+   * `hasOpen` in another firm's lock cannot, but one of the same firm on another replica's transaction is the case the
+   * index exists for.
    */
-  createPending(input: { readonly clientOrganizationId: string; readonly clientName: string }): Promise<boolean>;
+  createPending(input: { readonly clientOrganizationId: string; readonly clientName: string }): Promise<string | null>;
 }
 
 export const ADVISOR_REQUEST_STORE = Symbol('ADVISOR_REQUEST_STORE');

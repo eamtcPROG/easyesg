@@ -5,6 +5,10 @@ import { CLIENT_WORK, type ClientWork } from '@api/contracts/client-work.port';
 import { FIRM_WORK, type FirmWork } from '@api/contracts/firm-work.port';
 import { ENTITLEMENT_PORT, type EntitlementPort } from '@api/contracts/entitlement.port';
 import { ORGANIZATION_PLANS, type OrganizationPlans } from '@api/contracts/organization-plans.port';
+import { NOTIFICATION_CADENCES, type NotificationCadences } from '@api/contracts/notification-cadence.port';
+import { NOTIFICATION_PORT, type NotificationPort } from '@api/contracts/notification.port';
+import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
+import { NotificationModule } from '@api/modules/platform/notification/notification.module';
 import { BoardWorkbookModule } from '@api/infrastructure/adapters/workbook/board-workbook.module';
 import { AccessCodeStoreRepository } from '@api/infrastructure/persistence/core/access-code-store.repository';
 import { AdvisorClientReadsRepository } from '@api/infrastructure/persistence/core/advisor-client-reads.repository';
@@ -16,7 +20,10 @@ import { FirmReadsRepository } from '@api/infrastructure/persistence/core/firm-r
 import { OrganizationStoreRepository } from '@api/infrastructure/persistence/core/organization-store.repository';
 import { RequestClientWork } from '@api/infrastructure/persistence/request-client-work';
 import { RequestFirmWork } from '@api/infrastructure/persistence/request-firm-work';
+import { RelationshipAnnouncementsRepository } from '@api/infrastructure/persistence/core/relationship-announcements.repository';
 import { RelationshipExpiryDirectoryRepository } from '@api/infrastructure/persistence/core/relationship-expiry-directory.repository';
+import { RelationshipNoticePartiesRepository } from '@api/infrastructure/persistence/core/relationship-notice-parties.repository';
+import { WorkerTenantWork } from '@api/infrastructure/persistence/worker-tenant-work';
 import { ReportingEntityStoreRepository } from '@api/infrastructure/persistence/core/reporting-entity-store.repository';
 import {
   REPORTING_ENTITY_STORE,
@@ -26,6 +33,7 @@ import {
   ORGANIZATION_STORE,
   type OrganizationStore,
 } from '@api/modules/core/organization/interfaces/organization-store.interface';
+import { RelationshipChangedHandler } from './consumers/relationship-changed.handler';
 import { RelationshipExpiryHandler } from './consumers/relationship-expiry.handler';
 import { AdvisorAccessController } from './controllers/advisor-access.controller';
 import { AdvisorClientsController } from './controllers/advisor-clients.controller';
@@ -46,6 +54,14 @@ import { ADVISOR_REQUEST_STORE, type AdvisorRequestStore } from './interfaces/ad
 import { ADVISOR_REQUEST_THROTTLE, type AdvisorRequestThrottle } from './interfaces/advisor-request-throttle.interface';
 import { ADVISOR_STAFF_SCOPE_STORE, type AdvisorStaffScopeStore } from './interfaces/advisor-staff-scope-store.interface';
 import {
+  RELATIONSHIP_ANNOUNCEMENTS,
+  type RelationshipAnnouncements,
+} from './interfaces/relationship-announcements.interface';
+import {
+  RELATIONSHIP_NOTICE_PARTIES,
+  type RelationshipNoticeParties,
+} from './interfaces/relationship-notice-parties.interface';
+import {
   RELATIONSHIP_EXPIRY_DIRECTORY,
   type RelationshipExpiryDirectory,
 } from './interfaces/relationship-expiry-directory.interface';
@@ -64,6 +80,7 @@ import { GrantAdvisorAccess } from './use-cases/grant-advisor-access.use-case';
 import { ListClientAccess } from './use-cases/list-client-access.use-case';
 import { ListFirmClients } from './use-cases/list-firm-clients.use-case';
 import { ListStaffScopes } from './use-cases/list-staff-scopes.use-case';
+import { NotifyRelationshipChange } from './use-cases/notify-relationship-change.use-case';
 import { ReadBoard } from './use-cases/read-board.use-case';
 import { ReadRoster } from './use-cases/read-roster.use-case';
 import { ReadStaffScope } from './use-cases/read-staff-scope.use-case';
@@ -85,7 +102,9 @@ import { SetStaffScope } from './use-cases/set-staff-scope.use-case';
  * **It re-provides the organization's and the entity's stores**, `PeriodModule`'s pattern for the same reason:
  * stateless adapters over the request transaction, and importing their modules would bring routes this one never calls.
  *
- * **Providers are split by entrypoint**: the request tier holds the routes; the worker holds the expiry job alone.
+ * **Providers are split by entrypoint**: the request tier holds the routes, and announces each act on its own
+ * transaction (`RELATIONSHIP_ANNOUNCEMENTS`); the worker holds the expiry job and FR-203's notices (task 121.1), each
+ * side read and told bound to itself through `TENANT_WORK`.
  */
 const { mode } = configuration();
 
@@ -101,6 +120,7 @@ const httpProviders: Provider[] = [
   { provide: ACCESS_CODE_LIFETIME, useClass: AdvisorAccessCodeLifetimeService },
   { provide: ADVISOR_RELATIONSHIP_STORE, useClass: AdvisorRelationshipStoreRepository },
   { provide: ADVISOR_REQUEST_STORE, useClass: AdvisorRequestStoreRepository },
+  { provide: RELATIONSHIP_ANNOUNCEMENTS, useClass: RelationshipAnnouncementsRepository },
   { provide: ADVISOR_CLIENT_DIRECTORY, useClass: AdvisorClientDirectoryRepository },
   { provide: ADVISOR_STAFF_SCOPE_STORE, useClass: AdvisorStaffScopeStoreRepository },
   { provide: ADVISOR_REQUEST_THROTTLE, useClass: AdvisorRequestThrottleService },
@@ -109,23 +129,25 @@ const httpProviders: Provider[] = [
   { provide: CLOCK, useValue: () => new Date() },
   {
     provide: GrantAdvisorAccess,
-    inject: [ADVISOR_RELATIONSHIP_STORE, REPORTING_ENTITY_STORE, ORGANIZATION_STORE, CLOCK],
+    inject: [ADVISOR_RELATIONSHIP_STORE, RELATIONSHIP_ANNOUNCEMENTS, REPORTING_ENTITY_STORE, ORGANIZATION_STORE, CLOCK],
     useFactory: (
       store: AdvisorRelationshipStore,
+      announcements: RelationshipAnnouncements,
       entities: ReportingEntityStore,
       organizations: OrganizationStore,
       now: Clock,
-    ) => new GrantAdvisorAccess(store, entities, organizations, now),
+    ) => new GrantAdvisorAccess(store, announcements, entities, organizations, now),
   },
   {
     provide: ChangeAdvisorGrant,
-    inject: [ADVISOR_RELATIONSHIP_STORE, REPORTING_ENTITY_STORE, ORGANIZATION_STORE, CLOCK],
+    inject: [ADVISOR_RELATIONSHIP_STORE, RELATIONSHIP_ANNOUNCEMENTS, REPORTING_ENTITY_STORE, ORGANIZATION_STORE, CLOCK],
     useFactory: (
       store: AdvisorRelationshipStore,
+      announcements: RelationshipAnnouncements,
       entities: ReportingEntityStore,
       organizations: OrganizationStore,
       now: Clock,
-    ) => new ChangeAdvisorGrant(store, entities, organizations, now),
+    ) => new ChangeAdvisorGrant(store, announcements, entities, organizations, now),
   },
   {
     provide: ListClientAccess,
@@ -150,18 +172,21 @@ const httpProviders: Provider[] = [
   },
   {
     provide: DeclineAdvisorRequest,
-    inject: [ADVISOR_RELATIONSHIP_STORE],
-    useFactory: (store: AdvisorRelationshipStore) => new DeclineAdvisorRequest(store),
+    inject: [ADVISOR_RELATIONSHIP_STORE, RELATIONSHIP_ANNOUNCEMENTS],
+    useFactory: (store: AdvisorRelationshipStore, announcements: RelationshipAnnouncements) =>
+      new DeclineAdvisorRequest(store, announcements),
   },
   {
     provide: RevokeAdvisorAccess,
-    inject: [ADVISOR_RELATIONSHIP_STORE],
-    useFactory: (store: AdvisorRelationshipStore) => new RevokeAdvisorAccess(store),
+    inject: [ADVISOR_RELATIONSHIP_STORE, RELATIONSHIP_ANNOUNCEMENTS],
+    useFactory: (store: AdvisorRelationshipStore, announcements: RelationshipAnnouncements) =>
+      new RevokeAdvisorAccess(store, announcements),
   },
   {
     provide: EndEngagement,
-    inject: [ADVISOR_RELATIONSHIP_STORE],
-    useFactory: (store: AdvisorRelationshipStore) => new EndEngagement(store),
+    inject: [ADVISOR_RELATIONSHIP_STORE, RELATIONSHIP_ANNOUNCEMENTS],
+    useFactory: (store: AdvisorRelationshipStore, announcements: RelationshipAnnouncements) =>
+      new EndEngagement(store, announcements),
   },
   {
     provide: RequestAdvisorAccess,
@@ -172,6 +197,7 @@ const httpProviders: Provider[] = [
       ADVISOR_REQUEST_THROTTLE,
       ENTITLEMENT_PORT,
       ACCESS_CODE_STORE,
+      RELATIONSHIP_ANNOUNCEMENTS,
       CLOCK,
     ],
     useFactory: (
@@ -181,8 +207,9 @@ const httpProviders: Provider[] = [
       throttle: AdvisorRequestThrottle,
       entitlements: EntitlementPort,
       codes: AccessCodeStore,
+      announcements: RelationshipAnnouncements,
       now: Clock,
-    ) => new RequestAdvisorAccess(organizations, directory, store, throttle, entitlements, codes, now),
+    ) => new RequestAdvisorAccess(organizations, directory, store, throttle, entitlements, codes, announcements, now),
   },
   {
     provide: ListFirmClients,
@@ -254,16 +281,26 @@ const httpProviders: Provider[] = [
 
 const workerProviders: Provider[] = [
   { provide: RELATIONSHIP_EXPIRY_DIRECTORY, useClass: RelationshipExpiryDirectoryRepository },
+  { provide: RELATIONSHIP_NOTICE_PARTIES, useClass: RelationshipNoticePartiesRepository },
+  { provide: TENANT_WORK, useClass: WorkerTenantWork },
   {
     provide: ExpireRelationships,
-    inject: [RELATIONSHIP_EXPIRY_DIRECTORY],
-    useFactory: (directory: RelationshipExpiryDirectory) => new ExpireRelationships(directory),
+    inject: [RELATIONSHIP_EXPIRY_DIRECTORY, NOTIFICATION_CADENCES],
+    useFactory: (directory: RelationshipExpiryDirectory, cadences: NotificationCadences) =>
+      new ExpireRelationships(directory, cadences),
+  },
+  {
+    provide: NotifyRelationshipChange,
+    inject: [TENANT_WORK, RELATIONSHIP_NOTICE_PARTIES, NOTIFICATION_PORT],
+    useFactory: (tenantWork: TenantWork, parties: RelationshipNoticeParties, notifications: NotificationPort) =>
+      new NotifyRelationshipChange(tenantWork, parties, notifications),
   },
   RelationshipExpiryHandler,
+  RelationshipChangedHandler,
 ];
 
 @Module({
-  imports: mode === APP_MODE.WORKER ? [] : [BoardWorkbookModule],
+  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [BoardWorkbookModule],
   controllers:
     mode === APP_MODE.WORKER
       ? []

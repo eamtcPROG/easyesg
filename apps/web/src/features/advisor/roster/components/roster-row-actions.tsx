@@ -9,7 +9,7 @@ import { API_OUTCOME } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
 import { endEngagementAction } from '../actions/actions';
 import { rosterRowActions, type RosterEnding } from '../tools/roster';
-import { ROSTER_MESSAGES } from './roster-messages';
+import { ROSTER_MESSAGES } from '../../shared/roster-messages';
 import styles from './roster.module.css';
 
 /** The dialogue is closed, or open — with why the last confirmation failed, where it did. One value, not two. */

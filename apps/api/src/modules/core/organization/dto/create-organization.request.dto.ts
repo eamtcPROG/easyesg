@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString, Length, Matches } from 'class-validator';
+import { IsEmail, IsOptional, IsString, Length, Matches, ValidateIf } from 'class-validator';
 import { Trim } from '@api/app/decorators/trim.decorator';
 
 /**
@@ -50,7 +50,8 @@ export class CreateOrganizationRequestDto {
       'direct_sme. A type the vocabulary does not register is refused with validation-failed. Only a direct SME is ' +
       'founded with its first reporting entity; the creator is the organization’s administrator whatever its type.',
   })
-  @IsOptional()
+  // Optional, never null: `@IsOptional()` would let `null` past every rule below and read as the default type.
+  @ValidateIf((_, value) => value !== undefined)
   @IsString()
   @Length(1, 64)
   @Matches(/^[a-z][a-z0-9_]*$/u)

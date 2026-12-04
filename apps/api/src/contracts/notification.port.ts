@@ -66,6 +66,14 @@ export const NOTIFICATION_CATEGORY = {
    * verification is: it confirms an action the sender has just taken, and a visitor has no account to hold it.
    */
   SUPPORT_REQUEST_COPY: 'platform.support_request_copy',
+  /**
+   * FR-203's notices of an advisor relationship (task 121.1; UC-211, UC-210; 182/154): **one category for its eight
+   * notices** — requested, granted, changed, declined, revoked, ended, expiring and expired, a `notice` param choosing the
+   * wording — to the client's Organization Administrators, the firm's Advisor Administrator, or both, as 182/154 names.
+   * **Mandatory, in-app and email**: nobody may opt out of being told an outside firm asked to read, or can read, their
+   * company's data (UC-211's rule, UC-168). Its lead times are the expiring notice's (182/154).
+   */
+  ADVISOR_RELATIONSHIP: 'advisor.relationship',
 } as const;
 
 export type NotificationCategoryKey = (typeof NOTIFICATION_CATEGORY)[keyof typeof NOTIFICATION_CATEGORY];
@@ -93,6 +101,8 @@ export const MANDATORY_NOTIFICATION_CATEGORIES: ReadonlySet<NotificationCategory
   NOTIFICATION_CATEGORY.ADMIN_INVITATION,
   NOTIFICATION_CATEGORY.SUPPORT_REQUEST,
   NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY,
+  // FR-203 behaviour 4: transactional, so never suppressed by a preference — and in code, so no publication makes it so.
+  NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP,
 ]);
 
 /**
@@ -142,6 +152,8 @@ export type NotificationCadence = (typeof NOTIFICATION_CADENCE)[keyof typeof NOT
 export const CADENCE_OF_CATEGORY: Readonly<Partial<Record<NotificationCategoryKey, NotificationCadence>>> = {
   [NOTIFICATION_CATEGORY.OUTSTANDING_REPORT]: NOTIFICATION_CADENCE.REPEAT_INTERVAL,
   [NOTIFICATION_CATEGORY.REPORT_DEADLINE]: NOTIFICATION_CADENCE.LEAD_TIMES,
+  // The expiring notice's two lead times before a grant's last day (182/154); the other seven notices keep none.
+  [NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]: NOTIFICATION_CADENCE.LEAD_TIMES,
 };
 
 export interface RaiseNotificationCommand {

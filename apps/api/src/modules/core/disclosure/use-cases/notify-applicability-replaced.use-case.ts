@@ -60,7 +60,7 @@ export class NotifyApplicabilityReplaced {
         }
         if (obliged.length === 0) return;
 
-        const recipients = await this.subjects.editors();
+        const recipients = await this.subjects.editors({ reportIds: obliged });
         if (recipients.length === 0) return;
         const [one] = obliged.length === 1 ? await this.subjects.subjects({ reportIds: obliged }) : [];
         await this.notifications.raise({

@@ -12,8 +12,11 @@ export interface ReportUpdateAudience {
    */
   affectedReports(pin: FactorSetPin): Promise<readonly AffectedReport[]>;
 
-  /** The accounts of its active members with edit access — the Editors and the Organization Administrator (182/135). */
-  editors(): Promise<readonly string[]>;
+  /**
+   * The accounts with edit access to the reports — its Editors and Organization Administrator (182/135) — and, since task 121.2, the firm members holding it through an advisor relationship whose grant names one
+   * of the reports' entities (`editAudience`).
+   */
+  editors(query: { readonly reportIds: readonly string[] }): Promise<readonly string[]>;
 }
 
 export const REPORT_UPDATE_AUDIENCE = Symbol('REPORT_UPDATE_AUDIENCE');

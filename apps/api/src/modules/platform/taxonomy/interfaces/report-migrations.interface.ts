@@ -33,8 +33,11 @@ export interface ReportMigrations {
   /** `core.restore_report_migration`, recording the platform's revert. */
   restore(input: { readonly migrationId: string }): Promise<RestoreAnswer>;
 
-  /** Editors and the Organization Administrator — told a compatible run moved their report (182/135). */
-  editors(): Promise<readonly string[]>;
+  /**
+   * Editors and the Organization Administrator — told a compatible run moved their report (182/135) — and, since task 121.2, the firm members holding it through an advisor relationship whose grant names one of
+   * the reports' entities (`editAudience`).
+   */
+  editors(query: { readonly reportIds: readonly string[] }): Promise<readonly string[]>;
 
   /** The Organization Administrators — who accept or decline a breaking run's result (182/43). */
   administrators(): Promise<readonly string[]>;

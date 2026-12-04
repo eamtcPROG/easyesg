@@ -22,8 +22,11 @@ export interface NoticePeriod {
 /** The period a check is about, and who its notices reach — both bound to its organization (task 51.2). */
 export interface NoticePeriods {
   find(query: { readonly periodId: string }): Promise<NoticePeriod | null>;
-  /** The members with edit access, the Editors and the Organization Administrator (FR-164's actors; 182/135). */
-  editors(): Promise<readonly string[]>;
+  /**
+   * Who holds edit access to the period's entity: the Editors and the Organization Administrator (FR-164's actors;
+   * 182/135) — and, since task 121.2, the firm members holding it through an advisor relationship whose grant names the entity (UC-169, UC-170; `editAudience`).
+   */
+  editors(query: { readonly entityId: string }): Promise<readonly string[]>;
 }
 
 export const NOTICE_PERIODS = Symbol('NOTICE_PERIODS');

@@ -42,6 +42,15 @@ describe('email template rendering (OQ-43; task 225)', () => {
       { state: 'infected', name: 'macro.xls', amount: 12, unit: 'kb' },
     ],
   };
+  // Task 121.1: an expiring grant as the firm reads it; `daysRemaining` is the deadline's, which this wording reads too.
+  const ADVISOR_RELATIONSHIP = {
+    notice: 'expiring',
+    side: 'firm',
+    firmName: 'Contabil Expert SRL',
+    clientName: 'Brutăria Lina SRL',
+    hasLastDay: 'yes',
+    lastDay: '31 mai 2027',
+  };
   const EVERY_PARAM = {
     link: LINK,
     organizationName: 'Brutăria Lina SRL',
@@ -51,6 +60,7 @@ describe('email template rendering (OQ-43; task 225)', () => {
     ...DEADLINE,
     ...EXPORT_FINISHED,
     ...SUPPORT_REQUEST,
+    ...ADVISOR_RELATIONSHIP,
   };
   const UNSUBSCRIBE = {
     link: 'https://app.easyesg.md/ro/unsubscribe/v1~abc~def',

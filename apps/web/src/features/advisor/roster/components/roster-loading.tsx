@@ -1,6 +1,6 @@
 import { Panel, Spinner } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
-import { ROSTER_MESSAGES } from './roster-messages';
+import { ROSTER_MESSAGES } from '../../shared/roster-messages';
 import styles from './roster.module.css';
 
 /**

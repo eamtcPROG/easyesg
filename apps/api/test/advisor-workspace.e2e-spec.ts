@@ -10,7 +10,7 @@ import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosure-value.model';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs } from './support/database';
+import { asOrganization, connectAs, deleteRelationshipChangesOf } from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
@@ -196,6 +196,7 @@ describe('the advisor workspace (task 118)', () => {
   }, 240_000);
 
   afterAll(async () => {
+    await deleteRelationshipChangesOf({ owner, organizationIds: organizations });
     for (const id of organizations) {
       await asOrganization(owner, id, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [id]));
     }

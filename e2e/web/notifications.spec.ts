@@ -343,7 +343,7 @@ test.describe('S-26 — the notification centre', () => {
     await page.goto('/notifications');
     const categories = page.getByRole('list', { name: 'Categoria' });
     // Every category that travels in-app, read from the reader's preferences — FR-164's and FR-165's since task 51.2,
-    // the finished export's since task 47.3.
+    // the finished export's since task 47.3, the advisor relationship's since task 121.
     await expect(categories.getByRole('link')).toHaveText([
       'Toate categoriile',
       'Mementouri',
@@ -351,6 +351,7 @@ test.describe('S-26 — the notification centre', () => {
       'Câmpuri de completat',
       'Termene de depunere',
       'Exporturi încheiate',
+      'Accesul firmelor de consultanță',
     ]);
     await expect(categories.getByRole('link', { name: 'Toate categoriile' })).toHaveAttribute('aria-current', 'page');
 

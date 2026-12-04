@@ -10,7 +10,7 @@ import { configureHttpApp } from '../src/main.http';
 import { RelationshipExpiryDirectoryRepository } from '../src/infrastructure/persistence/core/relationship-expiry-directory.repository';
 import { ExpireRelationships } from '../src/modules/core/advisor/use-cases/expire-relationships.use-case';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs } from './support/database';
+import { asOrganization, connectAs, deleteRelationshipChangesOf } from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
@@ -100,6 +100,7 @@ describe('the advisor relationship (task 116)', () => {
   }, 180_000);
 
   afterAll(async () => {
+    await deleteRelationshipChangesOf({ owner, organizationIds: organizations });
     for (const id of organizations) {
       await asOrganization(owner, id, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [id]));
     }
@@ -139,6 +140,15 @@ describe('the advisor relationship (task 116)', () => {
         .post('/api/v1/organizations')
         .set(colleague.authorization)
         .send({ name: 'Licențiat SRL', countryCode: 'MD', type: 'licensee' })
+        .expect(400);
+      expect((refused.body as Problem).type).toBe(`${PROBLEM_BASE_URI}/validation-failed`);
+    });
+
+    it('refuses a null type rather than reading it as the default', async () => {
+      const refused = await http()
+        .post('/api/v1/organizations')
+        .set(colleague.authorization)
+        .send({ name: 'Tipul Nul SRL', countryCode: 'MD', type: null })
         .expect(400);
       expect((refused.body as Problem).type).toBe(`${PROBLEM_BASE_URI}/validation-failed`);
     });
@@ -367,14 +377,25 @@ describe('the advisor relationship (task 116)', () => {
         ]),
       );
 
-      const expire = new ExpireRelationships(new RelationshipExpiryDirectoryRepository(worker));
-      await expect(expire.execute({ asOf: new Date() })).resolves.toBeGreaterThanOrEqual(1);
+      const expire = new ExpireRelationships(new RelationshipExpiryDirectoryRepository(worker), {
+        repeatIntervalDays: () => null,
+        leadTimesDays: () => [14, 1],
+      });
+      const night = await expire.execute({ asOf: new Date() });
+      expect(night.expired).toBeGreaterThanOrEqual(1);
       expect((await relationshipsOf(firmId)).map((row) => row.state)).toEqual(['expired', 'ended']);
     });
 
     it('is refused by the database any move but active to expired', async () => {
       const [, ended] = await relationshipsOf(firmId);
-      const moved = await new RelationshipExpiryDirectoryRepository(worker).expire([ended.id]);
+      const moved = await new RelationshipExpiryDirectoryRepository(worker).expire([
+        {
+          id: ended.id,
+          firmOrganizationId: firmId,
+          clientOrganizationId: firmId,
+          expiresOn: { date: '2020-01-01', timezone: 'Europe/Chisinau' },
+        },
+      ]);
       expect(moved).toBe(0);
       await expect(
         worker.query(`UPDATE core.org_relationship SET state = 'active' WHERE id = $1`, [ended.id]),

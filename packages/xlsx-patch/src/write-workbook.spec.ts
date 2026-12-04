@@ -51,8 +51,9 @@ describe('writeWorkbook', () => {
   });
 
   it('writes a workbook with only a header row', () => {
-    const sheet = partsOf(writeWorkbook({ sheetName: 'Board', rows: [rows[0]] })).get('xl/worksheets/sheet1.xml') ?? '';
-    expect(sheet).not.toContain('<row r="2">');
+    const sheet = partsOf(writeWorkbook({ sheetName: 'Board', rows: [rows[0]] })).get('xl/worksheets/sheet1.xml');
+    expect(sheet).toContain('<row r="1">');
+    expect(sheet?.match(/<row /gu)).toHaveLength(1);
   });
 
   it.each(['', 'A'.repeat(32), 'Q1/Q2', 'Board?', '[Board]'])('refuses the sheet name %j', (sheetName) => {

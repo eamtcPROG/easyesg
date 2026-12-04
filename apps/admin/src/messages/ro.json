@@ -869,7 +869,8 @@
         "reportDeadline": "Termene de depunere",
         "exportFinished": "Exporturi încheiate",
         "supportRequest": "Cereri de asistență",
-        "supportRequestCopy": "Copii ale cererilor de asistență"
+        "supportRequestCopy": "Copii ale cererilor de asistență",
+        "advisorRelationship": "Accesul firmelor de consultanță"
       },
       "channels": {
         "in_app": "În aplicație",

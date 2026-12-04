@@ -1,12 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import type { AdvisorRelationshipStore } from '@api/modules/core/advisor/interfaces/advisor-relationship-store.interface';
-import type { AdvisorRelationship } from '@api/modules/core/advisor/models/advisor-relationship.model';
+import {
+  OPEN_RELATIONSHIP_STATES,
+  type AdvisorRelationship,
+} from '@api/modules/core/advisor/models/advisor-relationship.model';
 import { collated } from '../collation';
 import { returnedRows } from '../returned-rows';
 import { TenantRepository } from '../tenant-repository';
 import {
   ADVISOR_RELATIONSHIP_COLUMNS,
+  CLIENT_LISTED_STATES,
   IS_ADVISOR_EDGE,
+  stateIn,
   toAdvisorRelationship,
   type AdvisorRelationshipRow,
 } from './advisor-relationship-row';
@@ -42,7 +47,7 @@ export class AdvisorRelationshipStoreRepository
     const rows = await this.manager.query<AdvisorRelationshipRow[]>(
       `SELECT ${ADVISOR_RELATIONSHIP_COLUMNS} FROM core.org_relationship r
         WHERE r.organization_id = NULLIF(current_setting('app.current_org', true), '')::uuid
-          AND ${IS_ADVISOR_EDGE} AND r.state IN ('pending', 'active')
+          AND ${IS_ADVISOR_EDGE} AND ${stateIn('r.state', OPEN_RELATIONSHIP_STATES)}
         ORDER BY r.created_at, r.id`,
     );
     return rows.map(toAdvisorRelationship);
@@ -63,7 +68,7 @@ export class AdvisorRelationshipStoreRepository
     const rows = await this.manager.query<AdvisorRelationshipRow[]>(
       `SELECT ${ADVISOR_RELATIONSHIP_COLUMNS} FROM core.org_relationship r
         WHERE r.related_organization_id = NULLIF(current_setting('app.current_org', true), '')::uuid
-          AND ${IS_ADVISOR_EDGE} AND r.state IN ('pending', 'active', 'declined')
+          AND ${IS_ADVISOR_EDGE} AND ${stateIn('r.state', CLIENT_LISTED_STATES)}
         ORDER BY r.created_at DESC, r.id DESC`,
     );
     return rows.map(toAdvisorRelationship);

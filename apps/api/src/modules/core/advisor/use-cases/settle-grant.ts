@@ -6,6 +6,7 @@ import { isBeforeToday } from '../domain/relationship-expiry';
 import type { RelationshipAct } from '../domain/relationship-transition';
 import { ExpiryBeforeTodayError, GrantInvalidError, RelationshipNotFoundError } from '../errors/advisor.errors';
 import type { AdvisorRelationshipStore } from '../interfaces/advisor-relationship-store.interface';
+import type { RelationshipAnnouncements } from '../interfaces/relationship-announcements.interface';
 import type { AdvisorRelationship } from '../models/advisor-relationship.model';
 import { actOnRelationship } from './act-on-relationship';
 
@@ -29,6 +30,7 @@ export interface GrantTerms {
  */
 export const settleGrant = async (input: {
   readonly store: AdvisorRelationshipStore;
+  readonly announcements: RelationshipAnnouncements;
   readonly entities: ReportingEntityStore;
   readonly organizations: OrganizationStore;
   readonly now: Clock;
@@ -41,6 +43,7 @@ export const settleGrant = async (input: {
   if (client === null) throw new RelationshipNotFoundError();
   return actOnRelationship({
     store: input.store,
+    announcements: input.announcements,
     relationshipId: terms.relationshipId,
     organizationId: terms.organizationId,
     act: input.act,

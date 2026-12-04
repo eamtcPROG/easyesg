@@ -1,22 +1,48 @@
+import type { NotificationCadences } from '@api/contracts/notification-cadence.port';
+import { NOTIFICATION_CATEGORY } from '@api/contracts/notification.port';
 import { hasExpired } from '../domain/relationship-expiry';
-import type { RelationshipExpiryDirectory } from '../interfaces/relationship-expiry-directory.interface';
+import { dueLeadTime } from '../domain/relationship-notice';
+import type { DueExpiringNotice, RelationshipExpiryDirectory } from '../interfaces/relationship-expiry-directory.interface';
+
+/** What one night did: the relationships it expired and the expiring notices it announced. */
+export interface ExpiryNight {
+  readonly expired: number;
+  readonly announcedExpiring: number;
+}
 
 /**
  * UC-210 — the system ends every relationship past its last day, with no human act (FR-203; task 116.3). **A scheduled
  * job over the outbox, not a check on read**: an expiry nobody evaluates did not happen, so the roster and the access
  * view read `expired` from the row. The entry check does not wait for it — it reads the date itself (182/142).
  *
+ * Since task 121.1 it tells both sides too (UC-210 steps 1 and 2): each expiry is announced with its move, and each
+ * relationship whose last day falls at one of the category's lead times — `advisor.relationship`'s `leadTimesDays`,
+ * configuration (AD-4) — is announced as expiring. A category whose lead times cannot be read announces no expiring
+ * notice and still expires what ran out: the move is access control, the notice is not.
+ *
  * `asOf` is the moment the night's slot opened, so a retry hours later expires what that night's run would have, and
  * nothing a later day's would.
  */
 export class ExpireRelationships {
-  constructor(private readonly directory: RelationshipExpiryDirectory) {}
+  constructor(
+    private readonly directory: RelationshipExpiryDirectory,
+    private readonly cadences: NotificationCadences,
+  ) {}
 
-  async execute(input: { readonly asOf: Date }): Promise<number> {
-    const due = (await this.directory.activeWithExpiry()).filter((relationship) =>
-      hasExpired({ expiresOn: relationship.expiresOn, now: input.asOf }),
-    );
-    if (due.length === 0) return 0;
-    return this.directory.expire(due.map((relationship) => relationship.id));
+  async execute(input: { readonly asOf: Date }): Promise<ExpiryNight> {
+    const active = await this.directory.activeWithExpiry();
+    const due = active.filter((relationship) => hasExpired({ expiresOn: relationship.expiresOn, now: input.asOf }));
+    const expired = due.length === 0 ? 0 : await this.directory.expire(due);
+
+    const leadTimesDays =
+      this.cadences.leadTimesDays({ categoryKey: NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP }) ?? [];
+    const expiring: DueExpiringNotice[] = [];
+    for (const relationship of active) {
+      if (due.includes(relationship)) continue;
+      const daysRemaining = dueLeadTime({ expiresOn: relationship.expiresOn, asOf: input.asOf, leadTimesDays });
+      if (daysRemaining !== null) expiring.push({ relationship, daysRemaining });
+    }
+    const announcedExpiring = expiring.length === 0 ? 0 : await this.directory.announceExpiring(expiring);
+    return { expired, announcedExpiring };
   }
 }

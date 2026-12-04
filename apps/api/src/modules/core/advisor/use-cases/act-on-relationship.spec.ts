@@ -8,7 +8,13 @@ import {
   RelationshipStateConflictError,
 } from '../errors/advisor.errors';
 import { RELATIONSHIP_STATE } from '../models/advisor-relationship.model';
-import { CLIENT_ID, FIRM_ID, FakeAdvisorRelationshipStore, aRelationship } from '../testing/advisor.fakes';
+import {
+  CLIENT_ID,
+  FIRM_ID,
+  FakeAdvisorRelationshipStore,
+  FakeRelationshipAnnouncements,
+  aRelationship,
+} from '../testing/advisor.fakes';
 import { ChangeAdvisorGrant } from './change-advisor-grant.use-case';
 import { DeclineAdvisorRequest } from './decline-advisor-request.use-case';
 import { EndEngagement } from './end-engagement.use-case';
@@ -21,17 +27,27 @@ const SECOND_ENTITY_ID = '00000000-0000-0000-0000-0000000000a2';
 const NOW = new Date('2026-12-03T10:00:00.000Z');
 const CHISINAU = 'Europe/Chisinau';
 
-const grantWith = (store: FakeAdvisorRelationshipStore, clientName = 'Brutăria Lina SRL') =>
+const grantWith = (
+  store: FakeAdvisorRelationshipStore,
+  clientName = 'Brutăria Lina SRL',
+  announcements = new FakeRelationshipAnnouncements(),
+) =>
   new GrantAdvisorAccess(
     store,
+    announcements,
     new FakeReportingEntityStore([anEntity()]),
     new FakeOrganizationStore(anOrganization({ id: CLIENT_ID, name: clientName })),
     () => NOW,
   );
 
-const changeWith = (store: FakeAdvisorRelationshipStore, clientName = 'Brutăria Lina SRL') =>
+const changeWith = (
+  store: FakeAdvisorRelationshipStore,
+  clientName = 'Brutăria Lina SRL',
+  announcements = new FakeRelationshipAnnouncements(),
+) =>
   new ChangeAdvisorGrant(
     store,
+    announcements,
     new FakeReportingEntityStore([anEntity(), anEntity({ id: SECOND_ENTITY_ID })]),
     new FakeOrganizationStore(anOrganization({ id: CLIENT_ID, name: clientName })),
     () => NOW,
@@ -201,7 +217,7 @@ describe('the acts on an advisor relationship (task 116.3, 116.8, 119.4)', () =>
 
   it('declines a pending request with its reason, and refuses a second answer', async () => {
     const store = new FakeAdvisorRelationshipStore();
-    const decline = new DeclineAdvisorRequest(store);
+    const decline = new DeclineAdvisorRequest(store, new FakeRelationshipAnnouncements());
     await expect(
       decline.execute({ relationshipId: RELATIONSHIP_ID, reason: 'We work with another firm.', organizationId: CLIENT_ID }),
     ).resolves.toMatchObject({ state: 'declined', declineReason: 'We work with another firm.' });
@@ -211,35 +227,102 @@ describe('the acts on an advisor relationship (task 116.3, 116.8, 119.4)', () =>
   });
 
   it('revokes active access, and refuses revoking a request still pending', async () => {
-    const pending = new RevokeAdvisorAccess(new FakeAdvisorRelationshipStore());
+    const pending = new RevokeAdvisorAccess(new FakeAdvisorRelationshipStore(), new FakeRelationshipAnnouncements());
     await expect(pending.execute({ relationshipId: RELATIONSHIP_ID, organizationId: CLIENT_ID })).rejects.toBeInstanceOf(
       RelationshipStateConflictError,
     );
 
     const active = new FakeAdvisorRelationshipStore([aRelationship({ state: RELATIONSHIP_STATE.ACTIVE })]);
     await expect(
-      new RevokeAdvisorAccess(active).execute({ relationshipId: RELATIONSHIP_ID, organizationId: CLIENT_ID }),
+      new RevokeAdvisorAccess(active, new FakeRelationshipAnnouncements()).execute({ relationshipId: RELATIONSHIP_ID, organizationId: CLIENT_ID }),
     ).resolves.toMatchObject({ state: 'revoked' });
   });
 
   it('lets the firm end an engagement or withdraw a pending request, and never the client', async () => {
     const pending = new FakeAdvisorRelationshipStore();
     await expect(
-      new EndEngagement(pending).execute({ relationshipId: RELATIONSHIP_ID, organizationId: CLIENT_ID }),
+      new EndEngagement(pending, new FakeRelationshipAnnouncements()).execute({ relationshipId: RELATIONSHIP_ID, organizationId: CLIENT_ID }),
     ).rejects.toBeInstanceOf(InsufficientRoleError);
     await expect(
-      new EndEngagement(pending).execute({ relationshipId: RELATIONSHIP_ID, organizationId: FIRM_ID }),
+      new EndEngagement(pending, new FakeRelationshipAnnouncements()).execute({ relationshipId: RELATIONSHIP_ID, organizationId: FIRM_ID }),
     ).resolves.toMatchObject({ state: 'ended' });
 
     const active = new FakeAdvisorRelationshipStore([aRelationship({ state: RELATIONSHIP_STATE.ACTIVE })]);
     await expect(
-      new EndEngagement(active).execute({ relationshipId: RELATIONSHIP_ID, organizationId: FIRM_ID }),
+      new EndEngagement(active, new FakeRelationshipAnnouncements()).execute({ relationshipId: RELATIONSHIP_ID, organizationId: FIRM_ID }),
     ).resolves.toMatchObject({ state: 'ended' });
+  });
+
+  describe('what each act tells (task 121.1; FR-203)', () => {
+    it('announces a grant with its last day, on the act’s own transaction', async () => {
+      const announcements = new FakeRelationshipAnnouncements();
+      await grantWith(new FakeAdvisorRelationshipStore(), undefined, announcements).execute({
+        relationshipId: RELATIONSHIP_ID,
+        entityIds: [ENTITY_ID],
+        expiresOn: { date: '2026-12-31', timezone: CHISINAU },
+        organizationId: CLIENT_ID,
+      });
+      expect(announcements.announced).toEqual([
+        {
+          relationshipId: RELATIONSHIP_ID,
+          firmOrganizationId: FIRM_ID,
+          clientOrganizationId: CLIENT_ID,
+          notice: 'granted',
+          expiresOn: { date: '2026-12-31', timezone: CHISINAU },
+          daysRemaining: 0,
+        },
+      ]);
+    });
+
+    it('announces a change, a decline, a revocation and an ending each by its own notice', async () => {
+      const told = async (act: (announcements: FakeRelationshipAnnouncements) => Promise<unknown>) => {
+        const announcements = new FakeRelationshipAnnouncements();
+        await act(announcements);
+        return announcements.announced.map((change) => change.notice);
+      };
+      const active = () => new FakeAdvisorRelationshipStore([aRelationship({ state: RELATIONSHIP_STATE.ACTIVE })]);
+      await expect(
+        told((a) =>
+          changeWith(active(), undefined, a).execute({
+            relationshipId: RELATIONSHIP_ID,
+            entityIds: [ENTITY_ID],
+            expiresOn: null,
+            organizationId: CLIENT_ID,
+          }),
+        ),
+      ).resolves.toEqual(['changed']);
+      await expect(
+        told((a) =>
+          new DeclineAdvisorRequest(new FakeAdvisorRelationshipStore(), a).execute({
+            relationshipId: RELATIONSHIP_ID,
+            reason: null,
+            organizationId: CLIENT_ID,
+          }),
+        ),
+      ).resolves.toEqual(['declined']);
+      await expect(
+        told((a) => new RevokeAdvisorAccess(active(), a).execute({ relationshipId: RELATIONSHIP_ID, organizationId: CLIENT_ID })),
+      ).resolves.toEqual(['revoked']);
+      await expect(
+        told((a) => new EndEngagement(active(), a).execute({ relationshipId: RELATIONSHIP_ID, organizationId: FIRM_ID })),
+      ).resolves.toEqual(['ended']);
+    });
+
+    it('announces nothing for an act refused', async () => {
+      const announcements = new FakeRelationshipAnnouncements();
+      await expect(
+        new RevokeAdvisorAccess(new FakeAdvisorRelationshipStore(), announcements).execute({
+          relationshipId: RELATIONSHIP_ID,
+          organizationId: CLIENT_ID,
+        }),
+      ).rejects.toBeInstanceOf(RelationshipStateConflictError);
+      expect(announcements.announced).toEqual([]);
+    });
   });
 
   it('answers not-found for a relationship the organization is no side of', async () => {
     await expect(
-      new RevokeAdvisorAccess(new FakeAdvisorRelationshipStore([])).execute({
+      new RevokeAdvisorAccess(new FakeAdvisorRelationshipStore([]), new FakeRelationshipAnnouncements()).execute({
         relationshipId: RELATIONSHIP_ID,
         organizationId: CLIENT_ID,
       }),
@@ -256,7 +339,7 @@ describe('the acts on an advisor relationship (task 116.3, 116.8, 119.4)', () =>
       return read;
     };
     await expect(
-      new RevokeAdvisorAccess(store).execute({ relationshipId: RELATIONSHIP_ID, organizationId: CLIENT_ID }),
+      new RevokeAdvisorAccess(store, new FakeRelationshipAnnouncements()).execute({ relationshipId: RELATIONSHIP_ID, organizationId: CLIENT_ID }),
     ).rejects.toBeInstanceOf(RelationshipStateConflictError);
     expect(store.rows[0].state).toBe('ended');
   });

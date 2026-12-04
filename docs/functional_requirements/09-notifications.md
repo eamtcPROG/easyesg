@@ -11,7 +11,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 
 **What a notice is, and who it reaches.** A producer raises a notice through the one mechanism FR-157 requires and names its recipients by account. The notification module resolves each recipient's address and email language when it sends, and checks nothing about membership or standing at dispatch: the producer named the recipients, and that is where the decision belongs (`architecture.md` §12.5.6's task-49.3 row (4)). The four notices that carry a token in their link (verification, reset and both invitations) take the same path, and a recipient who holds no account, an invitee, is recorded by the address the email went to (task-50.1 rows (14), (16)). **Every member of an organization, in any role, has a centre** and reads and clears only their own notices; no plan or entitlement gates it (task 50.1.2). Only the Organization Administrator sends a manual reminder (UC-175).
 
-**Where the requirement set stands.** The mechanism is built end to end: dispatch (task 49), the record and a delivery per recipient and channel (50.1), the centre and its unread count (50.2), delivery evidence, suppression and retry (51.4), preferences and the one-click unsubscribe (52), the console editor (67.10), and the live count over the socket (AD-15, tasks 146 … 150). Six producers are built beside the four address notices: the administrator's reminder (50.3), the factor half of the report-update notice (37.3), the two that watch a condition, the outstanding-report and deadline notices (FR-164, FR-165; 51.2), which a daily sweep on the worker raises, the export-finished notice to the person who asked for an export (`reporting.export_finished`, task 47.3; FR-49), and the support request's mail to the platform's support address (`platform.support_request`, task 77; FR-212). The report-update notice's other two halves (67.7, 67.8) and retention of delivery evidence (task 163) are not.
+**Where the requirement set stands.** The mechanism is built end to end: dispatch (task 49), the record and a delivery per recipient and channel (50.1), the centre and its unread count (50.2), delivery evidence, suppression and retry (51.4), preferences and the one-click unsubscribe (52), the console editor (67.10), and the live count over the socket (AD-15, tasks 146 … 150). Six producers are built beside the four address notices: the administrator's reminder (50.3), the factor half of the report-update notice (37.3), the two that watch a condition, the outstanding-report and deadline notices (FR-164, FR-165; 51.2), which a daily sweep on the worker raises, the export-finished notice to the person who asked for an export (`reporting.export_finished`, task 47.3; FR-49), and the support request's mail to the platform's support address (`platform.support_request`, task 77; FR-212), and the advisor domain's eight access notices to each side of a relationship (`advisor.relationship`, task 121.1; FR-203), whose task also has the outstanding-report, deadline and report-update notices reach an advisor holding edit access through a relationship (121.2). The report-update notice's other two halves (67.7, 67.8) and retention of delivery evidence (task 163) are not.
 
 *On numbering.* FR-160 … FR-173 mean the notification requirements and nothing else. The deferred set that once shared those identifiers was renumbered FR-176 … FR-189 on 18 Aug 2026 (index §2.2 rule 3, OQ-1 closed).
 
@@ -144,7 +144,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 
 ### FR-163 — Preferences by category and channel, with mandatory kinds locked
 
-**Status.** Partial — delivered 49.1, 49.3, 52.1, 52.2.1, 52.3, 67.10 · remaining 60.4, 61.2, 65.2, 121.1 (the producers of three of the five mandatory kinds, and of the advisor access notices, register theirs)
+**Status.** Partial — delivered 49.1, 49.3, 52.1, 52.2.1, 52.3, 67.10, 121.1 (the advisor access notices) · remaining 60.4, 61.2, 65.2 (the producers of three of the five mandatory kinds register theirs)
 
 **Obligation.** The system shall maintain per-user notification preferences by category and channel, stored on the user profile so that they follow the user across organizations, permitting suppression only for categories classified optional; security, account, invoice-delivery, payment-failure and service-restriction notices, and the advisor access notices (FR-203), are non-suppressible and presented as such. Extends FR-9.
 
@@ -178,7 +178,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 - **AC-4** Given a category an operator published as transactional that code does not declare mandatory, then it is not offered as a switch. *(source: §12.5.6 task-52.2 row, last paragraph)*
 - **AC-5** Given an optional category made transactional by publication, then A-17 discloses before publishing how many people's switch-offs it overrides, and those switch-offs no longer apply. *(source: §12.5.6 task-67.10 row (2))*
 - **AC-6** Given a channel a category gains, then it reaches everyone except those who had switched it off on that channel earlier. *(source: §12.5.6 task-52.1 row (4); task-67.10 row (2))*
-- **AC-7** Given the five kinds the requirement names and the advisor access notices, then none can be switched off and each is shown as mandatory. *(source: FR text; BR-NOT-2; §12.5.6 task-182 notifications row, 182/130)* Unmet until 60.4, 61.2, 65.2 and 121.1 register their categories.
+- **AC-7** Given the five kinds the requirement names and the advisor access notices, then none can be switched off and each is shown as mandatory. *(source: FR text; BR-NOT-2; §12.5.6 task-182 notifications row, 182/130)* Unmet until 60.4, 61.2 and 65.2 register their categories; the advisor access notices' is registered (task 121.1).
 
 **History.**
 - 21 Sep 2026 · project owner · task 49.3 · mandatory is declared in code with the category, so no artefact can make one optional · §12.5.6 task-49.3 row (1)
@@ -211,7 +211,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 
 **Configuration-held values.** The repeat interval is **7 days**, held in the category's behaviour (FR-173), so changing it is a publication and not a release (§12.5.6 task-182 notifications row, 182/131).
 
-**Boundaries.** Cancelling it when the condition clears is FR-167's. Once edit access can be held through an advisor relationship the same notice reaches the advisor, with no new category (task 121.2). The manual reminder, which is not this notice, is FR-173's.
+**Boundaries.** Cancelling it when the condition clears is FR-167's. Once edit access can be held through an advisor relationship the same notice reaches the advisor, with no new category (task 121.2; §12.5.6 task-121 row (5)). The manual reminder, which is not this notice, is FR-173's.
 
 **Acceptance criteria.**
 - **AC-1** Given an open period with outstanding mandatory disclosures or unresolved findings, then a notice naming the specific modules and fields is raised to the members with edit access. *(source: FR text; UC-169)*

@@ -1,5 +1,9 @@
 import { DataSource } from 'typeorm';
-import { MANDATORY_NOTIFICATION_CATEGORIES, NOTIFICATION_CATEGORY } from '../src/contracts/notification.port';
+import {
+  ADDRESS_NOTICE_CATEGORIES,
+  MANDATORY_NOTIFICATION_CATEGORIES,
+  NOTIFICATION_CATEGORY,
+} from '../src/contracts/notification.port';
 import { ConfigurationPublisher } from '../src/infrastructure/configuration/configuration-publisher.service';
 import { ConfigurationStore } from '../src/infrastructure/configuration/configuration-store.service';
 import { seedConfiguration, type SeedOutcome } from '../src/infrastructure/configuration/seed-configuration';
@@ -68,14 +72,22 @@ describe('notification categories as configuration (task 49.1)', () => {
 
     const { catalog } = await replicaCatalog();
 
-    // The four mandatory categories by email alone, and the manual reminder (task 50.3) optional — in-app alone until
-    // task 52.2.2's unsubscribe let an optional category send email, and by email too since.
+    // The mandatory address notices by email alone, the advisor relationship notices (task 121.1) in-app and by email
+    // with their two lead times, and the manual reminder (task 50.3) optional — in-app alone until task 52.2.2's
+    // unsubscribe let an optional category send email, and by email too since.
     for (const categoryKey of MANDATORY_NOTIFICATION_CATEGORIES) {
+      if (categoryKey === NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP) continue;
+      expect(ADDRESS_NOTICE_CATEGORIES.has(categoryKey)).toBe(true);
       expect(catalog.behaviourOf({ categoryKey })).toEqual({
         channels: ['email'],
         classification: 'transactional',
       });
     }
+    expect(catalog.behaviourOf({ categoryKey: NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP })).toEqual({
+      channels: ['in_app', 'email'],
+      classification: 'transactional',
+      leadTimesDays: [14, 1],
+    });
     expect(catalog.behaviourOf({ categoryKey: NOTIFICATION_CATEGORY.MANUAL_REMINDER })).toEqual({
       channels: ['in_app', 'email'],
       classification: 'optional',

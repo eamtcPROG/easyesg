@@ -35,6 +35,8 @@ describe('offeredPreferences (task 52.1)', () => {
       'reporting.export_finished',
       // The sender's copy of a support request reaches the sender, a member included, so it is listed locked (task 236).
       'platform.support_request_copy',
+      // FR-203's notices reach a firm's and a client's administrators, so they are listed locked (task 121.1).
+      'advisor.relationship',
     ]);
   });
 
@@ -114,6 +116,7 @@ describe('offeredPreferences (task 52.1)', () => {
       { categoryKey: 'identity.password_reset', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
       { categoryKey: 'identity.invitation', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
       { categoryKey: 'platform.support_request_copy', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
+      { categoryKey: 'advisor.relationship', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
     ]);
   });
 });

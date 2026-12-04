@@ -26,7 +26,7 @@ import {
   type RosterPage,
   type RosterView,
 } from '../tools/roster';
-import { ROSTER_MESSAGES } from './roster-messages';
+import { ROSTER_MESSAGES } from '../../shared/roster-messages';
 import { RosterRowActions } from './roster-row-actions';
 import { RosterToolbar } from './roster-toolbar';
 import styles from './roster.module.css';

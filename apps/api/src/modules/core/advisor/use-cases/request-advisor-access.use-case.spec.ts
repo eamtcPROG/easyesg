@@ -13,6 +13,7 @@ import {
   FakeAccessCodeStore,
   FakeAdvisorClientDirectory,
   FakeAdvisorRequestStore,
+  FakeRelationshipAnnouncements,
 } from '../testing/advisor.fakes';
 import { accessCodeHash } from '../domain/access-code';
 import { RequestAdvisorAccess } from './request-advisor-access.use-case';
@@ -34,6 +35,7 @@ const build = (input: {
 }) => {
   const store = input.store ?? new FakeAdvisorRequestStore();
   const codes = input.codes ?? new FakeAccessCodeStore(CLIENT_ID, () => NOW);
+  const announcements = new FakeRelationshipAnnouncements();
   const useCase = new RequestAdvisorAccess(
     new FakeOrganizationStore(anOrganization({ id: FIRM_ID, type: input.firmType ?? 'advisor' })),
     input.directory ?? new FakeAdvisorClientDirectory({ [EMAIL]: [client()] }),
@@ -41,23 +43,36 @@ const build = (input: {
     { windowMs: () => (input.windowMs === undefined ? DAY_MS : input.windowMs) },
     new FakeEntitlement(input.ceiling ?? null),
     codes,
+    announcements,
     () => NOW,
   );
-  return { useCase, store, codes };
+  return { useCase, store, codes, announcements };
 };
 
 describe('RequestAdvisorAccess (task 116.7)', () => {
   it('creates a pending relationship to the organization the address administers, with its name', async () => {
-    const { useCase, store } = build({});
+    const { useCase, store, announcements } = build({});
     await expect(useCase.execute({ email: EMAIL })).resolves.toBeUndefined();
     expect(store.created).toEqual([{ clientOrganizationId: CLIENT_ID, clientName: 'Brutăria Lina' }]);
     expect(store.locked).toBe(true);
+    // FR-203: the client is told, on the request's own transaction, of the relationship the request created.
+    expect(announcements.announced).toEqual([
+      {
+        relationshipId: `relationship-${CLIENT_ID}`,
+        firmOrganizationId: FIRM_ID,
+        clientOrganizationId: CLIENT_ID,
+        notice: 'requested',
+        expiresOn: null,
+        daysRemaining: 0,
+      },
+    ]);
   });
 
   it('answers a request that names nothing exactly as one that matched, and creates nothing', async () => {
-    const { useCase, store } = build({});
+    const { useCase, store, announcements } = build({});
     await expect(useCase.execute({ email: 'nobody@example.md' })).resolves.toBeUndefined();
     expect(store.created).toEqual([]);
+    expect(announcements.announced).toEqual([]);
   });
 
   it('counts an advisor firm, and the firm itself, as no match', async () => {

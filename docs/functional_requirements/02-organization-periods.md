@@ -17,7 +17,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-13 — Create an organization
 
-**Status.** Partial — delivered 12, 29.1, 30.2, 175 · remaining 116.4 (the organization's own type)
+**Status.** Delivered — 12, 29.1, 30.2, 175, 116.4 (the organization's own type)
 
 **Obligation.** The system shall allow an organization to be created from a verified account and shall automatically grant the creating user the Organization Administrator role over it.
 
@@ -60,8 +60,8 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 - **AC-5** Given an unverified account, then it holds no session and cannot create an organization. *(source: FR text; FR-1; UC-49 precondition)*
 - **AC-6** Given a country is registered as configuration, then it is accepted with no deployment. *(source: AD-4; `GET /organizations/legal-forms` description)*
 - **AC-7** Given an account that has already founded organizations, when it founds another, then it is created, and no limit applies. *(source: §12.5.6 task-182 identity and organization row, 182/13; `POST /organizations`)*
-- **AC-8** Given an organization created with a type in the registered vocabulary, then the type is stored and read back; given a type outside it, then the answer is 400 and nothing is stored; given no type, then it is `direct_sme`. *(source: §12.5.6 task-182 identity and organization row, 182/8)* Unmet until 116.4.
-- **AC-9** Given an organization created with the advisor type, then it holds no reporting entity, and its creator holds the Organization Administrator role. *(source: §12.5.6 task-182 identity and organization row, 182/8; FR-190)* Unmet until 116.4 and 116.1.
+- **AC-8** Given an organization created with a type in the registered vocabulary, then the type is stored and read back; given a type outside it, then the answer is 400 and nothing is stored; given no type, then it is `direct_sme`. *(source: §12.5.6 task-182 identity and organization row, 182/8)*
+- **AC-9** Given an organization created with the advisor type, then it holds no reporting entity, and its creator holds the Organization Administrator role. *(source: §12.5.6 task-182 identity and organization row, 182/8; FR-190)*
 
 **History.**
 - 20 Aug 2026 · build · the tenant root's insert policy carries `WITH CHECK (true)` so this requirement can create an organization · AD-2 amended; `archived_tasks.md` task 12
@@ -71,7 +71,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-14 — Typed relationships between organizations
 
-**Status.** Partial — delivered 29.1 · remaining 116.1 (the advisor type registered)
+**Status.** Delivered — 29.1, 116.1 (the advisor type registered)
 
 **Obligation.** The system shall model organizations with typed parent, child and peer relationships to other organizations, with the direct SME organization type and, from task 116.1, the advisor type active at MVP, and from task 245.1 the monitoring type, so that Licensee and further Buyer types can be added without a schema change.
 
@@ -84,7 +84,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 **Behaviour.**
 1. **Two typed axes, constrained differently on purpose** (§7.2, decided 28 Aug 2026). The **kind** of edge (`parent`, `child`, `peer`) is the shape of a graph and is a database `CHECK`. The **organization type** (`direct_sme` registered today; the advisor type from task 116.1 and the monitoring type from task 245.1, both at MVP; Buyer and Licensee later) is NFR-9's axis, so it is a configuration key, and the database guarantees only that it is a lower-case identifier.
 2. The registered vocabulary is read from the configuration store at request time. Registering a type makes it accepted and unregistering makes it refused, with no deployment; both directions are specified (tested).
-3. **No flow built so far writes a row.** The first is the advisor relationship's (task 116, FR-190 … FR-197). The table is built now because adding it later would be a migration inside a filing window (NFR-48), and because NFR-9's demonstration needs somewhere to insert a further type's edge.
+3. **The advisor relationship is the first flow that writes a row** (task 116, FR-190 … FR-197). The table is built now because adding it later would be a migration inside a filing window (NFR-48), and because NFR-9's demonstration needs somewhere to insert a further type's edge.
 4. **No function admits a type against the vocabulary yet**, because nothing writes a relationship to admit. The admission arrives with the first flow that creates an edge (§7.2).
 5. An organization is not its own relation, and one edge exists at most once per (organization, related organization, kind). Erasing either organization removes the edge, so a third party's data never blocks an erasure.
 6. **The same vocabulary types the organization itself.** `core.organization` carries a type column holding a key of this vocabulary, which the database guards only as a lower-case identifier, as it does the relationship's (FR-13; §12.5.6 task-182 identity and organization row, 182/8). It is the one migration the advisor type needs.

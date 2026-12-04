@@ -38573,3 +38573,159 @@ typecheck did not cover that line as it then stood — why is not established (t
 
 Skipped, as the close rules allow within a Stage: `gates:clean` and the three review agents (Stage 5 continues with
 task 121), `events:check` and `facade:check`, which nothing here reaches.
+
+## Task 121 — Advisor notices, and the recipients the existing ones were missing · 2026-12-04
+
+Asked for task 120, the owner chose 121 instead: 120 follows tasks 53, 54, 63 and 68, none of them closed, and sits in
+Stage 9. Task 121 was Stage 5's last row, so its close is the Stage's too (next entry).
+
+Both sides of an advisor relationship are now told of every change to it, and a client's report notices reach the
+firm's people who work on that client. The task met no open question — FR-203, UC-210, UC-211 and the task-182 rows
+182/130, 182/132, 182/135, 182/140, 182/141 and 182/154 fix the notices, their recipients, their lead times and their
+classification — so nothing was asked, and what the build chose is `architecture.md` §12.5.6's task-121 row (1) to (5).
+
+Amended with it: FR-203 *Delivered*, its configuration note and AC-2 … AC-5 and AC-7; FR-192, FR-194, FR-195, FR-196
+and FR-197 *Delivered* with their notices; FR-163's status and AC-7, FR-164's boundary and the notifications part's
+state; §17.5's `core/advisor` row; the root and the api's `CLAUDE.md`.
+
+### What landed
+
+- **121.1, the eight notices.**
+  - One category, `advisor.relationship`, joining `MANDATORY_NOTIFICATION_CATEGORIES` — classification fixed
+    `transactional`, email never switchable — and seeded `in_app` + `email`, `leadTimesDays: [14, 1]`. It is not an
+    address notice, so it travels in-app as well. The packages' vocabulary, A-17's label and the three catalogues carry
+    it; its wording is one ICU `select` on `notice` and one on `side`, authored in Romanian, English and Russian.
+  - Every act — `RequestAdvisorAccess` and the five acts over `actOnRelationship` — writes `advisor.relationship_changed`
+    through `RELATIONSHIP_ANNOUNCEMENTS` on its own transaction (`relationshipChangedEvent`). `NOTICE_OF_ACT` is a
+    `Record` over the act vocabulary, so an act added without a notice does not compile; `SIDES_OF_NOTICE` says who
+    hears each.
+  - On the worker, `RelationshipChangedHandler` → `NotifyRelationshipChange`: each side's name and active administrators
+    read bound to that side (`RELATIONSHIP_NOTICE_PARTIES` through `TENANT_WORK`), each notice raised in the organization
+    whose people it reaches, its subject `advisor-relationship/<id>/<notice>/<outbox key>`.
+  - The night: `ExpireRelationships` writes the expired announcement in the move's own transaction and an expiring one
+    per active grant at a lead time (`dueLeadTime`, UC-170's count), both through `writeOutboxEventOnce`.
+- **121.2, the recipients.** `editAudience` — the reading FR-164's, FR-165's and FR-166's notices share — adds the firm
+  members with edit access today to one of the notice's entities: `advisorEditAudience` reads every active member of
+  every firm related to the client with that firm's latest relationship and the member's staff scope, unbound, and
+  `advisorEditors` judges them with the entry judge. Migration `1795910400000` adds `membership_worker_advisor_select`
+  and `advisor_staff_scope_worker_directory_select`, both `TO esg_worker` and holding only while nothing is bound, and
+  grants the worker `SELECT` on `core.advisor_staff_scope`. The four ports that answer an audience now name entities —
+  `NoticePeriods.editors({ entityId })`, and `ReportUpdateAudience`, `ReportUpdateSubjects` and `ReportMigrations`
+  `.editors({ reportIds })`, resolved to entities by `entitiesOfReports`.
+
+### Decisions taken in the build, and why
+
+- **The request tier announces; it does not raise.** It is bound to the acting side and cannot read the other side's
+  administrators without a policy the task-119 row (1) declined. The worker reads each side bound to itself.
+- **The expiring notice is keyed by its last day as well as its lead time**, so a grant re-dated by a change past a lead
+  time already told is told again at the new date's lead time, and never twice at one.
+- **`editAudience` reads the client from the transaction's own binding** rather than taking it as an argument, so no
+  caller can ask for another organization's advisors; its clock is `new Date()`, the read being a judgement of *today*
+  like the entry check's, made at the moment the notice is raised.
+- **The task row cites UC-174, read as UC-171.** UC-174 records delivery outcomes and resolves no recipient; UC-171 is
+  the report-update notice 182/135 extends to an advisor. Recorded in the §12.5.6 row, the archived row left as written.
+- **Searched for the shape.** Every producer reaching *the members with edit access* goes through `editAudience`: the
+  day's check (51.2), the factor set's and the threshold's report-update notices (37.3, 67.8) and the migration run's
+  (67.7). The migration run's decline notice goes to administrators, which an advisor never is in the client, and the
+  manual reminder (50.3) names its recipient by an administrator's choice among members — FR-173's, outside 121.2.
+- **Every advisor e2e suite now owes `deleteRelationshipChangesOf`** in its `afterAll`: an api run has no worker, so each
+  act's announcement stays in the outbox, where `outbox.e2e-spec.ts` would name it a stray.
+
+### Tests added
+
+`domain/relationship-notice.spec.ts`, `domain/advisor-editors.spec.ts`, `notify-relationship-change.use-case.spec.ts`,
+`relationship-changed.handler.spec.ts`, a rewritten `expire-relationships.use-case.spec.ts`, and the acts' and the
+request's specs asserting what each announces; the catalogue, preference and email-render specs over the new category.
+`test/advisor-notices.e2e-spec.ts`, nine cases on the stack: the request and the grant announced under the client; each
+side told in its own organization; a redelivered job raised under the same subject; the night announcing a grant at its
+fourteen-day lead time once over two runs and telling both sides; the audience for a granted entity naming the client's
+administrator, the firm's administrator and its editor in scope and not its viewer or its editor out of scope; none of
+the firm's people for a withheld entity or after a revocation; and the two policies' three states.
+
+### The Stage's three reviews, run at this close, and why the Stage did not close
+
+Task 121 was Stage 5's last row, so the close ran `pnpm gates:clean` and the three review agents, all on `opus` (the
+frontmatter pin), over the Stage's diff, `5d922d2c` to the working tree. The first cold run stopped at `pnpm lint`: the
+notice parameters' `lastDay` was typed `{ calendarDate } | ''`, a literal union the vocabulary selector refuses. It is
+`typeof NO_LAST_DAY` now.
+
+**The specification review found a deliverable unmet**: 119.3's *with the reason shown* (FR-197 AC-2, AC-3; S-37) is
+built at the api alone. Task 117 answers 403 `advisor-access-refused` with its `standing` and clears the session, but
+the web reads that refusal only on an explicit switch, and S-37 says nothing. It is a screen's worth of work, not a
+fix in passing, so it is **task 267, appended to Stage 5**, and FR-197 is *Partial* again. **Stage 5 therefore does not
+close here**, and no Stage entry is written; this close commits task 121 alone. The reviews' findings below are
+settled, so the Stage's end, at 267's close, re-reads the diff with them behind it.
+
+Fixed, by review:
+
+- **Conventions.**
+  - The relationship states the three advisor repositories wrote as SQL literals now come from `RELATIONSHIP_STATE`,
+    through `stateIn` and `CLIENT_LISTED_STATES` beside `IS_ADVISOR_EDGE`. Seven sites; I searched the repositories for
+    `'pending'`, `'active'`, `'declined'` and `'expired'` and found no other.
+  - The organization's `type` is guarded by `@ValidateIf(value !== undefined)` rather than `@IsOptional()`, so `null`
+    is refused; `advisor-relationship.e2e-spec.ts` gained the case. The other two `@IsOptional()`s on that DTO predate
+    the Stage.
+  - `ROSTER_MESSAGES` moved to `features/advisor/shared/`, since S-41's section, its loading state and the client
+    counter read it, and the three literal sites import it.
+  - The api's tenancy-exceptions list now names the expiry directory, `advisorEditAudience`, `RequestClientWork` and
+    `RequestFirmWork`.
+- **Specification.**
+  - The request notice opens S-16's review dialogue (`?panel=review&relationship=<id>`), as S-26's destinations say.
+  - `editAudience` lets a direct membership win, as entry does (task-117 row (5)).
+  - Amended where stale: FR-195 behaviour 6, the advisor part's preamble and `actors.md`'s AD role and matrix legend
+    (the firm role carried, task-117 row (3)); FR-13 and FR-14 *Delivered*; FR-190's vocabulary and route notes; nine
+    stale *Unmet until 116.x* markers; FR-203's Boundaries, which now read UC-171; and AD-5's registered keys, which now
+    include `advisor.board` and `advisor.board.export`.
+  - The §12.5.6 task-121 row now records four things: where an advisor reads a client's notice, a direct membership
+    winning, the side that is gone, and the night's zone.
+- **Gate integrity.** `advisor-notices.e2e-spec.ts` gained four cases and lost a soft one:
+  - The expired relationship announced once over two nights, keyed, and told to both sides. Nothing tested it before.
+  - The report-update audience judged by its reports' entities. Before, `entitiesOfReports` returning nothing passed.
+  - The worker policy's narrowing: the exact counts, and a company's own staff unread.
+  - The unbound worker refused any move but to `expired`.
+  - `relationship-notice.wording.spec.ts` binds the catalogue's `notice` arms to the vocabulary in every
+    locale. With `granted` misspelled in `en.json` it went red, and it was restored.
+  - The handler spec has two more refusals, `advisor-entry`'s outsider case asserts the exact organization, and
+    `write-workbook.spec.ts` asserts the header row.
+
+Recorded, not fixed:
+
+- **A worker bound to a firm can move its relationship through the tenant update policy.** The integrity review
+  proposed asserting the opposite; the case failed and was dropped, since a bound `TENANT_WORK` unit acting as its
+  tenant is that shape's ordinary behaviour.
+- **Test gaps not closed here.**
+  - The entity-scope invariant does not read a policy's roles, so a scope policy created `TO esg_worker` would count.
+  - The audience suite has one client, so the staff scope's client and firm conditions are untested.
+  - The board workbook's leak check lists five parts rather than every entry.
+  - Two hex checks in `advisor-client-access` are vacuous beside the ones that carry the proof.
+- **Web actions put ids into paths unencoded** in `organization/access/actions/actions.ts`; they are UUIDs the api
+  issued.
+
+### Verified
+
+As a Stage's end requires, the close ran `pnpm gates:clean`, one suite at a time with the dev servers stopped. It was
+not a single cold pass. Three cold runs stopped on findings, which were fixed:
+- lint: the `| ''` union, above;
+- typecheck: the wording spec's possibly-undefined text;
+- boundaries: the wording spec, first written in `contracts/`, whose leaf rule refuses an import of `app/messages`.
+  It moved to `modules/core/advisor/domain/`.
+
+After the third, the chain was resumed from the gate that had stopped it, not restarted cold, so the gates before
+`boundaries` read the tree as it stood before the reviews' last fixes. CI's run on the push is the cold proof of the
+tree as committed.
+
+| Gate | Result |
+| --- | --- |
+| `pnpm lint`, `eslint:prove`, `typecheck`, `image:check` | Green on the third cold run |
+| `docs:check` | 48 claims, green |
+| `test:coverage` | Green, every floor met: api 440 suites, 3,436 tests; web 290 files, 2,557 tests; admin 68 files, 520 tests; i18n 11 files, 186 tests; xlsx-patch 12 files, 97 tests; the other packages green |
+| `boundaries`, `boundaries:prove`, `build` | **Red once**, on the leaf rule; green after the move. The moved spec run alone: 9 tests, green |
+| `openapi:check` | **Red once**: it diffs against the index, and the contract was not yet staged. Green once staged |
+| `events:check`, `facade:check`, `routes:check` | Green |
+| `migrations:check` | 76 invariants on each stack, green |
+| `pnpm e2e` | **Red once**: `notification-categories.e2e-spec.ts` held every mandatory category to email alone, and the advisor category is mandatory and in-app too. The new category now has its own assertion. Green after: 107 suites, 2,908 tests |
+| `pnpm e2e:worker` | 29 tests, green |
+| `pnpm e2e:web` (all three projects) | 455 passed, 1 failed: S-26's category filter did not list the new category, which travels in-app. The expectation now names it. `notifications.spec.ts` re-run alone against the same bundle: 10 passed. The 26 *destination stream closed early* lines share one digest, the abandoned-stream signature, and no other `⨯` line was printed |
+
+Both reds in the stack suites were the new category reaching a place it is meant to reach, which an older assertion
+had not foreseen. Neither was a product defect.

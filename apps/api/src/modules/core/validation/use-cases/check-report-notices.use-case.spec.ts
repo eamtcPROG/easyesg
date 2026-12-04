@@ -51,10 +51,14 @@ function build(input: {
 }) {
   let transaction = 0;
   const calls: Call[] = [];
+  const audienceAsked: { readonly entityId: string }[] = [];
   const run = jest.fn().mockResolvedValue({ run: null, findings: [], rollUp: input.rollUp ?? IN_PROGRESS });
   const periods: NoticePeriods = {
     find: () => Promise.resolve(input.period === undefined ? PERIOD : input.period),
-    editors: () => Promise.resolve(input.editors ?? ['oa-1', 'rc-1']),
+    editors: (query) => {
+      audienceAsked.push(query);
+      return Promise.resolve(input.editors ?? ['oa-1', 'rc-1']);
+    },
   };
   const cadences: NotificationCadences = {
     repeatIntervalDays: () => (input.repeatIntervalDays === undefined ? 7 : input.repeatIntervalDays),
@@ -78,7 +82,7 @@ function build(input: {
     },
   };
   const useCase = new CheckReportNotices(periods, { run } as unknown as RunValidation, cadences, tenantWork, notifications);
-  return { useCase, calls, run, execute: () => useCase.execute({ organizationId: ORG, periodId: 'period-1', asOf: AS_OF }) };
+  return { useCase, calls, run, audienceAsked, execute: () => useCase.execute({ organizationId: ORG, periodId: 'period-1', asOf: AS_OF }) };
 }
 
 /** The notices raised, narrowed from the calls — a cancellation carries no content. */
@@ -89,6 +93,13 @@ const subjects = (calls: readonly Call[], kind: Call['kind']) =>
   calls.filter((call) => call.kind === kind).map((call) => call.command.subjectRef);
 
 describe('CheckReportNotices (task 51.2)', () => {
+  // Task 121.2: the audience is asked for the period's entity, which an advisor's grant must name to be told.
+  it('asks for who holds edit access to the period’s own entity', async () => {
+    const { audienceAsked, execute } = build({});
+    await execute();
+    expect(audienceAsked).toEqual([{ entityId: PERIOD.entityId }]);
+  });
+
   it('on a repeat day, withdraws the open outstanding notice and raises one naming the current list, in a later transaction', async () => {
     const { calls, run, execute } = build({});
     await execute();

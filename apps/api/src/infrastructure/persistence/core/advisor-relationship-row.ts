@@ -1,4 +1,8 @@
-import type { AdvisorRelationship, RelationshipState } from '@api/modules/core/advisor/models/advisor-relationship.model';
+import {
+  RELATIONSHIP_STATE,
+  type AdvisorRelationship,
+  type RelationshipState,
+} from '@api/modules/core/advisor/models/advisor-relationship.model';
 import { ORGANIZATION_TYPE, ORG_RELATIONSHIP_KIND } from '@api/modules/core/organization/models/organization.model';
 
 /**
@@ -32,6 +36,20 @@ export const ADVISOR_RELATIONSHIP_COLUMNS = `r.id, r.organization_id, r.related_
  * (1)). Every statement over the lifecycle names it, so a parent or child edge of task 29 is never read as one.
  */
 export const IS_ADVISOR_EDGE = `r.kind = '${ORG_RELATIONSHIP_KIND.PEER}' AND r.organization_type = '${ORGANIZATION_TYPE.ADVISOR}'`;
+
+/**
+ * A state predicate over the vocabulary's own members, never a hand-spelled literal (the root `CLAUDE.md`'s closed
+ * vocabulary rule): interpolated as `IS_ADVISOR_EDGE` is, the values being constants rather than input.
+ */
+export const stateIn = (column: string, states: readonly RelationshipState[]): string =>
+  `${column} IN (${states.map((state) => `'${state}'`).join(', ')})`;
+
+/** The states the client's region lists (FR-198): open, and declined. */
+export const CLIENT_LISTED_STATES: readonly RelationshipState[] = [
+  RELATIONSHIP_STATE.PENDING,
+  RELATIONSHIP_STATE.ACTIVE,
+  RELATIONSHIP_STATE.DECLINED,
+];
 
 export const toAdvisorRelationship = (row: AdvisorRelationshipRow): AdvisorRelationship => ({
   id: row.id,

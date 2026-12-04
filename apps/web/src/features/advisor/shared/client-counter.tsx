@@ -2,6 +2,7 @@ import type { ClientQuota } from '@easyesg/contracts';
 import { USAGE_STANDING, UsageCounter } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { usageRegion } from '@/lib/usage-region';
+import { ROSTER_MESSAGES } from './roster-messages';
 
 /**
  * The client counter (task 118.1; `design_spec.md` S-40, S-41; UX-52): the clients on the roster against the plan's
@@ -15,7 +16,7 @@ import { usageRegion } from '@/lib/usage-region';
  * plan can set one before the billing context (task 54.2's null implementation) — the count alone.
  */
 export async function ClientCounter({ quota }: { readonly quota: ClientQuota }) {
-  const t = await getTranslations('advisor.roster.counter');
+  const t = await getTranslations(`${ROSTER_MESSAGES}.counter`);
   const region = usageRegion(quota);
 
   if (!region.bounded) return <UsageCounter standing={region.standing}>{t('unbounded', { used: region.used })}</UsageCounter>;

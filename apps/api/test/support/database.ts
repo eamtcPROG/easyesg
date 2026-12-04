@@ -182,3 +182,23 @@ export const deleteHintsOf = async (input: {
     [...input.organizationIds],
   ]);
 };
+
+/**
+ * Deletes the changes of advisor relationships a suite's acts announced (task 121.1), for the reason `deleteHintsOf`
+ * gives: an api e2e run has no worker, so every `advisor.relationship_changed` row a request, a grant, a change, a
+ * decline, a revocation, an ending or the night's expiry commits stays pending, and `outbox.e2e-spec.ts` names it as a
+ * stray. Each row is filed under its client; the firm is matched from the payload, so a suite passes every organization
+ * it founded on either side.
+ */
+export const deleteRelationshipChangesOf = async (input: {
+  /** A connection as `esg_migrator` — the only role holding DELETE on `audit.outbox_event`. */
+  readonly owner: DataSource;
+  readonly organizationIds: readonly string[];
+}): Promise<void> => {
+  await input.owner.query(
+    `DELETE FROM audit.outbox_event
+      WHERE event_type = 'advisor.relationship_changed'
+        AND (organization_id = ANY($1::uuid[]) OR payload->>'firmOrganizationId' = ANY($1::text[]))`,
+    [[...input.organizationIds]],
+  );
+};
