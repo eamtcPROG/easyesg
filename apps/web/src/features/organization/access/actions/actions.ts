@@ -12,6 +12,8 @@ import type {
   IssueInvitationRequest,
   Member,
   MonitoringAccess,
+  NameReportRequest,
+  ReportRequestNaming,
   SendReportReminderRequest,
   OfficerLimit,
   OfficerLimitRequest,
@@ -260,6 +262,31 @@ export async function revokeMonitoringAccessAction(input: {
   const outcome = await api.post<undefined, MonitoringAccess>(
     `/monitoring-access/${input.relationshipId}/revoke`,
     undefined,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-227 — the report that answers a monitoring organization's request named (task 247; FR-222): the organization may
+ * follow it as it is filled in while its access lasts. Whether the report answers — its year, its scope — is the api's.
+ */
+export async function nameReportAction(input: {
+  readonly requestId: string;
+  readonly reportId: string;
+}): Promise<AccessActionResult> {
+  const outcome = await api.put<NameReportRequest, ReportRequestNaming>(
+    `/monitoring-access/requests/${encodeURIComponent(input.requestId)}/named-report`,
+    { reportId: input.reportId },
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-227's other half — the report named in answer no longer shared; the request stays open (task 247; FR-222). */
+export async function unnameReportAction(input: { readonly requestId: string }): Promise<AccessActionResult> {
+  const outcome = await api.delete<undefined, ReportRequestNaming>(
+    `/monitoring-access/requests/${encodeURIComponent(input.requestId)}/named-report`,
   );
   revalidateAccess();
   return mapOutcome(outcome, () => null);

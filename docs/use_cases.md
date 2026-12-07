@@ -3652,7 +3652,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   1. The Administrator changes the request's year, scope or due date, or withdraws it.
   2. The system tells the client's Organization Administrator (UC-235).
   3. On withdrawal the system removes the monitor's shared figures for that request (UC-234).
-- **Business rules:** What a change to the year or the scope does to a request the client has already answered is not decided (`functional_requirements.md` OQ-12).
+- **Business rules:** A change of the year or the scope that the named report no longer answers un-names it, ending its sharing; a change of the due date never does. The due date is a date in Chișinău (`functional_requirements.md` OQ-12, closed 7 Dec 2026).
 - **Related FRs:** FR-221
 - **Related UCs:** UC-225, UC-227, UC-234, UC-235
 
@@ -3667,7 +3667,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   2. The Administrator **names one report** of the organization as the answer.
   3. The system starts sharing that report: its figures reach the monitor's copy (UC-234), and the monitor may open it read-only (UC-230).
   4. While the monitor has access, the client's report screen says that the named organization can see the report as it is filled in.
-- **Business rules:** **One named report per request.** The monitor sees that report and no other, so a request for 2026 exposes no earlier year (D-17). The client may un-name the report, which ends the sharing for it and removes the monitor's figures (UC-234). The notice on the report screen is shown for as long as the access lasts, so no report is shared without its author knowing. Which screen the Administrator names the report on is not designed (`design_spec.md` OQ-28).
+- **Business rules:** **One named report per request.** The monitor sees that report and no other, so a request for 2026 exposes no earlier year (D-17). The client may un-name the report, which ends the sharing for it and removes the monitor's figures (UC-234). The notice on the report screen is shown for as long as the access lasts, so no report is shared without its author knowing. The named report answers the request: its fiscal year is the request's and its scope the requested one or wider (`functional_requirements.md` OQ-12, closed 7 Dec 2026). The Administrator names it on S-16 (`design_spec.md` OQ-28, closed for it 7 Dec 2026).
 - **Related FRs:** FR-222
 - **Related UCs:** UC-221, UC-225, UC-230, UC-234
 
@@ -3679,9 +3679,9 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Trigger:** The monitor reviews how its clients stand against what it asked.
 - **Main success scenario:**
   1. The Administrator, or an officer, opens the board.
-  2. The system presents, for each request: **not started**, **in progress** with its completion percentage, **filed**, or **overdue**.
+  2. The system presents, for each request: **awaiting answer**, **not started**, **in progress** with its completion percentage, **filed**, or **overdue**.
   3. The system presents the portfolio's counts of each, and every figure on it says whether it comes from a draft or from a filed report.
-- **Business rules:** Progress is measured **against the request** — its year, scope and due date — and is **live**: a draft in progress is already an answer. The board of an officer limited to assigned clients (UC-217) covers only those. The board's completion percentage and filed mark come from the progress row the shared copy holds for each named report (`architecture.md` OQ-63, closed 17 Nov 2026); what a request not yet answered shows is not decided (`functional_requirements.md` OQ-12).
+- **Business rules:** Progress is measured **against the request** — its year, scope and due date — and is **live**: a draft in progress is already an answer. The board of an officer limited to assigned clients (UC-217) covers only those. The board's completion percentage and filed mark come from the progress row the shared copy holds for each named report (`architecture.md` OQ-63, closed 17 Nov 2026); a request no report is named for reads *awaiting answer*, and one not filed past its due date in Chișinău *overdue* (`functional_requirements.md` OQ-12, closed 7 Dec 2026).
 - **Related FRs:** FR-223
 - **Related UCs:** UC-38, UC-206, UC-225, UC-233
 

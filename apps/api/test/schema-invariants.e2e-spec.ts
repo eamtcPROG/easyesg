@@ -312,6 +312,9 @@ const FIELD_AUDITED_TABLES = [
   'core.advisor_staff_scope',
   // A monitor's officer limit (task 245.2): who was limited to which clients, and by whom, is an access decision too.
   'core.monitor_officer_limit',
+  // A monitor's report request (task 247.1): what was asked of a client, and which report the client named in answer —
+  // the naming is what lets another organization follow the report, an access decision of the client's.
+  'core.monitor_report_request',
   // A client's access code for a firm (task 119.5): generating, replacing and spending one is an access decision, and its
   // hash stays out of the trail, as an invitation's token hash does.
   'core.advisor_access_code',

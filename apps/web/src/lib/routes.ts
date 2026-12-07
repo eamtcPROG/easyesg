@@ -108,6 +108,8 @@ export const ROUTES = {
   MONITOR_CLIENTS: '/monitor/clients',
   /** S-45 — a monitoring organization adds a client (task 245.3; UC-218), beneath the roster it adds to. */
   MONITOR_CLIENT_ADD: '/monitor/clients/add',
+  /** S-46 — a monitoring organization's report requests (task 247.2; UC-225, UC-226): its *Requests* section. */
+  MONITOR_REQUESTS: '/monitor/requests',
 } as const;
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];

@@ -41,6 +41,9 @@ export const CLIENTS_PATH = '/[locale]/(app)/(workspace)/clients';
 /** S-44, the monitoring organization's roster (task 245.3): an added client and an ending each change an entry. */
 export const MONITOR_CLIENTS_PATH = '/[locale]/(app)/(workspace)/monitor/clients';
 
+/** S-46, the monitoring organization's report requests (task 247.2): an ask, a change and a withdrawal each change it. */
+export const MONITOR_REQUESTS_PATH = '/[locale]/(app)/(workspace)/monitor/requests';
+
 /** S-06's index. Creating a report changes what it shows. */
 export const REPORTS_PATH = '/[locale]/(app)/(workspace)/reports';
 

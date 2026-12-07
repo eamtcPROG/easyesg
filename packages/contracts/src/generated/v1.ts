@@ -2280,6 +2280,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/monitor/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The organization’s open report requests
+         * @description Each request not withdrawn, of a company whose access is active today, soonest due first — an officer reads those of their assigned companies. Whether the company has named a report in answer, and when; nothing of the report.
+         */
+        get: operations["MonitorRequestsController_list"];
+        put?: never;
+        /**
+         * Ask companies for their report
+         * @description One request per company named, each for the year, the scope and the due date given, all recorded or none. A company is asked only while its access is active.
+         */
+        post: operations["MonitorRequestsController_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/requests/{requestId}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change what a request asks
+         * @description Replaces the year, the scope and the due date. A report named in answer that no longer answers — another year, or a narrower scope — stops being named; a new due date alone never does.
+         */
+        post: operations["MonitorRequestsController_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/requests/{requestId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a request
+         * @description The request closes, and a report named in answer stops being named. The company may be asked again.
+         */
+        post: operations["MonitorRequestsController_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/monitoring-access": {
         parameters: {
             query?: never;
@@ -2374,6 +2438,50 @@ export interface paths {
          * @description The organization is refused from its next request.
          */
         post: operations["MonitoringAccessController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/requests/{requestId}/named-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Name the report that answers a request
+         * @description One of the company’s reports, of the year asked and the scope asked or wider, replacing any named before. The organization that asked may follow it as it is filled in, while its access lasts.
+         */
+        put: operations["MonitoringAccessController_name"];
+        post?: never;
+        /**
+         * Stop sharing the report named in answer
+         * @description The request stays open, awaiting an answer; the organization that asked no longer follows the report.
+         */
+        delete: operations["MonitoringAccessController_unname"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{id}/monitoring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The organizations able to see the report as it is filled in
+         * @description Each monitoring organization whose open request the company answered with this report, while its access is active, A to Z. None, for a report named in answer to no request.
+         */
+        get: operations["ReportWatchersController_list"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -7121,11 +7229,103 @@ export interface components {
             /** @description Exactly the clients the officer follows; an empty list is none, and null lifts the limit — every client. */
             clientOrganizationIds: string[] | null;
         };
+        ReportRequestResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The relationship the request was asked under.
+             */
+            relationshipId: string;
+            /**
+             * Format: uuid
+             * @description The company asked.
+             */
+            clientOrganizationId: string;
+            /** @description The company’s name as the relationship holds it. */
+            clientName: string;
+            fiscalYear: number;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+            /** @description The day the report is due, in Chișinău. */
+            dueDate: components["schemas"]["LegalDateDto"];
+            /** @description When it was asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the company named a report in answer — epoch milliseconds; null while it awaits an answer. */
+            namedAt: number | null;
+        };
+        AskForReportRequestDto: {
+            /**
+             * @description The fiscal year asked for.
+             * @example 2026
+             */
+            fiscalYear: number;
+            /**
+             * @description Basic, or Basic with the Comprehensive Module.
+             * @enum {string}
+             */
+            scope: "basic" | "basic_and_comprehensive";
+            /**
+             * @description The day the report is due, in Chișinău (ISO 8601 calendar date). Not before today there.
+             * @example 2027-04-30
+             */
+            dueDate: string;
+            /** @description The monitor’s relationships with the companies asked — one request is recorded for each. */
+            relationshipIds: string[];
+        };
+        ReportTermsRequestDto: {
+            /**
+             * @description The fiscal year asked for.
+             * @example 2026
+             */
+            fiscalYear: number;
+            /**
+             * @description Basic, or Basic with the Comprehensive Module.
+             * @enum {string}
+             */
+            scope: "basic" | "basic_and_comprehensive";
+            /**
+             * @description The day the report is due, in Chișinău (ISO 8601 calendar date). Not before today there.
+             * @example 2027-04-30
+             */
+            dueDate: string;
+        };
         MonitorPersonDto: {
             /** @description The person’s name, or their address where they gave none. */
             displayName: string;
             /** Format: email */
             email: string;
+        };
+        ClientReportDto: {
+            /** Format: uuid */
+            reportId: string;
+            /** @description The company the report is of. */
+            entityName: string;
+            fiscalYear: number;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+        };
+        ClientReportRequestDto: {
+            /** Format: uuid */
+            id: string;
+            fiscalYear: number;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+            /** @description The day the report is due, in Chișinău. */
+            dueDate: components["schemas"]["LegalDateDto"];
+            /** @description When the organization asked — epoch milliseconds. */
+            requestedAt: number;
+            /**
+             * Format: uuid
+             * @description The report named in answer; null for none.
+             */
+            namedReportId: string | null;
+            /** @description When it was named — epoch milliseconds; null for none. */
+            namedAt: number | null;
+            /** @description The report named in answer; null while none is. */
+            namedReport: components["schemas"]["ClientReportDto"] | null;
+            /** @description The company’s reports that answer the request — of its year, at its scope or wider — latest first. */
+            answering: components["schemas"]["ClientReportDto"][];
         };
         MonitoringAccessEntryDto: {
             /** Format: uuid */
@@ -7154,6 +7354,8 @@ export interface components {
             requester: components["schemas"]["MonitorPersonDto"] | null;
             /** @description The people able to open the organization’s report today — the monitoring organization’s administrators and each officer it has not limited to other clients — A to Z. Empty unless access is granted. */
             openers: components["schemas"]["MonitorPersonDto"][];
+            /** @description The organization’s open report requests, soonest due first. Empty unless access is granted. */
+            requests: components["schemas"]["ClientReportRequestDto"][];
         };
         OpenedReportDto: {
             /** @description The reporting entity the report is for. */
@@ -7202,6 +7404,35 @@ export interface components {
         };
         DeclineMonitoringRequestRequestDto: {
             reason?: string | null;
+        };
+        ReportRequestNamingDto: {
+            /** Format: uuid */
+            id: string;
+            fiscalYear: number;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+            /** @description The day the report is due, in Chișinău. */
+            dueDate: components["schemas"]["LegalDateDto"];
+            /** @description When the organization asked — epoch milliseconds. */
+            requestedAt: number;
+            /**
+             * Format: uuid
+             * @description The report named in answer; null for none.
+             */
+            namedReportId: string | null;
+            /** @description When it was named — epoch milliseconds; null for none. */
+            namedAt: number | null;
+        };
+        NameReportRequestDto: {
+            /**
+             * Format: uuid
+             * @description One of the company’s reports, of the year asked and the scope asked or wider.
+             */
+            reportId: string;
+        };
+        ReportWatcherDto: {
+            /** @description The monitoring organization’s name as its record reads now. */
+            name: string;
         };
         SupportAccessReportResponseDto: {
             /** Format: uuid */
@@ -14163,6 +14394,205 @@ export interface operations {
             };
         };
     };
+    MonitorRequestsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The open requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ReportRequestResponseDto"][];
+                    };
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorRequestsController_ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskForReportRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The requests recorded, soonest due first. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ReportRequestResponseDto"][];
+                    };
+                };
+            };
+            /** @description A due date that is not a real day, or before today in Chișinău (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A company the organization follows under no such relationship, or one the officer is not assigned (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A company’s access is not active, or it already has an open request for that year (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorRequestsController_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportTermsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The request as now set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportRequestResponseDto"];
+                    };
+                };
+            };
+            /** @description A due date that is not a real day, or before today in Chișinău (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No open request of the organization’s has that id, or the officer is not assigned its company (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The company already has an open request for the new year (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorRequestsController_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawn. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportRequestResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No open request of the organization’s has that id, or the officer is not assigned its company (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     MonitoringAccessController_list: {
         parameters: {
             query?: never;
@@ -14378,6 +14808,109 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_name: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NameReportRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Named. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportRequestNamingDto"];
+                    };
+                };
+            };
+            /** @description No open request to the company has that id, or it holds no such report (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The report is of another year, or narrower than the scope asked (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_unname: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No report is named. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportRequestNamingDto"];
+                    };
+                };
+            };
+            /** @description No open request to the company has that id (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ReportWatchersController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organizations, by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ReportWatcherDto"][];
+                    };
                 };
             };
         };

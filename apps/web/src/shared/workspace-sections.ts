@@ -71,9 +71,12 @@ export const FIRM_SECTIONS = [
  * organization and its people. **It holds no reports either** (row (6)), so S-05's overview, *Reports* and *Entities*
  * are not offered. *Clients* is S-44, and **not administration**: an officer reads the roster too, limited to the clients
  * assigned to them (FR-216; row (12)) — only adding and ending are the Administrator's, which S-44 draws by itself.
+ * *Requests* is S-46 since task 247.2, after *Clients* (§12.5.6's task-247 row (4)), and not administration either: an
+ * officer asks within their assigned clients (row (d)).
  */
 export const MONITOR_SECTIONS = [
   { key: 'clients', href: ROUTES.MONITOR_CLIENTS, administration: false },
+  { key: 'requests', href: ROUTES.MONITOR_REQUESTS, administration: false },
   { key: 'organization', href: ROUTES.ORGANIZATION, administration: true },
   { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
 ] as const;

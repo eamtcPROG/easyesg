@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Req, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Req, UseInterceptors } from '@nestjs/common';
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { DEFAULT_ON_PAGE } from '@api/app/constants/pagination.constants';
@@ -9,13 +9,17 @@ import { ListQueryInterceptor } from '@api/app/interceptors/list-query.intercept
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import { DeclineMonitoringRequestRequestDto } from '../dto/decline-monitoring-request.request.dto';
+import { ReportRequestNamingDto } from '../dto/client-report-request.response.dto';
 import { GrantMonitoringAccessRequestDto } from '../dto/grant-monitoring-access.request.dto';
 import { MonitoringAccessEntryDto, MonitoringAccessResponseDto } from '../dto/monitoring-access.response.dto';
+import { NameReportRequestDto } from '../dto/name-report.request.dto';
 import { ReportOpeningDto } from '../dto/report-opening.response.dto';
 import { MonitoringAccessService } from '../services/monitoring-access.service';
 
 const PROBLEM = { 'application/problem+json': {} };
 const RELATIONSHIP_ID = 'relationshipId';
+const REQUEST_ID = 'requestId';
+const NAMED_REPORT = `requests/:${REQUEST_ID}/named-report`;
 
 const NOT_FOUND = {
   status: 404,
@@ -31,7 +35,8 @@ const WRONG_SIDE = {
 /**
  * `/api/v1/monitoring-access` — the client's side of a monitoring relationship (task 246.1; FR-218 … FR-220; UC-221 …
  * UC-224; `architecture.md` §12.5.6's task-246 row): **the client reads, grants, declines and revokes, and nothing else
- * does**, and reads who has opened its report. The Organization Administrator's alone; S-16 reads them.
+ * does**, and reads who has opened its report. Since task 247.1 it names the report that answers a request, and
+ * un-names it (FR-222; UC-227). The Organization Administrator's alone; S-16 reads them.
  */
 @ApiTags('core')
 @Controller('monitoring-access')
@@ -135,5 +140,44 @@ export class MonitoringAccessController {
   @ApiResponse({ status: 409, description: 'The access is not active (problem type conflict).', content: PROBLEM })
   async revoke(@Param(RELATIONSHIP_ID, ParseUUIDPipe) relationshipId: string): Promise<MonitoringAccessResponseDto> {
     return new MonitoringAccessResponseDto(await this.access.revoke({ relationshipId }));
+  }
+
+  @Put(NAMED_REPORT)
+  @ApiOperation({
+    summary: 'Name the report that answers a request',
+    description:
+      'One of the company’s reports, of the year asked and the scope asked or wider, replacing any named before. The ' +
+      'organization that asked may follow it as it is filled in, while its access lasts.',
+  })
+  @ApiParam({ name: REQUEST_ID, format: 'uuid' })
+  @ApiObjectResponse(ReportRequestNamingDto, { status: 200, description: 'Named.' })
+  @ApiResponse({
+    status: 404,
+    description: 'No open request to the company has that id, or it holds no such report (problem type not-found).',
+    content: PROBLEM,
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'The report is of another year, or narrower than the scope asked (problem type conflict).',
+    content: PROBLEM,
+  })
+  async name(
+    @Param(REQUEST_ID, ParseUUIDPipe) requestId: string,
+    @Body() body: NameReportRequestDto,
+  ): Promise<ReportRequestNamingDto> {
+    return new ReportRequestNamingDto(await this.access.name({ requestId, reportId: body.reportId }));
+  }
+
+  @Delete(NAMED_REPORT)
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Stop sharing the report named in answer',
+    description: 'The request stays open, awaiting an answer; the organization that asked no longer follows the report.',
+  })
+  @ApiParam({ name: REQUEST_ID, format: 'uuid' })
+  @ApiObjectResponse(ReportRequestNamingDto, { status: 200, description: 'No report is named.' })
+  @ApiResponse({ status: 404, description: 'No open request to the company has that id (problem type not-found).', content: PROBLEM })
+  async unname(@Param(REQUEST_ID, ParseUUIDPipe) requestId: string): Promise<ReportRequestNamingDto> {
+    return new ReportRequestNamingDto(await this.access.unname({ requestId }));
   }
 }

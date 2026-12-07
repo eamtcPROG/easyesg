@@ -39228,3 +39228,129 @@ receive whole entries, openers included, as the advisor's do; the region holds t
 on the advisor's. `one-idea-per-file` and `one-kind-per-folder`: `components/monitor/` holds one folder per child of the
 section's `return` plus `shared/`, the moved hook went to the `shared/` both regions read, and `folder-shape.spec.ts`
 passed.
+
+
+## Task 247 — Report requests · 2026-12-07
+
+FR-221 and FR-222: the monitor asks a client for a report, and the client names the report that answers. The batch of
+four questions asked before starting was answered the same day — an unanswered request reads *awaiting answer*, a fifth
+state of FR-223's board (the owner's choice over *not started*, which was recommended); the named report must match the
+request's year at its scope or wider, and a change it no longer meets un-names it; the due date is a day in Chișinău; and
+the screens are S-46's Index, S-16's naming and S-07's notice. All four were written into `architecture.md` §12.5.6's
+task-247 row (1) … (4) before code, closing `functional_requirements.md` OQ-12 and `design_spec.md` OQ-28 for those
+screens; rows (a) … (f) were set in the task.
+
+### What landed
+
+- **247.1 — request, change, withdraw and name.** `core.monitor_report_request` (migration `1796169600000`), owned by
+  the monitor and read by the client, one open request per relationship and year by a partial unique index (row (b)).
+  The monitor's `GET`/`POST /monitor/requests` and `POST /monitor/requests/{id}/{change,withdraw}` — every member's, an
+  officer cut to their assigned clients by the use case (row (d)); an ask over several clients is one transaction,
+  refused whole 409 where any already has a request that year; a due date before Chișinău's today is 400. The client's
+  `PUT`/`DELETE /monitoring-access/requests/{id}/named-report`, the Organization Administrator's, and the open requests
+  on `GET /monitoring-access`'s active entries, each with the reports that answer it. `GET /reports/{id}/monitoring`,
+  every member's, names the organizations whose active access and open request name the report — an empty list for a
+  report none names. **The match is the database's** (row (2), P-4): the client's update policy admits a named report
+  only of the request's year at its scope or wider; a `BEFORE UPDATE` trigger comparing row images keeps each side to
+  its columns (row (a)); triggers on `core.report` and `core.reporting_period` un-name a report whose scope narrows, that
+  is deleted, or whose period's year moves. A change the named report no longer meets clears it in the same statement,
+  and a withdrawal always does. The contract gained five paths, 220 in all, and eight aliases.
+- **247.2 — S-46, S-16's naming and S-07's notice.** S-46 (`features/monitor/requests/`), the monitor's *Requests*
+  section after *Clients*: S-44's Index skeleton over every open request — client, year, scope, due date and whether a
+  report was named, never which (row (e)) — filtered by its answer and searched by client; *Ask for a report* over the
+  granted clients, each row's change and withdrawal, all three dialogues addressed (`?panel=ask|change|withdraw&request=…`).
+  A request no longer listed is said to be gone rather than offered a form. S-16's *Monitoring access* region lists each
+  active monitor's open requests, *awaiting your answer* or the report named, with *name*, *rename* and *no longer share*
+  (`?panel=monitor-name|monitor-unname&request=…`), the choices the api's. S-07 names, above the step, each organization
+  following the report, on its own boundary with no fallback.
+
+### Decisions taken in the build, and why
+
+- **The ask offers no default year.** A default would be derived from the clock inside a Client Component, which
+  `apps/web/CLAUDE.md` forbids; the year is typed and judged as four digits before anything is sent, the api's bounds
+  (1900 … 2200, also the migration's `CHECK`) judging the rest.
+- **The requests routes admit all three roles and the use case judges reach**, because an officer is a viewer or an
+  editor of the monitor and row (d) gives them the acts within their clients; the route matrix names all four routes
+  every member's.
+- **The watchers read answers an empty list, not 404**, for a report the organization holds no request against, so
+  S-07's notice is absent rather than an error, and a failed read draws nothing — the notice informs, the step does not
+  depend on it.
+- **S-46 cuts its page in the browser**, from the one list the dialogues need whole, so the rows cross the RSC boundary
+  once (`server-dedup-props`, found in the convention pass); a filter never makes a request *gone*.
+- **The ask and the change are one form type** (`RequestFormFields`) and share `RequestTermsFields`, the change's
+  `chosen` empty; a dialogue's frame and its act are S-16's shape for this screen's address (`RequestDialogFrame`,
+  `useRequestAct`), not inventory additions.
+
+### Recorded, not fixed
+
+- Nothing is told: the notices of an ask, a change, a withdrawal and a naming are FR-228's, task 251.1's (row (f)), and
+  FR-221's AC-2 says *unmet until 251.1*. The figures a withdrawal or an un-naming removes are task 249's.
+
+### Documents corrected in the close
+
+- FR-220, FR-221 and FR-222 Partial, naming 248.1, 249.1, 249.2 and 251.1 — so tasks 248, 249 and 251 gained FR-222,
+  FR-221 and FR-222, and FR-221 respectively in *Covered FR*. A first draft cited behaviours by number, which the inverse
+  reads as task numbers; the statuses cite ACs alone, as task 246's entry already warned.
+- The current state in the root, api and web `CLAUDE.md`s; the contract's 220 paths, the web's 55 page routes, 328
+  client modules and 70 form-binding import sites.
+
+### Found by the gates
+
+- **`openapi:check` diffs against the index**, so a regenerated contract left unstaged reads as drift. Staged, it
+  passed unchanged.
+- The owner's `SELECT` in the api e2e saw nothing under forced row security; the suite reads through `asOrganization`.
+- Lint: a union with `''` on a form field (now `NO_SCOPE`), a third `'/monitor/clients'` literal, a typed `Map` and an
+  unsafe `expect.any(Date)`.
+- **The ask was the api's first write answered by a list**, and the web's client had no verb for it: `api.post` reads
+  the object envelope, so a 201 carrying `objects` read as unusable and S-46 said the request had not reached the
+  server — while the api had recorded it. Only the browser journey could see it: the action's unit spec stubs the
+  client, and the api e2e reads the body as a list. §6.8 admits both envelopes on any verb, so the shape stays and the
+  client gained `postList` beside `getList`, the two sharing the list reader, with a spec that a list read by POST
+  unwraps and that an object envelope there is unusable. The search for the shape: no other controller's `@Post`
+  answers an array, and the task's other writes — the change, the withdrawal, the naming and the un-naming — answer
+  one object and are read as one.
+- **Two browser locators were wrong**: S-46's journey asked for its empty state as a heading, which `EmptyState` draws
+  as a paragraph inside a status, and took the ask with `.first()`. First use offers the ask twice, the toolbar's and
+  the empty state's, as S-44 does; the journey now counts both and takes the empty state's. S-44's journey (task 245)
+  pinned the monitor's sections to three and now names *Requests* between *Clients* and *Organization*. On S-07 the
+  notice matched twice in one run — the late boundary's hidden segment, written outside `<main>` until React swaps it
+  in — so the journey reads it within the main region. And *never which report* could not fail: the entity's name was a
+  prefix of the company's, so the client's cell matched it; the entity now has a name no part of the company's.
+  Searched: no other `.first()`, `.last()` or heading-for-an-empty-state in the task's journeys.
+- **The route matrix** answered *insufficient role* for a company's actors on `GET /monitor/requests` and the
+  withdrawal, where the matrix expected the guard's refusal: like `GET /monitor/clients`, they admit every role and the
+  use case refuses an organization that is not a monitor. Both joined `REFUSED_TO_A_COMPANY` with the reason beside it,
+  and a `MONITOR_MEMBER_ROUTES` set names the three routes every member of a monitor reaches.
+- **`outbox.e2e-spec` found strays**: the suite's deletion of a named report withdraws that report's pending notices,
+  and the withdrawal events outlived the organizations the `afterAll` removed. The suite now deletes them with
+  `deleteNoticeWithdrawalsOf`, as the reporting suites do; the three rows earlier runs had left on the test stack, their
+  organizations already gone, were removed by hand.
+
+### Tests added
+
+- api: `report-answer.spec.ts`, `request-listing.spec.ts`, `ask-for-report`, `change-report-request`, `name-report`
+  and `read-report-watchers` use-case specs, `list-monitoring-access`' requests; `monitor-report-requests.e2e-spec.ts`
+  — 17 cases over the ask and its refusals, an officer's reach, the naming and its refusals, the watchers, the policy and
+  guard refusals on an application connection, a change keeping or clearing the naming, the scope, year and deletion
+  triggers, the withdrawal and a revoke taking requests out of both lists; the route permissions and the schema
+  invariants (the table audited per field).
+- web: `report-requests.spec.ts`, `request-dialogs.spec.tsx` (gone, the change sent as a day, a named report's warning,
+  a year refused, an ask naming nobody, a refused withdrawal kept open), the naming cases in `monitor-dialogs.spec.tsx`,
+  `access-panel.spec.ts` and `monitoring-access.spec.ts`, `workspace-sections.spec.ts`, and the catalogues' parity.
+- browser: `e2e/web/monitor-report-requests.spec.ts` — the monitor founded from S-04, access asked on S-45 and granted
+  on S-16, the ask on S-46, the company's 2026 report named on S-16, S-07's notice naming the monitor, and S-46 reading
+  *report chosen* without the report.
+
+### Verified
+
+Run, one at a time with the dev servers stopped: `pnpm lint`; `typecheck` of `api`, `web`, `admin` and `contracts`;
+the `contracts` and `i18n` unit suites, since both packages changed; `openapi:check`, `migrations:check`; the api unit
+suite (3,551); `pnpm e2e` (1,002 and 2,082 across its two phases); the web unit suite (2,666, rerun after `postList`)
+and the admin's (520); `routes:check`; `pnpm e2e:web --project identity --project expansion --project admin` — 307 of
+308 and the console's 151 on the final web code, the one failure this task's own journey, which then passed twice
+alone beside S-44's after only its locators and names changed. `docs:check` agrees on its 48 claims. Not run, as a
+task close may: `pnpm e2e:worker` (no consumer changed), `eslint:prove`, `boundaries:prove`, `boundaries`,
+`image:check`, `facade:check`, `events:check` and `build` beyond what `e2e:web` built — CI runs them on the push, and
+Stage 6's end runs `gates:clean` with the reviews. The api e2e log carries the three *Message catalogue used before
+initialiseCatalogue()* lines recorded at earlier closes; the browser run's *destination stream closed early* lines are
+the one abandoned-stream digest `apps/web/CLAUDE.md` describes.

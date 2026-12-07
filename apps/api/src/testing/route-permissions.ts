@@ -487,6 +487,12 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /monitor/clients/:relationshipId/end': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'GET /monitor/officers': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'PUT /monitor/officers/:accountId/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  // Report requests (task 247.1; FR-221): every member of the monitor's — an officer within their assigned clients, which
+  // the use case judges past this gate (§12.5.6's task-247 row (d)).
+  'GET /monitor/requests': ALL_MEMBERS,
+  'POST /monitor/requests': ALL_MEMBERS,
+  'POST /monitor/requests/:requestId/change': ALL_MEMBERS,
+  'POST /monitor/requests/:requestId/withdraw': ALL_MEMBERS,
   // ── The client's half (task 246.1; FR-218 … FR-220): its Organization Administrator reads, grants, declines and
   // revokes, and reads who opened its report (§12.5.6's task-246 row (3)).
   'GET /monitoring-access': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
@@ -494,6 +500,10 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /monitoring-access/:relationshipId/grant': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /monitoring-access/:relationshipId/decline': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /monitoring-access/:relationshipId/revoke': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  // The client's answer to a report request, and who can see a report as it is filled in (task 247.1; FR-222).
+  'PUT /monitoring-access/requests/:requestId/named-report': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'DELETE /monitoring-access/requests/:requestId/named-report': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /reports/:id/monitoring': ALL_MEMBERS,
 
   // ── Founding an organization, and the vocabulary the founding form is built from (UC-49).
   // `account`, not `role`, for `GET /memberships`' reason exactly: S-04's caller is a verified

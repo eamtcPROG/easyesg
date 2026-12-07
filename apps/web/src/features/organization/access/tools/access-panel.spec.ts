@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ACCESS_PANEL, accessPanelHref, readAccessPanel, readRelationship, readRemindPerson } from './access-panel';
+import {
+  ACCESS_PANEL,
+  accessPanelHref,
+  readAccessPanel,
+  readRelationship,
+  readRemindPerson,
+  readRequest,
+} from './access-panel';
 
 /**
  * The dialogues' address. The wire values are literals on purpose: a renamed parameter would break a
@@ -102,5 +109,30 @@ describe('the dialogues about a relationship (tasks 119, 246)', () => {
     expect(accessPanelHref({ pathname, search, panel: ACCESS_PANEL.CODE, relationship: 'r-1' })).toBe(
       '/en/organization/users?page=2&panel=code',
     );
+  });
+});
+
+describe('the dialogues about a report request (task 247)', () => {
+  const pathname = '/en/organization/users';
+
+  it('reads the request a naming dialogue is about, and none beside any other dialogue', () => {
+    for (const panel of ['monitor-name', 'monitor-unname']) {
+      expect(readRequest(new URLSearchParams(`panel=${panel}&request=q-1`))).toBe('q-1');
+    }
+    expect(readRequest(new URLSearchParams('panel=monitor-review&request=q-1'))).toBeNull();
+    expect(readRequest(new URLSearchParams('panel=monitor-name&request='))).toBeNull();
+    expect(readRequest(new URLSearchParams('request=q-1'))).toBeNull();
+  });
+
+  it('carries the request with its dialogue and takes it out with it, keeping the view', () => {
+    expect(accessPanelHref({ pathname, search: '?page=2', panel: ACCESS_PANEL.MONITOR_NAME, request: 'q-1' })).toBe(
+      '/en/organization/users?page=2&panel=monitor-name&request=q-1',
+    );
+    expect(accessPanelHref({ pathname, search: '?page=2&panel=monitor-unname&request=q-1', panel: null })).toBe(
+      '/en/organization/users?page=2',
+    );
+    expect(
+      accessPanelHref({ pathname, search: '', panel: ACCESS_PANEL.MONITOR_REVIEW, relationship: 'r-1', request: 'q-1' }),
+    ).toBe('/en/organization/users?panel=monitor-review&relationship=r-1');
   });
 });

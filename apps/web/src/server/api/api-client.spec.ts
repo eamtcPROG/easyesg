@@ -105,6 +105,29 @@ describe('the api client (§6.8 wire conventions, in one place)', () => {
     expect(lastCall().init.method).toBe('GET');
   });
 
+  it('unwraps a write answered by a list, sending the body by POST with no list grammar (task 247)', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ htmlcode: 201, objects: [{ id: 'a' }, { id: 'b' }], total: 2, totalpages: 1, messages: [] }),
+    );
+
+    const outcome = await api.postList<{ ids: string[] }, { id: string }>('/things', { ids: ['x', 'y'] });
+
+    expect(outcome).toEqual({
+      status: API_OUTCOME.Ok,
+      value: { items: [{ id: 'a' }, { id: 'b' }], total: 2, totalpages: 1 },
+      messages: [],
+    });
+    expect(lastCall().url).toBe('http://api.test/api/v1/things');
+    expect(lastCall().init.method).toBe('POST');
+    expect(lastCall().init.body).toBe(JSON.stringify({ ids: ['x', 'y'] }));
+  });
+
+  it('reads a write answered by a single object as unusable where a list was expected', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ htmlcode: 201, object: { id: 'a' }, messages: [] }));
+
+    expect(await api.postList('/things', {})).toEqual({ status: API_OUTCOME.Unreachable });
+  });
+
   it('assembles ambient context at the seam: Accept-Language on every call', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ htmlcode: 200, object: null, messages: [] }));
 

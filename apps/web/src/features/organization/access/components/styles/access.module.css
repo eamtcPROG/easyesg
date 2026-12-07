@@ -222,3 +222,36 @@
   letter-spacing: 0.08em;
   user-select: all;
 }
+
+/* A granted monitor's open report requests (task 247.2): one row each, its facts at the start and its control at the
+   end, wrapping beneath them where the row has no room for both. */
+.requests {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requestItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.requestFacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.requestFacts p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--text-muted);
+}

@@ -1,4 +1,5 @@
 import { CALLOUT_INTENT, Callout, WizardShell } from '@easyesg/ui';
+import { Suspense } from 'react';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { getPathname } from '@/i18n/navigation';
@@ -12,6 +13,7 @@ import { periodRoute, reportStepRoute } from '@/lib/routes';
 import { priorValuesOf } from '../../tools/comparatives';
 import { servedAnswers, servedInputAnswers } from '../../tools/answers-held';
 import { AutosaveBanner } from '../banner/autosave-banner';
+import { MonitoringBanner } from '../banner/monitoring-banner';
 import { ReadOnlyBanner } from '../banner/read-only-banner';
 import { FieldFocus } from '../fields/focus/field-focus';
 import { StepFields } from '../fields/section/step-fields';
@@ -208,6 +210,10 @@ export async function WizardStep({
                 />
               )}
               <AutosaveBanner />
+              {/* The organizations following this report, which read it as it is filled in (task 247.2; FR-222). */}
+              <Suspense fallback={null}>
+                <MonitoringBanner reportId={reportId} />
+              </Suspense>
               {/* B3's figures are the carbon calculator's to work out from the bills (task 39.2; S-09's entry point). */}
               {module === CALCULATOR_MODULE ? <CalculatorEntry reportId={reportId} /> : null}
               {/* Each field's change history (S-12; task 84), opened from its footer by a member who may read the trail. */}

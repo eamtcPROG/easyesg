@@ -93,6 +93,8 @@ export const NOTICE_REGION = {
   MONITOR: 'monitor',
   /** The review of a monitoring organization's request (task 246), above the answer it refused. */
   MONITOR_REVIEW: 'monitor_review',
+  /** The naming of the report that answers a monitor's request (task 247), above the naming it refused. */
+  MONITOR_NAME: 'monitor_name',
 } as const;
 
 export type NoticeRegion = (typeof NOTICE_REGION)[keyof typeof NOTICE_REGION];
@@ -112,6 +114,8 @@ export const PANEL_NOTICE_REGION: Readonly<Record<AccessPanel, NoticeRegion>> = 
   [ACCESS_PANEL.CODE]: NOTICE_REGION.CODE,
   [ACCESS_PANEL.MONITOR_REVIEW]: NOTICE_REGION.MONITOR_REVIEW,
   [ACCESS_PANEL.MONITOR_REVOKE]: NOTICE_REGION.MONITOR,
+  [ACCESS_PANEL.MONITOR_NAME]: NOTICE_REGION.MONITOR_NAME,
+  [ACCESS_PANEL.MONITOR_UNNAME]: NOTICE_REGION.MONITOR,
 };
 
 /**

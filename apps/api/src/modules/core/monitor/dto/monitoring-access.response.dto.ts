@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { RELATIONSHIP_STATE, type RelationshipState } from '@api/modules/core/advisor/models/advisor-relationship.model';
 import { LegalDateDto } from '@api/modules/core/period/dto/reporting-period.dto';
 import type { MonitorPerson, MonitoringAccess, MonitoringAccessEntry } from '../models/monitoring-access.model';
+import { ClientReportRequestDto } from './client-report-request.response.dto';
 
 /** A person of the monitoring organization as the client is shown them. */
 export class MonitorPersonDto {
@@ -83,10 +84,17 @@ export class MonitoringAccessEntryDto extends MonitoringAccessResponseDto {
   })
   openers: MonitorPersonDto[];
 
+  @ApiProperty({
+    type: [ClientReportRequestDto],
+    description: 'The organization’s open report requests, soonest due first. Empty unless access is granted.',
+  })
+  requests: ClientReportRequestDto[];
+
   constructor(entry: MonitoringAccessEntry) {
     super(entry.access);
     this.monitorName = entry.monitor.monitorName;
     this.requester = entry.monitor.requester === null ? null : new MonitorPersonDto(entry.monitor.requester);
     this.openers = entry.monitor.openers.map((person) => new MonitorPersonDto(person));
+    this.requests = entry.requests.map((request) => new ClientReportRequestDto(request));
   }
 }

@@ -173,6 +173,18 @@ const REFUSED_TO_A_COMPANY = new Set([
   // to each in `monitor-relationship.e2e-spec.ts`.
   'GET /monitor/clients',
   'GET /monitor/officers',
+  // The report requests (task 247): the list, and the withdrawal, whose path id is read by the use case only after it has
+  // found the organization a monitor. The ask and the change refuse the matrix's empty body first. A monitor's members
+  // are admitted to both in `monitor-report-requests.e2e-spec.ts`.
+  'GET /monitor/requests',
+  'POST /monitor/requests/:requestId/withdraw',
+]);
+
+/** Of those, the monitor's routes every member reaches; the rest are an administrator's. */
+const MONITOR_MEMBER_ROUTES = new Set([
+  'GET /monitor/clients',
+  'GET /monitor/requests',
+  'POST /monitor/requests/:requestId/withdraw',
 ]);
 
 /**
@@ -433,9 +445,9 @@ describe('the permission matrix reaches every route (task 28.2, actors.md §5)',
     const surface = new Map(TENANT_ROUTES);
     for (const route of REFUSED_TO_A_COMPANY) {
       // A role's route, so the guard admits a company's member and the refusal is the use case's — the monitor's roster
-      // every member's (task 245), each other one the administrator's alone.
+      // and report requests every member's (tasks 245, 247), each other one the administrator's alone.
       expect(surface.get(route)).toBe(
-        route === 'GET /monitor/clients' ? ALL_MEMBERS : `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+        MONITOR_MEMBER_ROUTES.has(route) ? ALL_MEMBERS : `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
       );
     }
   });

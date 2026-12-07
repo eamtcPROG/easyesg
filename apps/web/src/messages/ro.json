@@ -64,6 +64,7 @@
       "entities": "Entități",
       "clients": "Clienți",
       "board": "Panoul clienților",
+      "requests": "Cereri",
       "organization": "Organizația",
       "users": "Utilizatori și acces",
       "lockedNote": "(doar pentru administratorii organizației)"
@@ -1798,7 +1799,7 @@
         },
         "asked": "Cerut de {person} pe {date}",
         "askedUnknown": "Cerut pe {date}",
-        "report": "Raportul pe care îl poate citi",
+        "report": "Rapoartele cerute",
         "reportNone": "Niciunul deocamdată. Când organizația cere un raport, alegeți dumneavoastră pe care îl poate citi.",
         "lastDay": "Ultima zi",
         "noEnd": "Fără dată de încheiere",
@@ -1833,7 +1834,11 @@
           "declined": "Cererea de la {monitor} a fost refuzată",
           "declinedBody": "Organizația vede că cererea a fost refuzată și poate cere din nou mai târziu.",
           "revoked": "Accesul pentru {monitor} a fost retras",
-          "revokedBody": "Organizația este refuzată de la următoarea cerere. Evidența celor care v-au deschis raportul rămâne."
+          "revokedBody": "Organizația este refuzată de la următoarea cerere. Evidența celor care v-au deschis raportul rămâne.",
+          "named": "Raportul pentru {monitor} a fost numit",
+          "namedBody": "{monitor} îl poate citi pe măsură ce este completat, cât timp are acces. Cei care îl completează văd acest lucru deasupra fiecărui pas.",
+          "unnamed": "Raportul nu mai este partajat cu {monitor}",
+          "unnamedBody": "Cererea rămâne deschisă, așteptând un raport."
         },
         "review": {
           "heading": "Cerere de la {monitor}",
@@ -1867,6 +1872,43 @@
           "unknownPerson": "Un cont care nu mai există",
           "reportName": "raportul {entity} pentru {year}",
           "reportGone": "un raport șters între timp"
+        },
+        "requests": {
+          "asked": "Raportul pe {year} · {scope}",
+          "due": "Termen: {date}",
+          "awaiting": "Așteaptă răspunsul dumneavoastră",
+          "named": "Ați numit: {entity}, {year} · {scope}",
+          "scope": {
+            "basic": "Modulul de bază",
+            "basic_and_comprehensive": "Modulul de bază și cel cuprinzător"
+          },
+          "name": "Numiți un raport…",
+          "rename": "Numiți alt raport…",
+          "unname": "Nu mai partajați acest raport…",
+          "menu": "Mai multe pentru cererea {monitor} pe {year}"
+        },
+        "nameDialog": {
+          "heading": "Raportul pentru {monitor}",
+          "headingAnyone": "Raportul cerut",
+          "intro": "{monitor} a cerut raportul dumneavoastră pe {year}, {scope}, până la {date}.",
+          "visible": "{monitor} poate citi raportul pe care îl numiți pe măsură ce este completat, inclusiv răspunsurile încă nefinalizate, cât timp are acces sau până nu mai partajați raportul. Nu poate modifica, depune sau exporta nimic.",
+          "report": "Raportul",
+          "reportHelp": "Rapoartele dumneavoastră pe {year} care acoperă cel puțin modulele cerute.",
+          "placeholder": "Alegeți un raport",
+          "required": "Nu ați ales un raport, deci nimic nu poate fi partajat. Alegeți raportul care răspunde cererii.",
+          "option": "{entity} · {year} · {scope}",
+          "noneAnswering": "Nu aveți încă un raport pe {year} care să acopere modulele cerute. Deschideți unul în pagina Rapoarte, apoi reveniți aici ca să-l numiți.",
+          "cancel": "Anulați",
+          "submit": "Numiți acest raport",
+          "gone": "Această cerere nu mai este deschisă. Poate organizația a retras-o sau accesul ei s-a încheiat. Închideți fereastra ca să vedeți lista așa cum este acum."
+        },
+        "unname": {
+          "title": "Nu mai partajați raportul?",
+          "object": "{entity}, {year}",
+          "consequence": "{monitor} nu mai poate citi acest raport de la următoarea sa cerere.",
+          "retained": "Cererea rămâne deschisă și puteți numi alt raport oricând.",
+          "confirm": "Nu mai partajați",
+          "cancel": "Continuați să partajați"
         }
       },
       "officerDialog": {
@@ -2255,6 +2297,10 @@
         },
         "unnamedDriver": "o altă întrebare",
         "unnamedFields": "o întrebare în plus"
+      },
+      "monitoring": {
+        "title": "{count, plural, one {O organizație urmărește acest raport} few {# organizații urmăresc acest raport} other {# de organizații urmăresc acest raport}}",
+        "body": "{count, plural, one {{names} poate citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.} other {{names} pot citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.}} Administratorul organizației dumneavoastră poate opri acest lucru din pagina de acces."
       }
     },
     "calculator": {
@@ -4049,6 +4095,112 @@
       "permission": {
         "title": "Doar administratorul organizației adaugă clienți",
         "body": "Clienții îi adaugă administratorul organizației dumneavoastră. Rugați-l să o facă; după ce compania acordă accesul, o vedeți în lista clienților."
+      }
+    },
+    "requests": {
+      "title": "Cereri de raport",
+      "lede": "Rapoartele cerute companiilor pe care le urmăriți și dacă fiecare a ales deja raportul care răspunde.",
+      "loading": "Se încarcă cererile…",
+      "searchLabel": "Căutați după numele clientului",
+      "caption": "Cererile de raport ale organizației dumneavoastră",
+      "ask": "Cereți un raport",
+      "filter": {
+        "answer": "Răspunsul",
+        "any": "Toate cererile",
+        "awaiting": "Fără răspuns încă",
+        "named": "Raport ales"
+      },
+      "columns": {
+        "client": "Client",
+        "year": "Anul",
+        "scope": "Conținutul",
+        "due": "Termen",
+        "answer": "Răspunsul",
+        "actions": "Acțiuni"
+      },
+      "answer": {
+        "awaiting": "Se așteaptă răspunsul",
+        "named": "Raport ales de companie"
+      },
+      "scope": {
+        "basic": "Modulul de bază",
+        "basic_and_comprehensive": "Modulul de bază și cel cuprinzător"
+      },
+      "menu": "Acțiuni pentru cererea către {client} pentru anul {year}",
+      "terms": {
+        "year": "Anul de raportare",
+        "yearHelp": "Anul financiar al raportului cerut, de exemplu 2026.",
+        "yearRequired": "Introduceți anul de raportare. Fără el, compania nu știe ce raport să aleagă. Scrieți anul din patru cifre.",
+        "yearInvalid": "Anul trebuie scris din patru cifre. Așa cum este, cererea nu poate fi trimisă. Scrieți, de exemplu, 2026.",
+        "scope": "Conținutul raportului",
+        "scopeHelp": "Un raport mai cuprinzător răspunde și unei cereri pentru modulul de bază.",
+        "scopePlaceholder": "Alegeți conținutul",
+        "scopeRequired": "Alegeți conținutul raportului. Fără el, compania nu știe ce raport răspunde. Alegeți una dintre variante.",
+        "due": "Termen",
+        "dueHelp": "Ziua până la care așteptați raportul, după ora Chișinăului. Nu poate fi în trecut.",
+        "dueRequired": "Alegeți termenul. Fără el, cererea nu poate fi trimisă. Alegeți ziua până la care așteptați raportul."
+      },
+      "askDialog": {
+        "heading": "Cereți un raport",
+        "intro": "Fiecare companie aleasă primește o cerere pentru același an, conținut și termen. Ea decide ce raport vă arată.",
+        "clients": "Companiile cărora le cereți",
+        "clientsRequired": "Alegeți cel puțin o companie. Fără ea, cererea nu are cui să fie trimisă. Bifați companiile cărora le cereți raportul.",
+        "cancel": "Anulați",
+        "submit": "Trimiteți cererea",
+        "done": "{count, plural, one {Cererea a fost trimisă} few {Cele # cereri au fost trimise} other {Cele # de cereri au fost trimise}}",
+        "doneBody": "Companiile o văd în pagina de acces a organizației și aleg acolo raportul care răspunde."
+      },
+      "change": {
+        "item": "Modificați cererea",
+        "heading": "Modificați cererea către {client}",
+        "intro": "{client} vede cererea așa cum o lăsați aici.",
+        "introNamed": "{client} a ales deja un raport. Dacă acesta nu mai răspunde cererii modificate, nu vă mai este arătat, iar compania alege altul.",
+        "cancel": "Anulați",
+        "submit": "Salvați modificarea",
+        "done": "Cererea către {client} a fost modificată",
+        "doneBody": "Compania vede noul an, conținut și termen."
+      },
+      "withdraw": {
+        "item": "Retrageți cererea",
+        "title": "Retrageți cererea?",
+        "object": "{client} · {year}",
+        "consequence": "{client} nu mai are cererea dumneavoastră de raport pentru acest an.",
+        "consequenceNamed": "{client} nu mai are cererea dumneavoastră, iar raportul ales nu vă mai este arătat.",
+        "retained": "Accesul acordat de companie rămâne. Puteți cere din nou un raport pentru același an.",
+        "confirm": "Retrageți cererea",
+        "cancel": "Păstrați cererea",
+        "done": "Cererea către {client} pentru anul {year} a fost retrasă",
+        "doneBody": "Compania nu mai vede cererea."
+      },
+      "gone": {
+        "title": "Cererea nu mai este aici",
+        "body": "Această cerere a fost retrasă sau accesul companiei s-a încheiat de când ați deschis pagina. Închideți fereastra pentru a vedea cererile de acum."
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Nicio cerere deocamdată",
+          "body": "O cerere îi arată unei companii ce raport așteptați de la ea și până când. Compania alege raportul care răspunde."
+        },
+        "noClients": {
+          "title": "Nicio companie căreia să-i cereți",
+          "body": "Un raport se poate cere doar unei companii care v-a acordat acces. Adăugați un client sau așteptați să vă răspundă.",
+          "action": "Mergeți la clienți"
+        },
+        "filtered": {
+          "title": "Nicio cerere nu corespunde",
+          "body": "Există cereri, dar niciuna nu corespunde acestei căutări și acestui răspuns. Ștergeți-le pentru a vedea toate cererile.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "Această organizație nu cere rapoarte",
+          "body": "Cererile de raport sunt pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+        },
+        "unreachable": {
+          "title": "Cererile nu au putut fi încărcate",
+          "body": "Nu am putut contacta easyESG, deci cererile dumneavoastră nu sunt afișate. Reîncărcați pagina peste câteva minute."
+        }
       }
     }
   }

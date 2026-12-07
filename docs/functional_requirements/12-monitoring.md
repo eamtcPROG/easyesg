@@ -279,7 +279,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-220 — Monitoring access beside members and advisors, and who opened a report
 
-**Status.** Partial — delivered 246.1 (`GET /monitoring-access`, `GET /monitoring-access/openings` over `audit.monitor_report_opening`), 246.2 (S-16's *Monitoring access* region, AC-3) · remaining 247.2 (AC-1's named report, *none named yet* until then), 248.1 (AC-2: the opening written at the entry)
+**Status.** Partial — delivered 246.1 (`GET /monitoring-access`, `GET /monitoring-access/openings` over `audit.monitor_report_opening`), 246.2 (S-16's *Monitoring access* region, AC-3), 247.2 (AC-1's named report, each open request with what answers it) · remaining 248.1 (AC-2: the opening written at the entry)
 
 **Obligation.** The system shall present to the Organization Administrator, in one place, direct members, advisor organizations and monitoring organizations holding access — each monitor with the report it may read, its end date and the officers currently able to open it — and the record of every opening of the organization's report by an officer.
 
@@ -310,7 +310,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-221 — Ask for a report; change or withdraw the request
 
-**Status.** Not started — delivered none · remaining 247.1, 247.2
+**Status.** Partial — delivered 247.1 (`POST /monitor/requests`, its change and withdrawal over `core.monitor_report_request`), 247.2 (S-46) · remaining 249.2 (AC-3: the shared figures removed on withdrawal), 251.1 (AC-2: the notices to the client)
 
 **Obligation.** The system shall allow a Monitoring Organization Administrator to ask one or many clients for a report by year, scope (Basic or Comprehensive) and due date, recording one request per client, and to change or withdraw a request.
 
@@ -328,7 +328,9 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 3. The scope takes the values of the report-level scope flag (FR-177): Basic and Comprehensive (UC-225 rule).
 4. The Administrator may change the year, the scope or the due date, or withdraw a request; the client is told (UC-226 steps 1, 2).
 5. **On withdrawal** the monitor's shared figures for that request are removed (UC-226 step 3; FR-229).
-6. What a change to the year or the scope does to a request the client has already answered, and in whose timezone the due date is judged, are **not decided** (OQ-12).
+6. **A change of the year or the scope that the named report no longer answers un-names it**, ending its sharing; a change of the due date never does (OQ-12, closed 7 Dec 2026; task-247 row (2)).
+7. **The due date is a date in Chișinău**, refused before Chișinău's today at the ask and the change (OQ-12; task-247 row (3)).
+8. **One open request per client and year**: an ask over several clients is refused whole where any already has one (task-247 row (b)).
 
 **Boundaries.** The client's answer is FR-222. Progress against the request is FR-223.
 
@@ -337,13 +339,16 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 - **AC-2** Given a request, when it is changed, then the client's Administrator is told. *(source: UC-226 step 2)* Unmet until 251.1.
 - **AC-3** Given a withdrawn request, then the figures shared against it are removed from the monitor's copy. *(source: UC-226 step 3; D-18)*
 - **AC-4** Given a request for a year, then it exposes no other year. *(source: monitoring row (8); D-17)*
+- **AC-5** Given a request answered by a Basic report, when its scope is changed to Comprehensive, then the report is no longer named. *(source: OQ-12; task-247 row (2))*
+- **AC-6** Given a due date before today in Chișinău, then the ask is refused. *(source: OQ-12; task-247 row (3))*
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-225 and UC-226 · monitoring row (4)
+- 7 Dec 2026 · project owner · OQ-12 closed: a change un-names a report it no longer matches; the due date is Chișinău's · task-247 row
 
 ### FR-222 — Answer a request by naming a report
 
-**Status.** Not started — delivered none · remaining 247.1, 247.2
+**Status.** Partial — delivered 247.1 (`PUT`/`DELETE /monitoring-access/requests/{id}/named-report`, the match and the un-naming by trigger, `GET /reports/{id}/monitoring`), 247.2 (S-16's naming, S-07's notice, AC-3) · remaining 248.1 (AC-1, AC-2: the monitor's read-only entry, bounded by the named report), 249.1, 249.2 (AC-4: the figures written and removed)
 
 **Obligation.** The system shall allow a client's Organization Administrator to answer a report request by naming one report, which is all the monitor may read for that request and from which its shared figures are written, and shall say on that report's screen, while the monitor has access, that the named organization can see the report as it is filled in.
 
@@ -351,7 +356,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 |---|---|
 | **Actors** | The client's Organization Administrator names. |
 | **Traces** | UC-227 (UC-221, UC-225, UC-230, UC-234) · D-17 · FR-229 · monitoring row (8), (12) · `actors.md` MO |
-| **Surfaces** | The naming is provisional on S-16 (`design_spec.md` OQ-28); the notice is on the report screen. · S-16 · S-07 |
+| **Surfaces** | The naming is on S-16's *Monitoring access* region; the notice is a callout above S-07's step (`design_spec.md` OQ-28, closed for both 7 Dec 2026). · S-16 · S-07 |
 
 **Preconditions.** An active monitoring relationship and a report request exist against the organization (UC-227).
 
@@ -361,7 +366,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 3. Naming starts the sharing: the report's figures are written to the monitor's copy (FR-229) and the monitor may open it read-only (FR-225).
 4. The client may un-name the report, which ends the sharing for it and removes the monitor's figures (UC-227 rule; FR-229).
 5. **While the monitor has access, the client's report screen says that the named organization can see the report as it is filled in** (step 4; monitoring row (12)).
-6. Whether the named report must match the request's year and scope is **not decided** (OQ-12).
+6. **The named report answers the request**: its period's fiscal year is the request's, and its scope the requested one or wider — Comprehensive answers Basic (OQ-12, closed 7 Dec 2026; task-247 row (2)). Narrowing the report's scope below the request, deleting the report or moving its period's year un-names it.
 
 **Boundaries.** Granting the relationship is FR-218. The sharing is FR-229's. Opening is FR-225.
 
@@ -370,15 +375,17 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 - **AC-2** Given a named report of 2026, then no earlier year's report is readable by the monitor. *(source: UC-227 rule; monitoring row (8))*
 - **AC-3** Given a named report with the monitor's access active, then the report's screen says that the named organization can see it as it is filled in. *(source: FR text; UC-227 step 4; monitoring row (12))*
 - **AC-4** Given a report un-named, then the monitor can no longer read it and its figures are removed. *(source: UC-227 rule; D-18)*
+- **AC-5** Given a request for 2026, when the Administrator names a report of 2025, then the naming is refused. *(source: OQ-12; task-247 row (2))*
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-227; the notice on the report screen · monitoring row (8), (12)
+- 7 Dec 2026 · project owner · OQ-12 closed: the named report matches the year and the scope or wider; named on S-16, the notice above S-07's step · task-247 row
 
 ### FR-223 — The portfolio progress board
 
 **Status.** Not started — delivered none · remaining 250.1
 
-**Obligation.** The system shall present to the monitoring organization a board showing, for each report request, whether the client has not started, is in progress with its completion percentage, has filed, or is overdue, with the portfolio's counts, every figure on it saying whether it comes from a draft or a filed report, limited for an officer to their assigned clients.
+**Obligation.** The system shall present to the monitoring organization a board showing, for each report request, whether the client has yet to answer it, has not started, is in progress with its completion percentage, has filed, or is overdue, with the portfolio's counts, every figure on it saying whether it comes from a draft or a filed report, limited for an officer to their assigned clients.
 
 | | |
 |---|---|
@@ -389,22 +396,23 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 **Preconditions.** At least one active relationship and a request exist (UC-228).
 
 **Behaviour.**
-1. For each request the board shows **not started**, **in progress** with its completion percentage, **filed** or **overdue** (UC-228 step 2; monitoring row (4)).
+1. For each request the board shows **awaiting answer**, **not started**, **in progress** with its completion percentage, **filed** or **overdue** (UC-228 step 2; monitoring row (4)). *Awaiting answer* is a request no report is named for; past its due date in Chișinău a request not filed is *overdue*, answered or not (OQ-12, closed 7 Dec 2026; task-247 row (1), (3)).
 2. Progress is measured **against the request** — its year, scope and due date — and is **live**: a draft in progress counts (monitoring row (2)).
 3. The board shows the portfolio's counts of each state, and each figure says whether it is from a draft or from a filed report (UC-228 step 3).
-4. The completion percentage is the same roll-up FR-41 and UC-38 compute. The board reads it, with the filed mark, from the progress row the shared copy holds for each named report beside its figures (`architecture.md` OQ-63, closed 17 Nov 2026; FR-229). What a request shows before the client has named a report is **not decided** (OQ-12).
+4. The completion percentage is the same roll-up FR-41 and UC-38 compute. The board reads it, with the filed mark, from the progress row the shared copy holds for each named report beside its figures (`architecture.md` OQ-63, closed 17 Nov 2026; FR-229). Before the client names a report a request reads *awaiting answer* (OQ-12; task-247 row (1)).
 5. The board is limited for an officer by FR-214.
 
 **Boundaries.** The figures table is FR-224. The advisor's board is FR-200 and is unchanged.
 
 **Acceptance criteria.**
-- **AC-1** Given a request, then the board shows exactly one of not started, in progress with a percentage, filed or overdue. *(source: FR text; monitoring row (4))*
+- **AC-1** Given a request, then the board shows exactly one of awaiting answer, not started, in progress with a percentage, filed or overdue. *(source: FR text; monitoring row (4); OQ-12)*
 - **AC-2** Given a client whose report is a draft in progress, then it appears in progress, not absent until it is filed. *(source: monitoring row (2); UC-228 rule)*
 - **AC-3** Given an officer limited to assigned clients, then the board and its counts cover only those clients. *(source: FR-214; UC-228 rule)*
 - **AC-4** Given the board, then no query backing it selects across organizations. *(source: D-18)*
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-228 · monitoring row (1), (2), (4)
+- 7 Dec 2026 · project owner · OQ-12 closed: a fifth state, *awaiting answer*; overdue judged in Chișinău · task-247 row (1), (3)
 
 ### FR-224 — The combined figures
 

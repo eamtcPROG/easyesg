@@ -312,6 +312,16 @@ export type MonitorPerson = components['schemas']['MonitorPersonDto'];
 export type GrantMonitoringAccessRequest = components['schemas']['GrantMonitoringAccessRequestDto'];
 export type DeclineMonitoringRequestRequest = components['schemas']['DeclineMonitoringRequestRequestDto'];
 export type ReportOpening = components['schemas']['ReportOpeningDto'];
+// Report requests (task 247; FR-221, FR-222): S-46's request and the ask and change it sends, the client's request with
+// the reports that answer it and the naming it sends, and the organizations S-07 says can see a report.
+export type ReportRequest = components['schemas']['ReportRequestResponseDto'];
+export type AskForReportRequest = components['schemas']['AskForReportRequestDto'];
+export type ReportTermsRequest = components['schemas']['ReportTermsRequestDto'];
+export type ClientReportRequest = components['schemas']['ClientReportRequestDto'];
+export type ClientReport = components['schemas']['ClientReportDto'];
+export type ReportRequestNaming = components['schemas']['ReportRequestNamingDto'];
+export type NameReportRequest = components['schemas']['NameReportRequestDto'];
+export type ReportWatcher = components['schemas']['ReportWatcherDto'];
 /** One activity code the S-13 picker offers — the key stored and the words it was chosen by
  *  (FR-17, task 30.4.1). Searched server-side: the classifier is 996 entries in three languages. */
 export type NaceCodeMatch = components['schemas']['NaceCodeResponseDto'];

@@ -305,7 +305,25 @@ async function requestList<TObject>(
   const search = buildListQuery(query);
   // A path may carry a parameter of its own beside the grammar — S-16's `search` (task 203.2) — so the grammar joins it.
   const joined = search ? `${path}${path.includes('?') ? '&' : '?'}${search}` : path;
-  const sent = await send(METHOD.Get, joined, undefined, context);
+  return readList<TObject>({ sent: await send(METHOD.Get, joined, undefined, context), path });
+}
+
+/**
+ * A write answered by a list — the ask for a report, one request per company asked (task 247). The list envelope is
+ * read as a read's is; no list grammar is sent, since the route answers what it wrote rather than a page of a store.
+ */
+async function requestWrittenList<TBody, TObject>(
+  path: string,
+  body: TBody,
+): Promise<ApiOutcome<ListResult<TObject>>> {
+  return readList<TObject>({ sent: await send(METHOD.Post, path, body), path });
+}
+
+async function readList<TObject>(input: {
+  readonly sent: { response: Response } | ApiFailure;
+  readonly path: string;
+}): Promise<ApiOutcome<ListResult<TObject>>> {
+  const { sent, path } = input;
   if (!('response' in sent)) return sent;
 
   const envelope = await readBody(sent.response, path, (body) =>
@@ -331,6 +349,9 @@ export const api = {
 
   post: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<TObject>> =>
     requestObject<TObject>(METHOD.Post, path, body),
+
+  postList: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<ListResult<TObject>>> =>
+    requestWrittenList<TBody, TObject>(path, body),
 
   patch: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<TObject>> =>
     requestObject<TObject>(METHOD.Patch, path, body),

@@ -36,6 +36,7 @@ import {
   accessPanelHref,
   readAccessPanel,
   readRelationship,
+  readRequest,
   readClientsPerson,
   readRemindPerson,
   type AccessPanel,
@@ -118,6 +119,8 @@ interface AccessContextValue extends AccessState {
    * organization's review or revocation (task 246) — from its entry's control; `null` unless one of those is open.
    */
   readonly relationship: string | null;
+  /** The report request a naming dialogue is about (task 247); `null` unless one of those is open. */
+  readonly request: string | null;
   /** True while a navigation this screen started is in flight. */
   readonly navigating: boolean;
   readonly setView: (next: Partial<AccessView>) => void;
@@ -157,6 +160,8 @@ interface AccessContextValue extends AccessState {
   readonly openAdvisor: (input: { readonly panel: AdvisorPanel; readonly relationship?: string }) => void;
   /** A monitoring organization's entry opens its review or revocation with the relationship (task 246). */
   readonly openMonitor: (input: { readonly panel: MonitorPanel; readonly relationship: string }) => void;
+  /** One of its open report requests opens the naming, or the end of a naming, with the request (task 247). */
+  readonly openNaming: (input: { readonly panel: NamingPanel; readonly request: string }) => void;
   readonly closePanel: () => void;
 }
 
@@ -169,6 +174,9 @@ type AdvisorPanel =
 
 /** The dialogues the *Monitoring access* region opens (task 246). */
 type MonitorPanel = typeof ACCESS_PANEL.MONITOR_REVIEW | typeof ACCESS_PANEL.MONITOR_REVOKE;
+
+/** The dialogues a monitor's report request opens (task 247). */
+type NamingPanel = typeof ACCESS_PANEL.MONITOR_NAME | typeof ACCESS_PANEL.MONITOR_UNNAME;
 
 const AccessContext = createContext<AccessContextValue | null>(null);
 
@@ -212,6 +220,7 @@ export function AccessProvider({
   const remindPerson = readRemindPerson(address);
   const clientsPerson = readClientsPerson(address);
   const relationship = readRelationship(address);
+  const request = readRequest(address);
   const [state, dispatch] = useReducer(accessReducer, panel, (open) => ({
     ...INITIAL_ACCESS_STATE,
     panel: open,
@@ -308,6 +317,10 @@ export function AccessProvider({
     ({ panel: monitorPanel, relationship: id }) => showPanel({ panel: monitorPanel, relationship: id }),
     [],
   );
+  const openNaming = useCallback<AccessContextValue['openNaming']>(
+    ({ panel: namingPanel, request: id }) => showPanel({ panel: namingPanel, request: id }),
+    [],
+  );
   const closePanel = useCallback(() => showPanel({ panel: null }), []);
 
   const value = useMemo<AccessContextValue>(
@@ -321,6 +334,7 @@ export function AccessProvider({
       remindPerson,
       clientsPerson,
       relationship,
+      request,
       navigating,
       setView,
       perform,
@@ -333,6 +347,7 @@ export function AccessProvider({
       openClients,
       openAdvisor,
       openMonitor,
+      openNaming,
       closePanel,
     }),
     [
@@ -345,6 +360,7 @@ export function AccessProvider({
       remindPerson,
       clientsPerson,
       relationship,
+      request,
       navigating,
       setView,
       perform,
@@ -357,6 +373,7 @@ export function AccessProvider({
       openClients,
       openAdvisor,
       openMonitor,
+      openNaming,
       closePanel,
     ],
   );
@@ -373,6 +390,7 @@ function showPanel(input: {
   readonly panel: AccessPanel | null;
   readonly person?: string | null;
   readonly relationship?: string | null;
+  readonly request?: string | null;
 }): void {
   const { pathname, search } = window.location;
   const next = accessPanelHref({ pathname, search, ...input });

@@ -51,9 +51,12 @@ describe('workspaceSectionsFor', () => {
     // Task 245.3 (§12.5.6's task-245 row (9)): *Clients* is S-44, and S-45 beneath it marks it current.
     const sections = workspaceSectionsFor({ administers: true, organizationType: 'monitor' });
 
-    expect(sections.map((section) => section.key)).toEqual(['clients', 'organization', 'users']);
+    expect(sections.map((section) => section.key)).toEqual(['clients', 'requests', 'organization', 'users']);
     expect(sections[0]?.href).toBe('/monitor/clients');
     expect(currentSectionKey(sections, '/monitor/clients/add')).toBe('clients');
+    // Task 247.2 (§12.5.6's task-247 row (4)): S-46 is *Requests*, after *Clients*.
+    expect(sections[1]?.href).toBe('/monitor/requests');
+    expect(currentSectionKey(sections, '/monitor/requests')).toBe('requests');
   });
 
   it('leaves an officer the roster, which is theirs too, and locks the organization and its people', () => {

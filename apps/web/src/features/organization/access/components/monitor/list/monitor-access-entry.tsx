@@ -6,6 +6,7 @@ import { relationshipToneOf } from '../../../tools/advisor-access';
 import { MONITOR_ACCESS_MESSAGES } from '../shared/monitor-access-messages';
 import styles from '../../styles/access.module.css';
 import { MonitorEntryActions } from './monitor-entry-actions';
+import { MonitorRequestItem } from './monitor-request-item';
 
 /**
  * One monitoring organization on S-16's *Monitoring access* (task 246.2; FR-220 behaviour 2): who there asked and when,
@@ -13,8 +14,9 @@ import { MonitorEntryActions } from './monitor-entry-actions';
  * officers able to open it today** (the monitor's administrators and each officer whose limit names this organization
  * or who has none, read inside the monitor's query), a decline its day and the reason the organization kept.
  *
- * **The report reads *none named yet* in this task**: the client names one when the monitor asks for a report (FR-222,
- * task 247), and until then granted access opens nothing (`architecture.md` §12.5.6's task-246 row (3)).
+ * **Since task 247 granted access lists the organization's open report requests** (FR-222), each with the report named
+ * in answer or *awaiting your answer*; until a report is named, granted access opens nothing (`architecture.md`
+ * §12.5.6's task-246 row (3), task-247 row (4)).
  */
 export async function MonitorAccessEntry({ entry }: { readonly entry: MonitoringAccessEntry }) {
   const [t, format] = await Promise.all([getTranslations(MONITOR_ACCESS_MESSAGES), getFormatter()]);
@@ -34,7 +36,17 @@ export async function MonitorAccessEntry({ entry }: { readonly entry: Monitoring
       {entry.state === RELATIONSHIP_STATE.ACTIVE ? (
         <dl className={styles.grantFacts}>
           <dt>{t('report')}</dt>
-          <dd>{t('reportNone')}</dd>
+          <dd>
+            {entry.requests.length === 0 ? (
+              t('reportNone')
+            ) : (
+              <ul className={styles.requests}>
+                {entry.requests.map((request) => (
+                  <MonitorRequestItem key={request.id} request={request} monitorName={entry.monitorName} />
+                ))}
+              </ul>
+            )}
+          </dd>
           <dt>{t('lastDay')}</dt>
           <dd>{entry.expiresOn === null ? t('noEnd') : format.dateTime(calendarDay(entry.expiresOn), 'calendar')}</dd>
           <dt>{t('openers')}</dt>

@@ -12,6 +12,11 @@ import type { MonitorClientKey, MonitorRequestStore } from '../interfaces/monito
 import type { OfficerLimitStore } from '../interfaces/officer-limit-store.interface';
 import type { MonitorRelationship, OfficerLimit } from '../models/monitor-relationship.model';
 import type { MonitorSide, MonitoringAccess } from '../models/monitoring-access.model';
+import { REPORT_SCOPE } from '@api/modules/core/disclosure/models/report.model';
+import { ReportRequestOpenError } from '../errors/monitor.errors';
+import type { ClientReportRequestStore } from '../interfaces/client-report-request-store.interface';
+import type { ReportRequestStore, RequestTerms } from '../interfaces/report-request-store.interface';
+import type { ClientReport, ReportRequest } from '../models/report-request.model';
 
 /**
  * In-memory doubles for the monitoring use-case specs (tasks 245, 246) — no database, no container. Which rows a statement
@@ -21,13 +26,16 @@ import type { MonitorSide, MonitoringAccess } from '../models/monitoring-access.
 export const MONITOR_ID = '00000000-0000-0000-0000-0000000000b1';
 export const CLIENT_ID = '00000000-0000-0000-0000-00000000c001';
 
+/** The fake client's name, as the relationship and its reports carry it. */
+const CLIENT_NAME = 'Fabrica de Cașcaval';
+
 /** When each fake relationship was asked for, and last changed. */
 const REQUESTED_AT = '2026-12-01T09:00:00.000Z';
 
 export const aMonitorRelationship = (overrides: Partial<MonitorRelationship> = {}): MonitorRelationship => ({
   id: 'relationship-1',
   clientOrganizationId: CLIENT_ID,
-  clientName: 'Fabrica de Cașcaval',
+  clientName: CLIENT_NAME,
   invitedEmail: null,
   state: RELATIONSHIP_STATE.PENDING,
   expiresOn: null,
@@ -252,4 +260,125 @@ export class FakeMonitorWorld {
       return Promise.resolve(input.withOpeners ? side : { ...side, openers: [] });
     },
   };
+}
+
+/** A report request, open, from `MONITOR_ID` to `CLIENT_ID` for 2026 at Basic scope, unless overridden (task 247.1). */
+export const aReportRequest = (overrides: Partial<ReportRequest> = {}): ReportRequest => ({
+  id: 'request-1',
+  monitorOrganizationId: MONITOR_ID,
+  relationshipId: 'relationship-1',
+  clientOrganizationId: CLIENT_ID,
+  clientName: CLIENT_NAME,
+  fiscalYear: 2026,
+  scope: REPORT_SCOPE.BASIC,
+  dueDate: { date: '2027-04-30', timezone: 'Europe/Chisinau' },
+  requestedBy: '00000000-0000-0000-0000-0000000000a9',
+  requestedAt: new Date(REQUESTED_AT),
+  named: null,
+  withdrawnAt: null,
+  relationship: { state: RELATIONSHIP_STATE.ACTIVE, expiresOn: null },
+  ...overrides,
+});
+
+/** One of the client's reports, of 2026 at Basic scope, unless overridden. */
+export const aClientReport = (overrides: Partial<ClientReport> = {}): ClientReport => ({
+  reportId: 'report-2026',
+  entityName: CLIENT_NAME,
+  fiscalYear: 2026,
+  scope: REPORT_SCOPE.BASIC,
+  ...overrides,
+});
+
+/**
+ * `REPORT_REQUEST_STORE` over rows in memory: `create` refuses the whole ask where any relationship already holds an
+ * open request for the year, as the partial unique index does, and `change` clears the naming only where told to.
+ */
+export class FakeReportRequestStore implements ReportRequestStore {
+  constructor(public rows: ReportRequest[] = []) {}
+
+  list(): Promise<readonly ReportRequest[]> {
+    return Promise.resolve(this.rows.filter((row) => row.withdrawnAt === null));
+  }
+
+  lockMonitors(input: { readonly id: string }): Promise<ReportRequest | null> {
+    return Promise.resolve(this.rows.find((row) => row.id === input.id && row.monitorOrganizationId === MONITOR_ID) ?? null);
+  }
+
+  private openFor(relationshipId: string, fiscalYear: number, except?: string): boolean {
+    return this.rows.some(
+      (row) => row.relationshipId === relationshipId && row.fiscalYear === fiscalYear && row.withdrawnAt === null && row.id !== except,
+    );
+  }
+
+  create(input: Parameters<ReportRequestStore['create']>[0]): Promise<readonly ReportRequest[]> {
+    if (input.relationships.some((asked) => this.openFor(asked.relationshipId, input.terms.fiscalYear))) {
+      return Promise.reject(new ReportRequestOpenError());
+    }
+    const created = input.relationships.map((asked, index) =>
+      aReportRequest({
+        id: `request-${this.rows.length + index + 1}`,
+        relationshipId: asked.relationshipId,
+        clientOrganizationId: asked.clientOrganizationId,
+        ...input.terms,
+      }),
+    );
+    this.rows.push(...created);
+    return Promise.resolve(created);
+  }
+
+  change(input: { readonly id: string; readonly terms: RequestTerms; readonly keepNaming: boolean }): Promise<ReportRequest> {
+    const index = this.rows.findIndex((row) => row.id === input.id);
+    if (this.openFor(this.rows[index].relationshipId, input.terms.fiscalYear, input.id)) {
+      return Promise.reject(new ReportRequestOpenError());
+    }
+    this.rows[index] = { ...this.rows[index], ...input.terms, named: input.keepNaming ? this.rows[index].named : null };
+    return Promise.resolve(this.rows[index]);
+  }
+
+  withdraw(input: { readonly id: string }): Promise<ReportRequest> {
+    const index = this.rows.findIndex((row) => row.id === input.id);
+    this.rows[index] = { ...this.rows[index], withdrawnAt: new Date(REQUESTED_AT), named: null };
+    return Promise.resolve(this.rows[index]);
+  }
+}
+
+/** `CLIENT_REPORT_REQUEST_STORE` over rows in memory, the client being `CLIENT_ID`. */
+export class FakeClientReportRequestStore implements ClientReportRequestStore {
+  constructor(
+    public rows: ReportRequest[] = [aReportRequest()],
+    public clientReports: ClientReport[] = [aClientReport()],
+  ) {}
+
+  listClient(): Promise<readonly ReportRequest[]> {
+    return Promise.resolve(this.rows.filter((row) => row.clientOrganizationId === CLIENT_ID && row.withdrawnAt === null));
+  }
+
+  lockClients(input: { readonly id: string }): Promise<ReportRequest | null> {
+    return Promise.resolve(this.rows.find((row) => row.id === input.id && row.clientOrganizationId === CLIENT_ID) ?? null);
+  }
+
+  reports(): Promise<readonly ClientReport[]> {
+    return Promise.resolve(this.clientReports);
+  }
+
+  name(input: { readonly id: string; readonly report: ClientReport }): Promise<ReportRequest> {
+    const index = this.rows.findIndex((row) => row.id === input.id);
+    this.rows[index] = {
+      ...this.rows[index],
+      named: { reportId: input.report.reportId, scope: input.report.scope, namedAt: new Date(REQUESTED_AT) },
+    };
+    return Promise.resolve(this.rows[index]);
+  }
+
+  unname(input: { readonly id: string }): Promise<ReportRequest> {
+    const index = this.rows.findIndex((row) => row.id === input.id);
+    this.rows[index] = { ...this.rows[index], named: null };
+    return Promise.resolve(this.rows[index]);
+  }
+
+  naming(input: { readonly reportId: string }): Promise<readonly ReportRequest[]> {
+    return Promise.resolve(
+      this.rows.filter((row) => row.named?.reportId === input.reportId && row.withdrawnAt === null),
+    );
+  }
 }

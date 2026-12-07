@@ -696,7 +696,13 @@
       "limit_administrator": "Această persoană administrează organizația și vede deja toți clienții, așa că nu s-a stabilit nicio limită. Alegeți un coleg fără rolul de administrator.",
       "limit_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu organizația dumneavoastră, așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali.",
       "expiry_before_today": "Ultima zi aleasă a trecut deja, așa că accesul nu a fost acordat. Alegeți ziua de azi sau o zi ulterioară ori lăsați data de încheiere goală.",
-      "grant_invalid": "Data de încheiere aleasă nu este o zi reală, așa că accesul nu a fost acordat. Alegeți din nou data sau lăsați-o goală."
+      "grant_invalid": "Data de încheiere aleasă nu este o zi reală, așa că accesul nu a fost acordat. Alegeți din nou data sau lăsați-o goală.",
+      "report_request_not_found": "Această solicitare de raport nu mai este deschisă — a fost retrasă sau accesul în baza căruia a fost făcută s-a încheiat —, așa că nu s-a schimbat nimic. Reîncărcați pagina pentru a vedea solicitările deschise.",
+      "report_request_open": "Una dintre companiile alese are deja o solicitare deschisă pentru acel an, așa că nu a fost trimisă nicio solicitare. Modificați solicitarea existentă sau scoateți compania din listă.",
+      "due_before_today": "Termenul ales a trecut deja, așa că solicitarea nu a fost salvată. Alegeți ziua de azi sau o zi ulterioară.",
+      "due_invalid": "Termenul ales nu este o zi reală, așa că solicitarea nu a fost salvată. Alegeți data din nou.",
+      "named_report_not_found": "Acest raport nu aparține organizației dvs. sau a fost șters, așa că nu s-a partajat nimic. Alegeți din nou un raport din listă.",
+      "report_not_answering": "Acest raport este pentru alt an sau cuprinde mai puțin decât s-a cerut, așa că nu a fost partajat. Alegeți un raport pentru anul cerut, cu modulul cerut sau mai larg."
     }
   },
   "notification": {

@@ -106,3 +106,66 @@ export class MonitorGrantInvalidError extends DomainError {
     super('core.monitor.grant_invalid');
   }
 }
+
+/**
+ * No open report request by that id on this side (task 247.1) — not the organization's, withdrawn, or its relationship
+ * no longer active (`architecture.md` §12.5.6's task-247 row (c)); *not yours* and *not there* are one answer.
+ */
+export class ReportRequestNotFoundError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.NotFound;
+  readonly status = 404;
+
+  constructor() {
+    super('core.monitor.report_request_not_found');
+  }
+}
+
+/** A client asked already has an open request for that year (row (b)) — 409, nothing recorded. */
+export class ReportRequestOpenError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('core.monitor.report_request_open');
+  }
+}
+
+/** A due date before today in Chișinău (OQ-12; row (3)) — 400, nothing recorded. */
+export class ReportRequestDueBeforeTodayError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('core.monitor.due_before_today');
+  }
+}
+
+/** A due date that is not a real day — 400, nothing recorded. */
+export class ReportRequestDueInvalidError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('core.monitor.due_invalid');
+  }
+}
+
+/** A report the client named that is none of its own, or has been deleted — 404, nothing named. */
+export class NamedReportNotFoundError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.NotFound;
+  readonly status = 404;
+
+  constructor() {
+    super('core.monitor.named_report_not_found');
+  }
+}
+
+/** A report of another year, or of a narrower scope than asked (OQ-12; row (2)) — 409, nothing named. */
+export class NamedReportNotAnsweringError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('core.monitor.report_not_answering');
+  }
+}

@@ -1,5 +1,6 @@
 import type { LegalDate } from '@api/contracts/types/time';
 import type { RelationshipState } from '@api/modules/core/advisor/models/advisor-relationship.model';
+import type { ClientReportRequest } from './report-request.model';
 
 /**
  * The client's half of a monitoring relationship (task 246.1; FR-218 … FR-220; UC-221 … UC-224; `architecture.md`
@@ -45,6 +46,8 @@ export interface MonitorSide {
 export interface MonitoringAccessEntry {
   readonly access: MonitoringAccess;
   readonly monitor: MonitorSide;
+  /** Its open report requests, each with the reports that answer it (task 247.2) — empty unless access is granted. */
+  readonly requests: readonly ClientReportRequest[];
 }
 
 /**

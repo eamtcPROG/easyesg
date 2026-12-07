@@ -696,7 +696,13 @@
       "limit_administrator": "This person administers your organization and already sees every client, so no limit was set. Choose a colleague without the administrator role.",
       "limit_invalid": "One of the clients you chose has no waiting or granted request with your organization, so the list was not saved. Choose only from your current clients.",
       "expiry_before_today": "The last day you chose has already passed, so access was not granted. Choose today or a later day, or leave the end date empty.",
-      "grant_invalid": "The end date you chose is not a real day, so access was not granted. Choose the date again, or leave it empty."
+      "grant_invalid": "The end date you chose is not a real day, so access was not granted. Choose the date again, or leave it empty.",
+      "report_request_not_found": "That report request is no longer open — it was withdrawn, or the access it was asked under has ended — so nothing was changed. Reload the page to see the requests that are open.",
+      "report_request_open": "One of the companies you chose already has an open request for that year, so no request was sent. Change that request instead, or leave the company out.",
+      "due_before_today": "The due date you chose has already passed, so the request was not saved. Choose today or a later day.",
+      "due_invalid": "The due date you chose is not a real day, so the request was not saved. Choose the date again.",
+      "named_report_not_found": "That report is not one of your organization's, or it has been deleted, so nothing was shared. Choose a report from the list again.",
+      "report_not_answering": "That report is of another year, or covers less than was asked, so it was not shared. Choose a report of the year asked, at the scope asked or wider."
     }
   },
   "notification": {

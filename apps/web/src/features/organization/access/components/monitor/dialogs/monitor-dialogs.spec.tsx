@@ -1,5 +1,5 @@
 import { DEFAULT_PAGE_SIZE } from '@easyesg/ui';
-import { RELATIONSHIP_STATE, type MonitoringAccessEntry } from '@easyesg/contracts';
+import { RELATIONSHIP_STATE, type ClientReportRequest, type MonitoringAccessEntry } from '@easyesg/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
@@ -12,7 +12,9 @@ import { usageRegion } from '@/lib/usage-region';
 import {
   declineMonitoringRequestAction,
   grantMonitoringAccessAction,
+  nameReportAction,
   revokeMonitoringAccessAction,
+  unnameReportAction,
 } from '../../../actions/actions';
 import type { AccessActionResult } from '../../../actions/action-results';
 import { DEFAULT_ACCESS_VIEW, type AccessPage } from '../../../tools/access';
@@ -31,6 +33,8 @@ vi.mock('../../../actions/actions', () => ({
   grantMonitoringAccessAction: vi.fn(),
   declineMonitoringRequestAction: vi.fn(),
   revokeMonitoringAccessAction: vi.fn(),
+  nameReportAction: vi.fn(),
+  unnameReportAction: vi.fn(),
 }));
 
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
@@ -46,7 +50,13 @@ const at = (query: string) => {
 const OK: AccessActionResult = { status: API_OUTCOME.Ok, value: null, messages: [] };
 
 beforeEach(() => {
-  for (const action of [grantMonitoringAccessAction, declineMonitoringRequestAction, revokeMonitoringAccessAction]) {
+  for (const action of [
+    grantMonitoringAccessAction,
+    declineMonitoringRequestAction,
+    revokeMonitoringAccessAction,
+    nameReportAction,
+    unnameReportAction,
+  ]) {
     vi.mocked(action).mockReset();
   }
 });
@@ -62,6 +72,7 @@ const entry = (overrides: Partial<MonitoringAccessEntry>): MonitoringAccessEntry
   monitorName: 'Banca Verde',
   requester: { displayName: 'Ion Rusu', email: 'ion@banca.md' },
   openers: [],
+  requests: [],
   ...overrides,
 });
 
@@ -189,5 +200,73 @@ describe('MonitorDialogs — the revocation (task 246.2; UC-223)', () => {
 
     expect(screen.getByText(words.revoke.gone)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: words.revoke.confirm })).toBeNull();
+  });
+});
+
+describe('MonitorDialogs — the report named in answer (task 247.2; UC-227)', () => {
+  const report = { reportId: 'report-2026', entityName: 'Livada de Aur', fiscalYear: 2026, scope: 'basic' } as const;
+  const asked = (overrides: Partial<ClientReportRequest>): ClientReportRequest => ({
+    id: 'request-1',
+    fiscalYear: 2026,
+    scope: 'basic',
+    dueDate: { date: '2027-04-30', timezone: 'Europe/Chisinau' },
+    requestedAt: Date.UTC(2026, 11, 1),
+    namedReportId: null,
+    namedAt: null,
+    namedReport: null,
+    answering: [report],
+    ...overrides,
+  });
+  const granted = (request: ClientReportRequest) => entry({ state: RELATIONSHIP_STATE.ACTIVE, requests: [request] });
+
+  it('says what naming means, and names again the report already named when confirmed', async () => {
+    vi.mocked(nameReportAction).mockResolvedValue(OK);
+    at('panel=monitor-name&request=request-1');
+    open([granted(asked({ namedReportId: report.reportId, namedAt: 1, namedReport: report }))]);
+
+    expect(screen.getByRole('dialog', { name: named(words.nameDialog.heading) })).toBeInTheDocument();
+    expect(screen.getByText(named(words.nameDialog.visible))).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: words.nameDialog.submit }));
+
+    expect(nameReportAction).toHaveBeenCalledWith({ requestId: 'request-1', reportId: 'report-2026' });
+    expect(await screen.findByText(named(words.done.named))).toBeInTheDocument();
+  });
+
+  it('refuses to send with no report chosen, saying why', async () => {
+    at('panel=monitor-name&request=request-1');
+    open([granted(asked({}))]);
+
+    await userEvent.click(screen.getByRole('button', { name: words.nameDialog.submit }));
+
+    expect((await screen.findAllByText(words.nameDialog.required)).length).toBeGreaterThan(0);
+    expect(nameReportAction).not.toHaveBeenCalled();
+  });
+
+  it('says how to make a report where none answers, and offers nothing to send', () => {
+    at('panel=monitor-name&request=request-1');
+    open([granted(asked({ answering: [] }))]);
+
+    expect(screen.getByText(words.nameDialog.noneAnswering.replace('{year}', '2026'))).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: words.nameDialog.submit })).toBeNull();
+  });
+
+  it('ends the sharing on confirmation, the request staying open', async () => {
+    vi.mocked(unnameReportAction).mockResolvedValue(OK);
+    at('panel=monitor-unname&request=request-1');
+    open([granted(asked({ namedReportId: report.reportId, namedAt: 1, namedReport: report }))]);
+
+    expect(screen.getByText(words.unname.retained)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: words.unname.confirm }));
+
+    expect(unnameReportAction).toHaveBeenCalledWith({ requestId: 'request-1' });
+    expect(await screen.findByText(named(words.done.unnamed))).toBeInTheDocument();
+  });
+
+  it('says a request no longer open has moved on, rather than offering a naming', () => {
+    at('panel=monitor-name&request=request-gone');
+    open([granted(asked({}))]);
+
+    expect(screen.getByText(words.nameDialog.gone)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: words.nameDialog.submit })).toBeNull();
   });
 });

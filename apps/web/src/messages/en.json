@@ -64,6 +64,7 @@
       "entities": "Entities",
       "clients": "Clients",
       "board": "Client board",
+      "requests": "Requests",
       "organization": "Organisation",
       "users": "Users & access",
       "lockedNote": "(organisation administrators only)"
@@ -1798,8 +1799,8 @@
         },
         "asked": "Asked by {person} on {date}",
         "askedUnknown": "Asked on {date}",
-        "report": "Report it may read",
-        "reportNone": "None named yet. When the organisation asks for a report, you choose which one it may read.",
+        "report": "Reports asked for",
+        "reportNone": "None asked for yet. When the organisation asks for a report, you choose which one it may read.",
         "lastDay": "Last day",
         "noEnd": "No end date",
         "openers": "Can open it now",
@@ -1833,7 +1834,11 @@
           "declined": "The request from {monitor} was declined",
           "declinedBody": "The organisation sees that the request was declined, and may ask again later.",
           "revoked": "Access for {monitor} was revoked",
-          "revokedBody": "The organisation is refused from its next request. The record of who opened your report stays."
+          "revokedBody": "The organisation is refused from its next request. The record of who opened your report stays.",
+          "named": "The report for {monitor} is named",
+          "namedBody": "{monitor} can read it as it is filled in, while its access lasts. Whoever fills it in sees this above each step.",
+          "unnamed": "The report is no longer shared with {monitor}",
+          "unnamedBody": "The request stays open, awaiting a report."
         },
         "review": {
           "heading": "Request from {monitor}",
@@ -1867,6 +1872,43 @@
           "unknownPerson": "An account that no longer exists",
           "reportName": "the {entity} report for {year}",
           "reportGone": "a report since deleted"
+        },
+        "requests": {
+          "asked": "The {year} report · {scope}",
+          "due": "Due by {date}",
+          "awaiting": "Awaiting your answer",
+          "named": "You named: {entity}, {year} · {scope}",
+          "scope": {
+            "basic": "Basic Module",
+            "basic_and_comprehensive": "Basic and Comprehensive Modules"
+          },
+          "name": "Name a report…",
+          "rename": "Name another report…",
+          "unname": "Stop sharing this report…",
+          "menu": "More for {monitor}’s {year} request"
+        },
+        "nameDialog": {
+          "heading": "The report for {monitor}",
+          "headingAnyone": "The report asked for",
+          "intro": "{monitor} asked for your {year} report, {scope}, by {date}.",
+          "visible": "{monitor} can read the report you name as it is being filled in, unfinished answers included, while its access lasts or until you stop sharing it. It cannot change, file or export anything.",
+          "report": "Report",
+          "reportHelp": "Your {year} reports covering at least the modules asked for.",
+          "placeholder": "Choose a report",
+          "required": "No report is chosen, so nothing can be shared. Choose the report that answers the request.",
+          "option": "{entity} · {year} · {scope}",
+          "noneAnswering": "You have no {year} report covering the modules asked for yet. Open one on the Reports page, then come back here to name it.",
+          "cancel": "Cancel",
+          "submit": "Name this report",
+          "gone": "This request is no longer open. The organisation may have withdrawn it, or its access has ended. Close this window to see the list as it is now."
+        },
+        "unname": {
+          "title": "Stop sharing the report?",
+          "object": "{entity}, {year}",
+          "consequence": "{monitor} can no longer read this report from its next request.",
+          "retained": "The request stays open, and you can name another report at any time.",
+          "confirm": "Stop sharing",
+          "cancel": "Keep sharing"
         }
       },
       "officerDialog": {
@@ -2255,6 +2297,10 @@
         },
         "unnamedDriver": "another question",
         "unnamedFields": "a further question"
+      },
+      "monitoring": {
+        "title": "{count, plural, one {An organization follows this report} other {# organizations follow this report}}",
+        "body": "{names} can read this report as you fill it in, unfinished answers included. Your organization’s administrator can stop this on the access page."
       }
     },
     "calculator": {
@@ -4049,6 +4095,112 @@
       "permission": {
         "title": "Only the organization’s administrator adds clients",
         "body": "Clients are added by your organization’s administrator. Ask them to do it; once the company grants access, you see it on your client list."
+      }
+    },
+    "requests": {
+      "title": "Report requests",
+      "lede": "The reports you have asked of the companies you follow, and whether each has chosen the report that answers.",
+      "loading": "Loading the requests…",
+      "searchLabel": "Search by client name",
+      "caption": "Your organization’s report requests",
+      "ask": "Ask for a report",
+      "filter": {
+        "answer": "Answer",
+        "any": "All requests",
+        "awaiting": "Not answered yet",
+        "named": "Report chosen"
+      },
+      "columns": {
+        "client": "Client",
+        "year": "Year",
+        "scope": "Contents",
+        "due": "Due",
+        "answer": "Answer",
+        "actions": "Actions"
+      },
+      "answer": {
+        "awaiting": "Awaiting an answer",
+        "named": "Report chosen by the company"
+      },
+      "scope": {
+        "basic": "Basic Module",
+        "basic_and_comprehensive": "Basic and Comprehensive Modules"
+      },
+      "menu": "Actions for the request to {client} for {year}",
+      "terms": {
+        "year": "Reporting year",
+        "yearHelp": "The financial year of the report you ask for, for example 2026.",
+        "yearRequired": "Enter the reporting year. Without it the company cannot tell which report to choose. Write the year in four digits.",
+        "yearInvalid": "The year must be four digits. As it is, the request cannot be sent. Write, for example, 2026.",
+        "scope": "Report contents",
+        "scopeHelp": "A fuller report also answers a request for the Basic Module.",
+        "scopePlaceholder": "Choose the contents",
+        "scopeRequired": "Choose the report’s contents. Without them the company cannot tell which report answers. Choose one of the options.",
+        "due": "Due",
+        "dueHelp": "The day you expect the report by, in Chișinău time. It cannot be in the past.",
+        "dueRequired": "Choose the due date. Without it the request cannot be sent. Choose the day you expect the report by."
+      },
+      "askDialog": {
+        "heading": "Ask for a report",
+        "intro": "Each company you choose receives a request for the same year, contents and due date. It decides which report it shows you.",
+        "clients": "Companies to ask",
+        "clientsRequired": "Choose at least one company. Without one the request has nobody to go to. Tick the companies you are asking.",
+        "cancel": "Cancel",
+        "submit": "Send the request",
+        "done": "{count, plural, one {The request was sent} other {The # requests were sent}}",
+        "doneBody": "The companies see it on their organization’s access page and choose there the report that answers."
+      },
+      "change": {
+        "item": "Change the request",
+        "heading": "Change the request to {client}",
+        "intro": "{client} sees the request as you leave it here.",
+        "introNamed": "{client} has already chosen a report. If it no longer answers the changed request, it stops being shown to you and the company chooses another.",
+        "cancel": "Cancel",
+        "submit": "Save the change",
+        "done": "The request to {client} was changed",
+        "doneBody": "The company sees the new year, contents and due date."
+      },
+      "withdraw": {
+        "item": "Withdraw the request",
+        "title": "Withdraw the request?",
+        "object": "{client} · {year}",
+        "consequence": "{client} no longer has your request for a report for this year.",
+        "consequenceNamed": "{client} no longer has your request, and the report it chose stops being shown to you.",
+        "retained": "The access the company granted stays. You can ask for a report for the same year again.",
+        "confirm": "Withdraw the request",
+        "cancel": "Keep the request",
+        "done": "The request to {client} for {year} was withdrawn",
+        "doneBody": "The company no longer sees the request."
+      },
+      "gone": {
+        "title": "The request is no longer here",
+        "body": "This request was withdrawn, or the company’s access ended, since you opened the page. Close this window to see the requests as they are now."
+      },
+      "empty": {
+        "firstUse": {
+          "title": "No requests yet",
+          "body": "A request tells a company which report you expect from it and by when. The company chooses the report that answers."
+        },
+        "noClients": {
+          "title": "No company to ask yet",
+          "body": "A report can be asked only of a company that has granted you access. Add a client, or wait for one to answer.",
+          "action": "Go to clients"
+        },
+        "filtered": {
+          "title": "No request matches",
+          "body": "There are requests, but none matches this search and answer. Clear them to see every request.",
+          "action": "Clear the filters"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "This organization does not ask for reports",
+          "body": "Report requests are for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+        },
+        "unreachable": {
+          "title": "The requests could not be loaded",
+          "body": "We could not reach easyESG, so your requests are not shown. Reload the page in a few minutes."
+        }
       }
     }
   }

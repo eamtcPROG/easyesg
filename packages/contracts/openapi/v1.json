@@ -6679,6 +6679,252 @@
         ]
       }
     },
+    "/api/v1/monitor/requests": {
+      "get": {
+        "description": "Each request not withdrawn, of a company whose access is active today, soonest due first — an officer reads those of their assigned companies. Whether the company has named a report in answer, and when; nothing of the report.",
+        "operationId": "MonitorRequestsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The open requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ReportRequestResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is not a monitoring organization (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The organization’s open report requests",
+        "tags": [
+          "core"
+        ]
+      },
+      "post": {
+        "description": "One request per company named, each for the year, the scope and the due date given, all recorded or none. A company is asked only while its access is active.",
+        "operationId": "MonitorRequestsController_ask",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AskForReportRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The requests recorded, soonest due first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ReportRequestResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A due date that is not a real day, or before today in Chișinău (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The organization is not a monitoring organization (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "A company the organization follows under no such relationship, or one the officer is not assigned (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "A company’s access is not active, or it already has an open request for that year (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Ask companies for their report",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitor/requests/{requestId}/change": {
+      "post": {
+        "description": "Replaces the year, the scope and the due date. A report named in answer that no longer answers — another year, or a narrower scope — stops being named; a new due date alone never does.",
+        "operationId": "MonitorRequestsController_change",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportTermsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request as now set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/ReportRequestResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A due date that is not a real day, or before today in Chișinău (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The organization is not a monitoring organization (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No open request of the organization’s has that id, or the officer is not assigned its company (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The company already has an open request for the new year (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Change what a request asks",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitor/requests/{requestId}/withdraw": {
+      "post": {
+        "description": "The request closes, and a report named in answer stops being named. The company may be asked again.",
+        "operationId": "MonitorRequestsController_withdraw",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Withdrawn.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/ReportRequestResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is not a monitoring organization (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No open request of the organization’s has that id, or the officer is not assigned its company (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Withdraw a request",
+        "tags": [
+          "core"
+        ]
+      }
+    },
     "/api/v1/monitoring-access": {
       "get": {
         "description": "Waiting requests, then granted access, then declined requests — newest first within each — with the monitoring organization’s name, who asked, and for granted access the people able to open the report.",
@@ -6979,6 +7225,167 @@
           }
         },
         "summary": "Revoke a monitoring organization’s access",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitoring-access/requests/{requestId}/named-report": {
+      "put": {
+        "description": "One of the company’s reports, of the year asked and the scope asked or wider, replacing any named before. The organization that asked may follow it as it is filled in, while its access lasts.",
+        "operationId": "MonitoringAccessController_name",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NameReportRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Named.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/ReportRequestNamingDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No open request to the company has that id, or it holds no such report (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The report is of another year, or narrower than the scope asked (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Name the report that answers a request",
+        "tags": [
+          "core"
+        ]
+      },
+      "delete": {
+        "description": "The request stays open, awaiting an answer; the organization that asked no longer follows the report.",
+        "operationId": "MonitoringAccessController_unname",
+        "parameters": [
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "No report is named.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/ReportRequestNamingDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No open request to the company has that id (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Stop sharing the report named in answer",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/reports/{id}/monitoring": {
+      "get": {
+        "description": "Each monitoring organization whose open request the company answered with this report, while its access is active, A to Z. None, for a report named in answer to no request.",
+        "operationId": "ReportWatchersController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The organizations, by name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ReportWatcherDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "The organizations able to see the report as it is filled in",
         "tags": [
           "core"
         ]
@@ -20113,6 +20520,138 @@
           "clientOrganizationIds"
         ]
       },
+      "ReportRequestResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "relationshipId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The relationship the request was asked under."
+          },
+          "clientOrganizationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The company asked."
+          },
+          "clientName": {
+            "type": "string",
+            "description": "The company’s name as the relationship holds it."
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "basic_and_comprehensive"
+            ]
+          },
+          "dueDate": {
+            "description": "The day the report is due, in Chișinău.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "requestedAt": {
+            "type": "integer",
+            "description": "When it was asked — epoch milliseconds."
+          },
+          "namedAt": {
+            "type": "integer",
+            "nullable": true,
+            "description": "When the company named a report in answer — epoch milliseconds; null while it awaits an answer."
+          }
+        },
+        "required": [
+          "id",
+          "relationshipId",
+          "clientOrganizationId",
+          "clientName",
+          "fiscalYear",
+          "scope",
+          "dueDate",
+          "requestedAt",
+          "namedAt"
+        ]
+      },
+      "AskForReportRequestDto": {
+        "type": "object",
+        "properties": {
+          "fiscalYear": {
+            "type": "number",
+            "minimum": 1900,
+            "maximum": 2200,
+            "example": 2026,
+            "description": "The fiscal year asked for."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "basic_and_comprehensive"
+            ],
+            "description": "Basic, or Basic with the Comprehensive Module."
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2027-04-30",
+            "description": "The day the report is due, in Chișinău (ISO 8601 calendar date). Not before today there."
+          },
+          "relationshipIds": {
+            "minItems": 1,
+            "maxItems": 500,
+            "description": "The monitor’s relationships with the companies asked — one request is recorded for each.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "fiscalYear",
+          "scope",
+          "dueDate",
+          "relationshipIds"
+        ]
+      },
+      "ReportTermsRequestDto": {
+        "type": "object",
+        "properties": {
+          "fiscalYear": {
+            "type": "number",
+            "minimum": 1900,
+            "maximum": 2200,
+            "example": 2026,
+            "description": "The fiscal year asked for."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "basic_and_comprehensive"
+            ],
+            "description": "Basic, or Basic with the Comprehensive Module."
+          },
+          "dueDate": {
+            "type": "string",
+            "example": "2027-04-30",
+            "description": "The day the report is due, in Chișinău (ISO 8601 calendar date). Not before today there."
+          }
+        },
+        "required": [
+          "fiscalYear",
+          "scope",
+          "dueDate"
+        ]
+      },
       "MonitorPersonDto": {
         "type": "object",
         "properties": {
@@ -20128,6 +20667,105 @@
         "required": [
           "displayName",
           "email"
+        ]
+      },
+      "ClientReportDto": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entityName": {
+            "type": "string",
+            "description": "The company the report is of."
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "basic_and_comprehensive"
+            ]
+          }
+        },
+        "required": [
+          "reportId",
+          "entityName",
+          "fiscalYear",
+          "scope"
+        ]
+      },
+      "ClientReportRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "basic_and_comprehensive"
+            ]
+          },
+          "dueDate": {
+            "description": "The day the report is due, in Chișinău.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "requestedAt": {
+            "type": "integer",
+            "description": "When the organization asked — epoch milliseconds."
+          },
+          "namedReportId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The report named in answer; null for none."
+          },
+          "namedAt": {
+            "type": "integer",
+            "nullable": true,
+            "description": "When it was named — epoch milliseconds; null for none."
+          },
+          "namedReport": {
+            "nullable": true,
+            "description": "The report named in answer; null while none is.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ClientReportDto"
+              }
+            ]
+          },
+          "answering": {
+            "description": "The company’s reports that answer the request — of its year, at its scope or wider — latest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientReportDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "fiscalYear",
+          "scope",
+          "dueDate",
+          "requestedAt",
+          "namedReportId",
+          "namedAt",
+          "namedReport",
+          "answering"
         ]
       },
       "MonitoringAccessEntryDto": {
@@ -20194,6 +20832,13 @@
             "items": {
               "$ref": "#/components/schemas/MonitorPersonDto"
             }
+          },
+          "requests": {
+            "description": "The organization’s open report requests, soonest due first. Empty unless access is granted.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClientReportRequestDto"
+            }
           }
         },
         "required": [
@@ -20206,7 +20851,8 @@
           "stateChangedAt",
           "monitorName",
           "requester",
-          "openers"
+          "openers",
+          "requests"
         ]
       },
       "OpenedReportDto": {
@@ -20365,6 +21011,82 @@
             "maxLength": 500
           }
         }
+      },
+      "ReportRequestNamingDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fiscalYear": {
+            "type": "integer"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "basic_and_comprehensive"
+            ]
+          },
+          "dueDate": {
+            "description": "The day the report is due, in Chișinău.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "requestedAt": {
+            "type": "integer",
+            "description": "When the organization asked — epoch milliseconds."
+          },
+          "namedReportId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The report named in answer; null for none."
+          },
+          "namedAt": {
+            "type": "integer",
+            "nullable": true,
+            "description": "When it was named — epoch milliseconds; null for none."
+          }
+        },
+        "required": [
+          "id",
+          "fiscalYear",
+          "scope",
+          "dueDate",
+          "requestedAt",
+          "namedReportId",
+          "namedAt"
+        ]
+      },
+      "NameReportRequestDto": {
+        "type": "object",
+        "properties": {
+          "reportId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "One of the company’s reports, of the year asked and the scope asked or wider."
+          }
+        },
+        "required": [
+          "reportId"
+        ]
+      },
+      "ReportWatcherDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The monitoring organization’s name as its record reads now."
+          }
+        },
+        "required": [
+          "name"
+        ]
       },
       "SupportAccessReportResponseDto": {
         "type": "object",

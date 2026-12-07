@@ -328,13 +328,25 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   in the support access log's shape: `GET /monitoring-access/openings` reads it bound to the client, and **nothing
   inserts yet** — no grant and no policy, both task 248's. A test that must see the append-only trigger refuse a delete
   lifts `FORCE` inside a rolled-back transaction: under forced row security the owner's `DELETE` matches no row.
+  **The report request** (task 247; §12.5.6's task-247 row): `core.monitor_report_request`, one row per relationship and
+  year, owned by the monitor and readable by the client — the monitor's `GET`/`POST /monitor/requests` and `POST …/{id}/{change,withdraw}`, every
+  member's with an officer cut to their clients, and the client's `PUT`/`DELETE /monitoring-access/requests/{id}/named-report`,
+  the Organization Administrator's. **The due date is a day in Chișinău** (`MONITOR_DAY_TIMEZONE`), refused before its today.
+  **The naming's match is the database's**: the client's update policy admits a named report only of the request's year
+  at its scope or wider, a guard trigger keeps each side to its own columns (the monitor what it asked, the client the
+  naming), and triggers on `core.report` and `core.reporting_period` un-name it when the
+  report's scope narrows, the report is deleted or its period's year moves; a change the report no longer meets clears it
+  in the same statement, and a withdrawal always does. A partial unique index holds one open request per relationship
+  and year, an ask over several clients refused whole, 409. `GET /reports/{id}/monitoring` names, to every member, the
+  organizations whose active access and open request name the report — S-07's notice — and answers an empty list for a
+  report none names.
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).
 - **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`).
 - **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19, A-21, A-22, A-23 and A-24 (68, 70), the production edge and
   deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain's
-  plan (120), the monitoring domain past task 246 (247 … 251); and the socket's admission into a client: `AdmitSocket` still joins membership organizations alone.
+  plan (120), the monitoring domain past task 247 (248 … 251); and the socket's admission into a client: `AdmitSocket` still joins membership organizations alone.
 
 ### Traps and load-bearing facts, by area
 

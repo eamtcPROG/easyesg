@@ -3,6 +3,7 @@ import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { FIRM_WORK, type FirmWork } from '@api/contracts/firm-work.port';
 import { AdvisorClientDirectoryRepository } from '@api/infrastructure/persistence/core/advisor-client-directory.repository';
+import { ClientReportRequestStoreRepository } from '@api/infrastructure/persistence/core/client-report-request-store.repository';
 import { MonitorInvitationsRepository } from '@api/infrastructure/persistence/core/monitor-invitations.repository';
 import { MonitorReadsRepository } from '@api/infrastructure/persistence/core/monitor-reads.repository';
 import { MonitoringAccessStoreRepository } from '@api/infrastructure/persistence/core/monitoring-access-store.repository';
@@ -11,6 +12,7 @@ import { MonitorRequestStoreRepository } from '@api/infrastructure/persistence/c
 import { OfficerLimitStoreRepository } from '@api/infrastructure/persistence/core/officer-limit-store.repository';
 import { OrganizationStoreRepository } from '@api/infrastructure/persistence/core/organization-store.repository';
 import { ReportOpeningStoreRepository } from '@api/infrastructure/persistence/core/report-opening-store.repository';
+import { ReportRequestStoreRepository } from '@api/infrastructure/persistence/core/report-request-store.repository';
 import { RequestFirmWork } from '@api/infrastructure/persistence/request-firm-work';
 import {
   ADVISOR_CLIENT_DIRECTORY,
@@ -24,7 +26,13 @@ import { NotificationModule } from '@api/modules/platform/notification/notificat
 import { ClientInvitationHandler } from './consumers/client-invitation.handler';
 import { MonitorClientsController } from './controllers/monitor-clients.controller';
 import { MonitorOfficersController } from './controllers/monitor-officers.controller';
+import { MonitorRequestsController } from './controllers/monitor-requests.controller';
 import { MonitoringAccessController } from './controllers/monitoring-access.controller';
+import { ReportWatchersController } from './controllers/report-watchers.controller';
+import {
+  CLIENT_REPORT_REQUEST_STORE,
+  type ClientReportRequestStore,
+} from './interfaces/client-report-request-store.interface';
 import { MONITOR_INVITATIONS, type MonitorInvitations } from './interfaces/monitor-invitations.interface';
 import { MONITOR_READS, type MonitorReads } from './interfaces/monitor-reads.interface';
 import { MONITORING_ACCESS_STORE, type MonitoringAccessStore } from './interfaces/monitoring-access-store.interface';
@@ -36,26 +44,36 @@ import { MONITOR_REQUEST_LIMITS, type MonitorRequestLimits } from './interfaces/
 import { MONITOR_REQUEST_STORE, type MonitorRequestStore } from './interfaces/monitor-request-store.interface';
 import { OFFICER_LIMIT_STORE, type OfficerLimitStore } from './interfaces/officer-limit-store.interface';
 import { REPORT_OPENING_STORE, type ReportOpeningStore } from './interfaces/report-opening-store.interface';
+import { REPORT_REQUEST_STORE, type ReportRequestStore } from './interfaces/report-request-store.interface';
 import { MonitorRequestLimitsService } from './services/monitor-request-limits.service';
 import { MonitorService } from './services/monitor.service';
 import { MonitoringAccessService } from './services/monitoring-access.service';
+import { ReportRequestService } from './services/report-request.service';
+import { AskForReport } from './use-cases/ask-for-report.use-case';
+import { ChangeReportRequest } from './use-cases/change-report-request.use-case';
 import { DeclineMonitoringRequest } from './use-cases/decline-monitoring-request.use-case';
 import { EndMonitorRelationship } from './use-cases/end-monitor-relationship.use-case';
 import { GrantMonitoringAccess } from './use-cases/grant-monitoring-access.use-case';
 import { ListMonitoringAccess } from './use-cases/list-monitoring-access.use-case';
 import { ListOfficerLimits } from './use-cases/list-officer-limits.use-case';
 import { ListReportOpenings } from './use-cases/list-report-openings.use-case';
+import { ListReportRequests } from './use-cases/list-report-requests.use-case';
+import { NameReport } from './use-cases/name-report.use-case';
+import { ReadReportWatchers } from './use-cases/read-report-watchers.use-case';
 import { ReadMonitorRoster } from './use-cases/read-monitor-roster.use-case';
 import { RequestMonitorAccess } from './use-cases/request-monitor-access.use-case';
 import { RevokeMonitoringAccess } from './use-cases/revoke-monitoring-access.use-case';
 import { SetOfficerLimit } from './use-cases/set-officer-limit.use-case';
+import { UnnameReport } from './use-cases/unname-report.use-case';
+import { WithdrawReportRequest } from './use-cases/withdraw-report-request.use-case';
 
 /**
  * The monitoring organization's side (task 245; FR-213 … FR-217; `architecture.md` §12.5.6's task-245 row): its
  * clients and its officers' limits on the request tier, and on the worker the invitation to register. Since task 246 the
  * client's half on the request tier too (FR-218 … FR-220): the grant, decline and revocation, the region's read — the
  * monitor's side through `FIRM_WORK`, which binds any one organization read-only, a firm or a monitor — and the record
- * of openings. Its expiry is the advisor's night job (§12.5.6's task-246 row (5)).
+ * of openings. Its expiry is the advisor's night job (§12.5.6's task-246 row (5)). Since task 247 the report requests
+ * (FR-221, FR-222): the monitor's ask, change and withdrawal, the client's naming, and who can see a report.
  *
  * **Whom an address names is the advisor's directory**, registered here rather than exported from there: one adapter,
  * read by two contexts' requests, with nothing of either's in it.
@@ -69,11 +87,64 @@ const httpProviders: Provider[] = [
   { provide: MONITOR_READS, useClass: MonitorReadsRepository },
   { provide: REPORT_OPENING_STORE, useClass: ReportOpeningStoreRepository },
   { provide: FIRM_WORK, useClass: RequestFirmWork },
+  ReportRequestService,
+  { provide: REPORT_REQUEST_STORE, useClass: ReportRequestStoreRepository },
+  { provide: CLIENT_REPORT_REQUEST_STORE, useClass: ClientReportRequestStoreRepository },
   {
     provide: ListMonitoringAccess,
-    inject: [MONITORING_ACCESS_STORE, FIRM_WORK, MONITOR_READS, CLOCK],
-    useFactory: (store: MonitoringAccessStore, work: FirmWork, reads: MonitorReads, now: Clock) =>
-      new ListMonitoringAccess(store, work, reads, now),
+    inject: [MONITORING_ACCESS_STORE, FIRM_WORK, MONITOR_READS, CLIENT_REPORT_REQUEST_STORE, CLOCK],
+    useFactory: (
+      store: MonitoringAccessStore,
+      work: FirmWork,
+      reads: MonitorReads,
+      requests: ClientReportRequestStore,
+      now: Clock,
+    ) => new ListMonitoringAccess(store, work, reads, requests, now),
+  },
+  {
+    provide: ListReportRequests,
+    inject: [ORGANIZATION_STORE, OFFICER_LIMIT_STORE, REPORT_REQUEST_STORE, CLOCK],
+    useFactory: (organizations: OrganizationStore, limits: OfficerLimitStore, store: ReportRequestStore, now: Clock) =>
+      new ListReportRequests(organizations, limits, store, now),
+  },
+  {
+    provide: AskForReport,
+    inject: [ORGANIZATION_STORE, OFFICER_LIMIT_STORE, MONITOR_RELATIONSHIP_STORE, REPORT_REQUEST_STORE, CLOCK],
+    useFactory: (
+      organizations: OrganizationStore,
+      limits: OfficerLimitStore,
+      relationships: MonitorRelationshipStore,
+      store: ReportRequestStore,
+      now: Clock,
+    ) => new AskForReport(organizations, limits, relationships, store, now),
+  },
+  {
+    provide: ChangeReportRequest,
+    inject: [ORGANIZATION_STORE, OFFICER_LIMIT_STORE, REPORT_REQUEST_STORE, CLOCK],
+    useFactory: (organizations: OrganizationStore, limits: OfficerLimitStore, store: ReportRequestStore, now: Clock) =>
+      new ChangeReportRequest(organizations, limits, store, now),
+  },
+  {
+    provide: WithdrawReportRequest,
+    inject: [ORGANIZATION_STORE, OFFICER_LIMIT_STORE, REPORT_REQUEST_STORE, CLOCK],
+    useFactory: (organizations: OrganizationStore, limits: OfficerLimitStore, store: ReportRequestStore, now: Clock) =>
+      new WithdrawReportRequest(organizations, limits, store, now),
+  },
+  {
+    provide: NameReport,
+    inject: [CLIENT_REPORT_REQUEST_STORE, CLOCK],
+    useFactory: (store: ClientReportRequestStore, now: Clock) => new NameReport(store, now),
+  },
+  {
+    provide: UnnameReport,
+    inject: [CLIENT_REPORT_REQUEST_STORE, CLOCK],
+    useFactory: (store: ClientReportRequestStore, now: Clock) => new UnnameReport(store, now),
+  },
+  {
+    provide: ReadReportWatchers,
+    inject: [CLIENT_REPORT_REQUEST_STORE, FIRM_WORK, MONITOR_READS, CLOCK],
+    useFactory: (store: ClientReportRequestStore, work: FirmWork, reads: MonitorReads, now: Clock) =>
+      new ReadReportWatchers(store, work, reads, now),
   },
   {
     provide: GrantMonitoringAccess,
@@ -143,7 +214,16 @@ const httpProviders: Provider[] = [
 
 @Module({
   imports: mode === APP_MODE.WORKER ? [NotificationModule] : [],
-  controllers: mode === APP_MODE.WORKER ? [] : [MonitorClientsController, MonitorOfficersController, MonitoringAccessController],
+  controllers:
+    mode === APP_MODE.WORKER
+      ? []
+      : [
+          MonitorClientsController,
+          MonitorOfficersController,
+          MonitorRequestsController,
+          MonitoringAccessController,
+          ReportWatchersController,
+        ],
   providers: mode === APP_MODE.WORKER ? [ClientInvitationHandler] : httpProviders,
 })
 export class MonitorModule {}
