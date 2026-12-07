@@ -35,7 +35,7 @@ import {
   ACCESS_PANEL,
   accessPanelHref,
   readAccessPanel,
-  readAdvisorRelationship,
+  readRelationship,
   readClientsPerson,
   readRemindPerson,
   type AccessPanel,
@@ -114,10 +114,10 @@ interface AccessContextValue extends AccessState {
   /** The account whose clients are being chosen, from its row's action — `null` unless that dialogue is open. */
   readonly clientsPerson: string | null;
   /**
-   * The advisor relationship a review, change or revocation is about (task 119), from its entry's control — `null`
-   * unless one of those dialogues is open.
+   * The relationship a dialogue is about — an advisory firm's review, change or revocation (task 119), a monitoring
+   * organization's review or revocation (task 246) — from its entry's control; `null` unless one of those is open.
    */
-  readonly advisorRelationship: string | null;
+  readonly relationship: string | null;
   /** True while a navigation this screen started is in flight. */
   readonly navigating: boolean;
   readonly setView: (next: Partial<AccessView>) => void;
@@ -155,6 +155,8 @@ interface AccessContextValue extends AccessState {
    * access code with none (task 119).
    */
   readonly openAdvisor: (input: { readonly panel: AdvisorPanel; readonly relationship?: string }) => void;
+  /** A monitoring organization's entry opens its review or revocation with the relationship (task 246). */
+  readonly openMonitor: (input: { readonly panel: MonitorPanel; readonly relationship: string }) => void;
   readonly closePanel: () => void;
 }
 
@@ -164,6 +166,9 @@ type AdvisorPanel =
   | typeof ACCESS_PANEL.CHANGE
   | typeof ACCESS_PANEL.REVOKE
   | typeof ACCESS_PANEL.CODE;
+
+/** The dialogues the *Monitoring access* region opens (task 246). */
+type MonitorPanel = typeof ACCESS_PANEL.MONITOR_REVIEW | typeof ACCESS_PANEL.MONITOR_REVOKE;
 
 const AccessContext = createContext<AccessContextValue | null>(null);
 
@@ -206,7 +211,7 @@ export function AccessProvider({
   const panel = readAccessPanel(address);
   const remindPerson = readRemindPerson(address);
   const clientsPerson = readClientsPerson(address);
-  const advisorRelationship = readAdvisorRelationship(address);
+  const relationship = readRelationship(address);
   const [state, dispatch] = useReducer(accessReducer, panel, (open) => ({
     ...INITIAL_ACCESS_STATE,
     panel: open,
@@ -299,6 +304,10 @@ export function AccessProvider({
     ({ panel: advisorPanel, relationship }) => showPanel({ panel: advisorPanel, relationship: relationship ?? null }),
     [],
   );
+  const openMonitor = useCallback<AccessContextValue['openMonitor']>(
+    ({ panel: monitorPanel, relationship: id }) => showPanel({ panel: monitorPanel, relationship: id }),
+    [],
+  );
   const closePanel = useCallback(() => showPanel({ panel: null }), []);
 
   const value = useMemo<AccessContextValue>(
@@ -311,7 +320,7 @@ export function AccessProvider({
       selfAccountId,
       remindPerson,
       clientsPerson,
-      advisorRelationship,
+      relationship,
       navigating,
       setView,
       perform,
@@ -323,6 +332,7 @@ export function AccessProvider({
       openReminder,
       openClients,
       openAdvisor,
+      openMonitor,
       closePanel,
     }),
     [
@@ -334,7 +344,7 @@ export function AccessProvider({
       selfAccountId,
       remindPerson,
       clientsPerson,
-      advisorRelationship,
+      relationship,
       navigating,
       setView,
       perform,
@@ -346,6 +356,7 @@ export function AccessProvider({
       openReminder,
       openClients,
       openAdvisor,
+      openMonitor,
       closePanel,
     ],
   );

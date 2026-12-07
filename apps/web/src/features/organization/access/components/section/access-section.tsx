@@ -24,6 +24,8 @@ import { SupportGrantsSection } from '../support/section/support-grants-section'
 import { SupportGrantsLoading } from '../support/section/support-grants-loading';
 import { AdvisorAccessSection } from '../advisor/section/advisor-access-section';
 import { AdvisorAccessLoading } from '../advisor/section/advisor-access-loading';
+import { MonitorAccessSection } from '../monitor/section/monitor-access-section';
+import { MonitorAccessLoading } from '../monitor/section/monitor-access-loading';
 import { AccessPoll } from '../poll/access-poll';
 import styles from '../styles/access.module.css';
 
@@ -55,6 +57,7 @@ import styles from '../styles/access.module.css';
  * limit names an officer — and neither the reminder nor *Advisor access*, a monitor holding no report. **Since task 119 *Advisor access***
  * (`advisor/`): the firms that asked this organization for access or hold it, with the access code — a region under its
  * own boundary between the people and support, drawn for an organization that reports for itself, never for a firm.
+ * **Since task 246 *Monitoring access*** (`monitor/`) below it, for the same organizations and under its own boundary.
  */
 export async function AccessSection({
   searchParams,
@@ -128,6 +131,13 @@ export async function AccessSection({
         {firm.arm === FIRM_ARM.NOT_FIRM ? (
           <Suspense fallback={<AdvisorAccessLoading />}>
             <AdvisorAccessSection />
+          </Suspense>
+        ) : null}
+        {/* Task 246: the monitoring organizations that asked to follow the reporting or may — like *Advisor access*, an
+            organization that reports for itself only, under its own boundary. */}
+        {firm.arm === FIRM_ARM.NOT_FIRM ? (
+          <Suspense fallback={<MonitorAccessLoading />}>
+            <MonitorAccessSection view={view} />
           </Suspense>
         ) : null}
         {/* Task 238: every grant to support and every read under it, beneath the people — under its own boundary too. */}

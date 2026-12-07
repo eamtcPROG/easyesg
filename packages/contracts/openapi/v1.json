@@ -6679,6 +6679,311 @@
         ]
       }
     },
+    "/api/v1/monitoring-access": {
+      "get": {
+        "description": "Waiting requests, then granted access, then declined requests — newest first within each — with the monitoring organization’s name, who asked, and for granted access the people able to open the report.",
+        "operationId": "MonitoringAccessController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The organization’s monitoring access.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/MonitoringAccessEntryDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "List the monitoring organizations that asked to follow the reporting or may follow it",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitoring-access/openings": {
+      "get": {
+        "description": "Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay.",
+        "operationId": "MonitoringAccessController_openings",
+        "parameters": [
+          {
+            "name": "onpage",
+            "required": false,
+            "in": "query",
+            "description": "Openings per page, 25 unless given. `-1` (every opening) is refused.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based.",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of openings.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ReportOpeningDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Who opened the organization’s report",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitoring-access/{relationshipId}/grant": {
+      "post": {
+        "description": "Lets the organization follow the report the company names, read-only, until the last day given, included, or with no end. No report is readable until one is named.",
+        "operationId": "MonitoringAccessController_grant",
+        "parameters": [
+          {
+            "name": "relationshipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GrantMonitoringAccessRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Granted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/MonitoringAccessResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A last day that is not a real day, or before today in its zone (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The organization is the monitoring organization in this relationship, not its client (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "The organization is no side of such a monitoring relationship (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The request is no longer pending (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Grant a monitoring organization’s request",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitoring-access/{relationshipId}/decline": {
+      "post": {
+        "description": "Recorded with its reason, if one is given; the organization may ask again later.",
+        "operationId": "MonitoringAccessController_decline",
+        "parameters": [
+          {
+            "name": "relationshipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeclineMonitoringRequestRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Declined.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/MonitoringAccessResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is the monitoring organization in this relationship, not its client (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "The organization is no side of such a monitoring relationship (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The request is no longer pending (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Decline a monitoring organization’s request",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitoring-access/{relationshipId}/revoke": {
+      "post": {
+        "description": "The organization is refused from its next request.",
+        "operationId": "MonitoringAccessController_revoke",
+        "parameters": [
+          {
+            "name": "relationshipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Revoked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/MonitoringAccessResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is the monitoring organization in this relationship, not its client (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "The organization is no side of such a monitoring relationship (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The access is not active (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Revoke a monitoring organization’s access",
+        "tags": [
+          "core"
+        ]
+      }
+    },
     "/api/v1/admin/support-access": {
       "get": {
         "description": "UC-86. Every support-access request, newest first: who asked, over which organization, for what reason, what the organization decided and who decided it, how it ended, and every read made under it. Read-only: nothing edits an entry. Reading it is recorded in the same log.",
@@ -19807,6 +20112,259 @@
         "required": [
           "clientOrganizationIds"
         ]
+      },
+      "MonitorPersonDto": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "description": "The person’s name, or their address where they gave none."
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": [
+          "displayName",
+          "email"
+        ]
+      },
+      "MonitoringAccessEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "monitorOrganizationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The monitoring organization."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "declined"
+            ],
+            "description": "Waiting, granted or declined — access past its last day is no longer listed."
+          },
+          "expiresOn": {
+            "nullable": true,
+            "description": "The access’s last day, included; null for none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "declineReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the organization declined, where it said."
+          },
+          "requestedAt": {
+            "type": "integer",
+            "description": "When the monitoring organization asked — epoch milliseconds."
+          },
+          "stateChangedAt": {
+            "type": "integer",
+            "description": "When the state last moved — epoch milliseconds."
+          },
+          "monitorName": {
+            "type": "string",
+            "description": "The monitoring organization’s name as its record reads now."
+          },
+          "requester": {
+            "nullable": true,
+            "description": "Who at the monitoring organization asked — null where that account no longer exists.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MonitorPersonDto"
+              }
+            ]
+          },
+          "openers": {
+            "description": "The people able to open the organization’s report today — the monitoring organization’s administrators and each officer it has not limited to other clients — A to Z. Empty unless access is granted.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonitorPersonDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "monitorOrganizationId",
+          "state",
+          "expiresOn",
+          "declineReason",
+          "requestedAt",
+          "stateChangedAt",
+          "monitorName",
+          "requester",
+          "openers"
+        ]
+      },
+      "OpenedReportDto": {
+        "type": "object",
+        "properties": {
+          "entityName": {
+            "type": "string",
+            "description": "The reporting entity the report is for."
+          },
+          "fiscalYear": {
+            "type": "integer",
+            "example": 2026
+          }
+        },
+        "required": [
+          "entityName",
+          "fiscalYear"
+        ]
+      },
+      "ReportOpeningDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "openedAt": {
+            "type": "integer",
+            "description": "When the report was opened — epoch milliseconds."
+          },
+          "monitorOrganizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "monitorName": {
+            "type": "string",
+            "description": "The monitoring organization’s name as it read when the report was opened."
+          },
+          "officer": {
+            "nullable": true,
+            "description": "The officer who opened it — null where that account no longer exists.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MonitorPersonDto"
+              }
+            ]
+          },
+          "reportId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "report": {
+            "nullable": true,
+            "description": "The report — null where it has since been deleted.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenedReportDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "openedAt",
+          "monitorOrganizationId",
+          "monitorName",
+          "officer",
+          "reportId",
+          "report"
+        ]
+      },
+      "MonitoringAccessResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "monitorOrganizationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The monitoring organization."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "revoked",
+              "expired",
+              "declined",
+              "ended"
+            ]
+          },
+          "expiresOn": {
+            "nullable": true,
+            "description": "The access’s last day, included; null for none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "declineReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Why the organization declined, where it said."
+          },
+          "requestedAt": {
+            "type": "integer",
+            "description": "When the monitoring organization asked — epoch milliseconds."
+          },
+          "stateChangedAt": {
+            "type": "integer",
+            "description": "When the state last moved — epoch milliseconds."
+          }
+        },
+        "required": [
+          "id",
+          "monitorOrganizationId",
+          "state",
+          "expiresOn",
+          "declineReason",
+          "requestedAt",
+          "stateChangedAt"
+        ]
+      },
+      "GrantMonitoringAccessRequestDto": {
+        "type": "object",
+        "properties": {
+          "expiresOn": {
+            "nullable": true,
+            "description": "The last day the organization may follow the report, included; null for no end. Not before today.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "expiresOn"
+        ]
+      },
+      "DeclineMonitoringRequestRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "minLength": 1,
+            "maxLength": 500
+          }
+        }
       },
       "SupportAccessReportResponseDto": {
         "type": "object",

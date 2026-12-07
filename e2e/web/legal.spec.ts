@@ -109,16 +109,17 @@ async function operatorInForce(page: Page): Promise<Record<string, string>> {
   return ((await response.json()) as { object: Record<string, string> }).object;
 }
 
-test('the terms and the privacy notice name the operator in force and state their standing — the terms approved, the privacy notice’s 1.1 provisional', async ({
+test('the terms and the privacy notice name the operator in force and state their standing — the terms approved, the privacy notice’s 1.2 provisional', async ({
   page,
 }) => {
   const operator = await operatorInForce(page);
 
-  // Counsel approved version 1.0 of both (task 226); the privacy notice's 1.1, which says what a support request keeps
-  // (task 77), is provisional until counsel approves it in turn — `legal-standing.ts` says each.
+  // Counsel approved version 1.0 of both (task 226); the privacy notice's 1.2, which says what a support request keeps
+  // (task 77) and that an organization the client approves may read its report as it is filled in (task 246), is
+  // provisional until counsel approves it in turn — `legal-standing.ts` says each.
   for (const [document, title, version, effective, provisional] of [
     ['terms', 'Termeni și condiții', 'Versiunea 1.0', 'În vigoare din 13 octombrie 2026', false],
-    ['privacy', 'Politica de confidențialitate', 'Versiunea 1.1', 'În vigoare din 31 octombrie 2026', true],
+    ['privacy', 'Politica de confidențialitate', 'Versiunea 1.2', 'În vigoare din 7 decembrie 2026', true],
   ] as const) {
     await page.goto(`/legal/${document}`);
     const main = page.getByRole('main');

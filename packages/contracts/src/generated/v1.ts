@@ -2280,6 +2280,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/monitoring-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the monitoring organizations that asked to follow the reporting or may follow it
+         * @description Waiting requests, then granted access, then declined requests — newest first within each — with the monitoring organization’s name, who asked, and for granted access the people able to open the report.
+         */
+        get: operations["MonitoringAccessController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/openings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who opened the organization’s report
+         * @description Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay.
+         */
+        get: operations["MonitoringAccessController_openings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/{relationshipId}/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grant a monitoring organization’s request
+         * @description Lets the organization follow the report the company names, read-only, until the last day given, included, or with no end. No report is readable until one is named.
+         */
+        post: operations["MonitoringAccessController_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/{relationshipId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline a monitoring organization’s request
+         * @description Recorded with its reason, if one is given; the organization may ask again later.
+         */
+        post: operations["MonitoringAccessController_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/{relationshipId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke a monitoring organization’s access
+         * @description The organization is refused from its next request.
+         */
+        post: operations["MonitoringAccessController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/support-access": {
         parameters: {
             query?: never;
@@ -7020,6 +7120,88 @@ export interface components {
         OfficerLimitRequestDto: {
             /** @description Exactly the clients the officer follows; an empty list is none, and null lifts the limit — every client. */
             clientOrganizationIds: string[] | null;
+        };
+        MonitorPersonDto: {
+            /** @description The person’s name, or their address where they gave none. */
+            displayName: string;
+            /** Format: email */
+            email: string;
+        };
+        MonitoringAccessEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The monitoring organization.
+             */
+            monitorOrganizationId: string;
+            /**
+             * @description Waiting, granted or declined — access past its last day is no longer listed.
+             * @enum {string}
+             */
+            state: "pending" | "active" | "declined";
+            /** @description The access’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the organization declined, where it said. */
+            declineReason: string | null;
+            /** @description When the monitoring organization asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+            /** @description The monitoring organization’s name as its record reads now. */
+            monitorName: string;
+            /** @description Who at the monitoring organization asked — null where that account no longer exists. */
+            requester: components["schemas"]["MonitorPersonDto"] | null;
+            /** @description The people able to open the organization’s report today — the monitoring organization’s administrators and each officer it has not limited to other clients — A to Z. Empty unless access is granted. */
+            openers: components["schemas"]["MonitorPersonDto"][];
+        };
+        OpenedReportDto: {
+            /** @description The reporting entity the report is for. */
+            entityName: string;
+            /** @example 2026 */
+            fiscalYear: number;
+        };
+        ReportOpeningDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description When the report was opened — epoch milliseconds. */
+            openedAt: number;
+            /** Format: uuid */
+            monitorOrganizationId: string;
+            /** @description The monitoring organization’s name as it read when the report was opened. */
+            monitorName: string;
+            /** @description The officer who opened it — null where that account no longer exists. */
+            officer: components["schemas"]["MonitorPersonDto"] | null;
+            /** Format: uuid */
+            reportId: string;
+            /** @description The report — null where it has since been deleted. */
+            report: components["schemas"]["OpenedReportDto"] | null;
+        };
+        MonitoringAccessResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The monitoring organization.
+             */
+            monitorOrganizationId: string;
+            /** @enum {string} */
+            state: "pending" | "active" | "revoked" | "expired" | "declined" | "ended";
+            /** @description The access’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the organization declined, where it said. */
+            declineReason: string | null;
+            /** @description When the monitoring organization asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+        };
+        GrantMonitoringAccessRequestDto: {
+            /** @description The last day the organization may follow the report, included; null for no end. Not before today. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+        };
+        DeclineMonitoringRequestRequestDto: {
+            reason?: string | null;
         };
         SupportAccessReportResponseDto: {
             /** Format: uuid */
@@ -13971,6 +14153,225 @@ export interface operations {
                 };
             };
             /** @description The member is the monitor’s administrator, whom no limit binds (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization’s monitoring access. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["MonitoringAccessEntryDto"][];
+                    };
+                };
+            };
+        };
+    };
+    MonitoringAccessController_openings: {
+        parameters: {
+            query?: {
+                /** @description Openings per page, 25 unless given. `-1` (every opening) is refused. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of openings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ReportOpeningDto"][];
+                    };
+                };
+            };
+        };
+    };
+    MonitoringAccessController_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantMonitoringAccessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Granted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MonitoringAccessResponseDto"];
+                    };
+                };
+            };
+            /** @description A last day that is not a real day, or before today in its zone (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is the monitoring organization in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a monitoring relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request is no longer pending (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineMonitoringRequestRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Declined. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MonitoringAccessResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the monitoring organization in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a monitoring relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request is no longer pending (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MonitoringAccessResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the monitoring organization in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a monitoring relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The access is not active (problem type conflict). */
             409: {
                 headers: {
                     [name: string]: unknown;

@@ -105,6 +105,7 @@ import { AdvisorEntry1795737600000 } from './1795737600000-advisor-entry';
 import { AdvisorAccessCode1795824000000 } from './1795824000000-advisor-access-code';
 import { AdvisorNoticeAudience1795910400000 } from './1795910400000-advisor-notice-audience';
 import { MonitorRelationship1795996800000 } from './1795996800000-monitor-relationship';
+import { MonitorReportOpening1796083200000 } from './1796083200000-monitor-report-opening';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -230,4 +231,5 @@ export const migrations = [
   AdvisorAccessCode1795824000000,
   AdvisorNoticeAudience1795910400000,
   MonitorRelationship1795996800000,
+  MonitorReportOpening1796083200000,
 ];

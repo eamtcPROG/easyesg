@@ -8,7 +8,7 @@ import { ACCESS_PANEL } from '../../../tools/access-panel';
 import { NOTICE_REGION } from '../../../tools/access-state';
 import { useAccess } from '../../shared/access-context';
 import { ADVISOR_ACCESS_MESSAGES } from '../shared/advisor-access-messages';
-import { useAdvisorAct } from './use-advisor-act';
+import { useRelationshipAct } from '../../shared/use-relationship-act';
 
 /**
  * UC-203 — a grant revoked (task 119.3; FR-197): the firm named, what follows — refused from its next request, its
@@ -18,7 +18,7 @@ import { useAdvisorAct } from './use-advisor-act';
 export function RevokeConfirmation({ entry }: { readonly entry: ClientAccessEntry }) {
   const t = useTranslations(ADVISOR_ACCESS_MESSAGES);
   const { panel, closePanel } = useAccess();
-  const { pending, act } = useAdvisorAct(NOTICE_REGION.ADVISOR);
+  const { pending, act } = useRelationshipAct({ head: NOTICE_REGION.ADVISOR, refusedIn: NOTICE_REGION.ADVISOR });
 
   return (
     <ConsequenceDialogue

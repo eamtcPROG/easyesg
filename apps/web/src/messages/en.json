@@ -1787,6 +1787,88 @@
           "close": "Done"
         }
       },
+      "monitor": {
+        "heading": "Monitoring access",
+        "lede": "Organisations, such as a bank, that follow your reporting, and the ones that have asked to.",
+        "loading": "Loading monitoring access…",
+        "states": {
+          "pending": "Waiting for your answer",
+          "active": "Access granted",
+          "declined": "Declined"
+        },
+        "asked": "Asked by {person} on {date}",
+        "askedUnknown": "Asked on {date}",
+        "report": "Report it may read",
+        "reportNone": "None named yet. When the organisation asks for a report, you choose which one it may read.",
+        "lastDay": "Last day",
+        "noEnd": "No end date",
+        "openers": "Can open it now",
+        "openersNone": "Nobody at the organisation yet",
+        "declinedOn": "Declined on {date}",
+        "reason": "Reason",
+        "actions": {
+          "review": "Answer the request…",
+          "menu": "More for {monitor}",
+          "revoke": "Revoke access…"
+        },
+        "empty": {
+          "title": "No organisation has asked to follow your reporting",
+          "body": "An organisation such as a bank or a buyer can ask to follow your sustainability reporting. It cannot add itself: it asks, and nothing is shared until you grant access. You can revoke it at any time.",
+          "action": "Ask support about it"
+        },
+        "unavailable": {
+          "retry": "Try again",
+          "region": {
+            "title": "Monitoring access could not be loaded",
+            "body": "We could not read the organisations that asked to follow your reporting or may follow it. Nothing has changed in the meantime. Try again in a few moments."
+          },
+          "openings": {
+            "title": "The record of who opened your report could not be loaded",
+            "body": "Nothing is lost: every opening stays on record. Try again in a few moments."
+          }
+        },
+        "done": {
+          "granted": "{monitor} has access",
+          "grantedBody": "The organisation can read the report you name when it asks for one, and nothing else. You can revoke this at any time.",
+          "declined": "The request from {monitor} was declined",
+          "declinedBody": "The organisation sees that the request was declined, and may ask again later.",
+          "revoked": "Access for {monitor} was revoked",
+          "revokedBody": "The organisation is refused from its next request. The record of who opened your report stays."
+        },
+        "review": {
+          "heading": "Request from {monitor}",
+          "headingAnyone": "An organisation’s request",
+          "intro": "{person} at {monitor} asked on {date} to follow your reporting.",
+          "introUnknown": "{monitor} asked on {date} to follow your reporting.",
+          "readOnly": "If you grant access, the organisation can read only the report you name when it asks for one, as it is being filled in, unfinished answers included. It cannot change, file or export anything. You see each time one of its people opens the report, and you can revoke access at any time.",
+          "lastDay": "Last day of access (optional)",
+          "lastDayHelp": "The organisation can read until the end of this day, inclusive. Leave it empty if the access has no end date.",
+          "reason": "Reason for declining (optional)",
+          "reasonHelp": "Kept on this page for your records.",
+          "reasonCount": "{used} of {limit} characters",
+          "reasonTooLong": "The reason is longer than {limit} characters, so the decline cannot be sent. Shorten it to {limit} characters or fewer.",
+          "cancel": "Cancel",
+          "decline": "Decline",
+          "submit": "Grant read-only access",
+          "gone": "This request is no longer waiting for an answer. It may already have one, or the organisation withdrew it. Close this window to see the list as it is now."
+        },
+        "revoke": {
+          "title": "Revoke the organisation’s access?",
+          "consequence": "The organisation’s access ends at its next request, not its next sign-in. Anyone from it reading your report now is stopped at their next action.",
+          "retained": "The record of who opened your report stays on this page.",
+          "confirm": "Revoke access",
+          "cancel": "Keep access",
+          "gone": "This access is no longer active, so there is nothing left to revoke. Close this window to see the list as it is now."
+        },
+        "openings": {
+          "heading": "Who opened your report",
+          "none": "Nobody from these organisations has opened your report yet.",
+          "entry": "{person} of {monitor} opened {report} — {time}",
+          "unknownPerson": "An account that no longer exists",
+          "reportName": "the {entity} report for {year}",
+          "reportGone": "a report since deleted"
+        }
+      },
       "officerDialog": {
         "heading": "Clients {name} follows",
         "headingAnyone": "Clients a colleague follows",
@@ -3086,7 +3168,7 @@
     "privacy": {
       "phone": "If you add a phone number to your profile, it is kept only so that support can reach you about your account. Only the platform’s administrators can see it, one person at a time, and each time they do is recorded. You can remove it from your profile at any time.",
       "lede": "What personal data we keep about you, why, for how long, and what rights you have.",
-      "summary": "<ul><li>We keep only what your account and your report need: your name, email address, role, language and, if you add one, your phone number.</li><li>We do not sell your data, use it for advertising or feed it to artificial intelligence models.</li><li>Your data is kept in the European Union or the European Economic Area.</li><li>For data about people inside a report, the controller is the organisation preparing the report.</li><li>You can ask at any time to see, correct, erase or receive your data, and we answer within 30 days.</li></ul>",
+      "summary": "<ul><li>We keep only what your account and your report need: your name, email address, role, language and, if you add one, your phone number.</li><li>We do not sell your data, use it for advertising or feed it to artificial intelligence models.</li><li>Your data is kept in the European Union or the European Economic Area.</li><li>For data about people inside a report, the controller is the organisation preparing the report.</li><li>Your organisation’s administrator can let another organisation it approves — a bank following its reporting, for example — read a report as it is filled in, and can withdraw that at any time.</li><li>You can ask at any time to see, correct, erase or receive your data, and we answer within 30 days.</li></ul>",
       "sections": {
         "controller": {
           "heading": "Who is responsible for your data",
@@ -3094,15 +3176,15 @@
         },
         "collect": {
           "heading": "What we keep",
-          "body": "<ul><li><strong>Your account:</strong> your name, your email address, the language you chose, and your password, kept only as a cryptographic fingerprint we cannot read back.</li><li><strong>How you sign in:</strong> if you sign in with Google or Microsoft, your account’s identifier with that provider; if you turn on two-step sign-in, its secret, kept encrypted.</li><li><strong>Your organisations:</strong> which organisations you belong to, and in what role.</li><li><strong>Activity:</strong> when you signed in, failed sign-in attempts and the internet address they came from, to protect accounts; and who changed each value in a report, and when.</li><li><strong>Notifications:</strong> which messages we sent you, on which channel, and whether they arrived.</li><li><strong>Your answer to the cookie notice:</strong> which version of the cookie policy you were shown and when, and your account if you were signed in.</li><li><strong>Requests you send to support:</strong> the name and the email address we reply to, your organisation and your role in it if you write signed in, and the report and section you name with the taxonomy version and emission factor set the report uses; the topic, your question, the language of the reply, the language of the interface and your browser’s name, version and operating system. We email you a copy of your message.</li></ul>"
+          "body": "<ul><li><strong>Your account:</strong> your name, your email address, the language you chose, and your password, kept only as a cryptographic fingerprint we cannot read back.</li><li><strong>How you sign in:</strong> if you sign in with Google or Microsoft, your account’s identifier with that provider; if you turn on two-step sign-in, its secret, kept encrypted.</li><li><strong>Your organisations:</strong> which organisations you belong to, and in what role.</li><li><strong>Activity:</strong> when you signed in, failed sign-in attempts and the internet address they came from, to protect accounts; and who changed each value in a report, and when.</li><li><strong>Notifications:</strong> which messages we sent you, on which channel, and whether they arrived.</li><li><strong>Your answer to the cookie notice:</strong> which version of the cookie policy you were shown and when, and your account if you were signed in.</li><li><strong>Requests you send to support:</strong> the name and the email address we reply to, your organisation and your role in it if you write signed in, and the report and section you name with the taxonomy version and emission factor set the report uses; the topic, your question, the language of the reply, the language of the interface and your browser’s name, version and operating system. We email you a copy of your message.</li><li><strong>Who opened a shared report:</strong> when an organisation your administrator approved opens your organisation’s report, the person who opened it, which report and when.</li></ul>"
         },
         "purposes": {
           "heading": "Why we use it, and on what basis",
-          "body": "<ul><li>To give you the account and the service you asked for — the basis is our contract with you, the terms of service.</li><li>To keep accounts safe and stop repeated attempts to guess a password — the basis is our legitimate interest in protecting the service.</li><li>So that a report can be checked — who changed a value, and when — the basis is our legitimate interest in a report that can be verified.</li><li>To send you messages about your account and your reports. Those that are not essential you can turn off in your notification preferences.</li><li>To be able to show that we told you which cookies the site sets — the basis is our legal obligation to inform you.</li><li>To answer you when you write to support — the basis is our legitimate interest in helping you use the service, and for a customer, our contract with you.</li></ul><p>We take no automated decisions with legal effects on you, and we do not build a profile of you.</p>"
+          "body": "<ul><li>To give you the account and the service you asked for — the basis is our contract with you, the terms of service.</li><li>To keep accounts safe and stop repeated attempts to guess a password — the basis is our legitimate interest in protecting the service.</li><li>So that a report can be checked — who changed a value, and when — the basis is our legitimate interest in a report that can be verified.</li><li>To send you messages about your account and your reports. Those that are not essential you can turn off in your notification preferences.</li><li>To be able to show that we told you which cookies the site sets — the basis is our legal obligation to inform you.</li><li>To answer you when you write to support — the basis is our legitimate interest in helping you use the service, and for a customer, our contract with you.</li><li>To let an organisation your administrator approves follow your organisation’s report, and to show your administrator who opened it — the basis is our contract with your organisation, which chose to share it.</li></ul><p>We take no automated decisions with legal effects on you, and we do not build a profile of you.</p>"
         },
         "recipients": {
           "heading": "Who can see it",
-          "body": "<ul><li>Members of your organisation see what their role allows.</li><li>Platform administrators read an organisation’s reports only with its consent, for a limited time, and every read is recorded.</li><li>The providers that host the platform and send its email process the data only on our behalf.</li><li>Authorities, only where the law requires us to disclose it.</li></ul>"
+          "body": "<ul><li>Members of your organisation see what their role allows.</li><li>Platform administrators read an organisation’s reports only with its consent, for a limited time, and every read is recorded.</li><li>The providers that host the platform and send its email process the data only on our behalf.</li><li>Authorities, only where the law requires us to disclose it.</li><li>An organisation your organisation’s administrator approves — a bank or a buyer following its reporting — reads the report it is shown as it is filled in, unfinished answers included, and cannot change it. The administrator can withdraw that access at any time and sees each time one of its people opened the report.</li></ul>"
         },
         "location": {
           "heading": "Where it is kept",
@@ -3110,7 +3192,7 @@
         },
         "retention": {
           "heading": "How long we keep it",
-          "body": "<ul><li>Your account — for as long as it exists. If you ask us to erase it, we delete your profile, your memberships, your sessions, your preferences and the record of messages sent to you straight away.</li><li>Report content, generated exports and the history of changes — for the life of the organisation and one year after.</li><li>Figures entered in the emissions calculator — without a time limit, so that a reported figure can always be reproduced.</li><li>Notifications — for the life of the organisation and one year after; a platform announcement, one year from sending.</li><li>The system audit log — 24 months.</li><li>Invoices and accounting records — 6 years, as the law requires.</li><li>Your answer to the cookie notice — 12 months.</li><li>Requests sent to support — 24 months from sending.</li></ul>"
+          "body": "<ul><li>Your account — for as long as it exists. If you ask us to erase it, we delete your profile, your memberships, your sessions, your preferences and the record of messages sent to you straight away.</li><li>Report content, generated exports and the history of changes — for the life of the organisation and one year after.</li><li>Figures entered in the emissions calculator — without a time limit, so that a reported figure can always be reproduced.</li><li>Notifications — for the life of the organisation and one year after; a platform announcement, one year from sending.</li><li>The system audit log — 24 months.</li><li>Invoices and accounting records — 6 years, as the law requires.</li><li>Your answer to the cookie notice — 12 months.</li><li>Requests sent to support — 24 months from sending.</li><li>The record of who opened a report shared with another organisation — without a time limit, so your organisation can always see who looked at it.</li></ul>"
         },
         "security": {
           "heading": "How we protect it",

@@ -694,7 +694,9 @@
       "invitation_cap": "Your organization has sent today's maximum number of invitations, so no new one was sent. Try again tomorrow.",
       "requests_unavailable": "Requests to companies cannot be checked right now, so nothing was sent. Try again later; if it keeps happening, contact support.",
       "limit_administrator": "This person administers your organization and already sees every client, so no limit was set. Choose a colleague without the administrator role.",
-      "limit_invalid": "One of the clients you chose has no waiting or granted request with your organization, so the list was not saved. Choose only from your current clients."
+      "limit_invalid": "One of the clients you chose has no waiting or granted request with your organization, so the list was not saved. Choose only from your current clients.",
+      "expiry_before_today": "The last day you chose has already passed, so access was not granted. Choose today or a later day, or leave the end date empty.",
+      "grant_invalid": "The end date you chose is not a real day, so access was not granted. Choose the date again, or leave it empty."
     }
   },
   "notification": {

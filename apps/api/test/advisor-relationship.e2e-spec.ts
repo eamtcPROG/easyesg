@@ -391,6 +391,7 @@ describe('the advisor relationship (task 116)', () => {
       const moved = await new RelationshipExpiryDirectoryRepository(worker).expire([
         {
           id: ended.id,
+          organizationType: 'advisor',
           firmOrganizationId: firmId,
           clientOrganizationId: firmId,
           expiresOn: { date: '2020-01-01', timezone: 'Europe/Chisinau' },

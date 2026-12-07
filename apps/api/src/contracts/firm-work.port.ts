@@ -10,6 +10,10 @@
  * **Read only, and opened only for a relationship the client's own bound read lists** — pending, active and enterable
  * today, or declined: the caller judges the relationship first, and the transaction refuses a write whatever the work
  * attempts.
+ *
+ * **A monitoring organization is read through it too** (task 246.1; §12.5.6's task-246 row (3)): its client reads the
+ * monitor's name, who asked and the officers able to open, for the same reason and under the same judgement. The port
+ * binds one organization read-only and knows nothing of which type it is; its name is the advisor's, who came first.
  */
 export interface FirmWork {
   inFirm<T>(scope: { readonly organizationId: string }, work: () => Promise<T>): Promise<T>;

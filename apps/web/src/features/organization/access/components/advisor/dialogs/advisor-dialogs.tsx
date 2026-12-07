@@ -31,10 +31,10 @@ export function AdvisorDialogs({
   readonly entities: readonly NamedEntity[] | null;
 }) {
   const t = useTranslations(ADVISOR_ACCESS_MESSAGES);
-  const { panel, advisorRelationship } = useAccess();
-  const opening = (name: string) => (panel === name ? `open:${advisorRelationship ?? ''}` : 'closed');
-  const pending = entryFor({ entries, relationshipId: advisorRelationship, state: RELATIONSHIP_STATE.PENDING });
-  const active = entryFor({ entries, relationshipId: advisorRelationship, state: RELATIONSHIP_STATE.ACTIVE });
+  const { panel, relationship } = useAccess();
+  const opening = (name: string) => (panel === name ? `open:${relationship ?? ''}` : 'closed');
+  const pending = entryFor({ entries, relationshipId: relationship, state: RELATIONSHIP_STATE.PENDING });
+  const active = entryFor({ entries, relationshipId: relationship, state: RELATIONSHIP_STATE.ACTIVE });
 
   return (
     <>

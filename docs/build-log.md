@@ -39105,3 +39105,126 @@ nothing here reaches, and `e2e:worker`, whose script is untouched.
 **The `.ts` import from an `.mjs` script.** `tools/e2e-web.mjs` imports `e2e/runs-alone.ts` so the pass's words are
 declared once; Node 26 strips the types. Two `.mjs` files under `apps/api/test/` joined the eslint block that already
 exempted `support/*.mjs` from type-aware rules.
+
+## Task 246 — Monitoring access in the client's own screens · 2026-12-07
+
+FR-218 … FR-220: the client's half of a monitoring relationship. The batch of four questions asked before starting was
+answered the same day, each with the recommended option, and written into `architecture.md` §12.5.6's task-246 row
+before code: the privacy notice's hold is the release checklist's (row (1)), the record of openings is built now as an
+audit table (row (2)), S-16's region is the advisor's with no change act (row (3)), and S-37's landing for an ended
+officer session moves to 248.2 (row (4)). Rows (5) and (6) — the night's expiry and the empty entity scope — were set in
+the task itself.
+
+### What landed
+
+- **246.1 — grant, decline, revoke, expire and the opening record.** `GET /monitoring-access` and
+  `POST /monitoring-access/{id}/{grant,decline,revoke}`, the client's Organization Administrator's alone, over
+  `core.org_relationship` with `organization_type` `monitor`: a grant is read-only with an optional last day (a calendar
+  date in the organization's zone, before today refused 400) and writes `entity_scope` empty; a decline keeps its reason;
+  a request no longer pending, or access no longer active, is 409; the monitor's side of a relationship is 403 and a
+  stranger's 404. The monitor's name, who asked and the officers able to open the report today — its active
+  administrators and each officer whose limit names the client or who has none — are read inside the monitor's own
+  scoped query through `FIRM_WORK`, only for a relationship the client's own bound read listed (the task-119 row (1)'s
+  shape). The night's `ExpireRelationships` now expires a monitor's relationship past its last day too and tells
+  nobody, through `isToldOfExpiry` beside `dueLeadTime` — FR-228's notices are 251.1's. **`audit.monitor_report_opening`**
+  (migration `1796083200000`): append-only by `audit.enforce_append_only`, yearly partitions through 2028 and a default,
+  the support access log's shape; the client reads it by `GET /monitoring-access/openings`, newest first, a page at a
+  time. Nothing inserts — no grant, no policy — until task 248's entry.
+- **246.2 — S-16's region and the privacy notice.** *Monitoring access* below *Advisor access*
+  (`organization/access/components/monitor/`, one folder per child of the region's `return`): each monitor pending,
+  active or declined; an active one naming *none named yet* for its report, its last day and its openers; a review
+  dialogue that grants or declines, a consequence dialogue that revokes, both addressable
+  (`?panel=monitor-review|monitor-revoke&relationship=…`); then the record of openings, paged by `?openings=`. Entries
+  and openings are read in parallel and fail apart. **The privacy notice's version 1.2, provisional**, effective
+  7 Dec 2026, saying in RO, EN and RU that an organization the client approves may read the named report as it is filled
+  in, unfinished answers included, read-only, that each opening is recorded, on what basis and for how long; and
+  `docs/runbooks/release-checklist.md`'s two items binding the pilot's release — counsel approves 1.2 and flips
+  `provisional`, and accepts or sets how long openings are kept.
+
+### Decisions taken in the build, and why
+
+- **The advisor's act hook became the relationship's.** `use-advisor-act.ts` moved to
+  `components/shared/use-relationship-act.ts` (`git mv`) once the monitor's three dialogues needed the same success and
+  refusal handling, taking where success reports and where a refusal shows as arguments; `entryFor` became generic over
+  any entry with an id and a state, and `advisorToneOf` became `relationshipToneOf`. Searched for the shape: the support
+  access region has its own act with a different notice placement and was left alone.
+- **The context's `advisorRelationship` became `relationship`**, read by both regions' dialogues, and gained
+  `openMonitor` beside `openAdvisor`; `readAdvisorRelationship` in `access-panel.ts` became `readRelationship`. One
+  relationship id in the address, as there is one panel.
+- **The review form's two answers carry no shared boolean**: which was pressed is a local closed vocabulary
+  (`REVIEW_ANSWER`), so only the pressed button shows the wait.
+- **The unavailable state takes its title and body as props**, not a `part` prop over two string literals, which the
+  union-of-literals selector forbids and which would have been a vocabulary with one reader.
+
+### Recorded, not fixed
+
+- **The privacy notice never named advisory firms among its recipients.** Writing 1.2's recipients bullet showed that
+  tasks 116 … 121 gave a firm a client's data with no line in the notice saying so. Not widened here — counsel's review
+  of 1.2 is the natural place, and the release checklist's item now names it as a question for them.
+- **FR-218's refusals named *a change*** that row (3) chose not to build; the requirement's refusals now say no change
+  act exists and name the wire forms.
+
+### Documents corrected in the close
+
+- FR-218, FR-219 and FR-220 Partial, naming 247.2, 248.1, 248.2, 249.2 and 251.1 — so those rows' *Covered FR* gained
+  FR-218, FR-219 and FR-220 where `docs:check`'s inverse required. A first draft of FR-219's status wrote *beh. 5*, whose
+  bare number the inverse reads as task 5; the statuses cite ACs alone.
+- `design_spec.md`: S-16's *Monitoring access* region specified; OQ-28 closed for it; OQ-29 records 1.2 drafted and the
+  checklist's hold. `architecture.md` §17.5's `core/monitor` row names the client's half.
+
+### Found by the gates
+
+- **Two api e2e expectations were wrong, not the product.** `POST /monitor/clients` answers 201, not 202. And the
+  owner's `DELETE` on the opening table removed nothing rather than being refused: under forced row security the owner
+  matches no row, so the append-only trigger never fires. The test lifts `FORCE` inside a rolled-back transaction, and
+  the api's `CLAUDE.md` says so.
+- **The browser journey first called the notice cleanup** and tripped `runs-alone.ts`'s guard, which is what the guard
+  is for; monitoring raises no notices before 251.1, so the cleanup went. A monitor may not ask again within the
+  throttle's day, so a declined monitor and a granted one are two organizations rather than one asking twice.
+- `sonarjs/no-duplicate-string` on the monitor fakes' instant and one unnecessary cast in a spec.
+
+### Tests added
+
+- api: `act-on-monitoring.spec.ts`, `list-monitoring-access.use-case.spec.ts`, `expire-relationships`' monitor case;
+  `monitoring-access.e2e-spec.ts` — 17 cases over grant, decline, revoke, expiry, the openings' read and append-only, an
+  officer's and a stranger's refusals; the route permissions, the schema invariants (the opening table forced and
+  append-only) and `suites-run-alone.mjs` naming the new file.
+- web: `monitoring-access.spec.ts`, `monitor-dialogs.spec.tsx`, the monitor cases in `access-panel.spec.ts` and
+  `access.spec.ts`, and the catalogues' parity.
+- browser: `e2e/web/monitoring-access.spec.ts` — two monitors founded from S-04 and asking from S-45, the company's S-16
+  declining one with a reason, granting the other to a last day, its openers read from inside the monitor, and the
+  revocation leaving the decline.
+
+### Verified
+
+The close ran what the change reaches (api, web, and admin through `packages/contracts` and `packages/i18n`), one suite
+at a time with the dev servers stopped: `pnpm lint`; `typecheck` in api, web, admin, contracts and i18n; `boundaries`;
+`openapi:check`; `events:check`; the i18n suite (186); the api unit suite (3,517 in 448 suites); the web suite (2,636 in
+298 files); the admin suite (520 in 68); `routes:check`; `migrations:check` (76 invariants, test stack and dev stack);
+`pnpm e2e` (985 in 56 suites together, 2,033 in 53 alone); `pnpm e2e:worker` (30);
+`pnpm e2e:web --project identity --project expansion --project admin` (307 in 5.7 min, then the console's 151 in
+7.3 min); `docs:check`. `packages/contracts`' test script ran and has no suite; its typecheck and `openapi:check` stand
+for it.
+
+**Two reds, neither the product's.** `openapi:check` diffs against the index, so the regenerated contract read as a
+change until it was staged, as at task 245's close. `docs:check` found the four rows' *Covered FR* and the archive's
+counts behind once the statuses and the row moved, and they were moved.
+
+**Read, not only asserted.** The api unit log's one *Scheduling failed* line is `schedule-ticker.service.spec.ts`'s own
+failing statement. The api e2e log carries the three *Message catalogue used before initialiseCatalogue()* lines recorded
+at earlier closes and nothing new. The browser run logs 32 *destination stream closed early* lines, every one under one
+digest (`3090537951` in this checkout), the abandoned-stream shape `apps/web/CLAUDE.md` describes.
+
+Skipped, as a task close may: `eslint:prove`, `boundaries:prove`, `image:check`, `facade:check` and `build` beyond what
+`e2e:web` built — CI runs them on the push, and Stage 6's end runs `gates:clean` with the reviews.
+
+### Skills read against the diff
+
+`vercel-react-best-practices`: the region's two reads start together (`async-parallel`) and fail apart; nothing in the
+browser fetches around the pass-through; the pager's labels are memoized for `Pagination`, `reactCompiler` being off; the
+review form subscribes to the reason alone with `useWatch`. Considered and left: `server-serialization` — the dialogues
+receive whole entries, openers included, as the advisor's do; the region holds the few organizations that asked.
+`vercel-composition-patterns`: no boolean prop added; the monitor's dialogues are their own components rather than flags
+on the advisor's. `one-idea-per-file` and `one-kind-per-folder`: `components/monitor/` holds one folder per child of the
+section's `return` plus `shared/`, the moved hook went to the `shared/` both regions read, and `folder-shape.spec.ts`
+passed.

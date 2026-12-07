@@ -89,13 +89,18 @@ export const NOTICE_REGION = {
   CHANGE: 'change',
   /** The access code (task 119.5), above the generation it refused. */
   CODE: 'code',
+  /** The *Monitoring access* region (task 246), at its head: a monitor's request answered or its access revoked. */
+  MONITOR: 'monitor',
+  /** The review of a monitoring organization's request (task 246), above the answer it refused. */
+  MONITOR_REVIEW: 'monitor_review',
 } as const;
 
 export type NoticeRegion = (typeof NOTICE_REGION)[keyof typeof NOTICE_REGION];
 
 /**
  * Where each dialogue says a refusal: in itself — **but a revocation's** (task 119.3), whose consequence dialogue holds
- * no notice: its refusal closes it and is said at the advisor region's head. The list's region belongs to no dialogue.
+ * no notice: its refusal closes it and is said at its region's head, the advisor's or the monitor's (task 246). The
+ * list's region belongs to no dialogue.
  */
 export const PANEL_NOTICE_REGION: Readonly<Record<AccessPanel, NoticeRegion>> = {
   [ACCESS_PANEL.INVITE]: NOTICE_REGION.INVITE,
@@ -105,10 +110,15 @@ export const PANEL_NOTICE_REGION: Readonly<Record<AccessPanel, NoticeRegion>> = 
   [ACCESS_PANEL.CHANGE]: NOTICE_REGION.CHANGE,
   [ACCESS_PANEL.REVOKE]: NOTICE_REGION.ADVISOR,
   [ACCESS_PANEL.CODE]: NOTICE_REGION.CODE,
+  [ACCESS_PANEL.MONITOR_REVIEW]: NOTICE_REGION.MONITOR_REVIEW,
+  [ACCESS_PANEL.MONITOR_REVOKE]: NOTICE_REGION.MONITOR,
 };
 
-/** The notices a region's head says, which outlive a dialogue's closing: the people's list and the advisor region. */
-const REGION_NOTICES: readonly NoticeRegion[] = [NOTICE_REGION.LIST, NOTICE_REGION.ADVISOR];
+/**
+ * The notices a region's head says, which outlive a dialogue's closing: the people's list, the advisor region and the
+ * monitoring region.
+ */
+const REGION_NOTICES: readonly NoticeRegion[] = [NOTICE_REGION.LIST, NOTICE_REGION.ADVISOR, NOTICE_REGION.MONITOR];
 
 /** A notice and the region that renders it. */
 export interface PlacedNotice extends Notice {

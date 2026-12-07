@@ -1,20 +1,28 @@
+import type { FirmWork } from '@api/contracts/firm-work.port';
+import type { LegalDate } from '@api/contracts/types/time';
 import { RELATIONSHIP_STATE, type RelationshipState } from '@api/modules/core/advisor/models/advisor-relationship.model';
 import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
 import type { MonitorClientInvited } from '../constants/monitor.constants';
 import type { MonitorInvitations } from '../interfaces/monitor-invitations.interface';
+import type { MonitorReads } from '../interfaces/monitor-reads.interface';
+import type { MonitoringAccessStore } from '../interfaces/monitoring-access-store.interface';
 import type { MonitorRelationshipStore } from '../interfaces/monitor-relationship-store.interface';
 import type { MonitorRequestLimits } from '../interfaces/monitor-request-limits.interface';
 import type { MonitorClientKey, MonitorRequestStore } from '../interfaces/monitor-request-store.interface';
 import type { OfficerLimitStore } from '../interfaces/officer-limit-store.interface';
 import type { MonitorRelationship, OfficerLimit } from '../models/monitor-relationship.model';
+import type { MonitorSide, MonitoringAccess } from '../models/monitoring-access.model';
 
 /**
- * In-memory doubles for the monitoring use-case specs (task 245) — no database, no container. Which rows a statement
+ * In-memory doubles for the monitoring use-case specs (tasks 245, 246) — no database, no container. Which rows a statement
  * may read or bind is the row policy's, asserted end to end in `monitor-relationship.e2e-spec.ts`.
  */
 
 export const MONITOR_ID = '00000000-0000-0000-0000-0000000000b1';
 export const CLIENT_ID = '00000000-0000-0000-0000-00000000c001';
+
+/** When each fake relationship was asked for, and last changed. */
+const REQUESTED_AT = '2026-12-01T09:00:00.000Z';
 
 export const aMonitorRelationship = (overrides: Partial<MonitorRelationship> = {}): MonitorRelationship => ({
   id: 'relationship-1',
@@ -23,8 +31,8 @@ export const aMonitorRelationship = (overrides: Partial<MonitorRelationship> = {
   invitedEmail: null,
   state: RELATIONSHIP_STATE.PENDING,
   expiresOn: null,
-  requestedAt: new Date('2026-12-01T09:00:00.000Z'),
-  stateChangedAt: new Date('2026-12-01T09:00:00.000Z'),
+  requestedAt: new Date(REQUESTED_AT),
+  stateChangedAt: new Date(REQUESTED_AT),
   ...overrides,
 });
 
@@ -163,4 +171,85 @@ export class FakeOfficerLimitStore implements OfficerLimitStore {
     else this.limits.set(input.accountId, input.clientOrganizationIds);
     return Promise.resolve();
   }
+}
+
+/** A monitoring relationship as its client reads it — pending, from `MONITOR_ID` to `CLIENT_ID`, unless overridden. */
+export const aMonitoringAccess = (overrides: Partial<MonitoringAccess> = {}): MonitoringAccess => ({
+  id: '00000000-0000-0000-0000-0000000000e1',
+  monitorOrganizationId: MONITOR_ID,
+  clientOrganizationId: CLIENT_ID,
+  state: RELATIONSHIP_STATE.PENDING,
+  expiresOn: null,
+  requestedBy: '00000000-0000-0000-0000-0000000000a9',
+  declineReason: null,
+  requestedAt: new Date(REQUESTED_AT),
+  stateChangedAt: new Date(REQUESTED_AT),
+  ...overrides,
+});
+
+/**
+ * `MONITORING_ACCESS_STORE` over rows in memory: `settle` moves a row only from a state it names, as the conditional
+ * update does, and records what each grant wrote, so a spec asserts the client's name and the empty scope's absence of
+ * entities alike.
+ */
+export class FakeMonitoringAccessStore implements MonitoringAccessStore {
+  readonly grants: { id: string; expiresOn: LegalDate | null; clientName: string }[] = [];
+
+  constructor(public rows: MonitoringAccess[] = [aMonitoringAccess()]) {}
+
+  listClient(): Promise<readonly MonitoringAccess[]> {
+    return Promise.resolve(this.rows.filter((row) => row.clientOrganizationId === CLIENT_ID));
+  }
+
+  find(input: { readonly id: string }): Promise<MonitoringAccess | null> {
+    return Promise.resolve(this.rows.find((row) => row.id === input.id) ?? null);
+  }
+
+  settle(input: Parameters<MonitoringAccessStore['settle']>[0]): Promise<MonitoringAccess | null> {
+    const index = this.rows.findIndex((row) => row.id === input.id && input.from.includes(row.state));
+    if (index < 0) return Promise.resolve(null);
+    const settled: MonitoringAccess = {
+      ...this.rows[index],
+      state: input.to,
+      ...(input.grant === undefined ? {} : { expiresOn: input.grant.expiresOn }),
+      ...(input.declineReason === undefined ? {} : { declineReason: input.declineReason }),
+    };
+    if (input.grant !== undefined) this.grants.push({ id: input.id, ...input.grant });
+    this.rows[index] = settled;
+    return Promise.resolve(settled);
+  }
+}
+
+/**
+ * `FIRM_WORK` and `MONITOR_READS` together: each monitor's side keyed by organization, the monitors entered recorded in
+ * order, and the read answering only the entered monitor's, with the openers only where asked for.
+ */
+export class FakeMonitorWorld {
+  readonly entered: string[] = [];
+  readonly asked: { monitor: string; clientOrganizationId: string; withOpeners: boolean }[] = [];
+  private bound: string | null = null;
+
+  constructor(public readonly sides: Record<string, MonitorSide> = {}) {}
+
+  readonly work: FirmWork = {
+    inFirm: async <T>(scope: { readonly organizationId: string }, work: () => Promise<T>): Promise<T> => {
+      this.entered.push(scope.organizationId);
+      this.bound = scope.organizationId;
+      try {
+        return await work();
+      } finally {
+        this.bound = null;
+      }
+    },
+  };
+
+  readonly reads: MonitorReads = {
+    monitorSide: (input) => {
+      if (this.bound === null) throw new Error('a monitor read outside inFirm — no monitor is bound');
+      this.asked.push({ monitor: this.bound, clientOrganizationId: input.clientOrganizationId, withOpeners: input.withOpeners });
+      const side = this.sides[this.bound];
+      if (side === undefined) throw new Error(`no monitor ${this.bound}`);
+      return Promise.resolve(input.withOpeners ? side : { ...side, openers: [] });
+    },
+  };
 }

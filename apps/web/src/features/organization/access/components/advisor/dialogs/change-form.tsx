@@ -16,7 +16,7 @@ import { useAccess } from '../../shared/access-context';
 import { ADVISOR_ACCESS_MESSAGES } from '../shared/advisor-access-messages';
 import styles from '../../styles/access.module.css';
 import { GrantFields, type AdvisorGrantFields } from './grant-fields';
-import { useAdvisorAct } from './use-advisor-act';
+import { useRelationshipAct } from '../../shared/use-relationship-act';
 
 /**
  * A running grant changed (task 119.4; FR-195 behaviour 7, 182/141): **it starts from the grant in force** — its
@@ -34,7 +34,7 @@ export function ChangeForm({
   const tForms = useTranslations('forms');
   const formId = useId();
   const { closePanel } = useAccess();
-  const { pending, act } = useAdvisorAct(NOTICE_REGION.CHANGE);
+  const { pending, act } = useRelationshipAct({ head: NOTICE_REGION.ADVISOR, refusedIn: NOTICE_REGION.CHANGE });
   const firm = entry.firmName;
 
   const { control, handleSubmit } = useForm<AdvisorGrantFields>({

@@ -694,7 +694,9 @@
       "invitation_cap": "Organizația dumneavoastră a trimis astăzi numărul maxim de invitații, așa că nu s-a trimis una nouă. Încercați din nou mâine.",
       "requests_unavailable": "Cererile către companii nu pot fi verificate acum, așa că nu s-a trimis nimic. Încercați mai târziu; dacă problema persistă, contactați asistența.",
       "limit_administrator": "Această persoană administrează organizația și vede deja toți clienții, așa că nu s-a stabilit nicio limită. Alegeți un coleg fără rolul de administrator.",
-      "limit_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu organizația dumneavoastră, așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali."
+      "limit_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu organizația dumneavoastră, așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali.",
+      "expiry_before_today": "Ultima zi aleasă a trecut deja, așa că accesul nu a fost acordat. Alegeți ziua de azi sau o zi ulterioară ori lăsați data de încheiere goală.",
+      "grant_invalid": "Data de încheiere aleasă nu este o zi reală, așa că accesul nu a fost acordat. Alegeți din nou data sau lăsați-o goală."
     }
   },
   "notification": {

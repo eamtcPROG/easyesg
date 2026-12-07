@@ -68,13 +68,16 @@ const FIRST_VERSION: LegalStanding = {
 };
 
 /**
- * The privacy notice's second version (task 77; `architecture.md` §12.5.6's task-77 row (11)): what a support request
- * keeps, why, and for how long. **Provisional until counsel approves it** — the release checklist's item — and dated the
- * day it was drafted; every account that accepted 1.0 accepts it again (task 195).
+/**
+ * The privacy notice's third version (task 246; `architecture.md` §12.5.6's task-246 row (1); `design_spec.md` OQ-29):
+ * an organization the client's administrator approves may read its report as it is filled in, and each opening is
+ * recorded. It carries 1.1's support requests unchanged. **Provisional until counsel approves it** — the release
+ * checklist's item, which binds the release that opens the pilot — and dated the day it was drafted; every account that
+ * accepted 1.1 accepts it again (task 195).
  */
-const PRIVACY_SUPPORT_REQUESTS: LegalStanding = {
-  version: '1.1',
-  effective: { date: '2026-10-31', timezone: LEGAL_TIMEZONE },
+const PRIVACY_MONITORING_ACCESS: LegalStanding = {
+  version: '1.2',
+  effective: { date: '2026-12-07', timezone: LEGAL_TIMEZONE },
   provisional: true,
 };
 
@@ -91,7 +94,7 @@ const COOKIES_SUPPORT_DRAFT: LegalStanding = {
 
 export const LEGAL_STANDING: Readonly<Record<LegalDocument, LegalStanding>> = {
   [LEGAL_DOCUMENT.TERMS]: FIRST_VERSION,
-  [LEGAL_DOCUMENT.PRIVACY]: PRIVACY_SUPPORT_REQUESTS,
+  [LEGAL_DOCUMENT.PRIVACY]: PRIVACY_MONITORING_ACCESS,
   [LEGAL_DOCUMENT.COOKIES]: COOKIES_SUPPORT_DRAFT,
 };
 

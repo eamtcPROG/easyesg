@@ -4,7 +4,9 @@ import type { DataSource } from 'typeorm';
 import { RELATIONSHIP_NOTICE } from '@api/contracts/advisor-relationship-notice';
 import { writeOutboxEventOnce } from '@api/infrastructure/outbox/outbox-writer';
 import { RELATIONSHIP_CHANGED } from '@api/modules/core/advisor/constants/advisor.constants';
+import { isToldOfExpiry } from '@api/modules/core/advisor/domain/relationship-notice';
 import { RELATIONSHIP_STATE } from '@api/modules/core/advisor/models/advisor-relationship.model';
+import { ORGANIZATION_TYPE, ORG_RELATIONSHIP_KIND } from '@api/modules/core/organization/models/organization.model';
 import type {
   DueExpiringNotice,
   ExpiringRelationship,
@@ -12,7 +14,6 @@ import type {
 } from '@api/modules/core/advisor/interfaces/relationship-expiry-directory.interface';
 import { CORE_DATA_SOURCE } from '../data-source';
 import { returnedRows } from '../returned-rows';
-import { IS_ADVISOR_EDGE } from './advisor-relationship-row';
 import { relationshipChangedEvent } from './relationship-changed-event';
 
 /**
@@ -34,15 +35,28 @@ export class RelationshipExpiryDirectoryRepository implements RelationshipExpiry
 
   async activeWithExpiry(): Promise<readonly ExpiringRelationship[]> {
     const rows = await this.dataSource.query<
-      { id: string; organization_id: string; related_organization_id: string; expires_on: string; expires_on_tz: string }[]
+      {
+        id: string;
+        organization_type: string;
+        organization_id: string;
+        related_organization_id: string;
+        expires_on: string;
+        expires_on_tz: string;
+      }[]
     >(
-      `SELECT r.id, r.organization_id, r.related_organization_id, r.expires_on::text AS expires_on, r.expires_on_tz
+      // An advisor's and a monitor's (task 246.1); an active row always names its client, a waiting one being pending.
+      `SELECT r.id, r.organization_type, r.organization_id, r.related_organization_id,
+              r.expires_on::text AS expires_on, r.expires_on_tz
          FROM core.org_relationship r
-        WHERE r.state = '${RELATIONSHIP_STATE.ACTIVE}' AND r.expires_on IS NOT NULL AND ${IS_ADVISOR_EDGE}
+        WHERE r.state = '${RELATIONSHIP_STATE.ACTIVE}' AND r.expires_on IS NOT NULL
+          AND r.kind = '${ORG_RELATIONSHIP_KIND.PEER}'
+          AND r.organization_type IN ('${ORGANIZATION_TYPE.ADVISOR}', '${ORGANIZATION_TYPE.MONITOR}')
+          AND r.related_organization_id IS NOT NULL
         ORDER BY r.id`,
     );
     return rows.map((row) => ({
       id: row.id,
+      organizationType: row.organization_type,
       firmOrganizationId: row.organization_id,
       clientOrganizationId: row.related_organization_id,
       expiresOn: { date: row.expires_on, timezone: row.expires_on_tz },
@@ -63,7 +77,7 @@ export class RelationshipExpiryDirectoryRepository implements RelationshipExpiry
           ),
         ).map((row) => row.id),
       );
-      for (const relationship of due.filter((row) => moved.has(row.id))) {
+      for (const relationship of due.filter((row) => moved.has(row.id) && isToldOfExpiry(row))) {
         await writeOutboxEventOnce(runner, {
           ...relationshipChangedEvent({
             relationshipId: relationship.id,

@@ -2,7 +2,7 @@ import { RELATIONSHIP_STATE, type ClientAccessEntry } from '@easyesg/contracts';
 import { StatusChip } from '@easyesg/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { calendarDay } from '@/lib/legal-date';
-import { advisorToneOf } from '../../../tools/advisor-access';
+import { relationshipToneOf } from '../../../tools/advisor-access';
 import { ADVISOR_ACCESS_MESSAGES } from '../shared/advisor-access-messages';
 import styles from '../../styles/access.module.css';
 import { AdvisorEntryActions } from './advisor-entry-actions';
@@ -22,7 +22,7 @@ export async function AdvisorAccessEntry({ entry }: { readonly entry: ClientAcce
     <article className={styles.grantBody}>
       <div className={styles.grantHead}>
         <p className={`t-body ${styles.grantTitle}`}>{entry.firmName}</p>
-        <StatusChip tone={advisorToneOf(entry.state)}>{t(`states.${entry.state}`)}</StatusChip>
+        <StatusChip tone={relationshipToneOf(entry.state)}>{t(`states.${entry.state}`)}</StatusChip>
       </div>
       <p className={`t-body ${styles.lede}`}>
         {entry.requester === null

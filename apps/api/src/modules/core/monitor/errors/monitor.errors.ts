@@ -86,3 +86,23 @@ export class OfficerLimitInvalidError extends DomainError {
     super('core.monitor.limit_invalid');
   }
 }
+
+/** A grant's last day before today in its zone (FR-218 behaviour 2, as FR-195's) — 400, nothing granted. */
+export class MonitorExpiryBeforeTodayError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('core.monitor.expiry_before_today');
+  }
+}
+
+/** A grant's last day that is not a real day in a real zone — 400, nothing granted. */
+export class MonitorGrantInvalidError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('core.monitor.grant_invalid');
+  }
+}

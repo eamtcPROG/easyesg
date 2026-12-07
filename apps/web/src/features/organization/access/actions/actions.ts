@@ -5,10 +5,13 @@ import type {
   AdvisorRelationship,
   ChangeMemberRoleRequest,
   DeclineAdvisorRequestRequest,
+  DeclineMonitoringRequestRequest,
   GrantAdvisorAccessRequest,
+  GrantMonitoringAccessRequest,
   Invitation,
   IssueInvitationRequest,
   Member,
+  MonitoringAccess,
   SendReportReminderRequest,
   OfficerLimit,
   OfficerLimitRequest,
@@ -21,7 +24,7 @@ import { api } from '@/server/api/api-client';
 import type { AccessActionResult } from './action-results';
 
 /**
- * S-16's five writes (UC-60 … UC-64), as Server Actions.
+ * S-16's writes (UC-60 … UC-64, and the advisor's and monitor's since tasks 119 and 246), as Server Actions.
  *
  * **In `actions/`, which is the decision task 126 deferred** (task 127). That task put S-05 under
  * *a directory holds files or folders, never both* and left these three screens alone with a stated
@@ -215,6 +218,47 @@ export async function revokeAdvisorAccessAction(input: {
 }): Promise<AccessActionResult> {
   const outcome = await api.post<undefined, AdvisorRelationship>(
     `/advisor-access/${input.relationshipId}/revoke`,
+    undefined,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-221 — a monitoring organization's waiting request granted read-only, until the last day given or with no end (task
+ * 246; FR-218). It opens the relationship, not a report: the client names one when the monitor asks for it.
+ */
+export async function grantMonitoringAccessAction(input: {
+  readonly relationshipId: string;
+  readonly grant: GrantMonitoringAccessRequest;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<GrantMonitoringAccessRequest, MonitoringAccess>(
+    `/monitoring-access/${input.relationshipId}/grant`,
+    input.grant,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-222 — a monitoring organization's waiting request declined, with its reason where one was given (task 246). */
+export async function declineMonitoringRequestAction(input: {
+  readonly relationshipId: string;
+  readonly reason: string | null;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<DeclineMonitoringRequestRequest, MonitoringAccess>(
+    `/monitoring-access/${input.relationshipId}/decline`,
+    input.reason === null ? {} : { reason: input.reason },
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-223 — a monitoring organization's access revoked, refused from its next request (task 246; FR-219). */
+export async function revokeMonitoringAccessAction(input: {
+  readonly relationshipId: string;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<undefined, MonitoringAccess>(
+    `/monitoring-access/${input.relationshipId}/revoke`,
     undefined,
   );
   revalidateAccess();

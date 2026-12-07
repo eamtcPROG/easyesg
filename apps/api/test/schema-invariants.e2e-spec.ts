@@ -211,6 +211,8 @@ const APPEND_ONLY_TABLES = [
   'audit.support_access_log',
   // FR-105's stream (task 62.1): `audit.enforce_append_only` over the parent and its monthly partitions.
   'audit.metering_event',
+  // Each opening of a client's report by a monitor's officer (task 246.1): the client's record of who looked.
+  'audit.monitor_report_opening',
 ];
 
 /** Named, with the reason, so task 15 did not have to rediscover why these are exempt. */
@@ -372,6 +374,11 @@ const UNAUDITED_TABLES = [
    * writing of a record.
    */
   'audit.metering_event',
+  /**
+   * `audit.monitor_report_opening` (task 246.1) is the argument once more: each row records that an officer opened a
+   * report, and the table is append-only by `audit.enforce_append_only`.
+   */
+  'audit.monitor_report_opening',
   /**
    * `core.entity_snapshot` is immutable by grant — no runtime role holds UPDATE or DELETE, and it
    * carries no policy for either — so capturing per-field changes to it would record the writing of

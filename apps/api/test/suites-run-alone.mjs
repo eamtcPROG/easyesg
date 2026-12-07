@@ -34,6 +34,7 @@ export const SUITES_RUN_ALONE = {
   metering: 'DDL; counts a period',
   'migration-run': 'DDL; publishes',
   'migration-data-steps': 'DDL',
+  'monitoring-access': "DDL, to write openings no role may write yet; runs the night's relationship expiry",
   'notification-retention': 'DDL; runs the global purge',
   'pdf-export': "DDL; counts the shared renderer's browser processes",
   'schema-invariants': 'DDL',

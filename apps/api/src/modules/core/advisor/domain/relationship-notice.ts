@@ -6,7 +6,16 @@ import {
 } from '@api/contracts/advisor-relationship-notice';
 import { daysBetween } from '@api/modules/core/validation/domain/notice-days';
 import { calendarDateIn, type LegalDate } from '@api/contracts/types/time';
+import { ORGANIZATION_TYPE } from '@api/modules/core/organization/models/organization.model';
 import { RELATIONSHIP_ACT, type RelationshipAct } from './relationship-transition';
+
+/**
+ * Whether a relationship's expiry, and the lead times before it, are told (§12.5.6's task-246 row (5)): an advisor's
+ * are (FR-203); a monitor's are FR-228's, task 251.1's, and until then the night expires it and tells nobody. The one
+ * answer the night's use case and its directory both read.
+ */
+export const isToldOfExpiry = (relationship: { readonly organizationType: string }): boolean =>
+  relationship.organizationType === ORGANIZATION_TYPE.ADVISOR;
 
 /**
  * Which of FR-203's notices each act tells (task 121.1; 182/141, 182/140, 182/154). A `Record` over the act vocabulary,

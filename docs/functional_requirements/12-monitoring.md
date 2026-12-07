@@ -205,7 +205,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-218 — Grant or decline a monitoring access request
 
-**Status.** Not started — delivered none · remaining 246.1, 246.2
+**Status.** Partial — delivered 246.1 (`POST /monitoring-access/{id}/grant` and `/decline`: read-only, no entity scope, an optional last day, a decline kept with its reason), 246.2 (S-16's review dialogue) · remaining 248.1 (AC-6: read-only is enforced where an officer enters, and nothing enters before it)
 
 **Obligation.** The system shall allow an Organization Administrator to grant a pending monitoring request as read-only access to the report the client names, with an optional end date, or to decline it with an optional reason, recording the declined request rather than deleting it.
 
@@ -226,13 +226,13 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 6. The monitor can never edit, file or export on the client's behalf (D-17).
 7. The Administrator may decline with an optional reason (UC-222 step 1). The decline is recorded, and the outcome returns to the monitor (FR-228). A declined request is recorded rather than deleted, so repeated unsolicited requests show as a pattern (UC-222 rule).
 
-**Refusals.** A grant, a decline or a change by a member who is not an Organization Administrator → refused (`actors.md` §5). An end date before today → refused as FR-195's is. The wire forms are named when built.
+**Refusals.** A grant, a decline or a change by a member who is not an Organization Administrator → refused (`actors.md` §5) — 403 `insufficient-role`, and **no change act is built**: a monitor's last day is set at the grant (`architecture.md` §12.5.6's task-246 row (3)). An end date before today → refused as FR-195's is, 400 `validation-failed`. A request no longer pending → 409 `conflict`. A relationship the organization is the monitor of → 403 `insufficient-role`; one it is no side of → 404 `not-found`.
 
 **Boundaries.** Revoking is FR-219. Naming a report is FR-222. The notice is FR-228's.
 
 **Acceptance criteria.**
 - **AC-1** Given a pending request, when the Administrator grants it, then the relationship is active, read-only, and reveals no report. *(source: FR text; UC-221 step 3 and rule)*
-- **AC-2** Given a grant with an end date, then it is recorded against the relationship, and access ends at the start of the following day in the organization's timezone. *(source: UC-221 step 2; FR-195 beh. 3; monitoring row (10))* Unmet until 246.1.
+- **AC-2** Given a grant with an end date, then it is recorded against the relationship, and access ends at the start of the following day in the organization's timezone. *(source: UC-221 step 2; FR-195 beh. 3; monitoring row (10))*
 - **AC-3** Given a pending request, when the Administrator declines it with or without a reason, then the decline is recorded and remains visible with its date. *(source: UC-222; FR-196)*
 - **AC-4** Given a client that has granted two monitoring organizations, then each grant stands and falls on its own. *(source: monitoring row (9))*
 - **AC-5** Given a member who is not an Organization Administrator, then the grant is refused. *(source: `actors.md` §5; UC-221 actor)*
@@ -240,10 +240,11 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-221 and UC-222; read-only, no entity scope, several monitors · monitoring row (3), (9), (10)
+- 7 Dec 2026 · project owner · built by task 246 with no change act; the wire refusals named · task-246 row (3)
 
 ### FR-219 — Revoke monitoring access, or let it expire
 
-**Status.** Not started — delivered none · remaining 246.1, 246.2
+**Status.** Partial — delivered 246.1 (`POST /monitoring-access/{id}/revoke`; AC-4's expiry by the advisor's night job), 246.2 (S-16's consequence dialogue) · remaining 248.1 (AC-1, AC-5: the refusal at the monitor's next request, read at its entry), 248.2 (AC-2: S-37's landing), 249.2 (AC-3: the figures removed), 251.1 (the notices)
 
 **Obligation.** The system shall allow an Organization Administrator to revoke an active monitoring relationship at any time with immediate effect, withdrawing access at the monitor's next request, terminating any officer session then inside at its next action and removing the monitor's shared figures for the client; and shall end the relationship automatically on its end date.
 
@@ -274,10 +275,11 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-223; expiry carried in the same use case · monitoring row (3), (10)
+- 7 Dec 2026 · project owner · S-37's landing for an ended officer session moved from 246.2 to 248.2 · task-246 row (4)
 
 ### FR-220 — Monitoring access beside members and advisors, and who opened a report
 
-**Status.** Not started — delivered none · remaining 246.1, 246.2
+**Status.** Partial — delivered 246.1 (`GET /monitoring-access`, `GET /monitoring-access/openings` over `audit.monitor_report_opening`), 246.2 (S-16's *Monitoring access* region, AC-3) · remaining 247.2 (AC-1's named report, *none named yet* until then), 248.1 (AC-2: the opening written at the entry)
 
 **Obligation.** The system shall present to the Organization Administrator, in one place, direct members, advisor organizations and monitoring organizations holding access — each monitor with the report it may read, its end date and the officers currently able to open it — and the record of every opening of the organization's report by an officer.
 
@@ -304,6 +306,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-224; the opening record is the client's to read · monitoring row (7)
+- 7 Dec 2026 · project owner · the record is `audit.monitor_report_opening`, append-only, built with its read; task 248's entry writes it · task-246 row (2)
 
 ### FR-221 — Ask for a report; change or withdraw the request
 

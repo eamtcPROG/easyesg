@@ -1,4 +1,5 @@
 import type { LegalDate } from '@api/contracts/types/time';
+import { ORGANIZATION_TYPE } from '@api/modules/core/organization/models/organization.model';
 import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
 import type { AdvisorClientCandidate, AdvisorClientDirectory } from '../interfaces/advisor-client-directory.interface';
 import type { AdvisorRelationshipStore } from '../interfaces/advisor-relationship-store.interface';
@@ -202,8 +203,13 @@ export class FakeRelationshipExpiryDirectory implements RelationshipExpiryDirect
 }
 
 /** An active relationship with a last day, as the expiry directory reads it — the firm and the client its own pair. */
-export const anExpiringRelationship = (id: string, expiresOn: LegalDate): ExpiringRelationship => ({
+export const anExpiringRelationship = (
+  id: string,
+  expiresOn: LegalDate,
+  organizationType: string = ORGANIZATION_TYPE.ADVISOR,
+): ExpiringRelationship => ({
   id,
+  organizationType,
   firmOrganizationId: FIRM_ID,
   clientOrganizationId: CLIENT_ID,
   expiresOn,

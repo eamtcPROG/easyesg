@@ -1,7 +1,7 @@
 import type { NotificationCadences } from '@api/contracts/notification-cadence.port';
 import { NOTIFICATION_CATEGORY } from '@api/contracts/notification.port';
 import { hasExpired } from '../domain/relationship-expiry';
-import { dueLeadTime } from '../domain/relationship-notice';
+import { dueLeadTime, isToldOfExpiry } from '../domain/relationship-notice';
 import type { DueExpiringNotice, RelationshipExpiryDirectory } from '../interfaces/relationship-expiry-directory.interface';
 
 /** What one night did: the relationships it expired and the expiring notices it announced. */
@@ -19,6 +19,9 @@ export interface ExpiryNight {
  * relationship whose last day falls at one of the category's lead times — `advisor.relationship`'s `leadTimesDays`,
  * configuration (AD-4) — is announced as expiring. A category whose lead times cannot be read announces no expiring
  * notice and still expires what ran out: the move is access control, the notice is not.
+ *
+ * Since task 246.1 it expires a monitoring relationship past its last day too (FR-219 behaviour 5; §12.5.6's task-246
+ * row (5)) and tells nobody of it, before or after — `isToldOfExpiry` — FR-228's notices being task 251.1's.
  *
  * `asOf` is the moment the night's slot opened, so a retry hours later expires what that night's run would have, and
  * nothing a later day's would.
@@ -38,7 +41,7 @@ export class ExpireRelationships {
       this.cadences.leadTimesDays({ categoryKey: NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP }) ?? [];
     const expiring: DueExpiringNotice[] = [];
     for (const relationship of active) {
-      if (due.includes(relationship)) continue;
+      if (due.includes(relationship) || !isToldOfExpiry(relationship)) continue;
       const daysRemaining = dueLeadTime({ expiresOn: relationship.expiresOn, asOf: input.asOf, leadTimesDays });
       if (daysRemaining !== null) expiring.push({ relationship, daysRemaining });
     }

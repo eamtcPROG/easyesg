@@ -2,7 +2,8 @@
  * S-16's dialogues in the address (28 Sep 2026, project owner): `?panel=invite` is the invitation form
  * open over the list, `?panel=remind` the reminder's and, for an advisory firm, `?panel=clients` a colleague's clients
  * (task 116.6); for a company, `?panel=review|change|revoke&relationship=<id>` a firm's request or grant and
- * `?panel=code` the access code (task 119) — so a reload, a pasted link or a notice's deep link (UX-63) reopens any —
+ * `?panel=code` the access code (task 119), and `?panel=monitor-review|monitor-revoke&relationship=<id>` a monitoring
+ * organization's request or access (task 246) — so a reload, a pasted link or a notice's deep link (UX-63) reopens any —
  * UX-4, as §5.2 applies it to A-08's invitation form, whose spelling this is. A reminder opened from a
  * person's row carries them as `&person=<membership>`, so the form opens with them chosen.
  *
@@ -13,7 +14,7 @@
  * copy of the address that stopped being true the moment a dialogue opened.
  */
 
-/** The query parameters: which dialogue, whom a reminder is for, and which advisor relationship a dialogue is about. */
+/** The query parameters: which dialogue, whom a reminder is for, and which relationship a dialogue is about. */
 export const ACCESS_PANEL_PARAM = 'panel';
 export const ACCESS_PERSON_PARAM = 'person';
 export const ACCESS_RELATIONSHIP_PARAM = 'relationship';
@@ -33,6 +34,10 @@ export const ACCESS_PANEL = {
   REVOKE: 'revoke',
   /** UC-198 — an access code generated for a firm to identify the organization by (task 119.5). */
   CODE: 'code',
+  /** UC-221, UC-222 — a monitoring organization's waiting request, granted or declined (task 246), with the relationship. */
+  MONITOR_REVIEW: 'monitor-review',
+  /** UC-223 — a monitoring organization's access revoked (task 246), with the relationship. */
+  MONITOR_REVOKE: 'monitor-revoke',
 } as const;
 
 export type AccessPanel = (typeof ACCESS_PANEL)[keyof typeof ACCESS_PANEL];
@@ -70,15 +75,24 @@ export const readClientsPerson = (params: Pick<URLSearchParams, 'get'>): string 
   return person === null || person === '' ? null : person;
 };
 
-/** The dialogues about one advisor relationship (task 119), which carry it as `&relationship=<id>`. */
-const RELATIONSHIP_PANELS: readonly AccessPanel[] = [ACCESS_PANEL.REVIEW, ACCESS_PANEL.CHANGE, ACCESS_PANEL.REVOKE];
+/**
+ * The dialogues about one relationship, which carry it as `&relationship=<id>`: an advisory firm's three (task 119) and
+ * a monitoring organization's two (task 246).
+ */
+const RELATIONSHIP_PANELS: readonly AccessPanel[] = [
+  ACCESS_PANEL.REVIEW,
+  ACCESS_PANEL.CHANGE,
+  ACCESS_PANEL.REVOKE,
+  ACCESS_PANEL.MONITOR_REVIEW,
+  ACCESS_PANEL.MONITOR_REVOKE,
+];
 
 /**
- * The advisor relationship a dialogue is about (task 119), or none — and none unless one of its three dialogues is open.
- * Whether it is an entry that dialogue may act on is the dialogue's question, answered against the entries the region
- * was drawn with.
+ * The relationship a dialogue is about (tasks 119, 246), or none — and none unless one of its dialogues is open. Whether
+ * it is an entry that dialogue may act on is the dialogue's question, answered against the entries its region was drawn
+ * with.
  */
-export const readAdvisorRelationship = (params: Pick<URLSearchParams, 'get'>): string | null => {
+export const readRelationship = (params: Pick<URLSearchParams, 'get'>): string | null => {
   const panel = readAccessPanel(params);
   if (panel === null || !RELATIONSHIP_PANELS.includes(panel)) return null;
   const relationship = params.get(ACCESS_RELATIONSHIP_PARAM);
@@ -88,8 +102,8 @@ export const readAdvisorRelationship = (params: Pick<URLSearchParams, 'get'>): s
 /**
  * The address with a dialogue opened or closed, **everything else kept** — the filter, the order and
  * the page stay what the reader was looking at, so closing returns them to the same list. `person`
- * travels with the reminder and the client choice alone, and `relationship` with the three advisor dialogues about one,
- * and each leaves with them.
+ * travels with the reminder and the client choice alone, and `relationship` with the dialogues about one, and each
+ * leaves with them.
  */
 export const accessPanelHref = (input: {
   readonly pathname: string;

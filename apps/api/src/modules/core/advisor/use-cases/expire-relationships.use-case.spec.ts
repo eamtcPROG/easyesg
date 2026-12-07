@@ -1,4 +1,5 @@
 import { NOTIFICATION_CATEGORY } from '@api/contracts/notification.port';
+import { ORGANIZATION_TYPE } from '@api/modules/core/organization/models/organization.model';
 import type { NotificationCadences } from '@api/contracts/notification-cadence.port';
 import { FakeRelationshipExpiryDirectory, anExpiringRelationship } from '../testing/advisor.fakes';
 import { ExpireRelationships } from './expire-relationships.use-case';
@@ -29,6 +30,17 @@ describe('ExpireRelationships (task 116.3, 121.1)', () => {
     const night = await new ExpireRelationships(directory, cadences().port).execute({ asOf: NIGHT });
     expect(night.expired).toBe(1);
     expect(directory.expired).toEqual(['ran-out']);
+  });
+
+  it('expires a monitoring relationship past its last day too, and tells nobody of it before or after (task 246.1)', async () => {
+    const directory = new FakeRelationshipExpiryDirectory([
+      anExpiringRelationship('monitor-ran-out', { date: '2026-12-02', timezone: CHISINAU }, ORGANIZATION_TYPE.MONITOR),
+      anExpiringRelationship('monitor-fortnight', { date: '2026-12-17', timezone: CHISINAU }, ORGANIZATION_TYPE.MONITOR),
+    ]);
+    const night = await new ExpireRelationships(directory, cadences().port).execute({ asOf: NIGHT });
+    expect(night).toEqual({ expired: 1, announcedExpiring: 0 });
+    expect(directory.expired).toEqual(['monitor-ran-out']);
+    expect(directory.expiring.size).toBe(0);
   });
 
   it('reads each date in its own zone', async () => {

@@ -1,6 +1,5 @@
 import {
   RELATIONSHIP_STATE,
-  type ClientAccessEntry,
   type GrantAdvisorAccessRequest,
   type RelationshipState,
 } from '@easyesg/contracts';
@@ -24,8 +23,11 @@ export interface NamedEntity {
   readonly name: string;
 }
 
-/** A waiting request asks something of the reader; a grant is running; a decline is history. */
-export const advisorToneOf = (state: RelationshipState): StatusTone => {
+/**
+ * A waiting request asks something of the reader; a grant is running; a decline is history — a firm's or, since task
+ * 246, a monitoring organization's.
+ */
+export const relationshipToneOf = (state: RelationshipState): StatusTone => {
   if (state === RELATIONSHIP_STATE.PENDING) return STATUS_TONE.PENDING;
   if (state === RELATIONSHIP_STATE.ACTIVE) return STATUS_TONE.POSITIVE;
   return STATUS_TONE.NEUTRAL;
@@ -33,15 +35,15 @@ export const advisorToneOf = (state: RelationshipState): StatusTone => {
 
 /**
  * The entry a dialogue is about: the one the address names, **in the state that dialogue acts on** — a review on a
- * waiting request, a change or a revocation on a grant. Anything else — an id not in the region, or an entry whose
+ * waiting request, a change or a revocation on a grant. A firm's entry or, since task 246, a monitoring organization's. Anything else — an id not in the region, or an entry whose
  * state moved since the link was made — is `null`, which the dialogue says rather than offering an act the api would
  * refuse.
  */
-export const entryFor = (input: {
-  readonly entries: readonly ClientAccessEntry[];
+export const entryFor = <Entry extends { readonly id: string; readonly state: RelationshipState }>(input: {
+  readonly entries: readonly Entry[];
   readonly relationshipId: string | null;
   readonly state: RelationshipState;
-}): ClientAccessEntry | null =>
+}): Entry | null =>
   input.entries.find((entry) => entry.id === input.relationshipId && entry.state === input.state) ?? null;
 
 /** The entities a choice opens, in the organization's order — empty for none, which the dialogue says plainly. */

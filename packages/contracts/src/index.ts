@@ -304,6 +304,14 @@ export type RequestMonitorAccessRequest = components['schemas']['RequestMonitorA
 export type MonitorRequestAnswer = components['schemas']['MonitorRequestResponseDto'];
 export type OfficerLimit = components['schemas']['OfficerLimitResponseDto'];
 export type OfficerLimitRequest = components['schemas']['OfficerLimitRequestDto'];
+// The client's half (task 246; FR-218 … FR-220): S-16's *Monitoring access* entries with the monitor's side, the answer
+// a grant, decline or revocation returns, the grant's last day and the decline's reason, and who opened the report.
+export type MonitoringAccessEntry = components['schemas']['MonitoringAccessEntryDto'];
+export type MonitoringAccess = components['schemas']['MonitoringAccessResponseDto'];
+export type MonitorPerson = components['schemas']['MonitorPersonDto'];
+export type GrantMonitoringAccessRequest = components['schemas']['GrantMonitoringAccessRequestDto'];
+export type DeclineMonitoringRequestRequest = components['schemas']['DeclineMonitoringRequestRequestDto'];
+export type ReportOpening = components['schemas']['ReportOpeningDto'];
 /** One activity code the S-13 picker offers — the key stored and the words it was chosen by
  *  (FR-17, task 30.4.1). Searched server-side: the classifier is 996 entries in three languages. */
 export type NaceCodeMatch = components['schemas']['NaceCodeResponseDto'];

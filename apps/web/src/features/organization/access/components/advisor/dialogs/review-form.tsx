@@ -15,7 +15,7 @@ import { useAccess } from '../../shared/access-context';
 import { ADVISOR_ACCESS_MESSAGES } from '../shared/advisor-access-messages';
 import styles from '../../styles/access.module.css';
 import { GrantFields, type AdvisorGrantFields } from './grant-fields';
-import { useAdvisorAct } from './use-advisor-act';
+import { useRelationshipAct } from '../../shared/use-relationship-act';
 
 /** Which of the review's two answers was pressed — the one whose button shows the wait. */
 const REVIEW_ANSWER = { GRANT: 'grant', DECLINE: 'decline' } as const;
@@ -42,7 +42,7 @@ export function ReviewForm({
   const format = useFormatter();
   const formId = useId();
   const { closePanel } = useAccess();
-  const { pending, act } = useAdvisorAct(NOTICE_REGION.REVIEW);
+  const { pending, act } = useRelationshipAct({ head: NOTICE_REGION.ADVISOR, refusedIn: NOTICE_REGION.REVIEW });
   const [pressed, setPressed] = useState<ReviewAnswer | null>(null);
 
   const { control, handleSubmit, getValues, trigger } = useForm<AdvisorGrantFields>({
