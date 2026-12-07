@@ -32,7 +32,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 /** An Organization Administrator's rail — every section open, which the set, order and current cases read. */
-const ADMINISTERING = workspaceSectionsFor({ administers: true, firm: false });
+const ADMINISTERING = workspaceSectionsFor({ administers: true, organizationType: null });
 
 const withIntl = (node: React.ReactNode) => (
   <NextIntlClientProvider locale="ro" messages={{ chrome: ro.chrome }}>
@@ -67,7 +67,7 @@ describe('the account rail', () => {
   });
 
   it('draws the organization and its users locked for a member who does not administer it, as the band does', () => {
-    render(withIntl(<AccountRail sections={workspaceSectionsFor({ administers: false, firm: false })} />));
+    render(withIntl(<AccountRail sections={workspaceSectionsFor({ administers: false, organizationType: null })} />));
 
     // Task 173, at the rail: the same two sections locked, the rest still links — read through the landmark, so a
     // locked row that slipped into the account's half fails too.

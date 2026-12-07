@@ -44,6 +44,8 @@ export const NOTIFICATION_CATEGORY = {
   SUPPORT_REQUEST_COPY: 'platform.support_request_copy',
   /** FR-203's eight notices of an advisor relationship, to a firm's or a client's administrators (task 121.1). */
   ADVISOR_RELATIONSHIP: 'advisor.relationship',
+  /** A monitor's invitation to register, mailed to an address no organization answered yet (task 245.1). */
+  MONITORING_CLIENT_INVITATION: 'monitoring.client_invitation',
 } as const;
 
 export type NotificationCategoryKey = (typeof NOTIFICATION_CATEGORY)[keyof typeof NOTIFICATION_CATEGORY];

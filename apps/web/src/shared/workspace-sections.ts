@@ -1,3 +1,4 @@
+import { ORGANIZATION_TYPE, type OrganizationType } from '@easyesg/contracts';
 import { ROUTES, type RoutePath } from '@/lib/routes';
 
 /**
@@ -65,9 +66,31 @@ export const FIRM_SECTIONS = [
   { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
 ] as const;
 
+/**
+ * A monitoring organization's tier (task 245.3; `architecture.md` §12.5.6's task-245 row (9)): its clients, then the
+ * organization and its people. **It holds no reports either** (row (6)), so S-05's overview, *Reports* and *Entities*
+ * are not offered. *Clients* is S-44, and **not administration**: an officer reads the roster too, limited to the clients
+ * assigned to them (FR-216; row (12)) — only adding and ending are the Administrator's, which S-44 draws by itself.
+ */
+export const MONITOR_SECTIONS = [
+  { key: 'clients', href: ROUTES.MONITOR_CLIENTS, administration: false },
+  { key: 'organization', href: ROUTES.ORGANIZATION, administration: true },
+  { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
+] as const;
+
 export type WorkspaceSectionKey =
   | (typeof WORKSPACE_SECTIONS)[number]['key']
-  | (typeof FIRM_SECTIONS)[number]['key'];
+  | (typeof FIRM_SECTIONS)[number]['key']
+  | (typeof MONITOR_SECTIONS)[number]['key'];
+
+/** Each type's tier; an organization whose type is unknown — none resolved — draws a company's, as before task 116.5. */
+const SECTIONS_BY_TYPE: Readonly<
+  Record<OrganizationType, readonly { key: WorkspaceSectionKey; href: RoutePath; administration: boolean }[]>
+> = {
+  [ORGANIZATION_TYPE.DIRECT_SME]: WORKSPACE_SECTIONS,
+  [ORGANIZATION_TYPE.ADVISOR]: FIRM_SECTIONS,
+  [ORGANIZATION_TYPE.MONITOR]: MONITOR_SECTIONS,
+};
 
 /** A section as one reader's tier draws it: open, or locked because their role may not open it. */
 export interface WorkspaceSection {
@@ -78,7 +101,8 @@ export interface WorkspaceSection {
 
 /**
  * The sections as a reader draws them, given whether their membership administers the organization
- * (task 173), and whether that organization is an advisory firm (task 116.5). **Computed on the server, where the
+ * (task 173), and the organization's type — a company, an advisory firm (task 116.5) or a monitoring organization (task
+ * 245.3). **Computed on the server, where the
  * membership is read**, and handed to the three
  * surfaces as data — the band, the compact drawer and the account rail — so none of them holds a
  * belief about a role. `mayAdminister` answers `false` for no membership at all, so a reader whose
@@ -87,10 +111,10 @@ export interface WorkspaceSection {
 export const workspaceSectionsFor = (reader: {
   /** Whether the membership administers the organization — `mayAdminister`'s answer. */
   readonly administers: boolean;
-  /** Whether the organization is an advisory firm — `isFirm`'s answer (task 116.5). */
-  readonly firm: boolean;
+  /** The active membership's organization type, or null where none is resolved (tasks 116.5, 245.3). */
+  readonly organizationType: OrganizationType | null;
 }): readonly WorkspaceSection[] =>
-  (reader.firm ? FIRM_SECTIONS : WORKSPACE_SECTIONS).map(({ key, href, administration }) => ({
+  SECTIONS_BY_TYPE[reader.organizationType ?? ORGANIZATION_TYPE.DIRECT_SME].map(({ key, href, administration }) => ({
     key,
     href,
     locked: administration && !reader.administers,

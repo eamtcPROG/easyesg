@@ -18,13 +18,13 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **What is decided that looked open.** The default figure columns are a **recorded assumption** from conversations with prospective banks, to be revisited when a bank confirms (OQ-11, closed 17 Nov 2026). The privacy notice's new wording is drafted as provisional by task 246, and monitoring access may be built and tested but is not enabled for real clients until counsel has checked the text (`design_spec.md` OQ-29, closed 17 Nov 2026).
 
-**What is not decided**, and is recorded rather than assumed: the read-only role's reach (OQ-10), what a request shows before it is answered (OQ-12), the notice and reminder details (OQ-13), how an IDNO identifies a client (OQ-15), whether a monitor may hold reports of its own (OQ-16) and which acts an officer holds (OQ-17), all in `functional_requirements.md` §10; the copy's lag (`non_functional_requirements.md` OQ-18); the named-report bound's enforcement (`architecture.md` OQ-62); and the screens (`design_spec.md` OQ-28). The blocks cite them where they bite. **Selling the capability** — a monitoring plan and a client quota — is deferred to billing and has no requirement (`use_cases.md` §7.1; OQ-14).
+**What is not decided**, and is recorded rather than assumed: the read-only role's reach (OQ-10), what a request shows before it is answered (OQ-12), the notice and reminder details (OQ-13), closed 7 Dec 2026 by task 245, how adding a client identifies it (OQ-15), that a monitor holds no reports of its own (OQ-16) and which acts an officer holds (OQ-17), all in `functional_requirements.md` §10; the copy's lag (`non_functional_requirements.md` OQ-18); the named-report bound's enforcement (`architecture.md` OQ-62); and the screens (`design_spec.md` OQ-28). The blocks cite them where they bite. **Selling the capability** — a monitoring plan and a client quota — is deferred to billing and has no requirement (`use_cases.md` §7.1; OQ-14).
 
 ## 1. Monitoring domain (index §3.35)
 
 ### FR-213 — The monitoring organization
 
-**Status.** Not started — delivered none · remaining 245.1, 245.3
+**Status.** Built — delivered 245.1 (the monitoring type, registered, founded with no reporting entity, its creator the Administrator), 245.3 (S-04's third type, landing on S-44)
 
 **Obligation.** The system shall allow an organization of the monitoring type to be created from a verified account and shall automatically grant the creating user the Monitoring Organization Administrator role over it.
 
@@ -40,9 +40,11 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 1. The organization is created against the same generic relationship model as a direct SME organization (FR-14, UC-49); what differs is the type it may hold, not its schema (UC-216 rule).
 2. **The organization's own type is the column part 10 introduced** (FR-190 beh. 2), holding a key of the registered vocabulary. Registering `monitor` is configuration and not a migration (NFR-9).
 3. Creation grants the creating user the Administrator role in the same act, mirroring D-1; **that role is `organization_administrator`** read as `MO` for an organization of this type, as for `AD` (182/2).
-4. Whether a monitoring organization may hold reporting entities and periods of its own is **not decided** (OQ-16). Until it is, nothing here forbids or builds them.
+4. **A monitoring organization holds no reporting entities and no periods**, as an advisor firm does not (FR-190 beh. 4): each is refused with task 116's 409 `organization-holds-no-reports`, and a bank that reports on itself keeps an organization of its own (OQ-16, closed 7 Dec 2026; §12.5.6's task-245 row (6)).
 
-**Refusals.** Creation from an unverified account → not available (UC-216 precondition). The wire forms are named when built.
+**Refusals.**
+- Creation from an unverified account → not available (UC-216 precondition)
+- A reporting entity or period on a monitoring organization → 409 `organization-holds-no-reports` (§12.5.6's task-245 row (6))
 
 **Configuration-held values.** The organization types are the `organization_relationship_type` vocabulary (`config/seed/organization-relationship-type.global.json`); registering the monitoring type is configuration (NFR-9).
 
@@ -55,10 +57,11 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-216 … UC-235 and the `MO` actor · index §3.35; `use_cases.md` §4.7; `architecture.md` §12.5.6 monitoring row
+- 7 Dec 2026 · task 245 · built · `architecture.md` §12.5.6's task-245 row
 
 ### FR-214 — Officers and their assigned clients
 
-**Status.** Not started — delivered none · remaining 245.2, 245.3
+**Status.** Partial — delivered 245.2 (an officer's limit, `core.monitor_officer_limit`, enforced on the roster), 245.3 (S-16's officer dialogue, *all clients* first) · remaining 248.1 (openings of reports), 250.1, 250.2 (the board and the combined figures, AC-2 … AC-4's remainder)
 
 **Obligation.** The system shall allow a Monitoring Organization Administrator to invite officers into the monitoring organization, remove them and change their role, and to limit each officer to assigned clients; an officer with no limit sees all clients, and an officer's board, combined numbers and openings of reports cover only their assigned clients.
 
@@ -74,7 +77,8 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 1. The Administrator invites a colleague, removes one and changes a role by the organization invitation of UC-15 and UC-60, and the member operations of FR-58 and FR-59 (UC-217 step 1).
 2. The Administrator may limit an officer to **assigned clients**, choosing which roster clients they follow (step 2). **By default an officer sees all clients** — the opposite default to FR-191's, by the owner's decision (monitoring row (5)). The Administrator is bound by no assignment and sees every client, as the Advisor Administrator does (FR-191 beh. 2).
 3. The limit is enforced by the server wherever the officer reads — the board (FR-223), the figures (FR-224), the exports (FR-227) and the entry (FR-225) — and not by hiding entries in the interface (UC-217 step 3).
-4. Which acts beyond reading an officer holds is **not decided** (OQ-17).
+4. **An officer works the clients assigned to them**: within the assignment an officer reads, downloads exports, exports the board, asks for, changes and withdraws report requests and sends reminders, acts tasks 247, 248, 250 and 251 build; adding and ending clients and managing officers are the Administrator's (OQ-17, closed 7 Dec 2026; §12.5.6's task-245 row (7)). Every non-administrator member of a monitoring organization is an officer, whatever their role.
+5. **The limit is stored per officer**: no limit is all clients, a limit is exactly its clients, and an empty one is none. A client is assignable while its relationship is open and names an organization, `pending` or `active`; a waiting request names none yet (§12.5.6's task-245 row (8)).
 
 **Refusals.** An officer outside a client's assignment who asks for its report, or names it directly rather than through the interface → refused (UC-217 rule). The wire forms are named when built.
 
@@ -88,12 +92,13 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-217; default is all clients, the reverse of FR-191's · monitoring row (5)
+- 7 Dec 2026 · task 245 · partly built · `architecture.md` §12.5.6's task-245 row
 
 ### FR-215 — Add a client and request access
 
-**Status.** Not started — delivered none · remaining 245.1, 245.3
+**Status.** Partial — delivered 245.1 (the request by name and address, the waiting request, its binding and the invitation), 245.3 (S-45) · remaining 251.1 (AC-3's notice to the company's Organization Administrator)
 
-**Obligation.** The system shall allow a monitoring organization to add a client company by its IDNO and a contact email, creating a relationship in a pending state that confers no access to any of the client's data, notifying the company's Organization Administrator if the company is on the platform and otherwise inviting it by email to register, the request waiting until the organization exists.
+**Obligation.** The system shall allow a monitoring organization to add a client company by its easyESG organization name and an Organization Administrator's email *(amended 7 Dec 2026, OQ-15: the IDNO no longer identifies)*, creating a relationship in a pending state that confers no access to any of the client's data, notifying the company's Organization Administrator if the company is on the platform and otherwise inviting it by email to register, the request waiting until the organization exists.
 
 | | |
 |---|---|
@@ -104,18 +109,25 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 **Preconditions.** A monitoring organization exists (UC-218).
 
 **Behaviour.**
-1. The Administrator gives the company's IDNO and a contact email (UC-218 step 1).
+1. The Administrator gives the company's organization name as easyESG holds it and a contact email (UC-218 step 1). **Both must match**: a pending relationship is created to each active organization of a type that holds reports whose name equals the typed one, compared folded — marks, case and runs of space ignored — and which the address's active account administers (§12.5.6's task-245 row (1)).
 2. The system creates a relationship in `pending` state (step 2).
-3. If the company is on the platform, its Organization Administrator receives the request (step 3; FR-228). If it is not, the email **invites the company to register**, and the request is waiting once the organization exists (step 4).
+3. If the company is on the platform, its Organization Administrator receives the request (step 3; FR-228, task 251.1). If nothing matches, the request **waits** — a `pending` relationship naming no organization, holding the typed name and the address — and the address is **invited by email to register** (step 4). It binds to an organization when that organization's folded name equals the request's and the address is one of its active Organization Administrators, checked when an organization is founded and when one is renamed; one whose organization already has an open relationship with the monitor stays waiting (row (2)).
 4. **A pending relationship confers no access of any kind**, and nothing is shared until the client's Organization Administrator grants (FR-218). There is no path by which a monitor attaches itself to an organization (D-17).
-5. **Not decided** (OQ-15): how an IDNO identifies the client organization; whether the answer to the monitor is the same whether or not the company is on the platform (NFR-64); whether the advisor's one-open-relationship rule and throttle (FR-192 beh. 6) carry over; and what bounds the invitation email.
+5. **The answer says which happened** — the request reached a client, or it waits and the company was invited — since the roster says *not registered* anyway (FR-216 AC-4; row (5)).
+6. **There is one open relationship per monitor and client**, and a request made within 24 hours of the latest to the same client is refused, as FR-192 beh. 6 has it; *the client* is the matched organization, or the invited address while the request waits (row (3)). **At most 20 invitation emails per monitoring organization per calendar day** in Chișinău (row (4)).
 
-**Refusals.** Not decided beyond OQ-15. The wire forms are named when built.
+**Refusals.**
+- A request while a relationship with that client is open, or a request to that address waits → 409 `conflict` (row (3))
+- A request within 24 hours of the latest to the same client → 429 `rate-limited` (row (3))
+- An invitation past the day's cap → 429 `rate-limited`, nothing created (row (4))
+- A request by anyone but the monitoring organization's Administrator → 403 `insufficient-role` (row (7))
+
+**Configuration-held values.** The throttle's window, `monitor_request_throttle` — 24 hours as seeded; the day's invitation cap, `monitor_invitation_cap` — 20 as seeded. The invitation's category, `monitoring.client_invitation`, email only (row (11)).
 
 **Boundaries.** The client's reply is FR-218. The roster is FR-216. The notice is FR-228's.
 
 **Acceptance criteria.**
-- **AC-1** Given a monitoring organization, an IDNO and a contact email, when the Administrator adds the client, then a relationship in `pending` state exists. *(source: FR text; UC-218 step 2)*
+- **AC-1** Given a monitoring organization, an organization's name and its Administrator's email, when the Administrator adds the client, then a relationship in `pending` state exists. *(source: FR text; UC-218 step 2)*
 - **AC-2** Given a pending relationship, then no user of the monitoring organization can read any record of the client. *(source: FR text; UC-218 rule; D-17)*
 - **AC-3** Given a company on the platform, then its Organization Administrator is notified of the request. *(source: UC-218 step 3; monitoring row (11))*
 - **AC-4** Given a company not on the platform, then the email invites it to register and the request is waiting once the organization exists. *(source: UC-218 step 4; monitoring row (11))*
@@ -123,10 +135,12 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-218 · monitoring row (11)
+- 7 Dec 2026 · project owner · OQ-15 closed: identified by name and administrator's email, the waiting request and its binding, the limits carried over, the invitation cap, the answer · §12.5.6's task-245 row (1) … (5)
+- 7 Dec 2026 · task 245 · partly built · `architecture.md` §12.5.6's task-245 row
 
 ### FR-216 — The client roster
 
-**Status.** Not started — delivered none · remaining 245.1, 245.3
+**Status.** Built — delivered 245.1 (`GET /monitor/clients`), 245.2 (an officer's roster limited), 245.3 (S-44)
 
 **Obligation.** The system shall present to the Administrator a roster of every client company the monitor has added or been granted access to, and to an officer the clients assigned to them, each with its relationship state, the date on which the grant ends where one was set, and, for a pending request to a company not yet registered, that it has not registered.
 
@@ -154,10 +168,11 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-219; the states carried over from FR-193 · monitoring row (11)
+- 7 Dec 2026 · task 245 · built · `architecture.md` §12.5.6's task-245 row
 
 ### FR-217 — End a relationship from the monitor's side
 
-**Status.** Not started — delivered none · remaining 245.1, 245.3
+**Status.** Partial — delivered 245.1 (`POST /monitor/clients/{id}/end`), 245.3 (S-44's ⋯) · remaining 251.1 (AC-4's notice to the client)
 
 **Obligation.** The system shall allow a Monitoring Organization Administrator to end a client relationship, or withdraw a request not yet answered, without requiring an action by the client, removing the monitor's shared figures for that client and telling the client's Organization Administrators.
 
@@ -186,6 +201,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-220 · monitoring row (6)
+- 7 Dec 2026 · task 245 · partly built · `architecture.md` §12.5.6's task-245 row
 
 ### FR-218 — Grant or decline a monitoring access request
 

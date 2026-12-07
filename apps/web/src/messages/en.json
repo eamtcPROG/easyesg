@@ -683,7 +683,12 @@
       "waitingForInvitation": "Waiting for an invitation instead? Ask your administrator to invite this address.",
       "problemTitle": "The organisation could not be created",
       "problemBody": "The organisation was not created because the request could not be processed.",
-      "loading": "Loading the countries you can choose…"
+      "loading": "Loading the countries you can choose…",
+      "typeMonitor": "An organization that follows its clients",
+      "typeMonitorDescription": "You follow the reporting of the companies you lend to or buy from, with each one’s consent. No company is created: the reports stay your clients’.",
+      "monitorNameLabel": "Organization name",
+      "monitorNameHelp": "As in the state register. Companies see this name when you ask them to let you follow their reporting.",
+      "monitorNote": "You become the organization’s administrator. Once it exists, add the companies you follow by their name in easyESG and one of their administrators’ email addresses. You see nothing of a company’s reporting until it grants you access."
     },
     "home": {
       "enrolmentPrompt": {
@@ -1561,7 +1566,8 @@
         "every": "Every active client",
         "none": "None",
         "unreadable": "Could not be read",
-        "unnamed": "Unnamed client"
+        "unnamed": "Unnamed client",
+        "everyFollowed": "Every client"
       },
       "clientsDialog": {
         "heading": "{name}’s clients",
@@ -1779,6 +1785,29 @@
           "once": "It works once, until {time}.",
           "shownOnce": "Copy it now: for your security, it is not shown again.",
           "close": "Done"
+        }
+      },
+      "officerDialog": {
+        "heading": "Clients {name} follows",
+        "headingAnyone": "Clients a colleague follows",
+        "intro": "Choose the clients this person follows. Without a choice they follow every client; the organization’s administrator always follows them all.",
+        "all": "Every client",
+        "allHelp": "Including the clients added from now on. Clear it to choose only some.",
+        "legend": "Only these clients",
+        "waiting": "Waiting for the client’s answer. The person can follow it once the client grants access.",
+        "unnamed": "Unnamed client",
+        "cancel": "Cancel",
+        "submit": "Save clients",
+        "saved": "The clients {name} follows are saved",
+        "savedBody": "This person’s client list now shows the choice you made.",
+        "unavailable": {
+          "body": "Your organization’s clients could not be read, so you cannot choose them now. Reload the page in a few minutes."
+        },
+        "unknownPerson": {
+          "body": "The address names no colleague on this list whose clients you can choose. Open the choice from the person’s row."
+        },
+        "noClients": {
+          "body": "Your organization has no client yet. Add one under Clients; you can then assign it to colleagues here."
         }
       }
     },
@@ -3806,6 +3835,139 @@
     "closing": {
       "title": "Open your report today",
       "lede": "An email address is enough to start, and you will see every question before you answer the first."
+    }
+  },
+  "monitor": {
+    "roster": {
+      "title": "Clients",
+      "lede": "Every company you have asked to let you follow its reporting, and where each one stands.",
+      "ledeOfficer": "The companies whose reporting you follow. Your organization’s administrator adds clients and chooses which you follow.",
+      "loading": "Loading your clients…",
+      "searchLabel": "Search by client name",
+      "filter": {
+        "state": "State",
+        "any": "All states"
+      },
+      "add": "Add a client",
+      "caption": "Your organization’s clients",
+      "columns": {
+        "client": "Client",
+        "state": "State",
+        "expiry": "Access until",
+        "actions": "Actions"
+      },
+      "notRegistered": "Not on easyESG yet · invitation sent to {email}",
+      "menu": "Actions for {client}",
+      "state": {
+        "pending": "Waiting for the client’s answer",
+        "active": "Access granted",
+        "revoked": "Access withdrawn by the client",
+        "expired": "Access expired",
+        "declined": "Request declined",
+        "ended": "Relationship ended"
+      },
+      "expiry": {
+        "none": "No end date",
+        "until": "Through {date}"
+      },
+      "empty": {
+        "firstUse": {
+          "title": "No clients yet",
+          "body": "A client is a company that lets you follow its reporting. You ask, the company decides, and nothing of its reporting is readable until it grants you access.",
+          "action": "Add a client"
+        },
+        "officer": {
+          "title": "No client to follow",
+          "body": "Your organization’s administrator has not assigned you a client yet. Ask them to choose the clients you follow."
+        },
+        "filtered": {
+          "title": "No client matches",
+          "body": "Clients exist, but none matches this search and state. Clear them to see every client.",
+          "action": "Clear filters"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "This organization follows no clients",
+          "body": "The list of followed clients is for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+        },
+        "unreachable": {
+          "title": "The client list could not be loaded",
+          "body": "We could not reach easyESG, so your clients are not shown. Reload the page in a few minutes."
+        }
+      },
+      "ending": {
+        "end": {
+          "item": "End relationship",
+          "title": "End the relationship?",
+          "consequence": "Your organization stops following this client’s reporting, and the access it granted you ends at once.",
+          "retained": "The entry stays on this list as an ended relationship. To follow the client again, send a new request.",
+          "confirm": "End relationship",
+          "success": {
+            "title": "Relationship ended",
+            "body": "You no longer follow {client}’s reporting."
+          }
+        },
+        "withdraw": {
+          "item": "Withdraw request",
+          "title": "Withdraw the request?",
+          "consequence": "The request is withdrawn and can no longer be accepted. Nothing of the company’s reporting was open to you.",
+          "retained": "The entry stays on this list as an ended record. A new request can be sent at any later time.",
+          "confirm": "Withdraw request",
+          "success": {
+            "title": "Request withdrawn",
+            "body": "The request to {client} is withdrawn."
+          }
+        },
+        "cancel": "Keep it",
+        "unreachable": {
+          "title": "Nothing was changed",
+          "body": "We could not reach easyESG, so the entry stands as it was. Try again in a few minutes."
+        }
+      }
+    },
+    "add": {
+      "title": "Add a client",
+      "lede": "Identify the company by its name in easyESG and one of its administrators’ email addresses. We ask for its consent on your organization’s behalf.",
+      "back": "Back to clients",
+      "loading": "Loading the form…",
+      "nameLabel": "Company name in easyESG",
+      "nameHelp": "As the company uses it in easyESG. Accents, capitals and extra spaces do not matter.",
+      "nameRequired": "Enter the company’s name, or the request cannot be sent.",
+      "nameTooLong": "The name is longer than 200 characters, so the request cannot be sent. Enter it as the company uses it in easyESG.",
+      "emailLabel": "Email of one of the company’s administrators",
+      "emailHelp": "The address the administrator signs in to easyESG with. If the company is not on easyESG yet, this is where we send the invitation.",
+      "emailRequired": "Enter one of the company’s administrators’ addresses, or the request cannot be sent.",
+      "emailInvalid": "That does not look like an email address, so the request cannot be sent. Check it is typed correctly, for example director@company.md.",
+      "consequences": {
+        "title": "What happens once it is sent",
+        "asked": "If the name and the address match a company on easyESG, its administrator receives the request and decides whether to grant you access.",
+        "nothingUntilGranted": "Until then you see nothing of the company’s reporting.",
+        "notRegistered": "If no company matches, we invite the address to register, and the request waits until the company is on easyESG under this name."
+      },
+      "submit": "Send request",
+      "cancel": "Cancel",
+      "requested": {
+        "title": "The request reached the company",
+        "body": "The company’s administrator has received the request. You will see their answer on your client list."
+      },
+      "invited": {
+        "title": "The company was invited to easyESG",
+        "body": "No company on easyESG matches yet. We sent an invitation to the address given, and the request waits until the company registers under this name."
+      },
+      "sentAction": "See your client list",
+      "unreachable": {
+        "title": "The request could not be sent",
+        "body": "We could not reach easyESG, so nobody received the request. Your entries are still in the fields: try again in a few minutes."
+      },
+      "notMonitor": {
+        "title": "This organization follows no clients",
+        "body": "Adding clients is for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+      },
+      "permission": {
+        "title": "Only the organization’s administrator adds clients",
+        "body": "Clients are added by your organization’s administrator. Ask them to do it; once the company grants access, you see it on your client list."
+      }
     }
   }
 }

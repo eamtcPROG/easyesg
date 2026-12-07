@@ -1,0 +1,31 @@
+/* S-44 (task 245.3), S-40's rhythm: it is built on the same Index skeleton (`design_spec.md` S-44) —
+   anything with its own anatomy is an inventory component in `@easyesg/ui` (UX-89). */
+
+.screen { display: flex; flex-direction: column; gap: var(--space-6); }
+
+.title { margin: 0; }
+.lede { margin: var(--space-2) 0 0; color: var(--text-body); max-width: var(--measure-text); }
+
+/* The filter row: the state facet at the start; *add a client* at the end, on its baseline.
+   One column below `wide`, as S-06's. */
+.toolbar { display: flex; flex-direction: column; gap: var(--space-5); }
+.filters { display: grid; gap: var(--space-5); }
+.toolbarEnd { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.toolbar .toolbarButton { min-block-size: var(--field-block-size); }
+
+@media (min-width: 64rem) {
+  .toolbar { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .filters { flex: 0 1 17rem; }
+  .toolbarEnd { flex-direction: row; align-items: center; }
+  .toolbar .toolbarButton { flex-shrink: 0; }
+}
+
+/* A row's name, with *not registered* and the address beneath it for a waiting request. */
+.client { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* The ⋯ at the row's end. */
+.actions { display: flex; gap: var(--space-3); align-items: center; justify-content: flex-end; }
+
+/* *Not registered* and the invited address, beneath a waiting request's name. */
+.waiting { color: var(--text-muted); }

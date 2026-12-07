@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ro from '@/messages/ro.json';
 import { formats } from '@/i18n/formats';
 import { API_OUTCOME } from '@/lib/api-outcome';
-import { setStaffClientsAction } from '../../../actions/actions';
+import { setOfficerClientsAction, setStaffClientsAction } from '../../../actions/actions';
 import { ACCESS_ROW_KIND, ACCESS_STANDING, DEFAULT_ACCESS_VIEW, type AccessPage, type AccessRow } from '../../../tools/access';
 import { FIRM_ARM, type FirmRegion } from '../../../tools/firm-staff';
 import { usageRegion } from '@/lib/usage-region';
@@ -23,6 +23,7 @@ import { ClientsMember } from './clients-member';
  */
 vi.mock('../../../actions/actions', () => ({
   setStaffClientsAction: vi.fn(),
+  setOfficerClientsAction: vi.fn(),
   sendReminderAction: vi.fn(),
   inviteMemberAction: vi.fn(),
   changeMemberRoleAction: vi.fn(),
@@ -41,6 +42,7 @@ const ANA = 'account-ana';
 
 beforeEach(() => {
   vi.mocked(setStaffClientsAction).mockReset();
+  vi.mocked(setOfficerClientsAction).mockReset();
   address = new URLSearchParams(`panel=clients&person=${IVAN}`);
   window.history.replaceState(null, '', `/organization/users?panel=clients&person=${IVAN}`);
 });
@@ -80,6 +82,7 @@ const page: AccessPage = {
 
 const READY = (scopes: Record<string, readonly string[]> = {}): FirmRegion => ({
   arm: FIRM_ARM.READY,
+  follower: 'advisor',
   clients: [
     { id: 'client-lina', name: 'Brutăria Lina', waiting: false },
     { id: 'client-nord', name: 'Vinăria Nord', waiting: true },
@@ -144,13 +147,13 @@ describe('ClientsMember — a colleague’s clients (task 116.6)', () => {
     unmount();
 
     address = new URLSearchParams(`panel=clients&person=${IVAN}`);
-    open({ arm: FIRM_ARM.UNREADABLE });
+    open({ arm: FIRM_ARM.UNREADABLE, follower: 'advisor' });
     expect(screen.getByText(words.unavailable.body)).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
   it('tells a firm with no client where clients come from, and draws nothing for a company', () => {
-    const { unmount } = open({ arm: FIRM_ARM.READY, clients: [], scopes: {} });
+    const { unmount } = open({ arm: FIRM_ARM.READY, follower: 'advisor', clients: [], scopes: {} });
     expect(screen.getByText(words.noClients.body)).toBeInTheDocument();
     unmount();
 
@@ -158,3 +161,69 @@ describe('ClientsMember — a colleague’s clients (task 116.6)', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
+
+/** A monitoring organization's officer (task 245.3; FR-214): the same dialogue, *all clients* first and the default. */
+const MONITOR = (scopes: Record<string, readonly string[]> = {}): FirmRegion => ({
+  arm: FIRM_ARM.READY,
+  follower: 'monitor',
+  clients: [
+    { id: 'client-lina', name: 'Brutăria Lina', waiting: false },
+    { id: 'client-nord', name: 'Vinăria Nord', waiting: true },
+  ],
+  scopes,
+});
+
+const officer = ro.organization.access.officerDialog;
+
+describe('ClientsMember — an officer’s clients (task 245.3)', () => {
+  it('starts from every client for an officer no limit names, and lifts nothing by saving it as it is', async () => {
+    vi.mocked(setOfficerClientsAction).mockResolvedValue({ status: API_OUTCOME.Ok, value: null, messages: [] });
+    open(MONITOR());
+
+    expect(screen.getByRole('dialog', { name: officer.heading.replace('{name}', 'Ivan Rusu') })).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: officer.all })).toBeChecked();
+    // Every client is followed, so the list of single clients is not offered.
+    expect(screen.queryByRole('checkbox', { name: 'Brutăria Lina' })).toBeNull();
+
+    await userEvent.click(screen.getByRole('button', { name: officer.submit }));
+    expect(setOfficerClientsAction).toHaveBeenCalledWith({ accountId: IVAN, clientOrganizationIds: null });
+    expect(setStaffClientsAction).not.toHaveBeenCalled();
+    expect(await screen.findByText(officer.saved.replace('{name}', 'Ivan Rusu'))).toBeInTheDocument();
+  });
+
+  it('limits an officer to exactly the clients ticked once *all clients* is cleared, none included', async () => {
+    vi.mocked(setOfficerClientsAction).mockResolvedValue({ status: API_OUTCOME.Ok, value: null, messages: [] });
+    open(MONITOR());
+
+    await userEvent.click(screen.getByRole('checkbox', { name: officer.all }));
+    const nord = screen.getByRole('checkbox', { name: 'Vinăria Nord' });
+    expect(nord).not.toBeChecked();
+    expect(screen.getByText(officer.waiting)).toBeInTheDocument();
+    await userEvent.click(nord);
+    await userEvent.click(screen.getByRole('button', { name: officer.submit }));
+
+    expect(setOfficerClientsAction).toHaveBeenCalledWith({ accountId: IVAN, clientOrganizationIds: ['client-nord'] });
+  });
+
+  it('starts from the limit as read, and ticking *all clients* lifts it', async () => {
+    vi.mocked(setOfficerClientsAction).mockResolvedValue({ status: API_OUTCOME.Ok, value: null, messages: [] });
+    open(MONITOR({ [IVAN]: ['client-lina'] }));
+
+    expect(screen.getByRole('checkbox', { name: officer.all })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'Brutăria Lina' })).toBeChecked();
+    await userEvent.click(screen.getByRole('checkbox', { name: officer.all }));
+    await userEvent.click(screen.getByRole('button', { name: officer.submit }));
+
+    expect(setOfficerClientsAction).toHaveBeenCalledWith({ accountId: IVAN, clientOrganizationIds: null });
+  });
+
+  it('says so in the officer’s words when the monitor has no client yet or its clients could not be read', () => {
+    const { unmount } = open({ arm: FIRM_ARM.READY, follower: 'monitor', clients: [], scopes: {} });
+    expect(screen.getByText(officer.noClients.body)).toBeInTheDocument();
+    unmount();
+
+    open({ arm: FIRM_ARM.UNREADABLE, follower: 'monitor' });
+    expect(screen.getByText(officer.unavailable.body)).toBeInTheDocument();
+  });
+});
+

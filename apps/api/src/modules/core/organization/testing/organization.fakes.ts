@@ -1,6 +1,7 @@
 import type { OrganizationFoundingStore } from '../interfaces/organization-founding-store.interface';
 import type { OrganizationStore } from '../interfaces/organization-store.interface';
 import type { NaceCode, OrganizationVocabulary } from '../interfaces/organization-vocabulary.interface';
+import type { WaitingRequestBinding } from '../interfaces/waiting-request-binding.interface';
 import type {
   NewOrganization,
   Organization,
@@ -70,11 +71,13 @@ export class FakeOrganizationFoundingStore implements OrganizationFoundingStore 
     organization: NewOrganization;
     founderAccountId: string;
     sessionId: string;
+    bindsWaitingRequests: { readonly nameKey: string } | null;
   }[] = [];
 
   createWithFoundingAdministrator(input: {
     organization: NewOrganization;
     foundsFirstEntity: boolean;
+    bindsWaitingRequests: { readonly nameKey: string } | null;
     founderAccountId: string;
     sessionId: string;
   }): Promise<Organization> {
@@ -146,5 +149,15 @@ export class FakeOrganizationVocabulary implements OrganizationVocabulary {
 
   relationshipTypes(): readonly string[] {
     return this.types;
+  }
+}
+
+/** Records each name key a binding was asked for (task 245.1); which rows bind is the policy's, asserted end to end. */
+export class FakeWaitingRequestBinding implements WaitingRequestBinding {
+  readonly asked: string[] = [];
+
+  bindTo(input: { readonly nameKey: string }): Promise<number> {
+    this.asked.push(input.nameKey);
+    return Promise.resolve(0);
   }
 }

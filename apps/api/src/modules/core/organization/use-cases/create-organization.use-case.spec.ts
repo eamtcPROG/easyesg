@@ -41,6 +41,8 @@ describe('CreateOrganization (UC-49)', () => {
           contactPhone: null,
         },
         foundsFirstEntity: true,
+        // A company may be what a monitor's request waits for, so the founding binds by its name (task 245).
+        bindsWaitingRequests: { nameKey: 'fabrica de cascaval' },
         founderAccountId: '00000000-0000-0000-0000-0000000000f1',
         // The session is carried too, and it is what stops a founder who already had one
         // membership from ending the request with no active organization at all.
@@ -108,8 +110,19 @@ describe('CreateOrganization (UC-49)', () => {
       expect(store.founded[0]).toMatchObject({
         organization: { type: 'advisor' },
         foundsFirstEntity: false,
+        // A firm is nobody's client, so nothing a monitor waits for can bind to it (task 245).
+        bindsWaitingRequests: null,
         founderAccountId: command.founderAccountId,
       });
+    });
+
+    it('founds a monitoring organization with no entity and binding nothing (task 245)', async () => {
+      const { store, useCase } = build(new FakeOrganizationVocabulary(undefined, ['direct_sme', 'monitor']));
+
+      const organization = await useCase.execute({ ...command, type: 'monitor' });
+
+      expect(organization.type).toBe('monitor');
+      expect(store.founded[0]).toMatchObject({ foundsFirstEntity: false, bindsWaitingRequests: null });
     });
 
     it('refuses a type the vocabulary does not register, writing nothing', async () => {

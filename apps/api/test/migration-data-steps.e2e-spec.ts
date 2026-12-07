@@ -25,6 +25,7 @@ import { CONSOLE_ROLES, grantEveryConsoleRole } from '../src/infrastructure/pers
 import { backfillReportUpdateCause } from '../src/infrastructure/persistence/migrations/1794182400000-report-update-cause';
 import { backfillOrganizationType } from '../src/infrastructure/persistence/migrations/1795392000000-organization-type';
 import { backfillReportingEntity } from '../src/infrastructure/persistence/migrations/1795651200000-entity-dimension';
+import { deleteWaitingRequests } from '../src/infrastructure/persistence/migrations/1795996800000-monitor-relationship';
 import { connectAs } from './support/database';
 
 /**
@@ -194,6 +195,34 @@ describe('the migrations’ data steps, against rows (task 164)', () => {
         [untyped]: 'direct_sme',
         [typed]: 'advisor',
       });
+    });
+  });
+
+  it('task 245.1’s revert removes a monitor’s waiting requests, and keeps every relationship that names a client', async () => {
+    await inRolledBack(async (runner) => {
+      const [monitor, client] = [randomUUID(), randomUUID()];
+      const relationships = 'core.org_relationship';
+      await unforced(runner, 'core.organization', () =>
+        runner.query(
+          `INSERT INTO core.organization (id, name, type, country_code) VALUES ($1, 'Banca Verde', 'monitor', 'MD'), ($2, 'Cașcaval', 'direct_sme', 'MD')`,
+          [monitor, client],
+        ),
+      );
+      await unforced(runner, relationships, () =>
+        runner.query(
+          `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, client_name, invited_email, invited_name_key)
+           VALUES ($1, $2, 'peer', 'monitor', 'Cașcaval', NULL, NULL),
+                  ($1, NULL, 'peer', 'monitor', 'Lactate', 'ana@data-steps.test', 'lactate')`,
+          [monitor, client],
+        ),
+      );
+
+      await deleteWaitingRequests(runner);
+
+      const rows = (await unforced(runner, relationships, () =>
+        runner.query(`SELECT related_organization_id FROM core.org_relationship WHERE organization_id = $1`, [monitor]),
+      )) as { related_organization_id: string | null }[];
+      expect(rows).toEqual([{ related_organization_id: client }]);
     });
   });
 

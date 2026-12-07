@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 // Grouped by region rather than alphabetically, so each fallback sits beside the thing it stands
 // in for — the folders below `components/` are this list, one per child rendered here.
-import { FirmLanding } from '@/features/organization/home/components/firm-landing/firm-landing';
+import { ClientsLanding } from '@/features/organization/home/components/clients-landing/clients-landing';
 import { ArrivalNotice } from '@/features/organization/home/components/arrival/arrival-notice';
 import { HeadingLoading } from '@/features/organization/home/components/heading/heading-loading';
 import { OrganizationHeading } from '@/features/organization/home/components/heading/organization-heading';
@@ -88,8 +88,9 @@ import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/
  * held back by the overview's render, nor the overview by the rail's. The two wrapper `div`s are the board's columns
  * and hold no logic, which keeps this file a shell.
  *
- * **An advisory firm never sees it** (task 116.5): `FirmLanding`, the first child, sends a firm to its *Clients* entry,
- * since the overview is of reporting periods and a firm holds none (`architecture.md` §12.5.6's task-116 row (8)).
+ * **An advisory firm never sees it** (task 116.5), **nor a monitoring organization** (task 245.3): `ClientsLanding`, the
+ * first child, sends either to its *Clients* entry, since the overview is of reporting periods and neither holds any
+ * (`architecture.md` §12.5.6's task-116 row (8), task-245 row (6)).
  *
  * States (§8.1): ready · read-only (view-only membership) · loading (the overview's boundary) ·
  * empty — first use · partial (the two reads fail independently, each with its own message) ·
@@ -115,9 +116,9 @@ export default async function HomePage({ params, searchParams }: Props) {
   return (
     // On the page ground, as every home artboard draws it: the `(workspace)` layout paints the region this marks.
     <div className={styles.screen} data-sunken-ground>
-      {/* An advisory firm holds no periods, so its Home is its *Clients* entry (task 116.5); rendered first, outside
-          every boundary, so the redirect is the response's status. Nothing for a company. */}
-      <FirmLanding />
+      {/* A firm or a monitor holds no periods, so its Home is its *Clients* entry (tasks 116.5, 245.3); rendered first,
+          outside every boundary, so the redirect is the response's status. Nothing for a company. */}
+      <ClientsLanding />
       {/* No boundary: it awaits `searchParams` and a catalogue, neither of which is I/O, and it
           renders above the heading — a fallback here would push the H1 down after paint. */}
       <ArrivalNotice searchParams={searchParams} />

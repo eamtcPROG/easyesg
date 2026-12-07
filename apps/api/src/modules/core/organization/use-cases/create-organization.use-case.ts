@@ -2,7 +2,8 @@ import { ORGANIZATION_TYPE, type Organization } from '../models/organization.mod
 import type { OrganizationFoundingStore } from '../interfaces/organization-founding-store.interface';
 import type { OrganizationVocabulary } from '../interfaces/organization-vocabulary.interface';
 import { CountryNotSupportedError, OrganizationTypeNotRegisteredError } from '../errors/organization.errors';
-import { foundsFirstEntity } from '../domain/organization-type';
+import { foundsFirstEntity, holdsReports } from '../domain/organization-type';
+import { organizationNameKey } from '../domain/organization-name-key';
 
 /**
  * UC-49's command. One object, per CLAUDE.md — and here the rule earns itself twice: `name` and
@@ -76,6 +77,8 @@ export class CreateOrganization {
         contactPhone: command.contactPhone,
       },
       foundsFirstEntity: foundsFirstEntity(type),
+      // Only an organization that may be a client can be what a monitor's request waits for (task-245 row (2)).
+      bindsWaitingRequests: holdsReports(type) ? { nameKey: organizationNameKey(command.name) } : null,
       founderAccountId: command.founderAccountId,
       sessionId: command.sessionId,
     });

@@ -175,6 +175,13 @@ describe('notification preferences (UC-168, FR-163)', () => {
           { channel: 'email', enabled: true },
         ],
       },
+      // A monitor's invitation to register (task 245.1): to an address, by email alone — locked.
+      {
+        categoryKey: 'monitoring.client_invitation',
+        categoryName: 'Invitații de la organizații de monitorizare',
+        mandatory: true,
+        channels: [{ channel: 'email', enabled: true }],
+      },
     ]);
   });
 

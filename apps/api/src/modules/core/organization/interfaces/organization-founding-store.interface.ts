@@ -29,6 +29,12 @@ export interface OrganizationFoundingStore {
     readonly organization: NewOrganization;
     /** Whether the founding transaction writes the organization's first reporting entity (task-175 row (3), 182/8). */
     readonly foundsFirstEntity: boolean;
+    /**
+     * The organization's name as a monitor's waiting request holds it, where its type may be a client — the founding then
+     * binds what waits for that name and is addressed to its founder (task 245; §12.5.6's task-245 row (2)) — or null
+     * where it may not. In the founding's own transaction, since the founder becomes the administrator only there.
+     */
+    readonly bindsWaitingRequests: { readonly nameKey: string } | null;
     readonly founderAccountId: string;
     /**
      * The session to point at the organization just created — the last write, and it is not a

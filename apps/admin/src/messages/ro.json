@@ -870,7 +870,8 @@
         "exportFinished": "Exporturi încheiate",
         "supportRequest": "Cereri de asistență",
         "supportRequestCopy": "Copii ale cererilor de asistență",
-        "advisorRelationship": "Accesul firmelor de consultanță"
+        "advisorRelationship": "Accesul firmelor de consultanță",
+        "monitoringClientInvitation": "Invitații de la organizații de monitorizare"
       },
       "channels": {
         "in_app": "În aplicație",

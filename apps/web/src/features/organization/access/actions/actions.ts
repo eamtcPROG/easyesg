@@ -10,6 +10,8 @@ import type {
   IssueInvitationRequest,
   Member,
   SendReportReminderRequest,
+  OfficerLimit,
+  OfficerLimitRequest,
   StaffScope,
   StaffScopeRequest,
 } from '@easyesg/contracts';
@@ -145,6 +147,21 @@ export async function setStaffClientsAction(input: {
 }): Promise<AccessActionResult> {
   const outcome = await api.put<StaffScopeRequest, StaffScope>(`/advisor/staff/${input.accountId}/clients`, {
     clientOrganizationIds: [...input.clientOrganizationIds],
+  });
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-217 step 2 — a monitoring organization's officer limited to these clients, or the limit lifted with `null`, and the
+ * officer follows every client again (task 245.3; FR-214). The *Clients* column reads it, so the screen is revalidated.
+ */
+export async function setOfficerClientsAction(input: {
+  readonly accountId: string;
+  readonly clientOrganizationIds: readonly string[] | null;
+}): Promise<AccessActionResult> {
+  const outcome = await api.put<OfficerLimitRequest, OfficerLimit>(`/monitor/officers/${input.accountId}/clients`, {
+    clientOrganizationIds: input.clientOrganizationIds === null ? null : [...input.clientOrganizationIds],
   });
   revalidateAccess();
   return mapOutcome(outcome, () => null);

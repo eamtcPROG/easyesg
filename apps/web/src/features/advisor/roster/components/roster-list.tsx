@@ -19,13 +19,8 @@ import { ListSearch } from '@/shared/list-search';
 import { Link, useRouter } from '@/i18n/navigation';
 import { calendarDay } from '@/lib/legal-date';
 import { ROUTES, withQuery } from '@/lib/routes';
-import {
-  ROSTER_FILTER_ANY,
-  rosterViewQuery,
-  type RosterEnding,
-  type RosterPage,
-  type RosterView,
-} from '../tools/roster';
+import { ROSTER_FILTER_ANY, rosterViewQuery, type RosterView } from '@/lib/relationship-roster';
+import type { RosterEnding, RosterPage } from '../tools/roster';
 import { ROSTER_MESSAGES } from '../../shared/roster-messages';
 import { RosterRowActions } from './roster-row-actions';
 import { RosterToolbar } from './roster-toolbar';

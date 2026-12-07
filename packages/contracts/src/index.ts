@@ -295,6 +295,15 @@ export type MembershipFirm = components['schemas']['AccountMembershipFirmDto'];
 /** The clients a staff member of the firm may reach — empty for none. */
 export type StaffScope = components['schemas']['StaffScopeResponseDto'];
 export type StaffScopeRequest = components['schemas']['StaffScopeRequestDto'];
+
+// core — the monitoring organization and its clients (task 245; FR-213 … FR-217): what adding a client did, the
+// roster's entries S-44 reads, and an officer's limit, null for none.
+export { MONITOR_REQUEST_OUTCOME, MONITOR_REQUEST_OUTCOME_MIRRORS_WIRE, type MonitorRequestOutcome } from './monitor';
+export type MonitorRelationship = components['schemas']['MonitorRelationshipResponseDto'];
+export type RequestMonitorAccessRequest = components['schemas']['RequestMonitorAccessRequestDto'];
+export type MonitorRequestAnswer = components['schemas']['MonitorRequestResponseDto'];
+export type OfficerLimit = components['schemas']['OfficerLimitResponseDto'];
+export type OfficerLimitRequest = components['schemas']['OfficerLimitRequestDto'];
 /** One activity code the S-13 picker offers — the key stored and the words it was chosen by
  *  (FR-17, task 30.4.1). Searched server-side: the classifier is 996 entries in three languages. */
 export type NaceCodeMatch = components['schemas']['NaceCodeResponseDto'];

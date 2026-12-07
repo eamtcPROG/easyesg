@@ -124,6 +124,12 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
     lastDay: { calendarDate: '2027-05-31' },
     daysRemaining: 14,
   },
+  // A monitor's invitation to register (task 245.1): both names, the address's company as the monitor typed it.
+  [NOTIFICATION_CATEGORY.MONITORING_CLIENT_INVITATION]: {
+    link: specimenLink('register'),
+    monitorName: 'Banca Verde SA',
+    clientName: SPECIMEN_ENTITY,
+  },
 };
 
 function specimenLink(path: string): string {

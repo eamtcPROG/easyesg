@@ -8,6 +8,7 @@ import {
   MEMBERSHIP_STATUS,
 } from '@api/modules/identity/membership/models/membership.model';
 import { CORE_DATA_SOURCE } from '../data-source';
+import { BIND_WAITING_REQUESTS } from './waiting-request-binding';
 
 interface OrganizationRow {
   id: string;
@@ -66,6 +67,7 @@ export class OrganizationFoundingStoreRepository implements OrganizationFounding
   async createWithFoundingAdministrator(input: {
     readonly organization: NewOrganization;
     readonly foundsFirstEntity: boolean;
+    readonly bindsWaitingRequests: { readonly nameKey: string } | null;
     readonly founderAccountId: string;
     readonly sessionId: string;
   }): Promise<Organization> {
@@ -119,6 +121,12 @@ export class OrganizationFoundingStoreRepository implements OrganizationFounding
           `INSERT INTO core.reporting_entity (organization_id, name) VALUES ($1, $2)`,
           [id, input.organization.name],
         );
+      }
+
+      // A monitor's request waiting for this company binds now (task 245.1, §12.5.6's task-245 row (2)): after the
+      // membership, because the policy that admits the waiting row reads the founder's administration of this one.
+      if (input.bindsWaitingRequests) {
+        await queryRunner.query(BIND_WAITING_REQUESTS, [input.bindsWaitingRequests.nameKey]);
       }
 
       // The session write, and it belongs in this transaction rather than after it: without it a

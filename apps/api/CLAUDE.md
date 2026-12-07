@@ -299,13 +299,33 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   **unbound** by `advisorEditAudience` under two `TO esg_worker` policies that hold only while nothing is bound and
   judged by `advisorEditors`, the entry judge's own reading — so every producer of those notices now names entities
   (`editors({ entityId })`, `editors({ reportIds })`).
+- **Monitor** (`core/monitor`, with the founding's and the rename's binding in `core/organization`; task 245; §12.5.6's
+  task-245 row): an organization of type `monitor`, founded like an advisor with no reporting entity, its relationships
+  **the advisor's row** — `core.org_relationship`, `organization_type` `monitor` — with one thing the advisor's never is:
+  **a request naming no organization yet**, `related_organization_id` null, holding `invited_email` and the typed name
+  folded (`invited_name_key`, `organizationNameKey` over `@easyesg/i18n`'s `searchFolded`). `POST /monitor/clients`, the
+  Administrator's, creates a `pending` row to each active organization whose folded name equals the typed one and which
+  the address administers, or one waiting row and an invitation (`monitor.client_invited` on the request's transaction,
+  mailed by the worker's `ClientInvitationHandler` as `monitoring.client_invitation`, email only), answering
+  `{ outcome: 'requested' | 'invited' }`; under a per-monitor advisory lock it refuses an open request 409, a repeat
+  inside `monitor_request_throttle`'s window 429, and a twenty-first invitation in Chișinău's day
+  (`monitor_invitation_cap`) 429. **The binding is a policy, not a function**: `org_relationship_waiting_select` and
+  `…_bind`, `TO esg_app`, let an organization bound at its founding or a rename read and claim a waiting row addressed to
+  one of its active administrators, writing only itself as the client (`WaitingRequestBindingRepository`, called from
+  the founding store and the profile update). `GET /monitor/clients` is every member's — the Administrator's whole, an
+  officer's cut by `domain/officer-view.ts` — and `POST /monitor/clients/{id}/end` ends or withdraws. **An officer's limit
+  is `core.monitor_officer_limit`**, a row per limited officer holding a `uuid[]`: no row is every client, `{}` none;
+  `GET /monitor/officers` and `PUT /monitor/officers/{accountId}/clients` (`null` lifts it) are the Administrator's, and
+  only an open relationship naming a company may be named. **A suite that requests leaves outbox rows**:
+  `deleteMonitorInvitationsOf` in its `afterAll`, beside the advisor's `deleteRelationshipChangesOf`. The migration's
+  `down` deletes waiting requests (`deleteWaitingRequests`, task 164's rule, with its case).
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).
 - **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`).
 - **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19, A-21, A-22, A-23 and A-24 (68, 70), the production edge and
   deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain's
-  plan (120); and the socket's admission into a client: `AdmitSocket` still joins membership organizations alone.
+  plan (120), the monitoring domain past task 245 (246 … 251); and the socket's admission into a client: `AdmitSocket` still joins membership organizations alone.
 
 ### Traps and load-bearing facts, by area
 
@@ -1229,7 +1249,7 @@ src/
 ├─ app/          cross-cutting only: dto/ filters/ interceptors/ guards/ decorators/ constants/ interfaces/ messages/
 ├─ config/       ConfigService schema. Never process.env in business logic
 ├─ contracts/    the ONLY cross-context surface: ports, events/, types/
-├─ modules/      core/(10) identity/(6) billing/(13) platform/(12) — 41, plus the four context modules: 48 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
+├─ modules/      core/(11) identity/(6) billing/(13) platform/(12) — 42, plus the four context modules: 49 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
 └─ infrastructure/  persistence/ outbox/ queue/ adapters/ openapi/ observability/ configuration/ provisioning/
 ```
 

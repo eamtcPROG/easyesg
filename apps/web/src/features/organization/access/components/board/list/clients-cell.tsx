@@ -3,7 +3,7 @@
 import { MEMBERSHIP_ROLE } from '@easyesg/contracts';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ACCESS_ROW_KIND, type AccessRow } from '../../../tools/access';
-import { FIRM_ARM, clientsOf } from '../../../tools/firm-staff';
+import { FIRM_ARM, clientsOf, followsEveryClient } from '../../../tools/firm-staff';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
 import { useAccess } from '../../shared/access-context';
 
@@ -14,6 +14,9 @@ import { useAccess } from '../../shared/access-context';
  * **Everyone else's says theirs, or none** — a colleague just invited, and a client that has just become active, are
  * reachable by nobody until the administrator adds them (FR-191 AC-5). An invitation holds no account a scope can name,
  * so it is none too. What the cell says is never what keeps anyone out: entry checks the scope itself (117.1).
+ *
+ * **A monitoring organization's officer with no limit says every client** (task 245.3; FR-214's default), which a
+ * firm's colleague never is.
  */
 export function ClientsCell({ row }: { readonly row: AccessRow }) {
   const t = useTranslations(`${ACCESS_MESSAGES}.clients`);
@@ -25,6 +28,7 @@ export function ClientsCell({ row }: { readonly row: AccessRow }) {
   }
   if (row.kind === ACCESS_ROW_KIND.INVITATION) return t('none');
   if (firm.arm === FIRM_ARM.UNREADABLE) return t('unreadable');
+  if (followsEveryClient({ region: firm, accountId: row.accountId })) return t('everyFollowed');
 
   const clients = clientsOf({ region: firm, accountId: row.accountId });
   return clients.length === 0

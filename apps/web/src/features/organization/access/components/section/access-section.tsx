@@ -2,14 +2,15 @@ import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
 import { readFirmStaff } from '@/server/data/firm-staff';
-import { isFirm, readActiveMembership } from '@/server/data/memberships';
+import { isFirm, isMonitor, readActiveMembership } from '@/server/data/memberships';
+import { readMonitorStaff } from '@/server/data/monitor';
 import { readSession } from '@/server/session/session';
 import { ACCESS_READ, readOrganizationAccess } from '@/server/data/organization-access';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
 import { readAccessView } from '../../tools/access';
-import { FIRM_ARM, firmRegion, type FirmRegion } from '../../tools/firm-staff';
+import { FIRM_ARM, firmRegion, monitorRegion, type FirmRegion } from '../../tools/firm-staff';
 import { usageRegion } from '@/lib/usage-region';
 import { AccessBoard } from '../board/section/access-board';
 import { AccessProvider } from '../shared/access-context';
@@ -49,7 +50,9 @@ import styles from '../styles/access.module.css';
  * **Since task 116.6 an advisory firm's half** (`firm-staff.ts`): its clients and its people's scopes are read beside
  * the list, after the membership says it is a firm — the membership is the global tier's cached read, so the two
  * reads start with the list's — and the provider carries them to the *Clients* column, the row's control and the
- * dialogue. A failure of either is the column's partial state, never the list's. **Since task 119 *Advisor access***
+ * dialogue. A failure of either is the column's partial state, never the list's. **Since task 245.3 a monitoring
+ * organization's officers the same way** (`monitorRegion`): its clients and its officers' limits, *all clients* where no
+ * limit names an officer — and neither the reminder nor *Advisor access*, a monitor holding no report. **Since task 119 *Advisor access***
  * (`advisor/`): the firms that asked this organization for access or hold it, with the access code — a region under its
  * own boundary between the people and support, drawn for an organization that reports for itself, never for a firm.
  */
@@ -111,7 +114,8 @@ export async function AccessSection({
         {/* Two dialogues over the list, each open while the address says so; where they sit here is
             only where they mount. */}
         <InviteMember />
-        {/* Task 116.6: an advisory firm's colleague's clients — a firm holds no report, so it is offered no reminder. */}
+        {/* Task 116.6: an advisory firm's colleague's clients — a firm holds no report, so it is offered no reminder; and
+            since task 245.3 a monitoring organization's officer's, for the same reason. */}
         <ClientsMember />
         {/* A region of its own, under its own boundary: the list does not wait on its reads. */}
         {firm.arm === FIRM_ARM.NOT_FIRM ? (
@@ -154,8 +158,13 @@ export async function AccessSection({
   );
 }
 
-/** The firm region (task 116.6): nothing read for an organization that reports for itself. */
+/**
+ * The firm region (task 116.6), or a monitoring organization's officer half (task 245.3): nothing read for an
+ * organization that reports for itself.
+ */
 async function readFirm(): Promise<FirmRegion> {
-  const firm = isFirm(await readActiveMembership());
+  const membership = await readActiveMembership();
+  if (isMonitor(membership)) return monitorRegion({ staff: await readMonitorStaff() });
+  const firm = isFirm(membership);
   return firmRegion({ firm, staff: firm ? await readFirmStaff() : null });
 }

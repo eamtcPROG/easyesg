@@ -104,6 +104,7 @@ import { EntityDimension1795651200000 } from './1795651200000-entity-dimension';
 import { AdvisorEntry1795737600000 } from './1795737600000-advisor-entry';
 import { AdvisorAccessCode1795824000000 } from './1795824000000-advisor-access-code';
 import { AdvisorNoticeAudience1795910400000 } from './1795910400000-advisor-notice-audience';
+import { MonitorRelationship1795996800000 } from './1795996800000-monitor-relationship';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -228,4 +229,5 @@ export const migrations = [
   AdvisorEntry1795737600000,
   AdvisorAccessCode1795824000000,
   AdvisorNoticeAudience1795910400000,
+  MonitorRelationship1795996800000,
 ];

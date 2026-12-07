@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { ROSTER_STATE_FILTERS, ROSTER_FILTER_ANY, type RosterView } from '../tools/roster';
+import { ROSTER_STATE_FILTERS, ROSTER_FILTER_ANY, type RosterView } from '@/lib/relationship-roster';
 import { ROSTER_MESSAGES } from '../../shared/roster-messages';
 import styles from './roster.module.css';
 

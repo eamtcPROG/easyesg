@@ -1,4 +1,4 @@
-import { isFirm, mayAdminister, readActiveMembership } from '@/server/data/memberships';
+import { organizationTypeOf, mayAdminister, readActiveMembership } from '@/server/data/memberships';
 import { AccountRail } from './account-rail';
 import { workspaceSectionsFor } from './workspace-sections';
 
@@ -13,5 +13,5 @@ import { workspaceSectionsFor } from './workspace-sections';
 export async function AccountRailSection() {
   const membership = await readActiveMembership();
 
-  return <AccountRail sections={workspaceSectionsFor({ administers: mayAdminister(membership), firm: isFirm(membership) })} />;
+  return <AccountRail sections={workspaceSectionsFor({ administers: mayAdminister(membership), organizationType: organizationTypeOf(membership) })} />;
 }

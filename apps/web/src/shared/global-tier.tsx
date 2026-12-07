@@ -4,7 +4,7 @@ import { NotificationsPanel } from '@/features/notifications/panel/components/se
 import { OrganizationCorner } from '@/features/organization/switcher/components/organization-corner';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { isFirm, mayAdminister, readMemberships } from '@/server/data/memberships';
+import { organizationTypeOf, mayAdminister, readMemberships } from '@/server/data/memberships';
 import { readSession } from '@/server/session/session';
 import { AccountCorner } from './account-corner';
 import { WorkspaceDrawer } from './workspace-drawer';
@@ -96,7 +96,7 @@ export async function GlobalTier() {
           <WorkspaceDrawer
             // The band's rule at this frame (task 173): a section the active membership's role may not open is
             // drawn locked. No membership resolved reads as not administering — the safe direction.
-            sections={workspaceSectionsFor({ administers: mayAdminister(active ?? null), firm: isFirm(active ?? null) })}
+            sections={workspaceSectionsFor({ administers: mayAdminister(active ?? null), organizationType: organizationTypeOf(active ?? null) })}
             organization={
               active && resolved
                 ? {

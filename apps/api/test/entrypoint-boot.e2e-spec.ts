@@ -25,6 +25,7 @@ import { REPORT_NOTICE_CHECK, REPORT_NOTICE_SWEEP } from '../src/modules/core/va
 import { COOKIE_CHOICE_PURGE } from '../src/modules/platform/legal/constants/cookie-choice.constants';
 import { HELP_SEARCH_PURGE } from '../src/modules/platform/content/constants/help-search.constants';
 import { RELATIONSHIP_CHANGED, RELATIONSHIP_EXPIRY } from '../src/modules/core/advisor/constants/advisor.constants';
+import { MONITOR_CLIENT_INVITED } from '../src/modules/core/monitor/constants/monitor.constants';
 import {
   SUPPORT_REQUEST_COPY,
   SUPPORT_REQUEST_PURGE,
@@ -175,6 +176,8 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       RELATIONSHIP_EXPIRY,
       // Task 121.1: a change of an advisor relationship, told to each side.
       RELATIONSHIP_CHANGED,
+      // Task 245.1: a monitor's invitation to register.
+      MONITOR_CLIENT_INVITED,
     ])('routes %s to its handler', async (name) => {
       const job = { id: 'boot-probe', name, data: {}, attemptsMade: 0, opts: {} } as unknown as Job<
         Record<string, unknown>

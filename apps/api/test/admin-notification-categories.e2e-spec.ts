@@ -165,6 +165,8 @@ describe('notification categories from the console (A-17; task 67.10)', () => {
       'platform.support_request_copy',
       // FR-203's notices of an advisor relationship (task 121.1).
       'advisor.relationship',
+      // A monitor's invitation to register (task 245.1).
+      'monitoring.client_invitation',
     ]);
     // Which cadence each keeps is code's, said to the console so it offers the right field (task 51.2).
     expect(read.map((category) => [category.categoryKey, category.cadence])).toEqual(

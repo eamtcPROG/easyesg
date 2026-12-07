@@ -38,6 +38,9 @@ export const HOME_PATH = '/[locale]/(app)/(workspace)/home';
 /** S-40, the advisory firm's roster (task 118.1): a request, an ending and a withdrawal each change an entry. */
 export const CLIENTS_PATH = '/[locale]/(app)/(workspace)/clients';
 
+/** S-44, the monitoring organization's roster (task 245.3): an added client and an ending each change an entry. */
+export const MONITOR_CLIENTS_PATH = '/[locale]/(app)/(workspace)/monitor/clients';
+
 /** S-06's index. Creating a report changes what it shows. */
 export const REPORTS_PATH = '/[locale]/(app)/(workspace)/reports';
 

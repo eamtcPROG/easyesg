@@ -4031,7 +4031,7 @@
             "name": "filters",
             "required": false,
             "in": "query",
-            "description": "Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request, platform.support_request_copy, advisor.relationship. A value outside these, or a field this route does not define, is ignored rather than refused.",
+            "description": "Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request, platform.support_request_copy, advisor.relationship, monitoring.client_invitation. A value outside these, or a field this route does not define, is ignored rather than refused.",
             "schema": {}
           }
         ],
@@ -6376,6 +6376,304 @@
           }
         },
         "summary": "The board as a workbook",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitor/clients": {
+      "get": {
+        "description": "Every relationship the monitor created, in any state, by client name. An officer limited to assigned clients reads only those; a request waiting for a company to register names no organization.",
+        "operationId": "MonitorClientsController_roster",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The roster.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/MonitorRelationshipResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is not a monitoring organization, or the member is not its administrator (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The monitor’s clients",
+        "tags": [
+          "core"
+        ]
+      },
+      "post": {
+        "description": "Asks the company whose organization name and administrator’s address both match. Where none matches, the request waits for the company to register, and the address is invited to. The answer says which happened.",
+        "operationId": "MonitorClientsController_request",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestMonitorAccessRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Requested, or waiting and invited.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/MonitorRequestResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The name or the address is malformed (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The organization is not a monitoring organization, or the member is not its administrator (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The monitor already has a waiting or granted relationship with that company, or a request to that address waits (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "429": {
+            "description": "The monitor asked that company too recently, or has sent the day’s invitations (problem type rate-limited).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "503": {
+            "description": "Requests cannot be judged right now (problem type monitor-requests-unavailable).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Add a client",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitor/clients/{relationshipId}/end": {
+      "post": {
+        "description": "The monitor stops following the company; no action by the company is needed.",
+        "operationId": "MonitorClientsController_end",
+        "parameters": [
+          {
+            "name": "relationshipId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/MonitorRelationshipResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is not a monitoring organization, or the member is not its administrator (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No relationship of the monitor’s by that id (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The relationship has already closed (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "End a relationship, or withdraw a request",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitor/officers": {
+      "get": {
+        "description": "One entry per limited officer; an officer not listed follows every client.",
+        "operationId": "MonitorOfficersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The monitor’s officer limits.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OfficerLimitResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The organization is not a monitoring organization (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Every officer’s limit",
+        "tags": [
+          "core"
+        ]
+      }
+    },
+    "/api/v1/monitor/officers/{accountId}/clients": {
+      "put": {
+        "description": "Replaces the officer’s clients with exactly these; null lifts the limit. Each must be an open client.",
+        "operationId": "MonitorOfficersController_replace",
+        "parameters": [
+          {
+            "name": "accountId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OfficerLimitRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The officer’s limit as now set.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/OfficerLimitResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A client the monitor has no waiting or granted relationship with (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The organization is not a monitoring organization (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No active member has that account (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The member is the monitor’s administrator, whom no limit binds (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Limit an officer to assigned clients, or lift the limit",
         "tags": [
           "core"
         ]
@@ -9408,7 +9706,8 @@
                 "reporting.export_finished",
                 "platform.support_request",
                 "platform.support_request_copy",
-                "advisor.relationship"
+                "advisor.relationship",
+                "monitoring.client_invitation"
               ],
               "type": "string"
             }
@@ -9500,7 +9799,8 @@
                 "reporting.export_finished",
                 "platform.support_request",
                 "platform.support_request_copy",
-                "advisor.relationship"
+                "advisor.relationship",
+                "monitoring.client_invitation"
               ],
               "type": "string"
             }
@@ -9598,7 +9898,8 @@
                 "reporting.export_finished",
                 "platform.support_request",
                 "platform.support_request_copy",
-                "advisor.relationship"
+                "advisor.relationship",
+                "monitoring.client_invitation"
               ],
               "type": "string"
             }
@@ -17516,7 +17817,8 @@
               "reporting.export_finished",
               "platform.support_request",
               "platform.support_request_copy",
-              "advisor.relationship"
+              "advisor.relationship",
+              "monitoring.client_invitation"
             ],
             "description": "What kind of notice this is — a key for the client to act on, never text to show."
           },
@@ -17612,7 +17914,8 @@
               "reporting.export_finished",
               "platform.support_request",
               "platform.support_request_copy",
-              "advisor.relationship"
+              "advisor.relationship",
+              "monitoring.client_invitation"
             ],
             "description": "The category — a key for the client to act on, never text to show."
           },
@@ -17670,7 +17973,8 @@
               "reporting.export_finished",
               "platform.support_request",
               "platform.support_request_copy",
-              "advisor.relationship"
+              "advisor.relationship",
+              "monitoring.client_invitation"
             ],
             "description": "The category — a key for the client to act on, never text to show."
           },
@@ -17692,7 +17996,7 @@
         "type": "object",
         "properties": {
           "switchedOff": {
-            "maxItems": 24,
+            "maxItems": 26,
             "description": "Every pair the person has switched off, among those the read offers; every offered pair not named is switched on. A pair the read does not offer — a mandatory category, or a channel the category does not travel on — refuses the whole write. Empty switches everything on.",
             "type": "array",
             "items": {
@@ -17730,7 +18034,8 @@
               "reporting.export_finished",
               "platform.support_request",
               "platform.support_request_copy",
-              "advisor.relationship"
+              "advisor.relationship",
+              "monitoring.client_invitation"
             ],
             "description": "The category the link is about — a key to act on, never text to show. Absent when unusable."
           },
@@ -19363,6 +19668,146 @@
           "rows"
         ]
       },
+      "MonitorRelationshipResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientOrganizationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The client organization; null while the request waits for the company to register."
+          },
+          "clientName": {
+            "type": "string",
+            "description": "The client’s name — as the monitor typed it while the request waits, the organization’s own once bound."
+          },
+          "invitedEmail": {
+            "type": "string",
+            "nullable": true,
+            "description": "The address invited to register, while the request waits; null otherwise."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "revoked",
+              "expired",
+              "declined",
+              "ended"
+            ]
+          },
+          "expiresOn": {
+            "nullable": true,
+            "description": "The grant’s last day, included; null for none.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "requestedAt": {
+            "type": "integer",
+            "description": "When the monitor asked — epoch milliseconds."
+          },
+          "stateChangedAt": {
+            "type": "integer",
+            "description": "When the state last moved — epoch milliseconds."
+          }
+        },
+        "required": [
+          "id",
+          "clientOrganizationId",
+          "clientName",
+          "invitedEmail",
+          "state",
+          "expiresOn",
+          "requestedAt",
+          "stateChangedAt"
+        ]
+      },
+      "MonitorRequestResponseDto": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "invited"
+            ],
+            "description": "requested — the request reached the company; invited — it waits, and the address was invited to register."
+          }
+        },
+        "required": [
+          "outcome"
+        ]
+      },
+      "RequestMonitorAccessRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "The company’s organization name as easyESG holds it. Case, marks and runs of space are ignored."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 320,
+            "description": "The address of one of the company’s administrators."
+          }
+        },
+        "required": [
+          "name",
+          "email"
+        ]
+      },
+      "OfficerLimitResponseDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clientOrganizationIds": {
+            "nullable": true,
+            "description": "The clients the officer follows; null for no limit, which is every client.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "accountId",
+          "clientOrganizationIds"
+        ]
+      },
+      "OfficerLimitRequestDto": {
+        "type": "object",
+        "properties": {
+          "clientOrganizationIds": {
+            "nullable": true,
+            "maxItems": 500,
+            "description": "Exactly the clients the officer follows; an empty list is none, and null lifts the limit — every client.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "clientOrganizationIds"
+        ]
+      },
       "SupportAccessReportResponseDto": {
         "type": "object",
         "properties": {
@@ -20641,7 +21086,8 @@
               "reporting.export_finished",
               "platform.support_request",
               "platform.support_request_copy",
-              "advisor.relationship"
+              "advisor.relationship",
+              "monitoring.client_invitation"
             ],
             "nullable": true,
             "description": "The notification category, where the target is a category’s configuration version (task 67.10)."
@@ -21426,7 +21872,8 @@
               "reporting.export_finished",
               "platform.support_request",
               "platform.support_request_copy",
-              "advisor.relationship"
+              "advisor.relationship",
+              "monitoring.client_invitation"
             ],
             "description": "A key for the console to act on, never text to show."
           },

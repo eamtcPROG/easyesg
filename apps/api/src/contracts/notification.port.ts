@@ -74,6 +74,8 @@ export const NOTIFICATION_CATEGORY = {
    * company's data (UC-211's rule, UC-168). Its lead times are the expiring notice's (182/154).
    */
   ADVISOR_RELATIONSHIP: 'advisor.relationship',
+  /** A monitor's invitation to register, to an address no organization answered yet (task 245.1; §12.5.6's task-245 row (11)). */
+  MONITORING_CLIENT_INVITATION: 'monitoring.client_invitation',
 } as const;
 
 export type NotificationCategoryKey = (typeof NOTIFICATION_CATEGORY)[keyof typeof NOTIFICATION_CATEGORY];
@@ -103,6 +105,8 @@ export const MANDATORY_NOTIFICATION_CATEGORIES: ReadonlySet<NotificationCategory
   NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY,
   // FR-203 behaviour 4: transactional, so never suppressed by a preference — and in code, so no publication makes it so.
   NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP,
+  // An invitation to register (task 245.1) — transactional, as the organization invitation is.
+  NOTIFICATION_CATEGORY.MONITORING_CLIENT_INVITATION,
 ]);
 
 /**
@@ -129,6 +133,8 @@ export const ADDRESS_NOTICE_CATEGORIES: ReadonlySet<NotificationCategoryKey> = n
   NOTIFICATION_CATEGORY.ADMIN_INVITATION,
   NOTIFICATION_CATEGORY.SUPPORT_REQUEST,
   NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY,
+  // A monitor's invitation to register (task 245.1): to an address that may hold no account at all.
+  NOTIFICATION_CATEGORY.MONITORING_CLIENT_INVITATION,
 ]);
 
 /**

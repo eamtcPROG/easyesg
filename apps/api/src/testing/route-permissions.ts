@@ -155,7 +155,7 @@ const OPERATORS: Permission = `${PERMISSION.ADMIN}:${[
   .sort()
   .join('+')}`;
 
-const ALL_MEMBERS: Permission = `${PERMISSION.ROLE}:${[
+export const ALL_MEMBERS: Permission = `${PERMISSION.ROLE}:${[
   MEMBERSHIP_ROLE.EDITOR,
   MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
   MEMBERSHIP_ROLE.VIEWER,
@@ -478,6 +478,15 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'GET /advisor-access': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /advisor-access/codes': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /advisor-access/:relationshipId/change': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+
+  // ── The monitoring organization (task 245; FR-213 … FR-217). Adding and ending a client and limiting an officer are
+  // its administrator's; every member reads the roster, an officer as their limit has it (§12.5.6's task-245 row (7),
+  // (12)). An organization that is not a monitor is refused `insufficient-role` inside the route, past this gate.
+  'GET /monitor/clients': ALL_MEMBERS,
+  'POST /monitor/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /monitor/clients/:relationshipId/end': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /monitor/officers': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'PUT /monitor/officers/:accountId/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
 
   // ── Founding an organization, and the vocabulary the founding form is built from (UC-49).
   // `account`, not `role`, for `GET /memberships`' reason exactly: S-04's caller is a verified

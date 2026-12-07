@@ -33,13 +33,15 @@ export const RELATIONSHIP_STATE_MIRRORS_WIRE: SameSet<
 export const ORGANIZATION_TYPE = {
   DIRECT_SME: 'direct_sme',
   ADVISOR: 'advisor',
+  /** A monitoring organization (task 245; FR-213): S-04 offers it third, and the band gives it its own sections. */
+  MONITOR: 'monitor',
 } as const;
 
 export type OrganizationType = (typeof ORGANIZATION_TYPE)[keyof typeof ORGANIZATION_TYPE];
 
 const TYPES: readonly string[] = Object.values(ORGANIZATION_TYPE);
 
-/** Whether an unvalidated value — a form's choice, say — is one of the two. Beside the vocabulary it narrows to. */
+/** Whether an unvalidated value — a form's choice, say — is one of them. Beside the vocabulary it narrows to. */
 export const isOrganizationType = (value: unknown): value is OrganizationType =>
   typeof value === 'string' && TYPES.includes(value);
 

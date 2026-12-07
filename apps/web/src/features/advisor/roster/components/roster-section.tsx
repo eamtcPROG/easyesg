@@ -6,7 +6,7 @@ import { readRoster } from '@/server/data/advisor-workspace';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { ClientCounter } from '../../shared/client-counter';
-import { applyRosterView, readRosterView } from '../tools/roster';
+import { applyRosterView, readRosterView } from '@/lib/relationship-roster';
 import { RosterList } from './roster-list';
 import { ROSTER_MESSAGES } from '../../shared/roster-messages';
 import styles from './roster.module.css';

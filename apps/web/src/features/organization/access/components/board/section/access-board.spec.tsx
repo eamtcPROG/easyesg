@@ -439,6 +439,7 @@ describe('AccessBoard · an advisory firm’s clients', () => {
   };
   const firm = (scopes: Record<string, readonly string[]>): FirmRegion => ({
     arm: FIRM_ARM.READY,
+    follower: 'advisor',
     clients: [
       { id: 'c-1', name: 'Brutăria Lina', waiting: false },
       { id: 'c-2', name: 'Vinăria Nord', waiting: true },
@@ -461,7 +462,7 @@ describe('AccessBoard · an advisory firm’s clients', () => {
   });
 
   it('says when the clients could not be read, and draws no column for a company', () => {
-    const { rerender } = render(board([...rows(), ivan], { arm: FIRM_ARM.UNREADABLE }));
+    const { rerender } = render(board([...rows(), ivan], { arm: FIRM_ARM.UNREADABLE, follower: 'advisor' }));
     // Ivan's alone: the administrator enters every client whatever was read, and an invitation holds no account.
     expect(screen.getAllByText(CLIENTS.unreadable)).toHaveLength(1);
     expect(screen.getByText(CLIENTS.every)).toBeInTheDocument();

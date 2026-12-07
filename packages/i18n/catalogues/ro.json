@@ -192,6 +192,9 @@
     },
     "advisor-requests-unavailable": {
       "title": "Cererile firmelor de consultanță sunt indisponibile"
+    },
+    "monitor-requests-unavailable": {
+      "title": "Cererile către companii nu sunt disponibile"
     }
   },
   "validation": {
@@ -682,6 +685,16 @@
           "complete": "Gata"
         }
       }
+    },
+    "monitor": {
+      "relationship_not_found": "Organizația dumneavoastră nu are o relație cu această companie, așa că nimic nu s-a schimbat. Deschideți din nou lista de clienți și alegeți din ea.",
+      "state_conflict": "Relația cu această companie s-a încheiat deja — a fost refuzată, încheiată sau a expirat — așa că nimic nu s-a schimbat. Reîncărcați pagina pentru a vedea situația actuală.",
+      "relationship_open": "Aveți deja o cerere în așteptare sau acceptată pentru această companie, așa că nu s-a trimis una nouă. Așteptați răspunsul sau vedeți-o în lista de clienți.",
+      "request_throttled": "Ați trimis foarte recent o cerere acestei companii, așa că aceasta nu a fost trimisă. Încercați din nou după ce trece o zi.",
+      "invitation_cap": "Organizația dumneavoastră a trimis astăzi numărul maxim de invitații, așa că nu s-a trimis una nouă. Încercați din nou mâine.",
+      "requests_unavailable": "Cererile către companii nu pot fi verificate acum, așa că nu s-a trimis nimic. Încercați mai târziu; dacă problema persistă, contactați asistența.",
+      "limit_administrator": "Această persoană administrează organizația și vede deja toți clienții, așa că nu s-a stabilit nicio limită. Alegeți un coleg fără rolul de administrator.",
+      "limit_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu organizația dumneavoastră, așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali."
     }
   },
   "notification": {
@@ -999,6 +1012,32 @@
       "unsubscribe": "Opriți astfel de mesaje",
       "product": "easyesg, platforma de raportare privind durabilitatea",
       "operator": "{name} · {address}"
+    },
+    "monitoring": {
+      "client_invitation": {
+        "name": "Invitații de la organizații de monitorizare",
+        "email": {
+          "subject": "{monitorName} vă invită pe easyesg",
+          "preheader": "{monitorName} dorește să urmărească raportarea de durabilitate a companiei {clientName}. Înregistrați-vă pentru a răspunde.",
+          "heading": "{monitorName} dorește să urmărească raportarea companiei {clientName}",
+          "card": {
+            "title": "{monitorName}",
+            "caption": "vă invită să vă înregistrați pe easyesg"
+          },
+          "intro": "{monitorName} a adăugat compania {clientName} printre cele pe care le urmărește pe easyesg, platforma de raportare privind durabilitatea. Pentru a răspunde, înregistrați-vă și creați organizația companiei cu exact acest nume, folosind această adresă. Cererea vă va aștepta acolo, iar dumneavoastră decideți dacă o acceptați.",
+          "action": "Înregistrați-vă",
+          "facts": {
+            "name": "Numele organizației: {clientName}",
+            "address": "Numai pentru această adresă de e-mail",
+            "access": "Nimic nu este partajat până nu acceptați"
+          },
+          "note": {
+            "lead": "Nu cunoașteți această organizație?",
+            "body": "Ignorați acest mesaj: fără înregistrare și acceptare nu se creează niciun acces."
+          },
+          "reason": "Primiți acest mesaj pentru că un administrator al {monitorName} a introdus această adresă pentru compania {clientName}."
+        }
+      }
     }
   },
   "platform": {

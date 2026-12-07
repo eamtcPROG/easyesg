@@ -1,6 +1,13 @@
 import 'server-only';
 import { cache } from 'react';
-import { MEMBERSHIP_ROLE, ORGANIZATION_TYPE, administersOrganization, type AccountMembership } from '@easyesg/contracts';
+import {
+  MEMBERSHIP_ROLE,
+  ORGANIZATION_TYPE,
+  administersOrganization,
+  isOrganizationType,
+  type AccountMembership,
+  type OrganizationType,
+} from '@easyesg/contracts';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { api } from '../api/api-client';
 
@@ -88,3 +95,18 @@ export const mayAdminister = (membership: AccountMembership | null): boolean =>
  */
 export const isFirm = (membership: AccountMembership | null): boolean =>
   membership?.organizationType === ORGANIZATION_TYPE.ADVISOR;
+
+/**
+ * Whether this membership's organization is a monitoring organization (task 245.3; `architecture.md` §12.5.6's task-245
+ * row (6), (9)) — which holds no reports either, lands on S-44 and draws `MONITOR_SECTIONS`. `isFirm`'s twin, and
+ * presentation only as it is. `null` reads as not.
+ */
+export const isMonitor = (membership: AccountMembership | null): boolean =>
+  membership?.organizationType === ORGANIZATION_TYPE.MONITOR;
+
+/**
+ * The membership's organization type as the vocabulary names it, or null — none resolved, or a value this bundle does not
+ * know (task 245.3). What the tier's sections are chosen by (`workspaceSectionsFor`); presentation only, as `isFirm` is.
+ */
+export const organizationTypeOf = (membership: AccountMembership | null): OrganizationType | null =>
+  isOrganizationType(membership?.organizationType) ? membership.organizationType : null;

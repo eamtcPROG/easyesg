@@ -51,6 +51,8 @@ describe('email template rendering (OQ-43; task 225)', () => {
     hasLastDay: 'yes',
     lastDay: '31 mai 2027',
   };
+  // Task 245.1: a monitor's invitation to register, which reads the client's name the advisor's notice reads too.
+  const MONITORING_CLIENT_INVITATION = { monitorName: 'Banca Verde SA' };
   const EVERY_PARAM = {
     link: LINK,
     organizationName: 'Brutăria Lina SRL',
@@ -61,6 +63,7 @@ describe('email template rendering (OQ-43; task 225)', () => {
     ...EXPORT_FINISHED,
     ...SUPPORT_REQUEST,
     ...ADVISOR_RELATIONSHIP,
+    ...MONITORING_CLIENT_INVITATION,
   };
   const UNSUBSCRIBE = {
     link: 'https://app.easyesg.md/ro/unsubscribe/v1~abc~def',

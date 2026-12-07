@@ -38928,3 +38928,111 @@ The log carries no unhandled rejection, no Nest dependency warning and no page e
 
 **Nothing from a close survived to this Stage's end** to record against the per-close rule: every finding above was a
 review's, none a gate's.
+
+## Task 245 — The monitoring organization and its relationship lifecycle · 2026-12-07
+
+Stage 6's first task: FR-213 … FR-217 over the typed relationship task 116 built. The batch of questions asked before
+starting closed four open questions and five unknowns the sources were silent on, all set by the project owner the same
+day and written into `architecture.md` §12.5.6's task-245 row before code: OQ-15 (a client is named by its easyESG name
+and an administrator's address, both matching — the owner's choice over the IDNO the monitoring row named), OQ-16 (a
+monitor holds no reporting entity, as a firm does not), OQ-17 (an officer works their assigned clients), OQ-28 (the three
+screens composed as the advisor's were), and the binding, the carried-over limits, the invitation cap and a non-uniform
+answer, rows (2) … (5).
+
+### What landed
+
+- **245.1 — the monitoring type and its relationship.** `monitor` registered in `organization_relationship_type` and
+  `ORGANIZATION_TYPE`, founded with no entity (`holdsReports`, task 116's refusals). `core/monitor` — the eleventh core
+  module — over `core.org_relationship` with `organization_type` `monitor`: `POST /monitor/clients` matches every active
+  organization whose folded name (`organizationNameKey`, over `@easyesg/i18n`'s `searchFolded`) equals the typed one and
+  whose active administrators include the address, else records **one waiting row** — client null, `invited_email` and
+  `invited_name_key` — and writes `monitor.client_invited`, which the worker's `ClientInvitationHandler` mails as
+  `monitoring.client_invitation`, email only, in the request's language. It answers `requested` or `invited` (row (5)),
+  refuses an open request 409, a repeat in `monitor_request_throttle`'s window 429 and a twenty-first invitation in
+  Chișinău's day (`monitor_invitation_cap`) 429, all under one per-monitor advisory lock. **The binding is a policy**
+  (row (10)): `org_relationship_waiting_select` and `…_bind`, `TO esg_app`, let an organization bound at its founding or
+  at a rename claim a waiting row addressed to one of its active administrators, writing itself as the client — called by
+  the founding store (`bindsWaitingRequests`) and `UpdateOrganizationProfile`. `POST /monitor/clients/{id}/end` ends an
+  open relationship or withdraws a waiting request. Migration `1795996800000`, its `down` deleting waiting requests through
+  an exported data step with its case in `migration-data-steps.e2e-spec.ts` (task 164's rule).
+- **245.2 — officers and their clients.** `core.monitor_officer_limit`, a row per limited officer holding a `uuid[]`,
+  audited per field: no row is every client (FR-214's default), `{}` none — the opposite of `advisor_staff_scope`, which is
+  why the absence must be the default and a limit of none must still be a row. `GET /monitor/clients` is every member's,
+  cut for an officer by `domain/officer-view.ts`; `GET /monitor/officers` and `PUT /monitor/officers/{accountId}/clients`
+  (`null` lifts) are the Administrator's, refusing a limit on the Administrator 409, a client not open 400 and a stranger
+  404. Every non-administrator member is an officer (row (7)).
+- **245.3 — the browser.** S-04's third type exits to S-44; `MONITOR_SECTIONS` (*Clients · Organization · Users*) beside
+  `FIRM_SECTIONS`, chosen by `SECTIONS_BY_TYPE` over the membership's type; Home leads to the roster (`FirmLanding` became
+  `ClientsLanding`, serving both). S-44 (`features/monitor/roster/`) on S-40's Index skeleton, a waiting request reading
+  *not registered · invited at …*, the ⋯ and *add a client* for the Administrator alone, an officer's lede and empty state
+  of their own. S-45 (`features/monitor/add/`) a Focus form of two fields whose success words are the answer's. S-16's
+  *Clients* column and dialogue for a monitor's officers: `monitorRegion` beside `firmRegion`, `followsEveryClient`, and
+  `OfficerClientsForm` — its own form rather than a flag on `ClientsForm`, *all clients* changing its anatomy (UX-89).
+
+### Decisions taken in the build, and why
+
+- **The roster's view moved to `lib/relationship-roster.ts`**, generic over an entry's name and state, when S-44 became
+  its second reader — S-40's facet, query and paging were otherwise a copy. Searched for the shape: no third roster reads
+  it; the advisor's `tools/roster.ts` keeps only what is S-40's (`rosterRowActions`, `ROSTER_ENDING`).
+- **S-44's ending wording does not say the client is told**: FR-217 AC-4's notice is 251.1's, so the dialogue promises
+  nothing it does not do. FR-215 AC-3 likewise waits for 251.1; both are named as remaining in their status.
+- **S-45 has its own `loading.tsx`**, the record-under-index rule, so S-44's heading is never drawn over it.
+
+### Documents corrected in the close
+
+- `architecture.md` row (12) named `GET /monitor/roster`; the route shipped as `GET /monitor/clients`, with the add as its
+  `POST` — the row now names all four routes.
+- `functional_requirements.md`'s FR-215 index row still said *by its IDNO* after OQ-15 amended the part; it now matches.
+- `design_spec.md` S-16 gains the officers' amendment; S-04, S-44 and S-45 were amended when the questions closed.
+- FR-213 and FR-216 are Built; FR-214, FR-215 and FR-217 Partial, naming 248.1, 250.1, 250.2 and 251.1 — so those rows'
+  *Covered FR* gained FR-214, FR-215 and FR-217, which `docs:check`'s inverse required.
+
+### Found by the browser journey
+
+`e2e/web/monitor-clients.spec.ts`'s first run stopped at the withdrawal: a consequence dialogue is an `alertdialog`, not a
+`dialog`. A locator's error, not the product's; `autosave.spec.ts` already names it so.
+
+**Recorded, not fixed:** S-44's first-use state draws *Add a client* twice — the toolbar's and the empty state's — exactly
+as S-40 draws its own. The journey navigates by address rather than reaching for `.first()`; whether the empty state's
+action should yield to the toolbar's is a question for both rosters at once.
+
+### Tests added
+
+- api: `organization-name-key.spec.ts`; the use-case specs for requesting, ending, reading the roster and setting a
+  limit; `officer-view.spec.ts`; `monitor-relationship.e2e-spec.ts` — 22 cases over FR-213 … FR-217, the binding at a
+  founding and at a rename, the throttle, the cap and an officer's view; the route matrix, route permissions, the schema
+  invariants (`core.monitor_officer_limit` audited) and the worker boot naming the new event.
+- web: `relationship-roster.spec.ts` (moved), `monitor-roster.spec.ts`, `firm-staff.spec.ts`'s monitor block,
+  `clients-member.spec.tsx`'s four officer cases, the workspace sections' monitor order and locks.
+- browser: `monitor-clients.spec.ts` — S-04 → S-44 → S-45's two answers → the withdrawal → S-16's limit → the officer's
+  roster in a second context.
+
+### Verified
+
+The close ran what the change reaches (api, web, admin through `packages/contracts` and `packages/i18n`), one suite at a
+time with the dev servers stopped: `pnpm lint`; `typecheck` in api, web, admin, contracts and i18n; the i18n suite (186);
+the api unit suite (3,497 in 446 suites); `openapi:check`; `migrations:check`; `pnpm e2e` (2,966 in 108 suites);
+`pnpm e2e:worker` (30); the web suite (2,620 in 296 files); the admin suite (520 in 68); `routes:check`;
+`pnpm e2e:web --project identity --project expansion --project admin` (457 passed, 15.5 min); `boundaries`;
+`docs:check`. `packages/contracts` has no test script; its typecheck and `openapi:check` stand for it.
+
+**Two reds, neither the product's.** `openapi:check` diffs against the index, so the regenerated contract read as a
+change until it was staged; staged, the re-run regenerated it byte for byte. `docs:check` found `task.md`'s own count of
+the archive one behind once the row moved, and it was moved.
+
+**Read, not only asserted.** The api e2e log carries the three *Message catalogue used before initialiseCatalogue()*
+lines recorded at earlier closes and nothing new. The browser run logs 29 *destination stream closed early* lines,
+every one under one digest, which is the abandoned-stream shape `apps/web/CLAUDE.md` describes, not a render that threw.
+
+Skipped, as a task close may: `eslint:prove`, `boundaries:prove`, `image:check`, `facade:check`, `events:check` and
+`build` beyond what `e2e:web` built — CI runs them on the push, and Stage 6's end runs `gates:clean` with the reviews.
+
+### Skills read against the diff
+
+`vercel-react-best-practices`: the sections read in parallel (S-44's roster and the membership, S-16's monitor read of
+clients and limits by `Promise.all`), no client island fetches around the pass-through, and the two forms subscribe
+per field with `useWatch`. `vercel-composition-patterns`: the officer's choice is a second form rather than a boolean on
+`ClientsForm`. `one-idea-per-file` and `one-kind-per-folder`: `features/monitor/` splits per screen into `roster/` and
+`add/`, each `actions/ · components/ · tools/` as it needs, with `shared/` holding the one namespace both read;
+`folder-shape.spec.ts` passed. Not applied: `rerender-` memoization in the two forms, whose handlers reach DOM elements
+and a dialogue that observes no identity.

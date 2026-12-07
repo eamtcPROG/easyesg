@@ -683,7 +683,12 @@
       "waitingForInvitation": "Așteptați o invitație? Rugați-vă administratorul să invite această adresă.",
       "problemTitle": "Organizația nu a putut fi creată",
       "problemBody": "Organizația nu a fost creată din cauza unei erori la procesarea cererii.",
-      "loading": "Se încarcă țările disponibile…"
+      "loading": "Se încarcă țările disponibile…",
+      "typeMonitor": "O organizație care își urmărește clienții",
+      "typeMonitorDescription": "Urmăriți raportarea companiilor pe care le finanțați sau de la care cumpărați, cu acordul fiecăreia. Nu se creează nicio companie: rapoartele rămân ale clienților.",
+      "monitorNameLabel": "Denumirea organizației",
+      "monitorNameHelp": "Ca în registrul de stat. Companiile vă văd sub această denumire când le cereți să vă lase să le urmăriți raportarea.",
+      "monitorNote": "Deveniți administratorul organizației. După creare, adăugați companiile pe care le urmăriți, după denumirea lor din easyESG și adresa unui administrator al lor. Nu vedeți nimic din raportarea unei companii până nu vă acordă acces."
     },
     "home": {
       "enrolmentPrompt": {
@@ -1561,7 +1566,8 @@
         "every": "Toți clienții activi",
         "none": "Niciunul",
         "unreadable": "Nu au putut fi citiți",
-        "unnamed": "Client fără denumire"
+        "unnamed": "Client fără denumire",
+        "everyFollowed": "Toți clienții"
       },
       "clientsDialog": {
         "heading": "Clienții lui {name}",
@@ -1779,6 +1785,29 @@
           "once": "Funcționează o singură dată, până la {time}.",
           "shownOnce": "Copiați-l acum: din motive de securitate nu îl mai afișăm.",
           "close": "Gata"
+        }
+      },
+      "officerDialog": {
+        "heading": "Clienții urmăriți de {name}",
+        "headingAnyone": "Clienții urmăriți de un coleg",
+        "intro": "Alegeți clienții pe care îi urmărește această persoană. Fără o alegere îi urmărește pe toți; administratorul organizației îi urmărește mereu pe toți.",
+        "all": "Toți clienții",
+        "allHelp": "Inclusiv clienții adăugați de acum înainte. Debifați ca să alegeți doar unii.",
+        "legend": "Doar acești clienți",
+        "waiting": "Așteaptă răspunsul clientului. Persoana îl poate urmări după ce clientul acordă accesul.",
+        "unnamed": "Client fără denumire",
+        "cancel": "Anulați",
+        "submit": "Salvați clienții",
+        "saved": "Clienții urmăriți de {name} au fost salvați",
+        "savedBody": "Lista clienților acestei persoane arată de acum alegerea făcută.",
+        "unavailable": {
+          "body": "Clienții organizației nu au putut fi citiți, așa că nu îi puteți alege acum. Reîncărcați pagina peste câteva minute."
+        },
+        "unknownPerson": {
+          "body": "Adresa nu numește un coleg din această listă căruia să-i alegeți clienții. Deschideți alegerea din rândul persoanei."
+        },
+        "noClients": {
+          "body": "Organizația nu are încă niciun client. Adăugați unul la Clienți; după aceea îl puteți atribui colegilor aici."
         }
       }
     },
@@ -3806,6 +3835,139 @@
     "closing": {
       "title": "Deschideți-vă raportul astăzi",
       "lede": "Pentru a începe ajunge o adresă de e-mail, iar fiecare întrebare o vedeți înainte de a răspunde la prima."
+    }
+  },
+  "monitor": {
+    "roster": {
+      "title": "Clienți",
+      "lede": "Toate companiile cărora le-ați cerut să le urmăriți raportarea și unde se află fiecare.",
+      "ledeOfficer": "Companiile a căror raportare o urmăriți. Administratorul organizației adaugă clienții și alege pe care îi urmăriți.",
+      "loading": "Se încarcă lista clienților…",
+      "searchLabel": "Căutați după numele clientului",
+      "filter": {
+        "state": "Starea",
+        "any": "Toate stările"
+      },
+      "add": "Adăugați un client",
+      "caption": "Clienții organizației dumneavoastră",
+      "columns": {
+        "client": "Client",
+        "state": "Starea",
+        "expiry": "Acces până la",
+        "actions": "Acțiuni"
+      },
+      "notRegistered": "Încă nu este în easyESG · invitație trimisă la {email}",
+      "menu": "Acțiuni pentru {client}",
+      "state": {
+        "pending": "Se așteaptă răspunsul clientului",
+        "active": "Acces acordat",
+        "revoked": "Acces retras de client",
+        "expired": "Acces expirat",
+        "declined": "Cerere refuzată",
+        "ended": "Relație încheiată"
+      },
+      "expiry": {
+        "none": "Fără dată de încheiere",
+        "until": "Până la {date} inclusiv"
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Niciun client deocamdată",
+          "body": "Un client este o companie care vă permite să-i urmăriți raportarea. Dumneavoastră cereți, compania decide, iar nimic din raportarea ei nu poate fi citit până nu vă acordă acces.",
+          "action": "Adăugați un client"
+        },
+        "officer": {
+          "title": "Niciun client de urmărit",
+          "body": "Administratorul organizației nu v-a atribuit încă niciun client. Rugați-l să aleagă clienții pe care îi urmăriți."
+        },
+        "filtered": {
+          "title": "Niciun client nu corespunde",
+          "body": "Există clienți, dar niciunul nu corespunde acestei căutări și stări. Ștergeți-le pentru a vedea toți clienții.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "Această organizație nu urmărește clienți",
+          "body": "Lista clienților urmăriți este pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+        },
+        "unreachable": {
+          "title": "Lista clienților nu a putut fi încărcată",
+          "body": "Nu am putut contacta easyESG, deci clienții dumneavoastră nu sunt afișați. Reîncărcați pagina peste câteva minute."
+        }
+      },
+      "ending": {
+        "end": {
+          "item": "Încheiați relația",
+          "title": "Încheiați relația?",
+          "consequence": "Organizația dumneavoastră nu mai urmărește raportarea acestui client, iar accesul pe care vi l-a acordat se încheie imediat.",
+          "retained": "Intrarea rămâne în această listă ca relație încheiată. Pentru a urmări din nou clientul, trimiteți o cerere nouă.",
+          "confirm": "Încheiați relația",
+          "success": {
+            "title": "Relație încheiată",
+            "body": "Nu mai urmăriți raportarea companiei {client}."
+          }
+        },
+        "withdraw": {
+          "item": "Retrageți cererea",
+          "title": "Retrageți cererea?",
+          "consequence": "Cererea este retrasă și nu mai poate fi acceptată. Nimic din raportarea companiei nu v-a fost deschis.",
+          "retained": "Intrarea rămâne în această listă ca înregistrare încheiată. O cerere nouă se poate trimite oricând mai târziu.",
+          "confirm": "Retrageți cererea",
+          "success": {
+            "title": "Cerere retrasă",
+            "body": "Cererea către {client} a fost retrasă."
+          }
+        },
+        "cancel": "Păstrați",
+        "unreachable": {
+          "title": "Nu s-a schimbat nimic",
+          "body": "Nu am putut contacta easyESG, deci intrarea a rămas cum era. Încercați din nou peste câteva minute."
+        }
+      }
+    },
+    "add": {
+      "title": "Adăugați un client",
+      "lede": "Identificați compania după denumirea ei din easyESG și adresa unui administrator al ei. Îi cerem acordul în numele organizației dumneavoastră.",
+      "back": "Înapoi la clienți",
+      "loading": "Se încarcă formularul…",
+      "nameLabel": "Denumirea companiei în easyESG",
+      "nameHelp": "Așa cum o folosește compania în easyESG. Diacriticele, majusculele și spațiile în plus nu contează.",
+      "nameRequired": "Scrieți denumirea companiei, altfel cererea nu poate fi trimisă.",
+      "nameTooLong": "Denumirea are mai mult de 200 de caractere, așa că cererea nu poate fi trimisă. Scrieți-o așa cum o folosește compania în easyESG.",
+      "emailLabel": "E-mailul unui administrator al companiei",
+      "emailHelp": "Adresa cu care administratorul se conectează la easyESG. Dacă firma nu este încă în easyESG, la această adresă trimitem invitația.",
+      "emailRequired": "Scrieți adresa unui administrator al companiei, altfel cererea nu poate fi trimisă.",
+      "emailInvalid": "Adresa nu are forma unei adrese de e-mail, așa că cererea nu poate fi trimisă. Verificați dacă ați scris corect, de exemplu director@companie.md.",
+      "consequences": {
+        "title": "Ce se întâmplă după trimitere",
+        "asked": "Dacă denumirea și adresa corespund unei companii din easyESG, administratorul ei primește cererea și decide dacă vă acordă acces.",
+        "nothingUntilGranted": "Până atunci nu vedeți nimic din raportarea companiei.",
+        "notRegistered": "Dacă nicio companie nu corespunde, invităm adresa să se înregistreze, iar cererea așteaptă până când compania există în easyESG cu această denumire."
+      },
+      "submit": "Trimiteți cererea",
+      "cancel": "Renunțați",
+      "requested": {
+        "title": "Cererea a ajuns la companie",
+        "body": "Administratorul companiei a primit cererea. Veți vedea răspunsul său în lista clienților."
+      },
+      "invited": {
+        "title": "Compania a fost invitată în easyESG",
+        "body": "Nicio companie din easyESG nu corespunde încă. Am trimis o invitație la adresa dată, iar cererea așteaptă până când compania se înregistrează cu această denumire."
+      },
+      "sentAction": "Vedeți lista clienților",
+      "unreachable": {
+        "title": "Cererea nu a putut fi trimisă",
+        "body": "Nu am putut ajunge la easyESG, așa că nimeni nu a primit cererea. Datele au rămas în câmpuri: încercați din nou peste câteva minute."
+      },
+      "notMonitor": {
+        "title": "Această organizație nu urmărește clienți",
+        "body": "Adăugarea clienților este pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+      },
+      "permission": {
+        "title": "Doar administratorul organizației adaugă clienți",
+        "body": "Clienții îi adaugă administratorul organizației dumneavoastră. Rugați-l să o facă; după ce compania acordă accesul, o vedeți în lista clienților."
+      }
     }
   }
 }

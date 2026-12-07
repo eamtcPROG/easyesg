@@ -3,6 +3,7 @@ import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { OrganizationFoundingStoreRepository } from '@api/infrastructure/persistence/core/organization-founding-store.repository';
 import { OrganizationStoreRepository } from '@api/infrastructure/persistence/core/organization-store.repository';
+import { WaitingRequestBindingRepository } from '@api/infrastructure/persistence/core/waiting-request-binding.repository';
 import { OrganizationController } from './controllers/organization.controller';
 import { OrganizationsController } from './controllers/organizations.controller';
 import {
@@ -10,6 +11,10 @@ import {
   type OrganizationFoundingStore,
 } from './interfaces/organization-founding-store.interface';
 import { ORGANIZATION_STORE, type OrganizationStore } from './interfaces/organization-store.interface';
+import {
+  WAITING_REQUEST_BINDING,
+  type WaitingRequestBinding,
+} from './interfaces/waiting-request-binding.interface';
 import {
   ORGANIZATION_VOCABULARY,
   type OrganizationVocabulary,
@@ -51,6 +56,7 @@ const httpProviders: Provider[] = [
   { provide: ORGANIZATION_STORE, useClass: OrganizationStoreRepository },
   { provide: ORGANIZATION_FOUNDING_STORE, useClass: OrganizationFoundingStoreRepository },
   { provide: ORGANIZATION_VOCABULARY, useClass: OrganizationVocabularyService },
+  { provide: WAITING_REQUEST_BINDING, useClass: WaitingRequestBindingRepository },
   { provide: CLOCK, useValue: () => new Date() },
   {
     provide: CreateOrganization,
@@ -65,9 +71,13 @@ const httpProviders: Provider[] = [
   },
   {
     provide: UpdateOrganizationProfile,
-    inject: [ORGANIZATION_STORE, ORGANIZATION_VOCABULARY, CLOCK],
-    useFactory: (store: OrganizationStore, vocabulary: OrganizationVocabulary, now: Clock) =>
-      new UpdateOrganizationProfile(store, vocabulary, now),
+    inject: [ORGANIZATION_STORE, ORGANIZATION_VOCABULARY, CLOCK, WAITING_REQUEST_BINDING],
+    useFactory: (
+      store: OrganizationStore,
+      vocabulary: OrganizationVocabulary,
+      now: Clock,
+      waiting: WaitingRequestBinding,
+    ) => new UpdateOrganizationProfile(store, vocabulary, now, waiting),
   },
   {
     provide: ListLegalForms,

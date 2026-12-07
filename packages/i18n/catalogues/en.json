@@ -192,6 +192,9 @@
     },
     "advisor-requests-unavailable": {
       "title": "Advisor requests unavailable"
+    },
+    "monitor-requests-unavailable": {
+      "title": "Requests to companies unavailable"
     }
   },
   "validation": {
@@ -682,6 +685,16 @@
           "complete": "Ready"
         }
       }
+    },
+    "monitor": {
+      "relationship_not_found": "Your organization has no relationship with that company, so nothing was changed. Open the client list again and choose from it.",
+      "state_conflict": "The relationship with that company has already closed — it was declined, ended or has expired — so nothing was changed. Reload the page to see where it stands now.",
+      "relationship_open": "You already have a waiting or granted request for that company, so no new one was sent. Wait for its answer, or see it in your client list.",
+      "request_throttled": "You asked that company very recently, so this request was not sent. Try again after a day has passed.",
+      "invitation_cap": "Your organization has sent today's maximum number of invitations, so no new one was sent. Try again tomorrow.",
+      "requests_unavailable": "Requests to companies cannot be checked right now, so nothing was sent. Try again later; if it keeps happening, contact support.",
+      "limit_administrator": "This person administers your organization and already sees every client, so no limit was set. Choose a colleague without the administrator role.",
+      "limit_invalid": "One of the clients you chose has no waiting or granted request with your organization, so the list was not saved. Choose only from your current clients."
     }
   },
   "notification": {
@@ -999,6 +1012,32 @@
       "unsubscribe": "Stop emails like this",
       "product": "easyesg, the sustainability reporting platform",
       "operator": "{name} · {address}"
+    },
+    "monitoring": {
+      "client_invitation": {
+        "name": "Invitations from monitoring organizations",
+        "email": {
+          "subject": "{monitorName} invites you to easyesg",
+          "preheader": "{monitorName} would like to follow {clientName}'s sustainability reporting. Register to answer.",
+          "heading": "{monitorName} would like to follow {clientName}'s reporting",
+          "card": {
+            "title": "{monitorName}",
+            "caption": "invites you to register on easyesg"
+          },
+          "intro": "{monitorName} has added {clientName} to the companies it follows on easyesg, the sustainability reporting platform. To answer, register and create the company's organization with exactly this name, using this address. The request will be waiting there, and it is for you to decide whether to accept it.",
+          "action": "Register",
+          "facts": {
+            "name": "Organization name: {clientName}",
+            "address": "Only for this email address",
+            "access": "Nothing is shared until you accept"
+          },
+          "note": {
+            "lead": "Do not know this organization?",
+            "body": "Ignore this message: no access is created unless you register and accept."
+          },
+          "reason": "You are receiving this because an administrator of {monitorName} entered this address for {clientName}."
+        }
+      }
     }
   },
   "platform": {

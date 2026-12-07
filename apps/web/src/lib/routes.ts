@@ -103,6 +103,11 @@ export const ROUTES = {
   /** S-42 — the firm's consolidated client status board (task 118.3; UC-206, UC-207). Beneath `/clients`, its own
    *  section: `currentSectionKey`'s longest match marks *Client board* rather than *Clients* there. */
   CLIENT_BOARD: '/clients/board',
+  /** S-44 — a monitoring organization's clients (task 245.3; UC-219, UC-220): its *Clients* entry and its landing. Its
+   *  own address beside the firm's `/clients`, since the two rosters are different screens over different reads. */
+  MONITOR_CLIENTS: '/monitor/clients',
+  /** S-45 — a monitoring organization adds a client (task 245.3; UC-218), beneath the roster it adds to. */
+  MONITOR_CLIENT_ADD: '/monitor/clients/add',
 } as const;
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];

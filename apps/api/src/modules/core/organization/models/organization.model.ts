@@ -33,12 +33,13 @@ export type OrgRelationshipKind =
  * **Not the vocabulary.** Which types an organization may be created with is the registered
  * `organization_relationship_type` artefact, so a fourth type arrives as data (NFR-9). These are the keys a branch
  * needs to spell: `direct_sme` is what an omitted type means and the one type founded with its first reporting entity;
- * `advisor` holds no reports (FR-190 behaviour 4). A registered type named here nowhere behaves as any type that is not
- * a direct SME.
+ * `advisor` holds no reports (FR-190 behaviour 4), and since task 245 neither does `monitor` (FR-213 behaviour 4;
+ * §12.5.6's task-245 row (6)). A registered type named here nowhere behaves as any type that is not a direct SME.
  */
 export const ORGANIZATION_TYPE = {
   DIRECT_SME: 'direct_sme',
   ADVISOR: 'advisor',
+  MONITOR: 'monitor',
 } as const;
 
 /**
