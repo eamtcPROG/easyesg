@@ -39036,3 +39036,72 @@ per field with `useWatch`. `vercel-composition-patterns`: the officer's choice i
 `add/`, each `actions/ · components/ · tools/` as it needs, with `shared/` holding the one namespace both read;
 `folder-shape.spec.ts` passed. Not applied: `rerender-` memoization in the two forms, whose handlers reach DOM elements
 and a dialogue that observes no identity.
+
+## Task 268 — Two workers in the e2e suites, and the files that run alone · 2026-12-07
+
+**Why it exists.** The owner asked why the suites were slow on a machine with more memory. Measured: memory was never
+the limit. Both suites run at one worker by configuration — the api's `--maxWorkers=1` (the task-47 row (p)), the
+browser's `workers: 1` — on a 2017 four-core laptop whose Compose VM had four CPUs. Six CPUs and 10 GB for the VM took
+the api suite from 625 s to 536 s and the browser suite from 15.5 to 14.6 minutes. Two workers took them to 325 s and
+9.6 minutes, and failed six api tests in three files and one browser test — `pdf-export` counting another file's
+renderer processes, `validation`'s publication and `report-migration-guard` deadlocking against another file's DDL, and
+`marketing-home` asking for `/ru` while `locale-offer` had Russian withdrawn. The owner chose isolation over either.
+
+**What was built** (`architecture.md` §12.5.6's task-268 row). Each suite runs in two passes behind its unchanged
+command: every file that touches nothing global two at a time, then the files that do one at a time.
+`apps/api/test/run-e2e.mjs` with `suites-run-alone.mjs` (52 of 108 suites, each with its reason); `tools/e2e-web.mjs` with
+`e2e/runs-alone.ts` (the console's 17 specs whole, and 13 web specs), the pass read by `playwright.config.ts` from
+`E2E_PASS`. Each runner refuses to start when a file that issues DDL or publishes configuration — or, in the api,
+deletes with no `WHERE` or reads `pg_stat_activity` — is not named, or a name has no file. A file filter runs once at one worker, as before.
+
+**The gain is a tenth, not two fifths, and the owner kept it at that.** Final runs: api 96 s together and 368 s alone
+(464 s against 536 s), browser 5.6 and 7.0 minutes (against 14.6). The files that must run alone are the heaviest —
+`pdf-export` 97 s, `golden-reports` 45 s, `maximum-population` 43 s, `xlsx-export` 31 s, `wizard` 20 s, read from
+jest's own timing cache — so the alone pass is three quarters of the api suite's time. I put the number to the owner
+before proving it, with the options to drop it or to dig for more; they kept it. A cleanup through a role that
+bypasses row security would remove the DDL mechanism, but the heaviest files stay alone for their other reasons
+(the renderer's process count, the population budget, the publications), so it would buy a few percent for a role the
+suites do not hold. Recorded as declined in the row.
+
+**Three more causes, found by the runs rather than by reading.**
+- **A delete with no `WHERE`.** Round 1 failed two throttle tests in the together pass: `cookie-choice`,
+  `legal-acceptance` and `route-matrix` empty `identity.auth_attempt` whole, so another file's sixth attempt found a
+  fresh window. They run alone, with `field-change-audit`, whose refused erase of the change trail would empty it were
+  the guarantee broken. `run-e2e.mjs` now finds `DELETE FROM x` or `TRUNCATE x` closed at its table on a line that is
+  not a comment — the comment exclusion because three docblocks quote the unscoped form as a warning.
+- **A delete scoped by event type alone.** Round 2 failed three invitation tests: `invitations` and
+  `invitation-acceptance` each deleted every `identity.invitation.issued` row in the outbox, so side by side each
+  took the other's mails. Fixed at the sites rather than listed: each now deletes only its own addresses'
+  (`@invitations.test` and `@invites.test`; `@accept.test`). Searched for the shape: every other outbox delete in both
+  suites is scoped by organization, address or key.
+- **Every session the database holds.** Round 4 failed `tenant-context`, which counts every api connection idle in a
+  transaction and counted the other worker's. It runs alone, and `run-e2e.mjs` now finds `pg_stat_activity`; `periods`
+  reads `pg_locks` only for its own transaction and stays together.
+
+**The browser's calculator cleanup lifts `FORCE` only where it must.** 48 of the 57 web specs clean up through
+`cleanupOrganizations`, which lifted `FORCE` on the three calculator tables for every organization — DDL in every
+spec, which would have put the whole web project in the alone pass. It now asks first whether the organization has a
+run (the tenant read policy shows the bound owner its own) and lifts only then, and refuses the lift in the together
+pass, naming `runs-alone.ts`; no spec in the together pass reached it in three rounds.
+
+**One browser failure stays unexplained.** Round 3 failed `wizard`'s C1 narrative save (*Salvarea nu a reușit*) in the
+together pass, with no api error logged beside it; the test passed in the five other runs, one-worker runs among them.
+Its trace was lost, which was a defect of the split itself: each pass is its own `playwright test`, which empties its
+output folder on start, so the alone pass deleted the together pass's results — and CI's uploaded traces with them.
+Each pass now writes to `test-results/<pass>` and `playwright-report/<pass>`, so a repeat keeps its trace. Recorded
+rather than chased: one failure in six runs is not yet a cause, as `taxonomy-console`'s single one-worker failure
+earlier the same day was not.
+
+**Verified.** Rounds of `pnpm e2e` then `pnpm e2e:web`, one at a time with the dev servers stopped, each fix landing
+before the next: api-1 red (the throttle wipe, 522 s), api-2 red (the invitation events, 517 s), api-3 green (497 s),
+api-4 red (`tenant-context`, 502 s), api-5 green on the final list (110 s and 372 s, 2,966 tests, its log carrying only the three *Message catalogue used
+before initialiseCatalogue()* lines earlier closes recorded); web-1, web-2 and web-4 green (840, 816 and 821 s, 457 each), web-3
+red (C1, above). Each guard was proven to bite: the api runner with `pdf-export` unlisted, with a stale name, with `registration`
+unlisted (DDL through `support/notification-store.ts` alone) and with `cookie-choice` unlisted (an unscoped delete
+alone) and `tenant-context` unlisted (`pg_stat_activity` alone); the browser list with `social` unlisted. The together and alone listings add up to the suite: 306 and 151 of
+457 tests, 44 and 30 of 74 files. `pnpm lint` on the changed files, `docs:check`. Skipped: the unit suites, which
+nothing here reaches, and `e2e:worker`, whose script is untouched.
+
+**The `.ts` import from an `.mjs` script.** `tools/e2e-web.mjs` imports `e2e/runs-alone.ts` so the pass's words are
+declared once; Node 26 strips the types. Two `.mjs` files under `apps/api/test/` joined the eslint block that already
+exempted `support/*.mjs` from type-aware rules.

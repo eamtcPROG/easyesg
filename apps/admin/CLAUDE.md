@@ -96,7 +96,7 @@ Run lint and boundary checks from the **repo root**; they are workspace-wide.
 | here | `pnpm build` | `vite build`. **Needs the environment it is built for** — see the env trap |
 | here | `pnpm start:dev` / `start:prod` | Port 3200 both ways; `start:prod` previews `dist/` |
 | here | `pnpm test` | Vitest, `--passWithNoTests` |
-| root | `pnpm e2e:web` | Includes the `admin` Playwright project, which runs against `vite preview`. **Stops your dev server on 3200 first** (task 102) |
+| root | `pnpm e2e:web` | Includes the `admin` Playwright project, which runs against `vite preview`. **Stops your dev server on 3200 first** (task 102). Its specs run in the second pass, one at a time, after the web's two at a time (task 268, `e2e/runs-alone.ts`): an operator's every act is a publication every tenant reads |
 
 ## Where things live
 

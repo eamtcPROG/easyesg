@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { PASS, RUNS_ALONE, RUNS_TOGETHER, assertListComplete, pass } from './runs-alone';
 import { STACK_API_BASE, STACK_EXPANSION_API_BASE, STACK_ORIGIN, STACK_PORT } from './stack';
 
 /**
@@ -126,6 +127,12 @@ const webEnv = {
   HOSTNAME: '0.0.0.0',
 };
 
+assertListComplete();
+const currentPass = pass();
+/** What the pass leaves out: the alone set in the together pass, everything else in the alone pass, nothing with none. */
+const outOfPass: RegExp[] =
+  currentPass === PASS.TOGETHER ? [RUNS_ALONE] : currentPass === PASS.ALONE ? [RUNS_TOGETHER] : [];
+
 export default defineConfig({
   // `.` rather than `./web` since task 23: the suite covers both browser apps, and each
   // project below scopes itself to its directory.
@@ -133,10 +140,18 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  // One worker: the journey spec registers and then re-registers the same address to see the
-  // 409 — ordering is part of the test.
-  workers: 1,
-  reporter: process.env.CI ? 'line' : [['line'], ['html', { open: 'never' }]],
+  // **Two workers in the together pass, one otherwise** (task 268; `runs-alone.ts`). A file's tests stay in one worker
+  // in order — `fullyParallel` is off — so the journey that registers and then re-registers the same address to see the
+  // 409 keeps its order at two; what one worker was protecting, unsaid, was every spec from another's global state, and
+  // that is now the alone pass's. A direct `playwright test` sets no pass and runs everything at one, as before.
+  workers: currentPass === PASS.TOGETHER ? 2 : 1,
+  // **A folder per pass** (task 268): each pass is its own `playwright test`, which empties its output folder on start, so
+  // one shared folder kept only the alone pass's traces and a together-pass failure lost its own. CI uploads
+  // `test-results/` whole, both folders with it.
+  outputDir: `../test-results/${currentPass ?? 'all'}`,
+  reporter: process.env.CI
+    ? 'line'
+    : [['line'], ['html', { open: 'never', outputFolder: `../playwright-report/${currentPass ?? 'all'}` }]],
   use: {
     ...devices['Desktop Chrome'],
     locale: 'ro',
@@ -145,7 +160,7 @@ export default defineConfig({
     {
       name: 'identity',
       testMatch: /web\/.*\.spec\.ts/,
-      testIgnore: /expansion/,
+      testIgnore: [/expansion/, ...outOfPass],
       use: { baseURL: STACK_ORIGIN.WEB },
     },
     {
@@ -157,11 +172,13 @@ export default defineConfig({
       // claim and cannot fail on the thing it names. `identity`'s `testIgnore: /expansion/`
       // already keeps these files out of it, so the two sets stay disjoint by construction.
       testMatch: /web\/.*expansion.*\.spec\.ts/,
+      testIgnore: outOfPass,
       use: { baseURL: STACK_ORIGIN.EXPANSION },
     },
     {
       name: 'admin',
       testMatch: /admin\/.*\.spec\.ts/,
+      testIgnore: outOfPass,
       use: { baseURL: STACK_ORIGIN.CONSOLE },
     },
   ],

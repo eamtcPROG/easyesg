@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Client } from 'pg';
+import { PASS, pass } from '../../runs-alone';
 
 /**
  * Database access for the browser e2e, mirroring the api e2e's arrangement exactly:
@@ -650,10 +651,26 @@ export async function cleanupOrganizations(organizationIds: readonly string[]): 
       // retains a run's inputs permanently — so a report a run rests on cannot cascade away. The run tables carry no
       // `DELETE` policy either, so under forced row security even the owner's delete matches nothing and says nothing;
       // `FORCE` is lifted inside this transaction alone, as `apps/api/test/calculator.e2e-spec.ts` lifts it.
-      for (const table of ['core.calc_input', 'core.calc_result', 'core.calc_run']) {
-        await client.query(`ALTER TABLE ${table} NO FORCE ROW LEVEL SECURITY`);
-        await client.query(`DELETE FROM ${table} WHERE organization_id = $1`, [organizationId]);
-        await client.query(`ALTER TABLE ${table} FORCE ROW LEVEL SECURITY`);
+      // **And only for an organization that has a run** (task 268): the lift is DDL, the table's strongest lock, which
+      // deadlocked a write in the other worker when the suite first ran two at a time. The tenant read policy lets the
+      // bound owner see its own runs; an input or a result belongs to a run, so none means nothing to delete. In the
+      // together pass a spec with runs is refused here, named, rather than left to deadlock (`e2e/runs-alone.ts`).
+      const runs = await client.query<{ any: boolean }>(
+        `SELECT EXISTS (SELECT 1 FROM core.calc_run WHERE organization_id = $1) AS any`,
+        [organizationId],
+      );
+      if (runs.rows[0]?.any === true) {
+        if (pass() === PASS.TOGETHER) {
+          throw new Error(
+            `Organization ${organizationId} has calculator runs, and deleting them lifts FORCE on the calculator's ` +
+              'tables: name the spec in e2e/runs-alone.ts so it runs in the alone pass.',
+          );
+        }
+        for (const table of ['core.calc_input', 'core.calc_result', 'core.calc_run']) {
+          await client.query(`ALTER TABLE ${table} NO FORCE ROW LEVEL SECURITY`);
+          await client.query(`DELETE FROM ${table} WHERE organization_id = $1`, [organizationId]);
+          await client.query(`ALTER TABLE ${table} FORCE ROW LEVEL SECURITY`);
+        }
       }
       await client.query(`DELETE FROM core.organization WHERE id = $1`, [organizationId]);
       await client.query('COMMIT');
