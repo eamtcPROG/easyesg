@@ -8,7 +8,7 @@ import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteMonitorInvitationsOf } from './support/database';
+import { asOrganization, connectAs, deleteMonitorEventsOf } from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
@@ -93,7 +93,7 @@ describe('the monitoring organization and its relationships (task 245)', () => {
   }, 180_000);
 
   afterAll(async () => {
-    await deleteMonitorInvitationsOf({ owner, organizationIds: organizations });
+    await deleteMonitorEventsOf({ owner, organizationIds: organizations });
     for (const id of organizations) {
       await asOrganization(owner, id, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [id]));
     }

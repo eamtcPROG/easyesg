@@ -25,7 +25,16 @@ import { REPORT_NOTICE_CHECK, REPORT_NOTICE_SWEEP } from '../src/modules/core/va
 import { COOKIE_CHOICE_PURGE } from '../src/modules/platform/legal/constants/cookie-choice.constants';
 import { HELP_SEARCH_PURGE } from '../src/modules/platform/content/constants/help-search.constants';
 import { RELATIONSHIP_CHANGED, RELATIONSHIP_EXPIRY } from '../src/modules/core/advisor/constants/advisor.constants';
-import { MONITOR_CLIENT_INVITED } from '../src/modules/core/monitor/constants/monitor.constants';
+import { COPY_DISAGREEMENTS, SAVE_TO_COPY } from '../src/infrastructure/adapters/metrics/save-to-copy';
+import {
+  MONITOR_CLIENT_INVITED,
+  MONITOR_SHARED_COPY_CHECK,
+  MONITOR_SHARED_COPY_STALE,
+} from '../src/modules/core/monitor/constants/monitor.constants';
+import {
+  SHARED_COPY_METRICS,
+  type SharedCopyMetrics,
+} from '../src/modules/core/monitor/interfaces/shared-copy-metrics.interface';
 import {
   SUPPORT_REQUEST_COPY,
   SUPPORT_REQUEST_PURGE,
@@ -178,6 +187,8 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       RELATIONSHIP_CHANGED,
       // Task 245.1: a monitor's invitation to register.
       MONITOR_CLIENT_INVITED,
+      // Task 249.1: a relationship's shared copy made stale by a change the database saw.
+      MONITOR_SHARED_COPY_STALE,
     ])('routes %s to its handler', async (name) => {
       const job = { id: 'boot-probe', name, data: {}, attemptsMade: 0, opts: {} } as unknown as Job<
         Record<string, unknown>
@@ -214,7 +225,7 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
      * **Every daily job is scheduled** (task 51.2): the routing probe above proves a job reaches its handler once its
      * row exists, and this proves the row is written — a `@RunsDaily` line deleted resolves everything and starts nothing.
      */
-    it('schedules the notices’ sweep at 07:00, the purges of cookie answers at 03:00, support requests at 03:30 and expired notices at 04:00, the lapsed accounts’ sweep at 04:30, the help-centre searches’ purge at 05:00 and the advisor relationships’ expiry at 00:05, daily in Chișinău', () => {
+    it('schedules the notices’ sweep at 07:00, the purges of cookie answers at 03:00, support requests at 03:30 and expired notices at 04:00, the lapsed accounts’ sweep at 04:30, the help-centre searches’ purge at 05:00, the advisor relationships’ expiry at 00:05 and the shared copy’s check at 02:30, daily in Chișinău', () => {
       // Sorted by name, since discovery order is the module graph's and says nothing about the schedule.
       const scheduled = [...app.get(ScheduleTicker, { strict: false }).scheduled()].sort((a, b) =>
         a.jobName.localeCompare(b.jobName),
@@ -224,6 +235,7 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
         { jobName: HELP_SEARCH_PURGE, slot: { at: '05:00', timezone: 'Europe/Chisinau' } },
         { jobName: LAPSED_ACCOUNT_SWEEP, slot: { at: '04:30', timezone: 'Europe/Chisinau' } },
         { jobName: COOKIE_CHOICE_PURGE, slot: { at: '03:00', timezone: 'Europe/Chisinau' } },
+        { jobName: MONITOR_SHARED_COPY_CHECK, slot: { at: '02:30', timezone: 'Europe/Chisinau' } },
         { jobName: NOTIFICATION_RETENTION_PURGE, slot: { at: '04:00', timezone: 'Europe/Chisinau' } },
         { jobName: SUPPORT_REQUEST_PURGE, slot: { at: '03:30', timezone: 'Europe/Chisinau' } },
         { jobName: REPORT_NOTICE_SWEEP, slot: { at: '07:00', timezone: 'Europe/Chisinau' } },
@@ -247,6 +259,21 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       const response = await fetch(`http://127.0.0.1:${configuration().metrics.port}/metrics`);
       expect(response.status).toBe(200);
       expect(await response.text()).toContain(`${RAISE_TO_DISPATCH.name}_count{channel="in_app"} 1`);
+    });
+
+    /**
+     * **The worker serves the shared copy's two instruments too** (task 249; NFR-111, §12.5.6's task-249 row (6)): the
+     * monitor module's `SHARED_COPY_METRICS` writing to the same meter the exporter serves. One copy and one night
+     * reported, and both read back; wired to a no-op or to a meter nobody serves, neither line prints.
+     */
+    it('serves the save-to-copy histogram and the disagreement gauge on its metrics port', async () => {
+      const metrics = app.get<SharedCopyMetrics>(SHARED_COPY_METRICS, { strict: false });
+      metrics.copied({ staleSinceMicros: Date.now() * 1000 });
+      metrics.checked({ disagreeing: 3 });
+
+      const text = await (await fetch(`http://127.0.0.1:${configuration().metrics.port}/metrics`)).text();
+      expect(text).toContain(`${SAVE_TO_COPY.name}_count 1`);
+      expect(text).toMatch(new RegExp(`^${COPY_DISAGREEMENTS.name} 3$`, 'mu'));
     });
   } else {
     it('provides AuthGuard, which is what the pipeline binds by useExisting', () => {

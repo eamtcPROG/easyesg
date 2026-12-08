@@ -10,7 +10,8 @@ import { RelationshipExpiryDirectoryRepository } from '../src/infrastructure/per
 import { configureHttpApp } from '../src/main.http';
 import { ExpireRelationships } from '../src/modules/core/advisor/use-cases/expire-relationships.use-case';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteMonitorInvitationsOf } from './support/database';
+import { MONITOR_SHARED_COPY_STALE } from '../src/modules/core/monitor/constants/monitor.constants';
+import { asOrganization, connectAs, deleteMonitorEventsOf } from './support/database';
 import { openReport } from './support/opened-report';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
@@ -172,7 +173,7 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
   }, 180_000);
 
   afterAll(async () => {
-    await deleteMonitorInvitationsOf({ owner, organizationIds: organizations });
+    await deleteMonitorEventsOf({ owner, organizationIds: organizations });
     for (const id of organizations) {
       await asOrganization(owner, id, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [id]));
     }
@@ -336,11 +337,13 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
         run(`SELECT state FROM core.org_relationship WHERE id = $1`, [relationshipId]),
       ) as { state: string }[];
       expect(row.state).toBe('expired');
-      const told = await owner.query<unknown[]>(
-        `SELECT id FROM audit.outbox_event WHERE payload::text LIKE '%' || $1 || '%'`,
+      // Nobody is told. What the outbox holds naming the relationship is the shared copy's stale mark alone — the grant's
+      // and the expiry's, each its own transaction — which tells nobody and removes what the expiry ended (task 249).
+      const written = await owner.query<{ event_type: string }[]>(
+        `SELECT event_type FROM audit.outbox_event WHERE payload::text LIKE '%' || $1 || '%'`,
         [relationshipId],
       );
-      expect(told).toEqual([]);
+      expect(written.map((event) => event.event_type)).toEqual([MONITOR_SHARED_COPY_STALE, MONITOR_SHARED_COPY_STALE]);
     });
   });
 

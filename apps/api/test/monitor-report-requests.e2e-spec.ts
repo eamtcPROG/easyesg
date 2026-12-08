@@ -8,7 +8,7 @@ import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteMonitorInvitationsOf, deleteNoticeWithdrawalsOf } from './support/database';
+import { asOrganization, connectAs, deleteMonitorEventsOf, deleteNoticeWithdrawalsOf } from './support/database';
 import { openReport } from './support/opened-report';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
@@ -257,7 +257,7 @@ describe('report requests and the report named in answer (task 247.1)', () => {
   }, 180_000);
 
   afterAll(async () => {
-    await deleteMonitorInvitationsOf({ owner, organizationIds: organizations });
+    await deleteMonitorEventsOf({ owner, organizationIds: organizations });
     // The client's report deleted through its route withdraws its notices — outbox rows no worker drains here.
     await deleteNoticeWithdrawalsOf({ owner, organizationIds: organizations });
     for (const id of organizations) {

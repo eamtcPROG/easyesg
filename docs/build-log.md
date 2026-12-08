@@ -39443,3 +39443,92 @@ Ran, one at a time with the dev servers stopped: `pnpm lint`; `typecheck` in `ap
 suites; `pnpm routes:check`; `pnpm e2e:web --project admin`. `packages/contracts` has no suite of its own. Skipped, by
 the close rule: `gates:clean`, `boundaries`, `boundaries:prove`, `eslint:prove`, `image:check`, `facade:check`,
 `events:check` and the three review agents — Stage 6 does not end here, tasks 249 … 251 remain.
+
+## Task 249 — The shared-figures copy · 2026-12-08
+
+FR-229 and the data half of FR-224: a monitoring organization holds, in its own tenant, each numeric figure of a report
+a client names to it, with one progress row per report, kept in step by the worker and removed when the consent behind
+it goes. One question blocked the row and was asked before starting: the lag `within seconds` had no number
+(`non_functional_requirements.md` OQ-18). The project owner chose **p95 ≤ 10 s from the save's commit to the copy's, read
+by a worker histogram, the nightly check counting a change in the last minute as on its way** — written as NFR-111
+(§4.18) and into FR-229 behaviours 1 and 5 and UC-234 before code. Everything else was set in the task under the
+monitoring row (6) and OQ-63, and is §12.5.6's task-249 row (1) … (7).
+
+### What landed
+
+- **249.1 — the tables, their policy and the stale mark.** Migration `1796342400000`: `core.monitor_shared_report` and
+  `core.monitor_shared_figure`, the monitor's `organization_id` under the four ordinary tenant policies and nothing wider,
+  a composite key tying each copy to its request's organization, relationship and client (a new unique key on
+  `core.monitor_report_request`), the figures' key to the progress row carrying its state with `ON UPDATE CASCADE`.
+  Written by `esg_worker` alone. Statement triggers on the value table — three, since PostgreSQL names transition tables
+  for one event only, which the first draft found against the test stack — and on a validation run's insert, the filed
+  mark, a request's naming or withdrawal and a monitoring relationship's state each write one `monitor.shared_copy_stale`
+  row per relationship and transaction, under the monitor. The worker's `KeepSharedCopyInStep` gives one answer to all
+  of them (row (2)). `completionPercent` moved beside `completionStatus` in the roll-up's model, so S-42's board and the
+  copy compute it once.
+- **249.2 — fill and removal.** Nothing of its own: the same job, from the state, fills at a naming, rewrites at a save,
+  moves the state at a filed mark and removes at an un-naming, a withdrawal, a revocation or an expiry.
+- **249.3 — the night and the probe.** `monitor.shared_copy_check`, 02:30 Chișinău, compares every request either side
+  names and records the count disagreeing as the gauge `easyesg_monitor_shared_copy_disagreements`; the save-to-copy
+  histogram `easyesg_monitor_save_to_copy_seconds` beside task 202.1's, with Prometheus recording rules for the hour's
+  share within 10 s and its p95. `tenant-isolation.e2e-spec.ts` gained the monitor's case as `esg_app`, `esg_worker` and
+  the owner.
+
+### Decisions taken in the build, and why
+
+- **Triggers rather than a call in each writer** (row (1)). Six paths write a report's values today — the wizard, the
+  derivations, the calculator's run, an override, a taxonomy migration and `core.restore_report_migration` — and a
+  seventh would have had to remember. A trigger cannot be forgotten, and it fires on the worker's units as well.
+- **The functions are definers that no role may call.** The first e2e run answered the grant 500: a trigger function
+  runs as its caller, and `esg_app` held no `EXECUTE` on the writing functions it reached. Granting it would have let
+  any request write a stale mark naming any organization; making the three trigger functions `SECURITY DEFINER` keeps
+  the two writing functions reachable only through a change, since a trigger function cannot be called as a function.
+- **The job names the relationship and carries no value** (row (2)), so a job delivered late cannot write a stale one,
+  and redelivery or reordering writes the same copy.
+- **No Grafana panel** (row (6)). The recording rules are what an alert or a panel would read; a dashboard nobody has
+  asked for is task 51.3's lesson.
+- **The two copy tables are unaudited per field**, classified in `schema-invariants.e2e-spec.ts` with their reason: a
+  derived copy written by the worker, its source audited where it lives.
+
+### How it was verified
+
+- Unit: both use cases over fakes that assert which organization is bound at every read and write
+  (`testing/shared-copy.fakes.ts`); `sharedReportOf` and `copyAgrees`; both metric adapters through the Prometheus
+  exporter's own text; `completionPercent`.
+- `test/monitor-shared-copy.e2e-spec.ts` is the worker by hand — an api e2e run has none — draining the stale rows into
+  the use case over the real repositories as `esg_worker`: a save before any naming writes nothing; a naming fills; a
+  save rewrites in one job however many values it wrote, a text answer and a not-available reason copied nowhere, the
+  job's latency inside NFR-111; a validation run moves the completion; a filed mark set and cleared moves every figure's
+  state; the night finds agreement, reports a seeded disagreement leaving the copy as it was, and counts a change in the
+  last minute as on its way; an un-naming, a withdrawal and a revocation each remove, and a save after the revocation
+  marks nothing. **What it does not prove** is the dispatcher's one-second poll and the queue — the outbox suite's —
+  so NFR-111's T reading here is the job's own time, and the SLI is production's.
+- The isolation probe was proven to bite: a permissive `SELECT` policy planted on `core.report_disclosure_value` and on
+  `core.monitor_shared_figure` in the test stack turned nine of its cases red (three per role), and the policies were
+  dropped.
+- Searched for the shape: every e2e suite whose writes reach a named report leaves stale rows now, and each monitor suite
+  already cleaned its invitations by monitor; `deleteMonitorInvitationsOf` became `deleteMonitorEventsOf`, taking both
+  kinds, at its four callers.
+
+### What the close ran, and what it skipped
+
+The change reaches `apps/api` alone, with a migration and two consumers, so the close ran its row in full, one suite at a
+time: `pnpm --filter @easyesg/api test` (461 suites, 3,612 tests), `pnpm --filter @easyesg/api typecheck`, `pnpm lint`,
+`pnpm migrations:check` (both stacks, 81 invariants), `pnpm e2e` and `pnpm e2e:worker`, and `pnpm docs:check`. No
+controller or DTO changed, so `openapi:check` was not run; no package changed, so no dependent's row ran. Not the Stage's
+end — tasks 250 and 251 remain — so no `gates:clean` and no review agents.
+
+Two cases the new behaviour broke, each fixed rather than worked around:
+- **`pnpm e2e` failed one case of task 246's suite**, which asserted that an expiry leaves nothing in the outbox naming
+  the relationship. The grant and the expiry now each write the copy's stale mark, which FR-229 requires; the case now
+  asserts that those two marks are all it holds, which still fails on any notice. That suite was re-run alone (17 of
+  17); the other 52 suites had passed in the full run, the outbox suite's stray check among them.
+- **`pnpm e2e:worker` failed on the schedule**, whose list names every daily job: the night's check joined it, the stale
+  mark joined the routing probe, and a boot case now reads the copy's histogram and gauge back from the worker's metrics
+  port, the 202.1 case's shape. Re-run: 32 of 32, and the boot spec in HTTP mode 3 of 3.
+
+### Documents corrected in the close
+
+- NFR-111 added and OQ-18 closed (`non_functional_requirements.md`), with the NFR ranges in `architecture.md`,
+  `functional_requirements.md` and `design_spec.md`; FR-229 Built, FR-224 Partial with 249.1, FR-219, FR-221 and FR-222
+  naming 249.1 and 249.2; §12.5.6's task-249 row; both `CLAUDE.md` files' current state.

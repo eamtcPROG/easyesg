@@ -122,7 +122,7 @@ The two are deliberately not in one-to-one correspondence. One requirement frequ
 |---|---|---|
 | `FR-n` | Functional requirement | This document, carried from the FR register |
 | `UC-n` | Use case | `use_cases.md`, UC-01 … UC-235 |
-| `NFR-n` | Non-functional requirement | `non_functional_requirements.md`, NFR-1 … NFR-93 and NFR-106 … NFR-110 (MVP); NFR-94 … NFR-105 (deferred); legacy NFR-1 … NFR-13 retained there in §8 |
+| `NFR-n` | Non-functional requirement | `non_functional_requirements.md`, NFR-1 … NFR-93 and NFR-106 … NFR-111 (MVP); NFR-94 … NFR-105 (deferred); legacy NFR-1 … NFR-13 retained there in §8 |
 | `D-n` | Design decision | `use_cases.md`, D-1 … D-18 |
 
 Rules governing identifiers:

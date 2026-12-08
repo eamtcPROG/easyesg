@@ -1,0 +1,29 @@
+# NFR-111: a monitor's shared copy brought in step with a client's save within p95 ≤ 10 s of the save's commit (task 249;
+# architecture.md §12.5.6's task-249 row (6)). The series is the worker's `easyesg_monitor_save_to_copy_seconds`
+# histogram, one observation per job, with no label; `save-to-copy.spec.ts` in `apps/api` holds this file to that name.
+#
+# Two readings of one SLI over the last hour, as `notification-dispatch.yml` reads NFR-106's:
+#
+# - **The share brought in step within 10 s** is the exact one. The histogram has a bucket boundary at 10 s, so this is
+#   a count, and NFR-111 holds while it is at least 0.95.
+# - **The p95** is interpolated inside a bucket by `histogram_quantile`, shown for its shape over time.
+#
+# `le="10.0"` and not `le="10"`: Prometheus 3 writes a classic histogram's bounds as floats on ingestion.
+#
+# The night's finding, `easyesg_monitor_shared_copy_disagreements`, is a gauge read as it is and needs no rule: above
+# zero, a copy disagrees with its source (FR-229 behaviour 5).
+groups:
+  - name: monitor-shared-copy
+    rules:
+      - record: easyesg_monitor_save_to_copy_seconds:within_10s_ratio_1h
+        expr: |
+          sum(increase(easyesg_monitor_save_to_copy_seconds_bucket{le="10.0"}[1h]))
+          /
+          sum(increase(easyesg_monitor_save_to_copy_seconds_count[1h]))
+
+      - record: easyesg_monitor_save_to_copy_seconds:p95_1h
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (increase(easyesg_monitor_save_to_copy_seconds_bucket[1h]))
+          )

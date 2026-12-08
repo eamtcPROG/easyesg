@@ -3768,7 +3768,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   3. When access is granted and a report named, the report's current figures are written.
   4. When access is revoked, the request withdrawn or the report un-named, the figures are removed.
   5. A nightly job compares the monitor's copy with the clients' own figures and reports any disagreement as an operational metric.
-- **Business rules:** **D-18.** No query spans tenants and the row-level predicate is unchanged: the monitor's board, table and totals are ordinary tenant-scoped queries on its own rows, and the copy is the consent boundary. The nightly check reports and does not repair, on task 64's pattern. Only numeric figures are copied, beside one progress row per named report — its state, completion percentage and filed date (`architecture.md` OQ-63, closed 17 Nov 2026). How soon is "within seconds" is not fixed (`non_functional_requirements.md` OQ-18).
+- **Business rules:** **D-18.** No query spans tenants and the row-level predicate is unchanged: the monitor's board, table and totals are ordinary tenant-scoped queries on its own rows, and the copy is the consent boundary. The nightly check reports and does not repair, on task 64's pattern. Only numeric figures are copied, beside one progress row per named report — its state, completion percentage and filed date (`architecture.md` OQ-63, closed 17 Nov 2026). "Within seconds" is p95 ≤ 10 s of the save's commit, NFR-111 (`non_functional_requirements.md` OQ-18, closed 8 Dec 2026).
 - **Related FRs:** FR-229
 - **Related UCs:** UC-35, UC-220, UC-223, UC-226, UC-227, UC-229
 

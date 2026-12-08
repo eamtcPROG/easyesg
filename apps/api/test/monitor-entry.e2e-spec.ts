@@ -17,7 +17,7 @@ import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosu
 import { EXPORT_FORMAT } from '../src/modules/core/export/constants/export.constants';
 import { runExportAttempt } from '../src/modules/core/export/use-cases/run-export-attempt';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteMonitorInvitationsOf, deleteNoticeWithdrawalsOf } from './support/database';
+import { asOrganization, connectAs, deleteMonitorEventsOf, deleteNoticeWithdrawalsOf } from './support/database';
 import { exportStorage, storageReader } from './support/export-files';
 import { openReport } from './support/opened-report';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
@@ -243,7 +243,7 @@ describe('an officer entering a client read-only over its named report (task 248
   }, 240_000);
 
   afterAll(async () => {
-    await deleteMonitorInvitationsOf({ owner, organizationIds: organizations });
+    await deleteMonitorEventsOf({ owner, organizationIds: organizations });
     await deleteNoticeWithdrawalsOf({ owner, organizationIds: organizations });
     await owner?.query(
       `DELETE FROM audit.outbox_event WHERE organization_id = ANY($1) AND event_type IN ('export.pdf.requested', 'platform.notification.raised')`,

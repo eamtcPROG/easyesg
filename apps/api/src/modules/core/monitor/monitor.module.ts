@@ -2,6 +2,9 @@ import { Module, type Provider } from '@nestjs/common';
 import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { FIRM_WORK, type FirmWork } from '@api/contracts/firm-work.port';
+import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
+import { OtelSharedCopyMetrics } from '@api/infrastructure/adapters/metrics/otel-shared-copy-metrics';
+import { MetricsModule } from '@api/infrastructure/observability/metrics.module';
 import { AdvisorClientDirectoryRepository } from '@api/infrastructure/persistence/core/advisor-client-directory.repository';
 import { ClientReportRequestStoreRepository } from '@api/infrastructure/persistence/core/client-report-request-store.repository';
 import { MonitorInvitationsRepository } from '@api/infrastructure/persistence/core/monitor-invitations.repository';
@@ -13,7 +16,11 @@ import { OfficerLimitStoreRepository } from '@api/infrastructure/persistence/cor
 import { OrganizationStoreRepository } from '@api/infrastructure/persistence/core/organization-store.repository';
 import { ReportOpeningStoreRepository } from '@api/infrastructure/persistence/core/report-opening-store.repository';
 import { ReportRequestStoreRepository } from '@api/infrastructure/persistence/core/report-request-store.repository';
+import { SharedCopyDirectoryRepository } from '@api/infrastructure/persistence/core/shared-copy-directory.repository';
+import { SharedCopySourceRepository } from '@api/infrastructure/persistence/core/shared-copy-source.repository';
+import { SharedCopyStoreRepository } from '@api/infrastructure/persistence/core/shared-copy-store.repository';
 import { RequestFirmWork } from '@api/infrastructure/persistence/request-firm-work';
+import { WorkerTenantWork } from '@api/infrastructure/persistence/worker-tenant-work';
 import {
   ADVISOR_CLIENT_DIRECTORY,
   type AdvisorClientDirectory,
@@ -24,6 +31,8 @@ import {
 } from '@api/modules/core/organization/interfaces/organization-store.interface';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
 import { ClientInvitationHandler } from './consumers/client-invitation.handler';
+import { SharedCopyCheckHandler } from './consumers/shared-copy-check.handler';
+import { SharedCopyStaleHandler } from './consumers/shared-copy-stale.handler';
 import { MonitorClientsController } from './controllers/monitor-clients.controller';
 import { MonitorOfficersController } from './controllers/monitor-officers.controller';
 import { MonitorRequestsController } from './controllers/monitor-requests.controller';
@@ -45,15 +54,21 @@ import { MONITOR_REQUEST_STORE, type MonitorRequestStore } from './interfaces/mo
 import { OFFICER_LIMIT_STORE, type OfficerLimitStore } from './interfaces/officer-limit-store.interface';
 import { REPORT_OPENING_STORE, type ReportOpeningStore } from './interfaces/report-opening-store.interface';
 import { REPORT_REQUEST_STORE, type ReportRequestStore } from './interfaces/report-request-store.interface';
+import { SHARED_COPY_DIRECTORY, type SharedCopyDirectory } from './interfaces/shared-copy-directory.interface';
+import { SHARED_COPY_METRICS, type SharedCopyMetrics } from './interfaces/shared-copy-metrics.interface';
+import { SHARED_COPY_SOURCE, type SharedCopySource } from './interfaces/shared-copy-source.interface';
+import { SHARED_COPY_STORE, type SharedCopyStore } from './interfaces/shared-copy-store.interface';
 import { MonitorRequestLimitsService } from './services/monitor-request-limits.service';
 import { MonitorService } from './services/monitor.service';
 import { MonitoringAccessService } from './services/monitoring-access.service';
 import { ReportRequestService } from './services/report-request.service';
 import { AskForReport } from './use-cases/ask-for-report.use-case';
+import { CheckSharedCopy } from './use-cases/check-shared-copy.use-case';
 import { ChangeReportRequest } from './use-cases/change-report-request.use-case';
 import { DeclineMonitoringRequest } from './use-cases/decline-monitoring-request.use-case';
 import { EndMonitorRelationship } from './use-cases/end-monitor-relationship.use-case';
 import { GrantMonitoringAccess } from './use-cases/grant-monitoring-access.use-case';
+import { KeepSharedCopyInStep } from './use-cases/keep-shared-copy-in-step.use-case';
 import { ListMonitoringAccess } from './use-cases/list-monitoring-access.use-case';
 import { ListOfficerLimits } from './use-cases/list-officer-limits.use-case';
 import { ListReportOpenings } from './use-cases/list-report-openings.use-case';
@@ -74,6 +89,10 @@ import { WithdrawReportRequest } from './use-cases/withdraw-report-request.use-c
  * monitor's side through `FIRM_WORK`, which binds any one organization read-only, a firm or a monitor — and the record
  * of openings. Its expiry is the advisor's night job (§12.5.6's task-246 row (5)). Since task 247 the report requests
  * (FR-221, FR-222): the monitor's ask, change and withdrawal, the client's naming, and who can see a report.
+ *
+ * **On the worker since task 249, the shared-figures copy** (FR-229; D-18): a relationship's copy brought in step whenever
+ * the database says it is stale, each side read bound to itself, and the night's check of every copy against its source,
+ * its findings and NFR-111's latency served as metrics.
  *
  * **Whom an address names is the advisor's directory**, registered here rather than exported from there: one adapter,
  * read by two contexts' requests, with nothing of either's in it.
@@ -212,8 +231,39 @@ const httpProviders: Provider[] = [
   },
 ];
 
+const workerProviders: Provider[] = [
+  ClientInvitationHandler,
+  { provide: TENANT_WORK, useClass: WorkerTenantWork },
+  { provide: SHARED_COPY_STORE, useClass: SharedCopyStoreRepository },
+  { provide: SHARED_COPY_SOURCE, useClass: SharedCopySourceRepository },
+  { provide: SHARED_COPY_DIRECTORY, useClass: SharedCopyDirectoryRepository },
+  { provide: SHARED_COPY_METRICS, useClass: OtelSharedCopyMetrics },
+  { provide: CLOCK, useValue: () => new Date() },
+  {
+    provide: KeepSharedCopyInStep,
+    inject: [TENANT_WORK, SHARED_COPY_STORE, SHARED_COPY_SOURCE, SHARED_COPY_METRICS],
+    useFactory: (work: TenantWork, store: SharedCopyStore, source: SharedCopySource, metrics: SharedCopyMetrics) =>
+      new KeepSharedCopyInStep(work, store, source, metrics),
+  },
+  {
+    provide: CheckSharedCopy,
+    inject: [TENANT_WORK, SHARED_COPY_DIRECTORY, SHARED_COPY_STORE, SHARED_COPY_SOURCE, SHARED_COPY_METRICS, CLOCK],
+    useFactory: (
+      work: TenantWork,
+      directory: SharedCopyDirectory,
+      store: SharedCopyStore,
+      source: SharedCopySource,
+      metrics: SharedCopyMetrics,
+      now: Clock,
+    ) => new CheckSharedCopy(work, directory, store, source, metrics, now),
+  },
+  SharedCopyStaleHandler,
+  SharedCopyCheckHandler,
+];
+
 @Module({
-  imports: mode === APP_MODE.WORKER ? [NotificationModule] : [],
+  // `MetricsModule` for NFR-111's histogram and the night's gauge (task 249), as the notification module imports it.
+  imports: mode === APP_MODE.WORKER ? [NotificationModule, MetricsModule] : [],
   controllers:
     mode === APP_MODE.WORKER
       ? []
@@ -224,6 +274,6 @@ const httpProviders: Provider[] = [
           MonitoringAccessController,
           ReportWatchersController,
         ],
-  providers: mode === APP_MODE.WORKER ? [ClientInvitationHandler] : httpProviders,
+  providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,
 })
 export class MonitorModule {}

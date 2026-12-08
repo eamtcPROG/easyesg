@@ -204,17 +204,19 @@ export const deleteRelationshipChangesOf = async (input: {
 };
 
 /**
- * Deletes the invitations to register a suite's monitors wrote (task 245.1), for `deleteRelationshipChangesOf`'s reason:
- * an api e2e run has no worker, so every `monitor.client_invited` row stays pending and `outbox.e2e-spec.ts` names it.
- * Each row is filed under its monitor.
+ * Deletes the events a suite's monitors' relationships left in the outbox, for `deleteRelationshipChangesOf`'s reason:
+ * an api e2e run has no worker, so every row stays pending and `outbox.e2e-spec.ts` names it. Two kinds, each filed
+ * under its monitor: the invitation to register (task 245.1), and the shared-figures copy gone stale (task 249.1) —
+ * written by the database on a grant, a naming, a withdrawal, a revocation and a save or run of a named report.
  */
-export const deleteMonitorInvitationsOf = async (input: {
+export const deleteMonitorEventsOf = async (input: {
   /** A connection as `esg_migrator` — the only role holding DELETE on `audit.outbox_event`. */
   readonly owner: DataSource;
   readonly organizationIds: readonly string[];
 }): Promise<void> => {
   await input.owner.query(
-    `DELETE FROM audit.outbox_event WHERE event_type = 'monitor.client_invited' AND organization_id = ANY($1::uuid[])`,
+    `DELETE FROM audit.outbox_event
+      WHERE event_type IN ('monitor.client_invited', 'monitor.shared_copy_stale') AND organization_id = ANY($1::uuid[])`,
     [[...input.organizationIds]],
   );
 };

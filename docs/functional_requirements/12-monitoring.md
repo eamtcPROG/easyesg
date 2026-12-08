@@ -244,7 +244,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-219 — Revoke monitoring access, or let it expire
 
-**Status.** Partial — delivered 246.1 (`POST /monitoring-access/{id}/revoke`; AC-4's expiry by the advisor's night job), 246.2 (S-16's consequence dialogue), 248.1 (AC-1, AC-5: the refusal at the monitor's next request, `monitoring-access-refused`), 248.2 (AC-2: S-37's landing, `via=monitor`) · remaining 249.2 (AC-3: the figures removed), 251.1 (the notices)
+**Status.** Partial — delivered 246.1 (`POST /monitoring-access/{id}/revoke`; AC-4's expiry by the advisor's night job), 246.2 (S-16's consequence dialogue), 248.1 (AC-1, AC-5: the refusal at the monitor's next request, `monitoring-access-refused`), 248.2 (AC-2: S-37's landing, `via=monitor`), 249.2 (AC-3: the shared figures removed at the revocation) · remaining 251.1 (the notices)
 
 **Obligation.** The system shall allow an Organization Administrator to revoke an active monitoring relationship at any time with immediate effect, withdrawing access at the monitor's next request, terminating any officer session then inside at its next action and removing the monitor's shared figures for the client; and shall end the relationship automatically on its end date.
 
@@ -310,7 +310,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-221 — Ask for a report; change or withdraw the request
 
-**Status.** Partial — delivered 247.1 (`POST /monitor/requests`, its change and withdrawal over `core.monitor_report_request`), 247.2 (S-46) · remaining 249.2 (AC-3: the shared figures removed on withdrawal), 251.1 (AC-2: the notices to the client)
+**Status.** Partial — delivered 247.1 (`POST /monitor/requests`, its change and withdrawal over `core.monitor_report_request`), 247.2 (S-46), 249.2 (AC-3: the shared figures removed on withdrawal) · remaining 251.1 (AC-2: the notices to the client)
 
 **Obligation.** The system shall allow a Monitoring Organization Administrator to ask one or many clients for a report by year, scope (Basic or Comprehensive) and due date, recording one request per client, and to change or withdraw a request.
 
@@ -348,7 +348,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-222 — Answer a request by naming a report
 
-**Status.** Partial — delivered 247.1 (`PUT`/`DELETE /monitoring-access/requests/{id}/named-report`, the match and the un-naming by trigger, `GET /reports/{id}/monitoring`), 247.2 (S-16's naming, S-07's notice, AC-3), 248.1 (AC-1, AC-2: the monitor's read-only entry, bounded by the named report) · remaining 249.1, 249.2 (AC-4: the figures written and removed)
+**Status.** Partial — delivered 247.1 (`PUT`/`DELETE /monitoring-access/requests/{id}/named-report`, the match and the un-naming by trigger, `GET /reports/{id}/monitoring`), 247.2 (S-16's naming, S-07's notice, AC-3), 248.1 (AC-1, AC-2: the monitor's read-only entry, bounded by the named report), 249.1, 249.2 (AC-4: the shared figures written at a naming and removed at an un-naming)
 
 **Obligation.** The system shall allow a client's Organization Administrator to answer a report request by naming one report, which is all the monitor may read for that request and from which its shared figures are written, and shall say on that report's screen, while the monitor has access, that the named organization can see the report as it is filled in.
 
@@ -416,7 +416,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-224 — The combined figures
 
-**Status.** Not started — delivered none · remaining 249.1, 250.2
+**Status.** Partial — delivered 249.1 (the table the figures are read from, `core.monitor_shared_figure` beside one progress row per named report, under the monitor's tenant predicate alone) · remaining 250.2 (the table and its totals, AC-1 … AC-5)
 
 **Obligation.** The system shall present to the monitoring organization a table of each client's figures and the portfolio's totals, live and including drafts, every numeric figure in the standard being available with Scope 1 emissions, Scope 2 emissions, energy, water, waste, headcount and accidents as the default columns, each figure carrying whether it is from a draft or a filed report and the totals saying how many clients they cover and how much comes from drafts, by queries over rows that belong to the monitor's own tenant.
 
@@ -441,7 +441,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 - **AC-1** Given shared clients, then the table shows each client's figures with the default columns and allows any other numeric figure to be added. *(source: FR text; UC-229 step 2; monitoring row (13))*
 - **AC-2** Given a figure, then it states whether it is from a draft or a filed report. *(source: FR text; UC-229 step 3; monitoring row (2))*
 - **AC-3** Given the totals, then they state how many clients they cover and how much of them comes from drafts. *(source: FR text; UC-229 step 4)*
-- **AC-4** Given the table, then no query backing it selects across organizations and none runs under a privilege that bypasses the row-level predicate. *(source: D-18; monitoring row (6))* Unmet until 249.1.
+- **AC-4** Given the table, then no query backing it selects across organizations and none runs under a privilege that bypasses the row-level predicate. *(source: D-18; monitoring row (6))* Unmet until 250.2, whose queries read 249.1's tables under the tenant predicate alone.
 - **AC-5** Given an officer limited to assigned clients, then the totals include no other client's figures. *(source: FR-214; UC-229 rule)*
 
 **History.**
@@ -573,24 +573,24 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-229 — Keep the shared figures in step
 
-**Status.** Not started — delivered none · remaining 249.1, 249.2, 249.3
+**Status.** Built — delivered 249.1 (`core.monitor_shared_report` and `core.monitor_shared_figure` in the monitor's tenant, `monitor.shared_copy_stale` written by the database on every change that reaches a shared report, and the worker's `KeepSharedCopyInStep`; AC-1, AC-6), 249.2 (fill at a naming, removal at an un-naming, a withdrawal, a revocation or an expiry, the filed mark moving the state; AC-2, AC-3), 249.3 (the nightly `monitor.shared_copy_check` and its gauge, the save-to-copy histogram, the isolation probe; AC-4, AC-5)
 
 **Obligation.** The system shall, while a relationship is active and a report is named against a request, write each numeric figure the client saves, within seconds and through the outbox and worker, to a table that belongs to the monitor's tenant holding client, request, taxonomy element, value and whether it is from a draft or a filed report; shall fill that table when access is granted and a report named and remove its rows when access is revoked, the request withdrawn or the report un-named; and shall report any disagreement between the copy and the source nightly as an operational metric.
 
 | | |
 |---|---|
 | **Actors** | SYS. |
-| **Traces** | UC-234 (UC-35, UC-220, UC-223, UC-226, UC-227, UC-229) · D-18 · AD-2, AD-10, DR-5, DR-10 · FR-224, FR-217, FR-219 · NFR-1 · monitoring row (6) · `actors.md` MO |
+| **Traces** | UC-234 (UC-35, UC-220, UC-223, UC-226, UC-227, UC-229) · D-18 · AD-2, AD-10, DR-5, DR-10 · FR-224, FR-217, FR-219 · NFR-1, NFR-111 · monitoring row (6) · `actors.md` MO |
 | **Surfaces** | No screen of its own; the effect is the combined figures' rows. The write is on the outbox (AD-6). |
 
 **Preconditions.** A relationship is active and a report is named against a request (UC-234).
 
 **Behaviour.**
-1. The client's save of a numeric figure of the named report is recorded on the existing outbox, and the worker writes it to the monitor's table within seconds (UC-234 steps 1, 2). How soon is not fixed (`non_functional_requirements.md` OQ-18).
+1. The client's save of a numeric figure of the named report is recorded on the existing outbox, and the worker writes it to the monitor's table within seconds (UC-234 steps 1, 2) — **within p95 ≤ 10 s of the save's commit**, NFR-111 (`non_functional_requirements.md` OQ-18, closed 8 Dec 2026).
 2. The row holds the client, the request, the taxonomy element, the value and the state, draft or filed. **It belongs to the monitor's tenant and carries that tenant's row-level predicate unchanged** (monitoring row (6); AD-2, DR-5).
 3. On grant and naming, the report's current figures are written; on revocation, withdrawal or un-naming, the rows are removed (steps 3, 4). A filed mark set or withdrawn changes the state of the rows.
 4. Only numeric figures are copied, beside one progress row per named report — its state, completion percentage and filed date (`architecture.md` OQ-63, closed 17 Nov 2026).
-5. A nightly job compares the copy with the source and **reports** any disagreement as an operational metric, on the pattern of task 64's billing reconciliation; it does not repair (step 5).
+5. A nightly job compares the copy with the source and **reports** any disagreement as an operational metric, on the pattern of task 64's billing reconciliation; it does not repair (step 5). A source changed in the last minute is on its way, not in disagreement (NFR-111).
 6. **The copy is the consent boundary** (D-18).
 
 **Boundaries.** The figures table is FR-224. The ending and revocation are FR-217 and FR-219.
@@ -599,12 +599,13 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 - **AC-1** Given an active relationship and a named report, when the client saves a numeric figure, then the monitor's table holds it with its state. *(source: FR text; UC-234 steps 1, 2)*
 - **AC-2** Given access granted and a report named, then the table holds the report's current figures. *(source: UC-234 step 3)*
 - **AC-3** Given access revoked, a request withdrawn or a report un-named, then the table holds none of the corresponding rows. *(source: UC-234 step 4; D-18)*
-- **AC-4** Given a session of the monitor's tenant, then no query reaches a client's rows and the isolation probe finds no cross-tenant read. *(source: D-18; AD-2)* Unmet until 249.3.
-- **AC-5** Given a copy that disagrees with its source, then the nightly job reports it as an operational metric. *(source: FR text; UC-234 step 5)* Unmet until 249.3.
+- **AC-4** Given a session of the monitor's tenant, then no query reaches a client's rows and the isolation probe finds no cross-tenant read. *(source: D-18; AD-2)*
+- **AC-5** Given a copy that disagrees with its source, then the nightly job reports it as an operational metric. *(source: FR text; UC-234 step 5)*
 - **AC-6** Given `BILLING_ENABLED=false`, then monitoring still works. *(source: NFR-1)*
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-234; the shared-figures copy chosen over iteration and over widening the policy · `architecture.md` §12.5.6 monitoring row (6)
+- 8 Dec 2026 · project owner · *within seconds* quantified as p95 ≤ 10 s, NFR-111, with the nightly check's one-minute grace · `non_functional_requirements.md` OQ-18
 
 ## 2. Entities held in this part
 

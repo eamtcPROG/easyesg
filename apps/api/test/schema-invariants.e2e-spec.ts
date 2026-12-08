@@ -415,6 +415,14 @@ const UNAUDITED_TABLES = [
   'core.validation_module',
   'core.validation_run',
   /**
+   * `core.monitor_shared_report` and `core.monitor_shared_figure` (task 249.1) are a monitor's copy of what a client
+   * shares, derived and written by the worker alone — the request tier holds `SELECT` and nothing else — and rewritten
+   * whole from the source whenever it changes. No person edits a value in them; what they copy is audited where it lives,
+   * on the client's report, and a trail of the copy would record the worker writing it.
+   */
+  'core.monitor_shared_figure',
+  'core.monitor_shared_report',
+  /**
    * `notification.notification` (task 50.1.1) is written by the worker from a raised event, never by a person: no
    * member changes a notice, so there is no value whose author FR-54 could ask after. The raise itself is the
    * producer's decision and is attributed where that decision is stored.

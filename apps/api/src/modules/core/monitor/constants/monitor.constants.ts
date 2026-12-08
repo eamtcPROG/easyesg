@@ -35,3 +35,24 @@ export interface MonitorClientInvited {
   readonly email: string;
   readonly locale: string;
 }
+
+/**
+ * The outbox event the database writes when a relationship's shared copy may no longer match its source (task 249.1;
+ * FR-229): a client's save on a shared report, a validation run, the filed mark, a request's naming or withdrawal, or
+ * the relationship's state. **Written by the triggers of migration `1796342400000`, which spell it literally** — a
+ * migration is frozen history — so this is the worker's copy of their name, as `MONITOR_CLIENT_INVITED` is the request
+ * tier's. Its payload is `{ relationshipId }`; the outbox row's organization is the monitor's.
+ */
+export const MONITOR_SHARED_COPY_STALE = 'monitor.shared_copy_stale';
+
+/** The night's comparison of every monitor's copy with its clients' reports (task 249.3; FR-229 behaviour 5). */
+export const MONITOR_SHARED_COPY_CHECK = 'monitor.shared_copy_check';
+
+/** After the night's expiry (`00:05`) has ended what ran out, and before the morning's notices. */
+export const MONITOR_SHARED_COPY_CHECK_SLOT = { at: '02:30', timezone: MONITOR_DAY_TIMEZONE } as const;
+
+/**
+ * How lately a change may have made a copy stale and still be on its way rather than in disagreement (NFR-111, §4.18):
+ * a minute, six times NFR-111's 10 s, so a copy the check finds behind its source is one the worker has not followed.
+ */
+export const SHARED_COPY_IN_FLIGHT_MS = 60_000;

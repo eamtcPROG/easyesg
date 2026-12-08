@@ -24,7 +24,7 @@ It is not a visual style guide, a page-by-page mockup set, or a component librar
 
 - Design rules carry the stable identifiers `UX-n` and use *shall*. They are citable from designs, backlog items and review checklists, and are not renumbered once assigned. All `UX-n` identifiers in this document are reproduced verbatim from the source specification.
 - Screen identifiers are `S-nn` for tenant screens and `A-nn` for administrative screens, reproduced verbatim.
-- Use cases are `UC-01 … UC-235`. Functional requirements are `FR-1 … FR-173`, `FR-177` and `FR-190 … FR-229`. Non-functional requirements are `NFR-1` … `NFR-93`, `NFR-95` and `NFR-106` … `NFR-110` (MVP) and `NFR-94`, `NFR-96` … `NFR-105` (deferred). Design decisions are `D-n`. Architecture decisions are `AD-1 … AD-15`.
+- Use cases are `UC-01 … UC-235`. Functional requirements are `FR-1 … FR-173`, `FR-177` and `FR-190 … FR-229`. Non-functional requirements are `NFR-1` … `NFR-93`, `NFR-95` and `NFR-106` … `NFR-111` (MVP) and `NFR-94`, `NFR-96` … `NFR-105` (deferred). Design decisions are `D-n`. Architecture decisions are `AD-1 … AD-15`.
 - Actor codes are the letter codes `CA`, `RC`, `OA`, `PA`, `BO`, `SYS`, `VI`, `AD`, `MO`. There is no `ACT-*` scheme.
 - Descriptive prose carries no obligation.
 
@@ -46,7 +46,7 @@ This document is one of seven baseline files. Each register is owned by exactly 
 | `actors.md` | Actors `CA`, `RC`, `OA`, `PA`, `BO`, `SYS`, `VI`, `AD`, `MO` |
 | `use_cases.md` | `UC-01` … `UC-235`, design decisions `D-1` … `D-18` |
 | `functional_requirements.md` | `FR-1` … `FR-229` — MVP `FR-1` … `FR-173`, `FR-177`, `FR-190` … `FR-229`; deferred `FR-174` … `FR-176`, `FR-178` … `FR-189` |
-| `non_functional_requirements.md` | `NFR-1` … `NFR-93`, `NFR-95` and `NFR-106` … `NFR-110` (MVP) and `NFR-94`, `NFR-96` … `NFR-105` (deferred) |
+| `non_functional_requirements.md` | `NFR-1` … `NFR-93`, `NFR-95` and `NFR-106` … `NFR-111` (MVP) and `NFR-94`, `NFR-96` … `NFR-105` (deferred) |
 | `architecture.md` | `AD-1` … `AD-15`, `DR-1` … `DR-11` (consolidates *Architecture Overview (MVP)* and *System Architecture (MVP)*) |
 | `design_spec.md` (this file) | `UX-1` … `UX-142`, `S-01` … `S-49`, `A-01` … `A-24` |
 

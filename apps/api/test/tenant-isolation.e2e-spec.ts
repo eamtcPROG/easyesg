@@ -1040,3 +1040,168 @@ describe.each([
     expect(relationships).toEqual([{ related_organization_id: CLIENT }]);
   });
 });
+
+/**
+ * Task 249.3: the probe AD-2 owes the monitor's copy (FR-229; D-18; §12.5.6's task-249 row). A monitor reads its clients'
+ * shared figures from a copy held in its own tenant, so the property is the one every tenant table has, asked from the
+ * side that has a reason to look across: **bound to the monitor, a bare `SELECT` reaches its copy and none of the client's
+ * rows** — not the organization, entity, report or value the copy was taken from, though an active relationship and a
+ * request naming the report say the client shares it. Bound to the client, the copy is out of reach; bound to nobody, so
+ * is everything. And a copy row cannot be filed under the client from the monitor's binding.
+ *
+ * Three roles: the request tier's, the worker's — which writes the copy — and the owner FORCE subjects. Seeded once as the
+ * owner, committed, and deleted with the organizations; the naming's outbox row with them.
+ */
+describe.each([
+  ['esg_app — the runtime role', 'DB_USER', 'DB_PASSWORD', 'easyesg-isolation-shared-copy-app'],
+  ['esg_worker — the copy’s writer', 'DB_WORKER_USER', 'DB_WORKER_PASSWORD', 'easyesg-isolation-shared-copy-worker'],
+  [
+    'esg_migrator — the table owner, which only FORCE subjects to policy',
+    'DB_MIGRATOR_USER',
+    'DB_MIGRATOR_PASSWORD',
+    'easyesg-isolation-shared-copy-owner',
+  ],
+])('a monitor reaches its copy and no client row, as %s (task 249.3)', (_label, userKey, passwordKey, applicationName) => {
+  const MONITOR = randomUUID();
+  const CLIENT = randomUUID();
+  const CLIENT_TABLES = ['core.reporting_entity', 'core.reporting_period', 'core.report', 'core.report_disclosure_value'] as const;
+  const COPY_TABLES = ['core.monitor_shared_report', 'core.monitor_shared_figure'] as const;
+  let requestId: string;
+  let owner: DataSource;
+  let dataSource: DataSource;
+  let runner: QueryRunner;
+
+  beforeAll(async () => {
+    owner = await connect(required('DB_MIGRATOR_USER'), required('DB_MIGRATOR_PASSWORD'), `${applicationName}-seed`);
+    let reportId = '';
+    let relationshipId = '';
+    await asOrganization(owner, CLIENT, async (run) => {
+      await run(`INSERT INTO core.organization (id, name, country_code) VALUES ($1, 'Client SRL', 'MD')`, [CLIENT]);
+      const [entity] = (await run(
+        `INSERT INTO core.reporting_entity (organization_id, name) VALUES ($1, 'Entitate') RETURNING id`,
+        [CLIENT],
+      )) as { id: string }[];
+      const [period] = (await run(
+        `INSERT INTO core.reporting_period (organization_id, reporting_entity_id, fiscal_year,
+                                            period_start, period_start_tz, period_end, period_end_tz,
+                                            template_version, taxonomy_version)
+              VALUES ($1, $2, 2026, '2026-01-01', 'Europe/Chisinau', '2026-12-31', 'Europe/Chisinau',
+                      '1.3.0', '2026-05-01') RETURNING id`,
+        [CLIENT, entity.id],
+      )) as { id: string }[];
+      const [report] = (await run(
+        `INSERT INTO core.report (organization_id, reporting_period_id, scope, status, template_version, taxonomy_version)
+              VALUES ($1, $2, 'basic', 'open', '1.3.0', '2026-05-01') RETURNING id`,
+        [CLIENT, period.id],
+      )) as { id: string }[];
+      reportId = report.id;
+      await run(
+        `INSERT INTO core.report_disclosure_value (organization_id, report_id, element_key, state, value_numeric)
+              VALUES ($1, $2, 'Turnover', 'ok', 840000)`,
+        [CLIENT, report.id],
+      );
+    });
+    await asOrganization(owner, MONITOR, async (run) => {
+      await run(`INSERT INTO core.organization (id, name, country_code, type) VALUES ($1, 'Banca SA', 'MD', 'monitor')`, [MONITOR]);
+      const [relationship] = (await run(
+        `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, state, entity_scope)
+              VALUES ($1, $2, 'peer', 'monitor', 'active', '{}') RETURNING id`,
+        [MONITOR, CLIENT],
+      )) as { id: string }[];
+      relationshipId = relationship.id;
+      const [asked] = (await run(
+        `INSERT INTO core.monitor_report_request (organization_id, relationship_id, client_organization_id,
+                                                  fiscal_year, scope, due_date, due_date_tz)
+              VALUES ($1, $2, $3, 2026, 'basic', '2099-06-30', 'Europe/Chisinau') RETURNING id`,
+        [MONITOR, relationshipId, CLIENT],
+      )) as { id: string }[];
+      requestId = asked.id;
+    });
+    await asOrganization(owner, CLIENT, (run) =>
+      run(`UPDATE core.monitor_report_request SET named_report_id = $1, named_scope = 'basic', named_at = now() WHERE id = $2`, [
+        reportId,
+        requestId,
+      ]),
+    );
+    await asOrganization(owner, MONITOR, async (run) => {
+      await run(
+        `INSERT INTO core.monitor_shared_report (request_id, organization_id, relationship_id, client_organization_id,
+                                                 report_id, report_state, completion_status)
+              VALUES ($1, $2, $3, $4, $5, 'draft', 'not_started')`,
+        [requestId, MONITOR, relationshipId, CLIENT, reportId],
+      );
+      await run(
+        `INSERT INTO core.monitor_shared_figure (organization_id, request_id, client_organization_id, report_state,
+                                                 element_key, value_numeric)
+              VALUES ($1, $2, $3, 'draft', 'Turnover', 840000)`,
+        [MONITOR, requestId, CLIENT],
+      );
+    });
+    dataSource = await connect(required(userKey), required(passwordKey), applicationName);
+  }, 30_000);
+
+  afterAll(async () => {
+    if (dataSource?.isInitialized) await dataSource.destroy();
+    await owner.query(`DELETE FROM audit.outbox_event WHERE organization_id = $1`, [MONITOR]);
+    for (const organizationId of [MONITOR, CLIENT]) {
+      await asOrganization(owner, organizationId, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [organizationId]));
+    }
+    await owner.destroy();
+  });
+
+  beforeEach(async () => {
+    runner = dataSource.createQueryRunner();
+    await runner.connect();
+    await runner.startTransaction();
+  });
+
+  afterEach(async () => {
+    await runner.rollbackTransaction();
+    await runner.release();
+  });
+
+  /** The organizations a table's rows belong to, with no `WHERE` clause — that absence is the assertion. */
+  const visibleOrganizations = async (table: string): Promise<string[]> => {
+    const rows = (await runner.query(`SELECT DISTINCT organization_id::text AS organization FROM ${table}`)) as {
+      organization: string;
+    }[];
+    return rows.map((row) => row.organization);
+  };
+
+  it.each(COPY_TABLES)('shows the monitor its own copy in %s', async (table) => {
+    await bind(runner, { organizationId: MONITOR });
+    expect(await visibleOrganizations(table)).toEqual([MONITOR]);
+  });
+
+  it.each(CLIENT_TABLES)('shows the monitor no client row of %s, the report shared or not', async (table) => {
+    await bind(runner, { organizationId: MONITOR });
+    expect(await visibleOrganizations(table)).not.toContain(CLIENT);
+  });
+
+  it('shows the monitor no client organization by id', async () => {
+    await bind(runner, { organizationId: MONITOR });
+    expect(await runner.query(`SELECT id FROM core.organization WHERE id = $1`, [CLIENT])).toEqual([]);
+  });
+
+  it.each(COPY_TABLES)('shows the client none of the monitor’s copy in %s', async (table) => {
+    await bind(runner, { organizationId: CLIENT });
+    expect(await visibleOrganizations(table)).toEqual([]);
+  });
+
+  it.each(COPY_TABLES)('shows nothing of %s with no tenant bound', async (table) => {
+    await bind(runner, {});
+    expect(await visibleOrganizations(table)).toEqual([]);
+  });
+
+  it('cannot file a copied figure under the client from the monitor’s binding', async () => {
+    await bind(runner, { organizationId: MONITOR });
+    await expect(
+      runner.query(
+        `INSERT INTO core.monitor_shared_figure (organization_id, request_id, client_organization_id, report_state,
+                                                 element_key, value_numeric)
+              VALUES ($1, $2, $1, 'draft', 'Assets', 1)`,
+        [CLIENT, requestId],
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+});

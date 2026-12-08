@@ -26,7 +26,7 @@ The two are deliberately not in one-to-one correspondence and should not be forc
 
 ### 1.3 Scope
 
-In scope: the 93 baseline MVP non-functional requirements NFR-1 … NFR-93 plus the six added since — NFR-95 (promoted from the deferred register, §4.5), NFR-106 … NFR-109 (§4.16) and NFR-110 (§4.17) — 99 in section 4; the scale envelope their thresholds are indexed to; the eleven requirements still deferred, NFR-94 and NFR-96 … NFR-105 (section 6); the coverage and traceability analysis; and the reading key for the legacy NFR-1 … NFR-13 set.
+In scope: the 93 baseline MVP non-functional requirements NFR-1 … NFR-93 plus the seven added since — NFR-95 (promoted from the deferred register, §4.5), NFR-106 … NFR-109 (§4.16), NFR-110 (§4.17) and NFR-111 (§4.18) — 100 in section 4; the scale envelope their thresholds are indexed to; the eleven requirements still deferred, NFR-94 and NFR-96 … NFR-105 (section 6); the coverage and traceability analysis; and the reading key for the legacy NFR-1 … NFR-13 set.
 
 Out of scope, by explicit decision of the sources rather than by omission here:
 
@@ -47,7 +47,7 @@ Out of scope, by explicit decision of the sources rather than by omission here:
 
 | Prefix | Meaning | Authority |
 |---|---|---|
-| `NFR-n` | Non-functional requirement | This document. NFR-1 … NFR-93, NFR-95 and NFR-106 … NFR-110 are MVP (section 4); NFR-94 and NFR-96 … NFR-105 are deferred (section 6) |
+| `NFR-n` | Non-functional requirement | This document. NFR-1 … NFR-93, NFR-95 and NFR-106 … NFR-111 are MVP (section 4); NFR-94 and NFR-96 … NFR-105 are deferred (section 6) |
 | `FR-n` | Functional requirement | `functional_requirements.md` — FR-1 … FR-173, FR-177 and FR-190 … FR-229 are MVP; FR-174 … FR-176 and FR-178 … FR-189 are deferred (its §8) |
 | `UC-n` | Use case | "ESG Platform Use Case Register (MVP)" |
 | `D-n` | Design decision | Section 1 of "ESG Platform Use Case Design Decisions and Constraints (MVP)", D-1 … D-18 |
@@ -64,7 +64,7 @@ Rules governing identifiers:
 
 ### 2.2 Quality attribute taxonomy
 
-The sources group the register into fifteen categories. Those category names are the taxonomy of record and are carried verbatim as the `###` headings of section 4. The grouping is a reading and estimating aid, not a system boundary, and category size is not a weighting for estimation, staffing or risk. Two subsections were added after the baseline and sit outside the fifteen source categories: §4.16 Notifications (NFR-106 … NFR-109) and §4.17 Push acceleration (NFR-110).
+The sources group the register into fifteen categories. Those category names are the taxonomy of record and are carried verbatim as the `###` headings of section 4. The grouping is a reading and estimating aid, not a system boundary, and category size is not a weighting for estimation, staffing or risk. Three subsections were added after the baseline and sit outside the fifteen source categories: §4.16 Notifications (NFR-106 … NFR-109), §4.17 Push acceleration (NFR-110) and §4.18 Shared-figures freshness (NFR-111).
 
 | § | Source category (verbatim) | Quality attribute it covers |
 |---|---|---|
@@ -363,6 +363,16 @@ Added 12 Sep 2026 with `architecture.md` **AD-15**, which put a WebSocket accele
 
 ---
 
+### 4.18 Shared-figures freshness (NFR-111)
+
+Added 8 Dec 2026 (project owner, closing OQ-18 for task 249). FR-229 required a client's saved figure to reach a monitoring organization's copy *within seconds* and no source gave a figure; the owner set one. It is its own subsection because the copy (D-18, `architecture.md` §12.5.6's monitoring row (6)) is neither a notification nor a push hint, though it rides the same outbox. **The target is also the nightly check's grace**: a figure saved too recently to have reached the copy is on its way, not in disagreement, so the check (FR-229 beh. 5) leaves a source changed in the last minute out of its count.
+
+| NFR ID | Requirement | Metric / target | Verification | Pri | Related FR / UC / D |
+|---|---|---|---|---|---|
+| NFR-111 | The system shall bring a monitoring organization's copy of a shared report's numeric figures in step with a client's save **within p95 ≤ 10 s of the save's commit** | p95 ≤ 10 s, measured from the commit of the change that made the copy stale to the commit of the copy that follows it, by a worker histogram served for Prometheus (task 202.1's pattern) | **A** — production SLI on save-to-copy latency; **T** — an e2e case that saves a figure and finds it in the copy, failing past the bound | MVP | FR-229, UC-234, D-18 |
+
+---
+
 ## 5. Cross-cutting quality scenarios
 
 Six scenarios in which several qualities are exercised at once. Each is drawn from a source statement or verification method; none introduces a new threshold. They exist because the requirements most likely to be individually satisfied and jointly violated are the ones that meet at these points.
@@ -515,7 +525,7 @@ These eleven requirements are **not MVP build items**. They are recorded because
 | NFR-87 | FR-35 | — | — |
 | NFR-91 | FR-152, FR-64 | UC-130 | — |
 
-The six requirements added since the baseline are not in this matrix; their citations are in their §4 rows — NFR-95 (FR-208, NFR-65), NFR-106 (FR-160 … FR-173, AD-11), NFR-107 (FR-171), NFR-108 (FR-157, FR-169, NFR-84), NFR-109 (FR-170) and NFR-110 (AD-15, FR-161, FR-58).
+The seven requirements added since the baseline are not in this matrix; their citations are in their §4 rows — NFR-95 (FR-208, NFR-65), NFR-106 (FR-160 … FR-173, AD-11), NFR-107 (FR-171), NFR-108 (FR-157, FR-169, NFR-84), NFR-109 (FR-170), NFR-110 (AD-15, FR-161, FR-58) and NFR-111 (FR-229, UC-234, D-18).
 
 ### 7.2 FR → NFR reverse check
 
@@ -642,11 +652,11 @@ Eight discrepancies were found across the sources. In every case the dedicated N
 
 Eighteen items.
 
-- Closed (ten): OQ-1, OQ-2, OQ-3, OQ-4, OQ-5, OQ-10, OQ-12, OQ-13, OQ-16, OQ-17.
+- Closed (eleven): OQ-1, OQ-2, OQ-3, OQ-4, OQ-5, OQ-10, OQ-12, OQ-13, OQ-16, OQ-17, OQ-18.
 - Partly closed: OQ-9 (NFR-71's e-Factura reconciliation tolerance remains open).
 - Addressed, verification pending the first rehearsal: OQ-14.
 - Deferred with a recorded assumption: OQ-8.
-- Open: OQ-6, OQ-7, OQ-11, OQ-15, OQ-18.
+- Open: OQ-6, OQ-7, OQ-11, OQ-15.
 
 OQ-6, OQ-7, OQ-8 and OQ-15 are open because a source states an obligation without a threshold, and no number is supplied here.
 
@@ -669,7 +679,7 @@ OQ-6, OQ-7, OQ-8 and OQ-15 are open because a source states an obligation withou
 | **OQ-15** | **Three deferred requirements are unquantified.** NFR-94 requires directory-driven deprovisioning "within a stated latency"; NFR-101 requires a minimum benchmarking cohort size; NFR-105 states no metric for public-portal read scale, caching or anti-scraping. NFR-97's contractual commitment is deliberately held in a commercial document, not here. | §6.2 | Not blocking at MVP. Each must be quantified at promotion into build scope, or it will be promoted as an untestable obligation. |
 | **OQ-16** | **Raised and closed 25 Aug 2026 — NFR-27's enumeration is illustrative, and the requirement is stricter than GDPR by design.** The five artefacts it names enumerate *where* customer data rests, not *whose* systems are in scope: **sub-processors are bound**, and the rule relies on **no adequacy decision and no SCCs**. Authority: project owner. Both halves are amendments to the NFR-27 row in §4.6, applied in the same edit. | Raised while planning `task.md` 51.1: NFR-27 was being cited to exclude a US transactional-mail provider, and its own text did not say that. | NFR-27 excludes a DPF-certified US provider as a platform decision, not as a statement of the law (GDPR itself permits one under the EU–US Data Privacy Framework). A rule resting on an adequacy decision would have to be re-argued whenever one is annulled, as Safe Harbour was in 2015 and Privacy Shield in 2020. |
 | **OQ-17** | **Raised and closed 12 Sep 2026 — the transactional mail channel is excepted from NFR-27 while the platform is pre-production, and the provider is Gmail meanwhile.** Authority: project owner. Gmail is Google LLC: subject to FISA 702 and the CLOUD Act, which is the *third-country access law* NFR-27 names, and verification, reset and invitation mail carries an address and a single-use link. The decision is a knowing exception, and it is narrow: only the mail channel moves, and the primary store, replicas, backups, exports, logs and every other sub-processor stay bound. | Raised while building `task.md` 51.1; project owner — decided. | (a) the deployment check asserts `EMAIL_HOST` against a permitted set, and Gmail is added to that set so the exception is enumerated; (b) reversal is one environment value, since the adapter speaks SMTP and no vendor type crosses the port; (c) operational ceiling: free Gmail caps at **500 messages per day** and Workspace at 2,000, so NFR-108's ≥ 99% accepted delivery cannot be met through it in an April–May season at the ≤ 2,000-organization envelope; (d) before production, `EMAIL_HOST` points at a permitted EU provider, this row closes as superseded, and NFR-27's carve-out sentence is deleted. |
-| **OQ-18** | **How soon must a client's save reach the monitor's copy, and how is it measured?** FR-229 says *within seconds*, through the outbox and worker, and no source gives a figure, a percentile or a window. An unquantified source requirement is marked, not filled in (§1). | FR-229, UC-234 | Raised 17 Nov 2026 with the monitoring domain. Open — blocks task 249's acceptance test; different answers change how the worker is sized and what the combined figures may be said to show *live* |
+| **OQ-18** | **Closed 8 Dec 2026 — p95 ≤ 10 s from the save's commit to the copy's, as NFR-111 (§4.18).** Authority: project owner, raising task 249. Measured by a worker histogram on task 202.1's pattern and asserted by an e2e case; the nightly check counts a source changed in the last minute as on its way. *Was: how soon must a client's save reach the monitor's copy, and how is it measured? FR-229 said within seconds and no source gave a figure.* | FR-229, UC-234 | Resolved. The acceptance test of task 249 has its bound; a slower copy breaches an SLI rather than an unwritten expectation |
 
 ---
 
