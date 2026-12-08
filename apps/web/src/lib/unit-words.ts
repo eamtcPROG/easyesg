@@ -2,7 +2,8 @@ import type { useTranslations } from 'next-intl';
 
 /**
  * A unit code's symbol in the reader's words — out of `StepField` since task 95, when the kept-answer notice became
- * the second reader naming the same units, so the two cannot word one unit two ways.
+ * the second reader naming the same units, so the two cannot word one unit two ways; **in `lib/` since task 250**, when
+ * S-48's figures became its reader outside the wizard. A code it does not hold — a currency — reads as itself there.
  *
  * **The codes are EFRAG's `measurementGuidance` set across both registered versions** (task 91.4): the standard's own
  * UTR codes, used as **message keys** and never rendered — `sqkm` is an internal identifier and may not reach a reader,

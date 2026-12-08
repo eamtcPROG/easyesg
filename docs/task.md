@@ -1,7 +1,7 @@
 # Tasks
 
 **What is left, in the order it will be delivered.** The closed rows are in
-[archived_tasks.md](archived_tasks.md) — 230 numbers and 343 of them — and moving them out is what
+[archived_tasks.md](archived_tasks.md) — 231 numbers and 344 of them — and moving them out is what
 lets this file answer *what is left* without a reader filtering a third of it away first.
 
 The order is the **Stage** sequence below, authored 12 Sep 2026 and **independent of the task
@@ -216,7 +216,6 @@ OQ-13, OQ-15, OQ-16 and OQ-17, and `design_spec.md` OQ-28 (the web halves).
 
 | # | Name | Scope | Description | Expected result | Related documents | Covered FR | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| **250** | **The monitoring workspace** | **api+web+pkg:ui**+api+web | **Follows tasks 249 and 118.** FR-223, FR-224 and FR-227: the progress board, the combined figures and their Excel export<br><br>**250.1** *The progress board* — FR-223 on S-47 over 247.1's requests: not started, in progress with a percentage, filed, overdue, with counts and each figure's state, read from 249.1's progress row → The board shows each request's state against what was asked, limited for an officer to their assigned clients<br>**250.2** *The combined figures* — FR-224 on S-48 over 249's rows: a table with totals and each figure's state, default columns recorded as an assumption → A table of clients and figures with totals that say how many clients and how much from drafts<br>**250.3** *The exports* — FR-227 on S-47 and S-48: the board and the figures to Excel, each figure with its state → An export carrying figures with their state, limited for an officer to their assigned clients | A monitor reads its portfolio, per client and combined, live, and takes it out to Excel | UC-228 · UC-229 · UC-232 · S-47 · S-48 · D-18 · FR-41 · FR-201 · OQ-11 | FR-214, FR-223, FR-224, FR-227 | TODO |
 | **251** | **Monitoring notices and reminders** | **api+worker+i18n**+api+i18n | **Follows tasks 49 … 52 and 247.** FR-228: the notices both sides receive, a reminder to late clients, and the deadline notice serving a monitor's due date<br><br>**251.1** *The notices* — FR-228 over 49's categories: access requested, granted, declined, revoked, ended, expired; a report requested, changed, withdrawn, named and filed; recipients as FR-228 names them. Three locales on 51's authored content. **Blocked on `functional_requirements.md` OQ-13** (classification, and how a request's due date reaches the deadline schedule) → The notices exist, are delivered in-app and by email, and reach the right side<br>**251.2** *The reminder to late clients* — FR-228 on S-47 over 50.3's manual reminder → A reminder sent to selected late clients | Both sides are told of requests, outcomes, due dates and filing, and a late client can be reminded | UC-233 · UC-235 · UC-168 · UC-170 · UC-175 · S-26 · S-47 · OQ-13 | FR-215, FR-217, FR-219, FR-221, FR-228 | TODO |
 
 ## Stage 7 — Edge, deploy, data-subject requests, runbooks

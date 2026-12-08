@@ -2280,6 +2280,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/monitor/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where each requested report stands
+         * @description Each open request, soonest due first, in exactly one place — awaiting an answer, not started, in progress, filed or overdue — with the completion its named report shares and whether that is read from a draft or a filed report, and how many requests are in each place.
+         */
+        get: operations["MonitorPortfolioController_progress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/progress/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The board as a workbook
+         * @description Every row of the board in the reader’s language, with its place, its completion and its source. Written in the request and not kept. Answered as itself, not inside the response envelope.
+         */
+        get: operations["MonitorPortfolioController_progressExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The clients’ figures side by side
+         * @description For one year, a row per client whose named report is shared, its figure per column chosen and whether it comes from a draft or a filed report; per column, the total in each unit, how many rows it covers, how many are drafts and how much comes from them. A figure that does not add up is counted, not summed.
+         */
+        get: operations["MonitorPortfolioController_figures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/figures/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The table as a workbook
+         * @description The table as the same address shows it — the year, the columns and the filters — with each column’s unit and the totals beneath. Written in the request and not kept. Answered as itself, not inside the response envelope.
+         */
+        get: operations["MonitorPortfolioController_figuresExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/monitor/requests": {
         parameters: {
             query?: never;
@@ -7229,6 +7309,43 @@ export interface components {
             /** @description Exactly the clients the officer follows; an empty list is none, and null lifts the limit — every client. */
             clientOrganizationIds: string[] | null;
         };
+        FigureTotalDto: {
+            unit: string | null;
+            /** @description A decimal, as a string — never a float, these are summed. Null for a column that does not add up. */
+            value: string | null;
+            /** @description How many rows hold the figure in this unit. */
+            rows: number;
+            /** @description How many of those rows are drafts. */
+            draftRows: number;
+            /** @description How much of the sum comes from drafts; null beside no sum. */
+            fromDrafts: string | null;
+        };
+        AmountDto: {
+            /**
+             * @description A decimal, as a string — never a float, these are summed.
+             * @example 12.75
+             */
+            value: string;
+            /**
+             * @description The unit or currency code, or null where the figure has none.
+             * @example tCO2e
+             */
+            unit: string | null;
+        };
+        RowFigureDto: {
+            /**
+             * @description A decimal, as a string — never a float, these are summed.
+             * @example 12.75
+             */
+            value: string;
+            /**
+             * @description The unit or currency code, or null where the figure has none.
+             * @example tCO2e
+             */
+            unit: string | null;
+            /** @description What the client reported, where it was converted; otherwise null. */
+            reported: components["schemas"]["AmountDto"] | null;
+        };
         ReportRequestResponseDto: {
             /** Format: uuid */
             id: string;
@@ -7253,6 +7370,75 @@ export interface components {
             requestedAt: number;
             /** @description When the company named a report in answer — epoch milliseconds; null while it awaits an answer. */
             namedAt: number | null;
+        };
+        ProgressEntryDto: {
+            request: components["schemas"]["ReportRequestResponseDto"];
+            /**
+             * @description Exactly one place on the board.
+             * @enum {string}
+             */
+            state: "awaiting_answer" | "not_started" | "in_progress" | "filed" | "overdue";
+            /** @description The whole percent complete; null where nothing is shared or never validated. */
+            completionPercent: number | null;
+            /**
+             * @description Whether the percent is read from a draft or a filed report; null beside no percent.
+             * @enum {string|null}
+             */
+            figuresFrom: "draft" | "filed" | null;
+            /** @description The day the report was marked filed, or null. */
+            filedOn: components["schemas"]["LegalDateDto"] | null;
+        };
+        ProgressCountsDto: {
+            awaiting_answer: number;
+            not_started: number;
+            in_progress: number;
+            filed: number;
+            overdue: number;
+        };
+        ProgressBoardResponseDto: {
+            entries: components["schemas"]["ProgressEntryDto"][];
+            counts: components["schemas"]["ProgressCountsDto"];
+        };
+        FigureColumnDto: {
+            /** @description The column as `columns` spells it: the element, or the element and its member joined by `~`. */
+            key: string;
+            /** @description The figure’s name in the reader’s language. */
+            label: string;
+            /** @description The member’s name, or null for the figure as a whole. */
+            memberLabel: string | null;
+            /** @description Whether the column’s figures add up across clients; a percentage, an average or a ratio does not. */
+            additive: boolean;
+        };
+        FigureRowDto: {
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            relationshipId: string;
+            /** Format: uuid */
+            clientOrganizationId: string;
+            clientName: string;
+            fiscalYear: number;
+            /**
+             * @description Whether the figures come from a draft or a filed report.
+             * @enum {string}
+             */
+            figuresFrom: "draft" | "filed";
+            /** @description Per column, in the order of `columns`: the figure, or null where the report holds none. */
+            figures: (components["schemas"]["RowFigureDto"] | null)[];
+        };
+        CombinedFiguresResponseDto: {
+            /** @description The years a report is shared for, newest first. */
+            years: number[];
+            /** @description The year shown; null where nothing is shared. */
+            year: number | null;
+            /** @description The columns shown, in order. */
+            columns: components["schemas"]["FigureColumnDto"][];
+            /** @description Every column the reader may show, in the standard’s order. */
+            offered: components["schemas"]["FigureColumnDto"][];
+            /** @description The rows, by client name. */
+            rows: components["schemas"]["FigureRowDto"][];
+            /** @description Per column, in the order of `columns`: one total per unit, the unit most rows hold first. */
+            totals: components["schemas"]["FigureTotalDto"][][];
         };
         AskForReportRequestDto: {
             /**
@@ -14385,6 +14571,162 @@ export interface operations {
             };
             /** @description The member is the monitor’s administrator, whom no limit binds (problem type conflict). */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorPortfolioController_progress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The board. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ProgressBoardResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorPortfolioController_progressExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The workbook, as an attachment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorPortfolioController_figures: {
+        parameters: {
+            query?: {
+                /** @description The fiscal year shown; the newest year a report is shared for by default. */
+                year?: string;
+                /** @description The columns, comma-separated and in the order shown: an element, or an element and one of its members joined by `~`. Unknown ones are dropped; none means the seven defaults. */
+                columns?: string;
+                /** @description Only rows whose figures come from a draft, or a filed report. */
+                from?: "draft" | "filed";
+                /** @description Only clients whose name holds these words, matched as every search is. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The table. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["CombinedFiguresResponseDto"];
+                    };
+                };
+            };
+            /** @description A year that is not four digits, or an unknown filter (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorPortfolioController_figuresExport: {
+        parameters: {
+            query?: {
+                /** @description The fiscal year shown; the newest year a report is shared for by default. */
+                year?: string;
+                /** @description The columns, comma-separated and in the order shown: an element, or an element and one of its members joined by `~`. Unknown ones are dropped; none means the seven defaults. */
+                columns?: string;
+                /** @description Only rows whose figures come from a draft, or a filed report. */
+                from?: "draft" | "filed";
+                /** @description Only clients whose name holds these words, matched as every search is. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The workbook, as an attachment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description A year that is not four digits, or an unknown filter (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

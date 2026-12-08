@@ -178,6 +178,13 @@ const REFUSED_TO_A_COMPANY = new Set([
   // are admitted to both in `monitor-report-requests.e2e-spec.ts`.
   'GET /monitor/requests',
   'POST /monitor/requests/:requestId/withdraw',
+  // The workspace (task 250): the board, the figures and their workbooks, none of which validates anything a company's
+  // empty request could fail first. A monitor's administrator and a limited officer are admitted to each in
+  // `monitor-portfolio.e2e-spec.ts`.
+  'GET /monitor/progress',
+  'GET /monitor/progress/export',
+  'GET /monitor/figures',
+  'GET /monitor/figures/export',
 ]);
 
 /** Of those, the monitor's routes every member reaches; the rest are an administrator's. */
@@ -185,6 +192,10 @@ const MONITOR_MEMBER_ROUTES = new Set([
   'GET /monitor/clients',
   'GET /monitor/requests',
   'POST /monitor/requests/:requestId/withdraw',
+  'GET /monitor/progress',
+  'GET /monitor/progress/export',
+  'GET /monitor/figures',
+  'GET /monitor/figures/export',
 ]);
 
 /**

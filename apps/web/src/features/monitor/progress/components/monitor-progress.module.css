@@ -1,0 +1,36 @@
+/* S-47 (task 250.1), S-46's rhythm: the same Index skeleton (`design_spec.md` S-47) — anything with its own anatomy is
+   an inventory component in `@easyesg/ui` (UX-89). */
+
+.screen { display: flex; flex-direction: column; gap: var(--space-6); }
+
+.title { margin: 0; }
+.lede { margin: var(--space-2) 0 0; color: var(--text-body); max-width: var(--measure-text); }
+
+/* The counts: one figure per state, its word above it, wrapping as the width allows. */
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-4); margin: 0; }
+.count {
+  display: flex; flex-direction: column; gap: var(--space-1);
+  padding: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-2);
+  background: var(--surface-raised);
+}
+.count dt { color: var(--text-muted); }
+.countValue { margin: 0; }
+
+/* The way to S-48, beneath the counts. */
+.sibling { margin: 0; }
+
+/* The filter row: the state facet at the start; *Export to Excel* at the end, on its baseline. One column below `wide`. */
+.toolbar { display: flex; flex-direction: column; gap: var(--space-5); }
+.filters { display: grid; gap: var(--space-5); }
+
+@media (min-width: 64rem) {
+  .toolbar { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .filters { flex: 0 1 17rem; }
+}
+
+/* The completion: the percentage, and where it was read from beneath it. */
+.completion { display: flex; flex-direction: column; gap: var(--space-1); }
+.muted { color: var(--text-muted); }
+
+/* *Open the report* at the row's end. */
+.actions { display: flex; gap: var(--space-3); align-items: center; justify-content: flex-end; }

@@ -164,6 +164,46 @@ test('a monitor asks for a report, the company names it, S-07 says who reads it,
     timeout: FILE_READY_MS,
   });
 
+  // Task 250.1 — S-47, reached by the monitor's *Progress* section: the request in progress, its completion read from the
+  // draft the worker shared once the export's validation ran, and the counts above. The copy is the worker's, so the
+  // board is read again until it has caught up.
+  await monitor.page
+    .getByRole('navigation', { name: 'Secțiunile organizației' })
+    .getByRole('link', { name: 'Progres', exact: true })
+    .click();
+  await monitor.page.waitForURL(/\/monitor\/progress$/u);
+  await expect(monitor.page.getByRole('heading', { level: 1, name: 'Progresul portofoliului' })).toBeVisible();
+  const progressRow = monitor.page.getByRole('row').filter({ hasText: companyName });
+  await expect(async () => {
+    await monitor.page.reload();
+    await expect(progressRow.getByText('dintr-o ciornă')).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 60_000 });
+  await expect(progressRow.getByText('În lucru')).toBeVisible();
+  await expect(progressRow.getByRole('button', { name: `Deschideți raportul ales de ${companyName}` })).toBeVisible();
+  const counts = monitor.page.getByLabel('Cereri după stadiu').getByRole('definition');
+  await expect(counts).toHaveText(['0', '0', '1', '0', '0']);
+  // Task 250.3 — the board's workbook, saved by the browser and said so.
+  const boardFile = monitor.page.waitForEvent('download');
+  await monitor.page.getByRole('button', { name: 'Exportați în Excel' }).click();
+  expect((await boardFile).suggestedFilename()).toBe('easyesg-portfolio-progress.xlsx');
+  await expect(monitor.page.getByText('Registrul a fost exportat')).toBeVisible();
+
+  // Task 250.2 — S-48, from S-47's way there: the company's row of 2026, its figures a draft's, the columns offered.
+  await monitor.page.getByRole('link', { name: 'Comparați cifrele pe care le partajează companiile' }).click();
+  await monitor.page.waitForURL(/\/monitor\/figures$/u);
+  await expect(monitor.page.getByRole('heading', { level: 1, name: 'Cifre combinate' })).toBeVisible();
+  const figuresTable = monitor.page.getByRole('table', { name: 'Cifrele partajate de companii pentru 2026' });
+  await expect(figuresTable.getByRole('row').filter({ hasText: companyName }).getByText('O ciornă')).toBeVisible();
+  await monitor.page.getByRole('button', { name: 'Coloane…' }).click();
+  const choosing = monitor.page.getByRole('dialog', { name: 'Alegeți coloanele' });
+  // The seven defaults ticked (§12.5.6's task-250 row (5)).
+  await expect(choosing.getByRole('checkbox', { checked: true })).toHaveCount(7);
+  await choosing.getByRole('button', { name: 'Anulați' }).click();
+  await expect(choosing).toHaveCount(0);
+  const figuresFile = monitor.page.waitForEvent('download');
+  await monitor.page.getByRole('button', { name: 'Exportați în Excel' }).click();
+  expect((await figuresFile).suggestedFilename()).toBe('easyesg-combined-figures.xlsx');
+
   // FR-225 — the monitor's administrator enters the company from the switcher, which lists it through the monitor, and
   // lands on the one report the company named to it, S-06 opening it directly: no notification centre either.
   const officer = monitor.page;

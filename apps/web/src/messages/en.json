@@ -65,6 +65,8 @@
       "clients": "Clients",
       "board": "Client board",
       "requests": "Requests",
+      "progress": "Progress",
+      "figures": "Figures",
       "organization": "Organisation",
       "users": "Users & access",
       "lockedNote": "(organisation administrators only)"
@@ -4249,6 +4251,156 @@
         "unreachable": {
           "title": "The requests could not be loaded",
           "body": "We could not reach easyESG, so your requests are not shown. Reload the page in a few minutes."
+        }
+      }
+    },
+    "export": {
+      "action": "Export to Excel",
+      "ready": {
+        "title": "Workbook exported",
+        "body": "The workbook holds the rows this view shows, as the screen shows them."
+      },
+      "unreachable": {
+        "title": "The workbook was not exported",
+        "body": "We could not reach easyESG, so no file was written. Try again in a few minutes."
+      }
+    },
+    "progress": {
+      "title": "Portfolio progress",
+      "lede": "Where each company you asked stands with the report it owes you, and how complete it is.",
+      "loading": "Loading the progress board…",
+      "searchLabel": "Search by client name",
+      "caption": "Your open report requests and where each stands",
+      "toFigures": "Compare the figures the companies share",
+      "open": "Open the report",
+      "openNamed": "Open the report {client} chose",
+      "counts": {
+        "label": "Requests by state"
+      },
+      "filter": {
+        "state": "State",
+        "any": "All states",
+        "awaiting_answer": "Awaiting an answer",
+        "not_started": "Not started",
+        "in_progress": "In progress",
+        "filed": "Filed",
+        "overdue": "Overdue"
+      },
+      "columns": {
+        "client": "Client",
+        "year": "Year",
+        "scope": "Contents",
+        "due": "Due",
+        "state": "State",
+        "completion": "Completion",
+        "actions": "Actions"
+      },
+      "scope": {
+        "basic": "Basic Module",
+        "basic_and_comprehensive": "Basic and Comprehensive Modules"
+      },
+      "state": {
+        "awaiting_answer": "Awaiting an answer",
+        "not_started": "Not started",
+        "in_progress": "In progress",
+        "filed": "Filed",
+        "overdue": "Overdue"
+      },
+      "completion": {
+        "none": "Not yet known",
+        "from": {
+          "draft": "from a draft",
+          "filed": "from a filed report"
+        }
+      },
+      "empty": {
+        "firstUse": {
+          "title": "No open requests",
+          "body": "The board shows each report you have asked a company for. Ask for a report, and it appears here with its progress.",
+          "action": "Go to requests"
+        },
+        "filtered": {
+          "title": "No request matches",
+          "body": "There are requests, but none matches this search and state. Clear them to see the whole board.",
+          "action": "Clear the filters"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "This organization follows no companies’ reports",
+          "body": "The progress board is for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+        },
+        "unreachable": {
+          "title": "The board could not be loaded",
+          "body": "We could not reach easyESG, so the board is not shown. Reload the page in a few minutes."
+        }
+      }
+    },
+    "figures": {
+      "title": "Combined figures",
+      "lede": "The figures the companies you follow share with you, side by side for one year, with their totals.",
+      "loading": "Loading the figures…",
+      "searchLabel": "Search by client name",
+      "caption": "The figures the companies share",
+      "captionYear": "The figures the companies share for {year}",
+      "toProgress": "See where each report stands",
+      "filter": {
+        "year": "Year",
+        "from": "Figures from",
+        "any": "Drafts and filed reports",
+        "draft": "Drafts only",
+        "filed": "Filed reports only"
+      },
+      "columns": {
+        "open": "Columns…",
+        "heading": "Choose the columns",
+        "intro": "Each figure you tick becomes a column, with its total beneath the table.",
+        "legend": "Figures",
+        "cancel": "Cancel",
+        "apply": "Show these columns"
+      },
+      "table": {
+        "client": "Client",
+        "from": "Figures from",
+        "withUnit": "{figure} ({unit})",
+        "none": "—",
+        "reported": "reported as {amount}"
+      },
+      "from": {
+        "draft": "A draft",
+        "filed": "A filed report"
+      },
+      "totals": {
+        "heading": "Totals",
+        "caption": "Each figure’s total across the clients shown, per unit",
+        "figure": "Figure",
+        "unit": "Unit",
+        "total": "Total",
+        "rows": "Clients covered",
+        "draftRows": "Of which drafts",
+        "fromDrafts": "Amount from drafts",
+        "notAdded": "Not added up"
+      },
+      "empty": {
+        "firstUse": {
+          "title": "No figures shared yet",
+          "body": "A company’s figures appear here once it chooses a report in answer to your request. See on the progress board which companies have.",
+          "action": "Go to the progress board"
+        },
+        "filtered": {
+          "title": "No client matches",
+          "body": "Figures are shared, but none matches this search and source. Clear them to see every client.",
+          "action": "Clear the filters"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "This organization follows no companies’ reports",
+          "body": "Combined figures are for organizations that follow other companies’ reporting. Your organization’s work is in the sections above."
+        },
+        "unreachable": {
+          "title": "The figures could not be loaded",
+          "body": "We could not reach easyESG, so the figures are not shown. Reload the page in a few minutes."
         }
       }
     }

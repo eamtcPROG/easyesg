@@ -306,9 +306,16 @@ export {
   MONITOR_ACCESS_STANDING,
   MONITOR_REQUEST_OUTCOME,
   MONITOR_REQUEST_OUTCOME_MIRRORS_WIRE,
+  PROGRESS_STATE,
+  PROGRESS_STATE_MIRRORS_WIRE,
+  SHARED_REPORT_STATE,
+  SHARED_REPORT_STATE_MIRRORS_WIRE,
   isMonitorAccessStanding,
+  isSharedReportState,
   type MonitorAccessStanding,
   type MonitorRequestOutcome,
+  type ProgressState,
+  type SharedReportState,
 } from './monitor';
 export type MonitorRelationship = components['schemas']['MonitorRelationshipResponseDto'];
 export type RequestMonitorAccessRequest = components['schemas']['RequestMonitorAccessRequestDto'];
@@ -333,6 +340,16 @@ export type ClientReport = components['schemas']['ClientReportDto'];
 export type ReportRequestNaming = components['schemas']['ReportRequestNamingDto'];
 export type NameReportRequest = components['schemas']['NameReportRequestDto'];
 export type ReportWatcher = components['schemas']['ReportWatcherDto'];
+// The workspace (task 250; FR-223, FR-224): S-47's board with its rows and counts, and S-48's table — its columns, rows,
+// figures and totals.
+export type ProgressBoard = components['schemas']['ProgressBoardResponseDto'];
+export type ProgressEntry = components['schemas']['ProgressEntryDto'];
+export type ProgressCounts = components['schemas']['ProgressCountsDto'];
+export type CombinedFigures = components['schemas']['CombinedFiguresResponseDto'];
+export type FigureColumn = components['schemas']['FigureColumnDto'];
+export type FigureRow = components['schemas']['FigureRowDto'];
+export type RowFigure = components['schemas']['RowFigureDto'];
+export type FigureTotal = components['schemas']['FigureTotalDto'];
 /** One activity code the S-13 picker offers — the key stored and the words it was chosen by
  *  (FR-17, task 30.4.1). Searched server-side: the classifier is 996 entries in three languages. */
 export type NaceCodeMatch = components['schemas']['NaceCodeResponseDto'];

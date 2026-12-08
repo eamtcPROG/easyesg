@@ -1,5 +1,12 @@
 import 'server-only';
-import type { MonitorRelationship, OfficerLimit, ReportRequest, ReportWatcher } from '@easyesg/contracts';
+import type {
+  CombinedFigures,
+  MonitorRelationship,
+  OfficerLimit,
+  ProgressBoard,
+  ReportRequest,
+  ReportWatcher,
+} from '@easyesg/contracts';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { api } from '../api/api-client';
 import { TENANT_READ, isPermissionRefusal, type TenantReadRefusal } from './tenant-read';
@@ -76,4 +83,35 @@ export async function readReportRequests(): Promise<ReportRequestsRead> {
 export async function readReportWatchers(reportId: string): Promise<readonly ReportWatcher[]> {
   const read = await api.getList<ReportWatcher>(`/reports/${encodeURIComponent(reportId)}/monitoring`);
   return read.status === API_OUTCOME.Ok ? read.value.items : [];
+}
+
+/**
+ * S-47's read (task 250.1; FR-223): every open request with its place on the board and the counts of each, an officer's
+ * cut to their assigned clients by the api. Its refusal and failure are the roster's.
+ */
+export type ProgressBoardRead =
+  | { readonly status: typeof TENANT_READ.READY; readonly board: ProgressBoard }
+  | TenantReadRefusal;
+
+export async function readProgressBoard(): Promise<ProgressBoardRead> {
+  const board = await api.get<ProgressBoard>('/monitor/progress');
+  if (isPermissionRefusal(board)) return { status: TENANT_READ.FORBIDDEN };
+  if (board.status !== API_OUTCOME.Ok) return { status: TENANT_READ.UNREACHABLE };
+  return { status: TENANT_READ.READY, board: board.value };
+}
+
+/**
+ * S-48's read (task 250.2; FR-224): one year's named requests with a column per figure and the totals beneath, the year,
+ * the columns, the figures' source and the client's name sent as the screen's own query, which its export sends too
+ * (`figuresApiQuery`). A query the api refuses — a column list it cannot read — is *unreachable*, never a 400 drawn.
+ */
+export type CombinedFiguresRead =
+  | { readonly status: typeof TENANT_READ.READY; readonly figures: CombinedFigures }
+  | TenantReadRefusal;
+
+export async function readCombinedFigures(query: string): Promise<CombinedFiguresRead> {
+  const figures = await api.get<CombinedFigures>(query === '' ? '/monitor/figures' : `/monitor/figures?${query}`);
+  if (isPermissionRefusal(figures)) return { status: TENANT_READ.FORBIDDEN };
+  if (figures.status !== API_OUTCOME.Ok) return { status: TENANT_READ.UNREACHABLE };
+  return { status: TENANT_READ.READY, figures: figures.value };
 }

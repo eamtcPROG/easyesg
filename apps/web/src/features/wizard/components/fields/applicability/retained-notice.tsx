@@ -2,7 +2,7 @@ import type { DisclosureField } from '@easyesg/contracts';
 import { useFormatter, useTranslations } from 'next-intl';
 import { hiddenReason, keptWords } from '../../../tools/applicability-words';
 import { keptAnswerOf } from '../../../tools/kept-answer';
-import { unitWords } from '../../../tools/unit-words';
+import { unitWords } from '@/lib/unit-words';
 import { APPLICABILITY_MESSAGES, FIELD_MESSAGES } from '../shared/step-messages';
 import styles from '../styles/step.module.css';
 

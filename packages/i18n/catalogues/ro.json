@@ -711,6 +711,53 @@
         "ended": "Organizația dvs. a încheiat urmărirea acestei organizații, așa că nu mai puteți citi raportul ei. Alegeți altă organizație; pentru a o urmări din nou, trimiteți o cerere nouă.",
         "outside_assignment": "Administratorul organizației dvs. nu v-a atribuit această organizație, așa că nu puteți citi raportul ei. Cereți administratorului să o adauge printre clienții dvs.",
         "no_report_named": "Organizația nu a indicat încă un raport pentru cererile organizației dvs., așa că nu aveți ce citi. Veți putea intra după ce indică raportul."
+      },
+      "portfolio": {
+        "board": {
+          "sheet": "Progresul portofoliului",
+          "column": {
+            "client": "Client",
+            "year": "Anul",
+            "scope": "Domeniul",
+            "due_date": "Termen",
+            "state": "Starea",
+            "completion": "Completare (%)",
+            "figures_from": "Completare din"
+          },
+          "state": {
+            "awaiting_answer": "Așteaptă răspuns",
+            "not_started": "Neînceput",
+            "in_progress": "În lucru",
+            "filed": "Depus",
+            "overdue": "Întârziat"
+          },
+          "scope": {
+            "basic": "Modulul de bază",
+            "basic_and_comprehensive": "Modulul de bază și cel cuprinzător"
+          }
+        },
+        "figures": {
+          "sheet": "Cifre cumulate",
+          "column": {
+            "client": "Client",
+            "year": "Anul",
+            "figures_from": "Cifre din"
+          },
+          "unit_of": "{figure} — unitatea",
+          "total": {
+            "figure": "Indicator",
+            "unit": "Unitatea",
+            "total": "Total",
+            "rows": "Clienți cuprinși",
+            "draft_rows": "Dintre care ciorne",
+            "from_drafts": "Valoare din ciorne",
+            "not_added": "Nu se însumează"
+          }
+        },
+        "from": {
+          "draft": "Ciornă",
+          "filed": "Raport depus"
+        }
       }
     }
   },

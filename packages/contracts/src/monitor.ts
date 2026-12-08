@@ -41,3 +41,43 @@ const STANDINGS: readonly string[] = Object.values(MONITOR_ACCESS_STANDING);
 /** Whether an unvalidated value — a refusal's extension, an address's parameter — is one of the standings. */
 export const isMonitorAccessStanding = (value: unknown): value is MonitorAccessStanding =>
   typeof value === 'string' && STANDINGS.includes(value);
+
+/**
+ * A request's place on S-47's board (task 250.1; FR-223 behaviour 1; `architecture.md` §12.5.6's task-250 row (2)) — the
+ * mirror of `apps/api`'s `PROGRESS_STATE`, in the board's own order of its counts. Held to the generated enum at compile
+ * time.
+ */
+export const PROGRESS_STATE = {
+  AWAITING_ANSWER: 'awaiting_answer',
+  NOT_STARTED: 'not_started',
+  IN_PROGRESS: 'in_progress',
+  FILED: 'filed',
+  OVERDUE: 'overdue',
+} as const;
+
+export type ProgressState = (typeof PROGRESS_STATE)[keyof typeof PROGRESS_STATE];
+
+export const PROGRESS_STATE_MIRRORS_WIRE: SameSet<ProgressState, components['schemas']['ProgressEntryDto']['state']> = true;
+
+/**
+ * Whether a shared figure comes from a draft or a filed report (task 250; FR-223, FR-224 behaviour 2) — the mirror of
+ * `apps/api`'s `SHARED_REPORT_STATE`, which S-47 and S-48 mark every figure with and S-48 filters by. Held to the
+ * generated enum at compile time.
+ */
+export const SHARED_REPORT_STATE = {
+  DRAFT: 'draft',
+  FILED: 'filed',
+} as const;
+
+export type SharedReportState = (typeof SHARED_REPORT_STATE)[keyof typeof SHARED_REPORT_STATE];
+
+export const SHARED_REPORT_STATE_MIRRORS_WIRE: SameSet<
+  SharedReportState,
+  components['schemas']['FigureRowDto']['figuresFrom']
+> = true;
+
+const SHARED_REPORT_STATES: readonly string[] = Object.values(SHARED_REPORT_STATE);
+
+/** Whether an unvalidated value — S-48's `from` in the address — is one of the two. */
+export const isSharedReportState = (value: unknown): value is SharedReportState =>
+  typeof value === 'string' && SHARED_REPORT_STATES.includes(value);

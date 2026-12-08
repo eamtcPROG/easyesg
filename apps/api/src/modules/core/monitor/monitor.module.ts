@@ -4,10 +4,12 @@ import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { FIRM_WORK, type FirmWork } from '@api/contracts/firm-work.port';
 import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
 import { OtelSharedCopyMetrics } from '@api/infrastructure/adapters/metrics/otel-shared-copy-metrics';
+import { PortfolioWorkbookModule } from '@api/infrastructure/adapters/workbook/portfolio-workbook.module';
 import { MetricsModule } from '@api/infrastructure/observability/metrics.module';
 import { AdvisorClientDirectoryRepository } from '@api/infrastructure/persistence/core/advisor-client-directory.repository';
 import { ClientReportRequestStoreRepository } from '@api/infrastructure/persistence/core/client-report-request-store.repository';
 import { MonitorInvitationsRepository } from '@api/infrastructure/persistence/core/monitor-invitations.repository';
+import { MonitorPortfolioRepository } from '@api/infrastructure/persistence/core/monitor-portfolio.repository';
 import { MonitorReadsRepository } from '@api/infrastructure/persistence/core/monitor-reads.repository';
 import { MonitoringAccessStoreRepository } from '@api/infrastructure/persistence/core/monitoring-access-store.repository';
 import { MonitorRelationshipStoreRepository } from '@api/infrastructure/persistence/core/monitor-relationship-store.repository';
@@ -29,12 +31,15 @@ import {
   ORGANIZATION_STORE,
   type OrganizationStore,
 } from '@api/modules/core/organization/interfaces/organization-store.interface';
+import { LocalizationModule } from '@api/modules/platform/localization/localization.module';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
+import { TaxonomyModule } from '@api/modules/platform/taxonomy/taxonomy.module';
 import { ClientInvitationHandler } from './consumers/client-invitation.handler';
 import { SharedCopyCheckHandler } from './consumers/shared-copy-check.handler';
 import { SharedCopyStaleHandler } from './consumers/shared-copy-stale.handler';
 import { MonitorClientsController } from './controllers/monitor-clients.controller';
 import { MonitorOfficersController } from './controllers/monitor-officers.controller';
+import { MonitorPortfolioController } from './controllers/monitor-portfolio.controller';
 import { MonitorRequestsController } from './controllers/monitor-requests.controller';
 import { MonitoringAccessController } from './controllers/monitoring-access.controller';
 import { ReportWatchersController } from './controllers/report-watchers.controller';
@@ -42,6 +47,7 @@ import {
   CLIENT_REPORT_REQUEST_STORE,
   type ClientReportRequestStore,
 } from './interfaces/client-report-request-store.interface';
+import { FIGURE_VOCABULARY, type FigureVocabulary } from './interfaces/figure-vocabulary.interface';
 import { MONITOR_INVITATIONS, type MonitorInvitations } from './interfaces/monitor-invitations.interface';
 import { MONITOR_READS, type MonitorReads } from './interfaces/monitor-reads.interface';
 import { MONITORING_ACCESS_STORE, type MonitoringAccessStore } from './interfaces/monitoring-access-store.interface';
@@ -52,15 +58,18 @@ import {
 import { MONITOR_REQUEST_LIMITS, type MonitorRequestLimits } from './interfaces/monitor-request-limits.interface';
 import { MONITOR_REQUEST_STORE, type MonitorRequestStore } from './interfaces/monitor-request-store.interface';
 import { OFFICER_LIMIT_STORE, type OfficerLimitStore } from './interfaces/officer-limit-store.interface';
+import { PORTFOLIO_READS, type PortfolioReads } from './interfaces/portfolio-reads.interface';
 import { REPORT_OPENING_STORE, type ReportOpeningStore } from './interfaces/report-opening-store.interface';
 import { REPORT_REQUEST_STORE, type ReportRequestStore } from './interfaces/report-request-store.interface';
 import { SHARED_COPY_DIRECTORY, type SharedCopyDirectory } from './interfaces/shared-copy-directory.interface';
 import { SHARED_COPY_METRICS, type SharedCopyMetrics } from './interfaces/shared-copy-metrics.interface';
 import { SHARED_COPY_SOURCE, type SharedCopySource } from './interfaces/shared-copy-source.interface';
 import { SHARED_COPY_STORE, type SharedCopyStore } from './interfaces/shared-copy-store.interface';
+import { FigureVocabularyProvider } from './providers/figure-vocabulary.provider';
 import { MonitorRequestLimitsService } from './services/monitor-request-limits.service';
 import { MonitorService } from './services/monitor.service';
 import { MonitoringAccessService } from './services/monitoring-access.service';
+import { PortfolioService } from './services/portfolio.service';
 import { ReportRequestService } from './services/report-request.service';
 import { AskForReport } from './use-cases/ask-for-report.use-case';
 import { CheckSharedCopy } from './use-cases/check-shared-copy.use-case';
@@ -74,6 +83,8 @@ import { ListOfficerLimits } from './use-cases/list-officer-limits.use-case';
 import { ListReportOpenings } from './use-cases/list-report-openings.use-case';
 import { ListReportRequests } from './use-cases/list-report-requests.use-case';
 import { NameReport } from './use-cases/name-report.use-case';
+import { ReadCombinedFigures } from './use-cases/read-combined-figures.use-case';
+import { ReadProgressBoard } from './use-cases/read-progress-board.use-case';
 import { ReadReportWatchers } from './use-cases/read-report-watchers.use-case';
 import { ReadMonitorRoster } from './use-cases/read-monitor-roster.use-case';
 import { RequestMonitorAccess } from './use-cases/request-monitor-access.use-case';
@@ -88,7 +99,9 @@ import { WithdrawReportRequest } from './use-cases/withdraw-report-request.use-c
  * client's half on the request tier too (FR-218 … FR-220): the grant, decline and revocation, the region's read — the
  * monitor's side through `FIRM_WORK`, which binds any one organization read-only, a firm or a monitor — and the record
  * of openings. Its expiry is the advisor's night job (§12.5.6's task-246 row (5)). Since task 247 the report requests
- * (FR-221, FR-222): the monitor's ask, change and withdrawal, the client's naming, and who can see a report.
+ * (FR-221, FR-222): the monitor's ask, change and withdrawal, the client's naming, and who can see a report. Since task
+ * 250 the workspace (FR-223, FR-224, FR-227): S-47's board and S-48's table, read from the monitor's own copy, and their
+ * workbooks.
  *
  * **On the worker since task 249, the shared-figures copy** (FR-229; D-18): a relationship's copy brought in step whenever
  * the database says it is stale, each side read bound to itself, and the night's check of every copy against its source,
@@ -148,6 +161,21 @@ const httpProviders: Provider[] = [
     inject: [ORGANIZATION_STORE, OFFICER_LIMIT_STORE, REPORT_REQUEST_STORE, CLOCK],
     useFactory: (organizations: OrganizationStore, limits: OfficerLimitStore, store: ReportRequestStore, now: Clock) =>
       new WithdrawReportRequest(organizations, limits, store, now),
+  },
+  PortfolioService,
+  { provide: PORTFOLIO_READS, useClass: MonitorPortfolioRepository },
+  { provide: FIGURE_VOCABULARY, useClass: FigureVocabularyProvider },
+  {
+    provide: ReadProgressBoard,
+    inject: [ListReportRequests, PORTFOLIO_READS, CLOCK],
+    useFactory: (requests: ListReportRequests, reads: PortfolioReads, now: Clock) =>
+      new ReadProgressBoard(requests, reads, now),
+  },
+  {
+    provide: ReadCombinedFigures,
+    inject: [ListReportRequests, PORTFOLIO_READS, FIGURE_VOCABULARY],
+    useFactory: (requests: ListReportRequests, reads: PortfolioReads, vocabulary: FigureVocabulary) =>
+      new ReadCombinedFigures(requests, reads, vocabulary),
   },
   {
     provide: NameReport,
@@ -263,13 +291,19 @@ const workerProviders: Provider[] = [
 
 @Module({
   // `MetricsModule` for NFR-111's histogram and the night's gauge (task 249), as the notification module imports it.
-  imports: mode === APP_MODE.WORKER ? [NotificationModule, MetricsModule] : [],
+  // Since task 250 the workspace's: the taxonomy and its labels name S-48's columns, and its two workbooks are written
+  // in the request.
+  imports:
+    mode === APP_MODE.WORKER
+      ? [NotificationModule, MetricsModule]
+      : [TaxonomyModule, LocalizationModule, PortfolioWorkbookModule],
   controllers:
     mode === APP_MODE.WORKER
       ? []
       : [
           MonitorClientsController,
           MonitorOfficersController,
+          MonitorPortfolioController,
           MonitorRequestsController,
           MonitoringAccessController,
           ReportWatchersController,

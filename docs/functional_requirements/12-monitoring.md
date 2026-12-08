@@ -61,7 +61,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-214 — Officers and their assigned clients
 
-**Status.** Partial — delivered 245.2 (an officer's limit, `core.monitor_officer_limit`, enforced on the roster), 245.3 (S-16's officer dialogue, *all clients* first), 248.1 (an officer's entry refused outside the limit, `outside_assignment`) · remaining 250.1, 250.2 (the board and the combined figures, AC-2 … AC-4's remainder)
+**Status.** Built — delivered 245.2 (an officer's limit, `core.monitor_officer_limit`, enforced on the roster), 245.3 (S-16's officer dialogue, *all clients* first), 248.1 (an officer's entry refused outside the limit, `outside_assignment`), 250.1, 250.2, 250.3 (the board, the combined figures and both workbooks cut to the officer's clients by `officerReach`)
 
 **Obligation.** The system shall allow a Monitoring Organization Administrator to invite officers into the monitoring organization, remove them and change their role, and to limit each officer to assigned clients; an officer with no limit sees all clients, and an officer's board, combined numbers and openings of reports cover only their assigned clients.
 
@@ -93,6 +93,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 **History.**
 - 17 Nov 2026 · project owner · added with UC-217; default is all clients, the reverse of FR-191's · monitoring row (5)
 - 7 Dec 2026 · task 245 · partly built · `architecture.md` §12.5.6's task-245 row
+- 8 Dec 2026 · task 250 · built: the board, the combined figures and both workbooks cut to an officer's clients · `architecture.md` §12.5.6's task-250 row (2)
 
 ### FR-215 — Add a client and request access
 
@@ -383,7 +384,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-223 — The portfolio progress board
 
-**Status.** Not started — delivered none · remaining 250.1
+**Status.** Built — delivered 250.1 (`GET /monitor/progress`, each open request's state decided once by `progressOf`, the counts of the rows the reader sees; S-47 under *Progress*)
 
 **Obligation.** The system shall present to the monitoring organization a board showing, for each report request, whether the client has yet to answer it, has not started, is in progress with its completion percentage, has filed, or is overdue, with the portfolio's counts, every figure on it saying whether it comes from a draft or a filed report, limited for an officer to their assigned clients.
 
@@ -413,10 +414,11 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 **History.**
 - 17 Nov 2026 · project owner · added with UC-228 · monitoring row (1), (2), (4)
 - 7 Dec 2026 · project owner · OQ-12 closed: a fifth state, *awaiting answer*; overdue judged in Chișinău · task-247 row (1), (3)
+- 8 Dec 2026 · task 250.1 · built · `architecture.md` §12.5.6's task-250 row (1), (2)
 
 ### FR-224 — The combined figures
 
-**Status.** Partial — delivered 249.1 (the table the figures are read from, `core.monitor_shared_figure` beside one progress row per named report, under the monitor's tenant predicate alone) · remaining 250.2 (the table and its totals, AC-1 … AC-5)
+**Status.** Built — delivered 249.1 (the table the figures are read from, `core.monitor_shared_figure` beside one progress row per named report, under the monitor's tenant predicate alone), 250.2 (`GET /monitor/figures`, a row per named request of one year, a column per element at one member, the totals per unit with their coverage; S-48 under *Figures*)
 
 **Obligation.** The system shall present to the monitoring organization a table of each client's figures and the portfolio's totals, live and including drafts, every numeric figure in the standard being available with Scope 1 emissions, Scope 2 emissions, energy, water, waste, headcount and accidents as the default columns, each figure carrying whether it is from a draft or a filed report and the totals saying how many clients they cover and how much comes from drafts, by queries over rows that belong to the monitor's own tenant.
 
@@ -441,11 +443,12 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 - **AC-1** Given shared clients, then the table shows each client's figures with the default columns and allows any other numeric figure to be added. *(source: FR text; UC-229 step 2; monitoring row (13))*
 - **AC-2** Given a figure, then it states whether it is from a draft or a filed report. *(source: FR text; UC-229 step 3; monitoring row (2))*
 - **AC-3** Given the totals, then they state how many clients they cover and how much of them comes from drafts. *(source: FR text; UC-229 step 4)*
-- **AC-4** Given the table, then no query backing it selects across organizations and none runs under a privilege that bypasses the row-level predicate. *(source: D-18; monitoring row (6))* Unmet until 250.2, whose queries read 249.1's tables under the tenant predicate alone.
+- **AC-4** Given the table, then no query backing it selects across organizations and none runs under a privilege that bypasses the row-level predicate. *(source: D-18; monitoring row (6))*
 - **AC-5** Given an officer limited to assigned clients, then the totals include no other client's figures. *(source: FR-214; UC-229 rule)*
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-229; default columns recorded as an assumption · monitoring row (1), (2), (6), (13)
+- 8 Dec 2026 · project owner, task 250.2 · built; *a row per client* read as a row per named request of one year under a year filter, a column as an element at one member, the seven defaults mapped to elements, units converted only where exact, and no total for a percentage, an intensity, an average, a rate or a ratio · `architecture.md` §12.5.6's task-250 row (3) … (8)
 
 ### FR-225 — Open a client's report read-only
 
@@ -513,7 +516,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-227 — Export the board and the figures
 
-**Status.** Not started — delivered none · remaining 250.3
+**Status.** Built — delivered 250.3 (`GET /monitor/progress/export` and `GET /monitor/figures/export`, written in the request by the one-sheet writer and not kept; *Export to Excel* on S-47 and S-48)
 
 **Obligation.** The system shall allow the monitoring organization to export the board and the combined figures to Excel, each figure carrying its state and the totals their coverage, limited for an officer to their assigned clients.
 
@@ -538,6 +541,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-232 · monitoring row (14)
+- 8 Dec 2026 · task 250.3 · built · `architecture.md` §12.5.6's task-250 row (9)
 
 ### FR-228 — Reminders and notices to both sides
 

@@ -23,7 +23,7 @@ import { decimalForReading } from '@/lib/decimal-input';
 import { syncStateOf, writeKey } from '../../../tools/autosave-state';
 import { fieldAnchor } from '@/lib/field-href';
 import { priorDraftOf, type PriorValue } from '../../../tools/comparatives';
-import { unitWords } from '../../../tools/unit-words';
+import { unitWords } from '@/lib/unit-words';
 import { markerFor } from '../../../tools/field-marker';
 import { TONE_OF_STATE } from '../../../tools/field-tone';
 import {
@@ -111,7 +111,7 @@ export const StepField = memo(function StepField({
     [DISCLOSURE_STATE.NOT_MATERIAL]: tMarker('not_material'),
     [DISCLOSURE_STATE.NIL_RETURN]: tMarker('nil_return'),
   };
-  // Code to symbol, with literal keys so a missing symbol is a compile error (`tools/unit-words.ts`, shared since task
+  // Code to symbol, with literal keys so a missing symbol is a compile error (`lib/unit-words.ts`, shared since task
   // 95 with the kept-answer notice, which names the same units).
   const unitNames = unitWords(tUnit);
   const { change } = useAutosaveActions();

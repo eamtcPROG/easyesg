@@ -711,6 +711,53 @@
         "ended": "Your organisation stopped following this organisation, so you can no longer read its report. Choose another organisation; to follow it again, send a new request.",
         "outside_assignment": "Your organisation's administrator has not assigned this organisation to you, so you cannot read its report. Ask them to add it to your clients.",
         "no_report_named": "The organisation has not yet named a report for your organisation's requests, so there is nothing to read. You can enter once it names one."
+      },
+      "portfolio": {
+        "board": {
+          "sheet": "Portfolio progress",
+          "column": {
+            "client": "Client",
+            "year": "Year",
+            "scope": "Scope",
+            "due_date": "Due date",
+            "state": "State",
+            "completion": "Completion (%)",
+            "figures_from": "Completion from"
+          },
+          "state": {
+            "awaiting_answer": "Awaiting answer",
+            "not_started": "Not started",
+            "in_progress": "In progress",
+            "filed": "Filed",
+            "overdue": "Overdue"
+          },
+          "scope": {
+            "basic": "Basic Module",
+            "basic_and_comprehensive": "Basic and Comprehensive Modules"
+          }
+        },
+        "figures": {
+          "sheet": "Combined figures",
+          "column": {
+            "client": "Client",
+            "year": "Year",
+            "figures_from": "Figures from"
+          },
+          "unit_of": "{figure} — unit",
+          "total": {
+            "figure": "Figure",
+            "unit": "Unit",
+            "total": "Total",
+            "rows": "Clients covered",
+            "draft_rows": "Of which drafts",
+            "from_drafts": "Amount from drafts",
+            "not_added": "Not added up"
+          }
+        },
+        "from": {
+          "draft": "Draft",
+          "filed": "Filed report"
+        }
       }
     }
   },

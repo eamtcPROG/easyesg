@@ -515,6 +515,12 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /monitor/requests': ALL_MEMBERS,
   'POST /monitor/requests/:requestId/change': ALL_MEMBERS,
   'POST /monitor/requests/:requestId/withdraw': ALL_MEMBERS,
+  // The workspace (task 250; FR-223, FR-224, FR-227): every member's, an officer's cut to their clients by the requests'
+  // own read past this gate (§12.5.6's task-250 row (2), (3)), and each read's workbook beside it.
+  'GET /monitor/progress': ALL_MEMBERS,
+  'GET /monitor/progress/export': ALL_MEMBERS,
+  'GET /monitor/figures': ALL_MEMBERS,
+  'GET /monitor/figures/export': ALL_MEMBERS,
   // ── The client's half (task 246.1; FR-218 … FR-220): its Organization Administrator reads, grants, declines and
   // revokes, and reads who opened its report (§12.5.6's task-246 row (3)).
   'GET /monitoring-access': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,

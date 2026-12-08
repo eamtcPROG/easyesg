@@ -110,6 +110,10 @@ export const ROUTES = {
   MONITOR_CLIENT_ADD: '/monitor/clients/add',
   /** S-46 — a monitoring organization's report requests (task 247.2; UC-225, UC-226): its *Requests* section. */
   MONITOR_REQUESTS: '/monitor/requests',
+  /** S-47 — a monitoring organization's portfolio progress board (task 250.1; UC-228, UC-232): its *Progress* section. */
+  MONITOR_PROGRESS: '/monitor/progress',
+  /** S-48 — a monitoring organization's combined figures (task 250.2; UC-229, UC-232): its *Figures* section. */
+  MONITOR_FIGURES: '/monitor/figures',
 } as const;
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];

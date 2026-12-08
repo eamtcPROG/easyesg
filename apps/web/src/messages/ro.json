@@ -65,6 +65,8 @@
       "clients": "Clienți",
       "board": "Panoul clienților",
       "requests": "Cereri",
+      "progress": "Progres",
+      "figures": "Cifre",
       "organization": "Organizația",
       "users": "Utilizatori și acces",
       "lockedNote": "(doar pentru administratorii organizației)"
@@ -4249,6 +4251,156 @@
         "unreachable": {
           "title": "Cererile nu au putut fi încărcate",
           "body": "Nu am putut contacta easyESG, deci cererile dumneavoastră nu sunt afișate. Reîncărcați pagina peste câteva minute."
+        }
+      }
+    },
+    "export": {
+      "action": "Exportați în Excel",
+      "ready": {
+        "title": "Registrul a fost exportat",
+        "body": "Registrul conține rândurile pe care le arată această vizualizare, așa cum le arată ecranul."
+      },
+      "unreachable": {
+        "title": "Registrul nu a fost exportat",
+        "body": "Nu am putut contacta easyESG, deci nu a fost scris niciun fișier. Încercați din nou peste câteva minute."
+      }
+    },
+    "progress": {
+      "title": "Progresul portofoliului",
+      "lede": "Unde se află fiecare companie căreia i-ați cerut un raport și cât de complet este acesta.",
+      "loading": "Se încarcă panoul de progres…",
+      "searchLabel": "Căutați după numele clientului",
+      "caption": "Cererile dumneavoastră deschise și stadiul fiecăreia",
+      "toFigures": "Comparați cifrele pe care le partajează companiile",
+      "open": "Deschideți raportul",
+      "openNamed": "Deschideți raportul ales de {client}",
+      "counts": {
+        "label": "Cereri după stadiu"
+      },
+      "filter": {
+        "state": "Stadiu",
+        "any": "Toate stadiile",
+        "awaiting_answer": "În așteptarea răspunsului",
+        "not_started": "Neînceput",
+        "in_progress": "În lucru",
+        "filed": "Depus",
+        "overdue": "Întârziat"
+      },
+      "columns": {
+        "client": "Client",
+        "year": "Anul",
+        "scope": "Conținut",
+        "due": "Termen",
+        "state": "Stadiu",
+        "completion": "Completare",
+        "actions": "Acțiuni"
+      },
+      "scope": {
+        "basic": "Modulul de bază",
+        "basic_and_comprehensive": "Modulul de bază și cel cuprinzător"
+      },
+      "state": {
+        "awaiting_answer": "În așteptarea răspunsului",
+        "not_started": "Neînceput",
+        "in_progress": "În lucru",
+        "filed": "Depus",
+        "overdue": "Întârziat"
+      },
+      "completion": {
+        "none": "Încă necunoscută",
+        "from": {
+          "draft": "dintr-o ciornă",
+          "filed": "dintr-un raport depus"
+        }
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Nicio cerere deschisă",
+          "body": "Panoul arată fiecare raport pe care l-ați cerut unei companii. Cereți un raport și acesta apare aici cu progresul său.",
+          "action": "Mergeți la cereri"
+        },
+        "filtered": {
+          "title": "Nicio cerere nu corespunde",
+          "body": "Există cereri, dar niciuna nu corespunde acestei căutări și acestui stadiu. Ștergeți-le pentru a vedea tot panoul.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "Această organizație nu urmărește rapoartele altor companii",
+          "body": "Panoul de progres este pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+        },
+        "unreachable": {
+          "title": "Panoul nu a putut fi încărcat",
+          "body": "Nu am putut contacta easyESG, deci panoul nu este afișat. Reîncărcați pagina peste câteva minute."
+        }
+      }
+    },
+    "figures": {
+      "title": "Cifre combinate",
+      "lede": "Cifrele pe care vi le partajează companiile urmărite, una lângă alta pentru un an, cu totalurile lor.",
+      "loading": "Se încarcă cifrele…",
+      "searchLabel": "Căutați după numele clientului",
+      "caption": "Cifrele partajate de companii",
+      "captionYear": "Cifrele partajate de companii pentru {year}",
+      "toProgress": "Vedeți stadiul fiecărui raport",
+      "filter": {
+        "year": "Anul",
+        "from": "Cifre din",
+        "any": "Ciorne și rapoarte depuse",
+        "draft": "Doar ciorne",
+        "filed": "Doar rapoarte depuse"
+      },
+      "columns": {
+        "open": "Coloane…",
+        "heading": "Alegeți coloanele",
+        "intro": "Fiecare cifră bifată devine o coloană, cu totalul ei sub tabel.",
+        "legend": "Cifre",
+        "cancel": "Anulați",
+        "apply": "Afișați aceste coloane"
+      },
+      "table": {
+        "client": "Client",
+        "from": "Cifre din",
+        "withUnit": "{figure} ({unit})",
+        "none": "—",
+        "reported": "raportat ca {amount}"
+      },
+      "from": {
+        "draft": "O ciornă",
+        "filed": "Un raport depus"
+      },
+      "totals": {
+        "heading": "Totaluri",
+        "caption": "Totalul fiecărei cifre pentru clienții afișați, pe unitate",
+        "figure": "Cifra",
+        "unit": "Unitatea",
+        "total": "Total",
+        "rows": "Clienți cuprinși",
+        "draftRows": "Dintre care ciorne",
+        "fromDrafts": "Suma din ciorne",
+        "notAdded": "Nu se adună"
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Încă nu s-au partajat cifre",
+          "body": "Cifrele unei companii apar aici după ce aceasta alege un raport ca răspuns la cererea dumneavoastră. Vedeți pe panoul de progres care companii au făcut-o.",
+          "action": "Mergeți la panoul de progres"
+        },
+        "filtered": {
+          "title": "Niciun client nu corespunde",
+          "body": "Există cifre partajate, dar niciuna nu corespunde acestei căutări și acestei surse. Ștergeți-le pentru a vedea toți clienții.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "Această organizație nu urmărește rapoartele altor companii",
+          "body": "Cifrele combinate sunt pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+        },
+        "unreachable": {
+          "title": "Cifrele nu au putut fi încărcate",
+          "body": "Nu am putut contacta easyESG, deci cifrele nu sunt afișate. Reîncărcați pagina peste câteva minute."
         }
       }
     }

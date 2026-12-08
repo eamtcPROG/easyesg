@@ -72,11 +72,14 @@ export const FIRM_SECTIONS = [
  * are not offered. *Clients* is S-44, and **not administration**: an officer reads the roster too, limited to the clients
  * assigned to them (FR-216; row (12)) — only adding and ending are the Administrator's, which S-44 draws by itself.
  * *Requests* is S-46 since task 247.2, after *Clients* (§12.5.6's task-247 row (4)), and not administration either: an
- * officer asks within their assigned clients (row (d)).
+ * officer asks within their assigned clients (row (d)). *Progress* is S-47 and *Figures* S-48 since task 250, after
+ * *Requests* (§12.5.6's task-250 row (1)), every member's as the requests are, an officer's cut by the api.
  */
 export const MONITOR_SECTIONS = [
   { key: 'clients', href: ROUTES.MONITOR_CLIENTS, administration: false },
   { key: 'requests', href: ROUTES.MONITOR_REQUESTS, administration: false },
+  { key: 'progress', href: ROUTES.MONITOR_PROGRESS, administration: false },
+  { key: 'figures', href: ROUTES.MONITOR_FIGURES, administration: false },
   { key: 'organization', href: ROUTES.ORGANIZATION, administration: true },
   { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
 ] as const;

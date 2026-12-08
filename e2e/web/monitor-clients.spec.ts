@@ -68,7 +68,15 @@ test('a monitor is founded, adds a company and a company not yet registered, and
   await expect(page.getByRole('heading', { level: 1, name: 'Clienți' })).toBeVisible();
   await expect(page.getByText('Niciun client deocamdată')).toBeVisible();
   const sections = page.getByRole('navigation', { name: 'Secțiunile organizației' });
-  await expect(sections.getByRole('link')).toHaveText(['Clienți', 'Cereri', 'Organizația', 'Utilizatori și acces']);
+  // Since task 250 *Progress* and *Figures* follow *Requests* (§12.5.6's task-250 row (1)).
+  await expect(sections.getByRole('link')).toHaveText([
+    'Clienți',
+    'Cereri',
+    'Progres',
+    'Cifre',
+    'Organizația',
+    'Utilizatori și acces',
+  ]);
   // Home leads here too (row (9)).
   await page.goto('/home');
   await page.waitForURL(/\/monitor\/clients$/u);

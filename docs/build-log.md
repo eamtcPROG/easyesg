@@ -39532,3 +39532,108 @@ Two cases the new behaviour broke, each fixed rather than worked around:
 - NFR-111 added and OQ-18 closed (`non_functional_requirements.md`), with the NFR ranges in `architecture.md`,
   `functional_requirements.md` and `design_spec.md`; FR-229 Built, FR-224 Partial with 249.1, FR-219, FR-221 and FR-222
   naming 249.1 and 249.2; §12.5.6's task-249 row; both `CLAUDE.md` files' current state.
+
+## Task 250 — The monitoring workspace · 2026-12-08
+
+FR-223, FR-224 and FR-227: a monitoring organization reads where each requested report stands, compares the figures its
+clients share, and takes both out to Excel. Four questions blocked the row and were asked in one batch before starting,
+with one follow-up: where the two screens sit (`design_spec.md` OQ-28, for S-47 and S-48), what a row of the combined
+figures is when a client has reports of several years, what a column is when an element has members, and what the
+totals add up. The project owner took the recommended option each time — two sections after *Requests*; a year filter,
+the totals that year's; a column per element at one member, the seven defaults mapped to elements; no total for a
+percentage, an intensity, an average, a rate or a ratio. All of it is §12.5.6's task-250 row (1) … (9).
+
+### What landed
+
+- **250.1 — the board.** `GET /monitor/progress`: each open request S-46 lists, cut to an officer's clients by
+  `officerReach`, its state decided once by `progressOf` — *overdue* first (Chișinău's day past the due date, not filed,
+  answered or not), then *awaiting answer*, *filed*, *in progress* with the whole percent, *not started* — beside the
+  progress row the copy holds, and the counts of each. S-47 under *Progress*: the counts above the list, the state as a
+  chip, the percentage marked *from a draft* or *from a filed report*, *Open the report* through the switcher where a
+  report is named, as S-42's *enter* does.
+- **250.2 — the combined figures.** `GET /monitor/figures?year&columns&from&q`: a row per named request of one year, the
+  latest by default; a column per element at one member, offered from the taxonomy a new report pins and the members
+  the copy holds; each column's figures converted to one unit where the conversion is exact (`inColumnUnit`: mass to
+  tonnes, area to hectares), the client's own value kept beside a converted one; totals per column and unit with the
+  rows, the drafts and the share from drafts, or *not added up* (`isAdditive`). S-48 under *Figures*: the year and the
+  source as facets, the columns chosen in a dialogue, every column sortable, the totals as a table beneath.
+- **250.3 — the workbooks.** `GET /monitor/progress/export` and `GET /monitor/figures/export`, the reads again written by
+  `XlsxPortfolioWorkbookWriter` over `@easyesg/xlsx-patch`'s one-sheet writer in the reader's language, not kept. *Export
+  to Excel* on both screens through `features/monitor/shared/workbook-export.tsx`.
+
+### Decisions taken in the build, and why
+
+- **The board's workbook is the whole board** (row (9), amended in the close). S-47's state facet and search are applied
+  in the browser over the api's whole board — the counts are of every row the reader may see, so the read has nothing to
+  filter — and the workbook is the same read. `design_spec.md`'s S-47 bullet said *the rows the filter shows*; it was
+  written before the read's shape was, and is corrected rather than the read widened with two parameters nobody asked
+  for. S-48's workbook does take the screen's year, columns, source and search, because those are the api's.
+- **S-48 pages at 25/50/100 and totals every row of the year** (§5.1's S-48 row, amended). The shared `IndexView` always
+  pages; the totals are computed by the api over the year and drawn beneath the table as a table of their own, so a page
+  never changes them.
+- **The columns are `?columns=a,b`, applied from a dialogue as one choice** — the `elements` query's separator — rather
+  than a toggle per column that would push the address once per tick. The first change writes the seven defaults out
+  with it, so removing one default keeps the other six.
+- **The offered columns come from `pinFor`, not the newest registered version** — DR-4's rule for what a new report
+  pins; row (4) said *registered* and was corrected.
+- **A figure is compared as decimal text** (`compareDecimalText`), never through a float, so a sort never misorders two
+  figures past fifteen digits.
+- **`saveWorkbook` generalises S-42's `saveBoard`** (`client/workbook-download/`): the fetch, the problem reading and the
+  save were one function with one path; three workbooks now read it, and `saveBoard` is its first caller. The unit words
+  S-07 reads moved from `features/wizard/tools/` to `lib/unit-words.ts`, S-48 being their second reader.
+- **No `packages/ui` addition**, though the row's scope names it: the Index skeleton, `DataTable`, `Dialog`, `Checkbox` and
+  `StatusChip` met both screens.
+- **`FigureVocabularyProvider` carries no unit spec** — it composes three ports and decides nothing the domain functions it
+  calls do not; `test/monitor-portfolio.e2e-spec.ts` reads its columns against the seeded taxonomy.
+
+### How it was verified
+
+- Unit, api: `progressOf` at every state's edge, Chișinău's day included; `combineFigures`' rows, typed-axis sums,
+  conversions and totals; `inColumnUnit`; `isAdditive`; both use cases over fakes; the writer through the workbook's own
+  XML.
+- `test/monitor-portfolio.e2e-spec.ts` (12 cases): the board's places, order and counts, the filed mark read from the
+  copy, an officer's board and table cut to their clients, a company refused; the figures' newest year with the seven
+  defaults and their totals, the columns asked in order with an unoffered key dropped, the source and name filters and an
+  empty year; the copy read bound to the client holding nothing (FR-223 AC-4, FR-224 AC-4); and both workbooks as their
+  reads read. **What it does not hold**: a workbook cut for an officer (FR-227 AC-2), which rests on the workbook being
+  the read the officer's case already cuts, and a revoked client's absence (AC-3), which rests on task 249's removal.
+- Unit, web: `progress-board.ts`'s and `combined-figures.ts`'s views, the decimal comparison and the sort, `saveWorkbook`,
+  the monitor's sections.
+- The browser journey `e2e/web/monitor-report-requests.spec.ts` gained S-47 and S-48 after the company's export: the row
+  *in progress from a draft*, the counts, both downloads with the saved notice, the table's row and the columns dialogue.
+- Searched for the shape: `saveBoard` had one caller, S-42's export button, now on `saveWorkbook`; `unit-words` had two
+  readers in the wizard, both repointed, and two comments naming its old path, corrected.
+
+### What the close ran, and what it skipped
+
+The change reaches `apps/api` (controllers and DTOs), `apps/web`, `packages/contracts` and `packages/i18n`, so the close ran
+the api's, the web's and — the packages' dependents — the admin's rows, one suite at a time: `pnpm --filter @easyesg/api test` (468 suites, 3,647 tests), `pnpm openapi:check`, `pnpm --filter @easyesg/web test` (303 files, 2,704 tests), `pnpm --filter @easyesg/admin test` (68 files, 520 tests), `pnpm routes:check`, `pnpm e2e` (60 suites in pairs and 53 alone, 3,188 tests), `pnpm e2e:worker` (32 of 32), `pnpm e2e:web --project identity --project expansion --project admin` (458 of 459, the one below re-run alone and green), `pnpm lint`, the four workspaces' typechecks and `pnpm docs:check`. Not the
+Stage's end — task 251 remains — so no `gates:clean` and no review agents; `boundaries`, `image:check`, `facade:check`
+and the two `*:prove` gates are left to CI's run on the push.
+
+**`openapi:check` read red once and was not a defect**: it diffs the regenerated contract against the index, so an
+unstaged regeneration reads as drift. Staged, it is green.
+
+Two failures in the first `pnpm e2e`, each read before anything changed:
+- **`route-matrix.e2e-spec.ts`, 12 cases** — the four routes answered the matrix's company actors `insufficient-role`,
+  which is right: a company is not a monitor, and the refusal is the use case's past the guard. The matrix names such
+  routes in `REFUSED_TO_A_COMPANY` and `MONITOR_MEMBER_ROUTES`, as S-44's and S-46's are; the four were added there, a
+  monitor's members being admitted to each in `monitor-portfolio.e2e-spec.ts`. Searched for the shape: no other route
+  this task added refuses by organization type.
+- **`outbox.e2e-spec.ts`, every case** — one stray, `monitor.shared_copy_check` with no organization, written at 12:52 UTC
+  by a worker task 249's close booted: the day's other scheduled rows had been written and dispatched at 09:13, before
+  the check existed, so that boot wrote the new job's row alone and stopped before the dispatcher's next poll. State a
+  previous command left behind, on the test stack only — CI's database is fresh — so the remedy was `pnpm test:down`,
+  not a code change. It can recur on any local stack the day a daily job is added; nothing else makes it.
+
+And one in the browser suite: **`monitor-clients.spec.ts` pinned the monitor's sections exactly**, as task 245 wrote it,
+and read the two new ones as a regression. The list was widened to the six — the pin is the point, so it stays exact —
+and that journey re-run alone passed. Searched for the shape: no other spec or unit pins the monitor's sections but
+`workspace-sections.spec.ts`, already widened in 250.1.
+
+### Documents corrected in the close
+
+- `design_spec.md`: S-47's export, S-48's paging, columns, address and totals (§4.4 and §5.1); OQ-28 already closed for
+  both by the batch.
+- `architecture.md` §12.5.6's task-250 row (4) and (9); FR-214, FR-223, FR-224 and FR-227 Built with their history; the
+  root, api and web `CLAUDE.md` files' current state.
