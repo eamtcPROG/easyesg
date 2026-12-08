@@ -1,3 +1,4 @@
+import { MONITORING_NOTICE } from '@api/contracts/monitoring-notice';
 import { FakeAdvisorClientDirectory } from '@api/modules/core/advisor/testing/advisor.fakes';
 import { FakeOrganizationStore, anOrganization } from '@api/modules/core/organization/testing/organization.fakes';
 import { InsufficientRoleError } from '@api/modules/identity/membership/errors/membership.errors';
@@ -10,6 +11,7 @@ import {
 import {
   CLIENT_ID,
   FakeMonitorInvitations,
+  FakeMonitoringAnnouncements,
   FakeMonitorRequestLimits,
   FakeMonitorRequestStore,
   MONITOR_ID,
@@ -35,6 +37,7 @@ describe('RequestMonitorAccess (UC-218)', () => {
   ) => {
     const store = new FakeMonitorRequestStore(options.existing ?? [], options.sentToday ?? 0);
     const invitations = new FakeMonitorInvitations();
+    const announcements = new FakeMonitoringAnnouncements();
     const useCase = new RequestMonitorAccess(
       new FakeOrganizationStore(anOrganization({ id: MONITOR_ID, name: 'Banca Verde', type: options.monitorType ?? 'monitor' })),
       new FakeAdvisorClientDirectory({ [EMAIL]: options.candidates ?? [cascaval] }),
@@ -42,8 +45,9 @@ describe('RequestMonitorAccess (UC-218)', () => {
       options.limits ?? new FakeMonitorRequestLimits(),
       invitations,
       () => now,
+      announcements,
     );
-    return { store, invitations, useCase };
+    return { store, invitations, announcements, useCase };
   };
 
   it('creates a pending relationship where the name and the address both match, and says it reached a client', async () => {
@@ -56,6 +60,27 @@ describe('RequestMonitorAccess (UC-218)', () => {
     expect(store.pending).toEqual([{ clientOrganizationId: CLIENT_ID, clientName: 'FABRICA  de cascaval' }]);
     expect(store.waiting).toEqual([]);
     expect(invitations.sent).toEqual([]);
+  });
+
+  it('tells the client’s Administrators of each request created, and of a waiting one nothing (task 251.1; FR-228 AC-2)', async () => {
+    const matched = build();
+    await matched.useCase.execute(command);
+    expect(matched.announcements.changes).toEqual([
+      {
+        notice: MONITORING_NOTICE.ACCESS_REQUESTED,
+        relationshipId: `relationship-${CLIENT_ID}`,
+        monitorOrganizationId: MONITOR_ID,
+        clientOrganizationId: CLIENT_ID,
+        request: null,
+        actorAccountId: null,
+        note: null,
+        daysRemaining: null,
+      },
+    ]);
+
+    const waiting = build({ candidates: [] });
+    await waiting.useCase.execute(command);
+    expect(waiting.announcements.changes).toEqual([]);
   });
 
   it('waits and invites the address where the address administers an organization of another name', async () => {

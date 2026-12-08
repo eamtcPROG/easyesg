@@ -109,6 +109,7 @@ import { MonitorReportOpening1796083200000 } from './1796083200000-monitor-repor
 import { MonitorReportRequest1796169600000 } from './1796169600000-monitor-report-request';
 import { MonitorReportEntry1796256000000 } from './1796256000000-monitor-report-entry';
 import { MonitorSharedCopy1796342400000 } from './1796342400000-monitor-shared-copy';
+import { MonitorNotices1796428800000 } from './1796428800000-monitor-notices';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -238,4 +239,5 @@ export const migrations = [
   MonitorReportRequest1796169600000,
   MonitorReportEntry1796256000000,
   MonitorSharedCopy1796342400000,
+  MonitorNotices1796428800000,
 ];

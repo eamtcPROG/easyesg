@@ -216,7 +216,8 @@ export const deleteMonitorEventsOf = async (input: {
 }): Promise<void> => {
   await input.owner.query(
     `DELETE FROM audit.outbox_event
-      WHERE event_type IN ('monitor.client_invited', 'monitor.shared_copy_stale') AND organization_id = ANY($1::uuid[])`,
+      WHERE event_type IN ('monitor.client_invited', 'monitor.shared_copy_stale', 'monitor.monitoring_changed')
+        AND organization_id = ANY($1::uuid[])`,
     [[...input.organizationIds]],
   );
 };

@@ -515,6 +515,8 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /monitor/requests': ALL_MEMBERS,
   'POST /monitor/requests/:requestId/change': ALL_MEMBERS,
   'POST /monitor/requests/:requestId/withdraw': ALL_MEMBERS,
+  // FR-228's reminder to late companies (task 251.2): every member's, an officer within their assigned clients (OQ-17).
+  'POST /monitor/requests/reminders': ALL_MEMBERS,
   // The workspace (task 250; FR-223, FR-224, FR-227): every member's, an officer's cut to their clients by the requests'
   // own read past this gate (§12.5.6's task-250 row (2), (3)), and each read's workbook beside it.
   'GET /monitor/progress': ALL_MEMBERS,

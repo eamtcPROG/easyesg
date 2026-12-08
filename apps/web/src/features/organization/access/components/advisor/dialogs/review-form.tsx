@@ -11,16 +11,12 @@ import { ACCESS_PANEL } from '../../../tools/access-panel';
 import { NOTICE_REGION } from '../../../tools/access-state';
 import { DECLINE_REASON_MAX_LENGTH, grantRequest, type NamedEntity } from '../../../tools/advisor-access';
 import { AccessDialog } from '../../shared/access-dialog';
+import { REVIEW_ANSWER, type ReviewAnswer } from '../../shared/review-answer';
 import { useAccess } from '../../shared/access-context';
 import { ADVISOR_ACCESS_MESSAGES } from '../shared/advisor-access-messages';
 import styles from '../../styles/access.module.css';
 import { GrantFields, type AdvisorGrantFields } from './grant-fields';
 import { useRelationshipAct } from '../../shared/use-relationship-act';
-
-/** Which of the review's two answers was pressed — the one whose button shows the wait. */
-const REVIEW_ANSWER = { GRANT: 'grant', DECLINE: 'decline' } as const;
-
-type ReviewAnswer = (typeof REVIEW_ANSWER)[keyof typeof REVIEW_ANSWER];
 
 /**
  * UC-201 and UC-202 — a firm's waiting request answered (task 119.1; FR-195, FR-196): granted over the entities chosen

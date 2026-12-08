@@ -2424,6 +2424,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/monitor/requests/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remind late companies
+         * @description Each company whose request is selected is told its report is late, with the note if one is given. Only a request past its due date with no report filed, and not reminded in the last 24 hours, may be reminded — all of those selected, or none.
+         */
+        post: operations["MonitorRequestsController_remind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/monitoring-access": {
         parameters: {
             query?: never;
@@ -6529,7 +6549,7 @@ export interface components {
              * @description What kind of notice this is — a key for the client to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /** @description The category’s name in the negotiated language, to show beside the notice. Absent when none is written. */
             categoryName?: string;
             /** @description The notice’s title in the negotiated language. Absent when the category has no in-app wording. */
@@ -6572,7 +6592,7 @@ export interface components {
              * @description The category — a key for the client to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /** @description The category’s name in the negotiated language. Absent when none is written. */
             categoryName?: string;
             /** @description Whether the category may not be switched off — security, account, invoice delivery, payment failure and service restriction notices. A mandatory category is listed on every channel it travels on, switched on. */
@@ -6589,7 +6609,7 @@ export interface components {
              * @description The category — a key for the client to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /**
              * @description The channel it is switched off on.
              * @enum {string}
@@ -6610,7 +6630,7 @@ export interface components {
              * @description The category the link is about — a key to act on, never text to show. Absent when unusable.
              * @enum {string}
              */
-            categoryKey?: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation";
+            categoryKey?: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /** @description The category’s name in the negotiated language. Absent when unusable, or when none is written. */
             categoryName?: string;
             /**
@@ -7387,6 +7407,10 @@ export interface components {
             figuresFrom: "draft" | "filed" | null;
             /** @description The day the report was marked filed, or null. */
             filedOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description When the company was last reminded about this request — epoch milliseconds — or null where it never was. */
+            remindedAt: number | null;
+            /** @description Whether a reminder may be sent now: the request is overdue and was not reminded in the last 24 hours. */
+            remindable: boolean;
         };
         ProgressCountsDto: {
             awaiting_answer: number;
@@ -7475,6 +7499,12 @@ export interface components {
              * @example 2027-04-30
              */
             dueDate: string;
+        };
+        RemindLateClientsRequestDto: {
+            /** @description The overdue requests whose companies are reminded — all of them, or none where one cannot be. */
+            requestIds: string[];
+            /** @description A note every company reminded reads with the reminder; empty or absent for none. */
+            note?: string | null;
         };
         MonitorPersonDto: {
             /** @description The person’s name, or their address where they gave none. */
@@ -8124,7 +8154,7 @@ export interface components {
              * @description The notification category, where the target is a category’s configuration version (task 67.10).
              * @enum {string|null}
              */
-            targetCategory: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | null;
+            targetCategory: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship" | null;
             /**
              * @description The help-centre or plan item, where the target is one of its versions (task 67.5).
              * @example help_article/locking-a-period
@@ -8413,7 +8443,7 @@ export interface components {
              * @description A key for the console to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /** @description Code declares it mandatory: its classification is fixed and it travels by email. */
             mandatory: boolean;
             /** @description A notice sent to an address with a token in its link: it never travels in-app. */
@@ -12582,7 +12612,7 @@ export interface operations {
                 page?: number;
                 /** @description One ordering, `received,<asc|desc>`. Defaults to `received,desc` — newest first. */
                 order?: unknown;
-                /** @description Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request, platform.support_request_copy, advisor.relationship, monitoring.client_invitation. A value outside these, or a field this route does not define, is ignored rather than refused. */
+                /** @description Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request, platform.support_request_copy, advisor.relationship, monitoring.client_invitation, monitoring.relationship. A value outside these, or a field this route does not define, is ignored rather than refused. */
                 filters?: unknown;
             };
             header?: never;
@@ -14926,6 +14956,73 @@ export interface operations {
             };
             /** @description No open request of the organization’s has that id, or the officer is not assigned its company (problem type not-found). */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorRequestsController_remind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemindLateClientsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Each company was reminded. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A note past 500 characters, or a request id that is not one (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No open request of the organization’s has that id, or the officer is not assigned its company (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A request selected is not overdue — its due date is ahead, or the report is filed (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A request selected was reminded in the last 24 hours (problem type rate-limited). */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17709,7 +17806,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The category. */
-                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation";
+                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             };
             cookie?: never;
         };
@@ -17774,7 +17871,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The category. */
-                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation";
+                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             };
             cookie?: never;
         };
@@ -17848,7 +17945,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The category. */
-                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation";
+                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             };
             cookie?: never;
         };

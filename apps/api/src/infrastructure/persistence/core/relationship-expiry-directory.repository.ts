@@ -2,10 +2,13 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 import { RELATIONSHIP_NOTICE } from '@api/contracts/advisor-relationship-notice';
+import { MONITORING_NOTICE } from '@api/contracts/monitoring-notice';
 import { writeOutboxEventOnce } from '@api/infrastructure/outbox/outbox-writer';
 import { RELATIONSHIP_CHANGED } from '@api/modules/core/advisor/constants/advisor.constants';
 import { isToldOfExpiry } from '@api/modules/core/advisor/domain/relationship-notice';
 import { RELATIONSHIP_STATE } from '@api/modules/core/advisor/models/advisor-relationship.model';
+import { MONITORING_CHANGED } from '@api/modules/core/monitor/constants/monitor.constants';
+import { changeOfRelationship } from '@api/modules/core/monitor/domain/request-change';
 import { ORGANIZATION_TYPE, ORG_RELATIONSHIP_KIND } from '@api/modules/core/organization/models/organization.model';
 import type {
   DueExpiringNotice,
@@ -14,6 +17,7 @@ import type {
 } from '@api/modules/core/advisor/interfaces/relationship-expiry-directory.interface';
 import { CORE_DATA_SOURCE } from '../data-source';
 import { returnedRows } from '../returned-rows';
+import { monitoringChangedEvent } from './monitoring-changed-event';
 import { relationshipChangedEvent } from './relationship-changed-event';
 
 /**
@@ -27,7 +31,9 @@ import { relationshipChangedEvent } from './relationship-changed-event';
  *
  * **Its announcements are keyed, `writeOutboxEventOnce`** (task 121.1): an expiry by its relationship, which expires
  * once, and an expiring notice by its relationship, last day and lead time — so the night's job, retried or run by a
- * second replica, writes each once.
+ * second replica, writes each once. **A monitor's expiry is announced too, in its own event** (task 251.1; FR-228
+ * behaviour 2): FR-228's notice to both sides, keyed by its relationship as the advisor's is, and each lead time before
+ * it keyed as the advisor's expiring notice is (FR-219 behaviour 6; §12.5.6's task-251 row (2)).
  */
 @Injectable()
 export class RelationshipExpiryDirectoryRepository implements RelationshipExpiryDirectory {
@@ -90,6 +96,21 @@ export class RelationshipExpiryDirectoryRepository implements RelationshipExpiry
           idempotencyKey: `${RELATIONSHIP_CHANGED}/${relationship.id}/${RELATIONSHIP_NOTICE.EXPIRED}`,
         });
       }
+      for (const relationship of due.filter(
+        (row) => moved.has(row.id) && row.organizationType === ORGANIZATION_TYPE.MONITOR,
+      )) {
+        await writeOutboxEventOnce(runner, {
+          ...monitoringChangedEvent(
+            changeOfRelationship({
+              notice: MONITORING_NOTICE.EXPIRED,
+              relationshipId: relationship.id,
+              monitorOrganizationId: relationship.firmOrganizationId,
+              clientOrganizationId: relationship.clientOrganizationId,
+            }),
+          ),
+          idempotencyKey: `${MONITORING_CHANGED}/${relationship.id}/${MONITORING_NOTICE.EXPIRED}`,
+        });
+      }
       return moved.size;
     });
   }
@@ -100,7 +121,7 @@ export class RelationshipExpiryDirectoryRepository implements RelationshipExpiry
       if (runner === undefined) throw new Error('A transaction ran with no query runner');
       let written = 0;
       for (const { relationship, daysRemaining } of due) {
-        const wrote = await writeOutboxEventOnce(runner, {
+        const wrote = await writeOutboxEventOnce(runner, isToldOfExpiry(relationship) ? {
           ...relationshipChangedEvent({
             relationshipId: relationship.id,
             firmOrganizationId: relationship.firmOrganizationId,
@@ -110,6 +131,17 @@ export class RelationshipExpiryDirectoryRepository implements RelationshipExpiry
             daysRemaining,
           }),
           idempotencyKey: `${RELATIONSHIP_CHANGED}/${relationship.id}/${RELATIONSHIP_NOTICE.EXPIRING}/${relationship.expiresOn.date}/${daysRemaining}`,
+        } : {
+          ...monitoringChangedEvent(
+            changeOfRelationship({
+              notice: MONITORING_NOTICE.EXPIRING,
+              relationshipId: relationship.id,
+              monitorOrganizationId: relationship.firmOrganizationId,
+              clientOrganizationId: relationship.clientOrganizationId,
+              daysRemaining,
+            }),
+          ),
+          idempotencyKey: `${MONITORING_CHANGED}/${relationship.id}/${MONITORING_NOTICE.EXPIRING}/${relationship.expiresOn.date}/${daysRemaining}`,
         });
         if (wrote) written += 1;
       }

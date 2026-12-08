@@ -76,6 +76,14 @@ export const NOTIFICATION_CATEGORY = {
   ADVISOR_RELATIONSHIP: 'advisor.relationship',
   /** A monitor's invitation to register, to an address no organization answered yet (task 245.1; §12.5.6's task-245 row (11)). */
   MONITORING_CLIENT_INVITATION: 'monitoring.client_invitation',
+  /**
+   * FR-228's notices of a monitoring relationship and its report requests (task 251.1; UC-233, UC-235; §12.5.6's
+   * task-251 row (1)): **one category for its twelve notices**, a `notice` param choosing the wording — to the client's
+   * Organization Administrators, or to the monitor's Administrators and the officers its limits let work the client.
+   * **Mandatory, in-app and email**, the advisor's reasoning carried over (FR-203 behaviour 4): nobody may opt out of
+   * being told an outside organization asked to read, or can read, their company's drafts.
+   */
+  MONITORING_RELATIONSHIP: 'monitoring.relationship',
 } as const;
 
 export type NotificationCategoryKey = (typeof NOTIFICATION_CATEGORY)[keyof typeof NOTIFICATION_CATEGORY];
@@ -107,6 +115,8 @@ export const MANDATORY_NOTIFICATION_CATEGORIES: ReadonlySet<NotificationCategory
   NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP,
   // An invitation to register (task 245.1) — transactional, as the organization invitation is.
   NOTIFICATION_CATEGORY.MONITORING_CLIENT_INVITATION,
+  // FR-228 (task 251.1; OQ-13): the advisor's reasoning carried over, so no preference silences it.
+  NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP,
 ]);
 
 /**
@@ -160,6 +170,8 @@ export const CADENCE_OF_CATEGORY: Readonly<Partial<Record<NotificationCategoryKe
   [NOTIFICATION_CATEGORY.REPORT_DEADLINE]: NOTIFICATION_CADENCE.LEAD_TIMES,
   // The expiring notice's two lead times before a grant's last day (182/154); the other seven notices keep none.
   [NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]: NOTIFICATION_CADENCE.LEAD_TIMES,
+  // The expiring notice's lead times before a monitor's last day (FR-219 behaviour 6); its other notices keep none.
+  [NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP]: NOTIFICATION_CADENCE.LEAD_TIMES,
 };
 
 export interface RaiseNotificationCommand {

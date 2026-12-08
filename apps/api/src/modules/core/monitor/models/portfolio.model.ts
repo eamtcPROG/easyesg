@@ -31,6 +31,10 @@ export interface ProgressEntry {
   /** Whether that percent comes from a draft or a filed report; `null` beside no percent's source. */
   readonly figuresFrom: SharedReportState | null;
   readonly filedOn: LegalDate | null;
+  /** When the monitor last reminded the client about this request, or `null` (task 251.2). */
+  readonly remindedAt: Date | null;
+  /** Whether a reminder may be sent now — overdue, and not reminded in the last day (`reminderRefusal`). */
+  readonly remindable: boolean;
 }
 
 export interface ProgressBoard {

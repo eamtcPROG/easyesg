@@ -77,6 +77,7 @@ describe('notification categories as configuration (task 49.1)', () => {
     // unsubscribe let an optional category send email, and by email too since.
     for (const categoryKey of MANDATORY_NOTIFICATION_CATEGORIES) {
       if (categoryKey === NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP) continue;
+      if (categoryKey === NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP) continue;
       expect(ADDRESS_NOTICE_CATEGORIES.has(categoryKey)).toBe(true);
       expect(catalog.behaviourOf({ categoryKey })).toEqual({
         channels: ['email'],
@@ -84,6 +85,12 @@ describe('notification categories as configuration (task 49.1)', () => {
       });
     }
     expect(catalog.behaviourOf({ categoryKey: NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP })).toEqual({
+      channels: ['in_app', 'email'],
+      classification: 'transactional',
+      leadTimesDays: [14, 1],
+    });
+    // FR-228's notices (task 251.1), in-app and by email, with the lead times of a grant's expiry (FR-219 behaviour 6).
+    expect(catalog.behaviourOf({ categoryKey: NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP })).toEqual({
       channels: ['in_app', 'email'],
       classification: 'transactional',
       leadTimesDays: [14, 1],

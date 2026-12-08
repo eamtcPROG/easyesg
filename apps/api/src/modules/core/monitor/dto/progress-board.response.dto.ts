@@ -31,12 +31,24 @@ export class ProgressEntryDto {
   @ApiProperty({ type: LegalDateDto, nullable: true, description: 'The day the report was marked filed, or null.' })
   filedOn: LegalDateDto | null;
 
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    description: 'When the company was last reminded about this request — epoch milliseconds — or null where it never was.',
+  })
+  remindedAt: number | null;
+
+  @ApiProperty({ description: 'Whether a reminder may be sent now: the request is overdue and was not reminded in the last 24 hours.' })
+  remindable: boolean;
+
   constructor(entry: ProgressEntry) {
     this.request = new ReportRequestResponseDto(entry.request);
     this.state = entry.state;
     this.completionPercent = entry.completionPercent;
     this.figuresFrom = entry.figuresFrom;
     this.filedOn = entry.filedOn === null ? null : { ...entry.filedOn };
+    this.remindedAt = entry.remindedAt?.getTime() ?? null;
+    this.remindable = entry.remindable;
   }
 }
 

@@ -182,6 +182,16 @@ describe('notification preferences (UC-168, FR-163)', () => {
         mandatory: true,
         channels: [{ channel: 'email', enabled: true }],
       },
+      // FR-228's notices of a monitoring relationship (task 251.1): transactional, in-app and by email — locked.
+      {
+        categoryKey: 'monitoring.relationship',
+        categoryName: 'Organizații de monitorizare',
+        mandatory: true,
+        channels: [
+          { channel: 'in_app', enabled: true },
+          { channel: 'email', enabled: true },
+        ],
+      },
     ]);
   });
 

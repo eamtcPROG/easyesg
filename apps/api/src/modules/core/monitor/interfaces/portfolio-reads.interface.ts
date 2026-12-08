@@ -11,6 +11,9 @@ export interface PortfolioReads {
   /** Each request's progress row the copy holds, by request. */
   progress(): Promise<ReadonlyMap<string, SharedReport>>;
 
+  /** When each request was last reminded, by request — the monitor's own record (task 251.2). */
+  reminders(): Promise<ReadonlyMap<string, Date>>;
+
   /** The figures the copy holds for these requests. */
   figures(input: { readonly requestIds: readonly string[] }): Promise<readonly { readonly requestId: string; readonly figure: SharedFigure }[]>;
 

@@ -1,6 +1,6 @@
 import type { NotificationCadences } from '@api/contracts/notification-cadence.port';
 import { NOTIFICATION_CATEGORY, type NotificationPort, type RaiseNotificationCommand } from '@api/contracts/notification.port';
-import { outstandingReportSubject, reportDeadlineSubject } from '@api/contracts/report-notices';
+import { REPORT_DEADLINE_SOURCE, REPORT_DEADLINE_STARTED, outstandingReportSubject, reportDeadlineSubject } from '@api/contracts/report-notices';
 import type { TenantWork } from '@api/contracts/tenant-work.port';
 import type { LegalDate } from '@api/contracts/types/time';
 import { dueNoticeChecks } from '../domain/notice-days';
@@ -8,9 +8,6 @@ import { hasStarted, isReadyToFile, outstandingByModule } from '../domain/report
 import type { NoticePeriod, NoticePeriods } from '../interfaces/notice-periods.interface';
 import type { RollUp } from '../models/roll-up.model';
 import type { RunValidation } from './run-validation.use-case';
-
-/** The deadline notice's `started` select: a one-word value, as every select the catalogues word is. */
-const STARTED = { YES: 'yes', NO: 'no' } as const;
 
 /**
  * One period's check — UC-169 and UC-170 (task 51.2; FR-164, FR-165, FR-167; `architecture.md` §12.5.6's task-51.2 row).
@@ -140,8 +137,11 @@ export class CheckReportNotices {
         // The due date is a legal date (NFR-34), written in each reader's language at render — never an instant.
         dueDate: { calendarDate: input.dueDate.date },
         daysRemaining: input.leadTime,
-        started: started ? STARTED.YES : STARTED.NO,
+        started: started ? REPORT_DEADLINE_STARTED.YES : REPORT_DEADLINE_STARTED.NO,
         outstanding: rollUp?.report.outstanding ?? 0,
+        // The period's own due date; a monitor's is task 251.1's, worded through the same select.
+        source: REPORT_DEADLINE_SOURCE.OWN,
+        monitorName: '',
       },
     };
   }

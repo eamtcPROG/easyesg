@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { requestContext } from '@api/infrastructure/persistence/request-context';
+import type { EndMonitorRelationshipCommand } from '../use-cases/end-monitor-relationship.use-case';
 import type { MonitorRelationship, MonitorRequestOutcome, OfficerLimit } from '../models/monitor-relationship.model';
 import { EndMonitorRelationship } from '../use-cases/end-monitor-relationship.use-case';
 import { ListOfficerLimits } from '../use-cases/list-officer-limits.use-case';
@@ -28,8 +29,10 @@ export class MonitorService {
     return this.requestAccess.execute({ ...input, locale: context.locale });
   }
 
-  end(input: { readonly relationshipId: string }): Promise<MonitorRelationship> {
-    return this.endRelationship.execute(input);
+  end(input: Omit<EndMonitorRelationshipCommand, 'accountId'>): Promise<MonitorRelationship> {
+    const context = requestContext();
+    if (context?.actorId === undefined) throw new Error('A monitor relationship was ended without a resolved member.');
+    return this.endRelationship.execute({ ...input, accountId: context.actorId });
   }
 
   roster(): Promise<readonly MonitorRelationship[]> {

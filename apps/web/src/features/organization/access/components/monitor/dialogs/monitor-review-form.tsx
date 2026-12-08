@@ -12,15 +12,11 @@ import { NOTICE_REGION } from '../../../tools/access-state';
 import { DECLINE_REASON_MAX_LENGTH } from '../../../tools/advisor-access';
 import { monitoringGrantRequest } from '../../../tools/monitoring-access';
 import { AccessDialog } from '../../shared/access-dialog';
+import { REVIEW_ANSWER, type ReviewAnswer } from '../../shared/review-answer';
 import { useAccess } from '../../shared/access-context';
 import { useRelationshipAct } from '../../shared/use-relationship-act';
 import { MONITOR_ACCESS_MESSAGES } from '../shared/monitor-access-messages';
 import styles from '../../styles/access.module.css';
-
-/** Which of the review's two answers was pressed — the one whose button shows the wait. */
-const REVIEW_ANSWER = { GRANT: 'grant', DECLINE: 'decline' } as const;
-
-type ReviewAnswer = (typeof REVIEW_ANSWER)[keyof typeof REVIEW_ANSWER];
 
 interface MonitorReviewFields {
   lastDay: string;

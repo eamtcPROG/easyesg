@@ -8,6 +8,7 @@ import {
   type ProgressState,
 } from '../models/portfolio.model';
 import type { ReportRequest } from '../models/report-request.model';
+import { reminderRefusal } from './reminder';
 import { SHARED_REPORT_STATE, type SharedReport } from '../models/shared-copy.model';
 
 /**
@@ -17,23 +18,30 @@ import { SHARED_REPORT_STATE, type SharedReport } from '../models/shared-copy.mo
  * (OQ-12). Then *awaiting answer* where no report is named, *filed* where the progress row says so, *in progress* where
  * its completion is under way — complete but not filed included, the report not being in — and *not started* otherwise,
  * which covers a naming whose progress row the worker has not written yet (NFR-111's seconds). The percentage is the
- * progress row's wherever one is held, marked with the state of the report it comes from.
+ * progress row's wherever one is held, marked with the state of the report it comes from. Since task 251.2, when the
+ * client was last reminded and whether it may be reminded now (`reminderRefusal`).
  */
 export const progressOf = (input: {
   readonly request: ReportRequest;
   readonly shared: SharedReport | null;
   readonly now: Date;
+  /** When the request was last reminded; none where omitted. */
+  readonly remindedAt?: Date | null;
 }): ProgressEntry => {
   const { request, now } = input;
+  const remindedAt = input.remindedAt ?? null;
   // A copy outliving its naming for the seconds the worker takes to remove it says nothing about this request.
   const shared = request.named === null ? null : input.shared;
   const filed = shared?.state === SHARED_REPORT_STATE.FILED;
+  const state = stateOf({ request, shared, filed, now });
   return {
     request,
-    state: stateOf({ request, shared, filed, now }),
+    state,
     completionPercent: shared?.completionPercent ?? null,
     figuresFrom: shared === null || shared.completionPercent === null ? null : shared.state,
     filedOn: shared?.filedOn ?? null,
+    remindedAt,
+    remindable: reminderRefusal({ state, remindedAt, now }) === null,
   };
 };
 

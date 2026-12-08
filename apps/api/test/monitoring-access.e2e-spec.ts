@@ -10,7 +10,8 @@ import { RelationshipExpiryDirectoryRepository } from '../src/infrastructure/per
 import { configureHttpApp } from '../src/main.http';
 import { ExpireRelationships } from '../src/modules/core/advisor/use-cases/expire-relationships.use-case';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { MONITOR_SHARED_COPY_STALE } from '../src/modules/core/monitor/constants/monitor.constants';
+import { MONITORING_NOTICE } from '../src/contracts/monitoring-notice';
+import { MONITORING_CHANGED, MONITOR_SHARED_COPY_STALE } from '../src/modules/core/monitor/constants/monitor.constants';
 import { asOrganization, connectAs, deleteMonitorEventsOf } from './support/database';
 import { openReport } from './support/opened-report';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
@@ -311,7 +312,7 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
   });
 
   describe('the expiry (FR-219 behaviour 5)', () => {
-    it('is the night’s, with no human act, and tells nobody before task 251.1 (AC-4)', async () => {
+    it('is the night’s, with no human act, and announced as FR-228’s notice (AC-4; task 251.1)', async () => {
       // The monitor may ask again: the throttle's day is measured from its latest request, so start it a day back.
       await asOrganization(owner, monitorId, (run) =>
         run(`UPDATE core.org_relationship SET created_at = created_at - interval '48 hours' WHERE organization_id = $1`, [monitorId]),
@@ -337,13 +338,21 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
         run(`SELECT state FROM core.org_relationship WHERE id = $1`, [relationshipId]),
       ) as { state: string }[];
       expect(row.state).toBe('expired');
-      // Nobody is told. What the outbox holds naming the relationship is the shared copy's stale mark alone — the grant's
-      // and the expiry's, each its own transaction — which tells nobody and removes what the expiry ended (task 249).
-      const written = await owner.query<{ event_type: string }[]>(
-        `SELECT event_type FROM audit.outbox_event WHERE payload::text LIKE '%' || $1 || '%'`,
+      // FR-228's events (task 251.1): the request, the grant and the expiry, each on its own transaction beside the shared
+      // copy's stale mark, which removes what the expiry ended (task 249). No expiring notice is written: a last day already
+      // past is told by the expiry alone, the lead times before it (FR-219 behaviour 6) being `ExpireRelationships`' spec's.
+      const written = await owner.query<{ event_type: string; notice: string | null }[]>(
+        `SELECT event_type, payload->>'notice' AS notice FROM audit.outbox_event
+          WHERE payload::text LIKE '%' || $1 || '%' ORDER BY event_type, payload->>'notice'`,
         [relationshipId],
       );
-      expect(written.map((event) => event.event_type)).toEqual([MONITOR_SHARED_COPY_STALE, MONITOR_SHARED_COPY_STALE]);
+      expect(written).toEqual([
+        { event_type: MONITORING_CHANGED, notice: MONITORING_NOTICE.ACCESS_REQUESTED },
+        { event_type: MONITORING_CHANGED, notice: MONITORING_NOTICE.EXPIRED },
+        { event_type: MONITORING_CHANGED, notice: MONITORING_NOTICE.GRANTED },
+        { event_type: MONITOR_SHARED_COPY_STALE, notice: null },
+        { event_type: MONITOR_SHARED_COPY_STALE, notice: null },
+      ]);
     });
   });
 

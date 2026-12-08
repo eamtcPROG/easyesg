@@ -67,6 +67,8 @@ import { REPORT_DELETION_STORE, type ReportDeletionStore } from './interfaces/re
 import { ReportFilingController } from './controllers/report-filing.controller';
 import { REPORT_FILING_STORE, type ReportFilingStore } from './interfaces/report-filing-store.interface';
 import { ReportFilingStoreRepository } from '@api/infrastructure/persistence/core/report-filing-store.repository';
+import { FilingAnnouncementsRepository } from '@api/infrastructure/persistence/core/filing-announcements.repository';
+import { FILING_ANNOUNCEMENTS, type FilingAnnouncements } from './interfaces/filing-announcements.interface';
 import { ReportDeletionStoreRepository } from '@api/infrastructure/persistence/core/report-deletion-store.repository';
 import { WizardService } from './services/wizard.service';
 import { CreateReport } from './use-cases/create-report.use-case';
@@ -227,10 +229,12 @@ const httpProviders: Provider[] = [
   ReportService,
   // FR-41's filed mark (task 47.5): its own port beside the report store, and its two use cases.
   { provide: REPORT_FILING_STORE, useClass: ReportFilingStoreRepository },
+  { provide: FILING_ANNOUNCEMENTS, useClass: FilingAnnouncementsRepository },
   {
     provide: MarkReportFiled,
-    inject: [REPORT_STORE, REPORT_FILING_STORE],
-    useFactory: (reports: ReportStore, filing: ReportFilingStore) => new MarkReportFiled(reports, filing),
+    inject: [REPORT_STORE, REPORT_FILING_STORE, FILING_ANNOUNCEMENTS],
+    useFactory: (reports: ReportStore, filing: ReportFilingStore, announcements: FilingAnnouncements) =>
+      new MarkReportFiled(reports, filing, announcements),
   },
   {
     provide: WithdrawReportFiling,

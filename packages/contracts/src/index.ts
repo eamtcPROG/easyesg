@@ -345,6 +345,8 @@ export type ReportWatcher = components['schemas']['ReportWatcherDto'];
 export type ProgressBoard = components['schemas']['ProgressBoardResponseDto'];
 export type ProgressEntry = components['schemas']['ProgressEntryDto'];
 export type ProgressCounts = components['schemas']['ProgressCountsDto'];
+// The reminder to late clients S-47 sends (task 251.2; FR-228).
+export type RemindLateClientsRequest = components['schemas']['RemindLateClientsRequestDto'];
 export type CombinedFigures = components['schemas']['CombinedFiguresResponseDto'];
 export type FigureColumn = components['schemas']['FigureColumnDto'];
 export type FigureRow = components['schemas']['FigureRowDto'];

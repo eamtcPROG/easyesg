@@ -56,3 +56,24 @@ export const MONITOR_SHARED_COPY_CHECK_SLOT = { at: '02:30', timezone: MONITOR_D
  * a minute, six times NFR-111's 10 s, so a copy the check finds behind its source is one the worker has not followed.
  */
 export const SHARED_COPY_IN_FLIGHT_MS = 60_000;
+
+/**
+ * A change FR-228 tells (task 251.1; §12.5.6's task-251 row (1), (2)): an act on a monitoring relationship or a report
+ * request, written on the act's own transaction — or the night's expiry, or a filing — for the worker to tell each side
+ * bound to itself. Its payload is `MonitoringChange`; its job id, the row's key, keeps a redelivery from telling twice.
+ */
+export const MONITORING_CHANGED = 'monitor.monitoring_changed';
+
+/**
+ * The day's sweep of every open request's due date (task 251.1; FR-228 behaviour 3; row (3)), at the deadline notices'
+ * own hour, so a monitor's due date is told when a period's is.
+ */
+export const MONITOR_REQUEST_DEADLINE_SWEEP = 'monitor.request_deadline_sweep';
+
+export const MONITOR_REQUEST_DEADLINE_SLOT = { at: '07:00', timezone: MONITOR_DAY_TIMEZONE } as const;
+
+/** How long after a reminder another about the same request is refused (task 251.2; OQ-13; row (4)): a day. */
+export const MONITOR_REMINDER_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+/** The longest note a reminder carries (row (4)), task 50.3's bound and task 67.9's precedent. */
+export const MONITOR_REMINDER_NOTE_MAX = 500;

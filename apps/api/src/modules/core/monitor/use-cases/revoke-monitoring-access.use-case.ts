@@ -1,5 +1,7 @@
 import { RELATIONSHIP_ACT } from '@api/modules/core/advisor/domain/relationship-transition';
+import { MONITORING_NOTICE } from '@api/contracts/monitoring-notice';
 import type { MonitoringAccessStore } from '../interfaces/monitoring-access-store.interface';
+import type { MonitoringAnnouncements } from '../interfaces/monitoring-announcements.interface';
 import type { MonitoringAccess } from '../models/monitoring-access.model';
 import { actOnMonitoring } from './act-on-monitoring';
 
@@ -15,11 +17,16 @@ export interface RevokeMonitoringAccessCommand {
  * Removing the monitor's shared figures is task 249's, there being none before it.
  */
 export class RevokeMonitoringAccess {
-  constructor(private readonly store: MonitoringAccessStore) {}
+  constructor(
+    private readonly store: MonitoringAccessStore,
+    private readonly announcements: MonitoringAnnouncements,
+  ) {}
 
   execute(command: RevokeMonitoringAccessCommand): Promise<MonitoringAccess> {
     return actOnMonitoring({
       store: this.store,
+      announcements: this.announcements,
+      notice: MONITORING_NOTICE.REVOKED,
       relationshipId: command.relationshipId,
       organizationId: command.organizationId,
       act: RELATIONSHIP_ACT.REVOKE,

@@ -46,6 +46,8 @@ export const NOTIFICATION_CATEGORY = {
   ADVISOR_RELATIONSHIP: 'advisor.relationship',
   /** A monitor's invitation to register, mailed to an address no organization answered yet (task 245.1). */
   MONITORING_CLIENT_INVITATION: 'monitoring.client_invitation',
+  /** FR-228's notices of a monitoring relationship and its report requests, to either side (task 251.1). */
+  MONITORING_RELATIONSHIP: 'monitoring.relationship',
 } as const;
 
 export type NotificationCategoryKey = (typeof NOTIFICATION_CATEGORY)[keyof typeof NOTIFICATION_CATEGORY];

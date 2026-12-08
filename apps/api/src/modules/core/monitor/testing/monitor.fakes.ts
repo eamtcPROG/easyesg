@@ -6,6 +6,7 @@ import type { MonitorClientInvited } from '../constants/monitor.constants';
 import type { MonitorInvitations } from '../interfaces/monitor-invitations.interface';
 import type { MonitorReads } from '../interfaces/monitor-reads.interface';
 import type { MonitoringAccessStore } from '../interfaces/monitoring-access-store.interface';
+import type { MonitoringAnnouncements, MonitoringChange } from '../interfaces/monitoring-announcements.interface';
 import type { MonitorRelationshipStore } from '../interfaces/monitor-relationship-store.interface';
 import type { MonitorRequestLimits } from '../interfaces/monitor-request-limits.interface';
 import type { MonitorClientKey, MonitorRequestStore } from '../interfaces/monitor-request-store.interface';
@@ -380,5 +381,15 @@ export class FakeClientReportRequestStore implements ClientReportRequestStore {
     return Promise.resolve(
       this.rows.filter((row) => row.named?.reportId === input.reportId && row.withdrawnAt === null),
     );
+  }
+}
+
+/** Records each change announced — what the outbox row would carry (task 251.1). */
+export class FakeMonitoringAnnouncements implements MonitoringAnnouncements {
+  readonly changes: MonitoringChange[] = [];
+
+  announce(change: MonitoringChange): Promise<void> {
+    this.changes.push(change);
+    return Promise.resolve();
   }
 }

@@ -20,6 +20,8 @@ const entry = (overrides: Partial<ProgressEntry> = {}): ProgressEntry => ({
   completionPercent: 62,
   figuresFrom: 'draft',
   filedOn: null,
+  remindedAt: null,
+  remindable: false,
   ...overrides,
 });
 

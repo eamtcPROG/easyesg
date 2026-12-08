@@ -1,3 +1,4 @@
+import { MONITORING_NOTICE } from '@api/contracts/monitoring-notice';
 import { RELATIONSHIP_STATE } from '@api/modules/core/advisor/models/advisor-relationship.model';
 import { REPORT_SCOPE } from '@api/modules/core/disclosure/models/report.model';
 import { FakeOrganizationStore, anOrganization } from '@api/modules/core/organization/testing/organization.fakes';
@@ -11,6 +12,7 @@ import {
 } from '../errors/monitor.errors';
 import {
   FakeMonitorRelationshipStore,
+  FakeMonitoringAnnouncements,
   FakeOfficerLimitStore,
   FakeReportRequestStore,
   MONITOR_ID,
@@ -27,6 +29,7 @@ const active = (id: string, clientOrganizationId: string) =>
 
 const build = (input: { store?: FakeReportRequestStore; limits?: Map<string, readonly string[]>; monitor?: boolean } = {}) => {
   const store = input.store ?? new FakeReportRequestStore();
+  const announcements = new FakeMonitoringAnnouncements();
   const ask = new AskForReport(
     new FakeOrganizationStore(anOrganization({ id: MONITOR_ID, type: input.monitor === false ? 'direct_sme' : 'monitor' })),
     new FakeOfficerLimitStore({}, input.limits ?? new Map<string, readonly string[]>()),
@@ -43,8 +46,9 @@ const build = (input: { store?: FakeReportRequestStore; limits?: Map<string, rea
     ]),
     store,
     () => NOW,
+    announcements,
   );
-  return { ask, store };
+  return { ask, store, announcements };
 };
 
 const administrator = { accountId: 'admin', role: MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR };
@@ -55,6 +59,21 @@ describe('AskForReport (UC-225; FR-221)', () => {
     const created = await ask.execute({ ...administrator, relationshipIds: ['a', 'b', 'a'], terms });
     expect(created.map((request) => request.clientOrganizationId)).toEqual(['client-a', 'client-b']);
     expect(store.rows).toHaveLength(2);
+  });
+
+  it('tells each client asked, once per request, and nobody of a refused ask (task 251.1; FR-228 AC-2)', async () => {
+    const { ask, announcements } = build();
+    await ask.execute({ ...administrator, relationshipIds: ['a', 'b'], terms });
+    expect(announcements.changes.map((change) => [change.notice, change.clientOrganizationId])).toEqual([
+      [MONITORING_NOTICE.REPORT_REQUESTED, 'client-a'],
+      [MONITORING_NOTICE.REPORT_REQUESTED, 'client-b'],
+    ]);
+
+    const refused = build({ store: new FakeReportRequestStore([aReportRequest({ relationshipId: 'b' })]) });
+    await expect(refused.ask.execute({ ...administrator, relationshipIds: ['a', 'b'], terms })).rejects.toBeInstanceOf(
+      ReportRequestOpenError,
+    );
+    expect(refused.announcements.changes).toEqual([]);
   });
 
   it('refuses the whole ask where one client already has that year open (row (b))', async () => {

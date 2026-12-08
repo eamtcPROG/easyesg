@@ -18,7 +18,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **What is decided that looked open.** The default figure columns are a **recorded assumption** from conversations with prospective banks, to be revisited when a bank confirms (OQ-11, closed 17 Nov 2026). The privacy notice's new wording is drafted as provisional by task 246, and monitoring access may be built and tested but is not enabled for real clients until counsel has checked the text (`design_spec.md` OQ-29, closed 17 Nov 2026).
 
-**What is not decided**, and is recorded rather than assumed: the read-only role's reach (OQ-10), closed 8 Dec 2026 by task 248, what a request shows before it is answered (OQ-12), the notice and reminder details (OQ-13), closed 7 Dec 2026 by task 245, how adding a client identifies it (OQ-15), that a monitor holds no reports of its own (OQ-16) and which acts an officer holds (OQ-17), all in `functional_requirements.md` §10; the copy's lag (`non_functional_requirements.md` OQ-18); the named-report bound's enforcement (`architecture.md` OQ-62), closed 8 Dec 2026 by task 248; and the screens (`design_spec.md` OQ-28). The blocks cite them where they bite. **Selling the capability** — a monitoring plan and a client quota — is deferred to billing and has no requirement (`use_cases.md` §7.1; OQ-14).
+**What is not decided**, and is recorded rather than assumed: the read-only role's reach (OQ-10), closed 8 Dec 2026 by task 248, what a request shows before it is answered (OQ-12), the notice and reminder details (OQ-13), closed 8 Dec 2026 by task 251, how adding a client identifies it (OQ-15), that a monitor holds no reports of its own (OQ-16) and which acts an officer holds (OQ-17), the last three closed 7 Dec 2026 by task 245, all in `functional_requirements.md` §10; the copy's lag (`non_functional_requirements.md` OQ-18); the named-report bound's enforcement (`architecture.md` OQ-62), closed 8 Dec 2026 by task 248; and the screens (`design_spec.md` OQ-28). The blocks cite them where they bite. **Selling the capability** — a monitoring plan and a client quota — is deferred to billing and has no requirement (`use_cases.md` §7.1; OQ-14).
 
 ## 1. Monitoring domain (index §3.35)
 
@@ -97,7 +97,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-215 — Add a client and request access
 
-**Status.** Partial — delivered 245.1 (the request by name and address, the waiting request, its binding and the invitation), 245.3 (S-45) · remaining 251.1 (AC-3's notice to the company's Organization Administrator)
+**Status.** Built — delivered 245.1 (the request by name and address, the waiting request, its binding and the invitation), 245.3 (S-45), 251.1 (AC-3: the request told to the company's Organization Administrators, at once or when a waiting request binds)
 
 **Obligation.** The system shall allow a monitoring organization to add a client company by its easyESG organization name and an Organization Administrator's email *(amended 7 Dec 2026, OQ-15: the IDNO no longer identifies)*, creating a relationship in a pending state that confers no access to any of the client's data, notifying the company's Organization Administrator if the company is on the platform and otherwise inviting it by email to register, the request waiting until the organization exists.
 
@@ -173,7 +173,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-217 — End a relationship from the monitor's side
 
-**Status.** Partial — delivered 245.1 (`POST /monitor/clients/{id}/end`), 245.3 (S-44's ⋯) · remaining 251.1 (AC-4's notice to the client)
+**Status.** Built — delivered 245.1 (`POST /monitor/clients/{id}/end`), 245.3 (S-44's ⋯), 251.1 (AC-4: the ending told to the client's Organization Administrators and the monitor's other people)
 
 **Obligation.** The system shall allow a Monitoring Organization Administrator to end a client relationship, or withdraw a request not yet answered, without requiring an action by the client, removing the monitor's shared figures for that client and telling the client's Organization Administrators.
 
@@ -198,7 +198,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 - **AC-1** Given an active relationship, when the Administrator ends it, then it terminates with no action by the client. *(source: FR text; UC-220 step 2)*
 - **AC-2** Given an ended relationship, then no user of the monitor can open the client's report and the monitor's figures for it are gone. *(source: UC-220 step 3; D-18)*
 - **AC-3** Given a pending relationship, when the Administrator ends it, then the request is withdrawn and takes the state `ended`. *(source: UC-220 precondition; FR-194)*
-- **AC-4** Given an engagement the monitor ended, then the client's Organization Administrators are notified. *(source: UC-220 rule)* Unmet until 251.1.
+- **AC-4** Given an engagement the monitor ended, then the client's Organization Administrators are notified. *(source: UC-220 rule)*
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-220 · monitoring row (6)
@@ -206,7 +206,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-218 — Grant or decline a monitoring access request
 
-**Status.** Partial — delivered 246.1 (`POST /monitoring-access/{id}/grant` and `/decline`: read-only, no entity scope, an optional last day, a decline kept with its reason), 246.2 (S-16's review dialogue) · remaining 248.1 (AC-6: read-only is enforced where an officer enters, and nothing enters before it)
+**Status.** Built — delivered 246.1 (`POST /monitoring-access/{id}/grant` and `/decline`: read-only, no entity scope, an optional last day, a decline kept with its reason), 246.2 (S-16's review dialogue) , 248.1 (AC-6: read-only enforced where an officer enters, `READ ONLY` transactions)
 
 **Obligation.** The system shall allow an Organization Administrator to grant a pending monitoring request as read-only access to the report the client names, with an optional end date, or to decline it with an optional reason, recording the declined request rather than deleting it.
 
@@ -245,7 +245,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-219 — Revoke monitoring access, or let it expire
 
-**Status.** Partial — delivered 246.1 (`POST /monitoring-access/{id}/revoke`; AC-4's expiry by the advisor's night job), 246.2 (S-16's consequence dialogue), 248.1 (AC-1, AC-5: the refusal at the monitor's next request, `monitoring-access-refused`), 248.2 (AC-2: S-37's landing, `via=monitor`), 249.2 (AC-3: the shared figures removed at the revocation) · remaining 251.1 (the notices)
+**Status.** Built — delivered 246.1 (`POST /monitoring-access/{id}/revoke`; AC-4's expiry by the advisor's night job), 246.2 (S-16's consequence dialogue), 248.1 (AC-1, AC-5: the refusal at the monitor's next request, `monitoring-access-refused`), 248.2 (AC-2: S-37's landing, `via=monitor`), 249.2 (AC-3: the shared figures removed at the revocation), 251.1 (behaviour 6: the revocation, the expiry and the lead times before it told to both sides)
 
 **Obligation.** The system shall allow an Organization Administrator to revoke an active monitoring relationship at any time with immediate effect, withdrawing access at the monitor's next request, terminating any officer session then inside at its next action and removing the monitor's shared figures for the client; and shall end the relationship automatically on its end date.
 
@@ -280,7 +280,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-220 — Monitoring access beside members and advisors, and who opened a report
 
-**Status.** Partial — delivered 246.1 (`GET /monitoring-access`, `GET /monitoring-access/openings` over `audit.monitor_report_opening`), 246.2 (S-16's *Monitoring access* region, AC-3), 247.2 (AC-1's named report, each open request with what answers it), 248.1 (AC-2: the opening written at the entry)
+**Status.** Built — delivered 246.1 (`GET /monitoring-access`, `GET /monitoring-access/openings` over `audit.monitor_report_opening`), 246.2 (S-16's *Monitoring access* region, AC-3), 247.2 (AC-1's named report, each open request with what answers it), 248.1 (AC-2: the opening written at the entry)
 
 **Obligation.** The system shall present to the Organization Administrator, in one place, direct members, advisor organizations and monitoring organizations holding access — each monitor with the report it may read, its end date and the officers currently able to open it — and the record of every opening of the organization's report by an officer.
 
@@ -311,7 +311,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-221 — Ask for a report; change or withdraw the request
 
-**Status.** Partial — delivered 247.1 (`POST /monitor/requests`, its change and withdrawal over `core.monitor_report_request`), 247.2 (S-46), 249.2 (AC-3: the shared figures removed on withdrawal) · remaining 251.1 (AC-2: the notices to the client)
+**Status.** Built — delivered 247.1 (`POST /monitor/requests`, its change and withdrawal over `core.monitor_report_request`), 247.2 (S-46), 249.2 (AC-3: the shared figures removed on withdrawal), 251.1 (AC-2: the ask, change and withdrawal told to the client)
 
 **Obligation.** The system shall allow a Monitoring Organization Administrator to ask one or many clients for a report by year, scope (Basic or Comprehensive) and due date, recording one request per client, and to change or withdraw a request.
 
@@ -337,7 +337,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **Acceptance criteria.**
 - **AC-1** Given three selected clients, when the Administrator asks for a report of 2026 at Basic scope due on a date, then three requests exist, one per client. *(source: FR text; UC-225)*
-- **AC-2** Given a request, when it is changed, then the client's Administrator is told. *(source: UC-226 step 2)* Unmet until 251.1.
+- **AC-2** Given a request, when it is changed, then the client's Administrator is told. *(source: UC-226 step 2)*
 - **AC-3** Given a withdrawn request, then the figures shared against it are removed from the monitor's copy. *(source: UC-226 step 3; D-18)*
 - **AC-4** Given a request for a year, then it exposes no other year. *(source: monitoring row (8); D-17)*
 - **AC-5** Given a request answered by a Basic report, when its scope is changed to Comprehensive, then the report is no longer named. *(source: OQ-12; task-247 row (2))*
@@ -349,7 +349,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-222 — Answer a request by naming a report
 
-**Status.** Partial — delivered 247.1 (`PUT`/`DELETE /monitoring-access/requests/{id}/named-report`, the match and the un-naming by trigger, `GET /reports/{id}/monitoring`), 247.2 (S-16's naming, S-07's notice, AC-3), 248.1 (AC-1, AC-2: the monitor's read-only entry, bounded by the named report), 249.1, 249.2 (AC-4: the shared figures written at a naming and removed at an un-naming)
+**Status.** Built — delivered 247.1 (`PUT`/`DELETE /monitoring-access/requests/{id}/named-report`, the match and the un-naming by trigger, `GET /reports/{id}/monitoring`), 247.2 (S-16's naming, S-07's notice, AC-3), 248.1 (AC-1, AC-2: the monitor's read-only entry, bounded by the named report), 249.1, 249.2 (AC-4: the shared figures written at a naming and removed at an un-naming)
 
 **Obligation.** The system shall allow a client's Organization Administrator to answer a report request by naming one report, which is all the monitor may read for that request and from which its shared figures are written, and shall say on that report's screen, while the monitor has access, that the named organization can see the report as it is filled in.
 
@@ -545,28 +545,30 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-228 — Reminders and notices to both sides
 
-**Status.** Not started — delivered none · remaining 251.1, 251.2
+**Status.** Built — delivered 251.1 (`monitoring.relationship`, one mandatory category, each side told bound to itself, an ending and an expiry told to both and an expiring grant at the category's lead times, the monitor through its Administrators and admitted officers; `monitor.request_deadline_sweep` raising the deadline category at a monitor's due date, withdrawn at a withdrawal, a filing or the end of access; AC-2 … AC-5), 251.2 (`POST /monitor/requests/reminders` and S-47's *Send a reminder*, every member's within their reach, over overdue requests, once in 24 hours, with an optional note; AC-1)
 
-**Obligation.** The system shall allow the Administrator to send a reminder to late clients, and shall notify the client's Organization Administrator of an access request and of a report request or its change or withdrawal, and the monitoring organization of each outcome, of the naming of a report and of its filing, the existing deadline notices also serving a monitor's due date, on the common notification mechanism.
+**Obligation.** The system shall allow the Administrator, and an officer within their assigned clients (OQ-17), to send a reminder to late clients, and shall notify the client's Organization Administrator of an access request and of a report request or its change or withdrawal, and the monitoring organization of each outcome, of the naming of a report and of its filing, the existing deadline notices also serving a monitor's due date, on the common notification mechanism.
 
 | | |
 |---|---|
-| **Actors** | The Administrator sends a reminder. SYS raises the notices. The client's Administrators and the monitor receive them. |
+| **Actors** | The Administrator, or an officer for their assigned clients, sends a reminder. SYS raises the notices. The client's Administrators and the monitor receive them. |
 | **Traces** | UC-233, UC-235 (UC-168, UC-170, UC-172, UC-173, UC-175, UC-211, UC-228) · FR-157, FR-160 … FR-163, FR-165, FR-203, FR-215, FR-218 … FR-222 · monitoring row (14) · `actors.md` MO |
 | **Surfaces** | The notification centre and email; the reminder action on the board. · S-26 · S-47 |
 
 **Preconditions.** A relationship or request changes state, a due date approaches or a named report is filed (UC-235); a client is late against a request (UC-233).
 
 **Behaviour.**
-1. The Administrator selects late clients and sends a reminder; each is told (UC-233).
-2. The client's Administrator is told of an access request and of a report request, change or withdrawal; the monitor of a grant, decline, revocation, ending or expiry, of the naming of a report and of its filing (UC-235 steps 1, 2).
-3. **The existing deadline notices serve a monitor's due date** (step 3; monitoring row (14)). What is **not decided** (OQ-13): how a request's due date reaches FR-165's schedule; a reminder's recipients and throttle; and the category's classification. The reasoning that a person may not opt out of being told an outside organization asked to read their drafts is the advisor notices' (FR-203 beh. 4); it is carried over as an assumption (OQ-13).
-4. The notices run on the common mechanism and are authored in the three locales, not machine-translated (FR-157).
+1. The Administrator, or an officer among their assigned clients (OQ-17), selects late clients and sends a reminder; each is told (UC-233).
+2. The client's Administrator is told of an access request and of a report request, change or withdrawal; the monitor of a grant, decline, revocation, ending or expiry, of the naming of a report and of its filing (UC-235 steps 1, 2). **An ending, an expiry and the lead times before an expiry are told to both sides** (FR-217 beh. 5, FR-219 beh. 6), the lead times held in the category's configuration.
+3. **The existing deadline notices serve a monitor's due date** (step 3; monitoring row (14)): the daily deadline sweep also reads each open report request with its due date and raises FR-165's deadline category in the client at that category's lead times, naming the monitor, to the editors of the named report's entity or, while none is named, the client's Organization Administrators; none is raised once the named report is filed or reads ready to file — the period's own rule (BR-NOT-4), recorded in the task-251 row (3) — and a filing, a withdrawal or the end of access withdraws those open (OQ-13, closed 8 Dec 2026).
+4. **The notices are one mandatory category**, transactional, in-app and email, which no person may switch off — the advisor notices' reasoning (FR-203 beh. 4), that a person may not opt out of being told an outside organization asked to read their drafts (OQ-13). **The monitoring organization is told through its active Administrators and each officer whose client limit admits the client** (OQ-17's assignment).
+5. **A reminder reaches the client's Organization Administrators and, where a report is named, the editors of its entity**; it is sent from a request S-47 shows as overdue, at most once per request in 24 hours, and may carry a note of up to 500 characters (OQ-13).
+6. The notices run on the common mechanism and are authored in the three locales, not machine-translated (FR-157).
 
 **Boundaries.** The advisor notices are FR-203. The access acts are FR-215 … FR-222.
 
 **Acceptance criteria.**
-- **AC-1** Given late clients selected, when the Administrator sends a reminder, then each selected client is told. *(source: FR text; UC-233)*
+- **AC-1** Given late clients selected, when the Administrator or an officer assigned them sends a reminder, then each selected client is told. *(source: FR text; UC-233; OQ-17)*
 - **AC-2** Given an access request or a report request, then the client's Organization Administrator is notified. *(source: UC-235 step 1)*
 - **AC-3** Given a grant, decline, revocation, ending or expiry, then the monitoring organization is notified. *(source: UC-235 step 2)*
 - **AC-4** Given a named report that is then filed, then the monitor is notified. *(source: UC-235 step 2)*
@@ -574,6 +576,8 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 **History.**
 - 17 Nov 2026 · project owner · added with UC-233 and UC-235 · monitoring row (14)
+- 8 Dec 2026 · project owner · OQ-13 closed: one mandatory category, the monitor's Administrators and assigned officers, the due date through the daily sweep, the reminder's recipients and its one a day · task-251 row
+- 8 Dec 2026 · Stage 6 specification review · behaviour 2 aligned with FR-217 beh. 5 and FR-219 beh. 6 (an ending and an expiry told to both sides, the lead times before it), the reminder an officer's within their clients (OQ-17), and behaviour 3's ready-to-file stop recorded · task-251 row (2) … (4)
 
 ### FR-229 — Keep the shared figures in step
 

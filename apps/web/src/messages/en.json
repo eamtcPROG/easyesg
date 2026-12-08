@@ -4274,6 +4274,23 @@
       "toFigures": "Compare the figures the companies share",
       "open": "Open the report",
       "openNamed": "Open the report {client} chose",
+      "remind": "Send a reminder",
+      "reminded": "Reminded on {date}",
+      "remindDialog": {
+        "heading": "Send a reminder",
+        "intro": "Each company you choose is reminded of the report it owes you, in the app and by email. A company can be reminded about the same request at most once every 24 hours.",
+        "clients": "The late companies",
+        "clientTerms": "The report for {year}, due {due}",
+        "clientsRequired": "Choose at least one company. Without one, the reminder has no one to go to. Tick the companies you are reminding.",
+        "note": "Note (optional)",
+        "noteHelp": "Each company you choose reads it in the reminder exactly as you write it.",
+        "noteCount": "{used} of {limit} characters",
+        "noteTooLong": "The note is longer than {limit} characters, so the reminder cannot be sent. Shorten it and send again.",
+        "cancel": "Cancel",
+        "submit": "Send the reminder",
+        "done": "{count, plural, one {The reminder was sent} other {The # reminders were sent}}",
+        "doneBody": "Each company sees it in its notification centre and receives it by email. Its row now shows when you reminded it."
+      },
       "counts": {
         "label": "Requests by state"
       },

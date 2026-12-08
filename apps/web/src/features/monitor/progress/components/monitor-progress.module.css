@@ -22,11 +22,22 @@
 /* The filter row: the state facet at the start; *Export to Excel* at the end, on its baseline. One column below `wide`. */
 .toolbar { display: flex; flex-direction: column; gap: var(--space-5); }
 .filters { display: grid; gap: var(--space-5); }
+/* *Send a reminder* beside *Export to Excel* at the row's end (task 251.2), S-46's toolbar end. */
+.toolbarEnd { display: flex; flex-direction: column; gap: var(--space-4); }
+.toolbar .toolbarButton { min-block-size: var(--field-block-size); }
 
 @media (min-width: 64rem) {
   .toolbar { flex-direction: row; align-items: flex-end; justify-content: space-between; }
   .filters { flex: 0 1 17rem; }
+  .toolbarEnd { flex-direction: row; align-items: center; }
+  .toolbar .toolbarButton { flex-shrink: 0; }
 }
+
+/* The state cell: the chip, and when the company was last reminded beneath it (task 251.2). */
+.state { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
+
+/* The reminder dialogue's form, its fields one beneath another (S-46's). */
+.dialogForm { display: flex; flex-direction: column; gap: var(--space-5); }
 
 /* The completion: the percentage, and where it was read from beneath it. */
 .completion { display: flex; flex-direction: column; gap: var(--space-1); }

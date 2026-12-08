@@ -1,6 +1,12 @@
+import { MONITORING_NOTICE } from '@api/contracts/monitoring-notice';
 import { REPORT_SCOPE } from '@api/modules/core/disclosure/models/report.model';
 import { NamedReportNotAnsweringError, NamedReportNotFoundError, ReportRequestNotFoundError } from '../errors/monitor.errors';
-import { FakeClientReportRequestStore, aClientReport, aReportRequest } from '../testing/monitor.fakes';
+import {
+  FakeClientReportRequestStore,
+  FakeMonitoringAnnouncements,
+  aClientReport,
+  aReportRequest,
+} from '../testing/monitor.fakes';
 import { NameReport } from './name-report.use-case';
 import { UnnameReport } from './unname-report.use-case';
 
@@ -12,7 +18,13 @@ const reports = [
 ];
 const build = (rows = [aReportRequest()]) => {
   const store = new FakeClientReportRequestStore(rows, reports);
-  return { store, name: new NameReport(store, () => NOW), unname: new UnnameReport(store, () => NOW) };
+  const announcements = new FakeMonitoringAnnouncements();
+  return {
+    store,
+    announcements,
+    name: new NameReport(store, () => NOW, announcements),
+    unname: new UnnameReport(store, () => NOW),
+  };
 };
 
 describe('NameReport (UC-227; FR-222)', () => {
@@ -20,6 +32,17 @@ describe('NameReport (UC-227; FR-222)', () => {
     const { name } = build();
     const named = await name.execute({ requestId: 'request-1', reportId: 'report-2026' });
     expect(named.named?.reportId).toBe('report-2026');
+  });
+
+  it('tells the monitor of the naming, and of a refused one nothing (task 251.1; FR-228 behaviour 2)', async () => {
+    const { name, announcements } = build();
+    await expect(name.execute({ requestId: 'request-1', reportId: 'report-2025' })).rejects.toBeInstanceOf(
+      NamedReportNotAnsweringError,
+    );
+    await name.execute({ requestId: 'request-1', reportId: 'report-2026' });
+    expect(announcements.changes.map((told) => [told.notice, told.request?.namedReportId])).toEqual([
+      [MONITORING_NOTICE.REPORT_NAMED, 'report-2026'],
+    ]);
   });
 
   it('refuses a report of another year (AC-5; D-17)', async () => {

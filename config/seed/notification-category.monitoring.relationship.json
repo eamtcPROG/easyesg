@@ -1,0 +1,5 @@
+{
+  "channels": ["in_app", "email"],
+  "classification": "transactional",
+  "leadTimesDays": [14, 1]
+}

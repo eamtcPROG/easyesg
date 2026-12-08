@@ -62,6 +62,15 @@ describe('the monitoring organization and its relationships (task 245)', () => {
     return id;
   };
 
+  /** The access requests announced to a company (task 251.1): each `monitor.monitoring_changed` row filed under it. */
+  const announcedTo = async (organizationId: string): Promise<unknown[]> =>
+    (
+      await owner.query<{ payload: Record<string, unknown> }[]>(
+        `SELECT payload FROM audit.outbox_event WHERE event_type = 'monitor.monitoring_changed' AND organization_id = $1`,
+        [organizationId],
+      )
+    ).map((row) => row.payload);
+
   const roster = async (actor: SignedInAccount = monitor): Promise<Relationship[]> =>
     ((await http().get('/api/v1/monitor/clients').set(actor.authorization).expect(200)).body as {
       objects: Relationship[];
@@ -206,6 +215,10 @@ describe('the monitoring organization and its relationships (task 245)', () => {
       const entry = (await roster()).find((relationship) => relationship.clientOrganizationId === lactateId);
       expect(entry).toMatchObject({ clientName: 'LACTATE  Stefanesti', invitedEmail: null, state: 'pending' });
       expect((await roster()).filter((relationship) => relationship.clientOrganizationId === null)).toEqual([]);
+      // Told to the founder as an access request, on the founding's own transaction (task 251.1; FR-215 AC-3).
+      expect(await announcedTo(lactateId)).toEqual([
+        expect.objectContaining({ notice: 'access', relationshipId: entry?.id, monitorOrganizationId: monitorId }),
+      ]);
     });
 
     it('binds a waiting request when a company the address administers is renamed to its name', async () => {
@@ -217,6 +230,9 @@ describe('the monitoring organization and its relationships (task 245)', () => {
 
       const entry = (await roster()).find((relationship) => relationship.clientOrganizationId === moaraId);
       expect(entry).toMatchObject({ clientName: 'Moara Noua SRL', state: 'pending' });
+      expect(await announcedTo(moaraId)).toEqual([
+        expect.objectContaining({ notice: 'access', relationshipId: entry?.id, monitorOrganizationId: monitorId }),
+      ]);
     });
 
     it('refuses an organization that is not a monitor (403)', async () => {

@@ -42,6 +42,14 @@ export class MonitorPortfolioRepository extends TenantRepository<never> implemen
     );
   }
 
+  async reminders(): Promise<ReadonlyMap<string, Date>> {
+    // The monitor's own record (task 251.2), under the reminder table's tenant policy.
+    const rows = await this.manager.query<{ request_id: string; sent_at: Date }[]>(
+      `SELECT request_id, max(sent_at) AS sent_at FROM core.monitor_request_reminder GROUP BY request_id`,
+    );
+    return new Map(rows.map((row) => [row.request_id, row.sent_at]));
+  }
+
   async figures(input: {
     readonly requestIds: readonly string[];
   }): Promise<readonly { readonly requestId: string; readonly figure: SharedFigure }[]> {

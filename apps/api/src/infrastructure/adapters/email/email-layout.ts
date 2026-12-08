@@ -49,6 +49,7 @@ export const EMAIL_LAYOUT: Readonly<Record<NotificationCategoryKey, EmailLayout>
   // An advisor relationship is between two organizations: the card names the other one, by its monogram (task 121.1).
   [NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]: { card: EMAIL_CARD.ORGANIZATION },
   [NOTIFICATION_CATEGORY.MONITORING_CLIENT_INVITATION]: { card: EMAIL_CARD.ORGANIZATION },
+  [NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP]: { card: EMAIL_CARD.ORGANIZATION },
 };
 
 const isCategoryKey = (key: string): key is NotificationCategoryKey => Object.hasOwn(EMAIL_LAYOUT, key);

@@ -3749,10 +3749,10 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Preconditions:** At least one client is late against a request (UC-228).
 - **Trigger:** The monitor wants to prompt the clients that are behind.
 - **Main success scenario:**
-  1. The Administrator selects the late clients.
-  2. The Administrator sends a reminder.
+  1. The Administrator, or an officer among their assigned clients, selects the late clients.
+  2. They send a reminder.
   3. Each selected client is told (UC-235).
-- **Business rules:** A reminder is manual and sits beside the schedule; the deadline notices (UC-170) also serve a monitor's due date (UC-235). Who receives it and what bounds how often it is sent are not decided (`functional_requirements.md` OQ-13).
+- **Business rules:** A reminder is manual and sits beside the schedule; the deadline notices (UC-170) also serve a monitor's due date (UC-235). It reaches the client's Organization Administrators and, where a report is named, the editors of its entity, at most once per request in 24 hours, with an optional note (`functional_requirements.md` OQ-13, closed 8 Dec 2026). An officer reminds only their assigned clients (OQ-17).
 - **Related FRs:** FR-228
 - **Related UCs:** UC-175, UC-228, UC-235
 
@@ -3782,7 +3782,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   1. The system notifies the client's Organization Administrator of an access request, of a report request, and of any change or withdrawal of one.
   2. The system notifies the monitoring organization of an outcome — granted, declined, revoked, ended, expired — of the naming of a report, and of its filing.
   3. As a request's due date approaches, the existing deadline notices (UC-170) serve the monitor's due date.
-- **Business rules:** Runs on the common notification mechanism (UC-172, UC-173), like every producer. That a person may not opt out of being told that an outside organization asked to read their company's drafts is the reasoning UC-211 records, and is carried over here; the classification and the shape of the category, and how a request's due date reaches the deadline notice, are not decided (`functional_requirements.md` OQ-13).
+- **Business rules:** Runs on the common notification mechanism (UC-172, UC-173), like every producer. That a person may not opt out of being told that an outside organization asked to read their company's drafts is the reasoning UC-211 records, and is carried over here: the notices are one mandatory category, the monitor told through its Administrators and the officers assigned the client, and the daily deadline sweep reads a request's due date (`functional_requirements.md` OQ-13, closed 8 Dec 2026).
 - **Related FRs:** FR-228
 - **Related UCs:** UC-168, UC-170, UC-172, UC-173, UC-211
 

@@ -26,7 +26,7 @@ describe('email template rendering (OQ-43; task 225)', () => {
   const REPORT_UPDATE = { cause: 'factors', version: '', reach: 'one', setLabel: '2026.1', newSetLabel: '2026.2' };
   const FIELD_LINES = ['B1: Cifra de afaceri și Active', 'B3: Consumul total de energie'];
   const OUTSTANDING = { count: 3, intervalDays: 7, fields: FIELD_LINES };
-  const DEADLINE = { dueDate: '30 mai 2027', daysRemaining: 7, started: 'yes', outstanding: 4 };
+  const DEADLINE = { dueDate: '30 mai 2027', daysRemaining: 7, started: 'yes', outstanding: 4, source: 'own' };
   const EXPORT_FINISHED = { format: 'pdf', outcome: 'completed' };
   // `senderName` is the reminder's, which the support mail's wording reads too.
   const SUPPORT_REQUEST = {
@@ -53,6 +53,13 @@ describe('email template rendering (OQ-43; task 225)', () => {
   };
   // Task 245.1: a monitor's invitation to register, which reads the client's name the advisor's notice reads too.
   const MONITORING_CLIENT_INVITATION = { monitorName: 'Banca Verde SA' };
+  // Task 251.1: a report asked of the client, with the monitor's note — the notice's fullest arm. Its year and due date
+  // are the deadline's, its client the advisor's. Given to its own wording alone, as the advisor's is: both select on
+  // `notice` and `side`, so either spread over the other would leave one category rendering an arm it never sends.
+  const MONITORING_RELATIONSHIP = { notice: 'requested', side: 'client', scope: 'comprehensive', hasNote: 'yes', note: 'Până la ședința consiliului.' };
+  // Task 251.1: a monitor's due date — the deadline wording's second arm, which names the monitor (`monitorName`, the
+  // invitation's), rendered beside the period's own rather than in its place.
+  const MONITOR_DEADLINE = { source: 'monitor' };
   const EVERY_PARAM = {
     link: LINK,
     organizationName: 'Brutăria Lina SRL',
@@ -62,8 +69,14 @@ describe('email template rendering (OQ-43; task 225)', () => {
     ...DEADLINE,
     ...EXPORT_FINISHED,
     ...SUPPORT_REQUEST,
-    ...ADVISOR_RELATIONSHIP,
     ...MONITORING_CLIENT_INVITATION,
+    // The advisor's client name, which the monitor's notices and invitation read too.
+    clientName: ADVISOR_RELATIONSHIP.clientName,
+  };
+  /** The arms each wording renders beyond `EVERY_PARAM`, each on its own, so no category's selects read another's. */
+  const OWN_PARAMS: Readonly<Record<string, Record<string, unknown>>> = {
+    [NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]: ADVISOR_RELATIONSHIP,
+    [NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP]: MONITORING_RELATIONSHIP,
   };
   const UNSUBSCRIBE = {
     link: 'https://app.easyesg.md/ro/unsubscribe/v1~abc~def',
@@ -72,10 +85,16 @@ describe('email template rendering (OQ-43; task 225)', () => {
   const OPERATOR = { name: 'Servicii Complete SRL', address: 'str. Exemplu 1, Chișinău' };
 
   const WORDINGS = [...Object.values(NOTIFICATION_CATEGORY), 'identity.password_setup'];
-  const EVERY_WORDING = LOCALES.flatMap((locale: Locale) => WORDINGS.map((wording) => [locale, wording] as const));
+  const VARIANTS = [
+    ...WORDINGS.map((wording) => [wording, wording, { ...EVERY_PARAM, ...OWN_PARAMS[wording] }] as const),
+    [`${NOTIFICATION_CATEGORY.REPORT_DEADLINE} (monitor)`, NOTIFICATION_CATEGORY.REPORT_DEADLINE, { ...EVERY_PARAM, ...MONITOR_DEADLINE }] as const,
+  ];
+  const EVERY_WORDING = LOCALES.flatMap((locale: Locale) =>
+    VARIANTS.map(([label, templateKey, params]) => [locale, label, templateKey, params] as const),
+  );
 
-  it.each(EVERY_WORDING)('renders %s %s as a plain part and an HTML part, each carrying the link', (locale, wording) => {
-    const { subject, text, html } = renderEmail({ locale, templateKey: wording, params: EVERY_PARAM });
+  it.each(EVERY_WORDING)('renders %s %s as a plain part and an HTML part, each carrying the link', (locale, _wording, templateKey, params) => {
+    const { subject, text, html } = renderEmail({ locale, templateKey, params });
 
     expect(subject.trim()).not.toBe('');
     expect(text).toContain(LINK);
@@ -84,8 +103,8 @@ describe('email template rendering (OQ-43; task 225)', () => {
     expect(html).toContain(`lang="${locale}"`);
   });
 
-  it.each(EVERY_WORDING)('says in the plain part of %s %s everything the HTML part says but the card', (locale, wording) => {
-    const message = { locale, templateKey: wording, params: EVERY_PARAM, unsubscribe: UNSUBSCRIBE, operator: OPERATOR };
+  it.each(EVERY_WORDING)('says in the plain part of %s %s everything the HTML part says but the card', (locale, _wording, templateKey, params) => {
+    const message = { locale, templateKey, params, unsubscribe: UNSUBSCRIBE, operator: OPERATOR };
     const parts = readEmailParts(message);
     const { text, html } = renderEmail(message);
     const said = [
@@ -109,16 +128,16 @@ describe('email template rendering (OQ-43; task 225)', () => {
   });
 
   // A-17's preview composes without drawing the HTML; what it shows must be what the send's plain part says.
-  it.each(EVERY_WORDING)('previews %s %s as exactly the plain part the send carries', (locale, wording) => {
-    const message = { locale, templateKey: wording, params: EVERY_PARAM, unsubscribe: UNSUBSCRIBE, operator: OPERATOR };
+  it.each(EVERY_WORDING)('previews %s %s as exactly the plain part the send carries', (locale, _wording, templateKey, params) => {
+    const message = { locale, templateKey, params, unsubscribe: UNSUBSCRIBE, operator: OPERATOR };
     const { subject, text } = renderEmail(message);
 
     expect(renderEmailText(message)).toEqual({ subject, text });
   });
 
   // UX-66: nothing a reader needs is fetched — no stylesheet, no font, no script, no remote image.
-  it.each(EVERY_WORDING)('names nothing external in the HTML part of %s %s, and embeds the mark', (locale, wording) => {
-    const { html } = renderEmail({ locale, templateKey: wording, params: EVERY_PARAM });
+  it.each(EVERY_WORDING)('names nothing external in the HTML part of %s %s, and embeds the mark', (locale, _wording, templateKey, params) => {
+    const { html } = renderEmail({ locale, templateKey, params });
 
     expect(html).not.toMatch(/<link\b|<script\b|<style\b|@import|url\(/iu);
     expect([...html.matchAll(/<img\b[^>]*>/gu)].map(([img]) => img)).toEqual([

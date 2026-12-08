@@ -4274,6 +4274,23 @@
       "toFigures": "Comparați cifrele pe care le partajează companiile",
       "open": "Deschideți raportul",
       "openNamed": "Deschideți raportul ales de {client}",
+      "remind": "Trimiteți un memento",
+      "reminded": "Memento trimis la {date}",
+      "remindDialog": {
+        "heading": "Trimiteți un memento",
+        "intro": "Fiecare companie aleasă primește un memento despre raportul pe care vi-l datorează, în aplicație și prin e-mail. O companie poate primi un memento pentru aceeași cerere cel mult o dată la 24 de ore.",
+        "clients": "Companiile întârziate",
+        "clientTerms": "Raportul pentru {year}, cu termenul {due}",
+        "clientsRequired": "Alegeți cel puțin o companie. Fără ea, mementoul nu are cui să fie trimis. Bifați companiile cărora le amintiți.",
+        "note": "Notă (opțional)",
+        "noteHelp": "Fiecare companie aleasă o citește în memento exact cum o scrieți.",
+        "noteCount": "{used} din {limit} de caractere",
+        "noteTooLong": "Nota are mai mult de {limit} de caractere, așa că mementoul nu poate fi trimis. Scurtați-o și trimiteți din nou.",
+        "cancel": "Anulați",
+        "submit": "Trimiteți mementoul",
+        "done": "{count, plural, one {Mementoul a fost trimis} few {Cele # mementouri au fost trimise} other {Cele # de mementouri au fost trimise}}",
+        "doneBody": "Fiecare companie îl vede în centrul său de notificări și îl primește prin e-mail. Rândul ei arată acum când i-ați amintit."
+      },
       "counts": {
         "label": "Cereri după stadiu"
       },

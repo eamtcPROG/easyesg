@@ -44,6 +44,9 @@ export const MONITOR_CLIENTS_PATH = '/[locale]/(app)/(workspace)/monitor/clients
 /** S-46, the monitoring organization's report requests (task 247.2): an ask, a change and a withdrawal each change it. */
 export const MONITOR_REQUESTS_PATH = '/[locale]/(app)/(workspace)/monitor/requests';
 
+/** S-47, the monitoring organization's progress board (task 251.2): a reminder sent changes when each row was reminded. */
+export const MONITOR_PROGRESS_PATH = '/[locale]/(app)/(workspace)/monitor/progress';
+
 /** S-06's index. Creating a report changes what it shows. */
 export const REPORTS_PATH = '/[locale]/(app)/(workspace)/reports';
 

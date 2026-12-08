@@ -3,7 +3,7 @@ import type { LegalDate } from '@api/contracts/types/time';
 /** An active relationship with a last day, and its two parties — whom its expiring and expired notices reach. */
 export interface ExpiringRelationship {
   readonly id: string;
-  /** An advisor's or, since task 246.1, a monitor's — whose ending is not told before task 251.1 (`isToldOfExpiry`). */
+  /** An advisor's or, since task 246.1, a monitor's — whose expiry FR-228 tells, in its own event (task 251.1). */
   readonly organizationType: string;
   readonly firmOrganizationId: string;
   readonly clientOrganizationId: string;
@@ -27,15 +27,16 @@ export interface DueExpiringNotice {
 export interface RelationshipExpiryDirectory {
   activeWithExpiry(): Promise<readonly ExpiringRelationship[]>;
   /**
-   * Moves each named row still `active` to `expired` and **announces each one it moved that `isToldOfExpiry`** on the
-   * same transaction — an
-   * outbox row keyed by the relationship (task 121.1), so the move and its notice commit together or not at all, and a
-   * retry of the night's job tells nobody twice. Answers how many it moved.
+   * Moves each named row still `active` to `expired` and **announces each one it moved** on the same transaction — an
+   * advisor's as FR-203's notice where it `isToldOfExpiry`, a monitor's as FR-228's (task 251.1) — an outbox row keyed by
+   * the relationship (task 121.1), so the move and its notice commit together or not at all, and a retry of the night's
+   * job tells nobody twice. Answers how many it moved.
    */
   expire(due: readonly ExpiringRelationship[]): Promise<number>;
   /**
-   * Announces each expiring notice owed, an outbox row keyed by the relationship, its last day and the lead time, so a
-   * second run of the night writes none of them again (task 121.1). Answers how many it wrote.
+   * Announces each expiring notice owed — an advisor's as FR-203's, a monitor's as FR-228's (task 251.1) — an outbox row
+   * keyed by the relationship, its last day and the lead time, so a second run of the night writes none of them again
+   * (task 121.1). Answers how many it wrote.
    */
   announceExpiring(due: readonly DueExpiringNotice[]): Promise<number>;
 }

@@ -1,5 +1,7 @@
 import { RELATIONSHIP_LAST_DAY, RELATIONSHIP_NOTICE, RELATIONSHIP_NOTICE_SIDE } from './advisor-relationship-notice';
+import { MONITORING_NOTE, MONITORING_NOTICE, MONITORING_NOTICE_SIDE, MONITORING_SCOPE_WORD } from './monitoring-notice';
 import type { NoticeParam } from './notice-params';
+import { REPORT_DEADLINE_SOURCE } from './report-notices';
 import { NOTIFICATION_CATEGORY, type NotificationCategoryKey } from './notification.port';
 
 /** The organization and entity every specimen names, so the console's examples read as one business. */
@@ -93,6 +95,8 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
     daysRemaining: 7,
     started: 'yes',
     outstanding: 4,
+    source: REPORT_DEADLINE_SOURCE.OWN,
+    monitorName: '',
   },
   // A finished PDF — the wording's commoner arm; the failed arm reads the same four values.
   [NOTIFICATION_CATEGORY.EXPORT_FINISHED]: {
@@ -129,6 +133,20 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
     link: specimenLink('register'),
     monitorName: 'Banca Verde SA',
     clientName: SPECIMEN_ENTITY,
+  },
+  // FR-228's notices (task 251.1): a report the monitor asked for, told to the client, with its year and due date.
+  [NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP]: {
+    link: specimenLink('organization/users'),
+    notice: MONITORING_NOTICE.REPORT_REQUESTED,
+    side: MONITORING_NOTICE_SIDE.CLIENT,
+    monitorName: 'Banca Verde SA',
+    clientName: SPECIMEN_ENTITY,
+    fiscalYear: '2026',
+    scope: MONITORING_SCOPE_WORD.BASIC,
+    dueDate: { calendarDate: '2027-05-31' },
+    hasNote: MONITORING_NOTE.NO,
+    note: '',
+    daysRemaining: 0,
   },
 };
 

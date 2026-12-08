@@ -379,13 +379,30 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   `…/export` routes are the read again written synchronously by `XlsxPortfolioWorkbookWriter`
   (`infrastructure/adapters/workbook/`, task 118's one-sheet writer) and not kept; the progress workbook is the whole
   board, the figures workbook takes the read's own query. No entitlement key gates any of the four.
+  **FR-228's notices** (task 251; §12.5.6's task-251 row): one mandatory category, `monitoring.relationship`, its
+  notices a `notice` select — **each select arm one word**, since `message-content.spec.ts` refuses a snake_case arm as an
+  identifier, so the scope travels as `MONITORING_SCOPE_WORD`'s word. Every act writes `monitor.monitoring_changed` through
+  `MONITORING_ANNOUNCEMENTS` on its own transaction, the filing through `core/disclosure`'s `FILING_ANNOUNCEMENTS` (first
+  mark only, active relationships only), and the night's expiry and the lead times before it keyed (`expiryCategoryOf` reading each relationship's own
+  category); an ending, an expiring and an expired grant are told to both sides (`SIDES_OF_MONITORING_NOTICE`); the worker's `MonitoringChangedHandler` →
+  `NotifyMonitoringChange` reads each side bound through `TENANT_WORK` (`MONITORING_NOTICE_PARTIES`) — the client's
+  administrators, the named report's editors by `editAudience`, the monitor's administrators and each officer its limit
+  admits — leaves the actor out, and withdraws the deadline notices `DEADLINE_WITHDRAWAL_OF_NOTICE` names. **The deadline
+  notices serve a monitor's due date** from `monitor.request_deadline_sweep` (07:00 Chișinău), which lists open requests
+  unbound under `monitor_report_request_worker_directory_select` and raises `reporting.report_deadline` with `source:
+  'monitor'` in the client, inline. **The reminder** is `POST /monitor/requests/reminders`, every member's — an officer's within
+  `officerReach`, a request outside it refused as not found: all or none, each request's row locked, recorded in `core.monitor_request_reminder` (immutable by grant) and refused 429
+  `rate-limited` inside 24 hours; the board serves `remindedAt` and `remindable`. **An api e2e run has no worker**, so a
+  suite's acts leave `monitor.monitoring_changed` rows — `deleteMonitorEventsOf` takes them — and
+  `test/monitor-notices.e2e-spec.ts` is the worker by hand, its sweep filtered to its own request so it raises nothing in
+  another suite's organizations.
 - **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
   `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
   registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).
 - **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`).
 - **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19, A-21, A-22, A-23 and A-24 (68, 70), the production edge and
   deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain's
-  plan (120), the monitoring domain past task 250 (251); and the socket's admission into a client: `AdmitSocket` still joins membership organizations alone.
+  plan (120); and the socket's admission into a client: `AdmitSocket` still joins membership organizations alone.
 
 ### Traps and load-bearing facts, by area
 
@@ -1462,7 +1479,7 @@ reserved platform id for a notice that belongs to no organization), `FactorSetUs
 `calc_run_worker_directory_select`, which holds only while nothing is bound), `ReportNoticeDirectoryRepository`
 (task 51.2: the day's sweep, every open period of every active entity with its report, under the three
 `*_worker_directory_select` policies, which hold only while nothing is bound — `report-notices.e2e-spec.ts`
-proves the binding closes them) `RelationshipExpiryDirectoryRepository` (task 116.3: the night's expiry, unbound under `org_relationship_worker_*`), `advisorEditAudience` (task 121.2: a client's advisors, unbound on a connection of its own under the two `TO esg_worker` policies migration `1795910400000` adds), `RequestClientWork` and `RequestFirmWork` (tasks 118, 119: a `READ ONLY` transaction of their own bound to the other side, opened only for a relationship the bound read found) and `WorkerTenantWork`
+proves the binding closes them) `RelationshipExpiryDirectoryRepository` (task 116.3: the night's expiry, unbound under `org_relationship_worker_*`), `advisorEditAudience` (task 121.2: a client's advisors, unbound on a connection of its own under the two `TO esg_worker` policies migration `1795910400000` adds), `RequestClientWork` and `RequestFirmWork` (tasks 118, 119: a `READ ONLY` transaction of their own bound to the other side, opened only for a relationship the bound read found), `ReportOpeningRecorderRepository` (task 248.1: the opening's rows in a transaction of their own, bound to the client and the officer, because the officer's request transaction is `READ ONLY` and narrowed to the named reports), `SharedCopyDirectoryRepository` (task 249.3: the nightly check's monitors, unbound under `org_relationship_worker_directory_select`), `RequestDeadlineDirectoryRepository` (task 251.1: the morning sweep's open requests, unbound under `monitor_report_request_worker_directory_select` and `org_relationship_worker_directory_select`; each client read again bound before anything is raised) and `WorkerTenantWork`
 (task 37.3: `TENANT_WORK` on the worker, which opens a transaction bound to one organization and
 holds it in a request context, so the tenant repositories and the notification port inside it find
 it as they find a request's).

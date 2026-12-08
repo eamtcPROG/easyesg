@@ -190,3 +190,36 @@ export class MonitoringAccessRefusedError extends DomainError {
     this.standing = refusal.standing;
   }
 }
+
+/**
+ * A reminder about a request S-47 does not show as overdue (task 251.2; FR-228 behaviour 5) — 409, nobody reminded: a
+ * client is reminded of a due date it has missed, not one still ahead or a report already filed.
+ */
+export class ReportRequestNotOverdueError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('core.monitor.reminder_not_overdue');
+  }
+}
+
+/** A request reminded within the last 24 hours (task 251.2; FR-228 behaviour 5; OQ-13) — 429, nobody reminded. */
+export class MonitorReminderThrottledError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.RateLimited;
+  readonly status = 429;
+
+  constructor() {
+    super('core.monitor.reminder_throttled');
+  }
+}
+
+/** A reminder's note past its 500 characters (task 251.2; OQ-13) — 400, nobody reminded. The DTO refuses it first. */
+export class MonitorReminderInvalidError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('core.monitor.reminder_invalid');
+  }
+}

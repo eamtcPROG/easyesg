@@ -423,6 +423,11 @@ const UNAUDITED_TABLES = [
   'core.monitor_shared_figure',
   'core.monitor_shared_report',
   /**
+   * `core.monitor_request_reminder` (task 251.2) is immutable by grant — the request tier holds `SELECT` and `INSERT`,
+   * and no `UPDATE` or `DELETE` policy exists — so it is the record of each reminder sent rather than a value anyone edits.
+   */
+  'core.monitor_request_reminder',
+  /**
    * `notification.notification` (task 50.1.1) is written by the worker from a raised event, never by a person: no
    * member changes a notice, so there is no value whose author FR-54 could ask after. The raise itself is the
    * producer's decision and is attributed where that decision is stored.

@@ -29,6 +29,12 @@ export const REPORT_SCOPE = {
 
 export type ReportScope = (typeof REPORT_SCOPE)[keyof typeof REPORT_SCOPE];
 
+const REPORT_SCOPES: readonly string[] = Object.values(REPORT_SCOPE);
+
+/** Whether an unvalidated value — an outbox payload's — names a scope (task 251.1). Beside the vocabulary it narrows to. */
+export const isReportScope = (value: unknown): value is ReportScope =>
+  typeof value === 'string' && REPORT_SCOPES.includes(value);
+
 /**
  * The scope a report is created with when the caller names none.
  *

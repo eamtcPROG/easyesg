@@ -168,6 +168,9 @@ describe('CheckReportNotices (task 51.2)', () => {
             daysRemaining: 7,
             started: 'yes',
             outstanding: 2,
+            // The period's own due date, not a monitor's (task 251.1), so no monitor is named.
+            source: 'own',
+            monitorName: '',
           },
         },
       },

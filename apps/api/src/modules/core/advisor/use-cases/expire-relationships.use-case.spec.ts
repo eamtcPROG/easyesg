@@ -8,14 +8,20 @@ const CHISINAU = 'Europe/Chisinau';
 // 00:05 in Chișinău on 3 December, which is 22:05 UTC on the 2nd.
 const NIGHT = new Date('2026-12-02T22:05:00.000Z');
 
-/** The category's lead times as configuration answers them, or none where it cannot be read. */
-const cadences = (leadTimesDays: readonly number[] | null = [14, 1]) => {
+/**
+ * Each category's lead times as configuration answers them, or none where it cannot be read — every category the same
+ * unless `byCategory` names it.
+ */
+const cadences = (
+  leadTimesDays: readonly number[] | null = [14, 1],
+  byCategory: Readonly<Record<string, readonly number[] | null>> = {},
+) => {
   const asked: string[] = [];
   const port: NotificationCadences = {
     repeatIntervalDays: () => null,
     leadTimesDays: ({ categoryKey }) => {
       asked.push(categoryKey);
-      return leadTimesDays;
+      return categoryKey in byCategory ? (byCategory[categoryKey] ?? null) : leadTimesDays;
     },
   };
   return { port, asked };
@@ -32,15 +38,18 @@ describe('ExpireRelationships (task 116.3, 121.1)', () => {
     expect(directory.expired).toEqual(['ran-out']);
   });
 
-  it('expires a monitoring relationship past its last day too, and tells nobody of it before or after (task 246.1)', async () => {
+  it('expires a monitoring relationship past its last day too, and announces its own category’s lead times before it (tasks 246.1, 251.1)', async () => {
     const directory = new FakeRelationshipExpiryDirectory([
       anExpiringRelationship('monitor-ran-out', { date: '2026-12-02', timezone: CHISINAU }, ORGANIZATION_TYPE.MONITOR),
-      anExpiringRelationship('monitor-fortnight', { date: '2026-12-17', timezone: CHISINAU }, ORGANIZATION_TYPE.MONITOR),
+      anExpiringRelationship('monitor-week', { date: '2026-12-10', timezone: CHISINAU }, ORGANIZATION_TYPE.MONITOR),
+      anExpiringRelationship('advisor-week', { date: '2026-12-10', timezone: CHISINAU }),
     ]);
-    const night = await new ExpireRelationships(directory, cadences().port).execute({ asOf: NIGHT });
-    expect(night).toEqual({ expired: 1, announcedExpiring: 0 });
+    // Seven days is the monitoring category's lead time alone: the advisor's is not read for a monitor, nor the reverse.
+    const { port } = cadences([14, 1], { [NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP]: [7] });
+    const night = await new ExpireRelationships(directory, port).execute({ asOf: NIGHT });
+    expect(night).toEqual({ expired: 1, announcedExpiring: 1 });
     expect(directory.expired).toEqual(['monitor-ran-out']);
-    expect(directory.expiring.size).toBe(0);
+    expect([...directory.expiring.values()].map((n) => [n.relationship.id, n.daysRemaining])).toEqual([['monitor-week', 7]]);
   });
 
   it('reads each date in its own zone', async () => {
@@ -69,7 +78,7 @@ describe('ExpireRelationships (task 116.3, 121.1)', () => {
     ]);
     const { port, asked } = cadences();
     const night = await new ExpireRelationships(directory, port).execute({ asOf: NIGHT });
-    expect(asked).toEqual([NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]);
+    expect(new Set(asked)).toEqual(new Set([NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]));
     expect(night.announcedExpiring).toBe(2);
     expect([...directory.expiring.values()].map((n) => [n.relationship.id, n.daysRemaining])).toEqual([
       ['fortnight', 14],

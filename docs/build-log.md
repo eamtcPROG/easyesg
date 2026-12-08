@@ -39637,3 +39637,190 @@ and that journey re-run alone passed. Searched for the shape: no other spec or u
   both by the batch.
 - `architecture.md` §12.5.6's task-250 row (4) and (9); FR-214, FR-223, FR-224 and FR-227 Built with their history; the
   root, api and web `CLAUDE.md` files' current state.
+
+## Task 251 — Monitoring notices and reminders · 2026-12-08
+
+FR-228, and with it the remaining notice of FR-215, FR-217, FR-219 and FR-221: each side of a monitoring relationship is
+told what the other did, a monitor's due date counts down in the client like the period's own, and a monitor reminds a
+late client from S-47. `functional_requirements.md` OQ-13 blocked the row, and its four questions were asked in one
+batch before starting; the project owner took the recommended option each time — one mandatory category; the monitor's
+Administrators and the officers whose limit admits the client; a sweep over the open requests at the deadline
+category's lead times; a reminder to the client's administrators and the named report's editors, at most once in 24
+hours, with an optional note. All of it is §12.5.6's task-251 row (1) … (4).
+
+### What landed
+
+- **251.1 — the notices.** One category, `monitoring.relationship`, mandatory, in-app and email
+  (`config/seed/notification-category.monitoring.relationship.json`, lead times 14 and 1). Every act — an access request,
+  a grant, a decline, a revocation, an ending, a report request, its change and withdrawal, a naming, a filing — writes
+  `monitor.monitoring_changed` on its own transaction (`MONITORING_ANNOUNCEMENTS`, `FILING_ANNOUNCEMENTS` from the
+  client's filing), and the night's expiry writes it keyed; the worker's `MonitoringChangedHandler` runs
+  `NotifyMonitoringChange`, which reads each side bound to itself and raises in each side's own organization, the actor
+  excepted, and withdraws the deadline notices an end or a filing leaves with nothing to count down to. The
+  wording is one message per key selecting on `notice` and `side` (`contracts/monitoring-notice.ts`), authored in RO,
+  EN and RU. `monitor.request_deadline_sweep` each morning raises `reporting.report_deadline` in the client for a
+  monitor's due date, its `source` select naming the monitor, to the named report's editors or, before a naming, the
+  client's administrators — none once the report is filed or ready to file. The migration
+  (`1796428800000-monitor-notices.ts`) adds the reminder table, the worker's unbound directory policy and its read of
+  the officer limits.
+- **251.2 — the reminder.** `POST /monitor/requests/reminders` (`RemindLateClients`): all or none over overdue requests,
+  each row locked before its last reminder is read, 409 for one not overdue, 429 inside 24 hours, a request outside an
+  officer's reach refused as not found; a row of `core.monitor_request_reminder` per request, from which S-47's
+  `remindedAt` and `remindable` are read. S-47: *Send a reminder* at the filter row's end, a dialogue at
+  `?panel=remind` ticking the remindable rows with the note beneath, the outcome above the list.
+
+### Decisions taken in the build, and why
+
+- **Each select's arm is one word** (row (1)): the catalogues' identifier check refuses a snake_case arm, so the scope
+  travels as `MONITORING_SCOPE_WORD`, and the notice's members spell words (`access`, `requested`).
+- **A ready-to-file report stops the due-date sweep too**, beyond FR-228 behaviour 3's *filed* — the period's own rule
+  (task 51.2); recorded in row (3) and in FR-228.
+- **`MONITOR_REMINDER_WINDOW_MS` is a code constant, recorded as an assumption** in row (4): FR-228 behaviour 5 and OQ-13
+  fix the 24 hours, so there is nothing to configure; were it to vary it becomes a store artefact.
+- **S-47's reminder composition is an assumption** (row (4)): OQ-28 holds no artboard for S-47.
+- **`REPORT_DEADLINE_SOURCE` and `REPORT_DEADLINE_STARTED` moved to `contracts/report-notices.ts`**, the period's check
+  and the monitor's sweep feeding the same wording.
+
+### What the Stage reviews changed in it
+
+The three reviews ran over the whole Stage before this task was committed (the Stage's entry below), and every finding
+touching 251 was fixed here:
+
+- **The reminder is every member's** (spec 1a): the first cut gated it to the Administrator, reversing OQ-17 in passing
+  — the review quoted OQ-17, FR-214 behaviour 4 and the task-245 row (7). The role check went; an officer is held to
+  their assigned clients by `officerReach` and refused outside it as not found, and S-47 offers the control to every
+  member. The committed permission table had said *every member* all along and should have been red (gate 0); it is
+  the controller that changed.
+- **An ending is told to both sides** (spec 1b, FR-217 behaviour 5 and AC-4, UC-220), and **an expiring and an expired
+  grant to both sides at `monitoring.relationship`'s own lead times** (spec 2, FR-219 behaviour 6, UC-223):
+  `SIDES_OF_MONITORING_NOTICE` replaced the one-side map, an `expiring` notice with its days left was added, and task
+  116.3's night reads each relationship's lead times from its own category (`expiryCategoryOf`) instead of skipping
+  every monitor relationship; the wording gained a client arm for *ended*, *expiring* and *expired*.
+- **A waiting request's binding is told to the company as its access request** (FR-215 AC-3, the review's last unsure
+  item): `announceBoundRequests` on the founding's or rename's own transaction. It found a latent defect beside it —
+  the binding repository counted `rows.length` of TypeORM's `[rows, count]` answer, always 2; nothing read the count,
+  and the rows are now unwrapped by `returnedRows`.
+- **The documents brought into line** (spec 3a, 4b, 5a, 5b): FR-228 behaviour 3 says *ready to file*, and its behaviour 1, AC-1 and UC-233's main path an officer among their assigned clients — the last three found at the commit, by searching for *the Administrator sends* after the cold run; FR-215, 217, 218,
+  219, 220, 221 and 222 read *Built*; `task.md`'s Stage 6 paragraph names only OQ-28 open; 245.1's archived result says
+  *name and address*.
+- **Conventions** (F1 … F5, F8): the three directory repositories named in `apps/api/CLAUDE.md`'s tenancy exceptions
+  with their reasons; `REPORT_DEADLINE_STARTED` declared once; the specimen's scope through `MONITORING_SCOPE_WORD`;
+  `ReportRequestService.remind` and `withdraw` derived from their commands; `isLegalDateValue` exported from
+  `contracts/types/time.ts`, both consumers' copies gone; `REVIEW_ANSWER` in the access feature's `shared/`.
+  Beside them, the relationship-level change builder the review noted (`changeOfRelationship`) now builds the four
+  hand-written sites.
+- **Checks made to fail on their subject** (gate A, C, D, K, M's title): the revocation case asserts the deadline
+  directory listed the request before and not after, and that the cancellations grew by the request's three lead-time
+  subjects; `monitoring-notice.wording.spec.ts` renders every notice and side in every locale and requires distinct
+  texts, proven red by misspelling one arm; the renderer spec renders each category with its own parameters and the
+  period's deadline as `own` beside a `monitor` variant; the expiry spec's title says what it checks.
+
+### How it was verified
+
+- Unit, api: the sides, links and parameters per notice; `NotifyMonitoringChange` per side with the actor excepted and
+  the deadline withdrawals; `RemindLateClients`' all-or-none order; `SweepRequestDeadlines`' lead times, expiry and
+  settled branches; both handlers' payload readers; the expiry's lead times per category; the wording spec.
+- `test/monitor-notices.e2e-spec.ts`: each notice's recipients on each side, the limited officer excluded, the filing
+  told once, the deadline audience before and after a naming, the revocation's withdrawals, an ending and an expiring
+  grant told to both sides; the reminder's 409, 429 and an outside officer's 404, an assigned officer's 429 proving the
+  role check passes. `monitoring-access.e2e-spec.ts` and `monitor-relationship.e2e-spec.ts` assert the binding's
+  announcement.
+- Searched for the shape: the `isLegalDateValue`, `STARTED` and `REVIEW_ANSWER` copies — two each, both folded; the
+  boolean projection of a membership (F6) found in the advisor's `request-access-section.tsx` too, sent with the
+  monitor's to task 269.
+
+### What the close ran, and what it skipped
+
+Task 251 ends Stage 6, so the close ran the Stage's set: `pnpm gates:clean`, recorded in the Stage's entry below, with
+the three reviews before it — and that run found the one red the narrower runs had missed, the category suite's lead
+times. Before that, the per-change runs, one at a time: the api unit suite (477 suites, 3,761
+tests), `monitor-notices` with `monitoring-access` (32 cases) and `monitor-relationship` with `organizations` (41) in
+`pnpm e2e`, `pnpm docs:check`, eslint over every touched file and both typechecks.
+
+## Stage 6 closes · 2026-12-08
+
+**Stage 6 — Monitoring domain — is empty, and closes with task 251.** Its rows were tasks 245 … 251, the monitoring
+organization's half and the client's, the report requests, the read-only entry, the shared-figures copy, the workspace
+and the notices, with task 268 — the e2e suites' two workers — appended into it on 7 Dec 2026.
+
+**The Stage diff** runs from `b0f5ca6d`, the commit that ended Stage 5 (task 267's), to the commit carrying this entry,
+task 251's (`git log --grep '^Task 251'`). The next Stage's diff starts there. It covers seven commits before that one —
+`ceac48e3` (245), `ee90a3fa` (268), `42c95f66` (246), `08262e91` (247), `6fcc80a8` (248), `69508303` (249) and
+`27b967da` (250) — and task 251 with this close.
+
+**The order was Stage 5's**: the three reviews over the Stage diff with task 251 uncommitted in the tree, then every fix
+and record, then one `pnpm gates:clean` over the final tree.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+- **`spec-review` — nine findings.** (1a) the reminder made the Administrator's alone, reversing OQ-17, FR-214
+  behaviour 4 and the task-245 row (7) in passing; (1b) an ending told to the monitor alone, against FR-217 behaviour 5,
+  AC-4 and UC-220; (2) no lead-time notice of a monitoring grant's expiry and the client not told at it, against FR-219
+  behaviour 6 and UC-223, unrecorded; (3a) the due-date sweep stopping at *ready to file*, recorded in §12.5.6 but not in
+  FR-228 behaviour 3; (4a) task 251 marked done with those unmet; (4b) seven FR status lines of `12-monitoring.md` stale;
+  (4c) task 251's build-log entry missing; (5a) `task.md` naming five closed OQs as open; (5b) 245.1's archived result
+  saying IDNO where OQ-15 says the name. Unsure: the 24-hour window as a code constant, and a waiting request's binding
+  told to nobody.
+- **`convention-review` — eight findings.** It read the root, api, web and admin `CLAUDE.md`s whole and both folder and
+  file skills with every rule file; the two Vercel and NestJS skills by their index only; `packages/ui/CLAUDE.md` not at
+  all, the Stage touching no `packages/ui` source. (F1) three repositories outside `TenantRepository` unlisted among the
+  tenancy exceptions, two of them claiming to be listed; (F2) the deadline's `started` vocabulary declared twice; (F3) a
+  bare `'basic'` in the monitoring specimen; (F4) `ReportRequestService.remind` and `withdraw` restating their commands;
+  (F5) `isLegalDateValue` copied between two consumers; (F6) sections passing a boolean projection of the membership;
+  (F7) the five monitor screens' flat `components/` with their state arms inline; (F8) `REVIEW_ANSWER` declared twice.
+  Outside its rules: a private `BOUND` fragment beside an exported one, relationship changes built by hand at four sites,
+  the deadline cancellation loop written twice, two private `actor()` helpers, three panel-address copies, the web's
+  restated 500-character bound, the OpenAPI descriptions' literal *24 hours* and *500 characters*.
+- **`gate-integrity-review` — one check that should have been red and thirteen that would stay green.** (0) the
+  committed permission table said the reminder was every member's while the controller gated it to the Administrator;
+  (A) the deadline directory's active-relationship filter untested; (B) the filing's announcement to active monitors
+  only, untested; (C) the real `requestsOf` never proven; (D) nothing tying the notice words to the catalogues' arms;
+  (E) the task-247 guard trigger's `moved_ask`, `moved_key` and withdrawn arms and the client policy's scope arms; (F)
+  the task-247 insert policy; (G) the task-245 binding's name and address arms; (H) the task-248 opening policy's three
+  other arms, `field_change_report_scope`, and a status-less assertion; (I) the task-249 `SECURITY DEFINER` helpers'
+  revocation and the delete trigger; (J) the task-251 reminder table's grant and insert policy; (K) the renderer spec's
+  advisor and period-deadline subjects overwritten; (L) task 268's refusal with no proving fixture; (M) a vacuous
+  `esg_app` arm in the task-249 isolation case, and a stale spec title.
+
+### What was done with them
+
+**Fixed** — task 251's entry above says how: spec 1a, 1b, 2, 3a, 4b, 5a and 5b and the binding; convention F1 … F5 and
+F8, and the change builder; gate 0, A, C, D, K and M's title. Spec 4a resolves with them, and 4c is task 251's entry.
+
+**Recorded as rows of their own**, each Stage 7, appended 8 Dec 2026:
+- **Task 269** — the web's folder skills over the monitor screens and the advisor's (F7), and the membership passed
+  whole rather than as a boolean (F6), with its advisor instance. A restructure of ten screens' trees, not a fix to land
+  inside a notices task.
+- **Task 270** — the monitoring database guarantees the gate review found unproven: B, E … J, L and the vacuous arm of
+  M. Each wants a database-level refusal test or a proving fixture, the policy work the e2e suites do for the other
+  domains, which is its own task rather than a close's tail.
+
+**Declined, with the reason**: the convention review's notes outside its rules. The private `BOUND`, the two `actor()`
+helpers and the panel-address copies are each a few lines with one reader per file; the restated 500 is held equal to
+the api's by a spec; the OpenAPI descriptions are words, not a rule. The deadline cancellation loop is two loops over
+different request sets. None is a rule this repository has written down, and none is fixed in passing.
+**The 24-hour window** stays a code constant, recorded as an assumption in the task-251 row (4).
+
+### `pnpm gates:clean`
+
+**Green over the final tree, in one cold chain and two resumptions, each recorded:**
+- **`pnpm clean`, then lint, `eslint:prove`, typecheck, `image:check`, `docs:check`, `test:coverage`** (api 477 suites
+  and 3,761 tests, web 304 files and 2,712 tests, admin, ui and the packages, each floor met), **`boundaries`,
+  `boundaries:prove` and `build`** — all green, cold.
+- **`openapi:check` read red, and it was not a defect**: it diffs the regenerated contract against the index, and task
+  251's contract was unstaged (task 250's entry records the same). Staged, it passed, and the chain resumed there over
+  the same cold build: `openapi:check`, `events:check`, `facade:check`, `routes:check` and `migrations:check` green.
+- **`pnpm e2e`: 2,157 of 2,158, one a real red** — `notification-categories.e2e-spec.ts` still expected
+  `monitoring.relationship` to carry no lead times, written for the first cut and missed when spec finding 2 gave the
+  category `[14, 1]`. The expectation was corrected and the file rerun green; then `pnpm e2e:worker` (34) and `pnpm
+  e2e:web` (308 tenant and expansion, 151 console) green.
+
+**What the run printed besides its results**, read and not defects: `ScheduleTicker`'s *Scheduling failed: connection
+lost*, from `schedule-ticker.service.spec.ts`'s fake transaction that throws on purpose; `MessageCatalogue`'s *used
+before initialiseCatalogue()*, the case earlier entries record; one `NotificationRaisedHandler` warning of a recipient
+naming no account, a suite's own fixture.
+
+**The one break that reached the Stage's end** is the lead-time spec above: a test the close's narrower runs did not
+include (`monitor-notices`, `monitoring-access`, `monitor-relationship` and `organizations` were rerun; the category
+suite was not). It cost one file's rerun, less than the full `pnpm e2e` a per-fix run would have paid, so it does not
+falsify the per-change rule.

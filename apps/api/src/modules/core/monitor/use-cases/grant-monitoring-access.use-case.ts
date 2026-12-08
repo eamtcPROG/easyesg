@@ -4,7 +4,9 @@ import { isBeforeToday } from '@api/modules/core/advisor/domain/relationship-exp
 import { RELATIONSHIP_ACT } from '@api/modules/core/advisor/domain/relationship-transition';
 import type { OrganizationStore } from '@api/modules/core/organization/interfaces/organization-store.interface';
 import { MonitorExpiryBeforeTodayError, MonitorGrantInvalidError, MonitorRelationshipNotFoundError } from '../errors/monitor.errors';
+import { MONITORING_NOTICE } from '@api/contracts/monitoring-notice';
 import type { MonitoringAccessStore } from '../interfaces/monitoring-access-store.interface';
+import type { MonitoringAnnouncements } from '../interfaces/monitoring-announcements.interface';
 import type { MonitoringAccess } from '../models/monitoring-access.model';
 import { actOnMonitoring } from './act-on-monitoring';
 
@@ -27,6 +29,7 @@ export class GrantMonitoringAccess {
     private readonly store: MonitoringAccessStore,
     private readonly organizations: OrganizationStore,
     private readonly now: Clock,
+    private readonly announcements: MonitoringAnnouncements,
   ) {}
 
   async execute(command: GrantMonitoringAccessCommand): Promise<MonitoringAccess> {
@@ -34,6 +37,8 @@ export class GrantMonitoringAccess {
     if (client === null) throw new MonitorRelationshipNotFoundError();
     return actOnMonitoring({
       store: this.store,
+      announcements: this.announcements,
+      notice: MONITORING_NOTICE.GRANTED,
       relationshipId: command.relationshipId,
       organizationId: command.organizationId,
       act: RELATIONSHIP_ACT.GRANT,

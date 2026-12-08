@@ -25,6 +25,8 @@ const entry = (id: string, clientName: string, state: ProgressState, namedAt: nu
   completionPercent: null,
   figuresFrom: null,
   filedOn: null,
+  remindedAt: null,
+  remindable: false,
 });
 
 describe('S-47’s view (task 250.1)', () => {

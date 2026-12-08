@@ -39,6 +39,8 @@ describe('offeredPreferences (task 52.1)', () => {
       'advisor.relationship',
       // A monitor's invitation reaches an address that may already hold an account, so it is listed locked (task 245.1).
       'monitoring.client_invitation',
+      // FR-228's notices reach a monitor's and a client's people, so they are listed locked (task 251.1).
+      'monitoring.relationship',
     ]);
   });
 
@@ -120,6 +122,7 @@ describe('offeredPreferences (task 52.1)', () => {
       { categoryKey: 'platform.support_request_copy', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
       { categoryKey: 'advisor.relationship', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
       { categoryKey: 'monitoring.client_invitation', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
+      { categoryKey: 'monitoring.relationship', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
     ]);
   });
 });

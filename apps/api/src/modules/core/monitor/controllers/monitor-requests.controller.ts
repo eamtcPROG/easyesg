@@ -4,6 +4,7 @@ import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-enve
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
 import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import { AskForReportRequestDto } from '../dto/ask-for-report.request.dto';
+import { RemindLateClientsRequestDto } from '../dto/remind-late-clients.request.dto';
 import { ReportRequestResponseDto } from '../dto/report-request.response.dto';
 import { ReportTermsRequestDto } from '../dto/report-terms.request.dto';
 import { ReportRequestService } from '../services/report-request.service';
@@ -31,7 +32,8 @@ const BAD_DUE_DATE = {
 /**
  * `/api/v1/monitor/requests` — the monitor's report requests (task 247.1; FR-221; UC-225, UC-226; `architecture.md`
  * §12.5.6's task-247 row). **The Administrator acts on every client's, an officer on their assigned clients' alone**
- * (row (d)), the limit read inside the use case; S-46 reads them.
+ * (row (d)), the limit read inside the use case; S-46 reads them. **The reminder too** (task 251.2; FR-228; OQ-17), from
+ * S-47's overdue rows.
  */
 @ApiTags('core')
 @Controller('monitor/requests')
@@ -114,5 +116,36 @@ export class MonitorRequestsController {
   @ApiResponse(NO_SUCH_REQUEST)
   async withdraw(@Param(REQUEST_ID, ParseUUIDPipe) requestId: string): Promise<ReportRequestResponseDto> {
     return new ReportRequestResponseDto(await this.requests.withdraw({ requestId }));
+  }
+
+  @Post('reminders')
+  @HttpCode(204)
+  @ApiOperation({
+    summary: 'Remind late companies',
+    description:
+      'Each company whose request is selected is told its report is late, with the note if one is given. Only a request ' +
+      'past its due date with no report filed, and not reminded in the last 24 hours, may be reminded — all of those ' +
+      'selected, or none.',
+  })
+  @ApiResponse({ status: 204, description: 'Each company was reminded.' })
+  @ApiResponse({
+    status: 400,
+    description: 'A note past 500 characters, or a request id that is not one (problem type validation-failed).',
+    content: PROBLEM,
+  })
+  @ApiResponse(NOT_A_MONITOR)
+  @ApiResponse(NO_SUCH_REQUEST)
+  @ApiResponse({
+    status: 409,
+    description: 'A request selected is not overdue — its due date is ahead, or the report is filed (problem type conflict).',
+    content: PROBLEM,
+  })
+  @ApiResponse({
+    status: 429,
+    description: 'A request selected was reminded in the last 24 hours (problem type rate-limited).',
+    content: PROBLEM,
+  })
+  async remind(@Body() body: RemindLateClientsRequestDto): Promise<void> {
+    await this.requests.remind({ requestIds: body.requestIds, note: body.note ?? null });
   }
 }

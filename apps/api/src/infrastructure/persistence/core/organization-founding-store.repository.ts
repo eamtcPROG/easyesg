@@ -8,7 +8,8 @@ import {
   MEMBERSHIP_STATUS,
 } from '@api/modules/identity/membership/models/membership.model';
 import { CORE_DATA_SOURCE } from '../data-source';
-import { BIND_WAITING_REQUESTS } from './waiting-request-binding';
+import { returnedRows } from '../returned-rows';
+import { BIND_WAITING_REQUESTS, announceBoundRequests, type BoundWaitingRequest } from './waiting-request-binding';
 
 interface OrganizationRow {
   id: string;
@@ -126,7 +127,11 @@ export class OrganizationFoundingStoreRepository implements OrganizationFounding
       // A monitor's request waiting for this company binds now (task 245.1, §12.5.6's task-245 row (2)): after the
       // membership, because the policy that admits the waiting row reads the founder's administration of this one.
       if (input.bindsWaitingRequests) {
-        await queryRunner.query(BIND_WAITING_REQUESTS, [input.bindsWaitingRequests.nameKey]);
+        const bound = returnedRows<BoundWaitingRequest>(
+          await queryRunner.query(BIND_WAITING_REQUESTS, [input.bindsWaitingRequests.nameKey]),
+        );
+        // Told to the founder as an access request (task 251.1; FR-215 AC-3), committing with the founding.
+        await announceBoundRequests(queryRunner, bound);
       }
 
       // The session write, and it belongs in this transaction rather than after it: without it a

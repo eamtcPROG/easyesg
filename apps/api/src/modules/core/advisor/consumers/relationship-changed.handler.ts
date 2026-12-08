@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { isRelationshipNotice } from '@api/contracts/advisor-relationship-notice';
-import { isLegalDate, type LegalDate } from '@api/contracts/types/time';
+import { isLegalDateValue } from '@api/contracts/types/time';
 import { HandlesJob, type JobContext, type JobHandler } from '@api/infrastructure/queue/job-handler';
 import { RELATIONSHIP_CHANGED } from '../constants/advisor.constants';
 import type { RelationshipChange } from '../interfaces/relationship-announcements.interface';
@@ -39,8 +39,3 @@ const changeOf = (payload: Record<string, unknown>): RelationshipChange => {
   return { relationshipId, firmOrganizationId, clientOrganizationId, notice, expiresOn, daysRemaining };
 };
 
-const isLegalDateValue = (value: unknown): value is LegalDate => {
-  if (typeof value !== 'object' || value === null) return false;
-  const { date, timezone } = value as Record<string, unknown>;
-  return typeof date === 'string' && typeof timezone === 'string' && isLegalDate({ date, timezone });
-};

@@ -1,4 +1,5 @@
 import type { Clock } from '@api/contracts/clock.port';
+import { MONITORING_NOTICE } from '@api/contracts/monitoring-notice';
 import type { Locale } from '@easyesg/i18n';
 import { REQUEST_OUTCOME, refusalOf, type RequestOutcome } from '@api/modules/core/advisor/domain/request-outcome';
 import type {
@@ -15,10 +16,12 @@ import {
   MonitorRequestsUnavailableError,
 } from '../errors/monitor.errors';
 import type { MonitorInvitations } from '../interfaces/monitor-invitations.interface';
+import type { MonitoringAnnouncements } from '../interfaces/monitoring-announcements.interface';
 import type { MonitorRequestLimits } from '../interfaces/monitor-request-limits.interface';
 import type { MonitorClientKey, MonitorRequestStore } from '../interfaces/monitor-request-store.interface';
 import { MONITOR_REQUEST_OUTCOME, type MonitorRequestOutcome } from '../models/monitor-relationship.model';
 import { admitMonitor } from './admit-monitor';
+import { changeOfRelationship } from '../domain/request-change';
 
 /** UC-218's command: the company's name as easyESG holds it, an administrator's address, and the request's language. */
 export interface RequestMonitorAccessCommand {
@@ -40,6 +43,10 @@ export interface RequestMonitorAccessCommand {
  *
  * **Everything is judged under the monitor's lock**, so two requests of one monitor cannot both take the day's last
  * invitation, nor both create a waiting request to one address.
+ *
+ * **Each request created is announced on the same transaction** (task 251.1; FR-228 behaviour 2): the client's
+ * Administrators are told a monitor asked. A waiting request is not — its invitation is the telling, and the relationship
+ * it becomes at a founding or a rename tells no one again (§12.5.6's task-251 row (2)).
  */
 export class RequestMonitorAccess {
   constructor(
@@ -49,6 +56,7 @@ export class RequestMonitorAccess {
     private readonly limits: MonitorRequestLimits,
     private readonly invitations: MonitorInvitations,
     private readonly now: Clock,
+    private readonly announcements: MonitoringAnnouncements,
   ) {}
 
   async execute(command: RequestMonitorAccessCommand): Promise<MonitorRequestOutcome> {
@@ -70,7 +78,7 @@ export class RequestMonitorAccess {
     }
 
     const outcomes: RequestOutcome[] = [];
-    for (const candidate of candidates) outcomes.push(await this.judge({ candidate, windowMs }));
+    for (const candidate of candidates) outcomes.push(await this.judge({ candidate, windowMs, monitorOrganizationId: monitor.id }));
     const refusal = refusalOf(outcomes);
     if (refusal === REQUEST_OUTCOME.OPEN) throw new MonitorRelationshipOpenError();
     if (refusal === REQUEST_OUTCOME.THROTTLED) throw new MonitorRequestThrottledError();
@@ -80,12 +88,22 @@ export class RequestMonitorAccess {
   private async judge(input: {
     readonly candidate: AdvisorClientCandidate;
     readonly windowMs: number;
+    readonly monitorOrganizationId: string;
   }): Promise<RequestOutcome> {
     const clientOrganizationId = input.candidate.organizationId;
     const refusal = await this.refusal({ key: { clientOrganizationId }, windowMs: input.windowMs });
     if (refusal !== null) return refusal;
     const created = await this.store.createPending({ clientOrganizationId, clientName: input.candidate.name });
-    return created === null ? REQUEST_OUTCOME.OPEN : REQUEST_OUTCOME.CREATED;
+    if (created === null) return REQUEST_OUTCOME.OPEN;
+    await this.announcements.announce(
+      changeOfRelationship({
+        notice: MONITORING_NOTICE.ACCESS_REQUESTED,
+        relationshipId: created,
+        monitorOrganizationId: input.monitorOrganizationId,
+        clientOrganizationId,
+      }),
+    );
+    return REQUEST_OUTCOME.CREATED;
   }
 
   private async invite(input: {

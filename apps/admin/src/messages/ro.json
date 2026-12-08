@@ -871,7 +871,8 @@
         "supportRequest": "Cereri de asistență",
         "supportRequestCopy": "Copii ale cererilor de asistență",
         "advisorRelationship": "Accesul firmelor de consultanță",
-        "monitoringClientInvitation": "Invitații de la organizații de monitorizare"
+        "monitoringClientInvitation": "Invitații de la organizații de monitorizare",
+        "monitoringRelationship": "Organizații de monitorizare"
       },
       "channels": {
         "in_app": "În aplicație",

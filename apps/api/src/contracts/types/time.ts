@@ -87,6 +87,17 @@ export const isLegalDate = (value: LegalDate): boolean => {
 };
 
 /**
+ * Whether an unvalidated value — an outbox payload's — is a well-formed `LegalDate` (`isLegalDate`'s test, from no
+ * known shape). Beside the type it narrows to, for the reason the root `CLAUDE.md` gives: the advisor's and the
+ * monitor's consumers each wrote a private copy (task 251).
+ */
+export const isLegalDateValue = (value: unknown): value is LegalDate => {
+  if (typeof value !== 'object' || value === null) return false;
+  const { date, timezone } = value as Record<string, unknown>;
+  return typeof date === 'string' && typeof timezone === 'string' && isLegalDate({ date, timezone });
+};
+
+/**
  * The calendar day an instant falls on in a zone, as `YYYY-MM-DD` (task 41.1).
  *
  * **Beside `LegalDate` because it is the way one is made from an instant**, and the question NFR-34 asks of every date

@@ -4,6 +4,7 @@ import type { ProgressBoard, ProgressEntry } from '@easyesg/contracts';
 import {
   Button,
   BUTTON_VARIANT,
+  Callout,
   COLUMN_SIZE,
   EmptyState,
   SORT_DIRECTION,
@@ -12,9 +13,10 @@ import {
   type DataTableColumn,
 } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useCallback, useMemo, useTransition } from 'react';
+import { useCallback, useMemo, useState, useTransition } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { calendarDay } from '@/lib/legal-date';
+import type { Notice } from '@/lib/notice';
 import { ROUTES, withQuery } from '@/lib/routes';
 import { IndexView } from '@/shared/index-view';
 import { ListSearch } from '@/shared/list-search';
@@ -26,11 +28,14 @@ import {
   progressViewQuery,
   type ProgressView,
 } from '../tools/progress-board';
+import { PROGRESS_PANEL, remindableEntries } from '../tools/reminder';
 import { MonitorProgressCounts } from './monitor-progress-counts';
 import { MONITOR_PROGRESS_MESSAGES } from './monitor-progress-messages';
 import { MonitorProgressOpen } from './monitor-progress-open';
+import { MonitorProgressRemind } from './monitor-progress-remind';
 import { MonitorProgressToolbar } from './monitor-progress-toolbar';
 import styles from './monitor-progress.module.css';
+import { useProgressPanel } from './use-progress-panel';
 
 /** S-47's columns. None sorts: the board's one order is the api's, soonest due first (§5.1's S-47 row). */
 const PROGRESS_COLUMN = {
@@ -53,13 +58,22 @@ const KEEP_ORDER = (): void => undefined;
  * state, then a row per open request — its client, the year and contents asked, the due date, the state, and **the
  * completion with where it was read from**, a draft or a filed report (FR-223 behaviour 2; §12.5.6's task-250 row (2)).
  * The view lives in the address (UX-4); the page is cut here, the board being every row the reader may see.
+ *
+ * **Late companies are reminded from here** (task 251.2; FR-228; OQ-17 — the Administrator any, an officer their own,
+ * the board already cut to them): the dialogue the address names offers
+ * every row the board marks `remindable` — never the page shown, so a filter hides none — and each row says beneath its
+ * state when its company was last reminded. The one other state is the notice a done reminder leaves above the list,
+ * S-46's.
  */
 export function MonitorProgressList({ board, view }: { readonly board: ProgressBoard; readonly view: ProgressView }) {
   const t = useTranslations(MONITOR_PROGRESS_MESSAGES);
   const format = useFormatter();
   const router = useRouter();
   const [, startNavigation] = useTransition();
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const { panel } = useProgressPanel();
   const page = useMemo(() => applyProgressView({ entries: board.entries, view }), [board.entries, view]);
+  const remindable = useMemo(() => remindableEntries(board.entries), [board.entries]);
 
   const setView = useCallback(
     (next: Partial<ProgressView>) => {
@@ -99,7 +113,16 @@ export function MonitorProgressList({ board, view }: { readonly board: ProgressB
       {
         key: PROGRESS_COLUMN.STATE,
         header: t('columns.state'),
-        cell: (entry) => <StatusChip tone={STATE_TONE[entry.state]}>{t(`state.${entry.state}`)}</StatusChip>,
+        cell: (entry) => (
+          <span className={styles.state}>
+            <StatusChip tone={STATE_TONE[entry.state]}>{t(`state.${entry.state}`)}</StatusChip>
+            {entry.remindedAt === null ? null : (
+              <span className={`t-caption ${styles.muted}`}>
+                {t('reminded', { date: format.dateTime(entry.remindedAt, 'short') })}
+              </span>
+            )}
+          </span>
+        ),
       },
       {
         key: PROGRESS_COLUMN.COMPLETION,
@@ -132,12 +155,17 @@ export function MonitorProgressList({ board, view }: { readonly board: ProgressB
 
   return (
     <>
+      {notice === null ? null : (
+        <Callout intent={notice.intent} title={notice.title} action={notice.action}>
+          {notice.body}
+        </Callout>
+      )}
       <MonitorProgressCounts counts={board.counts} />
       <p className={`t-body ${styles.sibling}`}>
         <Link href={ROUTES.MONITOR_FIGURES}>{t('toFigures')}</Link>
       </p>
       <ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />
-      <MonitorProgressToolbar view={view} onViewChangeAction={setView} />
+      <MonitorProgressToolbar view={view} remindable={remindable.length > 0} onViewChangeAction={setView} />
 
       <IndexView<ProgressEntry, ProgressColumnKey>
         page={page}
@@ -175,6 +203,9 @@ export function MonitorProgressList({ board, view }: { readonly board: ProgressB
           ),
         }}
       />
+      {panel === PROGRESS_PANEL.REMIND && remindable.length > 0 ? (
+        <MonitorProgressRemind entries={remindable} onDoneAction={setNotice} />
+      ) : null}
     </>
   );
 }

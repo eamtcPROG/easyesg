@@ -7,7 +7,14 @@ import {
   MonitorRelationshipNotFoundError,
   MonitorStateConflictError,
 } from '../errors/monitor.errors';
-import { CLIENT_ID, FakeMonitoringAccessStore, MONITOR_ID, aMonitoringAccess } from '../testing/monitor.fakes';
+import { MONITORING_NOTICE } from '@api/contracts/monitoring-notice';
+import {
+  CLIENT_ID,
+  FakeMonitoringAccessStore,
+  FakeMonitoringAnnouncements,
+  MONITOR_ID,
+  aMonitoringAccess,
+} from '../testing/monitor.fakes';
 import { DeclineMonitoringRequest } from './decline-monitoring-request.use-case';
 import { GrantMonitoringAccess } from './grant-monitoring-access.use-case';
 import { RevokeMonitoringAccess } from './revoke-monitoring-access.use-case';
@@ -17,8 +24,29 @@ const ID = aMonitoringAccess().id;
 const NOW = new Date('2026-12-03T10:00:00.000Z');
 const CHISINAU = 'Europe/Chisinau';
 
-const grantWith = (store: FakeMonitoringAccessStore, clientName = 'Brutăria Lina SRL') =>
-  new GrantMonitoringAccess(store, new FakeOrganizationStore(anOrganization({ id: CLIENT_ID, name: clientName })), () => NOW);
+const grantWith = (
+  store: FakeMonitoringAccessStore,
+  announcements = new FakeMonitoringAnnouncements(),
+  clientName = 'Brutăria Lina SRL',
+) =>
+  new GrantMonitoringAccess(
+    store,
+    new FakeOrganizationStore(anOrganization({ id: CLIENT_ID, name: clientName })),
+    () => NOW,
+    announcements,
+  );
+
+/** The change an act on the relationship tells the monitor (task 251.1; FR-228 behaviour 2). */
+const toldOf = (notice: (typeof MONITORING_NOTICE)[keyof typeof MONITORING_NOTICE]) => ({
+  notice,
+  relationshipId: ID,
+  monitorOrganizationId: MONITOR_ID,
+  clientOrganizationId: CLIENT_ID,
+  request: null,
+  actorAccountId: null,
+  note: null,
+  daysRemaining: null,
+});
 
 describe('the client’s acts on a monitoring relationship (task 246.1; FR-218, FR-219)', () => {
   describe('grant', () => {
@@ -86,15 +114,46 @@ describe('the client’s acts on a monitoring relationship (task 246.1; FR-218, 
       const store = new FakeMonitoringAccessStore([aMonitoringAccess(), second]);
       await grantWith(store).execute({ relationshipId: ID, expiresOn: null, organizationId: CLIENT_ID });
       await grantWith(store).execute({ relationshipId: second.id, expiresOn: null, organizationId: CLIENT_ID });
-      await new RevokeMonitoringAccess(store).execute({ relationshipId: ID, organizationId: CLIENT_ID });
+      await new RevokeMonitoringAccess(store, new FakeMonitoringAnnouncements()).execute({ relationshipId: ID, organizationId: CLIENT_ID });
       expect(store.rows.map((row) => row.state)).toEqual([RELATIONSHIP_STATE.REVOKED, RELATIONSHIP_STATE.ACTIVE]);
+    });
+  });
+
+  describe('what the monitor is told (task 251.1; FR-228 AC-3)', () => {
+    it('announces a grant, a decline and a revocation, each once, on the act’s own store', async () => {
+      const announcements = new FakeMonitoringAnnouncements();
+      const pending = new FakeMonitoringAccessStore();
+      await grantWith(pending, announcements).execute({ relationshipId: ID, expiresOn: null, organizationId: CLIENT_ID });
+      await new RevokeMonitoringAccess(pending, announcements).execute({ relationshipId: ID, organizationId: CLIENT_ID });
+      await new DeclineMonitoringRequest(new FakeMonitoringAccessStore(), announcements).execute({
+        relationshipId: ID,
+        reason: null,
+        organizationId: CLIENT_ID,
+      });
+      expect(announcements.changes).toEqual([
+        toldOf(MONITORING_NOTICE.GRANTED),
+        toldOf(MONITORING_NOTICE.REVOKED),
+        toldOf(MONITORING_NOTICE.DECLINED),
+      ]);
+    });
+
+    it('tells nobody of a refused act', async () => {
+      const announcements = new FakeMonitoringAnnouncements();
+      const store = new FakeMonitoringAccessStore([aMonitoringAccess({ state: RELATIONSHIP_STATE.DECLINED })]);
+      await expect(
+        grantWith(store, announcements).execute({ relationshipId: ID, expiresOn: null, organizationId: CLIENT_ID }),
+      ).rejects.toBeInstanceOf(MonitorStateConflictError);
+      await expect(
+        new RevokeMonitoringAccess(store, announcements).execute({ relationshipId: ID, organizationId: MONITOR_ID }),
+      ).rejects.toBeInstanceOf(InsufficientRoleError);
+      expect(announcements.changes).toEqual([]);
     });
   });
 
   describe('decline', () => {
     it('records the decline with its reason rather than deleting it (AC-3)', async () => {
       const store = new FakeMonitoringAccessStore();
-      const declined = await new DeclineMonitoringRequest(store).execute({
+      const declined = await new DeclineMonitoringRequest(store, new FakeMonitoringAnnouncements()).execute({
         relationshipId: ID,
         reason: 'We do not borrow from this bank.',
         organizationId: CLIENT_ID,
@@ -106,14 +165,14 @@ describe('the client’s acts on a monitoring relationship (task 246.1; FR-218, 
     it('declines with no reason', async () => {
       const store = new FakeMonitoringAccessStore();
       await expect(
-        new DeclineMonitoringRequest(store).execute({ relationshipId: ID, reason: null, organizationId: CLIENT_ID }),
+        new DeclineMonitoringRequest(store, new FakeMonitoringAnnouncements()).execute({ relationshipId: ID, reason: null, organizationId: CLIENT_ID }),
       ).resolves.toMatchObject({ state: RELATIONSHIP_STATE.DECLINED, declineReason: null });
     });
 
     it('refuses declining a granted relationship', async () => {
       const store = new FakeMonitoringAccessStore([aMonitoringAccess({ state: RELATIONSHIP_STATE.ACTIVE })]);
       await expect(
-        new DeclineMonitoringRequest(store).execute({ relationshipId: ID, reason: null, organizationId: CLIENT_ID }),
+        new DeclineMonitoringRequest(store, new FakeMonitoringAnnouncements()).execute({ relationshipId: ID, reason: null, organizationId: CLIENT_ID }),
       ).rejects.toBeInstanceOf(MonitorStateConflictError);
     });
   });
@@ -122,21 +181,21 @@ describe('the client’s acts on a monitoring relationship (task 246.1; FR-218, 
     it('moves active access to revoked (FR-219 AC-1)', async () => {
       const store = new FakeMonitoringAccessStore([aMonitoringAccess({ state: RELATIONSHIP_STATE.ACTIVE })]);
       await expect(
-        new RevokeMonitoringAccess(store).execute({ relationshipId: ID, organizationId: CLIENT_ID }),
+        new RevokeMonitoringAccess(store, new FakeMonitoringAnnouncements()).execute({ relationshipId: ID, organizationId: CLIENT_ID }),
       ).resolves.toMatchObject({ state: RELATIONSHIP_STATE.REVOKED });
     });
 
     it('refuses revoking a request never granted', async () => {
       const store = new FakeMonitoringAccessStore();
       await expect(
-        new RevokeMonitoringAccess(store).execute({ relationshipId: ID, organizationId: CLIENT_ID }),
+        new RevokeMonitoringAccess(store, new FakeMonitoringAnnouncements()).execute({ relationshipId: ID, organizationId: CLIENT_ID }),
       ).rejects.toBeInstanceOf(MonitorStateConflictError);
     });
 
     it('refuses the monitor revoking as the client', async () => {
       const store = new FakeMonitoringAccessStore([aMonitoringAccess({ state: RELATIONSHIP_STATE.ACTIVE })]);
       await expect(
-        new RevokeMonitoringAccess(store).execute({ relationshipId: ID, organizationId: MONITOR_ID }),
+        new RevokeMonitoringAccess(store, new FakeMonitoringAnnouncements()).execute({ relationshipId: ID, organizationId: MONITOR_ID }),
       ).rejects.toBeInstanceOf(InsufficientRoleError);
     });
   });

@@ -14,6 +14,7 @@ export class FakePortfolioReads implements PortfolioReads {
   constructor(
     public readonly shared: Map<string, SharedReport> = new Map(),
     public readonly held: { readonly requestId: string; readonly figure: SharedFigure }[] = [],
+    public readonly reminded: Map<string, Date> = new Map(),
   ) {}
 
   /** The request ids each `figures` call asked about, so a spec can see an officer's read never named another's. */
@@ -21,6 +22,10 @@ export class FakePortfolioReads implements PortfolioReads {
 
   progress(): Promise<ReadonlyMap<string, SharedReport>> {
     return Promise.resolve(this.shared);
+  }
+
+  reminders(): Promise<ReadonlyMap<string, Date>> {
+    return Promise.resolve(this.reminded);
   }
 
   figures(input: { readonly requestIds: readonly string[] }) {
