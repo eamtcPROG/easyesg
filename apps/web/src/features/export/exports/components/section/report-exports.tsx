@@ -2,6 +2,7 @@ import { CALLOUT_INTENT, Callout } from '@easyesg/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { todayIn } from '@/lib/legal-date';
+import { readActiveMembership, readsThroughMonitor } from '@/server/data/memberships';
 import { EXPORTS_READ, readReportExports } from '@/server/data/report-exports';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
@@ -22,9 +23,10 @@ import styles from '../styles/exports.module.css';
  * S-11 — the export dialogue and its history (tasks 47.1 … 47.5; UC-42 … UC-44, UC-48; FR-41, FR-44, FR-49 … FR-53), on
  * the Panel and Index archetypes. **It reads once and picks the arm**: an unknown report is the 404 a stale link
  * deserves; a report of another organization, or none bound, the forbidden state; a read that failed, the unreachable
- * one; a view-only member, the refusal beside the bar (182/22); anyone else, the screen — the heading, UX-48's notice
- * where the pin is superseded, the dialogue, the filed mark or the panel that makes one, and the history the address
- * names.
+ * one; a view-only member, the refusal beside the bar (182/22); a monitor's officer reading the report its client named
+ * (task 248.2; FR-225), the history alone, each file downloadable — the api refuses them a request and the filed mark;
+ * anyone else, the screen — the heading, UX-48's notice where the pin is superseded, the dialogue, the filed mark or the
+ * panel that makes one, and the history the address names.
  */
 export async function ReportExports({
   reportId,
@@ -37,11 +39,14 @@ export async function ReportExports({
   const words = getTranslations(EXPORTS_MESSAGES);
   const language = getLocale();
   const view = readExportsView(await searchParams);
-  const [t, read, reader] = await Promise.all([
+  const [t, read, reader, membership] = await Promise.all([
     words,
     readReportExports({ reportId, history: exportsListQuery(view), completed: COMPLETED_EXPORTS_QUERY }),
     language,
+    // React-`cache()`d and already read by the global tier, so this costs no round trip.
+    readActiveMembership(),
   ]);
+  const throughMonitor = readsThroughMonitor(membership);
 
   if (read.status === TENANT_READ.NOT_FOUND) notFound();
   if (read.status === TENANT_READ.FORBIDDEN) {
@@ -61,15 +66,26 @@ export async function ReportExports({
   }
   if (read.status === EXPORTS_READ.REFUSED) {
     return (
-      <ExportsFrame bar={<ExportsBar report={read.report} />}>
+      <ExportsFrame bar={<ExportsBar report={read.report} reviewable />}>
         <ExportsRefused reportId={reportId} />
       </ExportsFrame>
     );
   }
 
   const { report } = read;
+  if (throughMonitor) {
+    return (
+      <ExportsFrame bar={<ExportsBar report={report} reviewable={false} />}>
+        <header className={styles.heading}>
+          <h1 className={`t-heading-2 ${styles.title}`}>{t('monitorHeading')}</h1>
+          <p className={`t-body ${styles.lede}`}>{t('monitorLede')}</p>
+        </header>
+        <ExportHistory reportId={reportId} page={read.history} view={view} />
+      </ExportsFrame>
+    );
+  }
   return (
-    <ExportsFrame bar={<ExportsBar report={report} />}>
+    <ExportsFrame bar={<ExportsBar report={report} reviewable />}>
       <header className={styles.heading}>
         <h1 className={`t-heading-2 ${styles.title}`}>{t('heading')}</h1>
         <p className={`t-body ${styles.lede}`}>{t('lede')}</p>

@@ -4,6 +4,7 @@ import {
   SubmitSupportRequest,
   type SubmitSupportRequestCommand,
 } from '../use-cases/submit-support-request.use-case';
+import { isMembershipRole } from '@api/modules/identity/membership/models/membership.model';
 
 /**
  * UC-182 from HTTP (task 77). It resolves the fields the request supplies and the body may not: **who is sending**
@@ -24,7 +25,9 @@ export class SupportRequestService {
       ...input,
       accountId: context?.actorId ?? null,
       organizationId: context?.organizationId ?? null,
-      role: context?.role ?? null,
+      // A monitor's officer inside a client holds no role there to record (task 248.1): the request names the client and
+      // no role, rather than a role the column's vocabulary does not hold.
+      role: isMembershipRole(context?.role) ? context.role : null,
       interfaceLocale: requestLocale(),
     });
   }

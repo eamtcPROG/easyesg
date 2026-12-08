@@ -29,10 +29,15 @@ export async function openTenantTransaction(dataSource: DataSource): Promise<voi
   await queryRunner.connect();
   try {
     await queryRunner.startTransaction();
+    // Task 248.1: a request narrowed to reports is a monitor's officer inside a client, and reads only (§12.5.6's
+    // task-248 row (2)) — so its transaction refuses a write whichever route a gate failed to close. First, as
+    // PostgreSQL requires of a transaction's mode.
+    if (ctx.reportScope !== undefined) await queryRunner.query('SET TRANSACTION READ ONLY');
     await setTenantContext(queryRunner, {
       organizationId: ctx.organizationId,
       actorId: ctx.actorId,
       entityScope: ctx.entityScope,
+      reportScope: ctx.reportScope,
     });
   } catch (error) {
     // The runner is connected but the transaction may not have started; releasing is safe either

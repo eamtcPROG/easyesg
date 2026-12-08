@@ -4,7 +4,7 @@ import { NotificationsPanel } from '@/features/notifications/panel/components/se
 import { OrganizationCorner } from '@/features/organization/switcher/components/organization-corner';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { organizationTypeOf, mayAdminister, readMemberships } from '@/server/data/memberships';
+import { organizationTypeOf, readsThroughMonitor, mayAdminister, readMemberships } from '@/server/data/memberships';
 import { readSession } from '@/server/session/session';
 import { AccountCorner } from './account-corner';
 import { WorkspaceDrawer } from './workspace-drawer';
@@ -40,7 +40,8 @@ import styles from './global-tier.module.css';
  * **The notification centre's bell since task 50.2.1, and the panel it opens since 50.2.2**, at every frame
  * — UX-62's count *visible from any screen*, which the three workspace artboards draw in the compact bar too —
  * and only when the session acts for an organization: the centre is the active organization's (UC-165), so
- * S-04, S-35 and S-37 have no centre to lead to, exactly as they have no organization to name.
+ * S-04, S-35 and S-37 have no centre to lead to, exactly as they have no organization to name — and since task 248.2
+ * not for a session reading a client through a monitor, which is no member of it and whose centre the api refuses.
  *
  * **The organization is a switcher since task 83.2**, drawn twice: in the band from the medium frame up,
  * and in the compact drawer below it, where `design_spec.md` UX-2's amendment moves it. It is drawn only
@@ -82,7 +83,7 @@ export async function GlobalTier() {
           </span>
           {/* The bell at every frame — the compact bar draws it beside the drawer's trigger, as the
               wider ones draw it beside the avatar. */}
-          {active ? <NotificationsPanel organizationId={active.organizationId} /> : null}
+          {active && !readsThroughMonitor(active) ? <NotificationsPanel organizationId={active.organizationId} /> : null}
           {/* The account corner at `medium` and `wide`; the drawer carries its entries at
               `compact`, where the artboards draw no avatar in the bar. One of the two is always
               `display: none`, so neither is offered twice. */}
@@ -96,12 +97,13 @@ export async function GlobalTier() {
           <WorkspaceDrawer
             // The band's rule at this frame (task 173): a section the active membership's role may not open is
             // drawn locked. No membership resolved reads as not administering — the safe direction.
-            sections={workspaceSectionsFor({ administers: mayAdminister(active ?? null), organizationType: organizationTypeOf(active ?? null) })}
+            sections={workspaceSectionsFor({ administers: mayAdminister(active ?? null), organizationType: organizationTypeOf(active ?? null), throughMonitor: readsThroughMonitor(active ?? null) })}
             organization={
               active && resolved
                 ? {
                     switcher: <OrganizationCorner memberships={resolved} tone={SWITCHER_TONE.DEFAULT} />,
                     id: active.organizationId,
+                    centre: !readsThroughMonitor(active),
                   }
                 : undefined
             }

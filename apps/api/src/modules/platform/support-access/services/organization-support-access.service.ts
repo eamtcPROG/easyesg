@@ -11,6 +11,7 @@ import {
   type ListOrganizationSupportAccessQuery,
 } from '../use-cases/list-organization-support-access.use-case';
 import { ReadOrganizationSupportAccess } from '../use-cases/read-organization-support-access.use-case';
+import { isMembershipRole } from '@api/modules/identity/membership/models/membership.model';
 
 /**
  * The organization's half of support access (task 67.9; UC-85, UX-124) — the banner's read, and an Organization
@@ -62,6 +63,6 @@ export class OrganizationSupportAccessService {
  */
 const requestMember = (): { readonly actorId: string; readonly role: MembershipRole } => {
   const ctx = requestContext();
-  if (!ctx?.actorId || !ctx.role) throw new MembershipRequiredError();
+  if (!ctx?.actorId || !isMembershipRole(ctx.role)) throw new MembershipRequiredError();
   return { actorId: ctx.actorId, role: ctx.role };
 };

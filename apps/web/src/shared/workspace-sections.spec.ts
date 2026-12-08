@@ -10,11 +10,22 @@ import { currentSectionKey, workspaceSectionsFor } from './workspace-sections';
  * member's. The literal keys are the wire of this rule; a section added to either side of the line fails here.
  */
 const lockedFor = (administers: boolean, organizationType: OrganizationType | null = null) =>
-  workspaceSectionsFor({ administers, organizationType })
+  workspaceSectionsFor({ administers, organizationType, throughMonitor: false })
     .filter((section) => section.locked)
     .map((section) => section.key);
 
 describe('workspaceSectionsFor', () => {
+  it('offers a monitor’s officer inside a client the reports alone, whatever the organization’s type (task 248.2)', () => {
+    for (const organizationType of [null, 'direct_sme'] as const) {
+      expect(
+        workspaceSectionsFor({ administers: false, organizationType, throughMonitor: true }).map((section) => [
+          section.key,
+          section.locked,
+        ]),
+      ).toEqual([['reports', false]]);
+    }
+  });
+
   it('locks the organization and its users for a member who does not administer it', () => {
     expect(lockedFor(false)).toEqual(['organization', 'users']);
   });
@@ -27,15 +38,15 @@ describe('workspaceSectionsFor', () => {
     // Locking marks a section; it never removes one — the owner's choice of locked over absent.
     const order = ['home', 'reports', 'entities', 'organization', 'users'];
 
-    expect(workspaceSectionsFor({ administers: false, organizationType: null }).map((section) => section.key)).toEqual(order);
-    expect(workspaceSectionsFor({ administers: true, organizationType: null }).map((section) => section.key)).toEqual(order);
+    expect(workspaceSectionsFor({ administers: false, organizationType: null, throughMonitor: false }).map((section) => section.key)).toEqual(order);
+    expect(workspaceSectionsFor({ administers: true, organizationType: null, throughMonitor: false }).map((section) => section.key)).toEqual(order);
   });
 
   it('offers an advisory firm its clients, their board, the organization and its people, and nothing of a report', () => {
     // Task 116.5: a firm holds no reports, so Home's overview, Reports and Entities are not drawn (§12.5.6's task-116
     // row (8)); *Clients* is the roster S-40 and *Client board* S-42 (task 118).
     const order = ['clients', 'board', 'organization', 'users'];
-    const sections = workspaceSectionsFor({ administers: true, organizationType: 'advisor' });
+    const sections = workspaceSectionsFor({ administers: true, organizationType: 'advisor', throughMonitor: false });
 
     expect(sections.map((section) => section.key)).toEqual(order);
     expect(sections.map((section) => section.href).slice(0, 2)).toEqual(['/clients', '/clients/board']);
@@ -49,7 +60,7 @@ describe('workspaceSectionsFor', () => {
 
   it('offers a monitoring organization its clients, the organization and its people, and nothing of a report', () => {
     // Task 245.3 (§12.5.6's task-245 row (9)): *Clients* is S-44, and S-45 beneath it marks it current.
-    const sections = workspaceSectionsFor({ administers: true, organizationType: 'monitor' });
+    const sections = workspaceSectionsFor({ administers: true, organizationType: 'monitor', throughMonitor: false });
 
     expect(sections.map((section) => section.key)).toEqual(['clients', 'requests', 'organization', 'users']);
     expect(sections[0]?.href).toBe('/monitor/clients');
@@ -65,7 +76,7 @@ describe('workspaceSectionsFor', () => {
   });
 
   it('marks the board current on its own address, and the roster on the request form beneath it', () => {
-    const sections = workspaceSectionsFor({ administers: true, organizationType: 'advisor' });
+    const sections = workspaceSectionsFor({ administers: true, organizationType: 'advisor', throughMonitor: false });
     expect(currentSectionKey(sections, '/clients/board')).toBe('board');
     expect(currentSectionKey(sections, '/clients/request')).toBe('clients');
     expect(currentSectionKey(sections, '/clients')).toBe('clients');
@@ -73,7 +84,7 @@ describe('workspaceSectionsFor', () => {
 });
 
 describe('currentSectionKey', () => {
-  const sections = workspaceSectionsFor({ administers: true, organizationType: null });
+  const sections = workspaceSectionsFor({ administers: true, organizationType: null, throughMonitor: false });
 
   it('answers the section itself', () => {
     expect(currentSectionKey(sections, '/entities')).toBe('entities');

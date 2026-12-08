@@ -1,6 +1,7 @@
 import type { Account } from '@api/modules/identity/account/models/account.model';
 import type { AcceptedLegalVersions } from '@api/modules/identity/account/models/legal-acceptance.model';
 import type { AdvisorEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
+import type { MonitorEntryPath } from '@api/modules/core/monitor/models/monitor-entry.model';
 import type { AccountMembership } from '@api/modules/identity/membership/models/membership.model';
 import type { SessionLifetimeAnchors } from '../domain/session-expiry';
 
@@ -42,6 +43,11 @@ export interface ResolvedRequestIdentity {
    * `judgeAdvisorEntry`; the same statement the switch reads.
    */
   readonly entryPaths: readonly AdvisorEntryPath[];
+  /**
+   * The account's ways into the preferred organization through the monitoring organizations it belongs to (task 248.1;
+   * FR-225) — read where `entryPaths` is, and empty where it is. Judged with it by `judgeClientEntry`.
+   */
+  readonly monitorPaths: readonly MonitorEntryPath[];
 }
 
 export interface RequestIdentityStore {

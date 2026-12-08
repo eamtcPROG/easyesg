@@ -6,7 +6,7 @@ import {
   type AdvisorAccessStanding,
 } from '@easyesg/contracts';
 import { POST_SIGN_IN } from '@/features/identity/shared/tools/post-sign-in';
-import type { AdvisorRefusal, RefusalSearch } from '@/lib/advisor-refusal';
+import type { ClientRefusal, RefusalSearch } from '@/lib/client-refusal';
 import { ROUTES } from '@/lib/routes';
 
 /** S-37's address: the way on after a choice (task 83.3), and why a firm's person was taken out of a client (task 267). */
@@ -31,7 +31,7 @@ export const rendersChoice = (input: { readonly href: string; readonly refused: 
  */
 export const choiceReturn = (input: {
   readonly search: ChoiceSearch;
-  readonly refusal: AdvisorRefusal | null;
+  readonly refusal: ClientRefusal | null;
 }): string | undefined => {
   if (input.refusal !== null) return undefined;
   const value = input.search.return;

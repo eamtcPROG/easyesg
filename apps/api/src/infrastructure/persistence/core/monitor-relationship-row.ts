@@ -29,6 +29,12 @@ export const MONITOR_RELATIONSHIP_COLUMNS = `r.id, r.related_organization_id, r.
 export const OWNED_BY_MONITOR = `r.organization_id = NULLIF(current_setting('app.current_org', true), '')::uuid
   AND r.kind = '${ORG_RELATIONSHIP_KIND.PEER}' AND r.organization_type = '${ORGANIZATION_TYPE.MONITOR}'`;
 
+/**
+ * What makes an edge a monitoring relationship, whoever reads it (task 248.1): the monitor's `peer` edge carrying the
+ * monitor type. `OWNED_BY_MONITOR` adds the bound organization; an officer's unbound read names neither side.
+ */
+export const IS_MONITOR_EDGE = `r.kind = '${ORG_RELATIONSHIP_KIND.PEER}' AND r.organization_type = '${ORGANIZATION_TYPE.MONITOR}'`;
+
 export const toMonitorRelationship = (row: MonitorRelationshipRow): MonitorRelationship => ({
   id: row.id,
   clientOrganizationId: row.related_organization_id,

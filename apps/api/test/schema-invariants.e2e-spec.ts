@@ -1090,6 +1090,41 @@ const entityOwnedTablesUnscoped = (x: Executor) =>
     [ENTITY_ROOT, ENTITY_SCOPE_EXEMPT_TABLES],
   );
 
+/**
+ * **Every table that hangs off a report is bounded by the report set** (task 248.1; FR-225; §12.5.6's task-248 row (1)).
+ * A monitor's officer binds `app.current_reports`, and only a table carrying the restrictive `core.report_in_scope`
+ * policy honours it — a table added under a report with its organization's and entity's policies alone would hand the
+ * officer the client's other years. The walk is `entityOwnedTablesUnscoped`'s from `core.report` down; the period, its
+ * reopenings and its snapshot sit above the report and carry their own policies, which `monitor-entry.e2e-spec.ts` reads
+ * through, and `core.field_change` is reached by no key.
+ */
+const REPORT_ROOT = 'core.report';
+
+/** Tables reached from a report that deliberately carry no report scope, each with its reason. None today. */
+const REPORT_SCOPE_EXEMPT_TABLES: string[] = [];
+
+const reportOwnedTablesUnscoped = (x: Executor) =>
+  x.query<{ location: string }[]>(
+    `WITH RECURSIVE owned(rel) AS (
+       SELECT $1::regclass
+       UNION
+       SELECT c.conrelid FROM pg_constraint c JOIN owned o ON c.confrelid = o.rel
+        WHERE c.contype = 'f' AND c.conrelid <> c.confrelid
+     )
+     SELECT o.rel::regclass::text AS location
+       FROM owned o
+      WHERE o.rel::regclass::text <> ALL($2)
+        AND NOT EXISTS (
+              SELECT 1 FROM pg_policy p
+               WHERE p.polrelid = o.rel
+                 AND NOT p.polpermissive
+                 AND p.polcmd = '*'
+                 AND pg_get_expr(p.polqual, p.polrelid) LIKE '%report_in_scope%'
+                 AND pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%report_in_scope%')
+      ORDER BY 1`,
+    [REPORT_ROOT, REPORT_SCOPE_EXEMPT_TABLES],
+  );
+
 describe('schema invariants (§7)', () => {
   let db: DataSource;
 
@@ -1654,6 +1689,44 @@ describe('schema invariants (§7)', () => {
     });
   });
 
+  describe('every table hanging off a report is bounded by the report set (task 248.1)', () => {
+    it('holds — every table reached from a report carries the restrictive report scope, or is exempt', async () => {
+      expect((await reportOwnedTablesUnscoped(db)).map((r) => r.location)).toEqual([]);
+    });
+
+    /** The shape it will arrive in: a report child with its organization's and entity's policies and no report's. */
+    it('catches a table added under a report with no report scope', async () => {
+      const caught = await provingViolation(
+        `CREATE TABLE core.__probe_report_child (
+           id uuid PRIMARY KEY, organization_id uuid NOT NULL, report_id uuid NOT NULL,
+           FOREIGN KEY (report_id, organization_id) REFERENCES core.report (id, organization_id))`,
+        reportOwnedTablesUnscoped,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.__probe_report_child']);
+    });
+
+    /** A permissive policy calling the function is an `OR` beside the others: it narrows nothing. */
+    it('catches the report scope written as a permissive policy', async () => {
+      const caught = await provingViolation(
+        `DROP POLICY calc_result_report_scope ON core.calc_result;
+         CREATE POLICY calc_result_report_scope ON core.calc_result
+           USING (core.report_in_scope(report_id)) WITH CHECK (core.report_in_scope(report_id))`,
+        reportOwnedTablesUnscoped,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.calc_result']);
+    });
+
+    it('catches a scope that reads and does not check what is written', async () => {
+      const caught = await provingViolation(
+        `DROP POLICY export_artifact_report_scope ON core.export_artifact;
+         CREATE POLICY export_artifact_report_scope ON core.export_artifact AS RESTRICTIVE
+           USING (core.report_in_scope(report_id)) WITH CHECK (true)`,
+        reportOwnedTablesUnscoped,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.export_artifact']);
+    });
+  });
+
   describe('a recoverable secret is unrepresentable in plaintext (NFR-61, task 27.1)', () => {
     it('holds — every column claimed as encrypted carries the domain type', async () => {
       expect(await encryptedColumnsNotTyped(db)).toEqual([]);
@@ -1830,6 +1903,7 @@ describe('schema invariants (§7)', () => {
       ['UNAUDITED_TABLES', UNAUDITED_TABLES],
       ['LOCK_GUARD_EXEMPT_TABLES', LOCK_GUARD_EXEMPT_TABLES],
       ['ENTITY_SCOPE_EXEMPT_TABLES', ENTITY_SCOPE_EXEMPT_TABLES],
+      ['REPORT_SCOPE_EXEMPT_TABLES', REPORT_SCOPE_EXEMPT_TABLES],
       ['FIELD_AUDITED_TABLES', FIELD_AUDITED_TABLES],
       ['RLS_EXEMPT_TABLES', RLS_EXEMPT_TABLES],
       ['MUTABLE_AUDIT_TABLES', MUTABLE_AUDIT_TABLES],

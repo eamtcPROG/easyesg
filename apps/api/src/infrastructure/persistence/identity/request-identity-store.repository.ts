@@ -15,6 +15,7 @@ import {
 import { collated } from '../collation';
 import { CORE_DATA_SOURCE } from '../data-source';
 import { readAdvisorEntryPaths } from './advisor-entry-paths.queries';
+import { readMonitorEntryPaths } from './monitor-entry-paths.queries';
 import { acceptedLegalVersionsColumn, toAcceptedLegalVersions } from './legal-acceptance.queries';
 
 interface SessionRow {
@@ -94,12 +95,11 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
       // Task 117.1: a fourth statement, only for a session that names an organization it holds no membership in — a
       // client entered through a firm, or a choice gone stale. Same binding, so the firm's rows read as its member's.
       const preferred = session.active_organization_id;
-      const entryPaths =
-        preferred !== null && !memberships.some((membership) => membership.organizationId === preferred)
-          ? await readAdvisorEntryPaths((sql, parameters) => queryRunner.query(sql, parameters), {
-              clientOrganizationId: preferred,
-            })
-          : [];
+      const outsider = preferred !== null && !memberships.some((membership) => membership.organizationId === preferred);
+      const run = (sql: string, parameters: unknown[]) => queryRunner.query(sql, parameters);
+      const entryPaths = outsider ? await readAdvisorEntryPaths(run, { clientOrganizationId: preferred }) : [];
+      // Task 248.1: a fifth, beside it — the same organization reached through a monitor.
+      const monitorPaths = outsider ? await readMonitorEntryPaths(run, { clientOrganizationId: preferred }) : [];
       await queryRunner.commitTransaction();
 
       return {
@@ -125,6 +125,7 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
         preferredOrganizationId: session.active_organization_id,
         memberships,
         entryPaths,
+        monitorPaths,
       };
     } catch (error) {
       if (queryRunner.isTransactionActive) await queryRunner.rollbackTransaction();

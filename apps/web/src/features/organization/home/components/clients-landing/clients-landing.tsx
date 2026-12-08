@@ -1,7 +1,7 @@
 import { getLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { isFirm, isMonitor, readActiveMembership } from '@/server/data/memberships';
+import { isFirm, isMonitor, readActiveMembership, readsThroughMonitor } from '@/server/data/memberships';
 
 /**
  * An organization that holds no reports lands on its *Clients* entry, never on S-05's overview, which is of reporting
@@ -12,10 +12,13 @@ import { isFirm, isMonitor, readActiveMembership } from '@/server/data/membershi
  * **Rendered first and outside every boundary**, like `OrganizationChoiceGate`, so the redirect is the response's
  * status rather than a navigation arriving in the stream. Its read is the `cache()`d membership the global tier already
  * awaited, so it costs no request; for a company it renders nothing. Named for where it sends, since task 245.3 gave it
- * a second organization type to send.
+ * a second organization type to send. Since task 248.2 a session reading a client through a monitor lands on S-06.
  */
 export async function ClientsLanding() {
   const [membership, locale] = await Promise.all([readActiveMembership(), getLocale()]);
+  // A monitor's officer inside a client lands on its named reports (task 248.2; §12.5.6's task-248 row (f)): S-05's
+  // overview is of the client's periods, which the entry does not open.
+  if (readsThroughMonitor(membership)) redirect({ href: ROUTES.REPORTS, locale });
   if (isFirm(membership)) redirect({ href: ROUTES.CLIENTS, locale });
   if (isMonitor(membership)) redirect({ href: ROUTES.MONITOR_CLIENTS, locale });
   return null;

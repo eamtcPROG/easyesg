@@ -35,6 +35,21 @@ export const MEMBERSHIP_ROLE = {
 
 export type MembershipRole = (typeof MEMBERSHIP_ROLE)[keyof typeof MEMBERSHIP_ROLE];
 
+/**
+ * The role a request acts in — the three a membership holds, and **`monitor`**, which none does (task 248.1;
+ * `architecture.md` §12.5.6's task-248 row (a)). An officer of a monitoring organization inside a client the monitor was
+ * granted acts in it, reading the reports the client named and writing nothing; it is carried by `AuthGuard` from the
+ * officer's paths, never stored — `membership_role_known` keeps the three — so an invitation, a role change or a member
+ * list can never name it. **A route admits it by naming it**, as it admits any role.
+ */
+export const ACTING_ROLE = {
+  ...MEMBERSHIP_ROLE,
+  /** A monitor's officer inside a client: the named reports, read-only — the reads a viewer has, the exports and the trail. */
+  MONITOR: 'monitor',
+} as const;
+
+export type ActingRole = (typeof ACTING_ROLE)[keyof typeof ACTING_ROLE];
+
 const ROLES: readonly string[] = Object.values(MEMBERSHIP_ROLE);
 
 /**
@@ -168,7 +183,9 @@ export interface AccountMembership {
  * deliberate), so the honest projection is a list with nothing marked. That is the state the
  * switcher exists to resolve.
  */
-export interface AccountMembershipView extends Omit<AccountMembership, 'organizationType'> {
+export interface AccountMembershipView extends Omit<AccountMembership, 'organizationType' | 'role'> {
+  /** The role held, or carried into a client — `monitor` for one read through a monitoring organization (task 248.1). */
+  readonly role: ActingRole;
   /**
    * The organization's type — `null` on a client entered through a firm (task 118.2), whose type is not the firm's to
    * read; a client always holds reports (§12.5.6's task-118 row (1)).

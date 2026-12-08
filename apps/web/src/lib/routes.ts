@@ -1,4 +1,4 @@
-import { refusalQuery, type AdvisorRefusal } from './advisor-refusal';
+import { refusalQuery, type ClientRefusal } from './client-refusal';
 import { PERIODS_FROM_PARAM, type PeriodsFrom } from './periods-from';
 
 /**
@@ -235,10 +235,10 @@ export const chooseOrganizationRoute = (returnTo?: string | null): string =>
   withQuery(ROUTES.CHOOSE_ORGANIZATION, returnTo ? `return=${encodeURIComponent(returnTo)}` : '');
 
 /**
- * S-37 carrying why a firm's person was taken out of a client, and which (task 267) — never a `?return=`, since the
- * address asked for was the client's. `lib/advisor-refusal.ts` writes the query and reads it back.
+ * S-37 carrying why a firm's person or a monitor's officer was taken out of a client, and which (tasks 267, 248.2) — never a `?return=`, since the
+ * address asked for was the client's. `lib/client-refusal.ts` writes the query and reads it back.
  */
-export const advisorRefusalRoute = (refusal: AdvisorRefusal | null): string =>
+export const clientRefusalRoute = (refusal: ClientRefusal | null): string =>
   withQuery(ROUTES.CHOOSE_ORGANIZATION, refusalQuery(refusal));
 
 /**

@@ -652,6 +652,50 @@
           "next": "Alegeți mai jos o altă organizație sau rugați administratorul firmei să o adauge la lista dumneavoastră de clienți."
         }
       },
+      "monitorRefused": {
+        "revoked": {
+          "named": "{client} a retras accesul organizației dumneavoastră la raportul său",
+          "unnamed": "Clientul a retras accesul organizației dumneavoastră la raportul său",
+          "consequence": "Fără acest acces, nu mai puteți citi raportul companiei, iar EasyESG v-a scos din contul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a citi din nou raportul, administratorul organizației dumneavoastră poate trimite companiei o cerere nouă."
+        },
+        "expired": {
+          "named": "Accesul organizației dumneavoastră la raportul {client} a expirat",
+          "unnamed": "Accesul organizației dumneavoastră la raportul acestui client a expirat",
+          "consequence": "Ultima zi a accesului acordat de companie a trecut, așa că nu mai puteți citi raportul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a citi din nou raportul, administratorul organizației dumneavoastră poate trimite companiei o cerere nouă."
+        },
+        "ended": {
+          "named": "Monitorizarea {client} s-a încheiat",
+          "unnamed": "Monitorizarea acestui client s-a încheiat",
+          "consequence": "Organizația dumneavoastră a încheiat monitorizarea, așa că nu mai puteți citi raportul companiei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Dacă raportul este încă necesar, administratorul organizației dumneavoastră poate trimite companiei o cerere nouă."
+        },
+        "declined": {
+          "named": "{client} a refuzat cererea organizației dumneavoastră",
+          "unnamed": "Clientul a refuzat cererea organizației dumneavoastră",
+          "consequence": "Fără acces acordat, nu puteți citi raportul companiei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Dacă raportul este încă necesar, administratorul organizației dumneavoastră poate trimite companiei o cerere nouă."
+        },
+        "pending": {
+          "named": "{client} nu a răspuns încă cererii organizației dumneavoastră",
+          "unnamed": "Clientul nu a răspuns încă cererii organizației dumneavoastră",
+          "consequence": "Până când compania acordă accesul, nu puteți citi raportul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Veți putea citi raportul după ce compania acordă accesul și îl numește."
+        },
+        "outside_assignment": {
+          "named": "{client} nu este printre clienții atribuiți dumneavoastră",
+          "unnamed": "Acest client nu este printre clienții atribuiți dumneavoastră",
+          "consequence": "Administratorul organizației dumneavoastră nu v-a atribuit această companie, așa că nu puteți citi raportul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație sau rugați administratorul organizației dumneavoastră să vă atribuie această companie."
+        },
+        "no_report_named": {
+          "named": "{client} nu v-a pus încă la dispoziție niciun raport",
+          "unnamed": "Clientul nu v-a pus încă la dispoziție niciun raport",
+          "consequence": "Accesul este acordat, dar compania nu a numit încă raportul care răspunde cererii, așa că nu aveți ce citi. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Veți putea citi raportul după ce compania îl numește în răspunsul la cerere."
+        }
+      },
       "askAgain": "Trimiteți o cerere nouă"
     },
     "create": {
@@ -1459,7 +1503,8 @@
       "roles": {
         "editor": "Editare",
         "viewer": "Doar vizualizare",
-        "organization_administrator": "Administrator al organizației"
+        "organization_administrator": "Administrator al organizației",
+        "monitor": "Citirea raportului numit"
       },
       "roleDescriptions": {
         "editor": "Completează și modifică datele raportului.",
@@ -2087,7 +2132,9 @@
         "lockedBody": "Raportul poate fi citit, dar nu modificat. Un administrator al organizației poate redeschide perioada din fișa acesteia, cu un motiv consemnat.",
         "lockedAction": "Deschideți perioada de raportare",
         "viewerTitle": "Aveți acces doar pentru citire",
-        "viewerBody": "Rolul dumneavoastră în această organizație permite citirea raportului, nu completarea lui. Cereți unui administrator al organizației rolul de editor."
+        "viewerBody": "Rolul dumneavoastră în această organizație permite citirea raportului, nu completarea lui. Cereți unui administrator al organizației rolul de editor.",
+        "monitorTitle": "Citiți raportul pe care compania vi l-a pus la dispoziție",
+        "monitorBody": "Accesul organizației dumneavoastră este doar pentru citire: puteți citi răspunsurile, verificările, calculele și istoricul modificărilor și puteți descărca exporturile existente, dar nu puteți modifica, exporta sau marca raportul ca depus."
       },
       "field": {
         "calculated": "Calculat",
@@ -2669,6 +2716,8 @@
       "title": "Exportul raportului",
       "heading": "Exportați raportul",
       "lede": "Alegeți fișierul și limba lui. Fișierul se pregătește în fundal, iar între timp puteți părăsi această pagină.",
+      "monitorHeading": "Exporturile raportului",
+      "monitorLede": "Fișierele pe care compania le-a exportat din acest raport. Le puteți descărca; un export nou îl poate face doar compania.",
       "back": "Înapoi la raport",
       "review": "Previzualizați raportul",
       "dialogue": {

@@ -634,7 +634,7 @@ export interface paths {
         get?: never;
         /**
          * Choose the organization this session acts for
-         * @description From the next request on, every organization-scoped read and write, and the role they are judged against, are those of the organization chosen. Only this session changes: another device signed in to the same account keeps its own choice. Nothing is reissued, because the organization is read from the session on every request and never carried in a token.
+         * @description From the next request on, every organization-scoped read and write, and the role they are judged against, are those of the organization chosen. Only this session changes: another device signed in to the same account keeps its own choice. Nothing is reissued, because the organization is read from the session on every request and never carried in a token. Entering a client through a monitoring organization records one opening per report the client names to the monitor, before the session moves, and the session then reads those reports alone and writes nothing.
          */
         put: operations["SessionOrganizationController_choose"];
         post?: never;
@@ -5116,15 +5116,15 @@ export interface components {
              */
             organizationType: string | null;
             /**
-             * @description The role held in THIS organization. It may differ in each of them.
+             * @description The role held in THIS organization. It may differ in each of them. monitor is never held: it is the role of a client read through a monitoring organization, which reads the reports the client names to it and writes nothing.
              * @enum {string}
              */
-            role: "editor" | "viewer" | "organization_administrator";
+            role: "editor" | "viewer" | "organization_administrator" | "monitor";
             /** @description Unix epoch milliseconds when access was granted. */
             joinedAt: number;
             /** @description Whether this request is acting for this organization. Exactly one membership carries it once a preference is settled; **none does** while the caller holds several and has stated no preference, which is a normal state and the one the organization switcher resolves. It is resolved per request from the session and is never a property of the membership row. */
             active: boolean;
-            /** @description The advisor firms the caller reaches this organization through — empty for a membership held directly; for a client, every firm whose access admits the caller today. The id is then the firm’s latest grant, the role the one carried into the client and joinedAt the moment that grant was given. */
+            /** @description The advisor firms the caller reaches this organization through — empty for a membership held directly; for a client, every firm whose access admits the caller today. The id is then the firm’s latest grant, the role the one carried into the client and joinedAt the moment that grant was given. For a client read through a monitoring organization, role monitor, the monitoring organizations instead, named alike. */
             firms: components["schemas"]["AccountMembershipFirmDto"][];
         };
         SwitchActiveOrganizationRequestDto: {
@@ -10677,7 +10677,7 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description The organization is a client the account reaches through an advisor firm, and entry is refused — the relationship is pending, declined, revoked, expired or ended, or the firm has not given this person the client (problem type advisor-access-refused, its standing member saying which, and its organizationName member naming the client where a relationship copies a name). The session keeps the organization it had. */
+            /** @description The organization is a client the account reaches through an advisor firm, and entry is refused — the relationship is pending, declined, revoked, expired or ended, or the firm has not given this person the client (problem type advisor-access-refused, its standing member saying which, and its organizationName member naming the client where a relationship copies a name). Or it is a client the account reaches through a monitoring organization, and entry is refused — the relationship is pending, declined, revoked, expired or ended, the client is outside this officer’s assignment, or the client names no report to the monitor (problem type monitoring-access-refused, with the same two members). The session keeps the organization it had. */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -10686,7 +10686,7 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description The signed-in account is not an active member of that organization and no firm it belongs to has a relationship with it — it never was, its access was removed, or no organization has that id; one answer for all three (problem type not-found). The session keeps the organization it had. */
+            /** @description The signed-in account is not an active member of that organization and no firm or monitoring organization it belongs to has a relationship with it — it never was, its access was removed, or no organization has that id; one answer for all three (problem type not-found). The session keeps the organization it had. */
             404: {
                 headers: {
                     [name: string]: unknown;

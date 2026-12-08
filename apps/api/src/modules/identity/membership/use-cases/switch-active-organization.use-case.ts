@@ -1,8 +1,8 @@
 import type { Clock } from '@api/contracts/clock.port';
-import { judgeAdvisorEntry } from '@api/modules/core/advisor/domain/advisor-entry';
-import { AdvisorAccessRefusedError } from '@api/modules/core/advisor/errors/advisor.errors';
 import type { AdvisorEntryPaths } from '@api/modules/core/advisor/interfaces/advisor-entry-paths.interface';
-import { ADVISOR_ENTRY } from '@api/modules/core/advisor/models/advisor-entry.model';
+import type { MonitorEntryPaths } from '@api/modules/core/monitor/interfaces/monitor-entry-paths.interface';
+import type { ReportOpeningRecorder } from '@api/modules/core/monitor/interfaces/report-opening-recorder.interface';
+import { CLIENT_ENTRY, judgeClientEntry } from '../domain/client-entry';
 import { MembershipNotHeldError } from '../errors/membership.errors';
 import type { SessionOrganizationStore } from '../interfaces/session-organization-store.interface';
 
@@ -30,11 +30,18 @@ export interface SwitchActiveOrganizationCommand {
  * judged by the guard's own `judgeAdvisorEntry`, so a choice the guard would refuse is refused here with the same
  * standing and moves nothing. With neither a membership nor a path, one answer — 404 — as before, so the switch says
  * nothing about which organization ids exist.
+ *
+ * **Since task 248.1 a client through a monitor too**, judged with the firm's paths by `judgeClientEntry`: an entry in the
+ * `monitor` role first **records one opening per report it reads**, on the recorder's own transaction, and only then
+ * points the session — so an entry the record refuses moves nothing, and no session reads a report unrecorded
+ * (§12.5.6's task-248 row (2)).
  */
 export class SwitchActiveOrganization {
   constructor(
     private readonly store: SessionOrganizationStore,
     private readonly paths: AdvisorEntryPaths,
+    private readonly monitorPaths: MonitorEntryPaths,
+    private readonly openings: ReportOpeningRecorder,
     private readonly now: Clock,
   ) {}
 
@@ -46,14 +53,20 @@ export class SwitchActiveOrganization {
     });
     if (pointed) return;
 
-    const paths = await this.paths.pathsInto({
-      accountId: command.accountId,
-      clientOrganizationId: command.organizationId,
-    });
-    if (paths.length === 0) throw new MembershipNotHeldError();
+    const into = { accountId: command.accountId, clientOrganizationId: command.organizationId };
+    const [advisorPaths, monitorPaths] = await Promise.all([this.paths.pathsInto(into), this.monitorPaths.pathsInto(into)]);
+    if (advisorPaths.length === 0 && monitorPaths.length === 0) throw new MembershipNotHeldError();
 
-    const entry = judgeAdvisorEntry({ paths, now: this.now() });
-    if (entry.kind === ADVISOR_ENTRY.REFUSED) throw new AdvisorAccessRefusedError(entry);
+    const entry = judgeClientEntry({ advisorPaths, monitorPaths, now: this.now() });
+    if (entry.kind === CLIENT_ENTRY.REFUSED) throw entry.refusal;
+
+    if (entry.openings.length > 0) {
+      await this.openings.record({
+        clientOrganizationId: command.organizationId,
+        officerAccountId: command.accountId,
+        openings: entry.openings,
+      });
+    }
 
     const entered = await this.store.pointSessionAtClient({
       sessionId: command.sessionId,

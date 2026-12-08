@@ -124,6 +124,10 @@ export const ProblemType = {
    *  person's staff scope does not name the client. 403 with a `standing` member, the shape `invitation-not-acceptable`
    *  has, so a front end branches on the member and not on wording (182/147; §12.5.6's task-117 row). */
   AdvisorAccessRefused: 'advisor-access-refused',
+  /** FR-225, FR-219 / task 248.1: entry into a client through a monitoring organization refused — the relationship is
+   *  not enterable, the officer's limit does not name the client, or the client names no report. 403 with a `standing`
+   *  member and the client's `organizationName`, `advisor-access-refused`'s shape (§12.5.6's task-248 row (c)). */
+  MonitoringAccessRefused: 'monitoring-access-refused',
   /** FR-19/UC-54: `consolidated` with nothing inside the boundary. Its own slug because S-13 must
    *  name the way out — list the subsidiaries, or report on an individual basis. */
   ConsolidationBoundaryEmpty: 'consolidation-boundary-empty',

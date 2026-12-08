@@ -17,7 +17,7 @@ import { NO_CONTENT_RESPONSE } from '@api/app/interceptors/global-response.inter
 import { RequiresEntitlement } from '@api/app/decorators/requires-entitlement.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
 import { ENTITIES_ENTITLEMENT_KEY } from '../constants/entitlement.constants';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   type ConsolidationMemberRequestDto,
   CreateReportingEntityRequestDto,
@@ -59,6 +59,7 @@ export class EntitiesController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: 'The organization’s reporting entities',
@@ -81,6 +82,7 @@ export class EntitiesController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: 'Search the activity classifier registered for the organization’s country',
@@ -134,6 +136,7 @@ export class EntitiesController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({ summary: 'One reporting entity, with its sites' })
   @ApiParam({ name: 'entityId', format: 'uuid' })

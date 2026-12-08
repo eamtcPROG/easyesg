@@ -23,6 +23,16 @@ import {
   ADVISOR_ENTRY_PATHS,
   type AdvisorEntryPaths,
 } from '@api/modules/core/advisor/interfaces/advisor-entry-paths.interface';
+import { MonitorEntryPathsRepository } from '@api/infrastructure/persistence/identity/monitor-entry-paths.repository';
+import { ReportOpeningRecorderRepository } from '@api/infrastructure/persistence/core/report-opening-recorder.repository';
+import {
+  MONITOR_ENTRY_PATHS,
+  type MonitorEntryPaths,
+} from '@api/modules/core/monitor/interfaces/monitor-entry-paths.interface';
+import {
+  REPORT_OPENING_RECORDER,
+  type ReportOpeningRecorder,
+} from '@api/modules/core/monitor/interfaces/report-opening-recorder.interface';
 import { MembershipService } from './services/membership.service';
 import { ChangeMemberRole } from './use-cases/change-member-role.use-case';
 import { ListMembers } from './use-cases/list-members.use-case';
@@ -65,6 +75,9 @@ const httpProviders: Provider[] = [
   { provide: SESSION_ORGANIZATION_STORE, useClass: SessionOrganizationStoreRepository },
   // A person's ways into a client through a firm (task 117.1), read by the switch before the session names it.
   { provide: ADVISOR_ENTRY_PATHS, useClass: AdvisorEntryPathsRepository },
+  // The same through a monitor, and the record an entry writes first (task 248.1).
+  { provide: MONITOR_ENTRY_PATHS, useClass: MonitorEntryPathsRepository },
+  { provide: REPORT_OPENING_RECORDER, useClass: ReportOpeningRecorderRepository },
   { provide: CLOCK, useValue: () => new Date() },
   {
     provide: ListMembers,
@@ -73,9 +86,9 @@ const httpProviders: Provider[] = [
   },
   {
     provide: ListOwnMemberships,
-    inject: [ACCOUNT_MEMBERSHIP_STORE, ADVISOR_ENTRY_PATHS, CLOCK],
-    useFactory: (store: AccountMembershipStore, paths: AdvisorEntryPaths, now: Clock) =>
-      new ListOwnMemberships(store, paths, now),
+    inject: [ACCOUNT_MEMBERSHIP_STORE, ADVISOR_ENTRY_PATHS, MONITOR_ENTRY_PATHS, CLOCK],
+    useFactory: (store: AccountMembershipStore, paths: AdvisorEntryPaths, monitorPaths: MonitorEntryPaths, now: Clock) =>
+      new ListOwnMemberships(store, paths, monitorPaths, now),
   },
   {
     provide: ChangeMemberRole,
@@ -89,9 +102,14 @@ const httpProviders: Provider[] = [
   },
   {
     provide: SwitchActiveOrganization,
-    inject: [SESSION_ORGANIZATION_STORE, ADVISOR_ENTRY_PATHS, CLOCK],
-    useFactory: (store: SessionOrganizationStore, paths: AdvisorEntryPaths, now: Clock) =>
-      new SwitchActiveOrganization(store, paths, now),
+    inject: [SESSION_ORGANIZATION_STORE, ADVISOR_ENTRY_PATHS, MONITOR_ENTRY_PATHS, REPORT_OPENING_RECORDER, CLOCK],
+    useFactory: (
+      store: SessionOrganizationStore,
+      paths: AdvisorEntryPaths,
+      monitorPaths: MonitorEntryPaths,
+      openings: ReportOpeningRecorder,
+      now: Clock,
+    ) => new SwitchActiveOrganization(store, paths, monitorPaths, openings, now),
   },
 ];
 

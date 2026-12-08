@@ -3,7 +3,7 @@ import { BUTTON_VARIANT, Button, WizardBar } from '@easyesg/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { ROUTES, reportExportRoute, reportPreviewRoute } from '@/lib/routes';
 import { mayAdminister, readActiveMembership } from '@/server/data/memberships';
-import type { ReadOnlyCause } from '@/server/data/wizard';
+import { READ_ONLY_CAUSE, type ReadOnlyCause } from '@/server/data/wizard';
 import { comprehensiveWithAnswers } from '../../tools/module-state';
 import { reportIdentity } from '../../tools/report-identity';
 import { SCOPE_CHANGE, scopeChangeOffered } from '../../tools/scope-change';
@@ -48,6 +48,9 @@ export async function ReportBar({
   // UC-213's deletion is the administrator's alone (task 192); UC-192's lowering is any writer's on a report carrying
   // the Comprehensive Module (task 78.3). A reader offered neither is drawn no ⋯ at `medium`, which would hold nothing.
   const mayDelete = mayAdminister(membership);
+  // S-10 renders the report as its document, which the api does not open to a monitor's officer (task 248.2): they read
+  // the steps and download the files the company exported.
+  const reviewable = readOnly !== READ_ONLY_CAUSE.MONITOR;
   const lowerable =
     scopeChangeOffered({ scope: report.scope, writable: readOnly === null }) === SCOPE_CHANGE.LOWER;
   // What lowering's dialogue names — the list here is the scope's, which on a report carrying the module is every one.
@@ -67,15 +70,17 @@ export async function ReportBar({
           <Button asChild variant={BUTTON_VARIANT.SECONDARY}>
             <ExitLink href={reportExportRoute({ reportId: report.id })}>{t('bar.export')}</ExitLink>
           </Button>
-          <Button asChild variant={BUTTON_VARIANT.PRIMARY}>
-            <ExitLink href={reportPreviewRoute({ reportId: report.id })}>{t('bar.review')}</ExitLink>
-          </Button>
+          {reviewable ? (
+            <Button asChild variant={BUTTON_VARIANT.PRIMARY}>
+              <ExitLink href={reportPreviewRoute({ reportId: report.id })}>{t('bar.review')}</ExitLink>
+            </Button>
+          ) : null}
           {mayDelete || lowerable ? (
             <ReportMenu report={report} mayDelete={mayDelete} lowerable={lowerable} held={held} />
           ) : null}
         </>
       }
-      overflow={<ReportOverflow report={report} mayDelete={mayDelete} lowerable={lowerable} held={held} />}
+      overflow={<ReportOverflow report={report} reviewable={reviewable} mayDelete={mayDelete} lowerable={lowerable} held={held} />}
     />
   );
 }

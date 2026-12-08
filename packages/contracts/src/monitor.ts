@@ -17,3 +17,27 @@ export const MONITOR_REQUEST_OUTCOME_MIRRORS_WIRE: SameSet<
   MonitorRequestOutcome,
   components['schemas']['MonitorRequestResponseDto']['outcome']
 > = true;
+
+/**
+ * Why a person may not enter a client through a monitoring organization (task 248.1) — the `standing` member of a 403
+ * `monitoring-access-refused`, the mirror of `apps/api`'s `MONITOR_ACCESS_STANDING`. A problem's extension has no schema
+ * to generate an enum from, so it is held as `ADVISOR_ACCESS_STANDING` is: a copy changed with its source by hand. S-37
+ * says each in its own words.
+ */
+export const MONITOR_ACCESS_STANDING = {
+  PENDING: 'pending',
+  DECLINED: 'declined',
+  REVOKED: 'revoked',
+  EXPIRED: 'expired',
+  ENDED: 'ended',
+  OUTSIDE_ASSIGNMENT: 'outside_assignment',
+  NO_REPORT_NAMED: 'no_report_named',
+} as const;
+
+export type MonitorAccessStanding = (typeof MONITOR_ACCESS_STANDING)[keyof typeof MONITOR_ACCESS_STANDING];
+
+const STANDINGS: readonly string[] = Object.values(MONITOR_ACCESS_STANDING);
+
+/** Whether an unvalidated value — a refusal's extension, an address's parameter — is one of the standings. */
+export const isMonitorAccessStanding = (value: unknown): value is MonitorAccessStanding =>
+  typeof value === 'string' && STANDINGS.includes(value);

@@ -32,6 +32,15 @@ export interface TenantBinding {
    * through `core.entity_in_scope`.
    */
   readonly entityScope?: readonly string[];
+  /**
+   * The reports the request may reach inside the organization — a monitor's officer, over the reports the client named
+   * to the monitor (task 248.1; §12.5.6's task-248 row (1)). **Absent narrows nothing**, every member's and every
+   * advisor's request; an empty list reaches no report. Bound as `app.current_reports`, which every report-reached
+   * table's restrictive policy reads through `core.report_in_scope`. **Bound with it, the entity set is the database's to
+   * derive** — the entities of the reports the request can then read — so a binding carrying both is a contradiction and
+   * throws.
+   */
+  readonly reportScope?: readonly string[];
 }
 
 /**
@@ -41,6 +50,16 @@ export interface TenantBinding {
 export const entityScopeSetting = (entityScope: readonly string[] | undefined): string =>
   entityScope === undefined ? '' : `{${entityScope.join(',')}}`;
 
+/** The report set's value, spelled as the entity set's is: a `uuid[]` literal, or the empty string for none bound. */
+export const reportScopeSetting = entityScopeSetting;
+
+/**
+ * The entities of the reports the request can read, as the entity set's literal — `{}` where it can read none. Run after
+ * the report set is bound, under the request's own policies, so the report dimension decides which reports count.
+ */
+const DERIVE_ENTITY_SCOPE = `SELECT set_config('app.current_entities',
+  (SELECT '{' || coalesce(string_agg(DISTINCT reporting_entity_id::text, ','), '') || '}' FROM core.report), true)`;
+
 export async function setTenantContext(
   queryRunner: QueryRunner,
   binding: TenantBinding,
@@ -49,12 +68,24 @@ export async function setTenantContext(
   // two are set together or the request fails together either way.
   // The entity set rides in the same statement (task 117.3), and is written on every binding — the empty string where
   // none — so a transaction never inherits a value it did not set.
-  await queryRunner.query('SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true)', [
-    'app.current_org',
-    binding.organizationId,
-    'app.current_user',
-    binding.actorId,
-    'app.current_entities',
-    entityScopeSetting(binding.entityScope),
-  ]);
+  if (binding.reportScope !== undefined && binding.entityScope !== undefined) {
+    throw new Error('A binding narrowed to reports derives its entities; it cannot name them too');
+  }
+  // The report set rides in the same statement (task 248.1), written on every binding for the entity set's reason.
+  await queryRunner.query(
+    'SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true), set_config($7, $8, true)',
+    [
+      'app.current_org',
+      binding.organizationId,
+      'app.current_user',
+      binding.actorId,
+      'app.current_entities',
+      entityScopeSetting(binding.entityScope),
+      'app.current_reports',
+      reportScopeSetting(binding.reportScope),
+    ],
+  );
+  // A second statement, only for a request narrowed to reports: the order matters, since the entities read are those of
+  // the reports the binding above admits.
+  if (binding.reportScope !== undefined) await queryRunner.query(DERIVE_ENTITY_SCOPE);
 }

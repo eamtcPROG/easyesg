@@ -43,7 +43,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 /** The tier an Organization Administrator draws — every section open, which the order and current-section cases read. */
-const ADMINISTERING = workspaceSectionsFor({ administers: true, organizationType: null });
+const ADMINISTERING = workspaceSectionsFor({ administers: true, organizationType: null, throughMonitor: false });
 
 const withIntl = (node: React.ReactNode) => (
   <NextIntlClientProvider locale="ro" messages={{ chrome: ro.chrome }}>
@@ -120,7 +120,7 @@ describe('the workspace tier', () => {
   });
 
   it('draws the organization and its users locked for a member who does not administer it', () => {
-    render(withIntl(<WorkspaceNavigation sections={workspaceSectionsFor({ administers: false, organizationType: null })} />));
+    render(withIntl(<WorkspaceNavigation sections={workspaceSectionsFor({ administers: false, organizationType: null, throughMonitor: false })} />));
 
     // Task 173: an editor or a viewer sees both sections and can follow neither. Exact lists on both sides of the
     // line, so a section locked by mistake — Entities, whose reads are every member's — fails as surely as one left

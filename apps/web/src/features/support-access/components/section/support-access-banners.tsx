@@ -1,5 +1,5 @@
 import { getNow } from 'next-intl/server';
-import { mayAdminister, readActiveMembership } from '@/server/data/memberships';
+import { mayAdminister, readActiveMembership, readsThroughMonitor } from '@/server/data/memberships';
 import { readSupportAccess } from '@/server/data/support-access';
 import { ActiveBanner } from '../active/section/active-banner';
 import { AwaitingBanner } from '../awaiting/section/awaiting-banner';
@@ -27,7 +27,8 @@ import styles from '../styles/support-access.module.css';
  */
 export async function SupportAccessBanners() {
   const [membership, now] = await Promise.all([readActiveMembership(), getNow()]);
-  if (membership === null) return null;
+  // A monitor's officer reading a client (task 248.2) is no member of it: the api refuses them the client's grants.
+  if (membership === null || readsThroughMonitor(membership)) return null;
   const shown = await readSupportAccess();
   if (shown === null || (shown.active.length === 0 && shown.awaiting.length === 0)) return null;
 

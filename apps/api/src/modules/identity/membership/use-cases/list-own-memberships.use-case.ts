@@ -1,9 +1,11 @@
 import type { Clock } from '@api/contracts/clock.port';
 import { enterableClients } from '@api/modules/core/advisor/domain/enterable-clients';
 import type { AdvisorEntryPaths } from '@api/modules/core/advisor/interfaces/advisor-entry-paths.interface';
+import { readableClients } from '@api/modules/core/monitor/domain/readable-clients';
+import type { MonitorEntryPaths } from '@api/modules/core/monitor/interfaces/monitor-entry-paths.interface';
 import { ORGANIZATION_TYPE } from '@api/modules/core/organization/models/organization.model';
 import type { AccountMembershipStore } from '../interfaces/account-membership-store.interface';
-import type { AccountMembershipView } from '../models/membership.model';
+import { ACTING_ROLE, type AccountMembershipView } from '../models/membership.model';
 
 export interface ListOwnMembershipsCommand {
   readonly accountId: string;
@@ -43,6 +45,10 @@ export interface ListOwnMembershipsCommand {
  * marks a membership. Read only where a membership is a firm's: a company's people reach no client,
  * and their read stays one statement.
  *
+ * **Since task 248.1 the clients a person reads through their monitors follow** (§12.5.6's task-248 row (a)), each
+ * judged by the monitor entry's own test through `readableClients`, in the `monitor` role and naming the monitors as
+ * `firms` — read only where a membership is a monitor's, and never a client already listed.
+ *
  * Neither command field may be supplied from the wire: both are the *authenticated* request's,
  * resolved from context by the service. An account id in the body would make this endpoint an
  * answer to "which organizations does that person belong to", and an organization id in the body
@@ -52,6 +58,7 @@ export class ListOwnMemberships {
   constructor(
     private readonly store: AccountMembershipStore,
     private readonly paths: AdvisorEntryPaths,
+    private readonly monitorPaths: MonitorEntryPaths,
     private readonly now: Clock,
   ) {}
 
@@ -65,15 +72,39 @@ export class ListOwnMemberships {
       active: isActive(membership.organizationId),
       firms: [],
     }));
-    if (!memberships.some((membership) => membership.organizationType === ORGANIZATION_TYPE.ADVISOR)) return listed;
+    const holds = (type: string) => memberships.some((membership) => membership.organizationType === type);
+    const firmClients = holds(ORGANIZATION_TYPE.ADVISOR) ? await this.firmClients(command, memberships) : [];
+    const monitored = holds(ORGANIZATION_TYPE.MONITOR)
+      ? readableClients({
+          paths: await this.monitorPaths.clientPaths({ accountId: command.accountId }),
+          listed: new Set([...listed, ...firmClients].map((row) => row.organizationId)),
+          now: this.now(),
+        }).map((client) => ({
+          membershipId: client.relationshipId,
+          organizationId: client.clientOrganizationId,
+          organizationName: client.clientName,
+          organizationType: null,
+          role: ACTING_ROLE.MONITOR,
+          joinedAt: client.grantedAt,
+          active: isActive(client.clientOrganizationId),
+          firms: client.monitors,
+        }))
+      : [];
+    return [...listed, ...firmClients, ...monitored];
+  }
 
+  /** The clients the person enters through their firms (task 118.2). */
+  private async firmClients(
+    command: ListOwnMembershipsCommand,
+    memberships: readonly { readonly organizationId: string }[],
+  ): Promise<AccountMembershipView[]> {
+    const isActive = (organizationId: string): boolean => organizationId === command.activeOrganizationId;
     const clients = enterableClients({
       paths: await this.paths.clientPaths({ accountId: command.accountId }),
       memberOf: new Set(memberships.map((membership) => membership.organizationId)),
       now: this.now(),
     });
     return [
-      ...listed,
       ...clients.map((client) => ({
         membershipId: client.relationshipId,
         organizationId: client.clientOrganizationId,

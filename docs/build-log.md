@@ -39354,3 +39354,92 @@ task close may: `pnpm e2e:worker` (no consumer changed), `eslint:prove`, `bounda
 Stage 6's end runs `gates:clean` with the reviews. The api e2e log carries the three *Message catalogue used before
 initialiseCatalogue()* lines recorded at earlier closes; the browser run's *destination stream closed early* lines are
 the one abandoned-stream digest `apps/web/CLAUDE.md` describes.
+
+## Task 248 — Read-only entry into a client's report · 2026-12-08
+
+FR-225 and FR-226: a monitoring organization's officer enters a client that named a report to it, reads that report
+whole and downloads its exports, writing nothing. The batch of four questions asked before starting was answered the
+same day — the bound is a report dimension of the isolation predicate (`architecture.md` OQ-62), read-only is a
+`READ ONLY` transaction with the opening recorded at the entry, the role reads the whole report including the change
+trail (the owner's choice over withholding the trail, which was recommended; `functional_requirements.md` OQ-10), and
+entry lands on S-06 cut to the named reports (`design_spec.md` OQ-28 for this entry). All four were written into
+§12.5.6's task-248 row (1) … (4) before code; rows (a) … (d) were set in 248.1, and (e), (f) in 248.2.
+
+### What landed
+
+- **248.1 — the read-only resolver and the downloads.** Migration `1796256000000`: `app.current_reports`, a fourth
+  transaction-local setting spelled once by `core.report_in_scope`, with one `RESTRICTIVE` policy per table a report
+  reaches — the report, its eleven children, the period, its reopenings, the entity snapshot and, for `SELECT`, the
+  change trail of a readable record; two unbound reads `TO esg_app` for the officer's own paths; and the opening's insert
+  policy. `judgeMonitorEntry` beside `judgeAdvisorEntry` under one `client-entry.ts`, an advisor's path that enters
+  winning; the `monitor` acting role (`ACTING_ROLE`), never stored; the switch recording one opening per named report
+  before pointing the session; `AuthGuard` binding the reports, the entities derived from them in a second statement,
+  and opening the transaction `READ ONLY`; 403 `monitoring-access-refused` with `standing` and `organizationName` at
+  every request while the session names a client it may no longer read. `GET /memberships` lists such a client with the
+  role `monitor` and the monitor in `firms`. A nineteenth §7 invariant holds every table hanging off a report to the
+  restrictive report scope, with three cases proving it catches a table added without it, a permissive copy and a scope
+  that does not check what is written. The contract keeps 220 paths; the membership read's role gained `monitor`, and the switch's descriptions name the monitor's path.
+- **248.2 — the read-only presentation.** S-37 words a monitor's seven standings apart from a firm's, from `via=monitor`
+  in the address, and offers no new request (`lib/client-refusal.ts`, renamed from `advisor-refusal.ts` since it now
+  reads both kinds). Inside the client the browser draws only what the api admits: *Reports* alone in the tier (`MONITORED_CLIENT_SECTIONS`),
+  *Home* and a one-report S-06 opening S-07, no bell, centre row, support-access banner, following notice or *Review the
+  report*; S-07's read-only banner names the reading; S-11 the history and its downloads under a heading of its own,
+  with no request or filing mark. The browser journey `monitor-report-requests.spec.ts` now runs on to the company
+  exporting, the officer entering, reading B1 read-only, downloading the PDF from S-11, and landing on S-37 told why once
+  the company revokes.
+
+### Decisions taken in the build, and why
+
+- **A monitor's read-only cause outranks the lock and the archive** on S-07 (`readOnlyCauseOf`): both of their remedies
+  are the client's to take, so naming them to an officer would offer a next step the reader cannot take.
+- **`mayWrite` names the writing roles** (`editor`, `organization_administrator`) instead of excluding the viewer, so a
+  fourth role reads as not writing by construction; `mayReadReportRecord` — a writer or a monitor — is what the change
+  trail and S-06's download now ask. Searched for the shape: every `mayWrite` and `mayAdminister` reader in `apps/web`,
+  and each `organization.access.roles` lookup (`tRoles`), which needed a `monitor` word; `apps/admin` reads no tenant
+  role and was not reached.
+- **A request to support from a monitor's session carries no role** (`known-reader.ts`, through `isMembershipRole`): the
+  officer holds no role in the client, and the request's role field is the client's vocabulary.
+- **The export dialogue's languages route admits the monitor** with the history and the file (row (a)), since S-11's
+  history words each file's language from it; **`GET /reports/{id}/monitoring` does not** — S-07's following notice is
+  the client's, and the officer is the one following.
+- **The workspace sections are decided on the server** (`workspaceSectionsFor`'s `throughMonitor`), as task 173's lock
+  is, so no Client Component holds a belief about the role.
+
+### Recorded, not fixed
+
+- The socket still admits membership organizations alone (`AdmitSocket`), so a monitor's session opens no socket inside
+  the client; nothing it draws there subscribes to one, the bell being withheld.
+
+### Documents corrected in the close
+
+- §12.5.6's task-248 row gained (e) and (f); `design_spec.md` S-37 its amendment; FR-225 and FR-226 Built, FR-214,
+  FR-219, FR-220 and FR-222 naming 248.1 and 248.2 as delivered; `task.md`'s Stage 6 no longer lists OQ-62 and OQ-10 as
+  blocking. The task-267 row's redirect module is named by its new file.
+- The current state in the root, api and web `CLAUDE.md`s, and the contracts row.
+
+### Found by the gates
+
+- **Two earlier suites asserted what this task changed on purpose**, and `pnpm e2e` said so: task 245's
+  `monitor-relationship.e2e-spec.ts` expected a pending monitor's switch to answer 404, which is now 403
+  `monitoring-access-refused` with `standing: 'pending'` (row (c)); and task 246's `monitoring-access.e2e-spec.ts`
+  expected `esg_app` to hold no `INSERT` on `audit.monitor_report_opening`, which the entry now holds under its policy.
+  Both were rewritten to the new rule, each pointing at `monitor-entry.e2e-spec.ts` for the half it no longer proves.
+- `typecheck` found the role readers that assumed three roles: `organization.access.roles` had no `monitor` word,
+  `readOnlyCauseOf` and `known-reader.ts` took `MembershipRole`; the specs of `workspaceSectionsFor` lacked its new
+  argument.
+- **`openapi:check` diffs against the index** again (task 247's entry): the regenerated contract read as drift until
+  staged.
+- The browser run's 35 `⨯ The destination stream closed early.` lines share one digest, `3090537951` — not this
+  checkout's recorded `2667547900`, while still one number across unrelated screens, which is what `apps/web/CLAUDE.md`
+  says holds everywhere; no other `⨯` was logged.
+
+### What the close ran, and what it skipped
+
+Ran, one at a time with the dev servers stopped: `pnpm lint`; `typecheck` in `apps/web`, `apps/admin`,
+`packages/contracts` and `packages/i18n`; `pnpm docs:check`; `pnpm e2e:web --project identity --project expansion`
+(420 passed over the two passes, the monitor journey among them); `pnpm --filter @easyesg/api test` (3,581);
+`pnpm e2e` (3,101 over its two passes, the two failures above, then each rewritten file alone, green); `pnpm e2e:worker` (30);
+`pnpm openapi:check`; `pnpm migrations:check`; `packages/i18n`'s suite (186); the web (2,678) and admin (520) unit
+suites; `pnpm routes:check`; `pnpm e2e:web --project admin`. `packages/contracts` has no suite of its own. Skipped, by
+the close rule: `gates:clean`, `boundaries`, `boundaries:prove`, `eslint:prove`, `image:check`, `facade:check`,
+`events:check` and the three review agents — Stage 6 does not end here, tasks 249 … 251 remain.

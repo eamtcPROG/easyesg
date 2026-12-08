@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '../support/test';
+import { untilHydrated } from './support/hydration';
 import {
   cleanupAccounts,
   cleanupOrganizations,
@@ -16,10 +17,14 @@ import {
  * the company grants and names on S-16 and writes on S-07. What it proves that the unit specs cannot: that an ask sent
  * from S-46 lands on the company's S-16 with its year, scope and due date; that the company's report of that year is the
  * one offered; that S-46 then reads *report chosen* and never which; and that S-07 names the organization reading it.
+ * And since task 248.2 the monitor's side of the reading: entered from the switcher, the named report read-only, the
+ * company's file downloaded from S-11, and S-37 saying why once the company revokes.
  */
 const RUN_PREFIX = `e2e-web-requests-${process.pid}-${Date.now()}`;
 const addressFor = (label: string) => `${RUN_PREFIX}-${label}@example.md`;
 const PASSWORD = 'Parola123!';
+/** A file is made on the worker, through the renderer: `exports.spec.ts`'s bound. */
+const FILE_READY_MS = 150_000;
 
 const organizations: string[] = [];
 const founders: string[] = [];
@@ -67,10 +72,12 @@ async function foundMonitor(browser: Browser, name: string): Promise<{ context: 
   return { context, page };
 }
 
-test('a monitor asks for a report, the company names it, and S-07 says who reads it (task 247.2)', async ({
+test('a monitor asks for a report, the company names it, S-07 says who reads it, and the monitor reads it (tasks 247.2, 248.2)', async ({
   page,
   browser,
 }) => {
+  // The export the monitor downloads is made on the worker (task 248.2).
+  test.setTimeout(FILE_READY_MS + 180_000);
   // The company, with its 2026 report. Nobody follows it yet.
   const companyEmail = addressFor('company');
   await registerAndVerify(page, { email: companyEmail, given: 'Elena', family: 'Rusu' });
@@ -142,5 +149,61 @@ test('a monitor asks for a report, the company names it, and S-07 says who reads
   await monitor.page.reload();
   await expect(asked.getByText('Raport ales de companie')).toBeVisible();
   await expect(asked.getByText(entityName)).toHaveCount(0);
+
+  // Task 248.2 — the company exports the report it named, so a file exists for the monitor to download.
+  await page.goto(`/reports/${reportId}/export`);
+  const exportButton = page.getByRole('button', { name: 'Exportați', exact: true });
+  await untilHydrated(exportButton);
+  await exportButton.click();
+  await page
+    .getByRole('alert')
+    .filter({ hasText: /^Raportul are .*nerezolvat/u })
+    .getByRole('button', { name: /^Exportați cu/u })
+    .click();
+  await expect(page.getByRole('status').filter({ hasText: 'Fișierul este gata' })).toBeVisible({
+    timeout: FILE_READY_MS,
+  });
+
+  // FR-225 — the monitor's administrator enters the company from the switcher, which lists it through the monitor, and
+  // lands on the one report the company named to it, S-06 opening it directly: no notification centre either.
+  const officer = monitor.page;
+  await officer.getByRole('banner').getByRole('button', { name: /^Organizația activă: / }).click();
+  await officer.getByRole('menuitemradio').filter({ has: officer.getByText(companyName, { exact: true }) }).click();
+  await officer.waitForURL(new RegExp(`/reports/${reportId}/[A-C][0-9]+$`, 'u'));
+  await expect(officer.getByRole('button', { name: /^Notificări/u })).toHaveCount(0);
+
+  // S-07 read-only, saying what the reading admits, with no notice of who follows it and no way to the preview.
+  await officer.goto(`/reports/${reportId}/B1`);
+  const reading = officer.getByRole('main');
+  await expect(reading.getByText('Citiți raportul pe care compania vi l-a pus la dispoziție')).toBeVisible();
+  await expect(reading.getByText('O organizație urmărește acest raport')).toHaveCount(0);
+  await expect(officer.getByRole('link', { name: 'Revizuiți raportul' })).toHaveCount(0);
+
+  // S-11 — the company's file, downloaded; no request and no filing.
+  await officer.getByRole('link', { name: 'Exportați', exact: true }).click();
+  await officer.waitForURL(`**/reports/${reportId}/export`);
+  await expect(officer.getByRole('heading', { level: 1, name: 'Exporturile raportului' })).toBeVisible();
+  await expect(officer.getByRole('button', { name: 'Exportați', exact: true })).toHaveCount(0);
+  await expect(officer.getByRole('button', { name: 'Marcați ca depus' })).toHaveCount(0);
+  const history = officer.getByRole('table', { name: 'Exporturile acestui raport' });
+  const download = officer.waitForEvent('download');
+  await history.getByRole('link', { name: /^Descărcați PDF-ul cerut la/u }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/u);
+
+  // FR-219 behaviour 3 — the company revokes, and the officer's next page lands on S-37, signed in, told why.
+  await page.goto('/organization/users');
+  await bank.getByRole('button', { name: `Mai multe pentru ${monitorName}` }).click();
+  await page.getByRole('menuitem', { name: 'Retrageți accesul…' }).click();
+  await page.getByRole('button', { name: 'Retrageți accesul', exact: true }).click();
+  await expect(region.getByText(`Accesul pentru ${monitorName} a fost retras`)).toBeVisible();
+
+  await officer.reload();
+  await officer.waitForURL(/\/choose-organization\?refused=revoked&client=.*&via=monitor/u);
+  await expect(
+    officer.getByText(`${companyName} a retras accesul organizației dumneavoastră la raportul său`),
+  ).toBeVisible();
+  const choices = officer.getByRole('list', { name: 'Organizațiile dumneavoastră' }).getByRole('listitem');
+  await expect(choices).toHaveCount(1);
+  await expect(officer.getByRole('button', { name: 'Trimiteți o cerere nouă' })).toHaveCount(0);
   await monitor.context.close();
 });

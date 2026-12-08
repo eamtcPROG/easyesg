@@ -22,11 +22,14 @@ import { useScopeLowering } from './use-scope-lowering';
  */
 export function ReportOverflow({
   report,
+  reviewable,
   mayDelete,
   lowerable,
   held,
 }: {
   readonly report: Report;
+  /** The reader may open S-10 — not a monitor's officer, whom the api refuses the preview (task 248.2). */
+  readonly reviewable: boolean;
   readonly mayDelete: boolean;
   /** The reader may remove the Comprehensive Module (`scopeChangeOffered`). */
   readonly lowerable: boolean;
@@ -60,11 +63,15 @@ export function ReportOverflow({
       <OverflowMenu
         label={t('bar.more')}
         items={[
-          {
-            key: BAR_ACTION.REVIEW,
-            label: t('bar.review'),
-            onSelect: () => leave(reportPreviewRoute({ reportId })),
-          },
+          ...(reviewable
+            ? [
+                {
+                  key: BAR_ACTION.REVIEW,
+                  label: t('bar.review'),
+                  onSelect: () => leave(reportPreviewRoute({ reportId })),
+                },
+              ]
+            : []),
           {
             key: BAR_ACTION.EXPORT,
             label: t('bar.export'),

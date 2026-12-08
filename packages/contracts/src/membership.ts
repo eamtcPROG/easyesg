@@ -12,6 +12,8 @@
  * what S-16 needs to build a role filter, a role select and a status chip without writing the
  * literals at each site.
  */
+import type { components } from './generated/v1';
+import type { SameSet } from './same-set';
 
 /**
  * The role a member holds **in one organization**.
@@ -32,12 +34,34 @@ export const MEMBERSHIP_ROLE = {
 export type MembershipRole = (typeof MEMBERSHIP_ROLE)[keyof typeof MEMBERSHIP_ROLE];
 
 /**
+ * The role a request acts in (task 248.1; `architecture.md` §12.5.6's task-248 row (a)) — the three a membership holds,
+ * and `monitor`, which none holds: the role of a client read through a monitoring organization, which reads the reports
+ * the client names to it and writes nothing. What `GET /memberships` answers on each row; held to the wire below.
+ */
+export const ACTING_ROLE = {
+  ...MEMBERSHIP_ROLE,
+  MONITOR: 'monitor',
+} as const;
+
+export type ActingRole = (typeof ACTING_ROLE)[keyof typeof ACTING_ROLE];
+
+export const ACTING_ROLE_MIRRORS_WIRE: SameSet<ActingRole, components['schemas']['AccountMembershipResponseDto']['role']> =
+  true;
+
+/**
+ * Whether an acting role is one a membership holds (task 248.2) — `false` for `monitor`, which no membership stores and
+ * a support request records as no role. Beside the vocabulary for the root `CLAUDE.md`'s rule.
+ */
+export const isMembershipRole = (role: ActingRole | null | undefined): role is MembershipRole =>
+  role === MEMBERSHIP_ROLE.EDITOR || role === MEMBERSHIP_ROLE.VIEWER || role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR;
+
+/**
  * Whether a role is an Organization Administrator's — the one role that gives or ends support access, answers a
  * support-access request, and administers the organization. Beside the vocabulary for the root `CLAUDE.md`'s rule (Stage
  * 4's close review found it spelled inline at two help-centre sites beside `apps/web`'s `mayAdminister`). Presentation
  * only, wherever it is read: the api refuses anyone else. A missing role reads as not, the safe direction.
  */
-export const administersOrganization = (role: MembershipRole | null | undefined): boolean =>
+export const administersOrganization = (role: ActingRole | null | undefined): boolean =>
   role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR;
 
 /**

@@ -72,12 +72,12 @@ describe('tenant transaction lifecycle', () => {
       // Each set_config's third argument is `true` — transaction-local. Session scope would leak to
       // the next borrower of a pooled connection, which is the most common way RLS multi-tenancy
       // is broken in production, and PgBouncer's transaction pooling makes it certain rather than
-      // likely. One statement for both since task 244, and the entity set in it since task 117.3 — the empty string
-      // here, a direct member's request, which narrows nothing.
+      // likely. One statement for both since task 244, and the entity set in it since task 117.3 and the report set
+      // since task 248.1 — each the empty string here, a direct member's request, which narrows nothing.
       expect(runner.calls).toEqual([
         'start',
-        'SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true) ' +
-          '["app.current_org","org-1","app.current_user","user-1","app.current_entities",""]',
+        'SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true), set_config($7, $8, true) ' +
+          '["app.current_org","org-1","app.current_user","user-1","app.current_entities","","app.current_reports",""]',
       ]);
       expect(requestContext()?.queryRunner).toBe(runner);
     });
@@ -91,9 +91,20 @@ describe('tenant transaction lifecycle', () => {
       const { runner, dataSource } = fakeDataSource();
       await withContext({ organizationId: 'org-1', actorId: 'user-1', entityScope }, async () => {
         await openTenantTransaction(dataSource);
-        expect(runner.calls[1]).toContain(`"app.current_entities","${literal}"]`);
+        expect(runner.calls[1]).toContain(`"app.current_entities","${literal}",`);
       });
     }
+  });
+
+  it('opens a monitor’s request READ ONLY, binds its reports, then derives the entities from them (task 248.1)', async () => {
+    const { runner, dataSource } = fakeDataSource();
+    await withContext({ organizationId: 'org-1', actorId: 'user-1', reportScope: ['r-1', 'r-2'] }, async () => {
+      await openTenantTransaction(dataSource);
+      expect(runner.calls[1]).toMatch(/^SET TRANSACTION READ ONLY/);
+      expect(runner.calls[2]).toContain('"app.current_entities","","app.current_reports","{r-1,r-2}"]');
+      expect(runner.calls[3]).toContain("set_config('app.current_entities'");
+      expect(runner.calls[3]).toContain('FROM core.report');
+    });
   });
 
   it('opens nothing when no organization is bound, so /health needs no database', async () => {

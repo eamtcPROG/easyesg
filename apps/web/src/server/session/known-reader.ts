@@ -1,4 +1,5 @@
 import 'server-only';
+import { isMembershipRole } from '@easyesg/contracts';
 import type { KnownReader } from '@/features/public/help/contact/tools/known-reader';
 import { readActiveMembership } from '@/server/data/memberships';
 import { readSession } from './session';
@@ -19,6 +20,7 @@ export async function readKnownReader(): Promise<KnownReader | null> {
     name: session.account.displayName,
     email: session.account.email,
     organizationName: membership?.organizationName ?? null,
-    role: membership?.role ?? null,
+    // A monitor's officer holds no role in the client to name (task 248.2) — what the api records for them too.
+    role: isMembershipRole(membership?.role) ? membership.role : null,
   };
 }

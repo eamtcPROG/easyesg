@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { AppModule } from '@api/app.module';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   REQUIRED_ROLES,
   REQUIRES_ACCOUNT,
@@ -172,6 +172,28 @@ export const ALL_MEMBERS: Permission = `${PERMISSION.ROLE}:${[
 const WRITING_MEMBERS: Permission = `${PERMISSION.ROLE}:${[
   MEMBERSHIP_ROLE.EDITOR,
   MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
+]
+  .sort()
+  .join('+')}`;
+
+/**
+ * Every member, and an officer of a monitoring organization inside the client (task 248.1; §12.5.6's task-248 row (a)):
+ * every route that serves a viewer a read of the report. The request's report set bounds what the officer reaches.
+ */
+const READERS_AND_MONITORS: Permission = `${PERMISSION.ROLE}:${[
+  MEMBERSHIP_ROLE.EDITOR,
+  MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
+  MEMBERSHIP_ROLE.VIEWER,
+  ACTING_ROLE.MONITOR,
+]
+  .sort()
+  .join('+')}`;
+
+/** The writing members' reads an officer has too: the export history, its file and the two trail reads (row (a)). */
+const WRITERS_AND_MONITORS: Permission = `${PERMISSION.ROLE}:${[
+  MEMBERSHIP_ROLE.EDITOR,
+  MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
+  ACTING_ROLE.MONITOR,
 ]
   .sort()
   .join('+')}`;
@@ -526,14 +548,15 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // master data OA-*owned*, which is about who maintains it, and UC-19 has the Contributor
   // completing B1 from values that pre-populate from this record. Refusing an RC the read would put
   // the wizard's own source out of reach of the person filling it in. Writes stay OA.
-  'GET /entities': ALL_MEMBERS,
+  'GET /entities': READERS_AND_MONITORS,
   // The activity picker (task 30.4.1). Every member, like the entity reads beside it and for the
   // controller's stated reason: an RC completing B1 sees the entity, so refusing them the
   // vocabulary it is classified by would make the wizard's own source unreadable to its author.
-  'GET /entities/nace-codes': ALL_MEMBERS,
-  'GET /entities/:entityId': ALL_MEMBERS,
-  // An entity's change history (task 84; UC-47) — an editor's or the OA's, refused to a view-only member (182/22).
-  'GET /entities/:id/history': WRITING_MEMBERS,
+  'GET /entities/nace-codes': READERS_AND_MONITORS,
+  'GET /entities/:entityId': READERS_AND_MONITORS,
+  // An entity's change history (task 84; UC-47) — an editor's or the OA's, refused to a view-only member (182/22), and
+  // since task 248.1 a monitoring officer's, whose report set bounds the entity.
+  'GET /entities/:id/history': WRITERS_AND_MONITORS,
   'POST /entities': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'PATCH /entities/:entityId': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /entities/:entityId/archive': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
@@ -542,14 +565,14 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // UC-56 names the OA as the actor who *opens* a period, and a Contributor works inside one — the
   // wizard has to name which period it is filling in, so refusing them the read would put their own
   // workspace out of reach.
-  'GET /periods': ALL_MEMBERS,
-  'GET /periods/:id': ALL_MEMBERS,
+  'GET /periods': READERS_AND_MONITORS,
+  'GET /periods/:id': READERS_AND_MONITORS,
   'POST /periods': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'PATCH /periods/:id': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   // UX-72: an amendment must look like an amendment, and to the person working inside the period as
   // much as to the administrator who made it — so the reopening history is a read every member has,
   // while the two actions that write it stay OA.
-  'GET /periods/:id/reopenings': ALL_MEMBERS,
+  'GET /periods/:id/reopenings': READERS_AND_MONITORS,
   'POST /periods/:id/lock': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /periods/:id/reopening': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
 
@@ -560,8 +583,8 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // editable session on *edit rights*, not on a role. A create route the Contributor could not
   // reach would mean the person who authors the report cannot start it. The reads stay open to
   // every member because FR-25 requires a view-only member to see the same entries.
-  'GET /reports': ALL_MEMBERS,
-  'GET /reports/:id': ALL_MEMBERS,
+  'GET /reports': READERS_AND_MONITORS,
+  'GET /reports/:id': READERS_AND_MONITORS,
   'POST /reports': WRITING_MEMBERS,
   'PATCH /reports/:id': WRITING_MEMBERS,
   // UC-213's deletion (task 192; FR-210; 182/23): the administrator's alone — an editor and an advisor acting as one are
@@ -573,36 +596,36 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // The prior period's answers for this report (task 34.3; UC-45, FR-45, FR-46). A read, so
   // every member, on FR-25's argument: a view-only member sees the same entries, and what last
   // year said is one of them.
-  'GET /reports/:id/prior-period': ALL_MEMBERS,
+  'GET /reports/:id/prior-period': READERS_AND_MONITORS,
   // The wizard's own surface (task 89; S-07, FR-24 … FR-32). Reads are every member's on FR-25's
   // argument; the write follows edit rights rather than a role, exactly as `PATCH /reports/:id` does.
-  'GET /reports/:id/modules': ALL_MEMBERS,
-  'GET /reports/:id/modules/:module': ALL_MEMBERS,
+  'GET /reports/:id/modules': READERS_AND_MONITORS,
+  'GET /reports/:id/modules/:module': READERS_AND_MONITORS,
   // Task 235: where S-33's *Apply this to your report* leads — a read, so every member's, as the step's is.
-  'GET /reports/:id/field-standings': ALL_MEMBERS,
+  'GET /reports/:id/field-standings': READERS_AND_MONITORS,
   'PUT /reports/:id/derivation-inputs': WRITING_MEMBERS,
   'PUT /reports/:id/values': WRITING_MEMBERS,
   // S-09's invoice lines and the runs that retain them (task 38.1; UC-32, UC-33). The wizard's split, for its reason:
   // the lines are read by every member (FR-25) and written on edit rights (FR-26), and recording a run is the same
   // authoring act as entering the figure it computes.
   // S-09 as it opens (task 39.1): what a line may say, beside the lines — a read like the lines', so every member's.
-  'GET /reports/:id/calculator': ALL_MEMBERS,
-  'GET /reports/:id/calculator/sources': ALL_MEMBERS,
+  'GET /reports/:id/calculator': READERS_AND_MONITORS,
+  'GET /reports/:id/calculator/sources': READERS_AND_MONITORS,
   'PUT /reports/:id/calculator/sources/:sourceId': WRITING_MEMBERS,
   'DELETE /reports/:id/calculator/sources/:sourceId': WRITING_MEMBERS,
   'POST /reports/:id/calculator/runs': WRITING_MEMBERS,
   // Task 41.2: every member reads what the last run found, and an editor or the OA runs one (182/22) — and since task
   // 42.1 every member reads the rules a run would read, which is how the browser evaluates inline.
-  'GET /reports/:id/validation': ALL_MEMBERS,
-  'GET /reports/:id/validation/rules': ALL_MEMBERS,
+  'GET /reports/:id/validation': READERS_AND_MONITORS,
+  'GET /reports/:id/validation/rules': READERS_AND_MONITORS,
   'POST /reports/:id/validation/runs': WRITING_MEMBERS,
   // S-07's step in one read (task 244): the reads above it composes, each every member's, so it is too.
-  'GET /reports/:id/steps/:module': ALL_MEMBERS,
+  'GET /reports/:id/steps/:module': READERS_AND_MONITORS,
   // A recorded run computed again against its own factor set (task 38.4; UX-42, NFR-19) — a read, so every member's.
-  'GET /reports/:id/calculator/runs/:runId': ALL_MEMBERS,
+  'GET /reports/:id/calculator/runs/:runId': READERS_AND_MONITORS,
   // The figures B3 took from the calculator (task 39.3; UX-43): the latest run, read — every member's.
-  'GET /reports/:id/calculator/figures': ALL_MEMBERS,
-  'GET /reports/:id/factor-set': ALL_MEMBERS,
+  'GET /reports/:id/calculator/figures': READERS_AND_MONITORS,
+  'GET /reports/:id/factor-set': READERS_AND_MONITORS,
   // UC-34 over a computed B3 figure (task 38.4; FR-36): replacing, restoring or explaining it is authoring the figure.
   'PUT /reports/:id/calculator/figures/:elementKey/override': WRITING_MEMBERS,
   'DELETE /reports/:id/calculator/figures/:elementKey/override': WRITING_MEMBERS,
@@ -611,14 +634,15 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // view-only member, who reads findings and the roll-up only (182/22).
   'GET /reports/:id/preview': WRITING_MEMBERS,
   // One disclosure field's change history (task 84; UC-47), reached from S-07's field — an editor's or the OA's (182/22).
-  'GET /reports/:id/values/:elementKey/history': WRITING_MEMBERS,
+  'GET /reports/:id/values/:elementKey/history': WRITERS_AND_MONITORS,
   // S-11's api (tasks 47.1, 47.4; FR-44, FR-49 … FR-53): asking for an export, the history, watching one and its file —
-  // an editor's or the OA's, and refused to a view-only member, for the history and the re-download too (182/22).
+  // an editor's or the OA's, and refused to a view-only member, for the history and the re-download too (182/22); the
+  // reads a monitoring officer's too since task 248.1, who asks for none.
   'POST /reports/:id/exports': WRITING_MEMBERS,
-  'GET /reports/:id/exports': WRITING_MEMBERS,
-  'GET /reports/:id/exports/languages': WRITING_MEMBERS,
-  'GET /exports/:id': WRITING_MEMBERS,
-  'GET /exports/:id/file': WRITING_MEMBERS,
+  'GET /reports/:id/exports': WRITERS_AND_MONITORS,
+  'GET /reports/:id/exports/languages': WRITERS_AND_MONITORS,
+  'GET /exports/:id': WRITERS_AND_MONITORS,
+  'GET /exports/:id/file': WRITERS_AND_MONITORS,
   // FR-41's filed mark on S-11 (task 47.5; 182/19): made and withdrawn by whoever may export.
   'PUT /reports/:id/filing': WRITING_MEMBERS,
   'DELETE /reports/:id/filing': WRITING_MEMBERS,

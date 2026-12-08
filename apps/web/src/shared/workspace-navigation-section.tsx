@@ -1,4 +1,4 @@
-import { organizationTypeOf, mayAdminister, readActiveMembership } from '@/server/data/memberships';
+import { organizationTypeOf, readsThroughMonitor, mayAdminister, readActiveMembership } from '@/server/data/memberships';
 import { WorkspaceNavigation } from './workspace-navigation';
 import { workspaceSectionsFor } from './workspace-sections';
 
@@ -12,5 +12,5 @@ import { workspaceSectionsFor } from './workspace-sections';
 export async function WorkspaceNavigationSection() {
   const membership = await readActiveMembership();
 
-  return <WorkspaceNavigation sections={workspaceSectionsFor({ administers: mayAdminister(membership), organizationType: organizationTypeOf(membership) })} />;
+  return <WorkspaceNavigation sections={workspaceSectionsFor({ administers: mayAdminister(membership), organizationType: organizationTypeOf(membership), throughMonitor: readsThroughMonitor(membership) })} />;
 }

@@ -36,6 +36,7 @@ describe('IssueSocketTicket and AdmitSocket (task 147)', () => {
     preferredOrganizationId: null,
     memberships: [],
     entryPaths: [],
+    monitorPaths: [],
     ...overrides,
   });
 

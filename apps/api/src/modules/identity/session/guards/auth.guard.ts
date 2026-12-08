@@ -17,9 +17,7 @@ import { ADMITS_VISITOR } from '../constants/visitor-gate.constants';
 import type { AccessTokenVerifier } from '../interfaces/access-token-signer.interface';
 import type { RequestIdentityStore } from '../interfaces/request-identity-store.interface';
 import { REQUIRES_ACCOUNT } from '@api/modules/identity/membership/constants/membership.constants';
-import { judgeAdvisorEntry } from '@api/modules/core/advisor/domain/advisor-entry';
-import { ADVISOR_ENTRY } from '@api/modules/core/advisor/models/advisor-entry.model';
-import { AdvisorAccessRefusedError } from '@api/modules/core/advisor/errors/advisor.errors';
+import { CLIENT_ENTRY, judgeClientEntry } from '@api/modules/identity/membership/domain/client-entry';
 import type { MemberActivityStore } from '../interfaces/member-activity-store.interface';
 import { activityRecordedSince } from '../domain/member-activity';
 import { sessionHasExpired } from '../domain/session-expiry';
@@ -97,6 +95,11 @@ const BEARER = /^Bearer (.+)$/;
  * which is how S-37 lists the memberships and the switch moves the session on. Judged
  * **before** `selectActiveMembership`, whose stale-preference fallback would otherwise land a one-firm member in the
  * firm silently. No activity is recorded inside a client: `last_active_at` is a membership's, and there is none.
+ *
+ * **A monitor's officer enters a client the same way, read-only** (task 248.1; FR-225; §12.5.6's task-248 row (b), (c)):
+ * the identity read brings the paths through the person's monitors beside the firms', and `judgeClientEntry` judges both
+ * — an advisor's entry winning — so the request acts for the client in the `monitor` role over the reports the client
+ * names, or answers 403 `monitoring-access-refused` with its standing as the advisor's refusal does.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -169,10 +172,10 @@ export class AuthGuard implements CanActivate {
     }
 
     const preferred = identity.preferredOrganizationId;
-    if (preferred !== null && identity.entryPaths.length > 0) {
-      const entry = judgeAdvisorEntry({ paths: identity.entryPaths, now });
-      if (entry.kind === ADVISOR_ENTRY.REFUSED) {
-        if (!marked(REQUIRES_ACCOUNT) && !marked(ADMITS_VISITOR)) throw new AdvisorAccessRefusedError(entry);
+    if (preferred !== null && (identity.entryPaths.length > 0 || identity.monitorPaths.length > 0)) {
+      const entry = judgeClientEntry({ advisorPaths: identity.entryPaths, monitorPaths: identity.monitorPaths, now });
+      if (entry.kind === CLIENT_ENTRY.REFUSED) {
+        if (!marked(REQUIRES_ACCOUNT) && !marked(ADMITS_VISITOR)) throw entry.refusal;
         // Acting for no organization: never the stale-preference fallback below, which would land a one-firm member in
         // the firm while the session still names the client — S-37 is where they choose.
         const ctx = requestContext();
@@ -189,6 +192,8 @@ export class AuthGuard implements CanActivate {
         ctx.organizationId = preferred;
         ctx.role = entry.role;
         ctx.entityScope = entry.entityScope;
+        // Task 248.1: a monitor's officer reads the reports named to it, read-only (§12.5.6's task-248 row (1), (2)).
+        ctx.reportScope = entry.reportScope;
       }
       return true;
     }

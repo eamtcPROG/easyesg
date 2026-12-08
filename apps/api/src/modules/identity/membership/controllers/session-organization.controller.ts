@@ -39,7 +39,9 @@ export class SessionOrganizationController {
       'From the next request on, every organization-scoped read and write, and the role they are ' +
       'judged against, are those of the organization chosen. Only this session changes: another ' +
       'device signed in to the same account keeps its own choice. Nothing is reissued, because the ' +
-      'organization is read from the session on every request and never carried in a token.',
+      'organization is read from the session on every request and never carried in a token. Entering a client ' +
+      'through a monitoring organization records one opening per report the client names to the monitor, before the ' +
+      'session moves, and the session then reads those reports alone and writes nothing.',
   })
   @ApiResponse({ status: 204, description: 'The session acts for that organization.' })
   @ApiResponse({
@@ -53,14 +55,17 @@ export class SessionOrganizationController {
       'The organization is a client the account reaches through an advisor firm, and entry is refused — the ' +
       'relationship is pending, declined, revoked, expired or ended, or the firm has not given this person the client ' +
       '(problem type advisor-access-refused, its standing member saying which, and its organizationName member naming the ' +
-      'client where a relationship copies a name). The session keeps the organization it had.',
+      'client where a relationship copies a name). Or it is a client the account reaches through a monitoring ' +
+      'organization, and entry is refused — the relationship is pending, declined, revoked, expired or ended, the ' +
+      'client is outside this officer’s assignment, or the client names no report to the monitor (problem type ' +
+      'monitoring-access-refused, with the same two members). The session keeps the organization it had.',
     content: { 'application/problem+json': {} },
   })
   @ApiResponse({
     status: 404,
     description:
-      'The signed-in account is not an active member of that organization and no firm it belongs to has a ' +
-      'relationship with it — it never was, its access was removed, or no organization has that id; one answer for ' +
+      'The signed-in account is not an active member of that organization and no firm or monitoring organization it ' +
+      'belongs to has a relationship with it — it never was, its access was removed, or no organization has that id; one answer for ' +
       'all three (problem type ' +
       'not-found). The session keeps the organization it had.',
     content: { 'application/problem+json': {} },

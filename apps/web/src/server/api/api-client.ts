@@ -13,11 +13,11 @@ import { REFRESH_COOKIE } from '@/lib/session-cookie';
 import { env } from '@/lib/env';
 import { outcomeEndsSession } from '@/lib/session-standing';
 import { outcomeOwesLegalAcceptance } from '@/lib/legal-acceptance-standing';
-import { advisorRefusalOf, outcomeRefusesAdvisorEntry } from '@/lib/advisor-refusal';
+import { clientRefusalOf, outcomeRefusesClientEntry } from '@/lib/client-refusal';
 import { unsealLiveSession } from '../session/session-codec';
 import { redirectToSignIn } from '../session/sign-in-redirect';
 import { redirectToLegalAcceptance } from '../session/legal-acceptance-redirect';
-import { redirectToAdvisorRefusal } from '../session/advisor-refusal-redirect';
+import { redirectToClientRefusal } from '../session/client-refusal-redirect';
 
 /**
  * The typed client for the public API. **The only place that knows the wire conventions — and
@@ -245,16 +245,17 @@ async function send(
     if (answersEndings && 'authorization' in authorization && outcomeOwesLegalAcceptance(failure)) {
       return redirectToLegalAcceptance();
     }
-    // Task 267: a request that found the session inside a client it may no longer enter. The api refuses every such
+    // Task 267: a request that found the session inside a client it may no longer enter — through a firm, or since
+    // task 248.2 through a monitor. The api refuses every such
     // request until the reader chooses again, so the reader goes to S-37, signed in, told why and which client — from a
     // read or a write, and from §4.3's branch too, which would otherwise read the refusal as *could not load*. Never from
     // the switch, whose refusal moves nothing and is answered where it was asked.
     if (
       context !== REQUEST_CONTEXT.Switching &&
       'authorization' in authorization &&
-      outcomeRefusesAdvisorEntry(failure)
+      outcomeRefusesClientEntry(failure)
     ) {
-      return redirectToAdvisorRefusal(advisorRefusalOf(failure.problem));
+      return redirectToClientRefusal(clientRefusalOf(failure.problem));
     }
     return failure;
   }

@@ -96,10 +96,14 @@ export type PasswordState = components['schemas']['PasswordStateResponseDto'];
 // one: `Member` is a person in THIS organization, read with a tenant bound; `AccountMembership` is
 // an organization the CALLER belongs to, read before any tenant exists. They never appear together.
 export {
+  ACTING_ROLE,
+  ACTING_ROLE_MIRRORS_WIRE,
   INVITED_ROLE,
   MEMBERSHIP_ROLE,
   MEMBERSHIP_STATUS,
   administersOrganization,
+  isMembershipRole,
+  type ActingRole,
   type InvitedRole,
   type MembershipRole,
   type MembershipStatus,
@@ -298,7 +302,14 @@ export type StaffScopeRequest = components['schemas']['StaffScopeRequestDto'];
 
 // core — the monitoring organization and its clients (task 245; FR-213 … FR-217): what adding a client did, the
 // roster's entries S-44 reads, and an officer's limit, null for none.
-export { MONITOR_REQUEST_OUTCOME, MONITOR_REQUEST_OUTCOME_MIRRORS_WIRE, type MonitorRequestOutcome } from './monitor';
+export {
+  MONITOR_ACCESS_STANDING,
+  MONITOR_REQUEST_OUTCOME,
+  MONITOR_REQUEST_OUTCOME_MIRRORS_WIRE,
+  isMonitorAccessStanding,
+  type MonitorAccessStanding,
+  type MonitorRequestOutcome,
+} from './monitor';
 export type MonitorRelationship = components['schemas']['MonitorRelationshipResponseDto'];
 export type RequestMonitorAccessRequest = components['schemas']['RequestMonitorAccessRequestDto'];
 export type MonitorRequestAnswer = components['schemas']['MonitorRequestResponseDto'];

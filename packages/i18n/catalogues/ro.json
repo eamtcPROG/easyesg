@@ -702,7 +702,16 @@
       "due_before_today": "Termenul ales a trecut deja, așa că solicitarea nu a fost salvată. Alegeți ziua de azi sau o zi ulterioară.",
       "due_invalid": "Termenul ales nu este o zi reală, așa că solicitarea nu a fost salvată. Alegeți data din nou.",
       "named_report_not_found": "Acest raport nu aparține organizației dvs. sau a fost șters, așa că nu s-a partajat nimic. Alegeți din nou un raport din listă.",
-      "report_not_answering": "Acest raport este pentru alt an sau cuprinde mai puțin decât s-a cerut, așa că nu a fost partajat. Alegeți un raport pentru anul cerut, cu modulul cerut sau mai larg."
+      "report_not_answering": "Acest raport este pentru alt an sau cuprinde mai puțin decât s-a cerut, așa că nu a fost partajat. Alegeți un raport pentru anul cerut, cu modulul cerut sau mai larg.",
+      "access_refused": {
+        "pending": "Organizația nu a acordat încă acces organizației dvs., așa că nu puteți citi raportul ei. Veți putea intra după ce administratorul ei acordă accesul.",
+        "declined": "Organizația a refuzat cererea organizației dvs., așa că nu puteți citi raportul ei. Dacă este nevoie, contactați-o și trimiteți o cerere nouă.",
+        "revoked": "Organizația a retras accesul organizației dvs., așa că nu mai puteți citi raportul ei iar sesiunea dvs. în el s-a încheiat. Alegeți altă organizație; pentru acces nou, contactați organizația.",
+        "expired": "Accesul acordat organizației dvs. a expirat, așa că nu mai puteți citi raportul acestei organizații. Alegeți altă organizație; pentru acces nou, contactați organizația.",
+        "ended": "Organizația dvs. a încheiat urmărirea acestei organizații, așa că nu mai puteți citi raportul ei. Alegeți altă organizație; pentru a o urmări din nou, trimiteți o cerere nouă.",
+        "outside_assignment": "Administratorul organizației dvs. nu v-a atribuit această organizație, așa că nu puteți citi raportul ei. Cereți administratorului să o adauge printre clienții dvs.",
+        "no_report_named": "Organizația nu a indicat încă un raport pentru cererile organizației dvs., așa că nu aveți ce citi. Veți putea intra după ce indică raportul."
+      }
     }
   },
   "notification": {

@@ -11,7 +11,7 @@ import { SORT_DIRECTION } from '@api/contracts/types/list-query';
 import { NO_SUCH_REPORT } from '@api/modules/core/disclosure/errors/report.errors';
 import { RequiresEntitlement } from '@api/app/decorators/requires-entitlement.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import { EXPORT_ENTITLEMENT_KEYS } from '../constants/entitlement.constants';
 import { EXPORT_FORMAT, EXPORT_MEDIA_TYPE, EXPORT_STATUS } from '../constants/export.constants';
 import { ExportResponseDto } from '../dto/export.dto';
@@ -37,6 +37,8 @@ const PROBLEM = { 'application/problem+json': {} };
  */
 @ApiTags('export')
 @Controller()
+// The four reads name the monitor beside the class's two roles (task 248.1; §12.5.6's task-248 row (3), (d)): an officer
+// reads the history and downloads a file, and asks for none.
 @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR)
 export class ExportsController {
   constructor(private readonly exports: ExportService) {}
@@ -80,6 +82,7 @@ export class ExportsController {
   }
 
   @Get('reports/:id/exports')
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, ACTING_ROLE.MONITOR)
   // An instance, not the class: see `AccessController` for what the class does to the application's boot.
   @UseInterceptors(new ListQueryInterceptor())
   @ApiOperation({
@@ -130,6 +133,7 @@ export class ExportsController {
   }
 
   @Get('reports/:id/exports/languages')
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'The languages an export of the report may be written in (FR-52, UX-47)',
     description:
@@ -145,6 +149,7 @@ export class ExportsController {
   }
 
   @Get('exports/:id')
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'One export (FR-49)',
     description: 'What S-11 watches while the file is produced — polled every five seconds while it is requested (OQ-36).',
@@ -157,6 +162,7 @@ export class ExportsController {
   }
 
   @Get('exports/:id/file')
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'The export’s file, exactly as it was produced (UC-44; FR-53)',
     description:

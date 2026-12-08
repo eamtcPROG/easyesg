@@ -3,7 +3,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { NO_SUCH_REPORT } from '@api/modules/core/disclosure/errors/report.errors';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import { StepPageDto } from '../dto/step-page.dto';
 import { StepPageService } from '../services/step-page.service';
 
@@ -17,7 +17,7 @@ export class StepPageController {
   constructor(private readonly pages: StepPageService) {}
 
   @Get(':id/steps/:module')
-  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER)
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'One wizard step with everything the step screen reads beside it',
     description:

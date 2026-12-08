@@ -159,9 +159,14 @@ describe('the monitoring organization and its relationships (task 245)', () => {
     });
 
     it('confers nothing while pending — the monitor cannot enter the company', async () => {
-      // No membership and no advisor relationship admits it, so the company is answered as one it is not related to:
-      // a monitor's read-only entry is task 248's, through a relationship the company has granted.
-      await http().put('/api/v1/session/organization').set(monitor.authorization).send({ organizationId: clientId }).expect(404);
+      // Since task 248 the pending relationship is a path the entry judges, and refuses as pending (§12.5.6's task-248
+      // row (c)); the read-only entry a granted relationship and a named report admit is `monitor-entry.e2e-spec.ts`'s.
+      const refused = await http()
+        .put('/api/v1/session/organization')
+        .set(monitor.authorization)
+        .send({ organizationId: clientId })
+        .expect(403);
+      expect(refused.body).toMatchObject({ type: `${PROBLEM_BASE_URI}/monitoring-access-refused`, standing: 'pending' });
     });
 
     it('leaves the company’s advisor region as it was — a monitor is no advisor firm', async () => {

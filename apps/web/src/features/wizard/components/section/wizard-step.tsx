@@ -4,7 +4,7 @@ import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { getPathname } from '@/i18n/navigation';
 import { mayWrite, readActiveMembership } from '@/server/data/memberships';
-import { WIZARD_READ, readWizardStep } from '@/server/data/wizard';
+import { READ_ONLY_CAUSE, WIZARD_READ, readWizardStep } from '@/server/data/wizard';
 import { readCalcFigures } from '@/server/data/calculator';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
@@ -210,10 +210,13 @@ export async function WizardStep({
                 />
               )}
               <AutosaveBanner />
-              {/* The organizations following this report, which read it as it is filled in (task 247.2; FR-222). */}
-              <Suspense fallback={null}>
-                <MonitoringBanner reportId={reportId} />
-              </Suspense>
+              {/* The organizations following this report, which read it as it is filled in (task 247.2; FR-222) — said to
+                  the client's own members, never to a monitor's officer reading it, whom the api does not tell. */}
+              {read.readOnly === READ_ONLY_CAUSE.MONITOR ? null : (
+                <Suspense fallback={null}>
+                  <MonitoringBanner reportId={reportId} />
+                </Suspense>
+              )}
               {/* B3's figures are the carbon calculator's to work out from the bills (task 39.2; S-09's entry point). */}
               {module === CALCULATOR_MODULE ? <CalculatorEntry reportId={reportId} /> : null}
               {/* Each field's change history (S-12; task 84), opened from its footer by a member who may read the trail. */}

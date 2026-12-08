@@ -1,5 +1,6 @@
 import { DomainError } from '@api/app/filters/domain.error';
 import { ProblemType, type ProblemTypeSlug } from '@api/app/filters/problem-types';
+import type { MonitorAccessStanding } from '../models/monitor-entry.model';
 
 /**
  * The monitoring relationship's refusals (task 245; FR-213 … FR-217; `architecture.md` §12.5.6's task-245 row). A
@@ -167,5 +168,25 @@ export class NamedReportNotAnsweringError extends DomainError {
 
   constructor() {
     super('core.monitor.report_not_answering');
+  }
+}
+
+/**
+ * Entry into a client through a monitoring organization refused (task 248.1; FR-225 AC-3, AC-5, FR-219 behaviour 3;
+ * §12.5.6's task-248 row (c)) — at the switch, and at every request while the session names the client, so a revocation
+ * reaches the officer at their next request. Its `standing` says why and `organizationName` which client, for S-37.
+ */
+export class MonitoringAccessRefusedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.MonitoringAccessRefused;
+  readonly status = 403;
+
+  readonly standing: MonitorAccessStanding;
+
+  constructor(refusal: { readonly standing: MonitorAccessStanding; readonly clientName: string | null }) {
+    super(`core.monitor.access_refused.${refusal.standing}`, undefined, {
+      standing: refusal.standing,
+      ...(refusal.clientName === null ? {} : { organizationName: refusal.clientName }),
+    });
+    this.standing = refusal.standing;
   }
 }

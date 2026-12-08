@@ -4,7 +4,7 @@ import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-enve
 import { NO_SUCH_REPORT } from '@api/modules/core/disclosure/errors/report.errors';
 import { NO_SUCH_RUN } from '../errors/calculator.errors';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import { CalcRunDto, CalcRunReplayDto } from '../dto/calc-run.dto';
 import { ExplainFigureRequestDto, OverrideFigureRequestDto } from '../dto/calc-figure.dto';
 import { CalcSourceDto, WriteCalcSourceRequestDto } from '../dto/calc-source.dto';
@@ -31,7 +31,7 @@ export class CalculatorController {
   constructor(private readonly calculator: CalculatorService) {}
 
   @Get(':id/calculator')
-  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER)
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'The carbon calculator, as it opens',
     description:
@@ -47,7 +47,7 @@ export class CalculatorController {
   }
 
   @Get(':id/calculator/sources')
-  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER)
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: "The report's invoice lines",
     description: 'Every line by source and site, in invoice units (FR-33), oldest first. They stay after a calculation.',
@@ -139,7 +139,7 @@ export class CalculatorController {
   }
 
   @Get(':id/calculator/runs/:runId')
-  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER)
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'One recorded run, computed again against its own factor set',
     description:
@@ -159,7 +159,7 @@ export class CalculatorController {
   }
 
   @Get(':id/calculator/figures')
-  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER)
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'The figures B3 took from the calculator',
     description:
@@ -174,7 +174,7 @@ export class CalculatorController {
   }
 
   @Get(':id/factor-set')
-  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER)
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'The factor set the report’s figures use',
     description:

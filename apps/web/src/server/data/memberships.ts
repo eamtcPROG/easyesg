@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import {
+  ACTING_ROLE,
   MEMBERSHIP_ROLE,
   ORGANIZATION_TYPE,
   administersOrganization,
@@ -76,7 +77,26 @@ export const readActiveMembership = async (): Promise<AccountMembership | null> 
  * and get the answer by accident.
  */
 export const mayWrite = (membership: AccountMembership | null): boolean =>
-  membership !== null && membership.role !== MEMBERSHIP_ROLE.VIEWER;
+  membership?.role === MEMBERSHIP_ROLE.EDITOR || membership?.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR;
+
+/**
+ * Whether the session reads this organization through a monitoring organization (task 248.2; FR-225; `architecture.md`
+ * §12.5.6's task-248 row (f)) — the role `GET /memberships` answers `monitor` for, which no membership stores. Such a
+ * session reads the reports the client names and their exports and trail, and writes nothing: the tier offers
+ * *Reports* alone, and S-07, S-09 and S-11 draw read-only. Presentation only, as the predicates beside it are — the api
+ * refuses every write and every other read. **`mayWrite` answers `false` for it by naming the writing roles**, so a role
+ * added later reads as view-only rather than as an editor.
+ */
+export const readsThroughMonitor = (membership: AccountMembership | null): boolean =>
+  membership?.role === ACTING_ROLE.MONITOR;
+
+/**
+ * Whether this membership reads the change trail and downloads a report's exports — an editor's and the
+ * administrator's (182/22), and since task 248.2 a monitor's officer's too (the owner's decision on OQ-10, 8 Dec 2026:
+ * everything the named report holds, the trail included). A viewer reads neither, as before.
+ */
+export const mayReadReportRecord = (membership: AccountMembership | null): boolean =>
+  mayWrite(membership) || readsThroughMonitor(membership);
 
 /**
  * Whether this membership is an Organization Administrator's — the one role that answers a support-access request

@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, ParseUUIDPipe, Put, Query } from '@nestjs
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   DisclosureModuleSummaryDto,
   DisclosureStepDto,
@@ -44,6 +44,7 @@ export class WizardController {
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: "The report's modules, with how much of each is answered",
@@ -67,6 +68,7 @@ export class WizardController {
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: 'Where some fields stand in the report',
@@ -97,6 +99,7 @@ export class WizardController {
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: 'One wizard step: the module\'s fields, with their values',

@@ -8,6 +8,7 @@ import { ChangeReportRequest } from '../use-cases/change-report-request.use-case
 import { ListReportRequests } from '../use-cases/list-report-requests.use-case';
 import type { MonitorActor } from '../use-cases/officer-reach';
 import { WithdrawReportRequest } from '../use-cases/withdraw-report-request.use-case';
+import { isMembershipRole } from '@api/modules/identity/membership/models/membership.model';
 
 /** The terms as the wire carries them: the due date a day, its zone Chișinău's (§12.5.6's task-247 row (3)). */
 export interface WireTerms {
@@ -24,7 +25,7 @@ const toTerms = (terms: WireTerms): RequestTerms => ({
 
 const actor = (): MonitorActor => {
   const context = requestContext();
-  if (context?.actorId === undefined || context.role === undefined) {
+  if (context?.actorId === undefined || !isMembershipRole(context.role)) {
     throw new Error('A report request reached its service without a resolved member.');
   }
   return { accountId: context.actorId, role: context.role };

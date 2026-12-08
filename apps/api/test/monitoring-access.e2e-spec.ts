@@ -412,13 +412,15 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
       await http().get('/api/v1/monitoring-access/openings').set(editor.authorization).expect(403);
     });
 
-    it('cannot be written, altered or erased by the application', async () => {
+    it('cannot be altered or erased by the application, and is written only as its policy admits', async () => {
       const [privileges] = await owner.query<{ insert: boolean; update: boolean; delete: boolean }[]>(
         `SELECT has_table_privilege('esg_app', 'audit.monitor_report_opening', 'INSERT') AS insert,
                 has_table_privilege('esg_app', 'audit.monitor_report_opening', 'UPDATE') AS update,
                 has_table_privilege('esg_app', 'audit.monitor_report_opening', 'DELETE') AS delete`,
       );
-      expect(privileges).toEqual({ insert: false, update: false, delete: false });
+      // Since task 248 the entry inserts — its policy admits only the bound client's named report, the bound officer and
+      // an active relationship, which `monitor-entry.e2e-spec.ts` proves; nothing may change or remove a row.
+      expect(privileges).toEqual({ insert: true, update: false, delete: false });
       // Under FORCE the owner meets no DELETE policy and removes nothing quietly; lifted, the trigger is what refuses.
       const runner = owner.createQueryRunner();
       await runner.connect();

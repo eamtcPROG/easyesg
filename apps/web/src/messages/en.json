@@ -652,6 +652,50 @@
           "next": "Choose another organisation below, or ask your firm’s administrator to add it to your list of clients."
         }
       },
+      "monitorRefused": {
+        "revoked": {
+          "named": "{client} has withdrawn your organisation’s access to its report",
+          "unnamed": "The client has withdrawn your organisation’s access to its report",
+          "consequence": "Without it, you can no longer read the company’s report and have been taken out of its account. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. To read the report again, your organisation’s administrator can send the company a new request."
+        },
+        "expired": {
+          "named": "Your organisation’s access to the report of {client} has run out",
+          "unnamed": "Your organisation’s access to this client’s report has run out",
+          "consequence": "The last day of the access the company gave has passed, so you can no longer read its report. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. To read the report again, your organisation’s administrator can send the company a new request."
+        },
+        "ended": {
+          "named": "Monitoring of {client} has ended",
+          "unnamed": "Monitoring of this client has ended",
+          "consequence": "Your organisation ended it, so you can no longer read the company’s report. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. If the report is still needed, your organisation’s administrator can send the company a new request."
+        },
+        "declined": {
+          "named": "{client} declined your organisation’s request",
+          "unnamed": "The client declined your organisation’s request",
+          "consequence": "Without access granted, you cannot read the company’s report. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. If the report is still needed, your organisation’s administrator can send the company a new request."
+        },
+        "pending": {
+          "named": "{client} has not yet answered your organisation’s request",
+          "unnamed": "The client has not yet answered your organisation’s request",
+          "consequence": "Until the company grants access, you cannot read its report. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. You can read the report once the company grants access and names it."
+        },
+        "outside_assignment": {
+          "named": "{client} is not among the clients assigned to you",
+          "unnamed": "This client is not among the clients assigned to you",
+          "consequence": "Your organisation’s administrator has not assigned this company to you, so you cannot read its report. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below, or ask your organisation’s administrator to assign this company to you."
+        },
+        "no_report_named": {
+          "named": "{client} has not yet shared a report with you",
+          "unnamed": "The client has not yet shared a report with you",
+          "consequence": "Access is granted, but the company has not yet named the report that answers the request, so there is nothing to read. You are still signed in to EasyESG.",
+          "next": "Choose another organisation below. You can read the report once the company names it in answer to the request."
+        }
+      },
       "askAgain": "Send a new request"
     },
     "create": {
@@ -1459,7 +1503,8 @@
       "roles": {
         "editor": "Edit",
         "viewer": "View only",
-        "organization_administrator": "Organisation administrator"
+        "organization_administrator": "Organisation administrator",
+        "monitor": "Reads the named report"
       },
       "roleDescriptions": {
         "editor": "Fills in and changes the report data.",
@@ -2087,7 +2132,9 @@
         "lockedBody": "The report can be read but not changed. An organization administrator can reopen the period from its record, with a recorded reason.",
         "lockedAction": "Open the reporting period",
         "viewerTitle": "You have view-only access",
-        "viewerBody": "Your role in this organization allows reading the report, not filling it in. Ask an organization administrator for the editor role."
+        "viewerBody": "Your role in this organization allows reading the report, not filling it in. Ask an organization administrator for the editor role.",
+        "monitorTitle": "You are reading the report the company shared with you",
+        "monitorBody": "Your organization’s access is read-only: you can read the answers, the checks, the calculations and the change history, and download the existing exports, but you cannot change, export or mark the report as filed."
       },
       "field": {
         "calculated": "Calculated",
@@ -2669,6 +2716,8 @@
       "title": "Export the report",
       "heading": "Export this report",
       "lede": "Choose the file and its language. The file is made in the background, and you can leave this screen while it is.",
+      "monitorHeading": "The report’s exports",
+      "monitorLede": "The files the company has exported from this report. You can download them; only the company can make a new export.",
       "back": "Back to the report",
       "review": "Review the report",
       "dialogue": {

@@ -1,5 +1,5 @@
 import { SetMetadata, UseGuards, applyDecorators } from '@nestjs/common';
-import type { MembershipRole } from '../models/membership.model';
+import type { ActingRole } from '../models/membership.model';
 import { RequiresRoleGuard } from '../guards/requires-role.guard';
 import { REQUIRED_ROLES } from '../constants/membership.constants';
 
@@ -20,5 +20,5 @@ import { REQUIRED_ROLES } from '../constants/membership.constants';
  *     @RequiresRole(MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR)
  *     export class MembersController { ... }
  */
-export const RequiresRole = (...roles: MembershipRole[]) =>
+export const RequiresRole = (...roles: ActingRole[]) =>
   applyDecorators(SetMetadata(REQUIRED_ROLES, roles), UseGuards(RequiresRoleGuard));

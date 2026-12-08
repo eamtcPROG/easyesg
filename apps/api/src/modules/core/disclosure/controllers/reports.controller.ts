@@ -5,7 +5,7 @@ import { NO_CONTENT_RESPONSE } from '@api/app/interceptors/global-response.inter
 import { RequiresEntitlement } from '@api/app/decorators/requires-entitlement.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
 import { REPORTS_ENTITLEMENT_KEY } from '../constants/entitlement.constants';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   CreateReportRequestDto,
   ReportResponseDto,
@@ -52,6 +52,7 @@ export class ReportsController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: 'List the reports in the active organization, newest reporting period first (UC-17)',
@@ -75,6 +76,7 @@ export class ReportsController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({ summary: 'One report, with its pinned versions' })
   @ApiParam({ name: 'id', format: 'uuid' })

@@ -1,12 +1,18 @@
 import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import { mayAdminister, mayWrite, readActiveMembership } from '@/server/data/memberships';
+import {
+  mayAdminister,
+  mayReadReportRecord,
+  mayWrite,
+  readActiveMembership,
+  readsThroughMonitor,
+} from '@/server/data/memberships';
 import { readReportList } from '@/server/data/reports';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
-import { Link } from '@/i18n/navigation';
-import { ROUTES } from '@/lib/routes';
+import { Link, redirect } from '@/i18n/navigation';
+import { ROUTES, reportRoute } from '@/lib/routes';
 import { applyReportView, readReportView, reportFilterOptions } from '../tools/reports';
 import { ReportDeletedNotice } from './report-deleted-notice';
 import { ReportsList } from './reports-list';
@@ -35,16 +41,22 @@ export async function ReportsSection({
 }: {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [query, read, membership, t] = await Promise.all([
+  const [query, read, membership, t, locale] = await Promise.all([
     searchParams,
     readReportList(),
     readActiveMembership(),
     getTranslations(REPORTS_MESSAGES),
+    getLocale(),
   ]);
+  // A monitor's officer whose client names one report opens it directly (task 248.2; §12.5.6's task-248 row (4)): the
+  // list is the api's, cut to the reports in scope, so one row is the whole of what the entry reads.
+  if (read.status === TENANT_READ.READY && readsThroughMonitor(membership) && read.rows.length === 1) {
+    redirect({ href: reportRoute(read.rows[0].id), locale });
+  }
   const canCreate = mayWrite(membership);
   const canDelete = mayAdminister(membership);
-  // An editor's or the administrator's, as a re-download is (182/22) — `mayWrite`'s members, named for its own reason.
-  const canDownload = mayWrite(membership);
+  // An editor's or the administrator's, as a re-download is (182/22), and a monitor's officer's since task 248.2.
+  const canDownload = mayReadReportRecord(membership);
 
   let body: ReactNode;
   if (read.status === TENANT_READ.FORBIDDEN) {

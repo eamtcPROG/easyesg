@@ -128,6 +128,10 @@ export const PROBLEM_TYPE = {
    *  extensions saying why and which client. A firm's request inside a client it may no longer enter sends the reader
    *  to S-37 with both (task 267); the switch's own refusal is the switcher's notice. */
   AdvisorAccessRefused: 'https://easyesg.md/problems/advisor-access-refused',
+  /** Entry into a client through a monitoring organization refused (task 248; FR-225, FR-219), its `standing` and
+   *  `organizationName` extensions saying why and which client — `AdvisorAccessRefused`'s shape. A monitor's request
+   *  inside a client it may no longer read sends the reader to S-37 with both. */
+  MonitoringAccessRefused: 'https://easyesg.md/problems/monitoring-access-refused',
   /** The report's period is locked (FR-22). S-49 (task 67.20) branches on it: a migrated report cannot be put back until
    *  its period is reopened, so the screen points to S-14 rather than offering the decline again. */
   ReportNotEditable: 'https://easyesg.md/problems/report-not-editable',

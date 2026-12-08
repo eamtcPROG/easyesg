@@ -12,7 +12,7 @@ import {
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   OpenReportingPeriodRequestDto,
   PeriodReopeningResponseDto,
@@ -67,6 +67,7 @@ export class PeriodsController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: 'List reporting periods, newest first — the organization’s, or one entity’s',
@@ -91,6 +92,7 @@ export class PeriodsController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({ summary: 'One reporting period, with its pinned versions' })
   @ApiParam({ name: 'id', format: 'uuid' })
@@ -138,6 +140,7 @@ export class PeriodsController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: 'Every reopening of this period, most recent first (UC-58)',

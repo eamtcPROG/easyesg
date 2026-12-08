@@ -42,9 +42,11 @@ export interface WorkspaceDrawerProps {
    * The organization the session acts for, absent when it acts for none: its **switcher** (task 83.2), at the head of
    * the panel — the compact bar names no organization (`design_spec.md` UX-2's amendment), so this is where it is —
    * and its **id**, which keys the *Notifications* row's count to it (`notifications-query-keys.ts`). One value, so the
-   * row and the switcher cannot disagree about whether there is an organization.
+   * row and the switcher cannot disagree about whether there is an organization. **`centre` is false for a session
+   * reading the organization through a monitor** (task 248.2): the switcher is still drawn, to leave, but the centre is
+   * the organization's members', which the api does not open to such a session.
    */
-  readonly organization?: { readonly switcher: ReactNode; readonly id: string };
+  readonly organization?: { readonly switcher: ReactNode; readonly id: string; readonly centre: boolean };
   /**
    * The workspace sections as this reader draws them (task 173) — a section their role may not open arrives locked.
    * Computed by `GlobalTier` from the membership it has already read, so the drawer holds no belief about a role.
@@ -89,7 +91,7 @@ export function WorkspaceDrawer({ organization, sections }: WorkspaceDrawerProps
             </Link>
             {/* The centre is the active organization's (UC-165), so its row is offered exactly when the
                 organization's control is — a second flag for the same fact would be free to disagree. */}
-            {organization ? <NotificationsEntry organizationId={organization.id} className={styles.action} /> : null}
+            {organization?.centre ? <NotificationsEntry organizationId={organization.id} className={styles.action} /> : null}
             {/* S-27 and S-28 — the account rail's lower half, which this panel carries at compact (the artboards'
                 *"top sheet"*). It carried *Credentials* alone until the pair was declared once. */}
             {ACCOUNT_SECTIONS.map((section) => (

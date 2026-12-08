@@ -49,6 +49,7 @@ describe('AuthGuard — the setup gate (task 155)', () => {
     preferredOrganizationId: null,
     memberships: [],
     entryPaths: [],
+    monitorPaths: [],
   });
 
   const guardFor = (resolved: ResolvedRequestIdentity): AuthGuard => {
@@ -124,6 +125,7 @@ describe('AuthGuard — the legal acceptance gate (task 195)', () => {
     preferredOrganizationId: null,
     memberships: [],
     entryPaths: [],
+    monitorPaths: [],
   });
 
   const guardFor = (resolved: ResolvedRequestIdentity): AuthGuard => {
@@ -198,6 +200,7 @@ describe('AuthGuard — a route a visitor reaches (task 223)', () => {
     preferredOrganizationId: null,
     memberships: [],
     entryPaths: [],
+    monitorPaths: [],
   });
 
   const guardFor = (resolved: ResolvedRequestIdentity | null): AuthGuard => {
@@ -269,6 +272,7 @@ describe('AuthGuard — the member’s last activity', () => {
     preferredOrganizationId: null,
     memberships: [lina],
     entryPaths: [],
+    monitorPaths: [],
     ...over,
   });
 
@@ -363,6 +367,7 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
     preferredOrganizationId: 'organization-client',
     memberships: [firm],
     entryPaths,
+    monitorPaths: [],
   });
 
   /** A handler carrying `marks`' metadata, as a route's decorators would set it. */

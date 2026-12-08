@@ -1,5 +1,8 @@
 import type { AdvisorEntryPaths } from '@api/modules/core/advisor/interfaces/advisor-entry-paths.interface';
 import type { AdvisorEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
+import type { MonitorEntryPaths } from '@api/modules/core/monitor/interfaces/monitor-entry-paths.interface';
+import type { ReportOpeningRecorder } from '@api/modules/core/monitor/interfaces/report-opening-recorder.interface';
+import type { MonitorEntryPath } from '@api/modules/core/monitor/models/monitor-entry.model';
 import { MembershipNotHeldError } from '../errors/membership.errors';
 import type { SessionOrganizationStore } from '../interfaces/session-organization-store.interface';
 import { SwitchActiveOrganization } from './switch-active-organization.use-case';
@@ -18,7 +21,21 @@ const pathInto = (state: AdvisorEntryPath['relationship']['state'], inStaffScope
   relationship: { state, entityScope: ['e-1'], expiresOn: null, stateChangedAt: NOW, clientName: 'Brutăria Lina' },
 });
 
-const arrange = (input: { readonly member: boolean; readonly paths?: readonly AdvisorEntryPath[] }) => {
+const monitorPath = (over: Partial<Pick<MonitorEntryPath, 'inAssignment' | 'namedReportIds'>> = {}): MonitorEntryPath => ({
+  monitorOrganizationId: 'bank',
+  monitorName: 'Banca Verde',
+  monitorRole: 'viewer',
+  inAssignment: over.inAssignment ?? true,
+  relationship: { state: 'active', expiresOn: null, stateChangedAt: NOW, clientName: 'Brutăria Lina' },
+  namedReportIds: over.namedReportIds ?? ['report-2026'],
+});
+
+const arrange = (input: {
+  readonly member: boolean;
+  readonly paths?: readonly AdvisorEntryPath[];
+  readonly monitorPaths?: readonly MonitorEntryPath[];
+  readonly recordFails?: boolean;
+}) => {
   const asked: { readonly through: string; readonly input: unknown }[] = [];
   const store: SessionOrganizationStore = {
     pointSessionAt: (request) => {
@@ -34,7 +51,18 @@ const arrange = (input: { readonly member: boolean; readonly paths?: readonly Ad
     pathsInto: () => Promise.resolve(input.paths ?? []),
     clientPaths: () => Promise.resolve([]),
   };
-  return { useCase: new SwitchActiveOrganization(store, paths, () => NOW), asked };
+  const monitorPaths: MonitorEntryPaths = {
+    pathsInto: () => Promise.resolve(input.monitorPaths ?? []),
+    clientPaths: () => Promise.resolve([]),
+  };
+  const openings: ReportOpeningRecorder = {
+    record: (request) => {
+      if (input.recordFails) return Promise.reject(new Error('record refused'));
+      asked.push({ through: 'opening', input: request });
+      return Promise.resolve();
+    },
+  };
+  return { useCase: new SwitchActiveOrganization(store, paths, monitorPaths, openings, () => NOW), asked };
 };
 
 const COMMAND = {
@@ -96,5 +124,49 @@ describe('SwitchActiveOrganization (FR-12, UC-16 switch half; FR-199)', () => {
     const refusal = await useCase.execute(COMMAND).catch((error: unknown) => error);
     expect(refusal).toMatchObject({ problemType: 'advisor-access-refused' });
     expect((refusal as { extensions: unknown }).extensions).toEqual({ standing: 'revoked' });
+  });
+
+  describe('through a monitor (task 248.1; FR-225)', () => {
+    it('records each named report’s opening before pointing the session at the client', async () => {
+      const { useCase, asked } = arrange({ member: false, monitorPaths: [monitorPath()] });
+
+      await useCase.execute(COMMAND);
+
+      expect(asked.map((entry) => entry.through)).toEqual(['membership', 'opening', 'relationship']);
+      expect(asked[1].input).toEqual({
+        clientOrganizationId: 'org-b',
+        officerAccountId: 'account-1',
+        openings: [{ monitorOrganizationId: 'bank', monitorName: 'Banca Verde', reportId: 'report-2026' }],
+      });
+    });
+
+    it('moves nothing when the opening cannot be recorded', async () => {
+      const { useCase, asked } = arrange({ member: false, monitorPaths: [monitorPath()], recordFails: true });
+
+      await expect(useCase.execute(COMMAND)).rejects.toThrow('record refused');
+      expect(asked.map((entry) => entry.through)).toEqual(['membership']);
+    });
+
+    it.each([
+      ['an officer outside their assignment', monitorPath({ inAssignment: false }), 'outside_assignment'],
+      ['a relationship naming no report', monitorPath({ namedReportIds: [] }), 'no_report_named'],
+    ])('refuses %s with its standing, recording nothing', async (_label, path, standing) => {
+      const { useCase, asked } = arrange({ member: false, monitorPaths: [path] });
+
+      await expect(useCase.execute(COMMAND)).rejects.toMatchObject({
+        status: 403,
+        problemType: 'monitoring-access-refused',
+        extensions: { standing, organizationName: 'Brutăria Lina' },
+      });
+      expect(asked.map((entry) => entry.through)).toEqual(['membership']);
+    });
+
+    it('enters through a firm where both a firm and a monitor reach the client, recording no opening', async () => {
+      const { useCase, asked } = arrange({ member: false, paths: [pathInto('active')], monitorPaths: [monitorPath()] });
+
+      await useCase.execute(COMMAND);
+
+      expect(asked.map((entry) => entry.through)).toEqual(['membership', 'relationship']);
+    });
   });
 });

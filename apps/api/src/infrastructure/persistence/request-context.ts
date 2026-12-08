@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { QueryRunner } from 'typeorm';
 import { SOURCE_LOCALE, type Locale } from '@easyesg/i18n';
-import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
+import type { ActingRole } from '@api/modules/identity/membership/models/membership.model';
 
 /**
  * The one AsyncLocalStorage in the process.
@@ -55,7 +55,7 @@ export interface RequestContext {
    * e2e identity fixture writes it, and the guard refuses when it is absent — so a route carrying
    * `@RequiresRole` is closed rather than open while the resolver does not exist.
    */
-  role?: MembershipRole;
+  role?: ActingRole;
   /**
    * The reporting entities this request may reach inside `organizationId` — written by `AuthGuard` only where the
    * organization was entered through an advisor relationship, as the union of the grants the person may use (task
@@ -63,6 +63,13 @@ export interface RequestContext {
    * empty list reaches no entity. `TenantTransactionGuard` binds it beside the organization.
    */
   entityScope?: readonly string[];
+  /**
+   * The reports this request may reach inside `organizationId` — written by `AuthGuard` only where the organization was
+   * entered through a monitor, as the reports the client names to it (task 248.1; §12.5.6's task-248 row (1), (b)).
+   * **Absent for everyone else.** Present, `TenantTransactionGuard` opens the transaction `READ ONLY` and binds it, and
+   * the database derives the entities from it.
+   */
+  reportScope?: readonly string[];
   /**
    * The operator an admin-realm request acts for — written by `AdminRealmGuard` (task 67.3), and
    * **never** into `actorId`, which is the tenant actor `core.capture_field_change` attributes

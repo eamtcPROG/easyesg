@@ -6,6 +6,7 @@ import { ListOfficerLimits } from '../use-cases/list-officer-limits.use-case';
 import { ReadMonitorRoster } from '../use-cases/read-monitor-roster.use-case';
 import { RequestMonitorAccess, type RequestMonitorAccessCommand } from '../use-cases/request-monitor-access.use-case';
 import { SetOfficerLimit, type SetOfficerLimitCommand } from '../use-cases/set-officer-limit.use-case';
+import { isMembershipRole } from '@api/modules/identity/membership/models/membership.model';
 
 /**
  * The monitor's side (FR-213 … FR-217; task 245): adding a client, the roster, ending a relationship and the officers'
@@ -33,7 +34,8 @@ export class MonitorService {
 
   roster(): Promise<readonly MonitorRelationship[]> {
     const context = requestContext();
-    if (context?.actorId === undefined || context.role === undefined) {
+    // A monitor's own route admits its members alone, never the carried `monitor` role (task 248.1).
+    if (context?.actorId === undefined || !isMembershipRole(context.role)) {
       throw new Error('The monitor roster was read without a resolved member.');
     }
     return this.readRoster.execute({ accountId: context.actorId, role: context.role });

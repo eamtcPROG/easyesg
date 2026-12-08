@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { MEMBERSHIP_ROLE } from '../models/membership.model';
+import { ACTING_ROLE } from '../models/membership.model';
 import type { AccountMembershipView } from '../models/membership.model';
 
 /** An advisor firm a client is reached through, by name (task 118.2). */
@@ -55,8 +55,10 @@ export class AccountMembershipResponseDto {
   organizationType: string | null;
 
   @ApiProperty({
-    enum: Object.values(MEMBERSHIP_ROLE),
-    description: 'The role held in THIS organization. It may differ in each of them.',
+    enum: Object.values(ACTING_ROLE),
+    description:
+      'The role held in THIS organization. It may differ in each of them. monitor is never held: it is the role of a ' +
+      'client read through a monitoring organization, which reads the reports the client names to it and writes nothing.',
   })
   role: string;
 
@@ -78,7 +80,8 @@ export class AccountMembershipResponseDto {
     description:
       'The advisor firms the caller reaches this organization through — empty for a membership held directly; for a ' +
       'client, every firm whose access admits the caller today. The id is then the firm’s latest grant, the role the ' +
-      'one carried into the client and joinedAt the moment that grant was given.',
+      'one carried into the client and joinedAt the moment that grant was given. For a client read through a ' +
+      'monitoring organization, role monitor, the monitoring organizations instead, named alike.',
   })
   firms: AccountMembershipFirmDto[];
 

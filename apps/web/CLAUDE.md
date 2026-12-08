@@ -37,7 +37,7 @@ non-modal panel at the window's end, every entry worded by the api, opened from 
 and S-15's attribution line for an editor or the administrator (`features/history/`'s `HistoryScope` decides) — S-27 profile,
 languages and notification preferences, S-28 credentials — both since 24 Sep 2026 under the account
 layout's rail, as their artboards draw them, rather than the workspace band — S-35 organization unavailable, S-36
-complete your account, S-37 choose organization — since task 267 saying why a firm's person was taken out of a client —, S-38 unsubscribe from an email, S-49 the review of a migrated report since task 67.20 — the move, the fields it touches by label, and the Organization Administrator's two decisions, the put-back behind its consequence dialogue, opened from a breaking run's notice and from S-06's status cell —, S-43 accept the terms since task 195 —
+complete your account, S-37 choose organization — since task 267 saying why a firm's person was taken out of a client, and since task 248.2 why a monitor's officer was —, S-38 unsubscribe from an email, S-49 the review of a migrated report since task 67.20 — the move, the fields it touches by label, and the Organization Administrator's two decisions, the put-back behind its consequence dialogue, opened from a breaking run's notice and from S-06's status cell —, S-43 accept the terms since task 195 —
 the documents owed with their standing and the acceptance S-01's register step carries too, a required checkbox; S-29 the marketing home since task 74.3 — eight bands over the `--content-max` measure, the hero's and the answering band's pictures drawn by the wizard's own inventory components, read-only and `inert`, the eleven Basic sections named as the exported report names them (`reportModules`), and no pricing section until task 222 — **the one page the build prerenders**, per locale, revalidated hourly (task 74.4), its canonical beside its alternates in the `Link` header (task 74.5); S-30 the legal set since task 75 — the cookie policy, and the terms and the
 privacy notice naming the platform operator A-21 keeps, each with its standing — approved by counsel, and no longer marked provisional, since task 226 — its contents docked beside the text at `wide` and kept in view; S-32, S-33 and S-34 the help
 centre since task 77 — the library by topic, narrowed on the server by a GET form's topic and words, an article in the reader's language
@@ -197,7 +197,7 @@ already holds a session. (Under a segment outside the group a signed-in reader c
 
 **A firm's person taken out of a client** (task 267; §12.5.6's task-267 row). The api client's third redirect, beside
 the ended session and the acceptance owed: a request carrying the bearer that is refused `advisor-access-refused` sends
-the reader to S-37 with `?refused=<standing>&client=<name>` (`lib/advisor-refusal.ts` writes and reads both, `server/session/advisor-refusal-redirect.ts`
+the reader to S-37 with `?refused=<standing>&client=<name>` (`lib/client-refusal.ts` writes and reads both, `server/session/client-refusal-redirect.ts`
 sends), and with a reason S-37 renders over S-05 too. **The switch is the exception**: its refusal moves nothing and is
 answered where it was asked, so `PUT /session/organization` goes through `switchingApi` — today the switcher, S-37's
 choice and `resumeSession` — which hands that one refusal back. A new caller of the switch uses it too. **The api keeps
@@ -205,6 +205,17 @@ refusing until the reader chooses** (row (5)), so **nothing S-37 renders may rea
 its organization-scoped parts only where a membership is active, and the support-access banners read only then — a new
 read in the `(app)` frame follows the same rule, or S-37 sends itself to S-37. A firm's administrator is offered
 *Send a new request* there (row (6)), which chooses the firm and opens S-41 — never a link, S-41 acting for the firm.
+
+**A monitor's officer reading a client** (task 248.2; §12.5.6's task-248 row (e), (f)). The same redirect for
+`monitoring-access-refused`, the address carrying `via=monitor` so S-37 words the monitor's standings and offers no new
+request — `lib/client-refusal.ts` is the one reader of both kinds, an address without `via` still a firm's. **Inside the
+client the role is `monitor`** (`ACTING_ROLE`, never a membership role), and the browser draws only what the api admits
+it: `readsThroughMonitor` (`server/data/memberships.ts`) takes out the bell, the drawer's centre row, the support-access
+banners, S-07's following notice and *Review the report*, and `MONITORED_CLIENT_SECTIONS` leaves the tier *Reports*
+alone; *Home* and S-06 with one report open S-07; S-07 reads `READ_ONLY_CAUSE.MONITOR`, which outranks the lock and the
+archive; S-11 shows its history and download alone. **`mayWrite` names the two writing roles**, so a fourth role reads as
+not writing, and the trail and S-06's download ask `mayReadReportRecord`. A new surface in the `(app)` frame that reads
+an organization's own data asks `readsThroughMonitor` first, or the officer's session meets a refusal.
 
 **An account owing an acceptance of the terms** (task 195; §12.5.6's task-195 row (2)). **The web learns it from the
 api's refusal and from nowhere else** — `legal-acceptance-required`, read by `lib/legal-acceptance-standing.ts` — and the

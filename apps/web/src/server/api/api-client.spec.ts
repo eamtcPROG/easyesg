@@ -26,10 +26,10 @@ const redirectToSignIn = vi.hoisted(() =>
   vi.fn(() => Promise.reject(new Error('NEXT_REDIRECT sign-in'))),
 );
 vi.mock('../session/sign-in-redirect', () => ({ redirectToSignIn }));
-const redirectToAdvisorRefusal = vi.hoisted(() =>
+const redirectToClientRefusal = vi.hoisted(() =>
   vi.fn<(refusal: unknown) => Promise<never>>(() => Promise.reject(new Error('NEXT_REDIRECT choose-organization'))),
 );
-vi.mock('../session/advisor-refusal-redirect', () => ({ redirectToAdvisorRefusal }));
+vi.mock('../session/client-refusal-redirect', () => ({ redirectToClientRefusal }));
 
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { REFRESH_COOKIE } from '@/lib/session-cookie';
@@ -56,7 +56,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   fetchMock.mockReset();
   redirectToSignIn.mockClear();
-  redirectToAdvisorRefusal.mockClear();
+  redirectToClientRefusal.mockClear();
 });
 
 const lastCall = () => {
@@ -561,11 +561,11 @@ describe('a request the api refuses because the session may no longer enter its 
       ),
     );
 
-  const refuse = (extensions: Record<string, unknown>) =>
+  const refuse = (extensions: Record<string, unknown>, type = 'https://easyesg.md/problems/advisor-access-refused') =>
     fetchMock.mockImplementation(() =>
       Promise.resolve(
         jsonResponse(
-          { type: 'https://easyesg.md/problems/advisor-access-refused', status: 403, title: 't', ...extensions },
+          { type, status: 403, title: 't', ...extensions },
           { status: 403, contentType: 'application/problem+json' },
         ),
       ),
@@ -581,7 +581,27 @@ describe('a request the api refuses because the session may no longer enter its 
     refuse({ standing: 'revoked', organizationName: 'Brutăria Lina' });
 
     await expect(call()).rejects.toThrow('NEXT_REDIRECT');
-    expect(redirectToAdvisorRefusal).toHaveBeenCalledExactlyOnceWith({ standing: 'revoked', clientName: 'Brutăria Lina' });
+    expect(redirectToClientRefusal).toHaveBeenCalledExactlyOnceWith({
+      via: 'advisor',
+      standing: 'revoked',
+      clientName: 'Brutăria Lina',
+    });
+  });
+
+  // Task 248.2: a monitor's officer taken out of a client lands on S-37 the same way, told it was a monitor's read.
+  it('sends a monitor’s refused read to S-37 as a monitor’s', async () => {
+    holdSession();
+    refuse(
+      { standing: 'no_report_named', organizationName: 'Grădina Sudului SRL' },
+      'https://easyesg.md/problems/monitoring-access-refused',
+    );
+
+    await expect(api.get('/reports')).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirectToClientRefusal).toHaveBeenCalledExactlyOnceWith({
+      via: 'monitor',
+      standing: 'no_report_named',
+      clientName: 'Grădina Sudului SRL',
+    });
   });
 
   it('still goes to S-37 where the standing cannot be read, with no reason rather than a wrong one', async () => {
@@ -589,7 +609,7 @@ describe('a request the api refuses because the session may no longer enter its 
     refuse({ standing: 'withdrawn-by-a-later-release' });
 
     await expect(api.get('/reports')).rejects.toThrow('NEXT_REDIRECT');
-    expect(redirectToAdvisorRefusal).toHaveBeenCalledExactlyOnceWith(null);
+    expect(redirectToClientRefusal).toHaveBeenCalledExactlyOnceWith(null);
   });
 
   it('hands the switch its own refusal, which moved nothing', async () => {
@@ -599,7 +619,7 @@ describe('a request the api refuses because the session may no longer enter its 
     const outcome = await switchingApi.put('/session/organization', { organizationId: 'client-1' });
 
     expect(outcome.status).toBe(API_OUTCOME.Problem);
-    expect(redirectToAdvisorRefusal).not.toHaveBeenCalled();
+    expect(redirectToClientRefusal).not.toHaveBeenCalled();
   });
 
   it('still sends the switch to sign in when the session has ended', async () => {

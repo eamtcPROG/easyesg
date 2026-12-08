@@ -26,7 +26,7 @@ describe('whether S-37 answers (task 83.3; task 267)', () => {
 });
 
 describe('where the choice goes on to (task 267 row (2))', () => {
-  const refusal = { standing: 'revoked', clientName: 'Brutăria Lina' } as const;
+  const refusal = { via: 'advisor', standing: 'revoked', clientName: 'Brutăria Lina' } as const;
 
   it('follows the address S-37 was reached with, its first value where it repeats', () => {
     expect(choiceReturn({ search: { return: '/reports' }, refusal: null })).toBe('/reports');

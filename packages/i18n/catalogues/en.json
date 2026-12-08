@@ -702,7 +702,16 @@
       "due_before_today": "The due date you chose has already passed, so the request was not saved. Choose today or a later day.",
       "due_invalid": "The due date you chose is not a real day, so the request was not saved. Choose the date again.",
       "named_report_not_found": "That report is not one of your organization's, or it has been deleted, so nothing was shared. Choose a report from the list again.",
-      "report_not_answering": "That report is of another year, or covers less than was asked, so it was not shared. Choose a report of the year asked, at the scope asked or wider."
+      "report_not_answering": "That report is of another year, or covers less than was asked, so it was not shared. Choose a report of the year asked, at the scope asked or wider.",
+      "access_refused": {
+        "pending": "The organisation has not yet given your organisation access, so you cannot read its report. You can enter once its administrator grants access.",
+        "declined": "The organisation declined your organisation's request, so you cannot read its report. If you still need it, contact the organisation and send a new request.",
+        "revoked": "The organisation withdrew your organisation's access, so you can no longer read its report and have been taken out of it. Choose another organisation; for new access, contact the organisation.",
+        "expired": "The access this organisation gave your organisation has run out, so you can no longer read its report. Choose another organisation; for new access, contact the organisation.",
+        "ended": "Your organisation stopped following this organisation, so you can no longer read its report. Choose another organisation; to follow it again, send a new request.",
+        "outside_assignment": "Your organisation's administrator has not assigned this organisation to you, so you cannot read its report. Ask them to add it to your clients.",
+        "no_report_named": "The organisation has not yet named a report for your organisation's requests, so there is nothing to read. You can enter once it names one."
+      }
     }
   },
   "notification": {

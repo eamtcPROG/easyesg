@@ -81,6 +81,14 @@ export const MONITOR_SECTIONS = [
   { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
 ] as const;
 
+/**
+ * A monitor's officer inside a client (task 248.2; `architecture.md` §12.5.6's task-248 row (f); FR-225): the reports
+ * the client names to the monitor and nothing else — S-06 lists them, the api cutting the list to the named ones, and
+ * S-07, S-09, S-11 and S-12 read them. *Home*, *Entities*, *Organization* and *Users & access* are not offered: none is
+ * a read the entry admits, and each address still answers from the api's refusal.
+ */
+export const MONITORED_CLIENT_SECTIONS = [{ key: 'reports', href: ROUTES.REPORTS, administration: false }] as const;
+
 export type WorkspaceSectionKey =
   | (typeof WORKSPACE_SECTIONS)[number]['key']
   | (typeof FIRM_SECTIONS)[number]['key']
@@ -116,8 +124,13 @@ export const workspaceSectionsFor = (reader: {
   readonly administers: boolean;
   /** The active membership's organization type, or null where none is resolved (tasks 116.5, 245.3). */
   readonly organizationType: OrganizationType | null;
+  /** Whether the session reads the organization through a monitor — `readsThroughMonitor`'s answer (task 248.2). */
+  readonly throughMonitor: boolean;
 }): readonly WorkspaceSection[] =>
-  SECTIONS_BY_TYPE[reader.organizationType ?? ORGANIZATION_TYPE.DIRECT_SME].map(({ key, href, administration }) => ({
+  (reader.throughMonitor
+    ? MONITORED_CLIENT_SECTIONS
+    : SECTIONS_BY_TYPE[reader.organizationType ?? ORGANIZATION_TYPE.DIRECT_SME]
+  ).map(({ key, href, administration }) => ({
     key,
     href,
     locked: administration && !reader.administers,

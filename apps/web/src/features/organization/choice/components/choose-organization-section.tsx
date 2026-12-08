@@ -3,7 +3,7 @@ import { FocusColumn, TextLink } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { targetLocale } from '@/features/identity/shared/tools/post-sign-in';
 import { Link, redirect } from '@/i18n/navigation';
-import { refusalFromSearch } from '@/lib/advisor-refusal';
+import { REFUSED_VIA, refusalFromSearch } from '@/lib/client-refusal';
 import { ROUTES } from '@/lib/routes';
 import { readMemberships } from '@/server/data/memberships';
 import { destinationForHeldSession } from '@/server/session/post-sign-in';
@@ -63,7 +63,13 @@ export async function ChooseOrganizationSection({
       <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
       {refusal === null ? null : (
         <div className={styles.refusal}>
-          <RefusalCallout refusal={refusal} askAgain={askAgainFrom({ memberships, standing: refusal.standing })} />
+          <RefusalCallout
+            refusal={refusal}
+            // Only a firm is asked again (task 267 row (6)); a monitor's officer has nothing to press (task 248.2).
+            askAgain={
+              refusal.via === REFUSED_VIA.ADVISOR ? askAgainFrom({ memberships, standing: refusal.standing }) : null
+            }
+          />
         </div>
       )}
       <p className={`t-body ${styles.subtitle}`}>{t(refusal === null ? 'subtitle' : 'subtitleAfterRefusal')}</p>
