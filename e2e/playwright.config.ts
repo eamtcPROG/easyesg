@@ -155,6 +155,10 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     locale: 'ro',
+    // **A failed test keeps its trace in CI** (9 Dec 2026): the workflow uploads `test-results/` as "Playwright traces",
+    // and until now nothing wrote one, so a failure only CI could see left no record of what the page or the api
+    // answered. Kept for failures alone, so a green run uploads nothing; locally there is the HTML report instead.
+    trace: process.env.CI ? 'retain-on-failure' : 'off',
   },
   projects: [
     {
