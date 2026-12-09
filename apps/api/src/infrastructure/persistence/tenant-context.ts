@@ -1,4 +1,5 @@
 import type { QueryRunner } from 'typeorm';
+import type { ActingFirm } from '@api/modules/core/advisor/models/advisor-entry.model';
 
 /**
  * Binds the tenant to the connection for the life of one transaction (AD-2).
@@ -41,6 +42,12 @@ export interface TenantBinding {
    * throws.
    */
   readonly reportScope?: readonly string[];
+  /**
+   * The advisor firms the request entered the organization through (task 271; §12.5.6's task-271 row (1)). **Absent is
+   * none**, every request but an advisor's inside a client. Bound as `app.acting_through`, a JSON array, which
+   * `core.capture_field_change` records beside every change the transaction makes; read by nothing else.
+   */
+  readonly actingThrough?: readonly ActingFirm[];
 }
 
 /**
@@ -52,6 +59,15 @@ export const entityScopeSetting = (entityScope: readonly string[] | undefined): 
 
 /** The report set's value, spelled as the entity set's is: a `uuid[]` literal, or the empty string for none bound. */
 export const reportScopeSetting = entityScopeSetting;
+
+/**
+ * The acting firms' value: a JSON array of `{ organizationId, name }`, or the empty string, which the trigger's `NULLIF`
+ * reads as none. JSON rather than an array literal because a name may hold any character an array literal quotes.
+ */
+export const actingThroughSetting = (actingThrough: readonly ActingFirm[] | undefined): string =>
+  actingThrough === undefined || actingThrough.length === 0
+    ? ''
+    : JSON.stringify(actingThrough.map((firm) => ({ organizationId: firm.organizationId, name: firm.name })));
 
 /**
  * The entities of the reports the request can read, as the entity set's literal — `{}` where it can read none. Run after
@@ -71,9 +87,11 @@ export async function setTenantContext(
   if (binding.reportScope !== undefined && binding.entityScope !== undefined) {
     throw new Error('A binding narrowed to reports derives its entities; it cannot name them too');
   }
-  // The report set rides in the same statement (task 248.1), written on every binding for the entity set's reason.
+  // The report set rides in the same statement (task 248.1), written on every binding for the entity set's reason; the
+  // acting firms too (task 271), so a transaction never records a firm its own request did not enter through.
   await queryRunner.query(
-    'SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true), set_config($7, $8, true)',
+    'SELECT set_config($1, $2, true), set_config($3, $4, true), set_config($5, $6, true), set_config($7, $8, true), ' +
+      'set_config($9, $10, true)',
     [
       'app.current_org',
       binding.organizationId,
@@ -83,6 +101,8 @@ export async function setTenantContext(
       entityScopeSetting(binding.entityScope),
       'app.current_reports',
       reportScopeSetting(binding.reportScope),
+      'app.acting_through',
+      actingThroughSetting(binding.actingThrough),
     ],
   );
   // A second statement, only for a request narrowed to reports: the order matters, since the entities read are those of

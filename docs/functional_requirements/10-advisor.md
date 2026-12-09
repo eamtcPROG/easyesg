@@ -376,7 +376,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 2. The system verifies that the relationship is active, unexpired and within the staff member's own scope (UC-205 step 2).
 3. The system sets the tenant context to that single client organization (step 3). **The tenant context of an advisor session is exactly one organization**, so no isolation exception arises (D-15), and a test fails if it is ever two (task-117 row, 117.2).
 4. The user works in the client's context as a Reporting Contributor over the entities the grant covers (step 4). The entity scope is enforced by the database as FR-195 behaviour 6 states (§12.5.6 task-182 advisor row, 182/139). **The role carried is the person's role in the firm** (project owner, 3 Dec 2026; §12.5.6's task-117 row (3)): the firm's administrator and an editor hold `editor` in the client, a viewer `viewer`, and no one holds the client's Organization Administrator rights. Where a person reaches the client through more than one firm, the usable grants are united and the higher role applies; a direct membership of the client wins over every relationship (row (5)).
-5. Actions taken here are attributed to the advisor user in the client's change history (UC-47), not to the client (UC-205 rule; FR-54).
+5. Actions taken here are attributed to the advisor user in the client's change history (UC-47), not to the client (UC-205 rule; FR-54). **The entry names the firm the change came through** beside the user, recorded with the change, and the user is never marked as removed from the client (project owner, 9 Dec 2026; §12.5.6's task-271 row).
 6. Inside the client, the client's plan governs. An advisor working there is bound by the client's plan, not the firm's (D-16).
 7. An advisor's clients join the switcher's menu and the current client is marked as any organization is, rather than through a parallel menu (task-118.2 row).
 
@@ -393,11 +393,13 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 - **AC-6** Given the cross-tenant isolation probe suite, then it passes unmodified with the advisor path present. *(source: D-15; `use_cases.md` §4.6; task-117.2 row)*
 - **AC-7** Given a change made by an advisor user inside a client, then the client's change history names the advisor user. *(source: UC-205 rule; FR-54)*
 - **AC-8** Given an entity outside the grant's scope, then the advisor user reaches nothing of it. *(source: UC-205 step 4; §12.5.6 task-182 advisor row, 182/139)*
+- **AC-9** Given a change made by an advisor user inside a client, then the client's change history names the firm it was made through and does not mark the user removed, during the engagement and after it ends. *(source: §12.5.6's task-271 row; FR-200 behaviour 3)*
 
 **History.**
 - 11 Sep 2026 · promotion out of `use_cases.md` §7.1 · added with UC-196 … UC-211 · index §3.32; `use_cases.md` §4.6, D-15
 - 5 Oct 2026 · project owner · entry that is refused is a 403 advisor-access-refused, and the entity scope is enforced by the database · §12.5.6 task-182 advisor row (182/147, 182/139)
 - 3 Dec 2026 · project owner · `GET /memberships` lists the clients a person may enter, which the switcher draws · §12.5.6 task-118 row (1)
+- 9 Dec 2026 · project owner · the change history names the firm an advisor's change came through · §12.5.6 task-271 row
 
 ### FR-200 — The consolidated client status board
 

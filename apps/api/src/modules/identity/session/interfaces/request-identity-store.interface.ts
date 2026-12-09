@@ -1,6 +1,6 @@
 import type { Account } from '@api/modules/identity/account/models/account.model';
 import type { AcceptedLegalVersions } from '@api/modules/identity/account/models/legal-acceptance.model';
-import type { AdvisorEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
+import type { NamedEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
 import type { MonitorEntryPath } from '@api/modules/core/monitor/models/monitor-entry.model';
 import type { AccountMembership } from '@api/modules/identity/membership/models/membership.model';
 import type { SessionLifetimeAnchors } from '../domain/session-expiry';
@@ -40,9 +40,10 @@ export interface ResolvedRequestIdentity {
    * The account's ways into the preferred organization through the firms it belongs to (task 117.1; FR-199) — **read
    * only where the session names an organization none of `memberships` is**, and empty otherwise, so a direct member's
    * request pays nothing and a membership wins over every relationship (§12.5.6's task-117 row (5)). Judged by
-   * `judgeAdvisorEntry`; the same statement the switch reads.
+   * `judgeAdvisorEntry`; the same statement the switch reads. Each names its firm, which the change trail records beside
+   * every change a request entered through it makes (task 271).
    */
-  readonly entryPaths: readonly AdvisorEntryPath[];
+  readonly entryPaths: readonly NamedEntryPath[];
   /**
    * The account's ways into the preferred organization through the monitoring organizations it belongs to (task 248.1;
    * FR-225) — read where `entryPaths` is, and empty where it is. Judged with it by `judgeClientEntry`.

@@ -3838,7 +3838,8 @@
       "platform": "Platforma easyESG",
       "erased": "Un cont care nu mai există",
       "yourself": "{name} · dumneavoastră",
-      "removed": "Acces retras"
+      "removed": "Acces retras",
+      "through": "prin {firms}"
     },
     "empty": "Nicio modificare înregistrată încă.",
     "loading": "Se încarcă istoricul modificărilor…",

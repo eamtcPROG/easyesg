@@ -19,13 +19,26 @@ export class ChangeActorDto {
   })
   readonly name: string | null;
 
-  @ApiProperty({ description: 'Whether they no longer hold access to the organization (UX-69): marked, never hidden.' })
+  @ApiProperty({
+    description:
+      'Whether they no longer hold access to the organization (UX-69): marked, never hidden. False for a change made ' +
+      'through an advisor firm, whose person holds no membership of the client.',
+  })
   readonly removed: boolean;
+
+  @ApiProperty({
+    type: [String],
+    description:
+      'The advisor firms the change was made through, by the names recorded with it, sorted; empty for every other ' +
+      'change and for a change recorded before firms were.',
+  })
+  readonly through: string[];
 
   constructor(actor: ChangeActor) {
     this.accountId = actor.accountId;
     this.name = actor.name;
     this.removed = actor.removed;
+    this.through = [...actor.through];
   }
 }
 

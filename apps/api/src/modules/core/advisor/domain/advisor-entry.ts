@@ -2,9 +2,11 @@ import { MEMBERSHIP_ROLE, type MembershipRole } from '@api/modules/identity/memb
 import {
   ADVISOR_ACCESS_STANDING,
   ADVISOR_ENTRY,
+  type ActingFirm,
   type AdvisorAccessStanding,
   type AdvisorEntry,
   type AdvisorEntryPath,
+  type NamedEntryPath,
 } from '../models/advisor-entry.model';
 import { RELATIONSHIP_STATE, type RelationshipState } from '../models/advisor-relationship.model';
 import { isEnterable } from './relationship-expiry';
@@ -62,6 +64,21 @@ const reachesClient = (path: AdvisorEntryPath): boolean =>
  */
 export const isUsablePath = (input: { readonly path: AdvisorEntryPath; readonly now: Date }): boolean =>
   isEnterable({ relationship: input.path.relationship, now: input.now }) && reachesClient(input.path);
+
+/**
+ * The firms a request into the client runs through (task 271; §12.5.6's task-271 row (a)): every firm whose path admits
+ * the person today, by the judge's own test, once each and sorted by name — what the change trail records beside each
+ * change the request makes. Empty where no path admits the person, an entry through a monitor's included.
+ */
+export function actingFirms(input: { readonly paths: readonly NamedEntryPath[]; readonly now: Date }): readonly ActingFirm[] {
+  const firms = new Map<string, string>();
+  for (const path of input.paths) {
+    if (isUsablePath({ path, now: input.now })) firms.set(path.firmOrganizationId, path.firmName);
+  }
+  return [...firms]
+    .map(([organizationId, name]) => ({ organizationId, name }))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.organizationId.localeCompare(b.organizationId));
+}
 
 /**
  * A firm role as held in a client (row (3)). Never the administrator's: a firm administers its own organization, not

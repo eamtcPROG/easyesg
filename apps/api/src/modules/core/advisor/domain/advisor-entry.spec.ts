@@ -1,5 +1,5 @@
-import type { AdvisorEntryPath } from '../models/advisor-entry.model';
-import { judgeAdvisorEntry } from './advisor-entry';
+import type { AdvisorEntryPath, NamedEntryPath } from '../models/advisor-entry.model';
+import { actingFirms, judgeAdvisorEntry } from './advisor-entry';
 
 const NOW = new Date('2026-12-03T10:00:00Z');
 const ZONE = 'Europe/Chisinau';
@@ -137,5 +137,39 @@ describe('judgeAdvisorEntry (task 117.1; FR-199, FR-191)', () => {
 
   it('throws when asked with no path, which no caller should do', () => {
     expect(() => judgeAdvisorEntry({ paths: [], now: NOW })).toThrow();
+  });
+});
+
+describe('actingFirms (task 271; §12.5.6’s task-271 row (a))', () => {
+  const named = (firm: string, name: string, over: Parameters<typeof path>[0] = {}): NamedEntryPath => ({
+    ...path(over),
+    firmOrganizationId: firm,
+    firmName: name,
+  });
+
+  it('names every firm whose path admits the person, once each, sorted by name', () => {
+    expect(
+      actingFirms({
+        paths: [named('f-2', 'Zâmbet Audit'), named('f-1', 'Contabil SRL'), named('f-1', 'Contabil SRL')],
+        now: NOW,
+      }),
+    ).toEqual([
+      { organizationId: 'f-1', name: 'Contabil SRL' },
+      { organizationId: 'f-2', name: 'Zâmbet Audit' },
+    ]);
+  });
+
+  it('leaves out a firm whose path does not admit the person — closed, past its last day, or outside the scope', () => {
+    expect(
+      actingFirms({
+        paths: [
+          named('f-1', 'Contabil SRL', { state: 'revoked' }),
+          named('f-2', 'Zâmbet Audit', { expiresOn: '2026-12-02' }),
+          named('f-3', 'Bilanț Plus', { inStaffScope: false }),
+          named('f-4', 'Audit Nord', { firmRole: 'organization_administrator', inStaffScope: false }),
+        ],
+        now: NOW,
+      }),
+    ).toEqual([{ organizationId: 'f-4', name: 'Audit Nord' }]);
   });
 });

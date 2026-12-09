@@ -9,7 +9,8 @@ import styles from '../../styles/history.module.css';
 
 /**
  * One change (task 84.2; FR-54, UC-47): what it moved from what to what, who made it — themself marked as such, a
- * person since removed marked so (UX-69) — when, and, for a disclosure value, where it came from (§12.5.6's task-84
+ * person since removed marked so (UX-69), the advisor firm a change came through named in that mark's place (task
+ * 271) — when, and, for a disclosure value, where it came from (§12.5.6's task-84
  * row (4)). **Every value arrives worded** by the api (row (3)); this draws them and words only the frame.
  *
  * **The subject's own change is the entry's headline**, unnamed — a field's panel is titled with the field — and each
@@ -72,6 +73,11 @@ export function HistoryEntry({
             : actor.you
               ? t('actor.yourself', { name: actor.name })
               : actor.name}
+        {actor.kind !== ACTOR_KIND.PLATFORM && actor.through.length > 0 ? (
+          <StatusChip tone={STATUS_TONE.NEUTRAL}>
+            {t('actor.through', { firms: format.list(actor.through, 'enumeration') })}
+          </StatusChip>
+        ) : null}
         {actor.kind !== ACTOR_KIND.PLATFORM && actor.removed ? (
           <StatusChip tone={STATUS_TONE.NEUTRAL}>{t('actor.removed')}</StatusChip>
         ) : null}

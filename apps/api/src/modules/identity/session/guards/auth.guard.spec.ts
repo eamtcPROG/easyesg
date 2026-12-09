@@ -14,7 +14,7 @@ import type {
   ResolvedRequestIdentity,
 } from '../interfaces/request-identity-store.interface';
 import { AdvisorAccessRefusedError } from '@api/modules/core/advisor/errors/advisor.errors';
-import type { AdvisorEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
+import type { NamedEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
 import { runInRequestContext, type RequestContext } from '@api/infrastructure/persistence/request-context';
 import { REQUIRES_ACCOUNT } from '@api/modules/identity/membership/constants/membership.constants';
 import { AuthGuard } from './auth.guard';
@@ -344,8 +344,9 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
     role: 'editor',
     joinedAt: new Date('2026-09-01T00:00:00Z'),
   } as const;
-  const path = (over: Partial<AdvisorEntryPath['relationship']> = {}): AdvisorEntryPath => ({
+  const path = (over: Partial<NamedEntryPath['relationship']> = {}): NamedEntryPath => ({
     firmOrganizationId: 'organization-firm',
+    firmName: 'Contabil SRL',
     firmRole: 'editor',
     inStaffScope: true,
     relationship: {
@@ -358,7 +359,7 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
     },
   });
 
-  const identity = (entryPaths: readonly AdvisorEntryPath[]): ResolvedRequestIdentity => ({
+  const identity = (entryPaths: readonly NamedEntryPath[]): ResolvedRequestIdentity => ({
     accountId: 'account-1',
     account: { status: ACCOUNT_STATUS.ACTIVE, setupExpiresAt: null },
     acceptedLegalVersions: LEGAL_VERSIONS_IN_FORCE,
@@ -399,7 +400,7 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
     return { outcome, ctx, recorded: activity.recorded };
   };
 
-  it('acts for the client with the carried role and the grant’s entities, recording no activity', async () => {
+  it('acts for the client with the carried role, the grant’s entities and the firm, recording no activity', async () => {
     const { outcome, ctx, recorded } = await run(identity([path()]));
 
     expect(outcome).toBe(true);
@@ -411,6 +412,8 @@ describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
       organizationId: 'organization-client',
       role: 'editor',
       entityScope: ['entity-a'],
+      // Task 271: the firm the change trail records beside each change.
+      actingThrough: [{ organizationId: 'organization-firm', name: 'Contabil SRL' }],
     });
     expect(recorded).toEqual([]);
   });

@@ -3838,7 +3838,8 @@
       "platform": "The easyESG platform",
       "erased": "An account that no longer exists",
       "yourself": "{name} · you",
-      "removed": "Access removed"
+      "removed": "Access removed",
+      "through": "through {firms}"
     },
     "empty": "No changes recorded yet.",
     "loading": "Loading the change history…",

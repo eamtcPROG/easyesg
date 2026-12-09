@@ -6648,8 +6648,10 @@ export interface components {
             accountId: string;
             /** @description The person’s name as the platform shows it (UX-137); null once their account is erased (FR-55). */
             name: string | null;
-            /** @description Whether they no longer hold access to the organization (UX-69): marked, never hidden. */
+            /** @description Whether they no longer hold access to the organization (UX-69): marked, never hidden. False for a change made through an advisor firm, whose person holds no membership of the client. */
             removed: boolean;
+            /** @description The advisor firms the change was made through, by the names recorded with it, sorted; empty for every other change and for a change recorded before firms were. */
+            through: string[];
         };
         FieldChangeDto: {
             /** @description The field’s name; null where the change is the subject itself — a disclosure field’s answer, which the panel is titled with. */

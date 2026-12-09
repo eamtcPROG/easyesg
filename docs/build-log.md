@@ -39867,3 +39867,45 @@ raised and delivered within half a second, and S-26 is server-rendered, so it sh
 `apps/web` (2,713) and `apps/admin` (520); `pnpm routes:check`; `pnpm docs:check`; and `pnpm e2e:web --project identity
 --project expansion --project admin`, 151 passed, its 38 server `⨯` lines all the abandoned-stream message under one
 digest.
+
+## Task 271 — The firm an advisor's change came through, named in the client's history · 2026-12-09
+
+The advisor journey run earlier the same day found every change a firm's person makes inside a client badged *Access
+withdrawn* in the client's change history (S-12), while the grant was still active. The task-84 row (c) derives that
+mark from a missing active membership, and a firm's person never holds a membership in the client, so the mark was
+true of every one of their changes. Put to the owner as *name the firm* or *no badge while active*; the answer was
+*"Name the firm"*, recorded as §12.5.6's task-271 row, FR-199's behaviour 5 and AC-9, and S-12's amendment, before
+any code.
+
+**Recorded at write time, never joined at read time.** After the engagement ends the client can no longer read the
+firm's organization, and FR-200 AC-3 asks for the attribution to stay, so a read-time join would lose the firm exactly
+when it matters. `AuthGuard` puts the firms the entry judge admits into the request context as `actingThrough`
+(`actingFirms`, pure, beside `judgeAdvisorEntry`: every usable path's firm once, sorted by name); `setTenantContext`
+binds it as `app.acting_through`, a JSON array, in the same single statement as the other four settings; and
+`core.capture_field_change()` writes it to a new column, `core.field_change.acting_through` jsonb, held to an array by a
+`CHECK`. The firm's name is read with the paths (`readAdvisorEntryPaths` joins the firm's organization, which
+`organization_directory_select` admits while nothing is bound), so the name is the firm's at the moment of the change.
+The change-trail read serves `actor.through`, the names, and marks `removed` only where `through` is empty. S-12 draws
+*prin <firm>* (*through*, *через*) where the badge was, several firms joined by the list formatter.
+
+**Decided without asking, each recorded in the task-271 row**: a person reaching a client through more than one firm
+names them all (row (a)); rows written before the column exist keep no firm and read as before (row (c)) — nothing is
+rewritten, the table being append-only; a monitor's entry writes nothing, its transaction being read-only (row (d)); and
+the task sits in Stage 7, as 269 and 270 do, since Stage 5 closed.
+
+**Searched for the shape**: every other reader of the `removed` mark and every reader of `core.field_change` in
+`apps/api/src` — the change trail's repository is the one that derives the mark; the report store's read takes only
+the latest change's time, and the organization store's names its last actor by address with no mark — a firm's person,
+carried in at most as an editor, cannot change the organization's record, so it never names one.
+
+**Verified**: the api's typecheck and unit suite (3,764); `pnpm e2e` (2,158 and 1,053 across its two passes) once
+`change-history.e2e-spec.ts`'s two actor expectations carried `through: []` — the first run failed on exactly those two,
+which is the response shape changing as intended; `advisor-entry.e2e-spec.ts` now asserts the firm recorded on the
+firm's write and named, never removed, in the client's history after the revocation; `pnpm e2e:worker`;
+`pnpm migrations:check`; `pnpm openapi:check`, once the regenerated contract was staged; `pnpm lint`; the web's
+typecheck and unit suite, the admin's and the contracts package's; `pnpm routes:check`; and `pnpm e2e:web --project
+identity --project expansion --project admin`, 150 of 151 — the one failure a deadlock in `advisor-access.spec.ts`'s
+notification cleanup, `ALTER TABLE … NO FORCE ROW LEVEL SECURITY` meeting another worker's statement, which passed
+alone on the rerun and touches nothing this task changed. Then on the dev stack, the advisor journey again from a fresh
+company and firm: the client's history of *Numărul de angajați* names *prin Ciobanu Consultanță* beside the advisor and
+no *Acces retras*, both while the grant is active and after the client revokes it.

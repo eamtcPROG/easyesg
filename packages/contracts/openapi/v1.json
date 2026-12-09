@@ -19085,13 +19085,21 @@
           },
           "removed": {
             "type": "boolean",
-            "description": "Whether they no longer hold access to the organization (UX-69): marked, never hidden."
+            "description": "Whether they no longer hold access to the organization (UX-69): marked, never hidden. False for a change made through an advisor firm, whose person holds no membership of the client."
+          },
+          "through": {
+            "description": "The advisor firms the change was made through, by the names recorded with it, sorted; empty for every other change and for a change recorded before firms were.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "accountId",
           "name",
-          "removed"
+          "removed",
+          "through"
         ]
       },
       "FieldChangeDto": {

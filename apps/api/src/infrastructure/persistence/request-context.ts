@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { QueryRunner } from 'typeorm';
 import { SOURCE_LOCALE, type Locale } from '@easyesg/i18n';
+import type { ActingFirm } from '@api/modules/core/advisor/models/advisor-entry.model';
 import type { ActingRole } from '@api/modules/identity/membership/models/membership.model';
 
 /**
@@ -70,6 +71,13 @@ export interface RequestContext {
    * the database derives the entities from it.
    */
   reportScope?: readonly string[];
+  /**
+   * The advisor firms this request entered `organizationId` through — written by `AuthGuard` only where the organization
+   * was entered through a relationship, every firm whose path admits the person (task 271; §12.5.6's task-271 row (1),
+   * (a)). **Absent for everyone else.** `TenantTransactionGuard` binds it as `app.acting_through`, which the change
+   * trail's capture trigger records beside every change.
+   */
+  actingThrough?: readonly ActingFirm[];
   /**
    * The operator an admin-realm request acts for — written by `AdminRealmGuard` (task 67.3), and
    * **never** into `actorId`, which is the tenant actor `core.capture_field_change` attributes

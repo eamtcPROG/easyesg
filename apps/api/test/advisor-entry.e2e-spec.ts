@@ -209,7 +209,7 @@ describe('entering a client through a relationship (task 117)', () => {
       await http().get(`/api/v1/entities/${entity.withheld}`).set(firm.authorization).expect(404);
     });
 
-    it('writes as an editor, the change named as theirs and filed under the entity', async () => {
+    it('writes as an editor, the change named as theirs, filed under the entity and recorded with the firm', async () => {
       await http()
         .put(`/api/v1/reports/${report.granted}/values`)
         .set(firm.authorization)
@@ -218,12 +218,19 @@ describe('entering a client through a relationship (task 117)', () => {
 
       const trail = (await asOrganization(owner, clientId, (run) =>
         run(
-          `SELECT DISTINCT actor_id, reporting_entity_id FROM core.field_change
+          `SELECT DISTINCT actor_id, reporting_entity_id, acting_through FROM core.field_change
             WHERE organization_id = $1 AND table_name = 'core.report_disclosure_value'`,
           [clientId],
         ),
-      )) as { actor_id: string; reporting_entity_id: string }[];
-      expect(trail).toEqual([{ actor_id: firm.accountId, reporting_entity_id: entity.granted }]);
+      )) as { actor_id: string; reporting_entity_id: string; acting_through: unknown }[];
+      // Task 271: the firm the request entered through, by its name at the change.
+      expect(trail).toEqual([
+        {
+          actor_id: firm.accountId,
+          reporting_entity_id: entity.granted,
+          acting_through: [{ organizationId: firmId, name: 'Contabilitate Exactă SRL' }],
+        },
+      ]);
     });
 
     it('refuses a write to the withheld entity’s report as though it were not there', async () => {
@@ -337,6 +344,26 @@ describe('entering a client through a relationship (task 117)', () => {
     it('refuses a switch back in with the same standing', async () => {
       const response = await enter(firm, clientId).expect(403);
       refused(response.body, 'revoked');
+    });
+
+    it('names the firm on its people’s changes in the client’s history after the grant ends, never as removed (task 271)', async () => {
+      await http()
+        .put(`/api/v1/reports/${report.granted}/values`)
+        .set(client.authorization)
+        .send({ values: [{ elementKey: 'Turnover', valueNumeric: '860000', state: DISCLOSURE_STATE.OK }] })
+        .expect(200);
+
+      const history = await http()
+        .get(`/api/v1/reports/${report.granted}/values/Turnover/history`)
+        .set(client.authorization)
+        .expect(200);
+      const actors = (history.body as { objects: { actor: { accountId: string; removed: boolean; through: string[] } }[] })
+        .objects.map(({ actor }) => [actor.accountId, actor.removed, actor.through]);
+      expect(actors).toEqual([
+        [client.accountId, false, []],
+        [staff.accountId, false, ['Contabilitate Exactă SRL']],
+        [firm.accountId, false, ['Contabilitate Exactă SRL']],
+      ]);
     });
   });
 });

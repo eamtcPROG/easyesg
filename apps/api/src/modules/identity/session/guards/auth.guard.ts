@@ -18,6 +18,7 @@ import type { AccessTokenVerifier } from '../interfaces/access-token-signer.inte
 import type { RequestIdentityStore } from '../interfaces/request-identity-store.interface';
 import { REQUIRES_ACCOUNT } from '@api/modules/identity/membership/constants/membership.constants';
 import { CLIENT_ENTRY, judgeClientEntry } from '@api/modules/identity/membership/domain/client-entry';
+import { actingFirms } from '@api/modules/core/advisor/domain/advisor-entry';
 import type { MemberActivityStore } from '../interfaces/member-activity-store.interface';
 import { activityRecordedSince } from '../domain/member-activity';
 import { sessionHasExpired } from '../domain/session-expiry';
@@ -194,6 +195,10 @@ export class AuthGuard implements CanActivate {
         ctx.entityScope = entry.entityScope;
         // Task 248.1: a monitor's officer reads the reports named to it, read-only (§12.5.6's task-248 row (1), (2)).
         ctx.reportScope = entry.reportScope;
+        // Task 271: the firms the request entered through, which the change trail records beside each change it makes
+        // (§12.5.6's task-271 row (1)) — none for a monitor's entry, where no advisor path admits the person.
+        const firms = actingFirms({ paths: identity.entryPaths, now });
+        if (firms.length > 0) ctx.actingThrough = firms;
       }
       return true;
     }

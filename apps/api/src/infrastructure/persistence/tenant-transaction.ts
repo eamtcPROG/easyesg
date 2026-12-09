@@ -38,6 +38,7 @@ export async function openTenantTransaction(dataSource: DataSource): Promise<voi
       actorId: ctx.actorId,
       entityScope: ctx.entityScope,
       reportScope: ctx.reportScope,
+      actingThrough: ctx.actingThrough,
     });
   } catch (error) {
     // The runner is connected but the transaction may not have started; releasing is safe either

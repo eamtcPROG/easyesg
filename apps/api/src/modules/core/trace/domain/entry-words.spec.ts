@@ -41,7 +41,7 @@ describe('wordEntry', () => {
   it('words a vocabulary’s member and a list of activities, and leaves an unworded member unworded', () => {
     const entry: RawEntry = {
       at: AT,
-      actor: { accountId: 'a-1', name: 'Ana Rusu', removed: false },
+      actor: { accountId: 'a-1', name: 'Ana Rusu', removed: false, through: [] },
       source: null,
       changes: [
         {

@@ -17,17 +17,31 @@ export interface AdvisorEntryPath {
 }
 
 /**
+ * A path with its firm's name (task 271; §12.5.6's task-271 row (1)) — what the request's own read and the switch read,
+ * so the firms a request entered through can be recorded with every change it makes. The name is the firm's own, an
+ * organization the person is a member of, so theirs to read while no organization is bound.
+ */
+export interface NamedEntryPath extends AdvisorEntryPath {
+  /** The firm's own name — an organization the person is a member of, so theirs to read. */
+  readonly firmName: string;
+}
+
+/** A firm a request entered a client through, as the change trail records it (task 271). */
+export interface ActingFirm {
+  readonly organizationId: string;
+  readonly name: string;
+}
+
+/**
  * One way a person may reach some client, with what names it (task 118.2; §12.5.6's task-118 row (1)): the path
  * `judgeAdvisorEntry` reads, the client it leads into and the firm it runs through by name, and the relationship's id.
  * Read by `GET /memberships`, which lists every client a person may enter today beside their memberships.
  */
-export interface AdvisorClientPath extends AdvisorEntryPath {
+export interface AdvisorClientPath extends NamedEntryPath {
   readonly relationshipId: string;
   readonly clientOrganizationId: string;
   /** The client's name as the relationship copies it (§12.5.6's task-116 row (9)). */
   readonly clientName: string | null;
-  /** The firm's own name — an organization the person is a member of, so theirs to read. */
-  readonly firmName: string;
 }
 
 /**
