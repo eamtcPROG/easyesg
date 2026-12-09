@@ -155,10 +155,12 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     locale: 'ro',
-    // **A failed test keeps its trace in CI** (9 Dec 2026): the workflow uploads `test-results/` as "Playwright traces",
-    // and until now nothing wrote one, so a failure only CI could see left no record of what the page or the api
-    // answered. Kept for failures alone, so a green run uploads nothing; locally there is the HTML report instead.
-    trace: process.env.CI ? 'retain-on-failure' : 'off',
+    // **A failed test keeps a screenshot in CI** (9 Dec 2026): the workflow uploads `test-results/`, and until now
+    // nothing wrote to it but the error context, so a failure only CI could see left no record of what the page showed.
+    // **Not a trace**: tracing injects its DOM-snapshot script into every frame, and the preview's sandboxed frame
+    // blocks it with a console error the suite fails on — the very error `preview.spec.ts` exists to catch, so it
+    // cannot be allowed (measured: three preview tests red under `--trace retain-on-failure`, green without).
+    screenshot: process.env.CI ? 'only-on-failure' : 'off',
   },
   projects: [
     {
