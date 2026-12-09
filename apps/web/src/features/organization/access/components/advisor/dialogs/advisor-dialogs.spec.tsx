@@ -240,3 +240,19 @@ describe('AdvisorDialogs — the access code (task 119.5)', () => {
     expect(screen.queryByRole('button', { name: words.code.generate })).toBeNull();
   });
 });
+
+describe('AdvisorDialogs — their keys', () => {
+  // Each dialogue is keyed on its own opening, so a form starts afresh each time it opens. Keyed on the opening alone,
+  // the change and the code — siblings — both read `closed` whenever a grant is active and neither is open, which is
+  // S-16's ordinary state for a company working with a firm, and React logged the collision on every such page. One
+  // case only: React warns about a key once per process, so a second case here could not fail.
+  it('gives each dialogue a key of its own while none is open', () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    at('');
+    open([entry({ state: RELATIONSHIP_STATE.ACTIVE, entityScope: ['entity-north'] })]);
+
+    const collisions = logged.mock.calls.filter((call) => String(call[0]).includes('two children with the same key'));
+    logged.mockRestore();
+    expect(collisions).toEqual([]);
+  });
+});

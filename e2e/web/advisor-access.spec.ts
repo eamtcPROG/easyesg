@@ -155,6 +155,12 @@ test('a company gives a firm a code, then grants, changes and revokes its access
   await firmPage.waitForURL(/\/choose-organization\?refused=revoked&client=/u);
   await expect(firmPage.getByText(`Accesul firmei dumneavoastră la ${companyName} a fost retras`)).toBeVisible();
   await expect(firmPage.getByText('nu mai puteți lucra în contul ei', { exact: false })).toBeVisible();
+  // The callout holds its own action: the sentence before *Send a new request* wraps inside the box. Sized to its
+  // content as an action holding a button is, it ran out past the box's edge on one line at every width.
+  const refusal = firmPage.getByRole('alert').filter({ hasText: companyName });
+  const box = await refusal.boundingBox();
+  const sentence = await refusal.getByText('trimiteți clientului o cerere nouă', { exact: false }).boundingBox();
+  expect(box && sentence && sentence.x + sentence.width).toBeLessThanOrEqual((box?.x ?? 0) + (box?.width ?? 0));
   const choices = firmPage.getByRole('list', { name: 'Organizațiile dumneavoastră' }).getByRole('listitem');
   await expect(choices).toHaveCount(1);
 

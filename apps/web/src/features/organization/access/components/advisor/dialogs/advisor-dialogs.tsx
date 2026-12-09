@@ -21,7 +21,8 @@ import { RevokeConfirmation } from './revoke-confirmation';
  *
  * **Each is keyed on its opening**, so a form starts from the page as it was read every time it opens — the dialogues
  * live outside the content that unmounts on close, and a form's defaults are read once, at mount — and the code's
- * dialogue forgets the code it showed.
+ * dialogue forgets the code it showed. **The key carries the dialogue's name too**: the keyed dialogues are siblings,
+ * and keyed on the opening alone the closed ones shared one key whenever a grant was active.
  */
 export function AdvisorDialogs({
   entries,
@@ -32,7 +33,7 @@ export function AdvisorDialogs({
 }) {
   const t = useTranslations(ADVISOR_ACCESS_MESSAGES);
   const { panel, relationship } = useAccess();
-  const opening = (name: string) => (panel === name ? `open:${relationship ?? ''}` : 'closed');
+  const opening = (name: string) => (panel === name ? `${name}:open:${relationship ?? ''}` : `${name}:closed`);
   const pending = entryFor({ entries, relationshipId: relationship, state: RELATIONSHIP_STATE.PENDING });
   const active = entryFor({ entries, relationshipId: relationship, state: RELATIONSHIP_STATE.ACTIVE });
 

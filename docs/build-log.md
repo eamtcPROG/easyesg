@@ -39824,3 +39824,46 @@ naming no account, a suite's own fixture.
 include (`monitor-notices`, `monitoring-access`, `monitor-relationship` and `organizations` were rerun; the category
 suite was not). It cost one file's rerun, less than the full `pnpm e2e` a per-fix run would have paid, so it does not
 falsify the per-change rule.
+
+## An advisor's journey on the live stack, and the two defects it found · 2026-12-09
+
+The project owner asked for a real end-to-end run from the advisor's side with screenshots. It drove the dev stack —
+web, api, worker and the dev database — in headless Chromium with two browser identities, every write through the
+screens and nothing seeded: a company founded on S-04 with a period and a report; a firm founded on S-04; S-41's request
+by the administrator's address (a second request refused as a conflict); S-16's grant; the firm's notice; S-40 and
+S-42 with its workbook; entry through the switcher, two B1 answers saved and named in the client's change trail; the
+return to the firm; S-16's revocation while the firm's person was inside, landing them on S-37. Every step held. It
+found three things, and the owner asked for the first two to be fixed.
+
+- **S-16's advisor dialogues collided on one key.** `AdvisorDialogs` keyed the review, the change and the code each on
+  its opening, `open:<relationship>` or `closed`, and the change and the code are siblings — so whenever a company had
+  an active grant and neither dialogue was open, both read `closed` and React logged the collision on every load of
+  S-16. The key now carries the dialogue's name. A unit spec renders an active grant with no panel and fails on the
+  logged collision; one case only, because React warns about a key once per process and a second case could not fail.
+  **Searched for the shape**: every `'closed'` key in the two front ends and `packages/ui` — `MonitorDialogs`' two sit in
+  different fragments, and `ClientsMember`, `RemindMember` and `InviteMember` each key the one element they return.
+- **S-37's refusal ran its sentence out of the callout.** `Callout` sizes an action holding a Button to its content
+  (`flex: none`), which for a button is the button; S-37's administrator arm is a sentence and then *Send a new request*,
+  so the sentence took one line past the box's edge, off the screen at 390. The action is now capped at the callout's
+  width (`max-inline-size: 100%`): an action that cannot stand beside the message wraps under it, as the rule above it
+  already says, and its sentence wraps inside. Fixed in `Callout` rather than the caller because no action should be
+  wider than its callout. **Searched for the shape**: every `Callout` caller in both apps whose action holds prose beside
+  a component — S-37's is the one sentence; S-05's enrolment prompt, S-07's applicability note and S-11's two export
+  actions hold links and buttons, short enough to stand beside. Measured on the dev server before and after, at 1440 and
+  390: before, the action's paragraph ended past the callout's right edge at both; after, nothing in the callout does.
+  `advisor-access.spec.ts` now asserts the sentence ends inside the callout at S-37.
+- **Not fixed — an active advisor's changes are badged *Access withdrawn* in the client's change trail.**
+  `change-trail.repository.ts` marks an actor `removed` when they hold no active membership in the organization, which
+  is UC-63's departed member. A firm's person works in a client through the relationship and never holds a membership
+  there, so every change they make carries the badge while the grant is active. FR-199 AC-7 asks only that the trail
+  name the advisor user, which it does; what an advisor's entry should say instead — nothing, or the firm it came
+  through — is not stated, and is put to the owner rather than decided here.
+
+Two failures of the run's own making, recorded so they are not read as product defects: a text typed into B1's
+*Assets*, a number field, refused as it should be; and S-26 opened in the second its notice was raised — the notice was
+raised and delivered within half a second, and S-26 is server-rendered, so it shows a notice on its next load.
+
+**Verified**: `pnpm lint`; `@easyesg/ui`'s and `@easyesg/web`'s typecheck; the unit suites of `packages/ui` (517),
+`apps/web` (2,713) and `apps/admin` (520); `pnpm routes:check`; `pnpm docs:check`; and `pnpm e2e:web --project identity
+--project expansion --project admin`, 151 passed, its 38 server `⨯` lines all the abandoned-stream message under one
+digest.
