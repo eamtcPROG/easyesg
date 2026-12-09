@@ -191,7 +191,14 @@ test('a committed candidate is registered, an adoption scheduled and the mapping
   await adoption.getByRole('combobox', { name: 'Șablonul EFRAG' }).click();
   await page.getByRole('option', { name: '1.3.0', exact: true }).click();
   await adoption.getByLabel('Ziua de la care se adoptă').fill(ADOPTION_DAY);
+  // The api's answer, said by the failure: CI alone has failed this step since 4 Dec 2026 with no refusal on screen and
+  // the schedule unchanged, so what the adoption was answered is the one fact the page could not show.
+  const adopted = page.waitForResponse(
+    (response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/admin/taxonomy/adoption',
+  );
   await adoption.getByRole('button', { name: 'Adoptați versiunea' }).click();
+  const answer = await adopted;
+  expect(answer.ok(), `the adoption was answered ${answer.status()}: ${await answer.text()}`).toBe(true);
   await expect(schedule.getByRole('row').filter({ hasText: ADOPTION_DAY }).filter({ hasText: 'În continuare' })).toHaveCount(1);
 
   // FR-67: the pair's mapping published against the revision read.
