@@ -161,6 +161,9 @@ export default defineConfig({
     // blocks it with a console error the suite fails on — the very error `preview.spec.ts` exists to catch, so it
     // cannot be allowed (measured: three preview tests red under `--trace retain-on-failure`, green without).
     screenshot: process.env.CI ? 'only-on-failure' : 'off',
+    // **And its trace without DOM snapshots** — the actions with Playwright's own log of each (where a click landed),
+    // the console and a filmstrip of the screen, none of which reaches into a frame, so the preview stays green.
+    trace: process.env.CI ? { mode: 'retain-on-failure', snapshots: false, screenshots: true, sources: false } : 'off',
   },
   projects: [
     {
