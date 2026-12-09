@@ -195,9 +195,35 @@ test('a committed candidate is registered, an adoption scheduled and the mapping
   // the schedule unchanged, so what the adoption was answered is the one fact the page could not show.
   const adopted = page.waitForResponse(
     (response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/admin/taxonomy/adoption',
+    { timeout: 10_000 },
   );
+  // DIAGNOSTIC (9 Dec 2026), removed once CI's cause is known: CI's click completes and no request leaves.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { __adoptionEvents: string[] }).__adoptionEvents = seen;
+    for (const type of ['pointerdown', 'pointerup', 'click', 'submit']) {
+      document.addEventListener(
+        type,
+        (event) => seen.push(`${type} on ${(event.target as Element).outerHTML.slice(0, 80)} prevented=${event.defaultPrevented}`),
+        true,
+      );
+    }
+  });
   await adoption.getByRole('button', { name: 'Adoptați versiunea' }).click();
-  const answer = await adopted;
+  const answer = await adopted.catch(async (error: unknown) => {
+    const state = await page.evaluate(() => ({
+      events: (window as unknown as { __adoptionEvents: string[] }).__adoptionEvents,
+      focused: document.activeElement?.outerHTML.slice(0, 160),
+      fields: [...document.querySelectorAll('section[aria-labelledby="taxonomy-adoption"] select, section[aria-labelledby="taxonomy-adoption"] input')].map(
+        (field) => `${(field as HTMLInputElement).name || field.tagName}=${(field as HTMLInputElement).value}`,
+      ),
+    }));
+    throw new Error(
+      `no adoption request left the page: ${JSON.stringify(state)}\n${await adoption.ariaSnapshot()}\n` +
+        `versions: ${await page.getByRole('region', { name: 'Versiuni înregistrate' }).ariaSnapshot()}`,
+      { cause: error },
+    );
+  });
   expect(answer.ok(), `the adoption was answered ${answer.status()}: ${await answer.text()}`).toBe(true);
   await expect(schedule.getByRole('row').filter({ hasText: ADOPTION_DAY }).filter({ hasText: 'În continuare' })).toHaveCount(1);
 
