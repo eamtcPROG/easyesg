@@ -2358,6 +2358,10 @@
       "crumbLabel": "Where you are",
       "heading": "Your energy, in the units your bills use",
       "lede": "Enter each bill as it reads. Cubic metres stay cubic metres, litres stay litres. Converting them into tonnes of CO₂e is our job.",
+      "reading": {
+        "heading": "Energy from the bills, in their own units",
+        "lede": "Each bill as it was entered, in the units printed on it, and the calculation that turns it into tonnes of CO₂e."
+      },
       "back": "Back to {module}",
       "forbidden": {
         "title": "This calculator is not open to you",
@@ -2376,7 +2380,11 @@
       "noSites": {
         "title": "Add your sites in B1 first",
         "body": "Every bill belongs to one of the sites the report lists, and this report lists none yet. Add at least one site under the basis for preparation, then come back.",
-        "action": "Go to the sites"
+        "action": "Go to the sites",
+        "reading": {
+          "title": "This report lists no sites yet",
+          "body": "Every bill belongs to one of the report's sites, and this report lists none yet, so there is no calculation to read. It appears here once sites are added under the basis for preparation, with their bills."
+        }
       },
       "noFactorSet": {
         "title": "No emission factors for this period yet",
@@ -2388,7 +2396,11 @@
         "electricity": "Electricity — your supplier's annual statement",
         "gas": "Gas — the winter bills matter most",
         "fuel": "Vehicle fuel — the fleet card summary or the receipts",
-        "note": "Don't have one of them? Add the line and say why there is no figure — that is a complete answer too."
+        "note": "Don't have one of them? Add the line and say why there is no figure — that is a complete answer too.",
+        "reading": {
+          "title": "No bills entered yet",
+          "body": "The calculation appears here once the report's energy bills are entered — gas, electricity and fuel, in the units printed on them."
+        }
       },
       "columns": {
         "source": "Source",
@@ -2630,12 +2642,19 @@
         "now": "Now",
         "wouldBe": "Would be",
         "recalculate": "Recalculate with {current}",
-        "pinnedSet": "the factor set {label}"
+        "pinnedSet": "the factor set {label}",
+        "reading": {
+          "body": "The figures in B3 were worked out with {pinned}. Recalculating with {current} would change them as below."
+        }
       },
       "entry": {
         "title": "Carbon calculator",
         "body": "Don't have Scope 1 and Scope 2 in tonnes? Almost nobody does. Enter the figures from your energy bills, in the units they use, and the calculator works them out, showing every step. If your accountant has already calculated the tonnes, type them below instead.",
-        "action": "Work it out from my bills"
+        "action": "Work it out from my bills",
+        "reading": {
+          "body": "Scope 1 and Scope 2 can be worked out from the company's energy bills. The calculator shows each bill entered, in its own units, and every step to the tonnes.",
+          "action": "See the calculation"
+        }
       },
       "figure": {
         "yours": "Your figure: {figure}",

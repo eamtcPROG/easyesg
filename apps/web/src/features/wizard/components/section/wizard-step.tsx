@@ -218,7 +218,7 @@ export async function WizardStep({
                 </Suspense>
               )}
               {/* B3's figures are the carbon calculator's to work out from the bills (task 39.2; S-09's entry point). */}
-              {module === CALCULATOR_MODULE ? <CalculatorEntry reportId={reportId} /> : null}
+              {module === CALCULATOR_MODULE ? <CalculatorEntry reportId={reportId} readOnly={readOnly} /> : null}
               {/* Each field's change history (S-12; task 84), opened from its footer by a member who may read the trail. */}
               <HistoryScope>
                 <StepFiguresProvider reportId={reportId} precision={read.step.precision} calculator={calculatorFigures}>

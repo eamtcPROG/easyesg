@@ -39971,3 +39971,51 @@ chosen version does not offer is refused — red with the re-judgement removed.
 (`push-provider.tsx`'s `deps` is a different object); and `trigger(` and two-argument `validate`s — A-08's invitation
 reads the scope in its roles' rule but is judged only at its own events and at submission, and the two review dialogues'
 `trigger('reason')` runs at their submit. No other form judges a field when another changes.
+
+## The carbon calculator speaks to a reader who cannot write · 2026-12-10
+
+A walkthrough of the monitoring organization's journey on the dev stack (the owner's request, run from a throwaway
+Playwright script outside the suite) found a monitor's officer reading B3 offered *Calculați din facturile mele*, and
+S-09 then telling them to enter each bill and to add sites in B1 first, with a link to do it. Nothing was writable — the
+affordances were gone — but the words still addressed a writer. The owner asked for the wording fixed.
+
+**Not a monitor's defect alone.** Task 248 has an officer read S-07 and S-09 *as a viewer's* (`architecture.md`
+§12.5.6's task-248 row (4)), so every read-only cause — a viewer, a locked period, an archived entity, a monitor — read
+the same words. The fix keys on the read-only cause being present, not on which one, and leaves the way into S-09 in
+place: a reader still opens it for the bills and the derivation (UX-41, UX-42), and S-09 defines a read-only state.
+
+**What changed**, five places, each with its writer's words untouched and a `reading` sibling under the same key in the
+three catalogues, authored separately:
+
+- B3's *Calculator de carbon* box (`calculator-entry.tsx`): says what the calculator shows; its link reads *Vedeți
+  calculul*.
+- S-09's heading and lede (`calculator-step.tsx`): *Energia din facturi, în unitățile lor*, each bill as entered and
+  the calculation. Keyed on `read.readOnly`, not the screen's `readOnly`, which also holds back a writer while no factor
+  set is in force — that writer is still addressed as one.
+- *No sites* (`no-sites.tsx`): there is no calculation to read yet and where it comes from, with no link to B1's sites.
+- *No bills* (`no-lines.tsx`): no bill entered yet, without the bills-to-hand list. It follows the board's `readOnly`,
+  so the writer with no factor set reads it too, being equally unable to enter one until a set is.
+- The newer-factors notice (`factor-update-notice.tsx`): drops *nothing changes unless you ask*, which answered the
+  recalculate button a reader does not have.
+
+**Held by** one journey in `calculator.spec.ts`, a viewer standing in for every read-only cause: B3's link and the box's
+body, S-09's heading, the reader's empty state with no *Adăugați o sursă*, a sites-less report's state with no link, and
+the notice read by a viewer of a writer's organization with no recalculation offered. Not proven red against the old
+wording by a separate run; each assertion names the old string's absence beside the new one's presence. Seen live too:
+the walkthrough, rerun with the change, shows the monitor *Vedeți calculul* and S-09's reader states.
+
+**Searched for the shape**: every `readOnly` the calculator's components take — the summary panel already hides its
+button with the note beneath it, a line's override form and month entry hide entirely, so the five above were all.
+`ReadOnlyBanner` is drawn on S-07 and S-09 alone. **Not fixed — S-07's own write-framed words**: a read-only reader of
+B3 still reads each unanswered field's *Răspundeți la ea sau marcați-o ca indisponibilă* and S-08's findings' *what now*
+(*un administrator al organizației îl înregistrează…*, *Mergeți la câmp*). Those are validation's three-part messages
+(`packages/validation`'s `finding-message.ts`, shared with the api's publication), one wording for every reader; giving
+a reader its own *what now* is a change to that contract, not to this screen, and is left for the owner to decide.
+
+**Verified**: `@easyesg/web`'s typecheck and unit suite (304 files, 2,715 tests); `pnpm lint`; and `pnpm e2e:web
+--project identity --project expansion`, 307 of 308 and 113 passed, the new journey among them, its 33 server `⨯` lines
+all the abandoned-stream message. The one failure, `wizard.spec.ts`'s omission declaration (UC-30), timed out waiting for
+B7's option after its combobox fill — a page the change does not reach — and passed alone beside the new journey, rerun
+through `tools/with-test-stack.sh`. A flake under the suite's two workers, recorded rather than chased. The first `pnpm lint`
+also read the walkthrough's script under `test-results/` (gitignored, not eslint-ignored) and failed on it; the script was
+moved out of the repository and lint passed.

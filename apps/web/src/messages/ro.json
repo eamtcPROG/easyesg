@@ -2358,6 +2358,10 @@
       "crumbLabel": "Unde vă aflați",
       "heading": "Energia dumneavoastră, în unitățile de pe facturi",
       "lede": "Introduceți fiecare factură așa cum este scrisă. Metrii cubi rămân metri cubi, litrii rămân litri. Transformarea lor în tone de CO₂e este treaba noastră.",
+      "reading": {
+        "heading": "Energia din facturi, în unitățile lor",
+        "lede": "Fiecare factură așa cum a fost introdusă, în unitățile de pe ea, și calculul care o transformă în tone de CO₂e."
+      },
       "back": "Înapoi la {module}",
       "forbidden": {
         "title": "Acest calculator nu vă este deschis",
@@ -2376,7 +2380,11 @@
       "noSites": {
         "title": "Adăugați mai întâi locațiile în B1",
         "body": "Fiecare factură aparține uneia dintre locațiile pe care le enumeră raportul, iar acest raport nu enumeră încă niciuna. Adăugați cel puțin o locație la baza de întocmire, apoi reveniți.",
-        "action": "Mergeți la locații"
+        "action": "Mergeți la locații",
+        "reading": {
+          "title": "Raportul nu enumeră încă nicio locație",
+          "body": "Fiecare factură aparține uneia dintre locațiile raportului, iar acest raport nu enumeră încă niciuna, așa că nu există niciun calcul de citit. Calculul apare aici după ce se adaugă locațiile la baza de întocmire și facturile lor."
+        }
       },
       "noFactorSet": {
         "title": "Nu există încă factori de emisie pentru această perioadă",
@@ -2388,7 +2396,11 @@
         "electricity": "Electricitate — situația anuală de la furnizor",
         "gas": "Gaz — facturile de iarnă contează cel mai mult",
         "fuel": "Combustibil pentru vehicule — extrasul cardului de flotă sau bonurile",
-        "note": "Nu aveți una dintre ele? Adăugați linia și spuneți de ce nu există cifră — și acesta este un răspuns complet."
+        "note": "Nu aveți una dintre ele? Adăugați linia și spuneți de ce nu există cifră — și acesta este un răspuns complet.",
+        "reading": {
+          "title": "Nicio factură introdusă încă",
+          "body": "Calculul apare aici după ce se introduc facturile de energie ale raportului — gaz, electricitate și combustibil, în unitățile de pe ele."
+        }
       },
       "columns": {
         "source": "Sursa",
@@ -2630,12 +2642,19 @@
         "now": "Acum",
         "wouldBe": "Ar deveni",
         "recalculate": "Recalculați cu {current}",
-        "pinnedSet": "setul de factori {label}"
+        "pinnedSet": "setul de factori {label}",
+        "reading": {
+          "body": "Cifrele din B3 au fost calculate cu {pinned}. Recalcularea cu {current} le-ar schimba ca mai jos."
+        }
       },
       "entry": {
         "title": "Calculator de carbon",
         "body": "Nu aveți Domeniul 1 și Domeniul 2 în tone? Aproape nimeni nu le are. Introduceți cifrele de pe facturile de energie, în unitățile lor, iar calculatorul le calculează, arătând fiecare pas. Dacă contabilul a calculat deja tonele, introduceți-le mai jos.",
-        "action": "Calculați din facturile mele"
+        "action": "Calculați din facturile mele",
+        "reading": {
+          "body": "Cifrele din Domeniul 1 și Domeniul 2 se pot calcula din facturile de energie ale companiei. Calculatorul arată fiecare factură introdusă, în unitățile ei, și fiecare pas până la tone.",
+          "action": "Vedeți calculul"
+        }
       },
       "figure": {
         "yours": "Cifra dumneavoastră: {figure}",

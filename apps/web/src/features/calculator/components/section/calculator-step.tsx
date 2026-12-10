@@ -99,6 +99,10 @@ export async function CalculatorStep({
   const { calculator } = read;
   // Nothing can be written without a set to check a line against (the writes refuse), so the lines are a record then.
   const readOnly = read.readOnly !== null || calculator.factorSet === null;
+  // Whether the reader may write at all — the heading's and the no-sites state's words (10 Dec 2026). `readOnly` above
+  // also holds back a writer while no factor set is in force, whom those still address as one; the board's empty state
+  // follows `readOnly`, since that writer cannot enter a bill either until a set is.
+  const reading = read.readOnly !== null;
   const checks = moduleChecksOf(validation);
   // Drawn twice as two elements, never one element in two slots — S-07's reason (`wizard-step.tsx`, task 42.2).
   // The list's offer of the Comprehensive Module, and once added when it was (tasks 78.3, 79.1), as the wizard's step
@@ -137,8 +141,8 @@ export async function CalculatorStep({
             </ModuleSwitcher>
           }
           position={<CalculatorCrumb reportId={reportId} module={b3} />}
-          title={t('heading')}
-          summary={t('lede')}
+          title={t(reading ? 'reading.heading' : 'heading')}
+          summary={t(reading ? 'reading.lede' : 'lede')}
           // *What goes back to B3* (task 39.2), docked beside the lines at `wide` as the artboard draws it.
           panel={
             calculator.sites.length === 0 ? undefined : (
@@ -161,7 +165,7 @@ export async function CalculatorStep({
             {calculator.factorSet === null ? <NoFactorSet /> : null}
             <AutosaveBanner />
             {calculator.sites.length === 0 ? (
-              <NoSites reportId={reportId} />
+              <NoSites reportId={reportId} readOnly={reading} />
             ) : (
               <CalculatorBoard
                 reportId={reportId}
