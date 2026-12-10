@@ -4,7 +4,7 @@ import { BUTTON_VARIANT, Button, CALLOUT_INTENT, Callout, ConsequenceDialogue, u
 import { useReducer } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
-import { retryMigrationRun, revertMigrationRun } from '../../../queries/migration-runs';
+import { retryMigrationRun, revertMigrationRun, runActsKey } from '../../../queries/migration-runs';
 import { TAXONOMY_QUERY_SCOPE } from '../../../queries/taxonomy-console';
 import { reportsIn, retryOffered, revertOffered, runIsMoving, shownStatuses } from '../../../tools/run-progress';
 import { INITIAL_RUN_SUMMARY, RUN_SUMMARY_EVENT, runSummaryReducer } from '../../../tools/run-summary-state';
@@ -16,7 +16,8 @@ import { RUN_MESSAGES } from '../shared/run-messages';
  * an accepted report stays as its organization decided and that anything entered since the move is put back too.
  *
  * The confirmation and the last act's refusal are one reducer (`run-summary-state.ts`): an answered act names both, so a
- * revert that succeeds clears a refusal an earlier retry left.
+ * revert that succeeds clears a refusal an earlier retry left. **Both acts are made under `runActsKey`**, which is how
+ * the screen follows the worker carrying them out (task 264).
  */
 export function RunSummary({ run }: { readonly run: MigrationRun }) {
   const t = useTranslations(RUN_MESSAGES);
@@ -27,11 +28,13 @@ export function RunSummary({ run }: { readonly run: MigrationRun }) {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: TAXONOMY_QUERY_SCOPE });
   const retry = useMutation({
+    mutationKey: runActsKey(run.id),
     mutationFn: retryMigrationRun,
     onSuccess: refresh,
     onSettled: (outcome) => dispatch({ type: RUN_SUMMARY_EVENT.RETRY_SETTLED, outcome }),
   });
   const revert = useMutation({
+    mutationKey: runActsKey(run.id),
     mutationFn: revertMigrationRun,
     onSuccess: refresh,
     onSettled: (outcome) => dispatch({ type: RUN_SUMMARY_EVENT.REVERT_SETTLED, outcome }),

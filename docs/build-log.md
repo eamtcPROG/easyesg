@@ -40128,3 +40128,55 @@ task 249's disagreement gauge takes none. §12.5.6's task-62 row, which says no 
 262 builds it, stays as the record of that day.
 
 **Verified**: `@easyesg/api`'s typecheck and unit suite (479 files, 3,767 tests); `pnpm lint`; `pnpm boundaries`; `pnpm docs:check`, the invariant claim now twenty blocks and 77 cases; `pnpm migrations:check`, apply, revert and apply on the test stack and the invariants on both stacks (89 cases with the parameterised ones); `pnpm e2e`, 61 files and 1,053 tests in the parallel pass and 54 files and 2,172 tests alone, the new suite among them; and `pnpm e2e:worker`, 35 tests, the job routed and scheduled. The runs printed no unhandled rejection or dependency warning; the upkeep's only lines are its own log and the metering default's warning above. Skipped, by the close table: no controller or DTO changed, so `openapi:check` did not run, and nothing outside `apps/api` and the docs changed, so no browser suite.
+
+## A migration run's page follows a retry and a revert · 2026-12-10
+
+Task 264, appended at Stage 4's close from task 263's journey. One question before any code, answered with the
+recommended option (`architecture.md` §12.5.6's task-67.23 row, amended): **the page holds what it asked for, and a
+minute bounds it.** The run read cannot say when the worker has carried a retry or a revert out — a retry is the same
+job queued again, and a revert is marked on the request's own transaction and carried out after it — and two outcomes
+leave the run exactly as it was: a retry that fails again, and a revert held by a report locked since the move. So
+following the outcome alone polls forever there, every read a logged acquisition. *Declined*: the run read answering
+whether a job is outstanding, which is right in every case but needed a migration, the worker granted a column row (1)
+withholds, both handlers and a contract field — against a row the owner scoped `admin+e2e`.
+
+**The shape.** `run-progress.ts` gains `runShowsActDone` — a standing run with nothing failed, a reverted one with
+nothing left migrated or awaiting review — and `runIsFollowed`, the poll's whole rule: moving, or pressed within
+`ACT_FOLLOWED_MS` (one minute, twenty reads at the page's 3 s) and not yet done. The act is not recorded, because it is
+the run's to say: a revert sets `revertedAt` before the api answers, so a reverted run is read against the revert's
+outcome and a standing one against the retry's. **The presses are TanStack Query's mutation cache**: `RunSummary` makes
+both acts under `runActsKey(runId)`, and `RunScreen` reads their `submittedAt` with `useMutationState`, passing them to
+`migrationRunQuery`, whose `refetchInterval` asks `runIsFollowed`. No new state: the cache is already the page's record
+of what it asked, and a subscription is what restarts a poll that had stopped — `setOptions` recomputes the interval
+when the options change (read in query-core 5.101.4's `queryObserver.ts`, not assumed). A press the api refused costs
+nothing worth a filter: a retry refused because nothing failed, or a revert because the run was reverted, leaves a run
+that already shows the act done, and the minute bounds the rest. **What it leaves**: a worker slower than the minute,
+and a page reloaded after the press, show the outcome only when the run is next read — the declined option's ground.
+
+**The journey** (`e2e/admin/taxonomy-console.spec.ts`) drops `reloadUntil` and its three uses for an assertion on the
+row with a 30 s timeout, as the run's start already had. The breaking-pair journey keeps one `page.reload()`: it reads
+decisions the Organization Administrator took in the tenant app, which nothing on the page asked for, and says so.
+
+**Held by** two cases in `run-progress.spec.ts` — the retry's and the revert's ends, the minute's edge on both sides,
+an accepted or failed report not waiting on a revert, the latest press counting, and no press polling only a moving run.
+**Measured to bite**: the bound loosened to `<=`, the revert's awaiting-review arm dropped, and the moving arm removed,
+each failed the spec, and each was restored. And the journey: with the query handed no presses — the rule as it stood —
+the console rebuilt and the retry's journey run alone failed at `Mutate: 2` after its 30 s, the invalidation's one read
+landing before the worker's move; restored and rebuilt.
+
+**Searched for the shape**: every `refetchInterval` in `apps/admin` — the run and A-07's two support-access reads, which
+change on the tenant's acts rather than a worker's after the operator's press — and every reload inside a retried
+assertion in `e2e/`. One other: S-47's progress board (`monitor-report-requests.spec.ts`) reloads until the worker's
+shared copy catches up with a client's export, which the monitor's page did not ask for; whether S-47 should poll is not
+this rule and is left as it is.
+
+**Read against the skills**: `vercel-react-best-practices`' `rerender-defer-reads` — `presses` is read only inside the
+interval's callback, so subscribing to it re-renders `RunScreen` once per press; kept, because that render is what
+restarts a stopped poll, and a read of the cache inside the callback would depend on the invalidation's refetch landing
+after it. No file added, split or moved, so the two folder skills had nothing to read.
+
+**Verified**: `@easyesg/admin`'s typecheck and unit suite (69 files, 524 tests); `pnpm lint`; `pnpm routes:check`;
+`pnpm docs:check`; and `pnpm e2e:web --project admin`, 39 journeys in 2.3 minutes against the built bundle, both run
+journeys asserting the retry's and the revert's outcome with no reload, and no browser error, which `e2e/support/test.ts`
+fails a journey on. Skipped, by the close table: nothing outside `apps/admin`, `e2e/` and the docs changed, so no api
+suite, and the tenant projects of the browser suite did not run.

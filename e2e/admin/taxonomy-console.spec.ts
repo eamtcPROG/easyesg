@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Locator, type Page } from '../support/test';
+import { expect, test, type Page } from '../support/test';
 import { STACK_ORIGIN } from '../stack';
 import { settleAnimations } from '../web/support/animations';
 import {
@@ -144,19 +144,6 @@ async function revertRun(page: Page): Promise<void> {
 }
 
 /** The published mapping's revision, as the editor's line states it. */
-/**
- * A run's row read again until it shows what the worker did after the operator's click. The run page polls only while
- * reports are pending (`runIsMoving`), and a retry or a revert is carried out by the worker after the api answers —
- * the failed or moved rows stay as they were meanwhile, so the page stops before the worker's answer lands and shows
- * it only when read again (task 264 records it as A-04's to fix).
- */
-async function reloadUntil(page: Page, row: Locator, text: string): Promise<void> {
-  await expect(async () => {
-    await page.reload();
-    await expect(row).toContainText(text, { timeout: 2_000 });
-  }).toPass({ timeout: 30_000 });
-}
-
 async function mappingRevision(page: Page): Promise<number> {
   const line = page.getByRole('region', { name: 'Corespondența dintre două versiuni' }).getByText(/^Corespondența în vigoare, revizia \d+\.$/u);
   return Number.parseInt(/\d+/u.exec((await line.textContent()) ?? '')?.[0] ?? '', 10);
@@ -240,13 +227,14 @@ test('a run moves an organization’s reports, the one that failed is retried al
 
   // The retry acts on the failed report alone, once whatever refused it is gone.
   await allowMoves();
+  // The worker carries the retry out after the api answers; the page follows the run until it shows it, with no reload.
   await page.getByRole('button', { name: 'Reîncercați raportul eșuat' }).click();
-  await reloadUntil(page, ours, 'Mutate: 2');
+  await expect(ours).toContainText('Mutate: 2', { timeout: 30_000 });
   await expect(ours).not.toContainText('Eșuate');
   expect(await taxonomyPinsOf({ organizationId, reportIds: [refused, moved] })).toEqual([TO, TO]);
 
   await revertRun(page);
-  await reloadUntil(page, ours, 'Anulate: 2');
+  await expect(ours).toContainText('Anulate: 2', { timeout: 30_000 });
   expect(await taxonomyPinsOf({ organizationId, reportIds: [refused, moved] })).toEqual([FROM, FROM]);
 
   await page
@@ -325,12 +313,13 @@ test('a breaking pair holds each report for its administrator, who keeps one and
   await expectNoAxeViolations(member);
   expect(await taxonomyPinsOf({ organizationId, reportIds: [kept, putBack, undecided] })).toEqual([TO, FROM, TO]);
 
-  // The run reads both decisions, and a platform revert leaves the kept report as its organization decided.
+  // The run reads both decisions — made in the tenant app, which nothing on this page asked for, so it is read again —
+  // and a platform revert leaves the kept report as its organization decided.
   await page.reload();
   await expect(ours).toContainText('Păstrate de organizație: 1');
   await expect(ours).toContainText('Readuse de organizație: 1');
   await revertRun(page);
-  await reloadUntil(page, ours, 'Anulate: 1');
+  await expect(ours).toContainText('Anulate: 1', { timeout: 30_000 });
   expect(await taxonomyPinsOf({ organizationId, reportIds: [kept, putBack, undecided] })).toEqual([TO, FROM, FROM]);
   await tenant.close();
 });
