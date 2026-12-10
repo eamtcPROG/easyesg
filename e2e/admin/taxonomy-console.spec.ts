@@ -173,6 +173,18 @@ async function publishMapping(page: Page, determination: 'Compatibilă' | 'Incom
 test('a committed candidate is registered, an adoption scheduled and the mapping published — the log keeps the registration apart from the adoption', async ({
   page,
 }) => {
+  // DIAGNOSTIC (10 Dec 2026), removed once CI's cause is known: CI's click completes and no request leaves. Installed
+  // before the page loads, so nothing runs between the date's fill and the click — a check there let the click through.
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { __adoptionEvents: string[] }).__adoptionEvents = seen;
+    const describe = (target: EventTarget | null) =>
+      target instanceof Element ? `${target.tagName.toLowerCase()}${target.id ? `#${target.id}` : ''}[${(target.textContent ?? '').slice(0, 24)}]` : target === window ? 'window' : 'document';
+    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'submit', 'focusin', 'focusout']) {
+      document.addEventListener(type, (event) => seen.push(`${Math.round(event.timeStamp)} ${type}> ${describe(event.target)}`), true);
+      window.addEventListener(type, (event) => seen.push(`${Math.round(event.timeStamp)} ${type}< prevented=${event.defaultPrevented}`));
+    }
+  });
   await openTaxonomy(page, OPERATORS.register);
 
   // UC-75: the release's candidate, registered with one press — and registering adopts nothing.
@@ -197,22 +209,10 @@ test('a committed candidate is registered, an adoption scheduled and the mapping
     (response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/admin/taxonomy/adoption',
     { timeout: 10_000 },
   );
-  // DIAGNOSTIC (9 Dec 2026), removed once CI's cause is known: CI's click completes and no request leaves.
-  await page.evaluate(() => {
-    const seen: string[] = [];
-    (window as unknown as { __adoptionEvents: string[] }).__adoptionEvents = seen;
-    for (const type of ['pointerdown', 'pointerup', 'click', 'submit']) {
-      document.addEventListener(
-        type,
-        (event) => seen.push(`${type} on ${(event.target as Element).outerHTML.slice(0, 80)} prevented=${event.defaultPrevented}`),
-        true,
-      );
-    }
-  });
   await adoption.getByRole('button', { name: 'Adoptați versiunea' }).click();
   const answer = await adopted.catch(async (error: unknown) => {
     const state = await page.evaluate(() => ({
-      events: (window as unknown as { __adoptionEvents: string[] }).__adoptionEvents,
+      events: (window as unknown as { __adoptionEvents: string[] }).__adoptionEvents.slice(-60),
       focused: document.activeElement?.outerHTML.slice(0, 160),
       fields: [...document.querySelectorAll('section[aria-labelledby="taxonomy-adoption"] select, section[aria-labelledby="taxonomy-adoption"] input')].map(
         (field) => `${(field as HTMLInputElement).name || field.tagName}=${(field as HTMLInputElement).value}`,
