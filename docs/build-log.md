@@ -39942,9 +39942,32 @@ the error still shown.
 invitation and an account's roles, bind `ConsoleRolesChoice`'s checkboxes, which take focus on a click and blur as
 usual. **Not fixed — the premature error itself**: choosing A-04's version still raises *choose a template* under a
 template field the operator has not reached, because `deps` judges an untouched field; it now leaves at the template's
-choice, and whether `deps` should wait for the field to hold a value is A-04's to decide.
+choice, and whether `deps` should wait for the field to hold a value is A-04's to decide (fixed the same day, in the
+entry below).
 
 **Verified**: `pnpm lint` over the change; `@easyesg/ui`'s, `@easyesg/web`'s and `@easyesg/admin`'s typecheck; the
 unit suites of `packages/ui` (518), `apps/web` (2,715) and `apps/admin` (520); `pnpm routes:check`; and
 `pnpm e2e:web --project identity --project expansion --project admin`, 308 and 151 passed, its 39 server `⨯` lines all
 the abandoned-stream message. The full CI run on the pushed fix is what proves the race gone, and is not yet run.
+
+## A-04's version judges its template only once one is chosen · 2026-12-10
+
+The entry above left one thing open: choosing A-04's version raised *choose a template* under a template field the
+operator had not reached, because the version's `deps: ['templateVersion']` makes react-hook-form validate the
+dependent field whatever it holds, `required` first. The owner asked for it fixed.
+
+**What changed**: the version's rules drop `deps` for an `onChange` that re-judges the template only when the template
+holds a value (`getValues('templateVersion') !== ''`). react-hook-form calls a rule's `onChange` after it has stored the
+new value and before it validates the field (7.85.0's `createFormControl`, read), so the re-judgement reads the version
+just chosen. The guarantee the form's docblock states still holds — a template the new version does not offer is
+refused at the field rather than sent — and a template never chosen is the summary's at submission, as every other
+empty field is. No message changed.
+
+**Held by** `adoption-form.spec.tsx`, the form's first spec, with two cases each proven to bite: choosing the version
+leaves an empty template unjudged — red against the `deps` rule, the error shown — and a chosen template the newly
+chosen version does not offer is refused — red with the re-judgement removed.
+
+**Searched for the shape**: `deps:` in `apps/admin/src` and `apps/web/src` — A-04's version was the one rule using it
+(`push-provider.tsx`'s `deps` is a different object); and `trigger(` and two-argument `validate`s — A-08's invitation
+reads the scope in its roles' rule but is judged only at its own events and at submission, and the two review dialogues'
+`trigger('reason')` runs at their submit. No other form judges a field when another changes.

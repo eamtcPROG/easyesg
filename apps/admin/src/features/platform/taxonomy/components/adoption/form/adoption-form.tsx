@@ -19,13 +19,16 @@ type AdoptionChoice = Pick<AdoptTaxonomyVersionRequest, 'version' | 'templateVer
  * **Three bound fields** (`@easyesg/ui/forms`), so each one's id, error and summary entry come from one `control`.
  * **The version and its template are one choice**: the templates offered are the chosen version's, and a template the
  * version no longer offers is refused at the field rather than sent — which is why choosing the version re-judges the
- * template (`deps`). The refusal is one value with a lifecycle, cleared on the next submission — a `useState`.
+ * template, **once the template holds a value** (10 Dec 2026). `deps` judged it whatever it held, so choosing the first
+ * field told the operator to choose the second before they had reached it; a template not yet chosen is the summary's
+ * at submission, like any other field left empty. The refusal is one value with a lifecycle, cleared on the next
+ * submission — a `useState`.
  */
 export function AdoptionForm({ console }: { readonly console: TaxonomyConsole }) {
   const t = useTranslations(ADOPTION_MESSAGES);
   const queryClient = useQueryClient();
   const open = console.adoption.find((window) => window.validTo === null);
-  const { control, handleSubmit } = useForm<AdoptionChoice>({
+  const { control, getValues, handleSubmit, trigger } = useForm<AdoptionChoice>({
     mode: 'onTouched',
     defaultValues: { version: '', templateVersion: '', from: '' },
   });
@@ -61,7 +64,12 @@ export function AdoptionForm({ console }: { readonly console: TaxonomyConsole })
           name="version"
           label={t('version')}
           options={console.versions.map((candidate) => ({ value: candidate.version, label: candidate.version }))}
-          rules={{ required: t('versionMissing'), deps: ['templateVersion'] }}
+          rules={{
+            required: t('versionMissing'),
+            onChange: () => {
+              if (getValues('templateVersion') !== '') void trigger('templateVersion');
+            },
+          }}
         />
         <FormSelect
           control={control}
