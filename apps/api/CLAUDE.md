@@ -9,7 +9,7 @@ user-facing-text conventions. This file carries only what you need in your hands
 
 ## Current state
 
-Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 130, 131); the notification core (49) — its store since 50.1.1, each notice recorded once and each delivery a row per recipient and channel, each recipient's centre since 50.1.2, cancellation since 50.1.3, every notice the platform sends on the record since 50.1.4, its first producer through `raise()` since 50.3 (UC-175's reminder), and each person's preferences, honoured at dispatch, with FR-169's one-click unsubscribe since task 52, and NFR-106's raise-to-dispatch histogram per channel since 202.1, served by the worker alone on `METRICS_PORT` (`infrastructure/observability/`, the first instrument); the calculator (37 … 39); validation's rule set, run, findings and roll-up over `@easyesg/validation`'s interpreter (41), with NFR-87's version-pinned suite over both (201); FR-164's and FR-165's notices on the worker's first scheduled job (51.2), and the cookie banner's answers purged by its second (223), the notices NFR-109's retention has run out on by its fourth (163), and the accounts OQ-52's seven days have run out on by its fifth (200), and S-32's searches past twelve months by its sixth (232), and advisor relationships past their last day by its seventh (116), which since task 121 also announces each grant at its lead times; the PDF export's job on the worker, printed by the renderer service, stored and recorded (44), and the Excel export's beside it, written into the EFRAG template the report pins through a map per template version (46); an export's request, history, file and the filed mark (47); the change trail's three reads, every entry worded (84); and the help centre's published content and the request to support (76, 77). What is not live is the last bullet of "Live, by area". `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must, `docs/build-log.md` what it cost, and `architecture.md` §12.5.6 holds the decisions. What follows is what a reader needs in hand: the foundation's guarantees, the live slices' shape, and the traps each one left — grouped by area rather than by the task that built it.
+Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 130, 131); the notification core (49) — its store since 50.1.1, each notice recorded once and each delivery a row per recipient and channel, each recipient's centre since 50.1.2, cancellation since 50.1.3, every notice the platform sends on the record since 50.1.4, its first producer through `raise()` since 50.3 (UC-175's reminder), and each person's preferences, honoured at dispatch, with FR-169's one-click unsubscribe since task 52, and NFR-106's raise-to-dispatch histogram per channel since 202.1, served by the worker alone on `METRICS_PORT` (`infrastructure/observability/`, the first instrument); the calculator (37 … 39); validation's rule set, run, findings and roll-up over `@easyesg/validation`'s interpreter (41), with NFR-87's version-pinned suite over both (201); FR-164's and FR-165's notices on the worker's first scheduled job (51.2), and the cookie banner's answers purged by its second (223), the notices NFR-109's retention has run out on by its fourth (163), and the accounts OQ-52's seven days have run out on by its fifth (200), and S-32's searches past twelve months by its sixth (232), and advisor relationships past their last day by its seventh (116), which since task 121 also announces each grant at its lead times, and the append-only stores' partitions made a quarter ahead and the expired ones cut by its eighth (262); the PDF export's job on the worker, printed by the renderer service, stored and recorded (44), and the Excel export's beside it, written into the EFRAG template the report pins through a map per template version (46); an export's request, history, file and the filed mark (47); the change trail's three reads, every entry worded (84); and the help centre's published content and the request to support (76, 77). What is not live is the last bullet of "Live, by area". `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must, `docs/build-log.md` what it cost, and `architecture.md` §12.5.6 holds the decisions. What follows is what a reader needs in hand: the foundation's guarantees, the live slices' shape, and the traps each one left — grouped by area rather than by the task that built it.
 
 ### The foundation, and what each piece guarantees
 
@@ -22,7 +22,7 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   committed catalogues (OQ-43); the api resolves wording because the worker has no client.
 - **The migration runner**: §7.1's schemas — five from the baseline, `notification` since task
   50.1.1 — plus `btree_gist`, `core.organization` as the tenant root, applying and reverting
-  cleanly from an empty database, with nineteen §7 invariants each proving its own rule bites (69 cases),
+  cleanly from an empty database, with twenty §7 invariants each proving its own rule bites (77 cases),
   asserted by `migrations:check`.
 - **RLS `ENABLED` and `FORCED`** from `core.organization` down, proven isolated as both `esg_app`
   and the owning role, with a test that drops `FORCE` in a rolled-back transaction and watches
@@ -958,7 +958,8 @@ Four things to know before touching it:
   appends only where no event carries the key — a unique index cannot, since one on a partitioned table must include
   `occurred_at`. **The segment is read in the insert** (the actor's `locale`, the entity's `legal_form`, the report's
   `scope`), so a caller passes ids, never attributes. **Monthly partitions through December 2028**, sealed by
-  `audit.enforce_append_only`; nothing makes later months or drops old ones until task 262. Events cannot be deleted,
+  `audit.enforce_append_only`, and kept a quarter ahead and cut to the month past 24 by the worker since task 262
+  ("Audit" below). Events cannot be deleted,
   by the owner either, so suites leave theirs in the test stack: key them by fresh ids, never fixed ones — and a suite
   counting a period takes one no other run writes into (`adoption-metrics.e2e-spec.ts` takes a year of its own).
 - **Since task 62.5 the funnel's and the firings' events too** (§12.5.6's task-69 row): `report.module_reached` from the
@@ -969,6 +970,29 @@ Four things to know before touching it:
   `AdoptionMetricsController` serves `GET /admin/metrics` and its CSV under `metrics.read`; the export writes
   `admin.metrics.exported` itself, a read being invisible to `AuditInterceptor`. Thresholds are the
   `adoption_metric_thresholds` artefact; the plan is `ORGANIZATION_PLANS`, none for every organization until 54.4.
+
+**Audit**
+
+- **The append-only stores are kept ahead and cut by two database functions, which the worker may only call** (task 262;
+  §12.5.6's task-262 row). The nightly `audit.partition_upkeep` (05:30 Chișinău) runs `PartitionUpkeepStoreRepository`,
+  which calls `audit.make_partitions_ahead()` and `audit.drop_expired_partitions()` — `SECURITY DEFINER`, owned by the
+  migrator, executable by `esg_worker` alone, task 200's shape. **The stores, each one's step and its retention are
+  `audit.partition_plan()`'s**, in the migration; no TypeScript constant states them. Four things to know:
+  - **A new partitioned append-only store joins the plan in its own migration.** The schema-invariant gate refuses a
+    partitioned table carrying `no_mutate` that the plan does not name, and any partition of one not sealed as
+    `audit.seal_partition` seals — so a partition made by hand is followed by its `CALL`.
+  - **A row in a default partition is a finding, never moved.** A range the default holds a row in cannot be made, and
+    is counted `refused`; the default's rows are counted by `ANALYZE`, since forced row security with no policy hides
+    them from the owner's own `SELECT`, and served per store as `easyesg_audit_default_partition_rows`. **The test
+    stack's metering default holds rows by design** — `adoption-metrics.e2e-spec.ts` writes into a year past 2100 — so
+    the handler warns there and the gauge reads above zero.
+  - **Retention is a whole partition's, DETACH then DROP**: one is cut once its upper bound is its store's retention
+    behind now. A store with none in the plan — `core.field_change`, the support access log, the monitor's openings —
+    is never cut, and **no row kept longer than 24 months may be written to the system audit log**: the six-year
+    data-subject record is task 196's own store.
+  - **`test/partition-upkeep.e2e-spec.ts` changes the catalogue in the owner's rolled-back transactions**, so it runs
+    alone. `ANALYZE`'s `reltuples` is written in place and survives the rollback, harmlessly — the next night counts
+    again.
 
 **Push**
 
@@ -1243,8 +1267,8 @@ FR-55 requires be retained. `core.field_change.actor_id` set the precedent at ta
 
 **A schema gate over a migration that did not apply is a false green.** A migration that fails to compile (a backtick inside a SQL comment is enough) leaves `db:invariants` passing, because the table is not there to fail on. Check the table exists before believing the invariants. 
 
-**Not built yet, and do not assume otherwise**: no `billing` body beyond AD-5's null implementation (`billing/entitlement`, task 54.1 — bound in both billing modes until 54.5, `@Global` so the core reaches it by its token), `platform/metering` holding the stream's writer and A-06's reader (tasks 62, 69) but no usage counters (62.3), `platform/audit` holding only
-the log's vocabulary.
+**Not built yet, and do not assume otherwise**: no `billing` body beyond AD-5's null implementation (`billing/entitlement`, task 54.1 — bound in both billing modes until 54.5, `@Global` so the core reaches it by its token), `platform/metering` holding the stream's writer and A-06's reader (tasks 62, 69) but no usage counters (62.3), `platform/audit` holding
+the log's vocabulary and the partitions' upkeep alone.
 
 **Read the module tree and `src/testing/route-permissions.ts` rather than a list here.** That table
 is the surface, it is a gate, and it cannot go stale — which is exactly why enumerating controllers

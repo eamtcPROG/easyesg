@@ -284,6 +284,53 @@ const mutationGrantsOnAppendOnlyTables = (x: Executor) =>
     [APPEND_ONLY_TABLES],
   );
 
+/**
+ * **Every partition of an append-only store is sealed whole** (task 262; §7.7, §12.5.6's task-262 row): row security
+ * enabled and forced, no policy, and no privilege held by anyone but its owner. `unprotectedAppendOnlyRelations` holds
+ * its triggers and `tablesMissingRowLevelSecurity` its row security where it carries `organization_id`; this holds the
+ * rest for every partition, because since task 262 the worker makes them, through `audit.seal_partition`, every night.
+ * A partition with a policy or a grant is read directly by whoever the policy or the grant names — every tenant's rows.
+ */
+const unsealedPartitions = (x: Executor) =>
+  x.query<{ location: string; missing: string }[]>(
+    `WITH part AS (
+       SELECT p.oid, np.nspname || '.' || p.relname AS location, p.relowner, p.relacl,
+              p.relrowsecurity, p.relforcerowsecurity
+         FROM pg_inherits  i
+         JOIN pg_class     p  ON p.oid = i.inhrelid
+         JOIN pg_namespace np ON np.oid = p.relnamespace
+         JOIN pg_class     pa ON pa.oid = i.inhparent
+         JOIN pg_namespace na ON na.oid = pa.relnamespace
+        WHERE na.nspname || '.' || pa.relname = ANY($1)
+     )
+     SELECT location, 'row security' AS missing FROM part WHERE NOT (relrowsecurity AND relforcerowsecurity)
+     UNION ALL
+     SELECT location, 'no policy' FROM part WHERE EXISTS (SELECT 1 FROM pg_policy pol WHERE pol.polrelid = part.oid)
+     UNION ALL
+     SELECT DISTINCT location, 'no grant'
+       FROM part CROSS JOIN LATERAL aclexplode(coalesce(relacl, acldefault('r', relowner))) a
+      WHERE a.grantee <> part.relowner
+     ORDER BY 1, 2`,
+    [APPEND_ONLY_TABLES],
+  );
+
+/**
+ * **Every partitioned append-only store is in the upkeep's plan** (task 262; §12.5.6's task-262 row (1)) — or it runs out
+ * of partitions on the day its migration's last one ends, and every row after lands in its default. Read from the
+ * catalogue, not from `APPEND_ONLY_TABLES`: a partitioned table carrying `audit.enforce_append_only`'s row trigger is one,
+ * whichever list it was added to.
+ */
+const unplannedPartitionedStores = (x: Executor) =>
+  x.query<{ location: string }[]>(
+    `SELECT n.nspname || '.' || c.relname AS location
+       FROM pg_class     c
+       JOIN pg_namespace n ON n.oid = c.relnamespace
+      WHERE c.relkind = 'p' AND NOT c.relispartition
+        AND EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgrelid = c.oid AND t.tgname = 'no_mutate')
+        AND c.oid NOT IN (SELECT p.store::oid FROM audit.partition_plan() p)
+      ORDER BY 1`,
+  );
+
 /** A new audit table must be classified, not silently unprotected. */
 const unclassifiedAuditTables = (x: Executor) =>
   x.query<{ location: string }[]>(
@@ -1353,6 +1400,67 @@ describe('schema invariants (§7)', () => {
 
     it('holds — every audit table today is classified', async () => {
       expect(await unclassifiedAuditTables(db)).toEqual([]);
+    });
+  });
+
+  describe('every partition of an append-only store is sealed, and every such store is kept ahead (task 262)', () => {
+    /** A partition as the worker's upkeep makes one: created, then sealed by the same procedure. */
+    const SEALED_PROBE = `CREATE TABLE audit.system_audit_log_2099 PARTITION OF audit.system_audit_log
+                            FOR VALUES FROM ('2099-01-01 00:00:00+00') TO ('2100-01-01 00:00:00+00');
+                          CALL audit.seal_partition('audit.system_audit_log_2099')`;
+
+    it('holds — no partition is readable around its parent', async () => {
+      expect(await unsealedPartitions(db)).toEqual([]);
+    });
+
+    it('accepts a partition sealed by `audit.seal_partition`, so the rule is satisfiable by what the upkeep does', async () => {
+      expect(await provingViolation(SEALED_PROBE, unsealedPartitions)).toEqual([]);
+    });
+
+    it('catches a partition made and never sealed', async () => {
+      const caught = await provingViolation(
+        `CREATE TABLE audit.system_audit_log_2099 PARTITION OF audit.system_audit_log
+           FOR VALUES FROM ('2099-01-01 00:00:00+00') TO ('2100-01-01 00:00:00+00')`,
+        unsealedPartitions,
+      );
+      expect(caught).toEqual([{ location: 'audit.system_audit_log_2099', missing: 'row security' }]);
+    });
+
+    it('catches a sealed partition granted to a role directly', async () => {
+      const caught = await provingViolation(
+        `${SEALED_PROBE}; GRANT SELECT ON audit.system_audit_log_2099 TO esg_admin_ro`,
+        unsealedPartitions,
+      );
+      expect(caught).toEqual([{ location: 'audit.system_audit_log_2099', missing: 'no grant' }]);
+    });
+
+    it('catches a sealed partition given a policy', async () => {
+      const caught = await provingViolation(
+        `${SEALED_PROBE}; CREATE POLICY probe ON audit.system_audit_log_2099 FOR SELECT USING (true)`,
+        unsealedPartitions,
+      );
+      expect(caught).toEqual([{ location: 'audit.system_audit_log_2099', missing: 'no policy' }]);
+    });
+
+    it('catches a sealed partition whose row security is no longer forced', async () => {
+      const caught = await provingViolation(
+        `${SEALED_PROBE}; ALTER TABLE audit.system_audit_log_2099 NO FORCE ROW LEVEL SECURITY`,
+        unsealedPartitions,
+      );
+      expect(caught).toEqual([{ location: 'audit.system_audit_log_2099', missing: 'row security' }]);
+    });
+
+    it('holds — every partitioned append-only store is in the upkeep’s plan', async () => {
+      expect(await unplannedPartitionedStores(db)).toEqual([]);
+    });
+
+    it('catches a partitioned append-only store the plan does not name', async () => {
+      const caught = await provingViolation(
+        `CREATE TABLE audit.__probe_store (id uuid, occurred_at timestamptz NOT NULL) PARTITION BY RANGE (occurred_at);
+         CALL audit.enforce_append_only('audit.__probe_store')`,
+        unplannedPartitionedStores,
+      );
+      expect(caught).toEqual([{ location: 'audit.__probe_store' }]);
     });
   });
 

@@ -40075,3 +40075,56 @@ the four lines quote nothing, being fixed catalogue strings.
 `pnpm e2e:web --project identity --project expansion`, 309 and 114 passed, both new journeys among them, its 43 server
 `⨯` lines all the abandoned-stream message. Skipped, by the close table: nothing outside `apps/web` changed, so neither
 the api's suites nor `routes:check` ran.
+
+## Partitions made ahead, and the expired ones cut · 2026-12-10
+
+Task 262, appended by task 62.1. Decided in one batch of four before any code, each answered with the recommended option
+(`architecture.md` §12.5.6's task-262 row): all five partitioned append-only stores made ahead and two of them cut; no
+six-year record in the system audit log, so 182/127, §12.5.7's three rows, FR-207 and task 196's row were amended to
+put the data-subject record in a store of its own; two `SECURITY DEFINER` functions owned by the migrator, which
+`esg_worker` alone may execute; and the system audit log monthly from 2029.
+
+**The shape.** Migration `1796601600000` splits `audit.enforce_append_only` into the procedure and
+`audit.seal_partition(regclass)`, the per-partition steps it now calls — the revoke, the `no_truncate` trigger, row
+security enabled and forced — so a partition made later is sealed by the same code as one made by a migration.
+`audit.partition_plan()` names the five stores, each one's step and its retention, `NULL` for the three no partition cut
+applies to; `audit.partition_bounds(regclass)` reads each bounded partition's range from `pg_get_expr` under UTC and ISO
+dates. `make_partitions_ahead()` walks each store from its current step to three months ahead, makes and seals what no
+bound overlaps, counts a `check_violation` as refused, and counts the default partition; `drop_expired_partitions()`
+collects every partition whose upper bound is its retention behind now **before** detaching any, so it never reads the
+catalogue it is changing, then detaches and drops each. Both pin `search_path`, `TimeZone` and `DateStyle` and wait at
+most five seconds for a lock. `platform/audit` gains its worker half: `KeepPartitions` (make, report each store's
+default rows to the gauge, cut — framework-free, by factory), `PartitionUpkeepHandler` at 05:30 Chișinău, the repository
+calling the two functions, and `OtelPartitionMetrics`; `AuditModule` imports `MetricsModule` on the worker alone, since
+it is imported in both modes.
+
+**Two measured facts it is built on.** A sealed partition's rows are invisible to its owner's own `SELECT` — forced row
+security with no policy, the definer function included — so the default is counted from `pg_class.reltuples` after
+`ANALYZE`, exact at this size; that write is in place and survives a rollback, which the suite's rolled-back cases leave
+behind harmlessly. And PostgreSQL refuses a partition over a range the default holds a row in (23514): moving the row
+would be a delete from an append-only store, so the range stays unmade and the row is the finding. A first probe as
+`esg_worker` creating a partition was refused at the schema, which settled the definer functions' need before (3) was
+asked.
+
+**Held by** a twentieth schema invariant, eight cases: every partition of an append-only store sealed — both triggers,
+row security enabled and forced, no policy, no grant but its owner's — each break caught by its own probe (unsealed, a
+grant, a policy, `NO FORCE`), and every partitioned table carrying `no_mutate` named in the plan, a probe store caught.
+`test/partition-upkeep.e2e-spec.ts`, named in `suites-run-alone.mjs`: the night as the worker runs it, every store on
+the gauge; a payload with no moment refused before anything is made; in rolled-back owner transactions, next month's
+partition taken from each store and made again by its step, named, sealed and none past the horizon, the expired month
+of both 24-month stores cut while the month after it and three 2001 partitions of the stores with no retention stay, and
+a default row refusing its range and counted; and both roles refused anything but the functions, the application those
+too. **Measured to bite**: the plan's retention lengthened to 26 months in the test stack failed the cut case, and a
+seal that left `FORCE` off failed the making case. The boot spec routes and schedules the job; unit specs hold the use
+case's order and a failing cut, and the gauge through Prometheus' serializer.
+
+**The test stack's metering default holds rows by design**: `adoption-metrics.e2e-spec.ts` writes events into a year
+past 2100, which only the default holds, so the night warns of its rows there — nine after one run of it, eighteen after two — and the gauge reads above zero. Left as
+it is — that suite counts a period no other run writes, which is its point — and recorded in `apps/api/CLAUDE.md`.
+
+**Searched for the shape**: every `PARTITION BY` in the migrations — five tables, all in the plan, which the new
+invariant now holds; every `enforce_append_only` call — the same five; every Prometheus rule — the gauge takes none, as
+task 249's disagreement gauge takes none. §12.5.6's task-62 row, which says no job makes later partitions yet and task
+262 builds it, stays as the record of that day.
+
+**Verified**: `@easyesg/api`'s typecheck and unit suite (479 files, 3,767 tests); `pnpm lint`; `pnpm boundaries`; `pnpm docs:check`, the invariant claim now twenty blocks and 77 cases; `pnpm migrations:check`, apply, revert and apply on the test stack and the invariants on both stacks (89 cases with the parameterised ones); `pnpm e2e`, 61 files and 1,053 tests in the parallel pass and 54 files and 2,172 tests alone, the new suite among them; and `pnpm e2e:worker`, 35 tests, the job routed and scheduled. The runs printed no unhandled rejection or dependency warning; the upkeep's only lines are its own log and the metering default's warning above. Skipped, by the close table: no controller or DTO changed, so `openapi:check` did not run, and nothing outside `apps/api` and the docs changed, so no browser suite.

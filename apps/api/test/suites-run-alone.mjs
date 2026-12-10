@@ -36,6 +36,7 @@ export const SUITES_RUN_ALONE = {
   'migration-data-steps': 'DDL',
   'monitoring-access': "DDL, to write openings no role may write yet; runs the night's relationship expiry",
   'notification-retention': 'DDL; runs the global purge',
+  'partition-upkeep': 'DDL; makes and cuts partitions of every append-only store',
   'pdf-export': "DDL; counts the shared renderer's browser processes",
   'schema-invariants': 'DDL',
   'taxonomy-console': 'DDL; publishes',
