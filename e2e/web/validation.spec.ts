@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '../support/test';
-import { cleanupAccounts, cleanupOrganizations, grantMembership, seedReport, verificationTokenFor } from './support/db';
+import { addMember, cleanupAccounts, cleanupOrganizations, grantMembership, seedReport, verificationTokenFor } from './support/db';
 import { untilHydrated } from './support/hydration';
 
 /**
@@ -205,6 +205,70 @@ test('below the docked width S-08 is a count at the step’s foot that raises th
 });
 
 /** The address of a field with no dimension and no member — its step's, with the field's anchor (task 42.3). */
+/**
+ * The same finding as a view-only member reads it (task 272): what happened and why it matters are the rule's, and the
+ * *what now* is their cause's line in place of *answer it*.
+ */
+const REQUIRED_WORDS_FOR_A_VIEWER =
+  'Această întrebare nu are încă un răspuns. Raportul are nevoie de el, așa că nu este complet fără el. ' +
+  'Rezolvarea revine unui editor sau unui administrator al organizației.';
+
+test('a view-only member is told who resolves a finding, in the field and in S-08, never to answer it (task 272)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const administrator = addressFor('reader-admin');
+  const viewer = addressFor('reader-viewer');
+  for (const email of [administrator, viewer]) {
+    await page.goto('/register');
+    await page.getByLabel('Prenume').fill('Ana');
+    await page.getByLabel('Nume de familie').fill('Popescu');
+    await page.getByLabel('E-mail de serviciu').fill(email);
+    await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
+    await page.getByRole('checkbox', { name: /Am citit și accept/ }).check();
+    await page.getByRole('button', { name: 'Creați contul' }).click();
+    await page.waitForURL('**/verify');
+    await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
+    await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+  }
+  const organizationId = await grantMembership({ email: administrator, organizationName: `${RUN_PREFIX}-reader` });
+  organizations.push(organizationId);
+  await addMember({ email: viewer, organizationId, role: 'viewer' });
+  const reportId = await seedReport({ organizationId, name: `${RUN_PREFIX}-entity` });
+
+  const signIn = async (email: string) => {
+    await page.context().clearCookies();
+    await page.goto('/sign-in');
+    await page.getByLabel('Adresa de e-mail').fill(email);
+    await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
+    await page.getByRole('button', { name: 'Intrați în cont' }).click();
+    await page.waitForURL('**/home');
+  };
+
+  // The administrator checks the report, so S-08 has a run to list — a view-only member may not start one.
+  await signIn(administrator);
+  await page.goto(`/reports/${reportId}/B1`);
+  const panel = page.getByRole('region', { name: PANEL });
+  const check = panel.getByRole('button', { name: 'Verificați raportul' });
+  await untilHydrated(check);
+  await check.click();
+  await expect(panel.getByText(/^Ultima verificare: /u)).toHaveCount(1);
+  // The administrator, who may write, still reads the rule's own *what now*.
+  await expect(page.getByRole('group', { name: TURNOVER, exact: true }).getByText(REQUIRED_WORDS, { exact: true })).toHaveCount(1);
+
+  await signIn(viewer);
+  await page.goto(`/reports/${reportId}/B1`);
+  const turnover = page.getByRole('group', { name: TURNOVER, exact: true });
+  await expect(turnover.getByText(REQUIRED_WORDS_FOR_A_VIEWER, { exact: true })).toHaveCount(1);
+  await expect(turnover.getByText(REQUIRED_WORDS, { exact: true })).toHaveCount(0);
+
+  const row = panel.getByRole('list', { name: 'B1 — Baza de întocmire' }).getByRole('listitem').filter({ hasText: TURNOVER });
+  await expect(row.getByText(REQUIRED_WORDS_FOR_A_VIEWER, { exact: true })).toHaveCount(1);
+  await expect(row.getByText(REQUIRED_WORDS, { exact: true })).toHaveCount(0);
+  // Still a link to the field, which the reader can read (UX-22).
+  await expect(row.getByRole('link', { name: 'Mergeți la câmp' })).toHaveCount(1);
+});
+
 const TURNOVER_ANCHOR = 'disclosure-Turnover--0';
 const EMPLOYEES = 'Numărul de angajați';
 

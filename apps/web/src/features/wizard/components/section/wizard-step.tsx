@@ -4,7 +4,8 @@ import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { getPathname } from '@/i18n/navigation';
 import { mayWrite, readActiveMembership } from '@/server/data/memberships';
-import { READ_ONLY_CAUSE, WIZARD_READ, readWizardStep } from '@/server/data/wizard';
+import { READ_ONLY_CAUSE } from '@/lib/read-only-cause';
+import { WIZARD_READ, readWizardStep } from '@/server/data/wizard';
 import { readCalcFigures } from '@/server/data/calculator';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
@@ -157,6 +158,7 @@ export async function WizardStep({
           rules={inlineRules}
           validation={validation}
           prior={[...prior.values()]}
+          readOnly={read.readOnly}
         >
           <WizardShell
             bar={<ReportBar report={read.report} modules={modules} readOnly={read.readOnly} />}

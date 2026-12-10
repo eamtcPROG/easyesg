@@ -3,7 +3,7 @@ import { BUTTON_VARIANT, Button, WizardBar } from '@easyesg/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { ROUTES, reportExportRoute, reportPreviewRoute } from '@/lib/routes';
 import { mayAdminister, readActiveMembership } from '@/server/data/memberships';
-import { READ_ONLY_CAUSE, type ReadOnlyCause } from '@/server/data/wizard';
+import { READ_ONLY_CAUSE, type ReadOnlyCause } from '@/lib/read-only-cause';
 import { comprehensiveWithAnswers } from '../../tools/module-state';
 import { reportIdentity } from '../../tools/report-identity';
 import { SCOPE_CHANGE, scopeChangeOffered } from '../../tools/scope-change';

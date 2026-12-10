@@ -10,7 +10,8 @@ import {
   type TenantReadNotFound,
   type TenantReadRefusal,
 } from './tenant-read';
-import { readOnlyCauseOf, type ReadOnlyCause } from './wizard';
+import type { ReadOnlyCause } from '@/lib/read-only-cause';
+import { readOnlyCauseOf } from './wizard';
 
 /**
  * S-09's reads (task 39.1): the calculator as it opens, and what the wizard shell around it needs — the report for

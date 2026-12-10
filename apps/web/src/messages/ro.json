@@ -2350,6 +2350,12 @@
       "monitoring": {
         "title": "{count, plural, one {O organizație urmărește acest raport} few {# organizații urmăresc acest raport} other {# de organizații urmăresc acest raport}}",
         "body": "{count, plural, one {{names} poate citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.} other {{names} pot citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.}} Administratorul organizației dumneavoastră poate opri acest lucru din pagina de acces."
+      },
+      "readerAction": {
+        "archived": "Nu se mai poate rezolva, pentru că entitatea a fost arhivată.",
+        "locked": "Se poate rezolva după ce un administrator al organizației redeschide perioada de raportare.",
+        "viewer": "Rezolvarea revine unui editor sau unui administrator al organizației.",
+        "monitor": "Rezolvarea revine companiei, în raportul ei."
       }
     },
     "calculator": {
@@ -2777,7 +2783,10 @@
           "list": "Ce este nerezolvat",
           "goToField": "Mergeți la câmp",
           "acknowledge": "{count, plural, =0 {Exportați oricum} one {Exportați cu constatarea} few {Exportați cu cele # constatări} other {Exportați cu cele # de constatări}}",
-          "fix": "Rezolvați-le mai întâi"
+          "fix": "Rezolvați-le mai întâi",
+          "reading": {
+            "body": "Fișierul le va arăta pe fiecare la locul ei, marcată, ca cititorul să le vadă. Raportul nu poate fi modificat acum, așa că se exportă cu ele."
+          }
         }
       },
       "pending": {

@@ -86,6 +86,8 @@ const wordsIn = (locale: Locale, finding: Finding) =>
     }),
     format: createFormatter({ locale, formats, timeZone: 'Europe/Chisinau' }),
     finding,
+    // The rule's own three parts: the reader's lines are fixed catalogue strings, quoting nothing (task 272).
+    readerAction: null,
   });
 
 /** The messages a catalogue holds: each node of the `validation` namespace whose leaves are its parts. */

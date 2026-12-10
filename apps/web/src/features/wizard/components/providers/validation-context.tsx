@@ -5,6 +5,7 @@ import type { FieldValue, Finding } from '@easyesg/validation';
 import { createContext, use, useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { createStateStore, type StateStore } from '@/client/selection/state-store';
 import { useStoreSelector } from '@/client/selection/use-store-selector';
+import type { ReadOnlyCause } from '@/lib/read-only-cause';
 import type { InlineRules } from '@/server/data/validation';
 import { answersHeld } from '../../tools/answers-held';
 import { findingsByField } from '../../tools/findings-by-field';
@@ -44,6 +45,13 @@ const ValidationContext = createContext<ValidationContextValue | null>(null);
 type FindingsByField = ReadonlyMap<string, readonly Finding[]>;
 const VerdictsContext = createContext<StateStore<FindingsByField> | null>(null);
 
+/**
+ * Why the reader cannot write, or `null` (task 272): what a finding's *what now* is chosen by. Its own context, beside the
+ * verdicts rather than in the context value, because it is fixed for the page — a field reading it re-renders on
+ * nothing, where reading the value would re-render every field each time the verdicts move (task 244).
+ */
+const ReaderContext = createContext<ReadOnlyCause | null>(null);
+
 const NONE: readonly Finding[] = [];
 
 export function ValidationProvider({
@@ -51,6 +59,7 @@ export function ValidationProvider({
   rules,
   validation,
   prior,
+  readOnly,
   children,
 }: {
   /** The step's answers as the step read served them, projected on the server (`servedAnswers`). */
@@ -61,6 +70,8 @@ export function ValidationProvider({
   readonly validation: Validation | null;
   /** Last year's comparable answers, for the year-over-year rule (FR-46). */
   readonly prior: readonly FieldValue[];
+  /** Why the reader cannot write the report, as S-07's banner names it, or `null` where they can. */
+  readonly readOnly: ReadOnlyCause | null;
   readonly children: ReactNode;
 }) {
   // The two parts of the queue a verdict reads, selected (task 244): the provider re-renders when an answer is held
@@ -88,9 +99,11 @@ export function ValidationProvider({
   useLayoutEffect(() => byField.publish(verdicts.byField), [byField, verdicts]);
 
   return (
-    <VerdictsContext.Provider value={byField}>
-      <ValidationContext.Provider value={value}>{children}</ValidationContext.Provider>
-    </VerdictsContext.Provider>
+    <ReaderContext.Provider value={readOnly}>
+      <VerdictsContext.Provider value={byField}>
+        <ValidationContext.Provider value={value}>{children}</ValidationContext.Provider>
+      </VerdictsContext.Provider>
+    </ReaderContext.Provider>
   );
 }
 
@@ -118,4 +131,9 @@ export function useValidationContext(): ValidationContextValue {
     throw new Error('useValidationContext must be used within ValidationProvider (S-07).');
   }
   return value;
+}
+
+/** Why the reader cannot write the report, or `null` where they can (task 272) — `null` outside the provider too. */
+export function useReaderCause(): ReadOnlyCause | null {
+  return use(ReaderContext);
 }

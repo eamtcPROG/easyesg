@@ -2350,6 +2350,12 @@
       "monitoring": {
         "title": "{count, plural, one {An organization follows this report} other {# organizations follow this report}}",
         "body": "{names} can read this report as you fill it in, unfinished answers included. Your organization’s administrator can stop this on the access page."
+      },
+      "readerAction": {
+        "archived": "It can no longer be resolved, because the entity has been archived.",
+        "locked": "It can be resolved once an organization administrator reopens the reporting period.",
+        "viewer": "An editor or an organization administrator can resolve it.",
+        "monitor": "The company resolves it in its report."
       }
     },
     "calculator": {
@@ -2777,7 +2783,10 @@
           "list": "What is unresolved",
           "goToField": "Go to the field",
           "acknowledge": "{count, plural, =0 {Export anyway} one {Export with the finding} other {Export with the # findings}}",
-          "fix": "Fix them first"
+          "fix": "Fix them first",
+          "reading": {
+            "body": "The file will show each of them where it belongs, marked, so a reader sees them. The report cannot be changed now, so it is exported with them."
+          }
         }
       },
       "pending": {

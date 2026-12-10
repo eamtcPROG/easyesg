@@ -40019,3 +40019,59 @@ B7's option after its combobox fill — a page the change does not reach — and
 through `tools/with-test-stack.sh`. A flake under the suite's two workers, recorded rather than chased. The first `pnpm lint`
 also read the walkthrough's script under `test-results/` (gitignored, not eslint-ignored) and failed on it; the script was
 moved out of the repository and lint passed.
+
+## A reader who cannot write is not told to write a finding's answer · 2026-12-10
+
+Task 272, the owner's from the monitoring walkthrough: the calculator's fix (the entry above) left S-07's field
+messages and S-08's findings telling a reader who cannot write to *answer it*. Decided in one batch of two before any
+code (`architecture.md` §12.5.6's task-272 row): one line per read-only cause, and all four causes.
+
+**The shape.** `findingWords` takes `readerAction`, the reader's line or `null`, and puts it in place of the rule's
+*what now* by part (`FINDING_MESSAGE_PART.ACTION`), never by position; *what happened* and *so what* are the rule's, and
+a message the catalogue does not word stays unworded, the line standing in for no message. The line comes from
+`tools/reader-action.ts`, a map from `READ_ONLY_CAUSE` to a leaf under `organization.wizard.readerAction`, held
+exhaustive by `satisfies Record<ReadOnlyCause, string>`, so task 54's suspended entitlement fails `typecheck` until
+worded. The twelve rule messages, `packages/validation` and the api's publication check are untouched — the contract
+stays three parts.
+
+**Two moves it needed.** `READ_ONLY_CAUSE` left `server/data/wizard.ts`, which is `server-only`, for
+`lib/read-only-cause.ts`, since the fields, the panel and the export warning are client components; `readOnlyCauseOf`
+stayed with the reads, and its five importers were repointed. And the cause reaches S-07's fields and S-08's rows
+through **its own context** in `validation-context.tsx` (`useReaderCause`), not through the context value: the value
+moves whenever the verdicts do, and a field reading it would re-render on every recomputation, which task 244 took
+away. The cause is fixed for the page, so its context re-renders nothing. S-11's section derives it with
+`readOnlyCauseOf` and hands it down through the dialogue.
+
+**S-11 says one more thing.** Only a locked period's or an archived entity's report reaches the warning — a viewer is
+refused the export and a monitor shown the history alone — and for it *fix them first* is gone and the body says the
+report is exported with them (`dialogue.findings.reading.body`), since telling a reader to fix what cannot be changed is
+the same defect one level up. Each finding's link to its field stays (UX-22): the field can still be read.
+
+**Copy**, authored separately in each locale, Romanian first. The viewer's line names who resolves it without a
+pronoun for the finding, whose gender the preceding parts do not fix (*Rezolvarea revine unui editor sau unui
+administrator al organizației*); the monitor's, that the company resolves it in its report; the lock's, that it can be
+resolved once an administrator reopens the period; the archive's, that it no longer can.
+
+**Held by** `reader-action.spec.ts` — null for a writer, every cause worded and worded apart in all three real
+catalogues, so a locale leaving one out fails where `typecheck` sees only Romanian — and a case in
+`finding-words.spec.ts` that the line takes the third part and nothing else. In the browser, `validation.spec.ts`'s new
+journey has an administrator check the report and read the rule's own *what now*, then a viewer of the same organization
+read turnover's finding with the viewer's line, in the field and in S-08's row, the rule's absent and the link still
+there; `exports.spec.ts`'s new journey exports an archived entity's report, the warning carrying the reading body, no
+*fix them first*, and turnover's row the archive's line, and the editor's journey now asserts the contrast — *fix them
+first* present and turnover's *Răspundeți la ea*. **Deviation from the row's expected result**: the journeys read B1's
+turnover, the finding every validation journey already uses, not B3 or B7 — the line is chosen per finding by the
+reader's cause, never per module, so a module adds nothing a test could fail on. A viewer stands in for the monitor in
+S-07 and S-08, as the row allows; the lock is not driven in a browser, its line held by the unit spec alone.
+
+**Searched for the shape**: every caller of `findingWords`, `findingMessagePartKey` and `FINDING_MESSAGE_PART` across
+`apps/web`, `apps/admin` and `apps/api` — the three surfaces above are all, the api wording no *what now* (the exports
+print *what happened* alone, FR-44). S-08's own states for a reader already name who checks the report (182/22), and
+S-05's attention line states what is left to fix rather than telling the reader to fix it, so neither changed.
+`test/finding-text.spec.ts`, which reads every corpus finding for internal identifiers, passes `readerAction: null`:
+the four lines quote nothing, being fixed catalogue strings.
+
+**Verified**: `@easyesg/web`'s typecheck and unit suite (305 files, 2,721 tests); `pnpm lint`; `pnpm docs:check`; and
+`pnpm e2e:web --project identity --project expansion`, 309 and 114 passed, both new journeys among them, its 43 server
+`⨯` lines all the abandoned-stream message. Skipped, by the close table: nothing outside `apps/web` changed, so neither
+the api's suites nor `routes:check` ran.

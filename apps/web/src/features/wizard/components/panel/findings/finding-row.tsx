@@ -3,6 +3,8 @@ import { useFormatter, useMessages, useTranslations } from 'next-intl';
 import { FIELD_DETAIL, fieldDetail } from '../../../tools/field-detail';
 import { findingWords } from '../../../tools/finding-words';
 import type { PanelFinding } from '../../../tools/panel-findings';
+import { useReaderCause } from '../../providers/validation-context';
+import { useReaderAction } from '../../shared/use-reader-action';
 import { VALIDATION_MESSAGES } from '../../shared/validation-messages';
 import { PANEL_MESSAGES } from '../shared/panel-messages';
 import { FindingLink } from './finding-link';
@@ -17,7 +19,8 @@ const WEIGHT_KEY = {
 /**
  * One finding in S-08 (task 42.2; FR-42, UX-22) — its field named as the step names it, its weight, **the same three
  * parts the field shows** (`findingWords`), and the way to the field: **the field's address** (task 42.3,
- * `FindingLink`), which lands focus in it. A finding of inconsistency also links the field it conflicts with (FR-42
+ * `FindingLink`), which lands focus in it. A reader who cannot write reads their cause's *what now* in place of the
+ * rule's (task 272), and the link stays — the field can still be read. A finding of inconsistency also links the field it conflicts with (FR-42
  * item 4), at that field's own address.
  *
  * No directive: drawn inside the panel's section, a client boundary already, and it reads its own words (task 158).
@@ -39,7 +42,8 @@ export function FindingRow({
   // supplies, which a translator call cannot take (`apps/web/CLAUDE.md`, task 158's third kind).
   const countries = useMessages().vocabulary.countries as Readonly<Record<string, string>>;
   const { finding, weight } = entry;
-  const words = findingWords({ t: tValidation, format, finding });
+  const readerAction = useReaderAction(useReaderCause());
+  const words = findingWords({ t: tValidation, format, finding, readerAction });
   const detail = fieldDetail({ field: finding.field, countries });
 
   return (

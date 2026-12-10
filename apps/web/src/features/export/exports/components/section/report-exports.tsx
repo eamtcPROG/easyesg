@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { todayIn } from '@/lib/legal-date';
 import { readActiveMembership, readsThroughMonitor } from '@/server/data/memberships';
 import { EXPORTS_READ, readReportExports } from '@/server/data/report-exports';
+import { readOnlyCauseOf } from '@/server/data/wizard';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { initialExportLanguage } from '../../tools/export-languages';
@@ -94,6 +95,9 @@ export async function ReportExports({
       <ExportDialogue
         reportId={reportId}
         entityId={report.subject.reportingEntityId}
+        // Why the report cannot be written, which words a finding's *what now* in the warning (task 272) — a locked
+        // period's or an archived entity's report is still exported.
+        readOnly={readOnlyCauseOf({ report, role: membership?.role ?? null })}
         languages={read.languages}
         initialLanguage={initialExportLanguage({ exportLocale: read.exportLocale, reader })}
       />

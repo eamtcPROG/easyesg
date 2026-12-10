@@ -1,6 +1,6 @@
 import { Banner, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
-import { READ_ONLY_CAUSE, type ReadOnlyCause } from '@/server/data/wizard';
+import { READ_ONLY_CAUSE, type ReadOnlyCause } from '@/lib/read-only-cause';
 import { Link } from '@/i18n/navigation';
 import { WIZARD_MESSAGES } from '../shared/wizard-messages';
 

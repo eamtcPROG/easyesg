@@ -5,3 +5,9 @@
  * `components/`' regions reads, and nothing else.
  */
 export const WIZARD_MESSAGES = 'organization.wizard' as const;
+
+/**
+ * A finding's *what now* for a reader who cannot write, one leaf per read-only cause (task 272; `READER_ACTION_KEY`):
+ * read by the fields region, S-08's panel and S-11's export warning, so declared here beside the namespace it extends.
+ */
+export const READER_ACTION_MESSAGES = `${WIZARD_MESSAGES}.readerAction` as const;
