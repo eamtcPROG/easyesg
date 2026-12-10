@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -74,6 +74,54 @@ describe('FormSelect', () => {
     expect(screen.getByRole('combobox', { name: 'Role in this organisation' })).toHaveTextContent(
       'Choose a role',
     );
+  });
+
+  /**
+   * A choice is the end of a select's use, so it is judged at the choice. Chosen by pointer, a Radix trigger is never
+   * focused before its menu opens and so never blurs — under `onTouched` an error raised before the choice (a `deps`
+   * rule, a `trigger`) outlived a valid value until some later blur, and on A-04 that blur was the press on the submit
+   * button: the error left, the button moved up from under the pointer, and the click landed beside it (10 Dec 2026).
+   */
+  it('judges the field again when an option is chosen, without waiting for a blur', async () => {
+    const user = userEvent.setup();
+    function TouchedForm() {
+      const { control, trigger } = useForm<Invitation>({ mode: 'onTouched', defaultValues: { role: '' } });
+      return (
+        <form noValidate>
+          <FormSelect
+            control={control}
+            name="role"
+            label="Role in this organisation"
+            placeholder="Choose a role"
+            options={ROLES}
+            rules={{ required: 'Choose a role before sending the invitation.' }}
+          />
+          <button type="button" onClick={() => void trigger('role')}>
+            Judge
+          </button>
+        </form>
+      );
+    }
+    render(<TouchedForm />);
+
+    await user.click(screen.getByRole('button', { name: 'Judge' }));
+    expect(await screen.findByText('Choose a role before sending the invitation.')).toBeInTheDocument();
+
+    // As a browser does it by mouse, which `user.click` does not: Radix cancels the trigger's pointerdown, so no
+    // mousedown follows and the trigger takes no focus — `user.click` would focus it, and the menu's opening blur it. The
+    // trigger's own release ends that click, which the open menu swallows by design; jsdom's pointer events carry no
+    // `pointerType` of their own, so every press names the mouse.
+    const mouse = { button: 0, ctrlKey: false, pointerType: 'mouse' };
+    const combobox = screen.getByRole('combobox', { name: 'Role in this organisation' });
+    fireEvent.pointerDown(combobox, mouse);
+    const editor = await screen.findByRole('option', { name: /Editor/ });
+    fireEvent.pointerUp(combobox, mouse);
+    fireEvent.pointerDown(editor, mouse);
+    fireEvent.pointerUp(editor, mouse);
+    await waitFor(() => expect(combobox).toHaveTextContent('Editor'));
+
+    await waitFor(() => expect(screen.queryByText('Choose a role before sending the invitation.')).not.toBeInTheDocument());
+    expect(combobox).not.toHaveAttribute('aria-invalid', 'true');
   });
 
   /**

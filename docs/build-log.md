@@ -39909,3 +39909,42 @@ notification cleanup, `ALTER TABLE … NO FORCE ROW LEVEL SECURITY` meeting anot
 alone on the rerun and touches nothing this task changed. Then on the dev stack, the advisor journey again from a fresh
 company and firm: the client's history of *Numărul de angajați* names *prin Ciobanu Consultanță* beside the advisor and
 no *Acces retras*, both while the grant is active and after the client revokes it.
+
+## A-04's adoption click, lost in CI to a select's stale error · 2026-12-10
+
+From 4 Dec 2026, every full run of the Gates failed one browser test, A-04's *a committed candidate is registered, an
+adoption scheduled…* (`e2e/admin/taxonomy-console.spec.ts`), and nothing else; a run confined to the front ends passed
+it, and no local arrangement failed it — the api's suites first, the worker's, the admin specs alone, the CPU throttled
+eightfold. The screen at the failure showed a filled, valid form, an idle button, no refusal and the schedule
+unchanged, and the api never received the adoption. Six diagnostic commits on `dev` found the cause: the
+screenshot and the trace kept on failure in CI (`e2e/playwright.config.ts`, kept — the trace without DOM snapshots,
+whose injected script the preview's sandboxed frame refuses with the console error `preview.spec.ts` fails on), the
+api's answer named by the failure (kept), and two event recorders (removed). The first recorder ran a check between the
+date's fill and the click, and that run passed; the second, installed before the page loaded, caught it: `pointerdown`
+on *Adoptați versiunea*, then `pointerup` and `click` on the board's container. The button had moved between the press
+and the release, so the click landed beside it and no form was submitted.
+
+**The cause was in the binding, not the screen.** Chosen by pointer, a Radix `Select`'s trigger takes no focus before
+its menu opens — Radix cancels the pointerdown, so no mousedown follows — and so it never blurs. A-04's version field
+re-judges the template (`deps`), which raised *choose a template* on the empty, untouched template field; choosing
+1.3.0 then left the error standing, because under `mode: 'onTouched'` an untouched field is not judged on change. In
+CI, Radix handed focus back to the template's trigger after the date's fill rather than before it (locally the order
+was the other way round, which is why nothing reproduced), so the first blur was the press on the submit button: the
+error left, the region grew shorter, and the button rose from under the pointer. A person clicking meets the same
+thing. **`useBoundField`'s `choice` now touches the field at the choice** (`packages/ui/src/forms/binding.ts`) — a
+choice is the end of a select's use — so a stale error leaves when a valid value is chosen. `form-select.spec.tsx`
+holds it, opening and choosing by mouse pointer events as Chromium delivers them, since `user.click` focuses the
+trigger and the menu's opening then blurs it, which hid the defect; it fails without the change, the choice made and
+the error still shown.
+
+**Searched for the shape**: every Radix choice bound to react-hook-form — `FormSelect` is the binding's one reader of
+`choice`, so its eighteen callers in both apps are covered by the one change; the two hand-wired `Controller`s, A-08's
+invitation and an account's roles, bind `ConsoleRolesChoice`'s checkboxes, which take focus on a click and blur as
+usual. **Not fixed — the premature error itself**: choosing A-04's version still raises *choose a template* under a
+template field the operator has not reached, because `deps` judges an untouched field; it now leaves at the template's
+choice, and whether `deps` should wait for the field to hold a value is A-04's to decide.
+
+**Verified**: `pnpm lint` over the change; `@easyesg/ui`'s, `@easyesg/web`'s and `@easyesg/admin`'s typecheck; the
+unit suites of `packages/ui` (518), `apps/web` (2,715) and `apps/admin` (520); `pnpm routes:check`; and
+`pnpm e2e:web --project identity --project expansion --project admin`, 308 and 151 passed, its 39 server `⨯` lines all
+the abandoned-stream message. The full CI run on the pushed fix is what proves the race gone, and is not yet run.

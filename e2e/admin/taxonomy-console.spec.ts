@@ -173,18 +173,6 @@ async function publishMapping(page: Page, determination: 'Compatibilă' | 'Incom
 test('a committed candidate is registered, an adoption scheduled and the mapping published — the log keeps the registration apart from the adoption', async ({
   page,
 }) => {
-  // DIAGNOSTIC (10 Dec 2026), removed once CI's cause is known: CI's click completes and no request leaves. Installed
-  // before the page loads, so nothing runs between the date's fill and the click — a check there let the click through.
-  await page.addInitScript(() => {
-    const seen: string[] = [];
-    (window as unknown as { __adoptionEvents: string[] }).__adoptionEvents = seen;
-    const describe = (target: EventTarget | null) =>
-      target instanceof Element ? `${target.tagName.toLowerCase()}${target.id ? `#${target.id}` : ''}[${(target.textContent ?? '').slice(0, 24)}]` : target === window ? 'window' : 'document';
-    for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'submit', 'focusin', 'focusout']) {
-      document.addEventListener(type, (event) => seen.push(`${Math.round(event.timeStamp)} ${type}> ${describe(event.target)}`), true);
-      window.addEventListener(type, (event) => seen.push(`${Math.round(event.timeStamp)} ${type}< prevented=${event.defaultPrevented}`));
-    }
-  });
   await openTaxonomy(page, OPERATORS.register);
 
   // UC-75: the release's candidate, registered with one press — and registering adopts nothing.
@@ -203,27 +191,13 @@ test('a committed candidate is registered, an adoption scheduled and the mapping
   await adoption.getByRole('combobox', { name: 'Șablonul EFRAG' }).click();
   await page.getByRole('option', { name: '1.3.0', exact: true }).click();
   await adoption.getByLabel('Ziua de la care se adoptă').fill(ADOPTION_DAY);
-  // The api's answer, said by the failure: CI alone has failed this step since 4 Dec 2026 with no refusal on screen and
-  // the schedule unchanged, so what the adoption was answered is the one fact the page could not show.
+  // The api's answer, said by the failure: CI alone failed this step from 4 Dec 2026 to 10 Dec with no refusal on screen
+  // and the schedule unchanged — the click had landed beside the button (`useBoundField`'s `choice` says why).
   const adopted = page.waitForResponse(
     (response) => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/admin/taxonomy/adoption',
-    { timeout: 10_000 },
   );
   await adoption.getByRole('button', { name: 'Adoptați versiunea' }).click();
-  const answer = await adopted.catch(async (error: unknown) => {
-    const state = await page.evaluate(() => ({
-      events: (window as unknown as { __adoptionEvents: string[] }).__adoptionEvents.slice(-60),
-      focused: document.activeElement?.outerHTML.slice(0, 160),
-      fields: [...document.querySelectorAll('section[aria-labelledby="taxonomy-adoption"] select, section[aria-labelledby="taxonomy-adoption"] input')].map(
-        (field) => `${(field as HTMLInputElement).name || field.tagName}=${(field as HTMLInputElement).value}`,
-      ),
-    }));
-    throw new Error(
-      `no adoption request left the page: ${JSON.stringify(state)}\n${await adoption.ariaSnapshot()}\n` +
-        `versions: ${await page.getByRole('region', { name: 'Versiuni înregistrate' }).ariaSnapshot()}`,
-      { cause: error },
-    );
-  });
+  const answer = await adopted;
   expect(answer.ok(), `the adoption was answered ${answer.status()}: ${await answer.text()}`).toBe(true);
   await expect(schedule.getByRole('row').filter({ hasText: ADOPTION_DAY }).filter({ hasText: 'În continuare' })).toHaveCount(1);
 
