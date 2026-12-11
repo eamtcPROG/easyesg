@@ -36,6 +36,8 @@ export const PATCH_REFUSAL = {
   MALFORMED_TEXT: 'malformed_text',
   /** A workbook written from nothing names its sheet with a name Excel would refuse to open (task 118.4). */
   MALFORMED_SHEET_NAME: 'malformed_sheet_name',
+  /** A formatted workbook's formula is empty, starts with `=`, or is longer than the 8,192 characters Excel holds (task 266). */
+  MALFORMED_FORMULA: 'malformed_formula',
 } as const;
 export type PatchRefusal = (typeof PATCH_REFUSAL)[keyof typeof PATCH_REFUSAL];
 

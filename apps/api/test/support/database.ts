@@ -1,4 +1,5 @@
 import { DataSource } from 'typeorm';
+import { FACTOR_SET_CHANGED } from '@api/contracts/latest-factor-set.port';
 import { FACTOR_SET_REPLACED } from '@api/modules/core/calculator/constants/calculator.constants';
 
 /**
@@ -96,12 +97,6 @@ export const databaseNow = async (connection: DataSource): Promise<Date> => {
 };
 
 /**
- * Removes the factor-set replacements a suite's publications announced (task 37.3). A publication over an occupied
- * window, or a revert, now writes a platform `calculator.factor_set_replaced` row on its own transaction, and no worker
- * drains it in an api e2e run — so a suite publishing a factor set owes this in its `afterAll`, or `outbox.e2e-spec.ts`
- * names its rows as strays. **Scoped by the suite's own scope and start**, never a sweep, for `deleteHintsOf`'s reason.
- */
-/**
  * Removes the applicability replacements a suite's publications announced (task 67.8): since a rule set replaced in
  * force writes `disclosure.applicability_replaced`, a suite that publishes one and puts it back leaves two rows no
  * worker drains in an api e2e run. Scoped by the time the suite began, on the database's clock, as the factor set's are.
@@ -116,6 +111,13 @@ export const deleteApplicabilityReplacements = async (input: {
   );
 };
 
+/**
+ * Removes the factor-set events a suite's publications announced (task 37.3, task 266). A publication over an occupied
+ * window, or a revert, writes a platform `calculator.factor_set_replaced` row on its own transaction, and since task 266
+ * every publication, window opened and revert writes `calculator.factor_set_changed` too — and no worker drains either in
+ * an api e2e run, so a suite publishing a factor set owes this in its `afterAll`, or `outbox.e2e-spec.ts` names its rows
+ * as strays. **Scoped by the suite's own scope and start**, never a sweep, for `deleteHintsOf`'s reason.
+ */
 export const deleteFactorSetReplacements = async (input: {
   readonly owner: DataSource;
   readonly scope: string;
@@ -124,8 +126,8 @@ export const deleteFactorSetReplacements = async (input: {
 }): Promise<void> => {
   await input.owner.query(
     `DELETE FROM audit.outbox_event
-      WHERE event_type = $1 AND organization_id IS NULL AND payload->>'scope' = $2 AND occurred_at >= $3`,
-    [FACTOR_SET_REPLACED, input.scope, input.since],
+      WHERE event_type = ANY($1::text[]) AND organization_id IS NULL AND payload->>'scope' = $2 AND occurred_at >= $3`,
+    [[FACTOR_SET_REPLACED, FACTOR_SET_CHANGED], input.scope, input.since],
   );
 };
 

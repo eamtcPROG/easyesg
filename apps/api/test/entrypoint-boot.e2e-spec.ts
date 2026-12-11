@@ -18,6 +18,7 @@ import { OutboxConsumer } from '../src/infrastructure/queue/outbox-consumer';
 import { EXPORT_QUEUE, OUTBOX_QUEUE } from '../src/infrastructure/queue/queue.constants';
 import { DELIVERY_RETRY } from '../src/infrastructure/queue/retries-with';
 import { ScheduleTicker } from '../src/infrastructure/schedule/schedule-ticker.service';
+import { FACTOR_SET_CHANGED } from '../src/contracts/latest-factor-set.port';
 import { FACTOR_SET_REPLACED } from '../src/modules/core/calculator/constants/calculator.constants';
 import { APPLICABILITY_REPLACED } from '../src/modules/core/disclosure/constants/disclosure.constants';
 import { EXPORT_PDF_REQUESTED, EXPORT_XLSX_REQUESTED } from '../src/modules/core/export/constants/export.constants';
@@ -165,6 +166,8 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       PUSH_HINT_EVENT,
       // Task 37.3's factor notice — routed since then, and missing from this list until task 51.2 found it.
       FACTOR_SET_REPLACED,
+      // Task 266: a factor set's schedule changed, and S-32's energy worksheet written again from the latest window.
+      FACTOR_SET_CHANGED,
       // Task 51.2: the day's sweep, and one period's check.
       REPORT_NOTICE_SWEEP,
       REPORT_NOTICE_CHECK,

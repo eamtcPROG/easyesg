@@ -25,6 +25,13 @@ export interface PublishRequest {
    * the seed loader compares payloads instead.
    */
   expectedRevision?: number;
+  /**
+   * Whether the kind's `changed` event is written — always, but for a caller that runs what follows the change itself
+   * before it is done: the seed loader, whose entrypoint keeps the energy worksheet in step after it publishes (task
+   * 266; §12.5.6's task-266 row (a)), so a fresh stack's outbox holds no row a worker would only repeat. A `replaced`
+   * event is written whatever this says: the notices it raises are the worker's alone.
+   */
+  announcesChange?: boolean;
 }
 
 /** A version just put in force: its id, which an audit row can name, and its revision. */
@@ -279,6 +286,7 @@ export class ConfigurationPublisher {
         kind: request.kind,
         replaced: { scope: request.scope, leavingRevision: slot[0].revision, enteringRevision: request.toRevision },
       });
+      await announceChange(runner, { kind: request.kind, scope: request.scope });
     });
   }
 
@@ -346,8 +354,9 @@ async function slotInForce(
 /**
  * The pointer flip, and it is literally that: an UPDATE of `version_id` on the slot, which is what makes revert the same
  * operation in reverse (AD-4, NFR-85). It also means the schedule needs no DELETE grant. The predecessor is retired
- * only after the successor is in force, so there is no instant at which the slot has no published version; and a
- * publication over an occupied window announces the replacement (task 37.3).
+ * only after the successor is in force, so there is no instant at which the slot has no published version; a
+ * publication over an occupied window announces the replacement (task 37.3), and every flip announces the change, an
+ * empty window's included, unless the caller follows it up itself (task 266).
  */
 async function flipSlot(
   runner: QueryRunner,
@@ -358,8 +367,10 @@ async function flipSlot(
     readonly previous: SlotInForce | null;
     readonly versionId: string;
     readonly revision: number;
+    readonly announcesChange: boolean;
   },
 ): Promise<void> {
+  if (input.announcesChange) await announceChange(runner, { kind: input.kind, scope: input.scope });
   if (input.previous !== null) {
     await runner.query(
       `UPDATE config.entry_schedule SET version_id = $4
@@ -411,7 +422,15 @@ async function putInForce(
     ],
   )) as { id: string }[];
 
-  await flipSlot(runner, { kind: entry.kind, scope: entry.scope, validity, previous, versionId: inserted.id, revision });
+  await flipSlot(runner, {
+    kind: entry.kind,
+    scope: entry.scope,
+    validity,
+    previous,
+    versionId: inserted.id,
+    revision,
+    announcesChange: entry.announcesChange ?? true,
+  });
   return { id: inserted.id, revision };
 }
 
@@ -457,6 +476,7 @@ async function promoteReviewed(
     previous,
     versionId: draft.id,
     revision,
+    announcesChange: true,
   });
   return { id: draft.id, revision };
 }
@@ -473,4 +493,15 @@ async function announceReplacement(
   const eventType = ruleFor(change.kind).replaced;
   if (eventType === undefined) return;
   await writeOutboxEvent(runner, { eventType, payload: { ...change.replaced }, organizationId: null });
+}
+
+/**
+ * The kind's change event, where it names one — written for every change of a slot's schedule, on the change's own
+ * transaction, so what follows the kind is told of a publication into an empty window too (task 266). It carries the
+ * scope alone: the handler reads the schedule again rather than trusting a payload to say what is in force.
+ */
+async function announceChange(runner: QueryRunner, change: { readonly kind: string; readonly scope: string }): Promise<void> {
+  const eventType = ruleFor(change.kind).changed;
+  if (eventType === undefined) return;
+  await writeOutboxEvent(runner, { eventType, payload: { scope: change.scope }, organizationId: null });
 }

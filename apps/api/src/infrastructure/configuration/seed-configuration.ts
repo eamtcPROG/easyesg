@@ -171,7 +171,7 @@ export async function seedConfiguration(
       continue;
     }
 
-    const { revision } = await publisher.publish({ ...parsed, payload });
+    const { revision } = await publisher.publish({ ...parsed, payload, announcesChange: false });
     outcomes.push({ ...parsed, published: true, revision });
   }
 
@@ -258,6 +258,8 @@ async function applyWindow({
     payload: window.payload,
     validFrom: window.validFrom ?? null,
     validTo: window.validTo ?? null,
+    // The entrypoint keeps what follows the set in step itself once the loader is done (task 266).
+    announcesChange: false,
   });
   return { ...parsed, published: true, revision, window: label };
 }

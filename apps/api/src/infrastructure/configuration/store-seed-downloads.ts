@@ -39,6 +39,8 @@ export async function storeSeedDownloads(input: {
     const download = readHelpDownload(JSON.parse(readFileSync(resolve(input.seedDirectory, fileName), 'utf8')));
     if (download === null) continue;
     for (const file of Object.values(download.text.byLocale)) {
+      // A block naming no file is the platform's to write and store (task 266) — no committed file stands behind it.
+      if (file.file === null) continue;
       const body = committedDownload({ directory: input.downloadsDirectory, file: file.file });
       if (body === null) throw new Error(`${fileName} names ${file.file}, which config/downloads/ does not hold`);
       if (createHash('sha256').update(body).digest('hex') !== file.sha256) {

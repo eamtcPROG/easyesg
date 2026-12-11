@@ -2415,36 +2415,9 @@
         "converted": "Convertit",
         "emissions": "Emisii"
       },
-      "scopes": {
-        "scope_1": "Domeniul 1 · combustibil ars",
-        "scope_2_location_based": "Domeniul 2 · electricitate cumpărată"
-      },
       "groups": {
         "scope_1": "Combustibil pe care îl ardeți",
         "scope_2_location_based": "Electricitate pe care o cumpărați"
-      },
-      "sources": {
-        "natural_gas": "Gaze naturale",
-        "diesel": "Motorină pentru încălzire sau generatoare",
-        "heating_oil": "Combustibil lichid de încălzire",
-        "residual_fuel_oil": "Păcură",
-        "lpg": "Gaz lichefiat (GPL), în butelii sau rezervor",
-        "coal": "Cărbune",
-        "wood": "Lemne de foc",
-        "diesel_road": "Motorină pentru vehicule",
-        "petrol_road": "Benzină pentru vehicule",
-        "lpg_road": "Gaz lichefiat (GPL) pentru vehicule",
-        "electricity_grid": "Electricitate din rețea"
-      },
-      "unknownSource": "Altă sursă de energie",
-      "units": {
-        "m3": "m³",
-        "l": "litri",
-        "t": "tone",
-        "kg": "kg",
-        "kWh": "kWh",
-        "MWh": "MWh",
-        "tCO2e": "t CO₂e"
       },
       "line": {
         "description": "Denumirea dumneavoastră",

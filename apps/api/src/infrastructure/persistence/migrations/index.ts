@@ -112,6 +112,7 @@ import { MonitorSharedCopy1796342400000 } from './1796342400000-monitor-shared-c
 import { MonitorNotices1796428800000 } from './1796428800000-monitor-notices';
 import { ChangeActingFirm1796515200000 } from './1796515200000-change-acting-firm';
 import { PartitionUpkeep1796601600000 } from './1796601600000-partition-upkeep';
+import { WorkerPublishesDownloads1796688000000 } from './1796688000000-worker-publishes-downloads';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -244,4 +245,5 @@ export const migrations = [
   MonitorNotices1796428800000,
   ChangeActingFirm1796515200000,
   PartitionUpkeep1796601600000,
+  WorkerPublishesDownloads1796688000000,
 ];

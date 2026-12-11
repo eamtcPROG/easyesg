@@ -420,7 +420,36 @@
       "no_sources": "There are no invoice lines to calculate from, so nothing was calculated. Add at least one line from your invoices first.",
       "run_not_found": "That calculation does not exist in this report, so it could not be shown. Refresh the page to load the report’s latest calculation.",
       "override_invalid": "A replacement figure needs the tonnes of CO₂e written as a number and the reason you are replacing the calculated one, so it could not be saved. Enter both, or keep the calculated figure.",
-      "unknown_figure": "That figure is not one the carbon calculator produces, so it cannot be explained or replaced here. Refresh the page and choose Scope 1 or Scope 2."
+      "unknown_figure": "That figure is not one the carbon calculator produces, so it cannot be explained or replaced here. Refresh the page and choose Scope 1 or Scope 2.",
+      "words": {
+        "sources": {
+          "natural_gas": "Natural gas",
+          "diesel": "Diesel for heating or generators",
+          "heating_oil": "Heating oil",
+          "residual_fuel_oil": "Heavy fuel oil",
+          "lpg": "Liquefied gas (LPG), bottled or tank",
+          "coal": "Coal",
+          "wood": "Firewood",
+          "diesel_road": "Diesel for vehicles",
+          "petrol_road": "Petrol for vehicles",
+          "lpg_road": "Liquefied gas (LPG) for vehicles",
+          "electricity_grid": "Electricity from the grid"
+        },
+        "units": {
+          "m3": "m³",
+          "l": "litres",
+          "t": "tonnes",
+          "kg": "kg",
+          "kWh": "kWh",
+          "MWh": "MWh",
+          "tCO2e": "t CO₂e"
+        },
+        "scopes": {
+          "scope_1": "Scope 1 · fuel you burn",
+          "scope_2_location_based": "Scope 2 · electricity you buy"
+        },
+        "other_source": "Other energy source"
+      }
     },
     "validation": {
       "rules_unavailable": "The rules the report is checked against cannot be read right now, so it was not checked and nothing was changed. This is resolved on our side; try again shortly, and contact support if it persists.",
@@ -1264,7 +1293,38 @@
       "search_not_listed": "Nobody searched for these words in this language in the last 30 days, so they cannot be shown to readers. Choose a search from the lists on this page.",
       "search_chips_full": "Readers of this language are already shown five searches, so this one was not added. Remove one before choosing another.",
       "search_chip_taken": "A search with these words is already shown to readers of this language, so it was not added again. If its wording should change, remove the one shown and choose it again.",
-      "search_chip_not_found": "This search is no longer shown to readers — it was removed already. Reload the page to see what is shown now."
+      "search_chip_not_found": "This search is no longer shown to readers — it was removed already. Reload the page to see what is shown now.",
+      "worksheet": {
+        "title": "Energy figures worksheet",
+        "figures_sheet": "Figures",
+        "factors_sheet": "Factors",
+        "guide": "Enter each month's quantity as your invoice gives it, on the row of that source and of the invoice's unit — one row per source. Make a copy for each site, or one for the whole company. The year's total, the energy in MWh and the emissions are calculated for you.",
+        "factor_set": "Emission factors: set {label}, the one the platform’s calculator applies.",
+        "source": "Source",
+        "unit": "Unit",
+        "months": {
+          "jan": "Jan",
+          "feb": "Feb",
+          "mar": "Mar",
+          "apr": "Apr",
+          "may": "May",
+          "jun": "Jun",
+          "jul": "Jul",
+          "aug": "Aug",
+          "sep": "Sep",
+          "oct": "Oct",
+          "nov": "Nov",
+          "dec": "Dec"
+        },
+        "total": "Year total",
+        "energy": "Energy, MWh",
+        "emissions": "Emissions, t CO₂e",
+        "total_energy": "Total energy consumed, MWh",
+        "per_unit": "MWh per unit",
+        "per_mwh": "t CO₂e per MWh",
+        "scope": "Scope",
+        "reference": "Where the factor comes from"
+      }
     },
     "taxonomy": {
       "candidate_not_found": "That version is not among those the release carries and nobody has registered, so it was not registered. Reload the console for the versions available.",

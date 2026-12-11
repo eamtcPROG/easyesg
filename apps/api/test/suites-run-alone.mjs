@@ -52,6 +52,7 @@ export const SUITES_RUN_ALONE = {
   'report-notices': "DDL through deleteNotificationsOf; runs the day's sweep over every open period",
   'report-reminder': 'DDL through deleteNotificationsOf',
   // A configuration publication.
+  'energy-worksheet': 'publishes and reverts a factor set, and publishes the worksheet as the worker',
   'account-setup': 'publishes an identity provider',
   'admin-identity-providers': 'publishes an identity provider',
   'admin-legal-controller': 'publishes the platform operator',

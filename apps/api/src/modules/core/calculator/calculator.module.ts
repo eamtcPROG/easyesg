@@ -3,6 +3,8 @@ import configuration, { APP_MODE } from '@api/config/configuration';
 import { NOTIFICATION_PORT, type NotificationPort } from '@api/contracts/notification.port';
 import { PRESENTATION_PRECISION, type PresentationPrecision } from '@api/contracts/presentation-precision.port';
 import { REPORT_CONTEXTS } from '@api/contracts/report-context.port';
+import { LATEST_FACTOR_SETS } from '@api/contracts/latest-factor-set.port';
+import { LatestFactorSetRepository } from '@api/infrastructure/persistence/core/latest-factor-set.repository';
 import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
 import { CalcReportsRepository } from '@api/infrastructure/persistence/core/calc-reports.repository';
@@ -186,6 +188,8 @@ const workerProviders: Provider[] = [
     ) => new NotifyFactorSetReplaced(users, audience, factorSets, tenantWork, notifications),
   },
   FactorSetReplacedHandler,
+  // Task 266: the latest window's set, which `platform/content` writes S-32's energy worksheet from on a set's change.
+  { provide: LATEST_FACTOR_SETS, useClass: LatestFactorSetRepository },
 ];
 
 @Module({
@@ -202,7 +206,11 @@ const workerProviders: Provider[] = [
     ...(mode === APP_MODE.WORKER ? workerProviders : httpProviders),
   ],
   // The latest run's read since task 43.1 for the preview, and on the worker since task 44.2 for the export's job.
-  // `REPORT_CONTEXTS` on the request tier since task 236, for the support request that names a report.
-  exports: mode === APP_MODE.WORKER ? [FACTOR_SETS, ReadCalcFigures] : [FACTOR_SETS, ReadCalcFigures, REPORT_CONTEXTS],
+  // `REPORT_CONTEXTS` on the request tier since task 236, for the support request that names a report, and
+  // `LATEST_FACTOR_SETS` on the worker since task 266, for the energy worksheet's keeping.
+  exports:
+    mode === APP_MODE.WORKER
+      ? [FACTOR_SETS, ReadCalcFigures, LATEST_FACTOR_SETS]
+      : [FACTOR_SETS, ReadCalcFigures, REPORT_CONTEXTS],
 })
 export class CalculatorModule {}

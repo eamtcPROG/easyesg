@@ -24,11 +24,14 @@ export const OBJECT_READER = Symbol('OBJECT_READER');
 
 /**
  * Whether an object is there (task 234): the seed's, which stores a download's file only where its digest's key holds
- * none yet (`architecture.md` §12.5.6's task-234 row (2)), so a seed run over a stored file sends nothing.
+ * none yet (`architecture.md` §12.5.6's task-234 row (2)), so a seed run over a stored file sends nothing — and since
+ * task 266 the energy worksheet's keeping, which writes each language's file whenever the factor set's schedule moves.
  */
 export interface ObjectPresence {
   has(input: { readonly key: string }): Promise<boolean>;
 }
+
+export const OBJECT_PRESENCE = Symbol('OBJECT_PRESENCE');
 
 /**
  * Deleting a stored object (task 237): a support request's file found infected, not checked, or purged with its

@@ -29,6 +29,15 @@ import { SaveContentDraft } from './use-cases/save-content-draft.use-case';
 import { SubmitContentDraft } from './use-cases/submit-content-draft.use-case';
 import configuration, { APP_MODE } from '@api/config/configuration';
 import { ObjectStorageModule } from '@api/infrastructure/adapters/object-storage/object-storage.module';
+import { EnergyWorksheetModule } from '@api/infrastructure/adapters/workbook/energy-worksheet.module';
+import { HelpDownloadSlotsRepository } from '@api/infrastructure/persistence/platform/help-download-slots.repository';
+import { LATEST_FACTOR_SETS, type LatestFactorSets } from '@api/contracts/latest-factor-set.port';
+import { OBJECT_PRESENCE, OBJECT_STORAGE, type ObjectPresence, type ObjectStorage } from '@api/contracts/object-storage.port';
+import { CalculatorModule } from '@api/modules/core/calculator/calculator.module';
+import { FactorSetChangedHandler } from './consumers/factor-set-changed.handler';
+import { ENERGY_WORKSHEET_WRITER, type EnergyWorksheetWriter } from './interfaces/energy-worksheet-writer.interface';
+import { HELP_DOWNLOAD_SLOTS, type HelpDownloadSlots } from './interfaces/help-download-slots.interface';
+import { KeepWorksheetInStep } from './use-cases/keep-worksheet-in-step.use-case';
 import { LocalizationModule } from '../localization/localization.module';
 import { ContentController } from './controllers/content.controller';
 import { SavedHelpArticlesController } from './controllers/saved-help-articles.controller';
@@ -53,8 +62,9 @@ import { PublishedContentReader } from './services/published-content-reader.serv
  * A-03's editor is `platform/admin`'s (67.5). FR-64's queue is `platform/localization`'s (§6.6): this module reports into
  * it and tells it what is translated. Each kind's publication rule is its reader's (`configuration-kind-rules.ts`).
  *
- * **Request tier only, but for one job.** Nothing on the worker reads FR-61 content; since task 232 the worker purges
- * S-32's searches past their twelve months, the module's one worker half (`searchWorkerProviders`).
+ * **Request tier only, but for two jobs.** Nothing on the worker reads FR-61 content; since task 232 the worker purges
+ * S-32's searches past their twelve months (`searchWorkerProviders`), and since task 266 it writes the energy worksheet
+ * again whenever a factor set's schedule changes (`worksheetWorkerProviders`).
  */
 const { mode } = configuration();
 
@@ -121,13 +131,45 @@ const searchWorkerProviders: Provider[] = [
   HelpSearchPurgeHandler,
 ];
 
+/**
+ * S-32's energy worksheet kept computing with the latest factor set (task 266; §12.5.6's task-266 row (2), (a)) — on a
+ * factor set's change, the module's second worker half: the latest window's set through `CalculatorModule`'s
+ * `LATEST_FACTOR_SETS`, the file through `EnergyWorksheetModule`'s writer, its bytes into object storage under their
+ * digest, and the slot published against the revision read. The seed's entrypoint builds the same use case by hand.
+ */
+const worksheetWorkerProviders: Provider[] = [
+  { provide: HELP_DOWNLOAD_SLOTS, useClass: HelpDownloadSlotsRepository },
+  {
+    provide: KeepWorksheetInStep,
+    inject: [LATEST_FACTOR_SETS, ENERGY_WORKSHEET_WRITER, OBJECT_STORAGE, OBJECT_PRESENCE, HELP_DOWNLOAD_SLOTS],
+    useFactory: (
+      factorSets: LatestFactorSets,
+      writer: EnergyWorksheetWriter,
+      storage: ObjectStorage,
+      presence: ObjectPresence,
+      slots: HelpDownloadSlots,
+    ) =>
+      new KeepWorksheetInStep(
+        factorSets,
+        writer,
+        { put: (input) => storage.put(input), has: (input) => presence.has(input) },
+        slots,
+      ),
+  },
+  FactorSetChangedHandler,
+];
+
 @Module({
-  // Object storage for the downloads' files (task 234), read back on the request tier as the export's re-download is.
-  imports: [LocalizationModule, ObjectStorageModule],
+  // Object storage for the downloads' files (task 234), read back on the request tier as the export's re-download is,
+  // and written on the worker with the energy worksheet's, which the calculator's latest set is read for (task 266).
+  imports:
+    mode === APP_MODE.WORKER
+      ? [LocalizationModule, ObjectStorageModule, CalculatorModule, EnergyWorksheetModule]
+      : [LocalizationModule, ObjectStorageModule],
   controllers: mode === APP_MODE.WORKER ? [] : [ContentController, SavedHelpArticlesController],
   providers:
     mode === APP_MODE.WORKER
-      ? searchWorkerProviders
+      ? [...searchWorkerProviders, ...worksheetWorkerProviders]
       : [
           PublishedContentReader,
           ContentService,

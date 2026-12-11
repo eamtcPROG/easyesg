@@ -1,6 +1,7 @@
 import { ADOPTION_METRIC_THRESHOLDS_KIND } from '@api/modules/platform/metering/constants/adoption-metrics.constants';
 import { metricThresholdsRefusal } from '@api/modules/platform/metering/domain/metric-thresholds';
 import { EMISSION_FACTOR_SET_CONFIG_KIND, FACTOR_SET_REPLACED } from '@api/modules/core/calculator/constants/calculator.constants';
+import { FACTOR_SET_CHANGED } from '@api/contracts/latest-factor-set.port';
 import { factorSetRefusal } from '@api/modules/core/calculator/domain/factor-set-publication';
 import {
   APPLICABILITY_REPLACED,
@@ -53,14 +54,19 @@ import { readLocaleRegistration } from '@easyesg/i18n';
  * - **`replaced`** names the outbox event written, on the publication's own transaction (P-8), when the revision in
  *   force for a slot changes — a publication over an occupied window, or a revert. A publication into an empty window
  *   replaces nothing and announces nothing.
+ * - **`changed`** names the outbox event written, on the same transaction, whenever a slot's schedule changes at all —
+ *   a publication into an empty window or over an occupied one, a reviewed set, a window opened, a revert (task 266;
+ *   §12.5.6's task-266 row (a)). Its payload is the scope alone: what follows the kind reads the schedule again.
  */
 export interface ConfigurationKindRule {
   readonly refusal?: (payload: unknown) => string | null;
   readonly replaced?: string;
+  readonly changed?: string;
 }
 
 const RULES: Readonly<Record<string, ConfigurationKindRule>> = {
-  [EMISSION_FACTOR_SET_CONFIG_KIND]: { refusal: factorSetRefusal, replaced: FACTOR_SET_REPLACED },
+  // A set that moves the latest window moves the energy worksheet S-32 offers, which the worker writes again (task 266).
+  [EMISSION_FACTOR_SET_CONFIG_KIND]: { refusal: factorSetRefusal, replaced: FACTOR_SET_REPLACED, changed: FACTOR_SET_CHANGED },
   // A rule the wizard would drop is refused where the operator publishing it can correct it, and a change in force is
   // announced, so the worker can tell the organizations whose open reports it obliges (task 67.8; FR-166).
   [DISCLOSURE_APPLICABILITY_CONFIG_KIND]: { refusal: applicabilityRefusal, replaced: APPLICABILITY_REPLACED },

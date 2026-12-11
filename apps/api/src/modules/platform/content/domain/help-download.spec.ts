@@ -1,4 +1,4 @@
-import { helpDownloadRefusal, readHelpDownload } from './help-download';
+import { helpDownloadRefusal, readHelpDownload, sameHelpDownload } from './help-download';
 
 const SHA = 'a'.repeat(64);
 
@@ -85,5 +85,35 @@ describe('a download, read', () => {
       digestOf: ({ file }) => (file === 'checklist.ru.pdf' ? 'b'.repeat(64) : SHA),
     });
     expect(refusal).toContain('ru file');
+  });
+
+  it('reads a file the platform writes and stores itself, naming none, and judges it by the reader alone', () => {
+    const stored = (locale: string) => ({ title: `Worksheet ${locale}`, format: 'xlsx', sha256: SHA, bytes: 9000 });
+    const payload = download({ locales: { ro: stored('ro'), en: stored('en'), ru: stored('ru') } });
+    expect(readHelpDownload(payload)?.text.byLocale.ro?.file).toBeNull();
+    // `digestOf` answering nothing would refuse a committed file; a block naming none is never asked about.
+    expect(helpDownloadRefusal({ payload, digestOf: () => null })).toBeNull();
+  });
+});
+
+describe('two downloads, compared', () => {
+  const read = (overrides: Record<string, unknown> = {}) => {
+    const value = readHelpDownload(download(overrides));
+    if (value === null) throw new Error('the fixture is not a download');
+    return value;
+  };
+
+  it('are the same where every language says the same', () => {
+    expect(sameHelpDownload({ held: read(), written: read() })).toBe(true);
+  });
+
+  it.each([
+    ['another order', { order: 2 }],
+    ['another digest in one language', { locales: { ro: pdf('ro'), en: { ...pdf('en'), sha256: 'b'.repeat(64) }, ru: pdf('ru') } }],
+    ['another size', { locales: { ro: pdf('ro'), en: pdf('en'), ru: { ...pdf('ru'), bytes: 1201 } } }],
+    ['another title', { locales: { ro: { ...pdf('ro'), title: 'Other' }, en: pdf('en'), ru: pdf('ru') } }],
+    ['another file', { locales: { ro: { ...pdf('ro'), file: 'other.ro.pdf' }, en: pdf('en'), ru: pdf('ru') } }],
+  ])('differ with %s', (_case, overrides) => {
+    expect(sameHelpDownload({ held: read(), written: read(overrides) })).toBe(false);
   });
 });

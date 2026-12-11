@@ -34,3 +34,26 @@ export const helpDownloadObjectKey = (input: { readonly sha256: string }): strin
 
 /** How long a browser or a cache may keep a file before asking again (row (3)) — the same bytes for everyone. */
 export const HELP_DOWNLOAD_CACHE_CONTROL = 'public, max-age=300';
+
+/**
+ * The energy worksheet's slot and the set it follows (task 266; `architecture.md` §12.5.6's task-266 row (1), (d)): the
+ * one download the platform writes itself, third among the three, from Moldova's factor set — the only set the seed
+ * carries and the one S-09 computes with for a Moldovan organization.
+ */
+export const ENERGY_WORKSHEET = {
+  KEY: 'energy-worksheet',
+  ORDER: 3,
+  COUNTRY: 'md',
+} as const;
+
+/** What one keeping of the worksheet came to — a closed vocabulary, logged by the seed and the worker. */
+export const WORKSHEET_KEEPING = {
+  /** The country has no readable set, so nothing was written; the slot keeps what it held. */
+  NO_FACTOR_SET: 'no_factor_set',
+  /** The set writes the files the slot already names, so nothing was published. */
+  UNCHANGED: 'unchanged',
+  /** The files were stored and the slot moved to a revision naming them. */
+  PUBLISHED: 'published',
+} as const;
+
+export type WorksheetKeeping = (typeof WORKSHEET_KEEPING)[keyof typeof WORKSHEET_KEEPING];

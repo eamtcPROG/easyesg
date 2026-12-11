@@ -229,13 +229,25 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   reply language, Reply-To the mailbox in force at the send. Both mails read one parameter set, `supportMailParams`, so
   what support reads and what the sender reads cannot differ. **Since task 237 a member's files** (§12.5.6's task-237 row): `POST /support/requests` reads multipart too (`FilesInterceptor`, memory storage, five files and 20 MB), judges each file by `@easyesg/validation`'s `support-attachment.ts`, stores it under `support-attachments/<uuid>` **before** recording — removing it again where the recording is refused or throws — and records `identity.support_attachment` *pending*, writing `support.attachments_received` in place of the two mails' events. The worker's `ScanSupportAttachmentsHandler` asks `MALWARE_SCANNER` (clamd over INSTREAM, `infrastructure/adapters/malware-scanner/`) for each file, writes a verdict only over *pending*, deletes every file not clean on every attempt, marks what is still unjudged on the last attempt *unchecked*, and then writes both mails' events once (`writeOutboxEventOnce`). Support's mail links each clean file by a seven-day HMAC token (`ATTACHMENT_LINKS`, `ATTACHMENT_SIGNING_KEY` — **both modes refuse to start without it**), sent through `secretParams`, which `NOTIFICATION_DELIVERY` sends and never records; `GET /support/attachments/{token}` — `@Public()`'s fifth kind, a signed link — streams it or answers 404 for anything else. **The worker needs `SCANNER_HOST`/`SCANNER_PORT` and the HTTP tier now `OBJECT_STORAGE_*` too**; the test stack's scanner loads the EICAR signature alone, so `test/support-attachments.e2e-spec.ts` builds EICAR at runtime rather than committing it. **Since task 239 a request has a status** (§12.5.6's task-239 row): `open`, `answered` or `closed` on `identity.support_request`, with `status_changed_at` and `first_answered_at` — the latter write-once by `identity.keep_first_answer`, and the three the only columns `esg_app` may update. A-22's two routes are the realm's, `AdminSupportRequestsController` calling `SupportRequestConsoleService`, which the module exports: `GET /admin/support-requests` (paged, `?status`) and `POST /admin/support-requests/{id}/status`, audited as `admin.support_request.marked`, under `support_requests.manage`, the support role's — a mark to the status held is 409 and the mark runs `SELECT … FOR UPDATE` first. `GET /account/support-requests`, `@RequiresAccount()`, lists the account's own, newest first, fifty with the total, each titled by `domain/request-title.ts`; and `GET /support/channel` serves `medianReplyWorkingMinutes`, `domain/median-reply.ts` over `domain/working-minutes.ts` — the promise's calendar counted between two instants — for requests first answered since Chișinău's 29th day back, `null` below five. **A suite that marks a request owns the median's window**: `test/support-request-status.e2e-spec.ts` backdates its requests as the owner in one statement each, since a second write to `first_answered_at` is refused.
 - **The help centre's downloads** (`platform/content`; task 234): the `help_download` artefact — not one of A-03's
-  kinds, so the seed is its one publisher — per locale a title, a format, a PDF's pages and a committed file in
-  `config/downloads/` by name and digest, read whole or not at all and refused at publication where the file's digest
-  differs (`domain/help-download.ts`). `config:seed` stores each file under `help-downloads/<sha256>` first, so it now
-  needs `OBJECT_STORAGE_*` (`store-seed-downloads.ts`, `ObjectPresence`'s HEAD). `GET /content/help/downloads?locale=`
-  lists them and `GET /content/help/downloads/{key}/file?locale=` streams one unenveloped, `@Public()`'s fourth kind,
-  its digest checked at the read and its `ETag` (§12.5.6's task-234 row). `tools/write-help-downloads.mjs` writes the
-  files and their artefacts; `help-downloads.artefact.spec.ts` holds the worksheet to the latest factor set.
+  kinds — per locale a title, a format, a PDF's pages and a committed file in `config/downloads/` by name and digest,
+  read whole or not at all and refused at publication where the file's digest differs (`domain/help-download.ts`).
+  `config:seed` stores each file under `help-downloads/<sha256>` first, so it now needs `OBJECT_STORAGE_*`
+  (`store-seed-downloads.ts`, `ObjectPresence`'s HEAD). `GET /content/help/downloads?locale=` lists them and
+  `GET /content/help/downloads/{key}/file?locale=` streams one unenveloped, `@Public()`'s fourth kind, its digest
+  checked at the read and its `ETag` (§12.5.6's task-234 row). `tools/write-help-downloads.mjs` writes the two PDFs and
+  their artefacts. **The energy worksheet is derived since task 266** (§12.5.6's task-266 row): `KeepWorksheetInStep`
+  writes it in each language from the latest window of Moldova's set (`LATEST_FACTOR_SETS`, the calculator's, read from
+  `config.entry_*`), stores each file by digest and publishes the slot — its blocks naming no `file` — against the
+  revision read, only where the payload differs. `config:seed` runs it after the loader, whose own publications pass
+  `announcesChange: false`; the worker runs it from `FactorSetChangedHandler` on `calculator.factor_set_changed`, which
+  the publisher writes for every publication, window opened and revert of a factor set (a kind rule's `changed`).
+  **So a suite publishing a factor set leaves that row too**, which `deleteFactorSetReplacements` takes. **`esg_worker`
+  may write the configuration store since, and a trigger refuses any kind but `help_download`** — another kind the
+  worker must publish is a migration and a decision, never a grant. Its words are `platform.content.worksheet` and the
+  shared `core.calculator.words`, read from the committed catalogues (`energy-worksheet-words.ts`), and the file is
+  `@easyesg/xlsx-patch`'s `writeFormattedWorkbook`, the same set writing the same bytes.
+  `test/energy-worksheet.e2e-spec.ts` is the worker by hand: it publishes on A-05, hands the outbox row to the handler
+  over `esg_worker`, downloads, and reverts.
 - **Help that knows the work** (task 235; §12.5.6's task-235 row): `identity.saved_help_article`, an account's saved
   articles with no organization and no row security, deleted with the account by the key's cascade; `GET`, `PUT` and
   `DELETE /account/saved-articles` under `@RequiresAccount()` (`platform/content`'s `SavedHelpArticles`), listing only

@@ -40242,3 +40242,82 @@ bundles — the notification panel's, A-22's and A-23's asking for radios, the a
 finding nothing. The server's only `⨯` lines were the abandoned-stream message, 32 of them sharing one digest, which
 `apps/web/CLAUDE.md` says is not a finding. The specimen was looked at in the sheet itself. Skipped, by the close table:
 no api suite, since nothing under `apps/api` or a package it reads changed.
+
+## The energy worksheet follows a factor-set publication · 2026-12-11
+
+Task 266, appended at Stage 4's close, which found that S-32's worksheet followed a factor set only when a release
+shipped one. **Two questions before any code, and a third met in the work, each answered by the project owner with the
+recommended option**, all written into `architecture.md` §12.5.6's new task-266 row, which amends the task-234 row
+(1), (2), (6) and closes its (7):
+
+- **Which set** — *the latest window* of Moldova's set, the schedule's row that starts last, rather than the set in
+  force today, which moves by the calendar, needs a nightly job and finds nothing between one window's end and the next
+  publication (row (1)).
+- **Derived, not committed** — the three committed worksheets and `help-download.energy-worksheet.json` leave `config/`,
+  and one use case writes the file wherever it is wanted; rather than keep the committed files and have the worker
+  publish as the person who published the set, which needs two writers of identical bytes and records a publication
+  nobody made (row (2)).
+- **The worker's write** (row (f)), met while wiring the handler: `esg_worker` held `SELECT` on the configuration store
+  and nothing more, so the job as first built could not publish its slot — no gate before the e2e suite could have said
+  so. It is granted `INSERT`/`UPDATE` on `config.entry_version` and `config.entry_schedule` and `UPDATE` on
+  `config.store_version`, and a trigger refuses any row it writes whose kind is not `help_download`, `42501`.
+
+**The shape.** `KeepWorksheetInStep` (`platform/content`) reads the latest window through `LATEST_FACTOR_SETS` — a
+port in `contracts/`, provided by `core/calculator` over its own payload reader, reading `config.entry_*` rather than the
+replica's cache — writes each language through `ENERGY_WORKSHEET_WRITER`, stores each file under its digest where none
+is held, and publishes `help_download`/`energy-worksheet` through `HELP_DOWNLOAD_SLOTS` against the revision it read, only
+where `sameHelpDownload` says the payload moved. `config:seed` runs it after the loader; the worker runs it from
+`FactorSetChangedHandler`. **The event is new** (row (a)): `calculator.factor_set_replaced` is written only where a
+revision in force is replaced, and the seeded schedule has no open window — `[,2027-01-01)` — so A-05's first 2027 set
+is a publication into an empty slot that announced nothing. A kind's rule gains `changed`, which the publisher writes for
+every publication, reviewed set, window opened and revert; **the seed's own publications pass `announcesChange: false`**,
+since it keeps the worksheet itself and a row no worker drains would be a stray in every api suite's outbox
+(`outbox.e2e-spec.ts`). The words moved to `packages/i18n` — the sheet's own under `platform.content.worksheet`, the
+sources', units' and scopes' under the shared `core.calculator.words`, which `apps/web` now reads as `calculatorWords` in
+place of its own copies — read from the committed catalogues, since the seed starts no ICU engine. The file is
+`@easyesg/xlsx-patch`'s new `writeFormattedWorkbook`, the layout `tools/write-help-downloads.mjs` drew, ported; the
+patcher still writes no formula. The tool now writes the two PDFs alone, and the release checklist's third item went.
+
+**Found in passing**: the root `CLAUDE.md`'s row for `archived_tasks.md` read *236 numbers, 349 rows* against the
+archive's 237 and 350 — a count `docs:check` does not guard, one close behind; corrected with this close's move.
+
+**Searched for the shape**: every reader of the committed worksheet — the tool, `help-downloads.artefact.spec.ts`,
+`test/help-downloads.e2e-spec.ts`, the two READMEs, the release checklist and both `CLAUDE.md`s — each changed; every
+suite publishing an `emission_factor_set` — `calculator`, `factor-set-notice` and `factor-sets`, all through
+`deleteFactorSetReplacements`, which now takes the `changed` rows too; and every reader of the web's
+`organization.calculator.{sources,units,scopes}`, which was `use-calculator-words.ts` alone.
+
+**Read against the skills**: `nestjs-best-practices` — `di-use-interfaces-tokens` (three ports, each a symbol beside its
+interface), `arch-avoid-circular-deps` (the content module imports `CalculatorModule` on the worker only; nothing under
+the calculator's imports reaches content, and the worker's boot proves the graph), `error-handle-async-errors` (a refused
+publication throws for the job's retry rather than being swallowed); `nestjs-data` — the slot's check-then-write is the
+publisher's locked revision check in one transaction, object storage is written outside any, and a factor stays a
+decimal string from the payload to the cell. `one-idea-per-file` — the words, the writer, the two repositories, the
+handler and the use case are a file each; `help-download.constants.ts` holds the worksheet's constants beside the
+kind's, a vocabulary whole. `error-throw-http-exceptions` declined, as always: nothing here is HTTP.
+
+**The words moved, not rewritten**: S-09's sources, units, scopes and its unworded-source name, read from the
+committed `apps/web` catalogues before the move, equal `core.calculator.words` key for key in all three locales, so the
+screen's wording did not change.
+
+**Measured to bite**: the writer spec's wording case first asserted a unit's word differs from its code, which `kg`
+legitimately does not in English and Romanian; it asserts the catalogue holds the key instead. **The trigger**, in
+rolled-back transactions on the test stack as its superuser: as `esg_worker`, an `emission_factor_set` version is refused
+by the trigger and a `help_download` admitted; with the trigger dropped the same factor set is admitted, so the grant
+alone would let the worker publish one; and `esg_app`'s is admitted, the trigger leaving it alone. The e2e suite's last
+case is that refusal through `ConfigurationPublisher` as the worker, with no row left.
+
+**Verified**, by the close table's `apps/api` row with `pnpm e2e:worker` for the consumer and `pnpm migrations:check`
+for the migration, and the `packages/*` row's dependents — one at a time, the dev servers stopped:
+`@easyesg/xlsx-patch`'s suite (13 files, 107 tests) and `@easyesg/i18n`'s (11 files, 186 tests) with their typechecks;
+the api's unit suite (481 suites, 3,789 tests) and typecheck; `pnpm migrations:check`, both stacks, 89 invariant cases;
+`test/energy-worksheet.e2e-spec.ts` alone (4 cases; the seed printing `energy worksheet: published, revision 2` on the
+fresh stack, then `unchanged` on the next run); `pnpm e2e` (116 files, 3,229 tests, nothing printed an unhandled
+rejection or a dependency warning); `pnpm e2e:worker` (36 cases, the new handler registered); `@easyesg/web`'s suite (305
+files, 2,721 tests) and typecheck; `@easyesg/admin`'s (69 files, 524 tests) and typecheck; `pnpm routes:check`;
+`pnpm boundaries`; `pnpm lint`; `pnpm docs:check`, its seed count and the archive's moved; `pnpm openapi:check`, which
+no DTO or controller change required; and `pnpm e2e:web --project identity --project expansion --project admin`,
+462 journeys over its two passes against the built bundles, the server's only `⨯` lines the abandoned-stream message,
+36 of them sharing one digest, which `apps/web/CLAUDE.md` says is not a finding. Skipped, by the close table: nothing it
+names. `vercel-react-best-practices` was not opened: no `.tsx` changed, and the one hook that did reads a second
+namespace and builds the same records it built.

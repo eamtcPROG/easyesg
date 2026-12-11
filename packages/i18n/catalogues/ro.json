@@ -420,7 +420,36 @@
       "no_sources": "Nu există linii de factură din care să se calculeze, așa că nu s-a calculat nimic. Adăugați mai întâi cel puțin o linie de pe facturile dvs.",
       "run_not_found": "Calculul indicat nu există în acest raport, așa că nu a putut fi afișat. Reîmprospătați pagina pentru a încărca cel mai recent calcul al raportului.",
       "override_invalid": "O cifră de înlocuire are nevoie de tonele de CO₂e scrise ca număr și de motivul pentru care înlocuiți cifra calculată, așa că nu a putut fi salvată. Introduceți-le pe amândouă sau păstrați cifra calculată.",
-      "unknown_figure": "Cifra indicată nu este una pe care o produce calculatorul de carbon, așa că nu poate fi explicată sau înlocuită aici. Reîmprospătați pagina și alegeți domeniul de aplicare 1 sau 2."
+      "unknown_figure": "Cifra indicată nu este una pe care o produce calculatorul de carbon, așa că nu poate fi explicată sau înlocuită aici. Reîmprospătați pagina și alegeți domeniul de aplicare 1 sau 2.",
+      "words": {
+        "sources": {
+          "natural_gas": "Gaze naturale",
+          "diesel": "Motorină pentru încălzire sau generatoare",
+          "heating_oil": "Combustibil lichid de încălzire",
+          "residual_fuel_oil": "Păcură",
+          "lpg": "Gaz lichefiat (GPL), în butelii sau rezervor",
+          "coal": "Cărbune",
+          "wood": "Lemne de foc",
+          "diesel_road": "Motorină pentru vehicule",
+          "petrol_road": "Benzină pentru vehicule",
+          "lpg_road": "Gaz lichefiat (GPL) pentru vehicule",
+          "electricity_grid": "Electricitate din rețea"
+        },
+        "units": {
+          "m3": "m³",
+          "l": "litri",
+          "t": "tone",
+          "kg": "kg",
+          "kWh": "kWh",
+          "MWh": "MWh",
+          "tCO2e": "t CO₂e"
+        },
+        "scopes": {
+          "scope_1": "Domeniul 1 · combustibil ars",
+          "scope_2_location_based": "Domeniul 2 · electricitate cumpărată"
+        },
+        "other_source": "Altă sursă de energie"
+      }
     },
     "validation": {
       "rules_unavailable": "Regulile după care este verificat raportul nu pot fi citite în acest moment, așa că raportul nu a fost verificat și nimic nu s-a modificat. Problema se rezolvă de partea noastră; încercați din nou peste puțin timp și contactați echipa de asistență dacă persistă.",
@@ -1264,7 +1293,38 @@
       "search_not_listed": "Nimeni nu a căutat aceste cuvinte în această limbă în ultimele 30 de zile, așa că nu pot fi arătate cititorilor. Alegeți o căutare din listele de pe această pagină.",
       "search_chips_full": "Cititorilor acestei limbi li se arată deja cinci căutări, așa că aceasta nu a fost adăugată. Eliminați una înainte de a alege alta.",
       "search_chip_taken": "O căutare cu aceste cuvinte este deja arătată cititorilor acestei limbi, așa că nu a fost adăugată din nou. Dacă formularea trebuie schimbată, eliminați-o pe cea arătată și alegeți-o din nou.",
-      "search_chip_not_found": "Această căutare nu mai este arătată cititorilor — a fost deja eliminată. Reîncărcați pagina ca să vedeți ce se arată acum."
+      "search_chip_not_found": "Această căutare nu mai este arătată cititorilor — a fost deja eliminată. Reîncărcați pagina ca să vedeți ce se arată acum.",
+      "worksheet": {
+        "title": "Foaia de lucru pentru consumul de energie",
+        "figures_sheet": "Consum",
+        "factors_sheet": "Factori",
+        "guide": "Introduceți cantitatea din fiecare lună, așa cum apare pe factură, pe rândul sursei și al unității de pe factură — un singur rând pentru fiecare sursă. Faceți o copie pentru fiecare locație sau una pentru întreaga companie. Totalul anului, energia în MWh și emisiile se calculează singure.",
+        "factor_set": "Factori de emisie: setul {label}, cel pe care îl aplică și calculatorul platformei.",
+        "source": "Sursa",
+        "unit": "Unitatea",
+        "months": {
+          "jan": "Ian",
+          "feb": "Feb",
+          "mar": "Mar",
+          "apr": "Apr",
+          "may": "Mai",
+          "jun": "Iun",
+          "jul": "Iul",
+          "aug": "Aug",
+          "sep": "Sep",
+          "oct": "Oct",
+          "nov": "Noi",
+          "dec": "Dec"
+        },
+        "total": "Total an",
+        "energy": "Energie, MWh",
+        "emissions": "Emisii, t CO₂e",
+        "total_energy": "Energie consumată în total, MWh",
+        "per_unit": "MWh pe unitate",
+        "per_mwh": "t CO₂e pe MWh",
+        "scope": "Domeniul",
+        "reference": "Sursa factorului"
+      }
     },
     "taxonomy": {
       "candidate_not_found": "Versiunea aceasta nu se află printre cele livrate și neînregistrate, așa că nu a fost înregistrată. Reîncărcați consola pentru lista versiunilor disponibile.",

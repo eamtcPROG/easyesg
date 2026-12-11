@@ -2415,36 +2415,9 @@
         "converted": "Converted",
         "emissions": "Emissions"
       },
-      "scopes": {
-        "scope_1": "Scope 1 · fuel you burn",
-        "scope_2_location_based": "Scope 2 · electricity you buy"
-      },
       "groups": {
         "scope_1": "Fuel you burn",
         "scope_2_location_based": "Electricity you buy"
-      },
-      "sources": {
-        "natural_gas": "Natural gas",
-        "diesel": "Diesel for heating or generators",
-        "heating_oil": "Heating oil",
-        "residual_fuel_oil": "Heavy fuel oil",
-        "lpg": "Liquefied gas (LPG), bottled or tank",
-        "coal": "Coal",
-        "wood": "Firewood",
-        "diesel_road": "Diesel for vehicles",
-        "petrol_road": "Petrol for vehicles",
-        "lpg_road": "Liquefied gas (LPG) for vehicles",
-        "electricity_grid": "Electricity from the grid"
-      },
-      "unknownSource": "Other energy source",
-      "units": {
-        "m3": "m³",
-        "l": "litres",
-        "t": "tonnes",
-        "kg": "kg",
-        "kWh": "kWh",
-        "MWh": "MWh",
-        "tCO2e": "t CO₂e"
       },
       "line": {
         "description": "Your name for it",

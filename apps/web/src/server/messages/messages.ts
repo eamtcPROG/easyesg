@@ -62,6 +62,11 @@ import sharedRu from '@easyesg/i18n/catalogues/ru.json';
  * **And `clientBoard`** (task 118.3): S-42's seven columns, its sheet and the roll-up's three states, as the board's
  * Excel export words them — the shared catalogue's `core.advisor.board`. The screen and the workbook carry the same
  * columns (FR-201), so one wording heads both.
+ *
+ * **And `calculatorWords`** (task 266; §12.5.6's task-266 row (d)): what the factor set's sources, their units and the
+ * scopes they count toward are called — the shared catalogue's `core.calculator.words`, since the energy worksheet S-32
+ * offers is written on the api, from the set in force, under the same names S-09 lists the lines by. They moved out of
+ * this app's `organization.calculator`, where S-09 named them alone.
  */
 const CATALOGUES: Readonly<Record<Locale, MessageCatalogue>> = {
   ro: {
@@ -71,6 +76,7 @@ const CATALOGUES: Readonly<Record<Locale, MessageCatalogue>> = {
     reportModules: sharedRo.core.export.document.modules,
     derivationInputNames: sharedRo.core.export.document.inputs,
     clientBoard: sharedRo.core.advisor.board,
+    calculatorWords: sharedRo.core.calculator.words,
   },
   en: {
     ...en,
@@ -79,6 +85,7 @@ const CATALOGUES: Readonly<Record<Locale, MessageCatalogue>> = {
     reportModules: sharedEn.core.export.document.modules,
     derivationInputNames: sharedEn.core.export.document.inputs,
     clientBoard: sharedEn.core.advisor.board,
+    calculatorWords: sharedEn.core.calculator.words,
   },
   ru: {
     ...ru,
@@ -87,6 +94,7 @@ const CATALOGUES: Readonly<Record<Locale, MessageCatalogue>> = {
     reportModules: sharedRu.core.export.document.modules,
     derivationInputNames: sharedRu.core.export.document.inputs,
     clientBoard: sharedRu.core.advisor.board,
+    calculatorWords: sharedRu.core.calculator.words,
   },
 };
 

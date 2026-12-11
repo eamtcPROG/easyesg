@@ -16,7 +16,8 @@ import { configureHttpApp } from '../src/main.http';
  * digest; a key not in force refused; and **an object changed under its key refused rather than handed out**.
  *
  * **What it needs and does not create**: the three downloads `pretest:e2e`'s `config:seed` publishes and the files it
- * stores in the test stack's object storage before publishing them. **What it leaves**: nothing — the one object it
+ * stores in the test stack's object storage before publishing them — the worksheet written by the seed from the factor
+ * set since task 266. **What it leaves**: nothing — the one object it
  * overwrites it puts back.
  */
 describe('help downloads (task 234)', () => {
@@ -75,7 +76,11 @@ describe('help downloads (task 234)', () => {
     const response = await bytes(http().get('/api/v1/content/help/downloads/energy-worksheet/file?locale=ru')).expect(200);
     expect(response.headers['content-type']).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     expect(response.headers['content-disposition']).toMatch(/^attachment; filename="energy-worksheet\.xlsx"; filename\*=UTF-8''/u);
-    expect(Buffer.compare(response.body as Buffer, committed(artefact('energy-worksheet').locales.ru.file))).toBe(0);
+    // Written by the platform from the factor set in the store since task 266, so no committed file to compare: the
+    // bytes are the ones the slot names by digest, and a zip.
+    const body = response.body as Buffer;
+    expect(response.headers.etag).toBe(`"${createHash('sha256').update(body).digest('hex')}"`);
+    expect(body.subarray(0, 2).toString('latin1')).toBe('PK');
   });
 
   it('refuses a key not in force as not found, and a language the platform does not publish in', async () => {
