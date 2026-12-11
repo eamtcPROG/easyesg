@@ -66,11 +66,11 @@ test('an operator marks a request answered, and finds it under that status', asy
   await expect(row).toContainText('Cu răspuns');
 
   // The filter is the address's, and the answered request is under it.
-  const filter = page.getByRole('group', { name: 'Arătați cererile după stare' });
-  await filter.getByRole('button', { name: 'Cu răspuns' }).click();
+  const filter = page.getByRole('radiogroup', { name: 'Arătați cererile după stare' });
+  await filter.getByRole('radio', { name: 'Cu răspuns' }).check();
   await expect(page).toHaveURL(/[?&]status=answered(&|$)/u);
   await expect(page.getByRole('row', { name: new RegExp(reference) })).toBeVisible();
-  await filter.getByRole('button', { name: 'La suport' }).click();
+  await filter.getByRole('radio', { name: 'La suport' }).check();
   await expect(page).toHaveURL(/[?&]status=open(&|$)/u);
   await expect(page.getByRole('row', { name: new RegExp(reference) })).toHaveCount(0);
 });

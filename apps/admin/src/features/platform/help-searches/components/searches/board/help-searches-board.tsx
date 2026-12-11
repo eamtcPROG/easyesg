@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ADMIN_PERMISSION, type HelpSearchConsole } from '@easyesg/contracts';
 import { LOCALES } from '@easyesg/i18n';
-import { BUTTON_VARIANT, Button } from '@easyesg/ui';
+import { SegmentedControl } from '@easyesg/ui';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { adminSessionQuery } from '~/realm/queries/session';
@@ -13,11 +13,11 @@ import { UnansweredSearches } from '../lists/unanswered-searches';
 import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
 
 /**
- * A-23's board, ready (task 232; `design_spec.md` §5.2 A-23): the header with the window and the help language, the
- * searches S-32 shows, then the frequent and the unanswered searches of the last thirty days. **Choosing and removing are
- * drawn only for an operator whose roles may publish content** (the task-232 row (4)) — presentation; the api judges every
- * write. The words a search is listed under are folded, as recorded; what a chip reads is the operator's to write, in the
- * dialogue a row's *Show to readers* opens.
+ * A-23's board, ready (task 232; `design_spec.md` §5.2 A-23): the header with the window and the help language —
+ * `packages/ui`'s segmented control since task 265 — the searches S-32 shows, then the frequent and the unanswered
+ * searches of the last thirty days. **Choosing and removing are drawn only for an operator whose roles may publish
+ * content** (the task-232 row (4)) — presentation; the api judges every write. The words a search is listed under are
+ * folded, as recorded; what a chip reads is the operator's to write, in the dialogue a row's *Show to readers* opens.
  */
 export function HelpSearchesBoard({
   searches,
@@ -45,19 +45,12 @@ export function HelpSearchesBoard({
           <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
           <p className="t-caption text-[var(--text-muted)]">{t('window', { from: searches.from, to: searches.to })}</p>
         </div>
-        <div role="group" aria-label={t('language')} className="flex flex-wrap gap-[var(--space-2)]">
-          {LOCALES.map((locale) => (
-            <Button
-              key={locale}
-              type="button"
-              variant={locale === searches.locale ? BUTTON_VARIANT.PRIMARY : BUTTON_VARIANT.SECONDARY}
-              aria-pressed={locale === searches.locale}
-              onClick={() => onSearchChange({ locale })}
-            >
-              {t(`locales.${locale}`)}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label={t('language')}
+          options={LOCALES.map((locale) => ({ value: locale, label: t(`locales.${locale}`) }))}
+          value={searches.locale}
+          onValueChange={(locale) => onSearchChange({ locale })}
+        />
       </header>
 
       <ChosenChips chips={searches.chips} canRemove={canPublish} />

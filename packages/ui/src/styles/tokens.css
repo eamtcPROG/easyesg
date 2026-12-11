@@ -225,6 +225,17 @@
   --dropzone-border-active: var(--border-focus);
   --dropzone-surface: var(--surface-sunken);
   --dropzone-surface-active: var(--accent-tint);
+  /* §11.5's Segmented control (task 265), the Components sheet's `segment.bg.selected`: a strip on the page ground, the
+     chosen segment raised on the card's surface — and edged with the field's resting boundary, where the sheet draws a
+     shadow alone, because the raised white barely differs from the sunken track and the edge is what clears UX-101's 3:1
+     (the contrast record measures it). All tier 2, so the dark scheme moves them with nothing here. */
+  --segment-track: var(--surface-sunken);
+  --segment-track-border: var(--border-default);
+  --segment-text: var(--text-body);
+  --segment-text-chosen: var(--text-default);
+  --segment-surface-hover: var(--surface-default);
+  --segment-surface-chosen: var(--surface-raised);
+  --segment-border-chosen: var(--field-border-rest);
   --wizard-step-complete: var(--state-ok);
   --module-state-reasoned: var(--state-reasoned);
   --savestate-queued: var(--state-pending);

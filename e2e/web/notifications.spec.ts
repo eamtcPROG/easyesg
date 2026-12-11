@@ -390,8 +390,8 @@ test.describe('S-26 — the notification centre', () => {
     await bell(page, 'Notificări, 2 necitite').click();
     await expect(bell(page, 'Notificări, 2 necitite')).toHaveAttribute('aria-expanded', 'true');
     await expect(latest.getByRole('listitem')).toHaveCount(2);
-    await expect(panel(page).getByRole('button', { name: 'Necitite · 2' })).toHaveAttribute('aria-pressed', 'true');
-    await panel(page).getByRole('button', { name: 'Toate', exact: true }).click();
+    await expect(panel(page).getByRole('radio', { name: 'Necitite · 2' })).toBeChecked();
+    await panel(page).getByRole('radio', { name: 'Toate', exact: true }).check();
     await expect(latest.getByRole('listitem')).toHaveCount(3);
 
     // Opening one leaves for what raised it, closes the panel, and marks it — the bell follows once it lands.

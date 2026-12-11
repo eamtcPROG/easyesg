@@ -6,7 +6,7 @@ import {
   type ConsoleSupportRequest,
   type SupportRequestStatus,
 } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, useDismissible, type IndexPage } from '@easyesg/ui';
+import { SegmentedControl, useDismissible, type IndexPage } from '@easyesg/ui';
 import { useCallback, useId, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
@@ -26,9 +26,10 @@ const FILTERS: readonly (SupportRequestStatus | null)[] = [null, ...Object.value
 
 /**
  * A-22's board, ready (task 239; `design_spec.md` §5.2 A-22; `architecture.md` §12.5.6's task-239 row (5)): the heading,
- * the status filter held in the address, the requests newest first, and each row's marks. **A mark is the one write**,
- * reaching the sender's S-34 at once; a mark the api refused says so above the list and leaves after a while. The
- * question itself is not here — it stays in support's mailbox, and the reference is what finds it.
+ * the status filter held in the address — `packages/ui`'s segmented control since task 265 — the requests newest first,
+ * and each row's marks. **A mark is the one write**, reaching the sender's S-34 at once; a mark the api refused says so
+ * above the list and leaves after a while. The question itself is not here — it stays in support's mailbox, and the
+ * reference is what finds it.
  */
 export function SupportRequestsBoard({
   page,
@@ -80,19 +81,15 @@ export function SupportRequestsBoard({
           </h1>
           <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
         </div>
-        <div role="group" aria-label={t('filter')} className="flex flex-wrap gap-[var(--space-2)]">
-          {FILTERS.map((status) => (
-            <Button
-              key={status ?? 'every'}
-              type="button"
-              variant={status === view.status ? BUTTON_VARIANT.PRIMARY : BUTTON_VARIANT.SECONDARY}
-              aria-pressed={status === view.status}
-              onClick={() => onSearchChange(withSupportRequestsStatus(search, status))}
-            >
-              {status === null ? t('filters.every') : t(`statuses.${status}`)}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label={t('filter')}
+          options={FILTERS.map((status) => ({
+            value: status,
+            label: status === null ? t('filters.every') : t(`statuses.${status}`),
+          }))}
+          value={view.status}
+          onValueChange={(status) => onSearchChange(withSupportRequestsStatus(search, status))}
+        />
       </header>
 
       {shownFailure === null ? null : (

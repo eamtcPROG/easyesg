@@ -60,9 +60,9 @@ test('an operator reads what readers searched for, shows one search to readers a
   await expect(page.getByRole('heading', { level: 1, name: 'Căutări în centrul de ajutor' })).toBeVisible();
 
   // The help language is the address's.
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('radio', { name: 'English' }).check();
   await expect(page).toHaveURL(/[?&]locale=en(&|$)/u);
-  await expect(page.getByRole('button', { name: 'English' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('radio', { name: 'English' })).toBeChecked();
 
   const frequent = page.getByRole('region', { name: 'Căutate cel mai des' });
   await expect(frequent.getByRole('row', { name: new RegExp(OFTEN) }).getByRole('cell').nth(1)).toHaveText('2');

@@ -40180,3 +40180,65 @@ after it. No file added, split or moved, so the two folder skills had nothing to
 journeys asserting the retry's and the revert's outcome with no reload, and no browser error, which `e2e/support/test.ts`
 fails a journey on. Skipped, by the close table: nothing outside `apps/admin`, `e2e/` and the docs changed, so no api
 suite, and the tenant projects of the browser suite did not run.
+
+## A pressed choice among a few, in the inventory · 2026-12-11
+
+Task 265, appended at Stage 4's close from its convention review, which declined putting A-22's and A-23's choices in
+the console's `FilterBar` because its fields submit. **Two questions before any code, both answered by the project owner
+with the recommended option**, and both written into `design_spec.md` §11.5's new *Segmented control* paragraph with
+the Form controls row gaining the name:
+
+- **The look.** The four copies drew three looks, and the design set disagreed with itself: the Components sheet's
+  *Segmented control* specimen (one strip, the chosen segment raised), the Commerce artboard's separate bordered toggles
+  for the notification panel, and S-08's pills with the chosen one filled. A mockup of all three applied to the four
+  places — the Radio group's precedent, chosen after a mockup — and the owner took **the sheet's strip**, so one look
+  serves all four and no screen keeps its own.
+- **The behaviour.** **Real radios under one name in a `radiogroup`**, the Radio group's and the Checkbox's method,
+  rather than Radix's toggle group, which the sheet's library column named, or the pressed buttons the four were. One
+  tab stop, the arrow keys move the choice, and the platform announces it; Radix's toggle group moves focus alone on
+  the arrows and lets the chosen item be pressed back to nothing. The sheet's library column now names the component.
+
+**The shape.** `packages/ui/src/form/segmented-control.tsx`, generic over a value that is a vocabulary's member or
+`null` — A-22's *every status* is `null` beside the statuses, with no sentinel string — controlled only, always one
+chosen, its radio transparent over each segment, which is the label and so the whole hit target. **A segment's words are
+a string** so its width can be reserved at the chosen weight — a copy in `::after`, of no height, its alternative text
+empty (`content: attr(data-label) / ''`) — and choosing moves nothing beside it. `--segment-*`, seven tier-3 tokens over
+tier 2, so the dark scheme needs nothing; four pairings in `tokens.spec.ts`, and the contrast record regenerated.
+**Two departures from the specimen, each recorded in §11.5**: the strip is `--field-block-size` tall, the 24 Oct 2026
+rule for a control standing beside a button, where the specimen's padding drew about 36px; and **the chosen segment is
+edged with the field's resting boundary**, because the raised white on the sunken track measures 1.08:1 and UX-101 asks
+3:1 of the one thing a reader must perceive — the edge measures 3.11:1 light and 4.52:1 dark. Forced colours draw that
+edge in the system's highlight. Its §8.1 set is rest · hover · focus · chosen, and the docblock says why each other
+state does not apply; there is no `disabled` and no `className`, which no reader needs.
+
+**The four copies, replaced.** S-08's `panel-filters.tsx` (its stylesheet gone), the notification panel's
+`panel-tabs.tsx` (the `.tab` rules gone, `.tabs` keeping the row's padding and rule), A-22's and A-23's boards. Their
+roles moved from pressed buttons to checked radios, so `panel-tabs.spec.tsx`, `support-requests-section.spec.tsx` and
+three journeys — the notification panel's, A-22's and A-23's — now ask for radios. **On A-22 and A-23 each choice is a
+navigation**, as each press was: the arrow keys make choosing quicker, and Back walks the choices, which is UX-4's.
+
+**Searched for the shape**: every `aria-pressed` and every `role="group"` in `apps/web`, `apps/admin` and
+`packages/ui`. Two others, and neither is this: S-33's vote, whose two answers each record a vote once pressed — an
+act, not a view — and the number-choice, whose buttons each commit a reading with nothing held pressed. S-06's export
+history filters are selects, and S-26's views are links, as an address's views are.
+
+**Read against the skills**: `vercel-composition-patterns` — options as data rather than compound parts, as `Select`
+and `RadioGroup` take them, and a compound part would admit words no width could be reserved for; no boolean prop.
+`one-idea-per-file` — the docblock first stated a count of the copies and a contrast figure, both facts outside the file;
+it names the four and leaves the figure to the contrast record. `vercel-react-best-practices` — nothing awaited or
+fetched; each caller's option array is built per render and feeds an unmemoised child, so there is nothing to memoise;
+the barrel import is the repository's and task 273's subject. No file moved, so `one-kind-per-folder` read only the new
+file's place: `form/`, beside the Radio group, as the sheet files it among the controls.
+
+**Measured to bite**: the radios given a name each failed the arrow-key case, and the checked state made the radio's
+own (`defaultChecked`) failed the case that the caller's value is what shows; each was restored.
+
+**Verified**, by the close table's `packages/*` row and both apps' rows, one at a time with the dev servers stopped:
+`@easyesg/ui`'s suite (69 files, 532 tests, the contrast record's four new pairings among them) and typecheck;
+`@easyesg/web`'s suite (305 files, 2,721 tests) and typecheck; `@easyesg/admin`'s suite (69 files, 524 tests) and
+typecheck; `pnpm routes:check`; `pnpm lint`; `pnpm docs:check`, its `packages/ui` counts moved; and
+`pnpm e2e:web --project identity --project expansion --project admin`, 153 journeys in 7.6 minutes against the built
+bundles — the notification panel's, A-22's and A-23's asking for radios, the axe scans over the panel, A-22 and A-23
+finding nothing. The server's only `⨯` lines were the abandoned-stream message, 32 of them sharing one digest, which
+`apps/web/CLAUDE.md` says is not a finding. The specimen was looked at in the sheet itself. Skipped, by the close table:
+no api suite, since nothing under `apps/api` or a package it reads changed.

@@ -56,36 +56,10 @@
   background: var(--surface-sunken);
 }
 
-/* The two views: outlined chips, the one shown in the accent — S-26's own two, as toggles. */
+/* The two views' row, the segmented control within it (task 265). */
 .tabs {
-  display: flex;
-  gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   border-block-end: 1px solid var(--border-default);
-}
-
-.tab {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 32px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-1);
-  background: var(--surface-default);
-  color: var(--text-body);
-  font: 400 13px/18px var(--font-text);
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.tab:hover {
-  background: var(--surface-sunken);
-}
-
-.tab[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-  font-weight: 500;
 }
 
 /* The list scrolls inside the panel, so the header and the foot stay in view however many notices there are. */

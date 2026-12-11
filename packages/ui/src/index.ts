@@ -104,6 +104,7 @@ export { DocumentFrame } from './archetypes/document-frame';
 export { PasswordField, type PasswordFieldProps } from './form/password-field';
 export { Select, type SelectOption, type SelectProps } from './form/select';
 export { RadioGroup, type RadioGroupProps, type RadioOption } from './form/radio-group';
+export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from './form/segmented-control';
 export { RequirementList, type RequirementItem, type RequirementListProps } from './form/requirement-list';
 export { TextField, type TextFieldProps } from './form/text-field';
 export { NumberWithUnit, type NumberWithUnitProps } from './form/number-with-unit';

@@ -116,8 +116,8 @@ describe('A-22, support requests (task 239)', () => {
 
   it('writes the status chosen to the address, starting at the first page', async () => {
     const onSearchChange = renderSection({ page: 3 });
-    const filter = await screen.findByRole('group', { name: words.filter });
-    await userEvent.click(within(filter).getByRole('button', { name: words.statuses.closed }));
+    const filter = await screen.findByRole('radiogroup', { name: words.filter });
+    await userEvent.click(within(filter).getByRole('radio', { name: words.statuses.closed }));
     expect(onSearchChange).toHaveBeenCalledWith({ status: 'closed' });
   });
 
