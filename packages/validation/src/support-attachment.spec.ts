@@ -21,6 +21,8 @@ const LOCAL_HEADER_REST = new Array<number>(26).fill(0);
 
 /** One of the repository's own published files, a real instance of its kind. */
 const published = (name: string): Uint8Array => readFileSync(resolve(__dirname, '../../../config/downloads', name));
+/** EFRAG's own workbook, which stays committed now that the energy worksheet is derived (task 266). */
+const efragWorkbook = (): Uint8Array => readFileSync(resolve(__dirname, '../../../config/efrag/1.3.0/VSME-Digital-Template-1.3.0.xlsx'));
 
 /**
  * Which kind a file is (task 237; §12.5.6's task-237 row (4)). The api judges an upload by it and S-34 a chosen file,
@@ -44,7 +46,7 @@ describe('a support attachment’s kind (task 237)', () => {
 
   it('reads the published PDFs and workbooks as what they are', () => {
     expect(supportAttachmentKindOf({ bytes: published('data-checklist.en.pdf'), name: 'x' })).toBe(SUPPORT_ATTACHMENT_KIND.PDF);
-    expect(supportAttachmentKindOf({ bytes: published('energy-worksheet.ro.xlsx'), name: 'x' })).toBe(SUPPORT_ATTACHMENT_KIND.XLSX);
+    expect(supportAttachmentKindOf({ bytes: efragWorkbook(), name: 'x' })).toBe(SUPPORT_ATTACHMENT_KIND.XLSX);
   });
 
   it('tells an XLSX from an ODS by the ZIP’s contents, and refuses any other ZIP', () => {
