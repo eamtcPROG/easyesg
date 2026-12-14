@@ -78,6 +78,7 @@ export const SUITES_RUN_ALONE = {
   'entrypoint-boot': "boots the worker, whose dispatcher and schedule take any suite's outbox rows",
   'lapsed-account-sweep': 'runs the global account sweep',
   outbox: "dispatches and names every undispatched row, any suite's",
+  'outbox-prune': "dispatches every undispatched row, and prunes the old ones, any suite's",
   'report-deletion': "reads the sweeps' unbound directory",
   'tenant-context': "counts every api connection idle in a transaction, the other worker's among them",
 };

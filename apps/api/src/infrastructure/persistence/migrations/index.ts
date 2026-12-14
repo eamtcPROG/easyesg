@@ -115,6 +115,7 @@ import { PartitionUpkeep1796601600000 } from './1796601600000-partition-upkeep';
 import { WorkerPublishesDownloads1796688000000 } from './1796688000000-worker-publishes-downloads';
 import { DataSubjectRequest1796774400000 } from './1796774400000-data-subject-request';
 import { RequesterErasure1796860800000 } from './1796860800000-requester-erasure';
+import { OutboxPrune1796947200000 } from './1796947200000-outbox-prune';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -250,4 +251,5 @@ export const migrations = [
   WorkerPublishesDownloads1796688000000,
   DataSubjectRequest1796774400000,
   RequesterErasure1796860800000,
+  OutboxPrune1796947200000,
 ];

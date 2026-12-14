@@ -3,7 +3,9 @@ import { BullModule } from '@nestjs/bullmq';
 import { ConfigService } from '@nestjs/config';
 import { DiscoveryModule } from '@nestjs/core';
 import configuration, { APP_MODE, type AppConfig } from '@api/config/configuration';
+import { FINISHED_JOBS } from '@api/contracts/finished-jobs.port';
 import { QUEUED_JOBS } from '@api/contracts/queued-jobs.port';
+import { BullFinishedJobs } from './bull-finished-jobs';
 import { BullQueuedJobs } from './bull-queued-jobs';
 import { ExportConsumer } from './export-consumer';
 import { JobPlacement } from './job-placement';
@@ -49,11 +51,18 @@ const { mode } = configuration();
     BullModule.registerQueue({ name: OUTBOX_QUEUE }, { name: EXPORT_QUEUE }),
   ],
   // A consumer per queue since task 44.5, and `JobPlacement` beside them: the dispatcher reads from it which queue each
-  // job goes to and how often it is tried. And `QUEUED_JOBS`, by which a handler forgets jobs already done (task 197).
+  // job goes to and how often it is tried. And the two ports by which a handler removes jobs already done: the ones
+  // written to a person erased (`QUEUED_JOBS`, task 197), and every one past keeping (`FINISHED_JOBS`, task 279).
   providers:
     mode === APP_MODE.WORKER
-      ? [OutboxConsumer, ExportConsumer, JobPlacement, { provide: QUEUED_JOBS, useClass: BullQueuedJobs }]
+      ? [
+          OutboxConsumer,
+          ExportConsumer,
+          JobPlacement,
+          { provide: QUEUED_JOBS, useClass: BullQueuedJobs },
+          { provide: FINISHED_JOBS, useClass: BullFinishedJobs },
+        ]
       : [],
-  exports: mode === APP_MODE.WORKER ? [BullModule, JobPlacement, QUEUED_JOBS] : [BullModule],
+  exports: mode === APP_MODE.WORKER ? [BullModule, JobPlacement, QUEUED_JOBS, FINISHED_JOBS] : [BullModule],
 })
 export class QueueModule {}

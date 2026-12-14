@@ -1281,7 +1281,7 @@ FR-55 requires be retained. `core.field_change.actor_id` set the precedent at ta
 **A schema gate over a migration that did not apply is a false green.** A migration that fails to compile (a backtick inside a SQL comment is enough) leaves `db:invariants` passing, because the table is not there to fail on. Check the table exists before believing the invariants. 
 
 **Not built yet, and do not assume otherwise**: no `billing` body beyond AD-5's null implementation (`billing/entitlement`, task 54.1 — bound in both billing modes until 54.5, `@Global` so the core reaches it by its token), `platform/metering` holding the stream's writer and A-06's reader (tasks 62, 69) but no usage counters (62.3), `platform/audit` holding
-the log's vocabulary and the partitions' upkeep alone.
+the log's vocabulary, the partitions' upkeep and the outbox's prune (task 279) alone.
 
 **Read the module tree and `src/testing/route-permissions.ts` rather than a list here.** That table
 is the surface, it is a gate, and it cannot go stale — which is exactly why enumerating controllers
@@ -1675,7 +1675,7 @@ fails the build otherwise.
 …)` on the request's own runner, so the effect commits with the state change or not at all. The
 dispatcher on the worker is the sole queue producer (§6.7).
 
-Four things about it that are load-bearing:
+Five things about it that are load-bearing:
 
 - **The key is a BullMQ job id, so it may not be empty, hold a `:` or be a bare number** (task 206; §12.5.6's
   task-206 row). BullMQ refuses the second and third — a three-part colon key only by a legacy exception its source
@@ -1694,6 +1694,11 @@ Four things about it that are load-bearing:
 - **The worker runs as `esg_worker`, not `esg_app`.** Set `DB_WORKER_USER`/`DB_WORKER_PASSWORD`
   locally; production containers just supply their own `DB_USER`. Running the worker as `esg_app`
   fails on the first poll, because `esg_app` may only INSERT into the outbox.
+- **A dispatched row lives thirty days, and its finished job with it** (task 279; §12.5.6's task-279 row). The nightly
+  `audit.outbox_prune` (06:00 Chișinău, `platform/audit`) removes the job first and then the row, through
+  `audit.outbox_past_retention` and `audit.prune_outbox`, which hold the period; `esg_worker` has no `DELETE` here. So
+  **nothing may read an old row as a record of what happened**, and a key that can be decided twice must carry the day,
+  date or transaction it is for, never rest on a row from last month to refuse it. A row whose job is not done is kept.
 
 **A suite that signs an actor in leaks an outbox row** (27 Aug 2026, review). `signInFreshAccount` registers an account, which emits an
 `identity.email_verification.requested` row — and deleting the account does **not** take it, because

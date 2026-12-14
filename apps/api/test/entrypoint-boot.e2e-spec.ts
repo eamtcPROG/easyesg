@@ -25,6 +25,7 @@ import { EXPORT_PDF_REQUESTED, EXPORT_XLSX_REQUESTED } from '../src/modules/core
 import { REPORT_NOTICE_CHECK, REPORT_NOTICE_SWEEP } from '../src/modules/core/validation/constants/validation.constants';
 import { COOKIE_CHOICE_PURGE } from '../src/modules/platform/legal/constants/cookie-choice.constants';
 import { HELP_SEARCH_PURGE } from '../src/modules/platform/content/constants/help-search.constants';
+import { OUTBOX_PRUNE } from '../src/modules/platform/audit/constants/outbox-prune.constants';
 import { PARTITION_UPKEEP } from '../src/modules/platform/audit/constants/partition-upkeep.constants';
 import { RELATIONSHIP_CHANGED, RELATIONSHIP_EXPIRY } from '../src/modules/core/advisor/constants/advisor.constants';
 import { COPY_DISAGREEMENTS, SAVE_TO_COPY } from '../src/infrastructure/adapters/metrics/save-to-copy';
@@ -40,6 +41,8 @@ import {
   type SharedCopyMetrics,
 } from '../src/modules/core/monitor/interfaces/shared-copy-metrics.interface';
 import {
+  REQUESTER_ERASED,
+  SUPPORT_ATTACHMENTS_RECEIVED,
   SUPPORT_REQUEST_COPY,
   SUPPORT_REQUEST_PURGE,
   SUPPORT_REQUEST_RECEIVED,
@@ -127,6 +130,8 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       await deleteScheduledRuns({ owner, eventType: RELATIONSHIP_EXPIRY, since });
       await deleteScheduledRuns({ owner, eventType: MONITOR_REQUEST_DEADLINE_SWEEP, since });
       await deleteScheduledRuns({ owner, eventType: PARTITION_UPKEEP, since });
+      await deleteScheduledRuns({ owner, eventType: OUTBOX_PRUNE, since });
+      await deleteScheduledRuns({ owner, eventType: MONITOR_SHARED_COPY_CHECK, since });
       await owner.destroy();
     }
   });
@@ -203,12 +208,29 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       MONITOR_REQUEST_DEADLINE_SWEEP,
       // Task 262: the night's upkeep of the partitioned append-only stores.
       PARTITION_UPKEEP,
+      // Task 279: the night's prune of dispatched outbox rows and their finished jobs.
+      OUTBOX_PRUNE,
+      // Tasks 237 and 197, routed since each and missing from this list until task 279 compared the two.
+      SUPPORT_ATTACHMENTS_RECEIVED,
+      REQUESTER_ERASED,
     ])('routes %s to its handler', async (name) => {
       const job = { id: 'boot-probe', name, data: {}, attemptsMade: 0, opts: {} } as unknown as Job<
         Record<string, unknown>
       >;
 
       await expect(app.get(OutboxConsumer, { strict: false }).process(job)).rejects.toThrow(/payload/);
+    });
+
+    /**
+     * The one handler the probe above cannot use (task 279): the shared copy's nightly check reads nothing from its
+     * payload, so a routed one has nothing to refuse and runs. It compares and reports and writes no row, so running it
+     * is the proof; unrouted, it would be refused as *"No handler is registered"*.
+     */
+    it(`routes ${MONITOR_SHARED_COPY_CHECK} to its handler, which needs no payload and so runs`, async () => {
+      const job = { id: 'boot-probe', name: MONITOR_SHARED_COPY_CHECK, data: {}, attemptsMade: 0, opts: {} } as unknown as Job<
+        Record<string, unknown>
+      >;
+      await expect(app.get(OutboxConsumer, { strict: false }).process(job)).resolves.toBeUndefined();
     });
 
     /**
@@ -246,6 +268,7 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       );
       expect(scheduled).toEqual([
         { jobName: RELATIONSHIP_EXPIRY, slot: { at: '00:05', timezone: 'Europe/Chisinau' } },
+        { jobName: OUTBOX_PRUNE, slot: { at: '06:00', timezone: 'Europe/Chisinau' } },
         { jobName: PARTITION_UPKEEP, slot: { at: '05:30', timezone: 'Europe/Chisinau' } },
         { jobName: HELP_SEARCH_PURGE, slot: { at: '05:00', timezone: 'Europe/Chisinau' } },
         { jobName: LAPSED_ACCOUNT_SWEEP, slot: { at: '04:30', timezone: 'Europe/Chisinau' } },

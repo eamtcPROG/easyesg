@@ -40474,3 +40474,54 @@ admin`, 464 journeys over its two passes against the built bundles, the new one 
 organization's only administrator, then erasing them and finding the record, the dialogues scanned, the server's only `⨯`
 lines the abandoned-stream message. Skipped, by the close table: nothing it names. The three review agents run at the
 Stage's end, which this row does not bring.
+
+## What the outbox has sent, pruned · 2026-12-14
+
+**Task 279**, found by task 197 the same day and built at the owner's word. Two questions, both answered with the
+recommended option: thirty days from dispatch, and a failed job goes with the rest (`architecture.md` §12.5.6's task-279
+row). OQ-54 had promised this prune *with the first operational sweep in Phase 8*; eight nightly jobs had landed since and
+none was it, because the promise sat in a closed question's text and no plan row carried it.
+
+**What was built**: two database functions holding the period (`audit.outbox_past_retention`, `audit.prune_outbox`), a
+port by which the worker removes finished jobs from both queues, and `platform/audit`'s nightly `audit.outbox_prune` at
+06:00, which takes the job first and then its row.
+
+**What the choice of shape turned on.**
+
+- **`Queue.clean` and BullMQ's `removeOnComplete` were both considered and left.** Each dates a job by when it finished,
+  on its own, so a job and its row would go on different nights; and task 197's erasure finds a person's jobs through
+  their rows, so a job that outlives its row is one an erasure silently misses. The row's dispatch dates both instead.
+- **A job is asked its state before it is removed.** `Queue.remove` takes a waiting job as readily as a finished one, so
+  a worker down for a month would have had its backlog deleted by the first night it came back.
+- **The duplicate check does not lean on an old row.** Every key in the code was read for whether it can be decided
+  twice. Each carries its day, date or transaction, or names a state that is never left; only the shared copy's nightly
+  check reads old rows at all, and it reads those since that night began.
+
+**Met in the work.** The worker's boot proof lists the jobs it routes, and three were missing from it: support's
+attachments (237), the erasure's own (197) and the shared copy's nightly check (249.3). The first two are on the list now.
+The third was put there too and failed `pnpm e2e:worker`: the probe hands each job an empty payload and expects it refused,
+and that handler reads none, so it ran. It has a case of its own, which expects it to, and its scheduled row is cleaned up
+after the boot as the others' are.
+
+**Not done here**: nothing alerts anyone to a failed job. The night's log names how many of those it removed had failed and
+of which kinds, which is the last sign of them and not a watch. And the privacy notice's retention list does not name
+these copies; the row leaves that to counsel's next review.
+
+**Searched for the shape**: every reader of `audit.outbox_event` outside the dispatcher (two, the shared copy's check and
+the erasure's plan, neither reading a row as a record), and every writer's key.
+
+**Read against the skills**: `nestjs-best-practices` — `di-interface-segregation` (a port of its own beside `QUEUED_JOBS`,
+since an erasure removes a job whatever became of it and this must not), `di-use-interfaces-tokens`, `micro-use-queues`.
+`nestjs-data` — *short transactions* is why Redis is asked between two statements and never inside one.
+`one-idea-per-file`.
+
+**Measured to bite**: broken five ways in turn — a row deleted though its job was not done, the export queue never asked,
+failed jobs left behind, the deletion without its period, the reading that also names rows never dispatched — and the
+suite failed on each, in the case meant for it.
+
+**Verified**, by the close table's `apps/api` row with `pnpm e2e:worker` for the handler and `pnpm migrations:check` for the
+migration, one at a time with the dev servers stopped: the api's unit suite (489 suites, 3,851 tests); `pnpm
+migrations:check`, both stacks, 89 invariant cases; `pnpm e2e` (119 files, 3,281 tests); `pnpm e2e:worker` (40 cases, red
+once as above); the api's type check; `pnpm boundaries`; `pnpm lint`; `pnpm docs:check`. Skipped: `pnpm openapi:check`,
+with no controller or DTO touched, and every front-end suite, since nothing either app reads has changed. The three review
+agents run at the Stage's end, which this row does not bring.
