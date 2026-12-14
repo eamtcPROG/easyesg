@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENTITY_STATUS, REPORT_STATUS, type ReportingPeriod } from '@easyesg/contracts';
+import { ENTITY_STATUS, REPORT_STATUS, type ListedReportingPeriod } from '@easyesg/contracts';
 import {
   OVERVIEW_STANDING,
   attentionRows,
@@ -21,7 +21,7 @@ const CHISINAU = 'Europe/Chisinau';
 /** 12:00 UTC, so no test below is accidentally sitting on a zone boundary. */
 const NOW = new Date('2026-09-07T12:00:00.000Z');
 
-const aPeriod = (over: Partial<ReportingPeriod> = {}): ReportingPeriod => ({
+const aPeriod = (over: Partial<ListedReportingPeriod> = {}): ListedReportingPeriod => ({
   id: 'p1',
   reportingEntityId: 'e1',
   entityName: 'Alfa SRL',
@@ -39,10 +39,11 @@ const aPeriod = (over: Partial<ReportingPeriod> = {}): ReportingPeriod => ({
   createdAt: 0,
   updatedAt: 0,
   report: null,
+  resumeModule: null,
   ...over,
 });
 
-const aReport = (over: Partial<NonNullable<ReportingPeriod['report']>> = {}): NonNullable<ReportingPeriod['report']> => ({
+const aReport = (over: Partial<NonNullable<ListedReportingPeriod['report']>> = {}): NonNullable<ListedReportingPeriod['report']> => ({
   id: 'r1',
   status: REPORT_STATUS.OPEN,
   validation: null,
@@ -50,7 +51,7 @@ const aReport = (over: Partial<NonNullable<ReportingPeriod['report']>> = {}): No
   ...over,
 });
 
-const rowsFor = (periods: ReportingPeriod[]) => toOverviewRows({ periods, now: NOW });
+const rowsFor = (periods: ListedReportingPeriod[]) => toOverviewRows({ periods, now: NOW });
 
 describe('the standing of a filing', () => {
   it('is *not started* where no report has been opened, which is a state and not an absence', () => {
@@ -67,6 +68,16 @@ describe('the standing of a filing', () => {
 
     expect(row.standing).toBe(OVERVIEW_STANDING.LOCKED);
     expect(row.reportId).toBe('r1');
+  });
+
+  it('carries the module its report opens at (task 275.4)', () => {
+    const [opened, unstarted] = rowsFor([
+      aPeriod({ report: aReport(), resumeModule: 'B8' }),
+      aPeriod({ id: 'p2', report: null, resumeModule: null }),
+    ]);
+
+    expect(opened.resumeModule).toBe('B8');
+    expect(unstarted.resumeModule).toBeNull();
   });
 
   /** FR-22: a locked period takes no writes from anyone, so there is nothing to act on. */

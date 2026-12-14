@@ -3,7 +3,7 @@ import { cache } from 'react';
 import type {
   AccountSupportRequests,
   FieldStanding,
-  Report,
+  ListedReport,
   ReportFactorSet,
   SavedHelpArticle,
 } from '@easyesg/contracts';
@@ -16,7 +16,7 @@ import { api } from '@/server/api/api-client';
  */
 
 /** The reports the reader's organization holds — `GET /reports`, the whole list — of which the help names one. */
-export const readReaderReports = cache(() => api.getList<Report>('/reports'));
+export const readReaderReports = cache(() => api.getList<ListedReport>('/reports'));
 
 /** S-32's *Saved* and S-33's toggle: the account's saved articles in force, newest saved first. */
 export const readSavedArticles = cache(() => api.getList<SavedHelpArticle>('/account/saved-articles'));

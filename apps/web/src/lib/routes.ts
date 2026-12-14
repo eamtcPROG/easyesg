@@ -259,6 +259,16 @@ export const reportStepRoute = (input: {
 }): string => `/reports/${input.reportId}/${input.module}`;
 
 /**
+ * Where a link that opens a report leads (task 275.4; `architecture.md` §12.5.6's task-275 row (4)): the step the list it
+ * stands in names, so opening the report is one render — its own address only redirects there, after two reads. That
+ * address is still the answer where the list names no step, since it says what is wrong with a report that has none.
+ */
+export const reportOpeningRoute = (input: { readonly reportId: string; readonly module: string | null }): string =>
+  input.module === null
+    ? reportRoute(input.reportId)
+    : reportStepRoute({ reportId: input.reportId, module: input.module });
+
+/**
  * S-09, the carbon calculator (task 39.1) — B3's sub-flow, at its own address beside the steps. **The site shown is in
  * the query** (`?site=<ordinal>`, §4.7's *site chips*), so a colleague can be sent the exact site in question (UX-4);
  * no site is *all sites*.

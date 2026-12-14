@@ -946,7 +946,7 @@ export interface paths {
         };
         /**
          * List reporting periods, newest first — the organization’s, or one entity’s
-         * @description Organization-wide by default, which is what FR-23’s overview reads: it lists every entity AND period, including the periods no report has been opened against. Narrowed to one entity by query parameter, which is S-14’s question. The active organization comes from the session, never from a parameter.
+         * @description Organization-wide by default, which is what FR-23’s overview reads: it lists every entity AND period, including the periods no report has been opened against. Narrowed to one entity by query parameter, which is S-14’s question. The active organization comes from the session, never from a parameter. Each row names the module its report opens at.
          */
         get: operations["PeriodsController_list"];
         put?: never;
@@ -1131,7 +1131,7 @@ export interface paths {
         };
         /**
          * List the reports in the active organization, newest reporting period first (UC-17)
-         * @description Organization-wide by default, which is what FR-23’s overview reads. Narrowed to one entity by query parameter — the active organization comes from the session, never from a parameter.
+         * @description Organization-wide by default, which is what FR-23’s overview reads. Narrowed to one entity by query parameter — the active organization comes from the session, never from a parameter. Each row names the module its report opens at.
          */
         get: operations["ReportsController_list"];
         put?: never;
@@ -5766,6 +5766,62 @@ export interface components {
             /** @description Unix epoch milliseconds, UTC. When the report was last worked on — the latest of its own change and its answers', derivation inputs' and invoice lines' — which is how UX-6 picks the one to resume. */
             lastActivityAt: number;
         };
+        ListedReportingPeriodDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            reportingEntityId: string;
+            /** @example 2026 */
+            fiscalYear: number;
+            periodStart: components["schemas"]["LegalDateDto"];
+            periodEnd: components["schemas"]["LegalDateDto"];
+            dueDate: components["schemas"]["LegalDateDto"] | null;
+            /**
+             * @description The EFRAG Digital Template release this period is pinned to (DR-4, FR-66).
+             * @example 2026-05-01
+             */
+            templateVersion: string;
+            /**
+             * @description The VSME taxonomy release this period is pinned to (DR-4, FR-66).
+             * @example 2026-05-01
+             */
+            taxonomyVersion: string;
+            /**
+             * Format: uuid
+             * @description The immediately preceding period for the same entity, from which comparatives resolve (FR-45). Null for an entity’s first period.
+             */
+            priorPeriodId: string | null;
+            /**
+             * Format: uuid
+             * @description The entity master data as it stood when this period was opened (FR-18).
+             */
+            entitySnapshotId: string | null;
+            /** @description Unix epoch milliseconds, UTC. Non-null means the period is locked and takes no writes from anyone, including an administrator — reopening is the only route through it (FR-22). */
+            lockedAt: number | null;
+            /**
+             * Format: uuid
+             * @description The account that locked it. Retained after that account loses access or is removed (FR-55).
+             */
+            lockedBy: string | null;
+            /** @description Unix epoch milliseconds, UTC. */
+            createdAt: number;
+            /** @description Unix epoch milliseconds, UTC. */
+            updatedAt: number;
+            /** @description The entity this period belongs to, named. Resolved by join so a list spanning entities can say whose year each row is (FR-23). */
+            entityName: string;
+            /**
+             * @description The status of the entity this period belongs to (task 187). An archived entity’s period stays listed and asks for no attention (FR-23), and a report cannot be started on it (FR-20).
+             * @enum {string}
+             */
+            entityStatus: "active" | "archived";
+            /** @description The report opened against this period, or null where none has been. Null is a real state and the one UC-67 asks about: a period holds at most one report and may hold none (§7.2). */
+            report: components["schemas"]["PeriodReportDto"] | null;
+            /**
+             * @description The module this period’s report opens at: the one answered last, or the first with anything left to answer, among those its scope asks. Null where no report is opened against the period, or where the taxonomy version the report is pinned to is no longer registered.
+             * @example B3
+             */
+            resumeModule: string | null;
+        };
         ReportingPeriodResponseDto: {
             /** Format: uuid */
             id: string;
@@ -6426,6 +6482,57 @@ export interface components {
             validation: components["schemas"]["ValidationDto"];
             /** @description The rules the report is checked against, as `GET /reports/{id}/validation/rules` answers them — null where no rule set can be read, which the step renders without (validation is an aid, never a precondition). */
             rules: components["schemas"]["ValidationRulesDto"] | null;
+        };
+        ListedReportDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            reportingPeriodId: string;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+            /** @description When the Comprehensive Module was last added to the report after it was created (UC-192) — Unix epoch milliseconds, UTC. Read from the report’s change trail. Null on a Basic report, on one created with the module, and on one whose trail no longer holds the change. */
+            comprehensiveAddedAt: number | null;
+            /**
+             * @description Where the report stands. Open and locked follow the reporting period’s lock, which is their only writer (FR-22). An open report whose latest validation run left nothing outstanding reads ready to file (FR-41, 182/19) — read, never written. A report its reporter marked filed reads filed, whether its period is open or locked (task 47.5).
+             * @enum {string}
+             */
+            status: "open" | "locked" | "ready_to_file" | "filed";
+            /** @description Whether the report’s period is locked (FR-22), so it takes no writes from anyone — whatever its status reads: a filed report in a locked period reads filed (task 47.5). */
+            locked: boolean;
+            /** @description Whether a file of it was exported or is being made — an export requested or completed, never one that failed. Such a report is distribution evidence, and the Organization Administrator cannot delete it (FR-210). */
+            exported: boolean;
+            /** @description Whether a taxonomy migration moved it to a new version of the standard under a change that alters or removes fields, and it awaits the Organization Administrator’s decision to keep it or put it back (task 67.20; 182/43). */
+            migrationAwaiting: boolean;
+            /** @description Its finished files — how many completed, and the latest, which S-06’s filed row downloads (FR-53). */
+            files: components["schemas"]["ReportFilesDto"];
+            /** @description What its latest validation run came to (FR-41), or null where it was never checked. */
+            validation: components["schemas"]["ReportValidationSummaryDto"] | null;
+            /** @description The reporter’s filed mark (FR-41), or null where it was never marked or the mark was withdrawn. */
+            filing: components["schemas"]["ReportFilingDto"] | null;
+            /** @description The versions a new report would pin today, where they differ from this report’s pin (FR-51) — or null where its pin is current. An export always uses the report’s own pin. */
+            supersededBy: components["schemas"]["SupersedingPinDto"] | null;
+            /**
+             * @description The EFRAG Digital Template release this report is pinned to (DR-4, FR-66). Copied from the reporting period at creation and moved only by an explicit migration run (FR-69).
+             * @example 1.3.0
+             */
+            templateVersion: string;
+            /**
+             * @description The VSME taxonomy release this report is pinned to (DR-4, FR-66).
+             * @example 2026-05-01
+             */
+            taxonomyVersion: string;
+            /** @description Unix epoch milliseconds, UTC. */
+            createdAt: number;
+            /** @description Unix epoch milliseconds, UTC. The record's own last change — its scope or its status. No answer moves it. */
+            updatedAt: number;
+            /** @description Unix epoch milliseconds, UTC. When the report was last worked on — the latest of its own change and its answers', derivation inputs' and invoice lines'. */
+            lastActivityAt: number;
+            subject: components["schemas"]["ReportSubjectDto"];
+            /**
+             * @description The module this report opens at: the one answered last, or the first with anything left to answer, among those its scope asks. Null where the taxonomy version it is pinned to is no longer registered.
+             * @example B3
+             */
+            resumeModule: string | null;
         };
         CreateReportRequestDto: {
             /**
@@ -11875,7 +11982,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultListDto"] & {
-                        objects?: components["schemas"]["ReportingPeriodResponseDto"][];
+                        objects?: components["schemas"]["ListedReportingPeriodDto"][];
                     };
                 };
             };
@@ -12290,7 +12397,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultListDto"] & {
-                        objects?: components["schemas"]["ReportResponseDto"][];
+                        objects?: components["schemas"]["ListedReportDto"][];
                     };
                 };
             };
@@ -15878,7 +15985,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultListDto"] & {
-                        objects?: components["schemas"]["ReportResponseDto"][];
+                        objects?: components["schemas"]["ListedReportDto"][];
                     };
                 };
             };

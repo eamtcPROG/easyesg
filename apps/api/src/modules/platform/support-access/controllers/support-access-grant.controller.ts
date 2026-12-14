@@ -3,7 +3,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { AUDIT_TARGET, AuditAction } from '@api/app/decorators/audit-action.decorator';
 import { NO_CONTENT_RESPONSE } from '@api/app/interceptors/global-response.interceptor';
-import { ReportResponseDto } from '@api/modules/core/disclosure/dto/report.dto';
+import { ListedReportDto } from '@api/modules/core/disclosure/dto/report.dto';
 import { DisclosureModuleSummaryDto, DisclosureStepDto } from '@api/modules/core/disclosure/dto/wizard-step.dto';
 import { RequiresAdminPermission } from '@api/modules/platform/admin/decorators/requires-admin-permission.decorator';
 import { ADMIN_PERMISSION } from '@api/modules/platform/admin/models/console-role.model';
@@ -101,17 +101,17 @@ export class SupportAccessGrantController {
   })
   @ApiParam({ name: ORGANIZATION_ID, format: 'uuid' })
   @ApiParam({ name: REQUEST_ID, format: 'uuid' })
-  @ApiListResponse(ReportResponseDto, { status: 200, description: 'The reports.' })
+  @ApiListResponse(ListedReportDto, { status: 200, description: 'The reports.' })
   @ApiResponse(SIGNED_OUT)
   @ApiResponse(NOT_PLATFORM_ADMINISTRATOR)
   @ApiResponse(GRANT_CLOSED)
   async listReports(
     @Param(ORGANIZATION_ID, ParseUUIDPipe) organizationId: string,
     @Param(REQUEST_ID, ParseUUIDPipe) requestId: string,
-  ): Promise<ReportResponseDto[]> {
-    const reports = await this.reports.list({ organizationId, requestId });
+  ): Promise<ListedReportDto[]> {
+    const listed = await this.reports.list({ organizationId, requestId });
     const adopted = this.reports.adopted();
-    return reports.map((report) => new ReportResponseDto(report, adopted));
+    return listed.map((entry) => new ListedReportDto(entry, adopted));
   }
 
   @Get('reports/:reportId/modules')

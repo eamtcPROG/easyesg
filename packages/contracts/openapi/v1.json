@@ -2606,7 +2606,7 @@
     },
     "/api/v1/periods": {
       "get": {
-        "description": "Organization-wide by default, which is what FR-23’s overview reads: it lists every entity AND period, including the periods no report has been opened against. Narrowed to one entity by query parameter, which is S-14’s question. The active organization comes from the session, never from a parameter.",
+        "description": "Organization-wide by default, which is what FR-23’s overview reads: it lists every entity AND period, including the periods no report has been opened against. Narrowed to one entity by query parameter, which is S-14’s question. The active organization comes from the session, never from a parameter. Each row names the module its report opens at.",
         "operationId": "PeriodsController_list",
         "parameters": [
           {
@@ -2634,7 +2634,7 @@
                         "objects": {
                           "type": "array",
                           "items": {
-                            "$ref": "#/components/schemas/ReportingPeriodResponseDto"
+                            "$ref": "#/components/schemas/ListedReportingPeriodDto"
                           }
                         }
                       }
@@ -3180,7 +3180,7 @@
     },
     "/api/v1/reports": {
       "get": {
-        "description": "Organization-wide by default, which is what FR-23’s overview reads. Narrowed to one entity by query parameter — the active organization comes from the session, never from a parameter.",
+        "description": "Organization-wide by default, which is what FR-23’s overview reads. Narrowed to one entity by query parameter — the active organization comes from the session, never from a parameter. Each row names the module its report opens at.",
         "operationId": "ReportsController_list",
         "parameters": [
           {
@@ -3208,7 +3208,7 @@
                         "objects": {
                           "type": "array",
                           "items": {
-                            "$ref": "#/components/schemas/ReportResponseDto"
+                            "$ref": "#/components/schemas/ListedReportDto"
                           }
                         }
                       }
@@ -7968,7 +7968,7 @@
                         "objects": {
                           "type": "array",
                           "items": {
-                            "$ref": "#/components/schemas/ReportResponseDto"
+                            "$ref": "#/components/schemas/ListedReportDto"
                           }
                         }
                       }
@@ -16948,6 +16948,127 @@
           "lastActivityAt"
         ]
       },
+      "ListedReportingPeriodDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportingEntityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fiscalYear": {
+            "type": "number",
+            "example": 2026
+          },
+          "periodStart": {
+            "$ref": "#/components/schemas/LegalDateDto"
+          },
+          "periodEnd": {
+            "$ref": "#/components/schemas/LegalDateDto"
+          },
+          "dueDate": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "templateVersion": {
+            "type": "string",
+            "example": "2026-05-01",
+            "description": "The EFRAG Digital Template release this period is pinned to (DR-4, FR-66)."
+          },
+          "taxonomyVersion": {
+            "type": "string",
+            "example": "2026-05-01",
+            "description": "The VSME taxonomy release this period is pinned to (DR-4, FR-66)."
+          },
+          "priorPeriodId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The immediately preceding period for the same entity, from which comparatives resolve (FR-45). Null for an entity’s first period."
+          },
+          "entitySnapshotId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The entity master data as it stood when this period was opened (FR-18)."
+          },
+          "lockedAt": {
+            "type": "number",
+            "nullable": true,
+            "description": "Unix epoch milliseconds, UTC. Non-null means the period is locked and takes no writes from anyone, including an administrator — reopening is the only route through it (FR-22)."
+          },
+          "lockedBy": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The account that locked it. Retained after that account loses access or is removed (FR-55)."
+          },
+          "createdAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds, UTC."
+          },
+          "updatedAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds, UTC."
+          },
+          "entityName": {
+            "type": "string",
+            "description": "The entity this period belongs to, named. Resolved by join so a list spanning entities can say whose year each row is (FR-23)."
+          },
+          "entityStatus": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "description": "The status of the entity this period belongs to (task 187). An archived entity’s period stays listed and asks for no attention (FR-23), and a report cannot be started on it (FR-20)."
+          },
+          "report": {
+            "nullable": true,
+            "description": "The report opened against this period, or null where none has been. Null is a real state and the one UC-67 asks about: a period holds at most one report and may hold none (§7.2).",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PeriodReportDto"
+              }
+            ]
+          },
+          "resumeModule": {
+            "type": "string",
+            "nullable": true,
+            "example": "B3",
+            "description": "The module this period’s report opens at: the one answered last, or the first with anything left to answer, among those its scope asks. Null where no report is opened against the period, or where the taxonomy version the report is pinned to is no longer registered."
+          }
+        },
+        "required": [
+          "id",
+          "reportingEntityId",
+          "fiscalYear",
+          "periodStart",
+          "periodEnd",
+          "dueDate",
+          "templateVersion",
+          "taxonomyVersion",
+          "priorPeriodId",
+          "entitySnapshotId",
+          "lockedAt",
+          "lockedBy",
+          "createdAt",
+          "updatedAt",
+          "entityName",
+          "entityStatus",
+          "report",
+          "resumeModule"
+        ]
+      },
       "ReportingPeriodResponseDto": {
         "type": "object",
         "properties": {
@@ -18656,6 +18777,143 @@
           "prior",
           "validation",
           "rules"
+        ]
+      },
+      "ListedReportDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportingPeriodId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "basic",
+              "basic_and_comprehensive"
+            ]
+          },
+          "comprehensiveAddedAt": {
+            "type": "number",
+            "nullable": true,
+            "description": "When the Comprehensive Module was last added to the report after it was created (UC-192) — Unix epoch milliseconds, UTC. Read from the report’s change trail. Null on a Basic report, on one created with the module, and on one whose trail no longer holds the change."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "locked",
+              "ready_to_file",
+              "filed"
+            ],
+            "description": "Where the report stands. Open and locked follow the reporting period’s lock, which is their only writer (FR-22). An open report whose latest validation run left nothing outstanding reads ready to file (FR-41, 182/19) — read, never written. A report its reporter marked filed reads filed, whether its period is open or locked (task 47.5)."
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Whether the report’s period is locked (FR-22), so it takes no writes from anyone — whatever its status reads: a filed report in a locked period reads filed (task 47.5)."
+          },
+          "exported": {
+            "type": "boolean",
+            "description": "Whether a file of it was exported or is being made — an export requested or completed, never one that failed. Such a report is distribution evidence, and the Organization Administrator cannot delete it (FR-210)."
+          },
+          "migrationAwaiting": {
+            "type": "boolean",
+            "description": "Whether a taxonomy migration moved it to a new version of the standard under a change that alters or removes fields, and it awaits the Organization Administrator’s decision to keep it or put it back (task 67.20; 182/43)."
+          },
+          "files": {
+            "description": "Its finished files — how many completed, and the latest, which S-06’s filed row downloads (FR-53).",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportFilesDto"
+              }
+            ]
+          },
+          "validation": {
+            "nullable": true,
+            "description": "What its latest validation run came to (FR-41), or null where it was never checked.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportValidationSummaryDto"
+              }
+            ]
+          },
+          "filing": {
+            "nullable": true,
+            "description": "The reporter’s filed mark (FR-41), or null where it was never marked or the mark was withdrawn.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ReportFilingDto"
+              }
+            ]
+          },
+          "supersededBy": {
+            "nullable": true,
+            "description": "The versions a new report would pin today, where they differ from this report’s pin (FR-51) — or null where its pin is current. An export always uses the report’s own pin.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SupersedingPinDto"
+              }
+            ]
+          },
+          "templateVersion": {
+            "type": "string",
+            "example": "1.3.0",
+            "description": "The EFRAG Digital Template release this report is pinned to (DR-4, FR-66). Copied from the reporting period at creation and moved only by an explicit migration run (FR-69)."
+          },
+          "taxonomyVersion": {
+            "type": "string",
+            "example": "2026-05-01",
+            "description": "The VSME taxonomy release this report is pinned to (DR-4, FR-66)."
+          },
+          "createdAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds, UTC."
+          },
+          "updatedAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds, UTC. The record's own last change — its scope or its status. No answer moves it."
+          },
+          "lastActivityAt": {
+            "type": "number",
+            "description": "Unix epoch milliseconds, UTC. When the report was last worked on — the latest of its own change and its answers', derivation inputs' and invoice lines'."
+          },
+          "subject": {
+            "$ref": "#/components/schemas/ReportSubjectDto"
+          },
+          "resumeModule": {
+            "type": "string",
+            "nullable": true,
+            "example": "B3",
+            "description": "The module this report opens at: the one answered last, or the first with anything left to answer, among those its scope asks. Null where the taxonomy version it is pinned to is no longer registered."
+          }
+        },
+        "required": [
+          "id",
+          "reportingPeriodId",
+          "scope",
+          "comprehensiveAddedAt",
+          "status",
+          "locked",
+          "exported",
+          "migrationAwaiting",
+          "files",
+          "validation",
+          "filing",
+          "supersededBy",
+          "templateVersion",
+          "taxonomyVersion",
+          "createdAt",
+          "updatedAt",
+          "lastActivityAt",
+          "subject",
+          "resumeModule"
         ]
       },
       "CreateReportRequestDto": {

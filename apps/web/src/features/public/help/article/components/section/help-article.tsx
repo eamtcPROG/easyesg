@@ -2,19 +2,20 @@ import { API_OUTCOME } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import { notFound } from 'next/navigation';
+import { Suspense, type ReactNode } from 'react';
 import { helpOriginOf, helpOriginQuery, originStepOf } from '@/lib/help-origin';
 import { readHelpArticle, readHelpArticleVotes, readHelpTopics } from '@/server/data/help-content';
-import { readFieldStandings, readReaderReports, readSavedArticles } from '@/server/data/help-work';
+import { readReaderReports, readSavedArticles } from '@/server/data/help-work';
 import { addressValue, type HelpSearchParams } from '../../../shared/help-address';
 import { HelpAccountCard } from '../../../shared/help-account-card';
 import { helpLanguageOf, helpLanguageQuery, languageOf } from '../../../shared/help-language';
 import pageStyles from '../../../shared/help-page.module.css';
-import { openDraftOf, type OpenDraft } from '../../../shared/open-draft';
-import { applyFieldOf } from '../../tools/apply-field';
+import { openDraftOf } from '../../../shared/open-draft';
 import { ArticleBar } from '../bar/article-bar';
 import { ArticleCard } from '../body/article-card';
-import { ApplyToReport } from '../rail/apply-to-report';
 import { ArticleReadNext } from '../rail/article-read-next';
+import { ReaderWork } from '../rail/reader-work';
+import { ReaderWorkLoading } from '../rail/reader-work-loading';
 import { SaveForLater } from '../rail/save-for-later';
 import { SaveToggle } from '../rail/save-toggle';
 import { ArticleReading } from '../reading/article-reading';
@@ -41,7 +42,9 @@ import styles from './help-article.module.css';
  * read of them leaves the line out and the question standing. Keyed by the article, so *Read next* asks afresh. And since
  * task 235, for a signed-in reader, *Apply this to your report* — the draft the help names and the field of the article
  * it leaves unanswered — and the save toggle, on that card or on its own; a failed read of the reader's work leaves the
- * card out and the toggle unsaved.
+ * card out and the toggle unsaved. **Every read here starts together, and the one that cannot is not here** (task 275.3):
+ * where those fields stand in the draft is `ReaderWork`'s to ask, under the boundary below — below `notFound()`, so an
+ * article not in force is still a 404 on the wire rather than a page that began with a 200.
  */
 export async function HelpArticle({
   articleKey,
@@ -75,11 +78,26 @@ export async function HelpArticle({
   const query = { ...helpLanguageQuery({ content, page }), ...helpOriginQuery(origin) };
   const draft =
     reports?.status === API_OUTCOME.Ok ? openDraftOf({ reports: reports.value.items, origin: originStepOf(origin) }) : null;
-  const apply = draft === null ? null : await applyFieldIn({ draft, fields: article.fields });
   const saved = savedRead?.status === API_OUTCOME.Ok && savedRead.value.items.some((entry) => entry.key === article.key);
-  const save = <SaveToggle articleKey={article.key} saved={saved} />;
   const topic =
     topics.status === API_OUTCOME.Ok ? (topics.value.items.find((entry) => entry.key === article.topic) ?? null) : null;
+
+  // The right-hand column's lead: a visitor's account card, or the reader's work — asked where the draft leaves the
+  // article's fields, or with nothing to ask, the save toggle on its own card.
+  let lead: ReactNode;
+  if (!signedIn) {
+    lead = <HelpAccountCard />;
+  } else {
+    const save = <SaveToggle articleKey={article.key} saved={saved} />;
+    lead =
+      draft === null || article.fields.length === 0 ? (
+        <SaveForLater save={save} />
+      ) : (
+        <Suspense fallback={<ReaderWorkLoading />}>
+          <ReaderWork draft={draft} fields={article.fields} lang={lang} save={save} />
+        </Suspense>
+      );
+  }
 
   return (
     <>
@@ -113,11 +131,7 @@ export async function HelpArticle({
             }
           />
           <div className={pageStyles.rail}>
-            {signedIn ? null : <HelpAccountCard />}
-            {signedIn && apply !== null && draft !== null ? (
-              <ApplyToReport draft={draft} field={apply} lang={lang} save={save} />
-            ) : null}
-            {signedIn && apply === null ? <SaveForLater save={save} /> : null}
+            {lead}
             <ArticleReadNext related={article.related} page={page} query={query} />
             <StillNotSure origin={origin} />
           </div>
@@ -125,20 +139,4 @@ export async function HelpArticle({
       </main>
     </>
   );
-}
-
-/**
- * The field *Apply this to your report* opens in the draft (row (4)) — asked only where the article names a field, and
- * none where the read fails, so the card is left out rather than guessed.
- */
-async function applyFieldIn(input: {
-  readonly draft: OpenDraft;
-  readonly fields: Parameters<typeof applyFieldOf>[0]['fields'];
-}) {
-  if (input.fields.length === 0) return null;
-  const standings = await readFieldStandings({
-    reportId: input.draft.report.id,
-    elements: input.fields.map((field) => field.key),
-  });
-  return standings.status === API_OUTCOME.Ok ? applyFieldOf({ fields: input.fields, standings: standings.value.items }) : null;
 }

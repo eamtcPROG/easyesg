@@ -769,6 +769,22 @@ conditional render, which is how it ends up half-suppressed on one screen.
   does neither, read from the sources of this app and `packages/ui`; it does not read a rule that reaches a component by
   a combinator, `.columns > *`.
 
+- **Reads that need only *somebody is signed in* start on the session, and who it is arrives beside them** (task 275;
+  `architecture.md` §12.5.6's task-275 row). The sealed cookie says the first with no request; the name's organization and
+  the role cost `GET /memberships`. So S-32's and S-34's routes read the session and hand their section
+  `knownReaderOf(session)`, **a promise, unawaited**, and the section awaits it inside its own `Promise.all` — the prop's
+  type refuses a route that awaited it first. A promise started in one render pass and awaited in the next has its
+  rejection marked handled where it starts, or an ended session's redirect is reported as unhandled. **A read whose
+  question depends on another read's answer goes below what does not**: S-33's standings in `ReaderWork`, under a boundary
+  after `notFound()` has been decided; S-34's factor sets as promises handed to the form, each resolving to `null` rather
+  than rejecting, since a rejection in the browser takes down what reads it. Where an address already names what a read
+  needs, start it and discard the answer if it turns out not to apply (`readReportCreation`).
+
+- **A list that links to reports links to the step** (task 275.4): `reportOpeningRoute({ reportId, module })` with the
+  row's `resumeModule`, which `GET /reports` and `GET /periods` carry. The report's own address is two reads and a
+  redirect before S-07 renders, so it is for a caller that holds no module — S-10's and S-11's way back, a report just
+  created — and for a row whose `resumeModule` is `null`.
+
 - **Every route is a shell since task 137** (`shell-composes-only`): it pins the locale and renders a section in its
   feature's `components/`, which reads, decides the arm and draws — task 134 gave the shape to the routes declaring a
   second component, task 157 to `(identity)`, and task 137 to the last seven that held their read, each with a

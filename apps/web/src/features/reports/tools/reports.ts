@@ -1,6 +1,13 @@
 import { matchesSearch } from '@/lib/search-match';
 import { DEFAULT_PAGE_SIZE, toPageSize, type IndexPage, type PageSize } from '@easyesg/ui';
-import { ENTITY_STATUS, REPORT_STATUS, type LegalDate, type Report, type ReportStatus } from '@easyesg/contracts';
+import {
+  ENTITY_STATUS,
+  REPORT_STATUS,
+  type LegalDate,
+  type ListedReport,
+  type Report,
+  type ReportStatus,
+} from '@easyesg/contracts';
 import { compareText } from '@/lib/collation';
 
 /**
@@ -96,6 +103,8 @@ export interface ReportRow {
   readonly migrationAwaiting: boolean;
   /** What its filed row draws, or `null` where it is not filed (task 216). */
   readonly filed: FiledRow | null;
+  /** The module it opens at, which the row's links lead to (task 275.4) — `null` where its taxonomy is not registered. */
+  readonly resumeModule: string | null;
 }
 
 export interface ReportView {
@@ -216,7 +225,7 @@ const compareBy = (left: ReportRow, right: ReportRow, sort: ReportSort): number 
  * then, with its owners recorded, rather than drawn empty. The list read carries it beside readiness, so a row costs
  * no read of its own.
  */
-export const toReportRows = (reports: readonly Report[]): ReportRow[] =>
+export const toReportRows = (reports: readonly ListedReport[]): ReportRow[] =>
   reports.map((report) => ({
     id: report.id,
     entityId: report.subject.reportingEntityId,
@@ -236,6 +245,7 @@ export const toReportRows = (reports: readonly Report[]): ReportRow[] =>
     exported: report.exported,
     migrationAwaiting: report.migrationAwaiting,
     filed: filedRowOf(report),
+    resumeModule: report.resumeModule,
   }));
 
 /**

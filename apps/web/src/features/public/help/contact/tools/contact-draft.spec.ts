@@ -19,7 +19,7 @@ const report = (id: string, scope: ContactReport['scope']): ContactReport => ({
   fiscalYear: 2026,
   scope,
   taxonomyVersion: '2026-05-01',
-  factorSet: null,
+  factorSet: Promise.resolve(null),
 });
 
 describe('storedDraftOf (S-34; task 236)', () => {

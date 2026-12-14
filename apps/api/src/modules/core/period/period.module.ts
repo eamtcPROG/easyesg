@@ -15,6 +15,7 @@ import {
   ORGANIZATION_STORE,
   type OrganizationStore,
 } from '@api/modules/core/organization/interfaces/organization-store.interface';
+import { DisclosureModule } from '@api/modules/core/disclosure/disclosure.module';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
 import { TaxonomyModule } from '@api/modules/platform/taxonomy/taxonomy.module';
 import {
@@ -95,8 +96,10 @@ const httpProviders: Provider[] = [
 ];
 
 @Module({
-  // `NotificationModule` for the notices a lock withdraws (task 51.2).
-  imports: [TaxonomyModule, ValidationModule, NotificationModule],
+  // `NotificationModule` for the notices a lock withdraws (task 51.2); `DisclosureModule` for `ReadWizardStep`, which
+  // says where each listed report opens (task 275.4) — last, since the modules are scanned in this order and the contract
+  // lists its routes in the scan's.
+  imports: [TaxonomyModule, ValidationModule, NotificationModule, DisclosureModule],
   controllers: mode === APP_MODE.WORKER ? [] : [PeriodsController],
   providers: mode === APP_MODE.WORKER ? [] : httpProviders,
 })

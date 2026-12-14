@@ -237,6 +237,24 @@ export interface DisclosureValue extends DisclosureValueKey, DisclosureValueCont
 }
 
 /**
+ * What one stored value answers, where and when (task 275.4) — all that counting a module's answers and FR-28's rules
+ * read of it. Its unit, its explanation and who overrode it are a screen's, and reading them for every answer of every
+ * listed report was most of what naming a list's opening steps cost.
+ */
+export type StoredAnswer = Pick<
+  DisclosureValue,
+  | 'reportId'
+  | 'elementKey'
+  | 'dimensionKey'
+  | 'valueNumeric'
+  | 'valueText'
+  | 'valueBoolean'
+  | 'valueDate'
+  | 'state'
+  | 'updatedAt'
+>;
+
+/**
  * The person who replaced a computed figure, as a figure names them (task 39.4; §12.5.6's task-39 row (3)): the
  * account, stored with no foreign key so the attribution outlives it, and **its display name resolved when it is read**
  * — UX-137's, so a rename shows the new name. `name` is `null` where the account no longer exists: the figure and its

@@ -171,6 +171,9 @@ export async function readWizardModules(reportId: string): Promise<WizardModules
  * modules stamps both with the same millisecond. Strict `>` over a list already in the taxonomy's
  * order is what makes the answer deterministic; `>=` would hand the reporter to whichever module
  * the flush happened to list last.
+ *
+ * **The api applies the same rule to each row of its two lists** (`resumeModuleOf`, task 275.4), so a list links to the
+ * step with no module list read; `e2e/web/resume.spec.ts` holds the two to one answer.
  */
 export function resumeModule(modules: readonly DisclosureModuleSummary[]): string | undefined {
   // Not named `module`: Next reserves that identifier (the entry page records the same).

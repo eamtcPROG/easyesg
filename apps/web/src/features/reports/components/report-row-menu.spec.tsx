@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest';
 import { REPORT_STATUS } from '@easyesg/contracts';
 import ro from '@/messages/ro.json';
 import { formats } from '@/i18n/formats';
-import { reportRoute } from '@/lib/routes';
 import type { ReportRow } from '../tools/reports';
 import { ReportRowMenu } from './report-row-menu';
 
@@ -33,6 +32,7 @@ const ROW: ReportRow = {
   exported: false,
   migrationAwaiting: false,
   filed: null,
+  resumeModule: 'B8',
 };
 
 const REPORTS = ro.organization.reports;
@@ -61,12 +61,12 @@ const itemsOf = async (input: { row: ReportRow; canDownload: boolean; canDelete:
 
 /** S-06's row ⋯ (tasks 192, 216; 19 Oct 2026): the report opened, its latest file saved, and its deletion set apart. */
 describe('ReportRowMenu', () => {
-  it('opens the report from the row’s ⋯, ahead of deleting it', async () => {
+  it('opens the report at its step from the row’s ⋯, ahead of deleting it', async () => {
     const { user, items } = await itemsOf({ row: ROW, canDownload: true, canDelete: true });
     expect(items.map((item) => item.textContent)).toEqual([REPORTS.open, REPORTS.deletion.item]);
 
     await user.click(items[0]);
-    expect(push).toHaveBeenCalledExactlyOnceWith(reportRoute(ROW.id));
+    expect(push).toHaveBeenCalledExactlyOnceWith('/reports/r1/B8');
   });
 
   it('saves a filed row’s latest file, for an editor, by the link the pass-through serves', async () => {

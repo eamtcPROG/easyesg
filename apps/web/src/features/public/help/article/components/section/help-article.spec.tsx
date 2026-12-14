@@ -1,8 +1,9 @@
 import { API_OUTCOME } from '@easyesg/contracts';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { use } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readHelpArticle, readHelpArticleVotes, readHelpTopics } from '@/server/data/help-content';
-import { readFieldStandings, readReaderReports, readSavedArticles } from '@/server/data/help-work';
+import { readReaderReports, readSavedArticles } from '@/server/data/help-work';
 import { HelpArticle } from './help-article';
 
 /**
@@ -19,7 +20,6 @@ vi.mock('@/server/data/help-content', () => ({
 vi.mock('@/server/data/help-work', () => ({
   readReaderReports: vi.fn(),
   readSavedArticles: vi.fn(),
-  readFieldStandings: vi.fn(),
 }));
 vi.mock('next/navigation', () => ({
   notFound: vi.fn(() => {
@@ -52,22 +52,27 @@ vi.mock('../rail/save-toggle', () => ({
 vi.mock('../rail/save-for-later', () => ({
   SaveForLater: ({ save }: { save: React.ReactNode }) => <section>save card {save}</section>,
 }));
-vi.mock('../rail/apply-to-report', () => ({
-  ApplyToReport: ({
+// The card that asks where the fields stand suspends until `standing` answers, as the real one does until the api does.
+const asking = vi.hoisted(() => ({ standing: Promise.resolve() }));
+vi.mock('../rail/reader-work', () => ({
+  ReaderWork: ({
     draft,
-    field,
+    fields,
     save,
   }: {
     draft: { report: { id: string } };
-    field: { label: string; standing: { module: string; answered: boolean } };
+    fields: { label: string }[];
     save: React.ReactNode;
-  }) => (
-    <section>
-      apply {draft.report.id} {field.standing.module} {field.label} {field.standing.answered ? 'answered' : 'unanswered'}
-      {save}
-    </section>
-  ),
+  }) => {
+    use(asking.standing);
+    return (
+      <section>
+        work {draft.report.id} {fields.map((field) => field.label).join(', ')} {save}
+      </section>
+    );
+  },
 }));
+vi.mock('../rail/reader-work-loading', () => ({ ReaderWorkLoading: () => <p>work loading</p> }));
 vi.mock('../../../shared/help-account-card', () => ({ HelpAccountCard: () => <p>account card</p> }));
 vi.mock('../states/article-unavailable', () => ({ ArticleUnavailable: () => <p>unavailable</p> }));
 vi.mock('../reading/article-reading', () => ({
@@ -79,7 +84,6 @@ const readTopics = vi.mocked(readHelpTopics);
 const readVotes = vi.mocked(readHelpArticleVotes);
 const readReports = vi.mocked(readReaderReports);
 const readSaved = vi.mocked(readSavedArticles);
-const readStandings = vi.mocked(readFieldStandings);
 
 const REPORT = '0b6c5f0e-8a3e-4f43-9a51-2a1d7c3e9f10';
 const aReport = (id: string, lastActivityAt: number) =>
@@ -195,61 +199,56 @@ describe('HelpArticle (S-33; tasks 77, 227, 230, 231)', () => {
       readSaved.mockResolvedValue(list([{ key: 'energy', savedAt: 1 }]));
     });
 
-    it('opens the first unanswered field in the report the origin names, with the toggle saved', async () => {
+    it('hands the draft the origin names and the article’s fields to the card, with the toggle saved', async () => {
+      asking.standing = Promise.resolve();
       readArticle.mockResolvedValue({ status: API_OUTCOME.Ok, value: WITH_FIELDS, messages: [] });
-      readStandings.mockResolvedValue(
-        list([
-          { elementKey: 'GrossScope1GreenhouseGasEmissions', module: 'B3', dimensionKey: '', ordinal: 0, answered: true },
-          {
-            elementKey: 'GrossLocationBasedScope2GreenhouseGasEmissions',
-            module: 'B3',
-            dimensionKey: '',
-            ordinal: 0,
-            answered: false,
-          },
-        ]),
-      );
-      await draw({ signedIn: true, origin: `/reports/${REPORT}/B3` });
-
-      expect(readStandings).toHaveBeenCalledWith({
-        reportId: REPORT,
-        elements: ['GrossScope1GreenhouseGasEmissions', 'GrossLocationBasedScope2GreenhouseGasEmissions'],
+      await act(async () => {
+        await draw({ signedIn: true, origin: `/reports/${REPORT}/B3` });
       });
-      expect(screen.getByText(`apply ${REPORT} B3 Scope 2 unanswered`)).toBeInTheDocument();
+
+      expect(screen.getByText(`work ${REPORT} Scope 1, Scope 2`)).toBeInTheDocument();
       expect(screen.getByText('toggle saved')).toBeInTheDocument();
       expect(screen.queryByText(/save card/)).toBeNull();
     });
 
-    it('draws the toggle on its own card where the article names no field, asking for no standing', async () => {
+    it('draws the article while the card is still asking where the fields stand (task 275.3)', async () => {
+      asking.standing = new Promise(() => undefined);
+      readArticle.mockResolvedValue({ status: API_OUTCOME.Ok, value: WITH_FIELDS, messages: [] });
+      await draw({ signedIn: true });
+
+      expect(screen.getByRole('article')).toHaveTextContent('card');
+      expect(screen.getByText('work loading')).toBeInTheDocument();
+    });
+
+    it('draws the toggle on its own card, with nothing to wait for, where the article names no field', async () => {
       readArticle.mockResolvedValue({ status: API_OUTCOME.Ok, value: ARTICLE, messages: [] });
       readSaved.mockResolvedValue({ status: API_OUTCOME.Unreachable });
       await draw({ signedIn: true });
 
-      expect(readStandings).not.toHaveBeenCalled();
-      expect(screen.queryByText(/^apply /)).toBeNull();
+      expect(screen.queryByText(/^work /)).toBeNull();
       expect(screen.getByText('save card')).toHaveTextContent('toggle unsaved');
     });
 
-    it('leaves the card out where the standings cannot be read, and asks a visitor’s page for none of the work', async () => {
+    it('draws it so too where the reader has no draft, or their reports cannot be read', async () => {
       readArticle.mockResolvedValue({ status: API_OUTCOME.Ok, value: WITH_FIELDS, messages: [] });
-      readStandings.mockResolvedValue({ status: API_OUTCOME.Unreachable });
-      const member = await draw({ signedIn: true });
-      // No origin, so the open report changed last — and the article's fields, as asked.
-      expect(readStandings).toHaveBeenCalledWith({
-        reportId: 'other',
-        elements: ['GrossScope1GreenhouseGasEmissions', 'GrossLocationBasedScope2GreenhouseGasEmissions'],
-      });
-      expect(screen.queryByText(/^apply /)).toBeNull();
+      readReports.mockResolvedValue(list([]));
+      const none = await draw({ signedIn: true });
+      expect(screen.queryByText(/^work /)).toBeNull();
       expect(screen.getByText('save card')).toBeInTheDocument();
-      member.unmount();
-      vi.clearAllMocks();
+      none.unmount();
 
+      readReports.mockResolvedValue({ status: API_OUTCOME.Unreachable });
+      await draw({ signedIn: true });
+      expect(screen.queryByText(/^work /)).toBeNull();
+      expect(screen.getByText('save card')).toBeInTheDocument();
+    });
+
+    it('asks a visitor’s page for none of the work', async () => {
       readArticle.mockResolvedValue({ status: API_OUTCOME.Ok, value: WITH_FIELDS, messages: [] });
       await draw({ origin: `/reports/${REPORT}/B3` });
       expect(readReports).not.toHaveBeenCalled();
       expect(readSaved).not.toHaveBeenCalled();
-      expect(readStandings).not.toHaveBeenCalled();
-      expect(screen.queryByText(/save card|^apply /)).toBeNull();
+      expect(screen.queryByText(/save card|^work /)).toBeNull();
     });
   });
 });

@@ -81,6 +81,11 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   (`POST /periods/{id}/{lock,reopening}`, `GET /periods/{id}/reopenings`); the report
   (`GET/POST /reports`, `GET/PATCH /reports/{id}`, and since task 192 `DELETE /reports/{id}`) carrying its pinned taxonomy; the disclosure
   store and the wizard's step read with applicability, derivations, template defaults and omissions;
+  since task 275.4 the two lists, `GET /reports` and `GET /periods`, naming the module each report opens at
+  (`resumeModule`) by `ReadWizardStep.resumeModules` — one read of every listed report's answers,
+  `DISCLOSURE_VALUE_STORE.answersOf`, whose rows are a `StoredAnswer`: no join, no person, the time as milliseconds,
+  because parsing a whole row was three quarters of the cost. A list that needs something of every answer reads that,
+  never `DisclosureValue` in bulk, and a single-report read does not carry the member (§12.5.6's task-275 row (4));
   and `GET /reports/{id}/prior-period` (34.3).
 - **Calculator** (`core/calculator`; task 37): emission factor sets as configuration — `emission_factor_set`, one
   effective-dated artefact per country, seeded for `md` — and `FACTOR_SETS`, which answers the set in force for a

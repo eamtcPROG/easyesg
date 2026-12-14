@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { completeAccountRoute, signInRoute } from './routes';
+import { completeAccountRoute, reportOpeningRoute, signInRoute } from './routes';
 
 /**
  * The two builders an ended session passes through (task 161): sign-in keeping the address asked for,
@@ -12,6 +12,17 @@ describe('signInRoute', () => {
 
   it('is plain sign-in without one', () => {
     expect(signInRoute(null)).toBe('/sign-in');
+  });
+});
+
+/** A report opened from a list (task 275.4): at the step the list names, so the entry's redirect is not a render of its own. */
+describe('reportOpeningRoute', () => {
+  it('is the step the report opens at', () => {
+    expect(reportOpeningRoute({ reportId: 'r1', module: 'B3' })).toBe('/reports/r1/B3');
+  });
+
+  it('is the report’s own address, which decides for itself, where the list names none', () => {
+    expect(reportOpeningRoute({ reportId: 'r1', module: null })).toBe('/reports/r1');
   });
 });
 

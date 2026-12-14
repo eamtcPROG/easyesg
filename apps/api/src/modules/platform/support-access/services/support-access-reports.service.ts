@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import type { TaxonomyPin } from '@api/contracts/taxonomy-registry.port';
-import type { Report } from '@api/modules/core/disclosure/models/report.model';
 import type {
   DisclosureModuleSummary,
   PresentedDisclosureStep,
 } from '@api/modules/core/disclosure/models/wizard-step.model';
-import { ReportService } from '@api/modules/core/disclosure/services/report.service';
+import { type ListedReport, ReportService } from '@api/modules/core/disclosure/services/report.service';
 import { WizardService } from '@api/modules/core/disclosure/services/wizard.service';
 import { requestOperatorId } from '@api/modules/platform/admin/services/request-operator';
 import { SUPPORT_ACCESS_READ_PURPOSE } from '../models/support-access-log.model';
@@ -39,7 +38,7 @@ export class SupportAccessReportsService {
     return this.reports.adopted();
   }
 
-  list(scope: GrantScope): Promise<Report[]> {
+  list(scope: GrantScope): Promise<readonly ListedReport[]> {
     return this.underGrant.execute({
       ...scope,
       operatorId: requestOperatorId(),
@@ -48,8 +47,8 @@ export class SupportAccessReportsService {
       reportId: null,
       // A grant given with a support request opens one report (task 238), so the list is narrowed to it.
       read: async ({ reportId }) => {
-        const reports = await this.reports.list({});
-        return reportId === null ? reports : reports.filter((report) => report.id === reportId);
+        const listed = await this.reports.listed({});
+        return reportId === null ? listed : listed.filter(({ report }) => report.id === reportId);
       },
     });
   }

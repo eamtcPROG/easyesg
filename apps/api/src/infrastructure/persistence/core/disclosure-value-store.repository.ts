@@ -16,6 +16,7 @@ import type {
   DisclosureValue,
   DisclosureValueKey,
   DisclosureValueWrite,
+  StoredAnswer,
 } from '@api/modules/core/disclosure/models/disclosure-value.model';
 import { returnedRows } from '../returned-rows';
 import { reportWriteRefusal } from './report-write-refusal';
@@ -54,8 +55,14 @@ interface DisclosureValueRow extends OverridingPersonRow {
   updated_at: Date;
 }
 
+/** What `answersOf` reads of a row — the columns `StoredAnswer` names, its time already in milliseconds. */
+type StoredAnswerRow = Pick<
+  DisclosureValueRow,
+  'report_id' | 'element_key' | 'dimension_key' | 'value_numeric' | 'value_text' | 'value_boolean' | 'value_date' | 'state'
+> & { updated_at: number };
+
 /**
- * Every reading statement selects from the row aliased `figure` joined to the person who overrode it (task 39.4), so
+ * Every reading statement of a whole value selects from the row aliased `figure` joined to the person who overrode it (task 39.4), so
  * a value read back from a write names that person as a read does — the writes select from their own `RETURNING`.
  */
 const VALUE_COLUMNS = `figure.id, figure.report_id, figure.element_key, figure.dimension_key, figure.ordinal,
@@ -126,6 +133,31 @@ export class DisclosureValueStoreRepository
       return rows.map(toValue);
     });
     return [...values];
+  }
+
+  async answersOf(query: { reportIds: readonly string[] }): Promise<StoredAnswer[]> {
+    if (query.reportIds.length === 0) return [];
+    // Neither joined nor ordered: no person is named, and the caller groups by report and element. The time is read as
+    // the milliseconds a `Date` would keep, because parsing two timestamps a row was the statement's whole cost.
+    const rows = await this.manager.query<StoredAnswerRow[]>(
+      `SELECT report_id, element_key, dimension_key, value_numeric, value_text, value_boolean,
+              value_date::text AS value_date, state,
+              floor(extract(epoch FROM updated_at) * 1000)::float8 AS updated_at
+         FROM core.report_disclosure_value
+        WHERE report_id = ANY($1::uuid[])`,
+      [query.reportIds],
+    );
+    return rows.map((row) => ({
+      reportId: row.report_id,
+      elementKey: row.element_key,
+      dimensionKey: row.dimension_key,
+      valueNumeric: row.value_numeric,
+      valueText: row.value_text,
+      valueBoolean: row.value_boolean,
+      valueDate: row.value_date,
+      state: row.state,
+      updatedAt: row.updated_at,
+    }));
   }
 
   async find(key: DisclosureValueKey): Promise<DisclosureValue | null> {

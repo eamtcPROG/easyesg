@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { requestContext } from '@api/infrastructure/persistence/request-context';
+import { ReadWizardStep } from '@api/modules/core/disclosure/use-cases/read-wizard-step.use-case';
 import type { PeriodReopening, ReportingPeriod } from '../models/reporting-period.model';
 import {
   REPORTING_PERIOD_STORE,
@@ -15,6 +16,12 @@ import {
 } from '../use-cases/open-reporting-period.use-case';
 import { LockReportingPeriod } from '../use-cases/lock-reporting-period.use-case';
 
+/** A period as a list names it, with the module its report opens at — `null` where none can be said (task 275.4). */
+export interface ListedPeriod {
+  readonly period: ReportingPeriod;
+  readonly resumeModule: string | null;
+}
+
 /**
  * The Nest-aware seam between `PeriodsController` and the use case (house rule: controllers call
  * services, services call use cases).
@@ -29,6 +36,7 @@ export class PeriodService {
     private readonly openPeriod: OpenReportingPeriod,
     private readonly lockPeriod: LockReportingPeriod,
     @Inject(REPORTING_PERIOD_STORE) private readonly store: ReportingPeriodStore,
+    private readonly wizard: ReadWizardStep,
   ) {}
 
   /**
@@ -41,9 +49,19 @@ export class PeriodService {
     return requestContext()?.actorId ?? null;
   }
 
-  /** One entity's periods, or the whole organization's where none is named (FR-23, task 32.4). */
-  list(input: { readonly reportingEntityId?: string }): Promise<ReportingPeriod[]> {
-    return this.store.listPeriods(input);
+  /**
+   * One entity's periods, or the whole organization's where none is named (FR-23, task 32.4) — each with the module its
+   * report opens at, by the reports' own rule (task 275.4), so S-05 links to the step S-06 does.
+   */
+  async listed(input: { readonly reportingEntityId?: string }): Promise<readonly ListedPeriod[]> {
+    const periods = await this.store.listPeriods(input);
+    const modules = await this.wizard.resumeModules({
+      reports: periods.flatMap((period) => (period.report === null ? [] : [period.report])),
+    });
+    return periods.map((period) => ({
+      period,
+      resumeModule: period.report === null ? null : (modules.get(period.report.id) ?? null),
+    }));
   }
 
   async view(periodId: string): Promise<ReportingPeriod> {

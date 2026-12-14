@@ -8,7 +8,7 @@ import { moduleLabel } from '@/features/wizard/tools/module-words';
 import { reportIdentity } from '@/features/wizard/tools/report-identity';
 import { Link } from '@/i18n/navigation';
 import { calendarDay } from '@/lib/legal-date';
-import { reportRoute, reportStepRoute } from '@/lib/routes';
+import { reportOpeningRoute } from '@/lib/routes';
 import { mayWrite } from '@/lib/membership';
 import { readReportProgress } from '@/server/data/report-progress';
 import { TENANT_READ } from '@/server/data/tenant-read';
@@ -55,6 +55,8 @@ export async function ResumeCard({
   const checks = moduleChecksOf(validation);
   const asked = modulesInScope({ modules, scope: report.scope });
   const current = resumeModule(asked);
+  // Both ways in lead to the one step, whose module list is *all modules*: the report's own address only redirects to it.
+  const opening = reportOpeningRoute({ reportId: report.id, module: current ?? null });
   const strip = moduleStrip({ modules, checks, scope: report.scope, current });
   const { done, counted } = groupCount({ modules: asked, checks });
   const { title } = reportIdentity({ report, t: tWizard, tReports, format });
@@ -98,16 +100,16 @@ export async function ResumeCard({
         )}
         <div className={styles.resumeActions}>
           <Button asChild variant={BUTTON_VARIANT.SECONDARY}>
-            <Link href={reportRoute(report.id)}>{t('allModules')}</Link>
+            <Link href={opening}>{t('allModules')}</Link>
           </Button>
           <Button asChild>
-            {current === undefined ? (
-              <Link href={reportRoute(report.id)}>{t('continueReport')}</Link>
-            ) : (
-              <Link href={reportStepRoute({ reportId: report.id, module: current })}>
-                {continues ? t('continue', { module: current }) : t('open', { module: current })}
-              </Link>
-            )}
+            <Link href={opening}>
+              {current === undefined
+                ? t('continueReport')
+                : continues
+                  ? t('continue', { module: current })
+                  : t('open', { module: current })}
+            </Link>
           </Button>
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 import type { Locale } from '@easyesg/i18n';
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { Suspense, use, type ReactNode } from 'react';
 import { useWatch, type Control } from 'react-hook-form';
 import type { ContactReport } from '../../tools/contact-reports';
 import type { ContactFields } from '../../tools/contact-request';
@@ -18,7 +18,9 @@ const ROLE_NAMES = 'organization.access.roles';
  * with your message, so you do not have to describe it*; `architecture.md` §12.5.6's task-236 row (2)) — set out as
  * facts, exactly what will be recorded. For a member the account's name and address, the organization and the role held
  * in it, and with the report chosen its entity and year, the taxonomy version it pins and the factor set its figures
- * use; for every sender the interface's language and the browser, where the route recognised one.
+ * use; for every sender the interface's language and the browser, where the route recognised one. **The factor set is the
+ * one fact that may arrive after the rest** (task 275.2), so it has a boundary of its own and no fallback: whether there
+ * is one to name is what the read says.
  */
 export function KnownFacts({
   control,
@@ -61,7 +63,9 @@ export function KnownFacts({
               {t('report.option', { entity: report.entityName, year: String(report.fiscalYear) })}
             </Fact>
             <Fact term={t('known.taxonomy')}>{report.taxonomyVersion}</Fact>
-            {report.factorSet === null ? null : <Fact term={t('known.factorSet')}>{report.factorSet}</Fact>}
+            <Suspense fallback={null}>
+              <FactorSetFact label={report.factorSet} />
+            </Suspense>
           </>
         )}
         <Fact term={t('known.interface')}>{t(`replyLocale.options.${locale}`)}</Fact>
@@ -69,6 +73,13 @@ export function KnownFacts({
       </dl>
     </section>
   );
+}
+
+/** The factor set the report's figures use, once it is read — nothing where none could be. */
+function FactorSetFact({ label }: { readonly label: ContactReport['factorSet'] }) {
+  const t = useTranslations(CONTACT_MESSAGES);
+  const read = use(label);
+  return read === null ? null : <Fact term={t('known.factorSet')}>{read}</Fact>;
 }
 
 /** One fact as a term and its value — this file's part, read by nothing else. */

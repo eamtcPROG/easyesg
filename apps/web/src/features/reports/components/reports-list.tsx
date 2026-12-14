@@ -16,7 +16,7 @@ import { IndexView } from '@/shared/index-view';
 import { ListSearch } from '@/shared/list-search';
 import { ReportCompletion } from '@/shared/report-completion';
 import { Link, useRouter } from '@/i18n/navigation';
-import { ROUTES, reportRoute, withQuery } from '@/lib/routes';
+import { ROUTES, reportOpeningRoute, withQuery } from '@/lib/routes';
 import {
   REPORT_FILTER_ANY,
   REPORT_SORT,
@@ -100,7 +100,7 @@ export function ReportsList({ page, view, options, canCreate, canDelete, canDown
         cell: (row) => (
           <span className={styles.subject}>
             <TextLink asChild>
-              <Link href={reportRoute(row.id)}>{row.entityName}</Link>
+              <Link href={reportOpeningRoute({ reportId: row.id, module: row.resumeModule })}>{row.entityName}</Link>
             </TextLink>
             {/* D-A's scope, under the name — the artboard's "VSME Basic" line. The export
                 languages it also draws are task 46's and are not shown. */}

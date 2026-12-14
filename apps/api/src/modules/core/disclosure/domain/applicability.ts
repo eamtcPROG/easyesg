@@ -6,7 +6,7 @@ import {
   type EvaluatedApplicability,
 } from '../models/applicability.model';
 import { isAnswered } from '@easyesg/validation';
-import type { DisclosureValue } from '../models/disclosure-value.model';
+import type { StoredAnswer } from '../models/disclosure-value.model';
 
 /**
  * FR-28's conditional applicability, evaluated (task 91.3; BR-APP-1 … BR-APP-5).
@@ -34,7 +34,7 @@ export type MemberAncestry = ReadonlyMap<string, string | null>;
 export interface ApplicabilityInput {
   readonly rules: readonly ApplicabilityRule[];
   /** Every stored value of the report, indexed by element key — the read already holds this. */
-  readonly answers: ReadonlyMap<string, readonly DisclosureValue[]>;
+  readonly answers: ReadonlyMap<string, readonly StoredAnswer[]>;
   /** Covering every domain a `member_within` rule names; empty where none does. */
   readonly ancestry: MemberAncestry;
 }
@@ -153,9 +153,9 @@ const cause = (
  * for the site rule — where "any row" is precisely the question.
  */
 const answeredRow = (
-  answers: ReadonlyMap<string, readonly DisclosureValue[]>,
+  answers: ReadonlyMap<string, readonly StoredAnswer[]>,
   elementKey: string,
-): DisclosureValue | undefined =>
+): StoredAnswer | undefined =>
   (answers.get(elementKey) ?? []).find(isAnswered);
 
 /**

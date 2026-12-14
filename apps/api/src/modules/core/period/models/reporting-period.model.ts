@@ -1,5 +1,5 @@
 import type { LegalDate } from '@api/contracts/types/time';
-import type { ReportStatus, ReportValidationSummary } from '@api/modules/core/disclosure/models/report.model';
+import type { ReportScope, ReportStatus, ReportValidationSummary } from '@api/modules/core/disclosure/models/report.model';
 import type { EntityStatus } from '@api/modules/core/entity/models/reporting-entity.model';
 
 /**
@@ -90,9 +90,9 @@ export interface ReportingPeriod {
  * a different boundary: `reportId` and `reportStatus` as siblings are two values a reader can
  * half-supply, where one object makes *started* and *not started* the only two states there are.
  *
- * `scope` is deliberately absent. D-A's flag is a filing choice S-06 renders where a reader picks
- * among filings; the overview answers readiness and never shows it, and a field with no reader is
- * what §12.5.6 keeps refusing. Joining it costs nothing the day something reads it.
+ * `scope` and `taxonomyVersion` have one reader, and it is not the wire: which module a report opens at is decided over
+ * what its scope asks, under the version it pins (task 275.4). The overview answers readiness and never shows either, so
+ * no response carries them.
  *
  * **`ReportStatus` is imported, never restated.** The vocabulary is declared once in
  * `core/disclosure` and the `CHECK` constraint is the database's own copy; a second union here is
@@ -101,6 +101,9 @@ export interface ReportingPeriod {
 export interface PeriodReport {
   readonly id: string;
   readonly status: ReportStatus;
+  readonly scope: ReportScope;
+  /** The report's own pin — equal to its period's until a migration moves one (DR-4, FR-69). */
+  readonly taxonomyVersion: string;
   /** Whether its latest validation run left nothing outstanding (task 41.3) — the report's own `readyToFile`. */
   readonly readyToFile: boolean;
   /** Whether its reporter marked it filed (task 47.5) — the report's own mark, read over the status. */
@@ -111,7 +114,7 @@ export interface PeriodReport {
    * When the report was last worked on — the latest of its own change and its answers', inputs' and invoice lines'
    * (`report-last-activity.ts`; task 256) — an instant, converted at the DTO boundary (OQ-50).
    *
-   * **It is here because it has a reader**, which is the test `scope` fails: UX-6's *where did I
+   * **It is here because it has a reader**, which is the test a field here has to pass: UX-6's *where did I
    * leave off* is *which* report was touched last, and asking `GET /reports` for it as well would
    * be a second read answering a question this row already holds.
    *

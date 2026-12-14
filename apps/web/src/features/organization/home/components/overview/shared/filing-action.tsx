@@ -1,7 +1,7 @@
 import { TextLink } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { ROUTES, reportRoute, withQuery } from '@/lib/routes';
+import { ROUTES, reportOpeningRoute, withQuery } from '@/lib/routes';
 import type { OverviewRow } from '../../../tools/overview';
 import { OVERVIEW_MESSAGES } from './overview-messages';
 import styles from '../../styles/home.module.css';
@@ -35,8 +35,8 @@ export async function FilingAction({
   if (row.reportId !== null) {
     return (
       <TextLink asChild>
-        {/* The report's own address, never a step: task 35.3's redirector resolves where work last happened. */}
-        <Link href={reportRoute(row.reportId)}>{t('open')}</Link>
+        {/* The step the period's row names, by task 35.3's rule — the report's own address is a redirect to the same. */}
+        <Link href={reportOpeningRoute({ reportId: row.reportId, module: row.resumeModule })}>{t('open')}</Link>
       </TextLink>
     );
   }

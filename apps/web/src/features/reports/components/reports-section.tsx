@@ -7,7 +7,7 @@ import { readReportList } from '@/server/data/reports';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { Link, redirect } from '@/i18n/navigation';
-import { ROUTES, reportRoute } from '@/lib/routes';
+import { ROUTES, reportOpeningRoute } from '@/lib/routes';
 import { applyReportView, readReportView, reportFilterOptions } from '../tools/reports';
 import { ReportDeletedNotice } from './report-deleted-notice';
 import { ReportsList } from './reports-list';
@@ -44,9 +44,11 @@ export async function ReportsSection({
     getLocale(),
   ]);
   // A monitor's officer whose client names one report opens it directly (task 248.2; §12.5.6's task-248 row (4)): the
-  // list is the api's, cut to the reports in scope, so one row is the whole of what the entry reads.
+  // list is the api's, cut to the reports in scope, so one row is the whole of what the entry reads — at its step, so the
+  // officer's way in is this redirect and the step, never a second redirect between them (task 275.4).
   if (read.status === TENANT_READ.READY && readsThroughMonitor(membership) && read.rows.length === 1) {
-    redirect({ href: reportRoute(read.rows[0].id), locale });
+    const [only] = read.rows;
+    redirect({ href: reportOpeningRoute({ reportId: only.id, module: only.resumeModule }), locale });
   }
   const canCreate = mayWrite(membership);
   const canDelete = mayAdminister(membership);

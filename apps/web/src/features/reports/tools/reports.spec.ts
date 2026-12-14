@@ -1,6 +1,6 @@
 import { DEFAULT_PAGE_SIZE } from '@easyesg/ui';
 import { describe, expect, it } from 'vitest';
-import { REPORT_STATUS, type Report } from '@easyesg/contracts';
+import { REPORT_STATUS, type ListedReport } from '@easyesg/contracts';
 import {
   DEFAULT_REPORT_VIEW,
   REPORT_FILTER_ANY,
@@ -39,6 +39,7 @@ const row = (over: Partial<ReportRow> = {}): ReportRow => ({
   exported: false,
   migrationAwaiting: false,
   filed: null,
+  resumeModule: 'B1',
   ...over,
 });
 
@@ -265,7 +266,7 @@ describe('the filter’s own options', () => {
 });
 
 describe('the row from the wire', () => {
-  const wire = (over: Partial<Report> = {}): Report => ({
+  const wire = (over: Partial<ListedReport> = {}): ListedReport => ({
     id: 'r1',
     reportingPeriodId: 'p1',
     scope: 'basic',
@@ -283,6 +284,7 @@ describe('the row from the wire', () => {
     createdAt: 1,
     updatedAt: 2,
     lastActivityAt: 5,
+    resumeModule: 'B1',
     subject: {
       reportingEntityId: 'e1',
       entityName: 'Brutăria Lina SRL',
@@ -325,6 +327,11 @@ describe('the row from the wire', () => {
   it('carries what decides whether the administrator may delete it — the lock and an export (task 192)', () => {
     expect(toReportRows([wire({ locked: true, exported: true })])[0]).toMatchObject({ locked: true, exported: true });
     expect(toReportRows([wire()])[0]).toMatchObject({ locked: false, exported: false });
+  });
+
+  it('carries the module it opens at, and none where the api names none (task 275.4)', () => {
+    expect(toReportRows([wire({ resumeModule: 'B8' })])[0]?.resumeModule).toBe('B8');
+    expect(toReportRows([wire({ resumeModule: null })])[0]?.resumeModule).toBeNull();
   });
 
   it('carries the subject the join answers, so no row has to fetch its own name', () => {

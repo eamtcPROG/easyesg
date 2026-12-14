@@ -1,4 +1,4 @@
-import { API_OUTCOME, type Report } from '@easyesg/contracts';
+import { API_OUTCOME, type ListedReport } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
 import { TextLink } from '@easyesg/ui';
@@ -40,13 +40,18 @@ import styles from '../shared/contact.module.css';
  * **Since task 239 a signed-in reader's earlier requests** (§12.5.6's task-239 row (6)): the right-hand column's second
  * card, and *Your earlier requests (n)* at the bar's end leading to it, both drawn only where the reader has sent any — a
  * read that fails draws neither.
+ *
+ * **Its reads start together, and nothing waits for a read per report** (task 275; §12.5.6's task-275 rows (1), (2)): the
+ * reader the route asked for is awaited beside the section's own reads, and each report's factor set reaches the form as
+ * a promise, drawn when it answers.
  */
 export async function ContactSupport({
-  reader,
+  reader: signedIn,
   locale,
   searchParams,
 }: {
-  readonly reader: KnownReader | null;
+  /** Who is signed in, on its way, or `null` for a visitor. */
+  readonly reader: Promise<KnownReader> | null;
   readonly locale: Locale;
   /**
    * The address: where the help was opened from (`from`, UX-4) and whether S-32's *Grant temporary access* opened it
@@ -58,18 +63,19 @@ export async function ContactSupport({
   const origin = helpOriginOf(address.from);
   const startsGranting = contactStartsGranting(address.access);
   const userAgent = requestHeaders.get('user-agent');
-  const [t, tArticle, channel, library, reportsRead, earlierRead] = await Promise.all([
+  const [reader, t, tArticle, channel, library, reportsRead, earlierRead] = await Promise.all([
+    signedIn,
     getTranslations(CONTACT_MESSAGES),
     getTranslations('help.article'),
     readSupportChannel(),
     readHelpArticles(locale),
-    reader === null ? null : readReaderReports(),
-    reader === null ? null : readOwnSupportRequests(),
+    signedIn === null ? null : readReaderReports(),
+    signedIn === null ? null : readOwnSupportRequests(),
   ]);
   const earlier = earlierRead?.status === API_OUTCOME.Ok && earlierRead.value.total > 0 ? earlierRead.value : null;
   const published = channel.status === API_OUTCOME.Ok ? channel.value : null;
   const held = reportsRead?.status === API_OUTCOME.Ok ? reportsRead.value.items : [];
-  const reports = await contactReportsOf(held);
+  const reports = held.map(contactReportOf);
   const draft = openDraftOf({ reports: held, origin: originStepOf(origin) });
   const section =
     draft?.module !== null && draft?.module !== undefined && sectionsOf(draft.report.scope).includes(draft.module)
@@ -113,18 +119,22 @@ export async function ContactSupport({
   );
 }
 
-/** Each report as S-34 names it, with its factor set read beside it — a set that cannot be read is named as none. */
-async function contactReportsOf(reports: readonly Report[]): Promise<ContactReport[]> {
-  const factorSets = await Promise.all(reports.map((report) => readReportFactorSet(report.id)));
-  return reports.map((report, index) => {
-    const read = factorSets[index];
-    return {
-      id: report.id,
-      entityName: report.subject.entityName,
-      fiscalYear: report.subject.fiscalYear,
-      scope: report.scope,
-      taxonomyVersion: report.taxonomyVersion,
-      factorSet: read?.status === API_OUTCOME.Ok ? read.value.label : null,
-    };
-  });
-}
+/** A report as S-34 names it, with its factor set asked for and not awaited (row (2)). */
+const contactReportOf = (report: ListedReport): ContactReport => ({
+  id: report.id,
+  entityName: report.subject.entityName,
+  fiscalYear: report.subject.fiscalYear,
+  scope: report.scope,
+  taxonomyVersion: report.taxonomyVersion,
+  factorSet: factorSetLabelOf(report.id),
+});
+
+/**
+ * The set's label, or `null` where none could be read. **It never rejects**: it crosses to the browser as a promise,
+ * where a rejection would take the form down for one fact it can do without.
+ */
+const factorSetLabelOf = (reportId: string): Promise<string | null> =>
+  readReportFactorSet(reportId).then(
+    (read) => (read.status === API_OUTCOME.Ok ? read.value.label : null),
+    () => null,
+  );

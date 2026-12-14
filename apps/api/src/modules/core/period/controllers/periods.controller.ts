@@ -14,6 +14,7 @@ import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-enve
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
 import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
+  ListedReportingPeriodDto,
   OpenReportingPeriodRequestDto,
   PeriodReopeningResponseDto,
   ReopenPeriodRequestDto,
@@ -75,16 +76,16 @@ export class PeriodsController {
       'Organization-wide by default, which is what FR-23’s overview reads: it lists every entity ' +
       'AND period, including the periods no report has been opened against. Narrowed to one ' +
       'entity by query parameter, which is S-14’s question. The active organization comes from ' +
-      'the session, never from a parameter.',
+      'the session, never from a parameter. Each row names the module its report opens at.',
   })
   @ApiQuery({ name: 'reportingEntityId', required: false, format: 'uuid' })
-  @ApiListResponse(ReportingPeriodResponseDto, { status: 200, description: 'The periods.' })
+  @ApiListResponse(ListedReportingPeriodDto, { status: 200, description: 'The periods.' })
   async list(
     @Query('reportingEntityId', new ParseUUIDPipe({ optional: true }))
     reportingEntityId?: string,
-  ): Promise<ReportingPeriodResponseDto[]> {
-    const periods = await this.periods.list({ reportingEntityId });
-    return periods.map((period) => new ReportingPeriodResponseDto(period));
+  ): Promise<ListedReportingPeriodDto[]> {
+    const listed = await this.periods.listed({ reportingEntityId });
+    return listed.map((entry) => new ListedReportingPeriodDto(entry));
   }
 
   @Get(':id')

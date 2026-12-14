@@ -441,6 +441,8 @@ export {
 } from './disclosure';
 /** The report record (task 31.3) — its status is what tells S-07 a locked period has made it read-only (UX-13). */
 export type Report = components['schemas']['ReportResponseDto'];
+/** A report as the list names it: with the module it opens at, so a link to it is the step rather than a redirect (task 275.4). */
+export type ListedReport = components['schemas']['ListedReportDto'];
 /** Creating one (UC-18; task 32.3). Carries the period and an optional scope — the two version pins
  *  are copied from the period and are deliberately not fields (FR-66, DR-4). */
 export type CreateReportRequest = components['schemas']['CreateReportRequestDto'];
@@ -594,6 +596,8 @@ export type FieldChange = components['schemas']['FieldChangeDto'];
 export type PriorPeriodComparatives = components['schemas']['PriorPeriodResponseDto'];
 
 export type ReportingPeriod = components['schemas']['ReportingPeriodResponseDto'];
+/** A period as the list names it: with the module its report opens at, `null` where none is opened (task 275.4). */
+export type ListedReportingPeriod = components['schemas']['ListedReportingPeriodDto'];
 /**
  * The report opened against a period, or `null` where none has been (task 32.4).
  *

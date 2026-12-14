@@ -12,8 +12,8 @@ export interface ContactReport {
   readonly fiscalYear: number;
   readonly scope: ReportScope;
   readonly taxonomyVersion: string;
-  /** The factor set's label, or `null` where none is readable. */
-  readonly factorSet: string | null;
+  /** The factor set's label, read on its own after the rest (task 275.2), or `null` where none is readable. */
+  readonly factorSet: Promise<string | null>;
 }
 
 /** The Basic Module's codes — every report asks them. */

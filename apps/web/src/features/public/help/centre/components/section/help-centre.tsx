@@ -57,12 +57,16 @@ import { SavedArticles } from '../work/saved-articles';
  *
  * **Two artboards, one screen** (S-32's one screen with a session-dependent shell): a signed-in reader, named by the
  * route, is greeted on a white band and offered *Ask a person*; a visitor meets the band's pine opening, *Asked before
- * signing up* (row (3)) and the account card. **It reads no session**: the route hands it the reader's name, or `null`.
+ * signing up* (row (3)) and the account card. **It reads no session**: the route hands it who is signed in, or `null`.
+ *
+ * **Every read here starts together** (task 275.1): a member's blocks are asked for because somebody is signed in, which
+ * the route says with no request, and who they are — the name the opening greets, the role that offers support access —
+ * is awaited beside them.
  */
 export async function HelpCentre({
   page,
   searchParams,
-  reader,
+  reader: signedIn,
 }: {
   /** The page's language — the interface's. */
   readonly page: Locale;
@@ -72,32 +76,33 @@ export async function HelpCentre({
    */
   readonly searchParams: HelpSearchParams;
   /**
-   * A signed-in reader's name and role in the active organization, or `null` for a visitor — the role since task 238,
-   * which decides whether *Let support see your screen* is offered.
+   * A signed-in reader's name and role in the active organization, on its way, or `null` for a visitor — the role since
+   * task 238, which decides whether *Let support see your screen* is offered.
    */
-  readonly reader: { readonly name: string; readonly role: MembershipRole | null } | null;
+  readonly reader: Promise<{ readonly name: string; readonly role: MembershipRole | null }> | null;
 }) {
   const address = await searchParams;
   const topic = addressValue(address.topic);
   const query = addressValue(address.q) ?? '';
   const origin = helpOriginOf(address.from);
   const content = helpLanguageOf({ requested: addressValue(address.content), page });
-  const [topics, articles, channel, downloads, mostRead, chosenSearches, platformStatus, reports, savedRead] =
+  const [reader, topics, articles, channel, downloads, mostRead, chosenSearches, platformStatus, reports, savedRead] =
     await Promise.all([
+    signedIn,
     readHelpTopics(content),
     readHelpArticles(content),
     readSupportChannel(),
     // Task 234: both readers' right-hand column offers them, in the help's language.
     readHelpDownloads(content),
     // Tasks 230, 232 and 233: drawn for a member alone (artboard 01), so a visitor's page asks nothing of them.
-    reader === null ? null : readMostReadArticles(content),
-    reader === null ? null : readChosenSearches(content),
+    signedIn === null ? null : readMostReadArticles(content),
+    signedIn === null ? null : readChosenSearches(content),
     // The status is the right-hand column's, so in the interface's language, as the column's other words are.
-    reader === null ? null : readPlatformStatus(page),
+    signedIn === null ? null : readPlatformStatus(page),
     // Task 235: the reader's work — the report the help names and what they saved — a member's alone, so a visitor's
     // page asks neither (`architecture.md` §12.5.6's task-235 rows (2), (6)).
-    reader === null ? null : readReaderReports(),
-    reader === null ? null : readSavedArticles(),
+    signedIn === null ? null : readReaderReports(),
+    signedIn === null ? null : readSavedArticles(),
   ]);
   // A read that failed leaves the block out, as one that answered nothing does: each suggests, neither informs.
   const asked = mostRead?.status === API_OUTCOME.Ok ? mostRead.value.items : [];

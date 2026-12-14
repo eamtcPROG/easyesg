@@ -21,6 +21,7 @@ import { rowsOf } from '../domain/field-rows';
 import { moduleSummaries } from '../domain/module-progress';
 import { qualifiedDomainOf } from '../domain/qualified-domain';
 import { recordSiteNames, showsRecordValue } from '../domain/record-provenance';
+import { resumeModuleOf } from '../domain/resume-module';
 import { indexStored, keyOf, type StoredValues } from '../domain/stored-values';
 import { answeredElsewhere, targetRowsOn } from '../domain/target-rows';
 import { answeredRows, withRecordSiteNames } from '../domain/typed-axis-rows';
@@ -45,7 +46,7 @@ import {
   type EvaluatedApplicability,
 } from '../models/applicability.model';
 import { B1_ELEMENT } from '../models/b1-element.model';
-import { NO_DIMENSION, type DisclosureValue } from '../models/disclosure-value.model';
+import { NO_DIMENSION, type DisclosureValue, type StoredAnswer } from '../models/disclosure-value.model';
 import type { EntitySnapshot } from '../models/entity-snapshot.model';
 import { evaluationScope, rolledUpModules, type ReportEvaluationScope } from '../models/evaluation-scope';
 import { OMITTED_DISCLOSURES_ELEMENT, omittedModules, withheldElements } from '../models/omission.model';
@@ -71,6 +72,9 @@ export interface ReadModulesQuery {
    */
   readonly locale: Locale;
 }
+
+/** What a list already holds of a report it names, which is all the rule needs beside the report's answers. */
+export type ResumableReport = Pick<Report, 'id' | 'scope' | 'taxonomyVersion'>;
 
 export interface ReadStepQuery {
   readonly reportId: string;
@@ -174,6 +178,43 @@ export class ReadWizardStep {
       // Which module asks which row of the eight emissions B3 and C3 share (task 79.3).
       targets: this.axisShapes.targetAxes({ standard: registered.standard }),
     });
+  }
+
+  /**
+   * The module each listed report opens at, by report id (task 275.4; `architecture.md` §12.5.6's task-275 row (4)) —
+   * over **one read of every listed report's answers**, never a read per row, and over the same counts `modules` answers,
+   * so a list's link and the entry that redirects agree. Unworded: no cause is read, so no catalogue is asked for.
+   *
+   * **A report pinned to a version the registry no longer carries answers `null` here**, where `modules` refuses it: one
+   * such report must not take the list it stands in down with it, and opening it still says what is wrong.
+   */
+  async resumeModules(query: {
+    readonly reports: readonly ResumableReport[];
+  }): Promise<ReadonlyMap<string, string | null>> {
+    const byReport = Map.groupBy(
+      await this.values.answersOf({ reportIds: query.reports.map((report) => report.id) }),
+      (answer) => answer.reportId,
+    );
+    return new Map(
+      query.reports.map((report) => {
+        const registered = this.taxonomy.taxonomy({
+          standard: TAXONOMY_STANDARD.VSME,
+          version: report.taxonomyVersion,
+        });
+        if (registered === null) return [report.id, null];
+        const byElement = Map.groupBy(byReport.get(report.id) ?? [], (answer) => answer.elementKey);
+        const summaries = moduleSummaries({
+          elements: registered.elements,
+          moduleOrder: registered.modules,
+          applicability: this.applicabilityOf({ registered, byElement }),
+          byElement,
+          catalogue: null,
+          omitted: new Set(),
+          targets: this.axisShapes.targetAxes({ standard: registered.standard }),
+        });
+        return [report.id, resumeModuleOf({ summaries, scope: report.scope })];
+      }),
+    );
   }
 
   /** One step: the module's fields, in the standard's presentation order, with their values. */
@@ -571,7 +612,7 @@ export class ReadWizardStep {
    */
   private applicabilityOf(input: {
     readonly registered: RegisteredTaxonomy;
-    readonly byElement: ReadonlyMap<string, readonly DisclosureValue[]>;
+    readonly byElement: ReadonlyMap<string, readonly StoredAnswer[]>;
   }): ReadonlyMap<string, EvaluatedApplicability> {
     const rules = this.applicability.rulesFor({ standard: input.registered.standard });
     if (rules.length === 0) return new Map();
@@ -593,7 +634,7 @@ export class ReadWizardStep {
   private ancestryOf(input: {
     readonly rules: readonly ApplicabilityRule[];
     readonly registered: RegisteredTaxonomy;
-    readonly byElement: ReadonlyMap<string, readonly DisclosureValue[]>;
+    readonly byElement: ReadonlyMap<string, readonly StoredAnswer[]>;
   }): MemberAncestry {
     const at = { standard: input.registered.standard, version: input.registered.version };
     const domains: ReadonlyMap<string, string | null>[] = [];

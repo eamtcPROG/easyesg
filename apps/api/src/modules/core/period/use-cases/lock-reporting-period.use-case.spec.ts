@@ -94,6 +94,8 @@ describe('LockReportingPeriod (UC-57, UC-58)', () => {
         report: {
           id: '00000000-0000-0000-0000-0000000000d1',
           status: 'open',
+          scope: 'basic',
+          taxonomyVersion: '2026-05-01',
           readyToFile: false,
           filed: false,
           validation: null,

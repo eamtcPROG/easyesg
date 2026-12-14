@@ -1,8 +1,8 @@
-import { REPORT_STATUS, type Report } from '@easyesg/contracts';
+import { REPORT_STATUS, type ListedReport } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
 import { draftHref, openDraftOf } from './open-draft';
 
-const aReport = (over: Partial<Report> = {}, subject: Partial<Report['subject']> = {}): Report => ({
+const aReport = (over: Partial<ListedReport> = {}, subject: Partial<ListedReport['subject']> = {}): ListedReport => ({
   id: 'report-2026',
   reportingPeriodId: 'period-2026',
   scope: 'basic',
@@ -20,6 +20,7 @@ const aReport = (over: Partial<Report> = {}, subject: Partial<Report['subject']>
   createdAt: 1_000,
   updatedAt: 1_000,
   lastActivityAt: 1_000,
+  resumeModule: 'B2',
   subject: {
     reportingEntityId: 'entity-lina',
     entityName: 'Brutăria Lina',
@@ -73,8 +74,12 @@ describe('openDraftOf', () => {
 });
 
 describe('draftHref', () => {
-  it('leads to the step, or to the report’s entry', () => {
+  it('leads to the step the help was opened from, or to the one the report opens at (task 275.4)', () => {
     expect(draftHref({ report: latest, module: 'B8' })).toBe('/reports/latest/B8');
-    expect(draftHref({ report: latest, module: null })).toBe('/reports/latest');
+    expect(draftHref({ report: latest, module: null })).toBe('/reports/latest/B2');
+  });
+
+  it('leads to the report’s own address where the list names no step', () => {
+    expect(draftHref({ report: aReport({ id: 'retired', resumeModule: null }), module: null })).toBe('/reports/retired');
   });
 });

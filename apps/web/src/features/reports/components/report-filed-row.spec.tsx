@@ -30,6 +30,7 @@ const ROW: ReportRow = {
   exported: true,
   migrationAwaiting: false,
   filed: { filedOn: FILED_ON, files: 2, latestExportId: 'x2' },
+  resumeModule: 'B1',
 };
 
 const draw = (node: ReactNode) =>

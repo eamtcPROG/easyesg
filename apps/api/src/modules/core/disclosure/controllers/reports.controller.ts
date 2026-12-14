@@ -8,6 +8,7 @@ import { REPORTS_ENTITLEMENT_KEY } from '../constants/entitlement.constants';
 import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   CreateReportRequestDto,
+  ListedReportDto,
   ReportResponseDto,
   UpdateReportRequestDto,
 } from '../dto/report.dto';
@@ -58,17 +59,18 @@ export class ReportsController {
     summary: 'List the reports in the active organization, newest reporting period first (UC-17)',
     description:
       'Organization-wide by default, which is what FR-23’s overview reads. Narrowed to one entity ' +
-      'by query parameter — the active organization comes from the session, never from a parameter.',
+      'by query parameter — the active organization comes from the session, never from a parameter. ' +
+      'Each row names the module its report opens at.',
   })
   @ApiQuery({ name: 'reportingEntityId', required: false, format: 'uuid' })
-  @ApiListResponse(ReportResponseDto, { status: 200, description: 'The reports.' })
+  @ApiListResponse(ListedReportDto, { status: 200, description: 'The reports.' })
   async list(
     @Query('reportingEntityId', new ParseUUIDPipe({ optional: true }))
     reportingEntityId?: string,
-  ): Promise<ReportResponseDto[]> {
-    const reports = await this.reports.list({ reportingEntityId });
+  ): Promise<ListedReportDto[]> {
+    const listed = await this.reports.listed({ reportingEntityId });
     const adopted = this.reports.adopted();
-    return reports.map((report) => new ReportResponseDto(report, adopted));
+    return listed.map((entry) => new ListedReportDto(entry, adopted));
   }
 
   @Get(':id')

@@ -40882,3 +40882,82 @@ typecheck` whole; `@easyesg/ui` (69 files, 535 tests), `@easyesg/web` (309, 2,79
 routes:check`; and `pnpm e2e:web` whole, 309 in the two-worker pass and 156 in the alone pass. The servers' 36 `⨯` lines
 were the abandoned-stream message under one digest. Skipped, by the same table: every api suite, nothing it reads having
 changed.
+
+## Each screen's reads started together · 2026-12-14
+
+Task 275, its five sub-steps. Decisions are in §12.5.6's task-275 row; none was put to the project owner, each being one
+of the alternatives the row itself offered.
+
+**Round trips in series, before and after**, the shipped web bundle against a stub api answering every read after
+250 ms, signed in. *First byte* is when the page begins to arrive; what is in series counts the screen's own reads and
+leaves out the support-access banner, which every signed-in screen asks for once the memberships are in, behind a boundary
+of its own.
+
+| Screen | Before | After |
+| --- | --- | --- |
+| S-32 | two, first byte 290 ms | one, first byte 299 ms; the nine reads no longer follow the memberships |
+| S-34 | three, first byte 802 ms | one before the first byte, 295 ms; the factor sets stream after it |
+| S-33 | two, first byte 544 ms | one before the first byte, 288 ms; the field standings stream after it |
+| S-15's creation flow, an entity named | two | one |
+| A report opened from S-06 | two server renders | one |
+| A monitor's officer whose client names one report | three | two, the list's redirect and the step |
+
+S-32's first byte did not move and was not going to: its section was already under a boundary. What moved is when the
+section can draw, one round trip sooner.
+
+**What naming the step costs the lists, and the version that was thrown away.** The module a report opens at is worked
+out from its answers, so the two lists now read every listed report's. The first version used the store's whole row and
+took `GET /reports` over thirty filled-in reports from 33 ms to 335 (p50, the test stack). PostgreSQL had spent 9 of
+those; the rest was the driver parsing twenty-three columns a row, two of them timestamps. `answersOf` reads the nine the
+rule needs, unjoined and unordered, with the time taken as milliseconds in SQL: 114 ms. At five times the answers per
+report the two are 810 and 380. So it is some 9 µs an answer, which at this product's scale is 13 ms for a company with
+five full reports and 80 for a firm's client with thirty, on a list that saves a server render of two reads each time a
+report is opened. **What would make it wrong**: an organization with hundreds of reports, for which the answer is an
+aggregate per module in SQL rather than a narrower row.
+
+**Found by the contract's diff**: importing `DisclosureModule` into the period module reordered some three thousand lines
+of `openapi/v1.json` with nothing in them changed, because Nest scans the modules in import order and the contract lists
+routes in the scan's. It is imported last, and the diff is additive. The import also joins two module graphs, which the
+worker boots too, so its suite was run although no consumer changed.
+
+**Found by the api suite, and missed here**: a support operator's list of an organization's reports is read through the
+same service, and `support-access.e2e-spec.ts` requires it to equal what a member gets, field for field. It did not
+until that route served the new member too. Its four red cases were one defect, the later three counting reads the first
+had stopped short of. What the search had covered was who *links* to a report; who else *serves* the list was the other
+half. `ReportService.list` had no caller left after that and is gone.
+
+**Two traps, for the next read that is moved.** A promise the route starts and the section awaits is awaited one render
+pass later, and React schedules that pass as a task of its own: a membership read that had already refused, which for an
+ended session is a redirect, would be reported as an unhandled rejection in between. `knownReaderOf` marks it handled where
+it starts, and whoever awaits it still meets it. And a promise handed to the browser must not reject, because what reads
+it there is a component, with the whole form above it.
+
+**One thing given up.** S-33's save toggle was a form that worked with no scripting. Where the reader has a draft and the
+article names a field, the toggle is now on the card that streams, and streamed content is put in place by a script. S-32
+has been so since task 77. The component's docblock no longer claims it.
+
+**The rule is stated on both sides**, as `scopeAsks` is, since the api may not import from the web. `resume.spec.ts` now
+opens the lists after the entry has redirected and requires every link to the report on S-06 and S-05 to be the address it
+redirected to, with work stopped in B3 while B1 is incomplete, which is the case that tells the two halves of the rule
+apart.
+
+**Searched for the shape**: every caller of `reportRoute`. What is left holds no module: S-10's and S-11's way back and
+their refusals, the migration review's three links, a Comprehensive Module just removed, a report just created, and S-47's
+open, which goes through the organization switch. They are a redirect each, as they were. And every file under `src/`
+that awaits more than one read was listed and the ones that queue them were opened: S-05's second-factor prompt, S-16's
+firm region, S-41's counter and the support-access banners each ask the role or the membership first, which the frame has
+already read, and S-13's activity names wait on the codes its first read answers. Those are dependencies, and stay.
+
+**Every new case was seen red first, and eight were then proven by breaking the code**: each of S-32's, S-33's and S-34's
+sections made to wait again, both boundaries removed, the save card sent through the boundary, the rejection left
+unmarked, and the creation flow put back in series. Each turned its own spec red.
+
+**Verified**, by the close table's `apps/web`, `apps/api` and `packages/*` rows, one suite at a time with no dev server
+running: `pnpm
+lint`; `pnpm typecheck` whole; `pnpm boundaries`; `pnpm docs:check`; `@easyesg/api` (493 files, 3,871 tests); `pnpm
+openapi:check`; `@easyesg/web` (314, 2,814) and `@easyesg/admin` (78, 584); `pnpm routes:check`; `pnpm e2e:worker` (40);
+and `pnpm e2e:web` whole, 309 in the two-worker pass and 156 in the alone pass, whose 33 `⨯` lines were the
+abandoned-stream message under one digest. `pnpm e2e` was red once, on the support-access list above, then green whole,
+1,159 and 2,184. After that fix the api's row ran again whole, with the worker's and the console's project (42); the web's
+did not, the fix touching one route only the console reads. Skipped, by the same table: `migrations:check`, there being no
+migration. The three review agents run at the Stage's end, which this row does not bring.
