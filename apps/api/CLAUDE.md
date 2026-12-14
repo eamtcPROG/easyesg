@@ -1346,7 +1346,7 @@ Run boundary and lint checks from the **repo root**; they are workspace-wide.
 | here | `pnpm start:dev` | HTTP mode. `pnpm start:worker` for `MODE=worker` |
 | here | `pnpm db:migrate` / `db:revert` / `db:show` | Needs the Compose stack (`pnpm dev:up`) and `apps/api/.env`. Connects as `esg_migrator`, never as `esg_app` |
 | here | `pnpm db:invariants` | §7's structural rules against the migrated database. Each proves its own rule bites |
-| here | `pnpm test:e2e` | Runs against the **test stack** (task 174), which its pre-hook brings up, migrates and seeds. Runs the tenant-context probe and the schema invariants. **Two passes since task 268** (`test/run-e2e.mjs`; §12.5.6's task-268 row): every file that touches nothing global two at a time, then each file `test/suites-run-alone.mjs` names one at a time — DDL, a configuration publication, a delete with no `WHERE`, or a job or an assertion over every organization's rows or every database session. The runner refuses to start when a file that issues DDL, publishes, deletes unscoped or reads `pg_stat_activity`, itself or through a `support/` helper, is not named there, so a new one is added with its reason. A file given by path runs alone, one worker. A worker is replaced once its heap passes 1 GB (`workerIdleMemoryLimit`; §12.5.6's task-47 row (p)) — one process for every file outgrew this host's ~2 GB default heap |
+| here | `pnpm test:e2e` | Runs against the **test stack** (task 174), which its pre-hook brings up, migrates and seeds. Runs the tenant-context probe and the schema invariants. **Two passes since task 268** (`test/run-e2e.mjs`; §12.5.6's task-268 row): every file that touches nothing global two at a time, then each file `test/suites-run-alone.mjs` names one at a time — DDL, a configuration publication, a delete with no `WHERE`, or a job or an assertion over every organization's rows or every database session. The runner refuses to start when a file that issues DDL, publishes, deletes unscoped or reads `pg_stat_activity`, itself or through a `support/` helper, is not named there, so a new one is added with its reason. **Before it judges it proves itself**: `test/prove-suite-marks.mjs` puts a fixture to each mark in `test/suite-marks.mjs`, and a mark with no fixture stops the run too (task 270). A file given by path runs alone, one worker. A worker is replaced once its heap passes 1 GB (`workerIdleMemoryLimit`; §12.5.6's task-47 row (p)) — one process for every file outgrew this host's ~2 GB default heap |
 | here | `pnpm test:worker` | The same `AppModule` booted as `MODE=worker`, against the test stack (`pretest:worker` brings it up). The worker's boot proof — "Both entrypoints must boot" above |
 | root | `pnpm migrations:check` | Apply → revert → apply → invariants on the test stack, then apply → invariants on the dev stack — never a revert over a developer's rows. Needs Docker |
 
@@ -1754,6 +1754,15 @@ writes. FR-55's case there saw no audit row and read as *attribution is broken*.
 on a column the database wrote comes from the database's clock*.
 
 Three suites assert `expiresAt > Date.now()` against challenge and invitation windows of minutes and days, where 8 ms is nothing: the hazard is the comparison, and only the window's size makes them safe.
+
+**A refusal is asserted by what refused it, never by its SQLSTATE alone** (task 270). A missing grant, a policy and a
+guard trigger raising `insufficient_privilege` all answer `42501`, so a case reading the code passes on whichever came
+first — the shared-copy probe's `esg_app` arm passed on its missing grant under a name that claimed the
+policy. `refusedByPolicy(table)` and `refusedByGrant(kind, name)` in `support/database.ts` carry PostgreSQL's own words.
+**`rolledBack(connection, work)` is where such a case runs**: one transaction, always rolled back, that binds each side
+in turn, so a case may end the relationship or withdraw the request its suite still needs. Two habits make it bite:
+**one control per group**, the same statement admitted, and **one difference per case**, since a case departing from the
+control twice is refused by either arm and proves neither.
 
 **`outbox.e2e-spec.ts` still needs the table globally quiet for two of its tests**, and that is not
 something scoping can fix: `dispatchBatch` polls every pending row regardless of tenant, because the

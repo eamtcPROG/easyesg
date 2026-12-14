@@ -17,7 +17,7 @@ import { MONITOR_SHARED_COPY_STALE } from '../src/modules/core/monitor/constants
 import { RecordingCopyMetrics } from '../src/modules/core/monitor/testing/shared-copy.fakes';
 import { CheckSharedCopy } from '../src/modules/core/monitor/use-cases/check-shared-copy.use-case';
 import { KeepSharedCopyInStep } from '../src/modules/core/monitor/use-cases/keep-shared-copy-in-step.use-case';
-import { asOrganization, connectAs, deleteMonitorEventsOf } from './support/database';
+import { asOrganization, connectAs, deleteMonitorEventsOf, refusedByGrant, rolledBack } from './support/database';
 import { openReport } from './support/opened-report';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
@@ -60,6 +60,7 @@ describe('the shared-figures copy (task 249)', () => {
   let app: NestExpressApplication;
   let owner: DataSource;
   let worker: DataSource;
+  let application: DataSource;
 
   let monitor: SignedInAccount;
   let client: SignedInAccount;
@@ -177,6 +178,7 @@ describe('the shared-figures copy (task 249)', () => {
 
     owner = await connectAs('DB_MIGRATOR_USER', 'DB_MIGRATOR_PASSWORD', 'easyesg-shared-copy-owner');
     worker = await connectAs('DB_WORKER_USER', 'DB_WORKER_PASSWORD', 'easyesg-shared-copy-worker');
+    application = await connectAs('DB_USER', 'DB_PASSWORD', 'easyesg-shared-copy-app');
     await owner.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [Object.values(EMAILS)]);
     keep = new KeepSharedCopyInStep(
       new WorkerTenantWork(worker),
@@ -223,7 +225,7 @@ describe('the shared-figures copy (task 249)', () => {
     await cleanupSignedInAccounts({ owner });
     await owner?.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [Object.values(EMAILS)]);
     await app?.close();
-    for (const connection of [owner, worker]) {
+    for (const connection of [owner, worker, application]) {
       if (connection?.isInitialized) await connection.destroy();
     }
   });
@@ -275,6 +277,19 @@ describe('the shared-figures copy (task 249)', () => {
       expect((await copy()).figures.map((figure) => figure.element_key)).toEqual(['Turnover']);
     });
 
+    it('drops a figure whose answer is deleted, the delete alone marking the copy stale (task 270)', async () => {
+      await save([numeric('NumberOfEmployees', '14')]);
+      await drain();
+      expect((await copy()).figures.map((figure) => figure.element_key)).toEqual(['NumberOfEmployees', 'Turnover']);
+      // Below the route, which clears an answer and never removes its row; the request tier holds the grant to.
+      await asOrganization(application, clientId, (run) =>
+        run(`DELETE FROM core.report_disclosure_value WHERE report_id = $1 AND element_key = 'NumberOfEmployees'`, [reportId]),
+      );
+      expect((await pending()).map((event) => event.relationshipId)).toEqual([relationshipId]);
+      await drain();
+      expect((await copy()).figures.map((figure) => figure.element_key)).toEqual(['Turnover']);
+    });
+
     it('carries a validation run’s completion into the progress row', async () => {
       await http().post(`/api/v1/reports/${reportId}/validation/runs`).set(client.authorization).expect(201);
       expect(await pending()).toHaveLength(1);
@@ -298,6 +313,34 @@ describe('the shared-figures copy (task 249)', () => {
         figures: [{ report_state: 'draft' }],
       });
     });
+  });
+
+  /**
+   * The two functions run as their owner and write under whatever monitor they find, so a role able to call one could
+   * mark any relationship's copy stale. The triggers call them, and neither runtime role may.
+   */
+  describe('the helpers that mark a copy stale are the triggers’ alone (task 270; §12.5.6’s task-249 row)', () => {
+    const CALLS = [
+      { name: 'monitor_copy_stale_for_reports', call: '(ARRAY[$1]::uuid[])', of: () => [reportId] },
+      { name: 'monitor_copy_stale_for_relationship', call: '($1, $2)', of: () => [relationshipId, monitorId] },
+    ];
+    const ROLES = [
+      { role: 'the request tier', connection: () => application },
+      { role: 'the worker', connection: () => worker },
+    ];
+
+    it.each(ROLES.flatMap((caller) => CALLS.map((helper) => ({ ...caller, ...helper }))))(
+      'refuses $role calling $name',
+      async ({ connection, name: helper, call, of }) => {
+        // Rolled back, so a call that got through leaves no stale mark for the suites that need the outbox quiet.
+        await expect(
+          rolledBack(connection(), async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            return run(`SELECT core.${helper}${call}`, of());
+          }),
+        ).rejects.toMatchObject(refusedByGrant('function', helper));
+      },
+    );
   });
 
   describe('the night’s check (249.3; FR-229 behaviour 5)', () => {

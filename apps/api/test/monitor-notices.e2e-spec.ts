@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -9,11 +10,13 @@ import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { MONITORING_NOTICE, MONITORING_NOTICE_SIDE } from '../src/contracts/monitoring-notice';
 import { NOTIFICATION_CATEGORY } from '../src/contracts/notification.port';
 import { monitorRequestDeadlineSubject } from '../src/contracts/report-notices';
+import { FilingAnnouncementsRepository } from '../src/infrastructure/persistence/core/filing-announcements.repository';
 import { monitoringChangedEvent } from '../src/infrastructure/persistence/core/monitoring-changed-event';
 import { MonitoringNoticePartiesRepository } from '../src/infrastructure/persistence/core/monitoring-notice-parties.repository';
 import { RelationshipExpiryDirectoryRepository } from '../src/infrastructure/persistence/core/relationship-expiry-directory.repository';
 import { RequestDeadlineDirectoryRepository } from '../src/infrastructure/persistence/core/request-deadline-directory.repository';
 import { NotificationOutboxRepository } from '../src/infrastructure/persistence/platform/notification-outbox.repository';
+import { runInRequestContext } from '../src/infrastructure/persistence/request-context';
 import { WorkerTenantWork } from '../src/infrastructure/persistence/worker-tenant-work';
 import { configureHttpApp } from '../src/main.http';
 import { MONITORING_CHANGED } from '../src/modules/core/monitor/constants/monitor.constants';
@@ -24,7 +27,16 @@ import { SweepRequestDeadlines } from '../src/modules/core/monitor/use-cases/swe
 import { ORGANIZATION_TYPE } from '../src/modules/core/organization/models/organization.model';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
 import { NOTIFICATION_CANCELLED, NOTIFICATION_RAISED } from '../src/modules/platform/notification/constants/notification.constants';
-import { asOrganization, connectAs, deleteMonitorEventsOf, deleteNoticeWithdrawalsOf } from './support/database';
+import {
+  asOrganization,
+  connectAs,
+  deleteMonitorEventsOf,
+  deleteNoticeWithdrawalsOf,
+  refusedByGrant,
+  refusedByPolicy,
+  rolledBack,
+  type SeveralSides,
+} from './support/database';
 import { openReport } from './support/opened-report';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
@@ -64,6 +76,7 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
   let app: NestExpressApplication;
   let owner: DataSource;
   let worker: DataSource;
+  let application: DataSource;
 
   const people = {} as Record<keyof typeof EMAILS, SignedInAccount>;
   const organizations: string[] = [];
@@ -159,6 +172,7 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
 
     owner = await connectAs('DB_MIGRATOR_USER', 'DB_MIGRATOR_PASSWORD', 'easyesg-monitor-notices-owner');
     worker = await connectAs('DB_WORKER_USER', 'DB_WORKER_PASSWORD', 'easyesg-monitor-notices-worker');
+    application = await connectAs('DB_USER', 'DB_PASSWORD', 'easyesg-monitor-notices-app');
     await owner.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [Object.values(EMAILS)]);
 
     const server = app.getHttpServer();
@@ -229,7 +243,7 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
     await cleanupSignedInAccounts({ owner });
     await owner?.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [Object.values(EMAILS)]);
     await app?.close();
-    for (const source of [owner, worker]) if (source?.isInitialized) await source.destroy();
+    for (const source of [owner, worker, application]) if (source?.isInitialized) await source.destroy();
   });
 
   describe('access, told to each side (251.1)', () => {
@@ -368,6 +382,77 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
     });
   });
 
+  describe('the reminder’s record, below the use case (task 270; §12.5.6’s task-251 row)', () => {
+    const REMINDER_TABLE = 'monitor_request_reminder';
+    const record = (run: SeveralSides['run'], input: { organizationId: string; requestId: string }) =>
+      run(`INSERT INTO core.monitor_request_reminder (organization_id, request_id) VALUES ($1, $2)`, [
+        input.organizationId,
+        input.requestId,
+      ]);
+
+    it.each([
+      ['moved', `UPDATE core.monitor_request_reminder SET sent_at = sent_at - interval '2 days' WHERE request_id = $1`],
+      ['removed', `DELETE FROM core.monitor_request_reminder WHERE request_id = $1`],
+    ])('cannot be %s, so the 24 hours it starts cannot be shortened', async (_what, statement) => {
+      await expect(
+        rolledBack(application, async ({ bind, run }) => {
+          await bind({ organizationId: monitorId });
+          return run(statement, [requestId]);
+        }),
+      ).rejects.toMatchObject(refusedByGrant('table', REMINDER_TABLE));
+    });
+
+    it('is written by the monitor about its own request — the statement every case below varies', async () => {
+      await expect(
+        rolledBack(application, async ({ bind, run }) => {
+          await bind({ organizationId: monitorId });
+          return record(run, { organizationId: monitorId, requestId });
+        }),
+      ).resolves.toEqual([]);
+    });
+
+    it.each<[string, (sides: SeveralSides) => Promise<unknown>]>([
+      [
+        'about another monitor’s request',
+        async ({ bind, run }) => {
+          const rivalId = randomUUID();
+          await bind({ organizationId: rivalId });
+          await run(`INSERT INTO core.organization (id, name, country_code, type) VALUES ($1, 'Fondul Rival SA', 'MD', 'monitor')`, [
+            rivalId,
+          ]);
+          const [relationship] = (await run(
+            `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, state)
+             VALUES ($1, $2, 'peer', 'monitor', 'active') RETURNING id`,
+            [rivalId, clientId],
+          )) as { id: string }[];
+          const [theirs] = (await run(
+            `INSERT INTO core.monitor_report_request (organization_id, relationship_id, client_organization_id, fiscal_year, scope, due_date, due_date_tz)
+             VALUES ($1, $2, $3, 2026, 'basic', '2027-06-30', '${CHISINAU}') RETURNING id`,
+            [rivalId, relationship.id, clientId],
+          )) as { id: string }[];
+          await bind({ organizationId: monitorId });
+          return record(run, { organizationId: monitorId, requestId: theirs.id });
+        },
+      ],
+      [
+        'by the company, about the request it was asked',
+        async ({ bind, run }) => {
+          await bind({ organizationId: clientId });
+          return record(run, { organizationId: clientId, requestId });
+        },
+      ],
+      [
+        'in another organization’s name',
+        async ({ bind, run }) => {
+          await bind({ organizationId: monitorId });
+          return record(run, { organizationId: clientId, requestId });
+        },
+      ],
+    ])('is refused %s', async (_what, statement) => {
+      await expect(rolledBack(application, statement)).rejects.toMatchObject(refusedByPolicy(REMINDER_TABLE));
+    });
+  });
+
   describe('a filing and a revocation withdraw what the due date raised (251.1)', () => {
     it('tells the monitor of the first filing mark alone, and withdraws the request’s deadline notices', async () => {
       await asOrganization(owner, clientId, async (run) => {
@@ -398,6 +483,51 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
       expect(await cancelled()).toEqual(
         LEAD_TIMES.map((leadTimeDays) => monitorRequestDeadlineSubject({ requestId, leadTimeDays })).sort(),
       );
+    });
+
+    /**
+     * Who a filing is told to, over each state of the relationship and the request (task 270), through the repository
+     * the mark calls: a second first mark would commit a second filing, so each case sets its state and files inside
+     * one transaction rolled back — the owner's, since the request tier may write an outbox row and never read one.
+     */
+    it.each<[string, number, (sides: SeveralSides) => Promise<unknown>]>([
+      ['one whose access is active', 1, () => Promise.resolve()],
+      [
+        'none whose access the company revoked',
+        0,
+        ({ run }) => run(`UPDATE core.org_relationship SET state = 'revoked' WHERE id = $1`, [relationshipId]),
+      ],
+      [
+        'none whose last day has passed, before the night expires it',
+        0,
+        ({ run }) =>
+          run(`UPDATE core.org_relationship SET expires_on = $2, expires_on_tz = '${CHISINAU}' WHERE id = $1`, [relationshipId, day(-1)]),
+      ],
+      [
+        'none whose request was withdrawn, its naming still on the row',
+        0,
+        async ({ bind, run }) => {
+          await bind({ organizationId: monitorId });
+          await run(`UPDATE core.monitor_report_request SET withdrawn_at = now() WHERE id = $1`, [requestId]);
+          await bind({ organizationId: clientId });
+        },
+      ],
+    ])('tells a filing to the monitor following the report: %s', async (_what, told, given) => {
+      const announced = await rolledBack(owner, async (sides) => {
+        await sides.bind({ organizationId: clientId });
+        await given(sides);
+        await runInRequestContext(
+          { correlationId: 'monitor-notices', locale: 'ro', organizationId: clientId, queryRunner: sides.runner },
+          () => new FilingAnnouncementsRepository().filed({ reportId }),
+        );
+        // `occurred_at` is the transaction's own instant, so this reads what the case wrote and no committed filing.
+        return sides.run(
+          `SELECT id FROM audit.outbox_event
+            WHERE event_type = $1 AND payload->>'notice' = $2 AND payload->>'relationshipId' = $3 AND occurred_at = now()`,
+          [MONITORING_CHANGED, MONITORING_NOTICE.REPORT_FILED, relationshipId],
+        );
+      });
+      expect(announced).toHaveLength(told);
     });
 
     it('withdraws, at the day’s sweep, the notices of a request whose named report is filed', async () => {

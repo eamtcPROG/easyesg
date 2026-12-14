@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -17,7 +18,15 @@ import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosu
 import { EXPORT_FORMAT } from '../src/modules/core/export/constants/export.constants';
 import { runExportAttempt } from '../src/modules/core/export/use-cases/run-export-attempt';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteMonitorEventsOf, deleteNoticeWithdrawalsOf } from './support/database';
+import {
+  asOrganization,
+  connectAs,
+  deleteMonitorEventsOf,
+  deleteNoticeWithdrawalsOf,
+  refusedByPolicy,
+  rolledBack,
+  type SeveralSides,
+} from './support/database';
 import { exportStorage, storageReader } from './support/export-files';
 import { openReport } from './support/opened-report';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
@@ -27,8 +36,9 @@ import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } fro
  * named (FR-225, FR-226; `architecture.md` §12.5.6's task-248 row). Through the routes: the entry and its openings, the
  * refusals and their standings, the named report read whole — its values, its trail, its export history and file —
  * and everything else of the client's out of reach, its other year and entity included; nothing written. Below the
- * routes, as `esg_app` in a request's own transaction: that the report set is the database's bound and the transaction
- * refuses a write the route gates would not have reached, and that an opening of an unnamed report is refused.
+ * routes, as `esg_app` in a request's own transaction: that the report set is the database's bound — the change trail's
+ * included, read directly for each table a report's records are kept in (task 270) — that the transaction refuses a
+ * write the route gates would not have reached, and that an opening is refused wherever the entry would have been.
  */
 
 const EMAILS = {
@@ -126,6 +136,28 @@ describe('an officer entering a client read-only over its named report (task 248
       .send({ values: [{ elementKey: 'Turnover', valueNumeric: turnover, state: DISCLOSURE_STATE.OK }] })
       .expect(200);
 
+  /**
+   * A derivation input and an invoice line, the two records of a report beside its values the change trail keeps — the
+   * line at a site B1 names first, since a line at a site the report does not list is refused.
+   */
+  const work = async (reportId: string) => {
+    await http()
+      .put(`/api/v1/reports/${reportId}/values`)
+      .set(client.authorization)
+      .send({ values: [{ elementKey: 'CityOfSite', ordinal: 0, valueText: 'Cahul', state: DISCLOSURE_STATE.OK }] })
+      .expect(200);
+    await http()
+      .put(`/api/v1/reports/${reportId}/derivation-inputs`)
+      .set(client.authorization)
+      .send({ values: [{ inputKey: 'NumberOfEmployeesWhoLeftDuringTheReportingPeriod', valueNumeric: '3' }] })
+      .expect(200);
+    await http()
+      .put(`/api/v1/reports/${reportId}/calculator/sources/${randomUUID()}`)
+      .set(client.authorization)
+      .send({ siteOrdinal: 0, sourceKey: 'natural_gas', description: 'Factura 1', quantity: '500', unitCode: 'm3' })
+      .expect(200);
+  };
+
   /** A statement in a request's own transaction, as `esg_app` acting for the client through the monitor. */
   const asOfficer = <T>(work: (run: (sql: string, parameters?: unknown[]) => Promise<T>) => Promise<T>): Promise<T> =>
     runInRequestContext(
@@ -209,6 +241,8 @@ describe('an officer entering a client read-only over its named report (task 248
 
     await answer(namedReport, '840000');
     await answer(earlierReport, '777777');
+    await work(namedReport);
+    await work(earlierReport);
     namedExport = await exported(namedReport);
     earlierExport = await exported(earlierReport);
 
@@ -314,7 +348,9 @@ describe('an officer entering a client read-only over its named report (task 248
       const entities = objectsOf<{ id: string }>((await http().get('/api/v1/entities').set(officer.authorization).expect(200)).body);
       expect(entities.map((entity) => entity.id)).not.toContain(otherEntity);
       expect(entities).toHaveLength(1);
-      const prior = await http().get(`/api/v1/reports/${namedReport}/prior-period`).set(officer.authorization);
+      // Answered, and as though the other year had no report — which is all the officer may learn of it (task 270).
+      const prior = await http().get(`/api/v1/reports/${namedReport}/prior-period`).set(officer.authorization).expect(200);
+      expect(objectOf<{ availability: string }>(prior.body).availability).toBe('no_prior_report');
       expect(JSON.stringify(prior.body)).not.toContain('777777');
     });
 
@@ -385,17 +421,82 @@ describe('an officer entering a client read-only over its named report (task 248
       ).rejects.toMatchObject({ code: '25006' });
     });
 
-    it('refuses an opening of a report the client has not named, below the route (row (2))', async () => {
-      await expect(
-        asOrganization(application, clientId, async (run) => {
-          await run(`SELECT set_config('app.current_user', $1, true)`, [officer.accountId]);
-          return run(
-            `INSERT INTO audit.monitor_report_opening (organization_id, monitor_organization_id, monitor_name, officer_account_id, report_id)
-             VALUES ($1, $2, $3, $4, $5)`,
-            [clientId, monitorId, MONITOR_NAME, officer.accountId, earlierReport],
-          );
-        }),
-      ).rejects.toMatchObject({ code: '42501' });
+    describe('the change trail, read directly (task 270; row (1))', () => {
+      /** Each table whose records are a report's, and how a record says which report it is of. */
+      const TABLES = [
+        { table: 'core.report', of: 'r.id' },
+        { table: 'core.reporting_period', of: '(SELECT p.id FROM core.report p WHERE p.reporting_period_id = r.id)' },
+        { table: 'core.report_disclosure_value', of: 'r.report_id' },
+        { table: 'core.report_derivation_input', of: 'r.report_id' },
+        { table: 'core.calc_source', of: 'r.report_id' },
+      ];
+      const changed = `SELECT DISTINCT record_id AS id FROM core.field_change WHERE table_name = $1 ORDER BY record_id`;
+      const ids = (rows: unknown) => (rows as { id: string }[]).map((row) => row.id);
+
+      it.each(TABLES)('reads the named report’s own changes of $table, and no other year’s', async ({ table, of }) => {
+        const recordsOf = (reportId: string) =>
+          asOrganization(owner, clientId, (run) => run(`SELECT r.id FROM ${table} r WHERE ${of} = $1 ORDER BY r.id`, [reportId]));
+        const named = ids(await recordsOf(namedReport));
+        const earlier = ids(await recordsOf(earlierReport));
+        // The client's own read holds both years', so an officer reading one is the policy's doing.
+        const whole = ids(await asOrganization(application, clientId, (run) => run(changed, [table])));
+        expect(named).not.toEqual([]);
+        expect(earlier).not.toEqual([]);
+        expect(whole).toEqual(expect.arrayContaining([...named, ...earlier]));
+
+        expect(ids(await asOfficer((run) => run(changed, [table])))).toEqual(named);
+      });
+    });
+
+    describe('the openings’ insert policy, below the route (row (2); each arm since task 270)', () => {
+      interface Opening {
+        readonly organizationId: string;
+        readonly monitorId: string;
+        readonly officerId: string;
+        readonly reportId: string;
+      }
+      const mine = (): Opening => ({ organizationId: clientId, monitorId, officerId: officer.accountId, reportId: namedReport });
+      /** The opening the entry records, as the officer it records — after whatever the case did first. */
+      const open = async ({ bind, run }: SeveralSides, opening: Opening, boundTo = clientId) => {
+        await bind({ organizationId: boundTo, accountId: officer.accountId });
+        return run(
+          `INSERT INTO audit.monitor_report_opening (organization_id, monitor_organization_id, monitor_name, officer_account_id, report_id)
+           VALUES ($1, $2, $3, $4, $5)`,
+          [opening.organizationId, opening.monitorId, MONITOR_NAME, opening.officerId, opening.reportId],
+        );
+      };
+
+      it('admits the officer’s opening of the named report — the statement every case below varies', async () => {
+        await expect(rolledBack(application, (sides) => open(sides, mine()))).resolves.toEqual([]);
+      });
+
+      it.each<[string, (sides: SeveralSides) => Promise<unknown>]>([
+        ['a report the client has not named', (sides) => open(sides, { ...mine(), reportId: earlierReport })],
+        ['an opening under another officer’s name', (sides) => open(sides, { ...mine(), officerId: limited.accountId })],
+        ['an opening under another monitor’s name', (sides) => open(sides, { ...mine(), monitorId: clientId })],
+        // Bound to the monitor, which reads its own request: each of these two is refused by one arm and no other.
+        ['the company’s opening written from the monitor’s own binding', (sides) => open(sides, mine(), monitorId)],
+        ['an opening filed under the monitor itself', (sides) => open(sides, { ...mine(), organizationId: monitorId }, monitorId)],
+        [
+          'a report whose request the monitor withdrew, its naming still on the row',
+          async (sides) => {
+            await sides.bind({ organizationId: monitorId });
+            await sides.run(`UPDATE core.monitor_report_request SET withdrawn_at = now() WHERE id = $1`, [requestId]);
+            return open(sides, mine());
+          },
+        ],
+        [
+          'a report over a relationship that is no longer active',
+          async (sides) => {
+            await sides.bind({ organizationId: clientId });
+            await sides.run(`UPDATE core.org_relationship SET state = 'revoked' WHERE id = $1`, [relationshipId]);
+            return open(sides, mine());
+          },
+        ],
+      ])('refuses %s', async (_what, statement) => {
+        // The refusal names the table the statement wrote, never the year's partition.
+        await expect(rolledBack(application, statement)).rejects.toMatchObject(refusedByPolicy('monitor_report_opening'));
+      });
     });
   });
 

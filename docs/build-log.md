@@ -40661,3 +40661,69 @@ as its staff, S-46 … S-48 as a monitor's Administrator and S-44 and S-45 as it
 each first use in its own words — and was deleted. Not driven: the *unreachable* arms, S-42's entitlement arm and its two notes, which are moved markup whose
 keys were looked up and whose props the compiler holds. Skipped, by the close table: every api suite, nothing outside
 `apps/web` and the docs having changed. The three review agents run at the Stage's end, which this row does not bring.
+
+## The monitoring domain's database guarantees, each with a refusal · 2026-12-14
+
+Task 270, appended at Stage 6's close by its test-soundness review: guarantees the database or a reader's filter keeps
+for the monitoring domain, each of which could have been removed with every gate green, because the use case above
+refuses first. **No product code changed**; the cases are in the suites that already hold each feature. No open question
+was met on the way in, and no §12.5.6 row is owed: the task-268 row gained a sentence.
+
+**How a case is made to bite.** `rolledBack` (`test/support/database.ts`) runs one transaction that is always rolled back
+and binds each side in turn, so a case may revoke the relationship or withdraw the request the suite still needs. Each
+group opens with the statement admitted, and each refusal departs from it once. And a refusal is asserted by PostgreSQL's
+own words, through `refusedByPolicy` and `refusedByGrant`: a missing grant, a policy and a guard trigger all answer
+`42501`, which is how the shared-copy probe's `esg_app` arm passed on its missing grant under a name claiming the policy.
+`apps/api/CLAUDE.md` keeps the rule.
+
+**Each guarantee was removed once and its case seen red**, on the test stack or in the source, one at a time, then put
+back — the schema's dump identical before and after:
+
+- **247** — the guard whole and each clause that binds a side, four of its five; the insert policy's six conditions, the relationship's own key among
+  them; the client policy's two on scope.
+- **245** — the name, the administrator's role and the active membership a waiting request binds by.
+- **248** — the opening policy's seven conditions; the five arms of `field_change_report_scope`, each read directly; the
+  monitor's place on the prior-period read, which now asserts 200 and *no earlier report* where it read the body of
+  whatever came back.
+- **249** — `EXECUTE` on each helper, given to the request tier and then to everyone; the `DELETE` statement trigger.
+- **251** — `UPDATE` and `DELETE` on the reminders, the insert policy's three conditions, and the filing's two filters,
+  with the last day as read apart from the state as stored.
+- **The isolation probe** — the grant given back turns the `esg_app` arm red alone; the policy opened turns the worker's
+  and the owner's.
+
+**The removals found one case that proved nothing.** An opening *filed under another organization* stayed refused with
+that condition gone: it departed from the admitted statement twice, so either of two conditions caught it. It is two
+cases now, both bound to the monitor, which reads its own request, and each is refused by one condition alone. Green
+tests had not shown it, and reading them had not either.
+
+**A refusal case that commits makes a mess the day it fails.** The helper cases first ran in a committed transaction, so
+with the grant given back the calls got through and other cases of the suite failed after them; what those runs left in
+the outbox then failed `outbox-prune` in the first full run, a suite nothing here touches, whose first case needs the
+table quiet. They run in `rolledBack` now: the same removals fail the helper's own cases alone and leave nothing pending.
+
+**268's refusal proves itself on every full run.** Its patterns were four expressions, one hiding seven phrases, so a
+fixture each would have left six phrases unproven. They are eleven marks of one pattern each (`test/suite-marks.mjs`),
+and `test/prove-suite-marks.mjs` puts a fixture carrying one mark alone to each before anything is judged, with the
+helper's reach, the stale name and the four texts that must pass; a mark with no fixture is a failure too. It runs inside
+`run-e2e.mjs` rather than as a gate of its own, which would be an eighteenth line for a file one command reads. Every
+mark and every branch was removed in a copy and the proof named it; the runner was seen to exit 1 on a dead mark, an
+unnamed suite and a stale name; and with no suite named, the old judgement and the new find the same 51.
+
+**Found and not changed: a monitor's insert may already name a report.** The guard is `BEFORE UPDATE` and the insert
+policy says nothing of `named_report_id`, so `esg_app` bound to a monitor can insert a request naming a report the
+company never named — tried in a rolled-back transaction, and admitted. No route does it: the one statement that inserts
+a request writes eight columns and none of the naming's. Below the use case it is the thing the naming exists to
+prevent, since a named report is what the entry binds and the copy reads (the task-247 row (a), the task-248 row (1)).
+The remedy is two conditions on the insert policy, a migration of its own; put to the project owner at this close.
+
+**Searched for the shape**: every refusal in the api's suites asserted by `42501` alone or by a bare `toThrow()`. Three
+were loose where a named guard answers — two in `monitor-report-requests`, one in `monitoring-access` — and say which
+now. Three read the code alone (`disclosure-value`, and two of the advisor's in `tenant-isolation`) and stay, outside the
+domain this row names. `e2e/runs-alone.ts` has the runner's shape in the browser suite, one alternation of five imports
+no fixture proves; left, since its reach is every browser journey and the row does not name it.
+
+**Verified**, by the close table's `apps/api` row, one suite at a time with no dev server running: `pnpm lint`; `pnpm
+--filter @easyesg/api typecheck`; `@easyesg/api`'s unit suite (492 suites, 3,865 tests); `pnpm e2e`, red once as above
+and then green whole, 64 suites two at a time and 56 alone, 3,339 tests; and `pnpm docs:check`. Skipped, by the same table: `openapi:check`, `migrations:check` and
+`e2e:worker`, no controller, migration or consumer having changed, and every front-end suite. The three review agents run
+at the Stage's end, which this row does not bring.

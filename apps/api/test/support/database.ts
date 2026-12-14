@@ -1,4 +1,4 @@
-import { DataSource } from 'typeorm';
+import { DataSource, type QueryRunner } from 'typeorm';
 import { FACTOR_SET_CHANGED } from '@api/contracts/latest-factor-set.port';
 import { FACTOR_SET_REPLACED } from '@api/modules/core/calculator/constants/calculator.constants';
 
@@ -71,6 +71,58 @@ export const asOrganization = async <T>(
     await runner.release();
   }
 };
+
+/** One transaction a case drives as whichever side it needs, and the runner it is on for code that takes one. */
+export interface SeveralSides {
+  /** Binds the organization the statements after it act for, and the person where a policy reads one. */
+  readonly bind: (side: { readonly organizationId: string; readonly accountId?: string }) => Promise<void>;
+  readonly run: (sql: string, parameters?: unknown[]) => Promise<unknown>;
+  readonly runner: QueryRunner;
+}
+
+/**
+ * Runs work in one transaction that is **always rolled back**, binding each side as it goes (task 270).
+ *
+ * For a case that proves a policy or a trigger below the use case: the state the guarantee is about is set up as one
+ * side — a request withdrawn, a relationship ended — and the statement it must refuse is tried as the other, over rows
+ * a suite's other cases still need as they are. `asOrganization` commits, so each such case would otherwise seed an
+ * organization of its own.
+ */
+export const rolledBack = async <T>(dataSource: DataSource, work: (sides: SeveralSides) => Promise<T>): Promise<T> => {
+  const runner = dataSource.createQueryRunner();
+  await runner.connect();
+  await runner.startTransaction();
+  try {
+    return await work({
+      bind: async ({ organizationId, accountId }) => {
+        await runner.query(`SELECT set_config('app.current_org', $1, true), set_config('app.current_user', $2, true)`, [
+          organizationId,
+          accountId ?? '',
+        ]);
+      },
+      run: (sql, parameters) => runner.query(sql, parameters),
+      runner,
+    });
+  } finally {
+    await runner.rollbackTransaction();
+    await runner.release();
+  }
+};
+
+/**
+ * A statement row security refuses on its row — the policy's own words, because the same SQLSTATE answers a missing
+ * grant and a guard trigger's refusal, and a case that cannot tell them apart passes on the wrong one.
+ */
+export const refusedByPolicy = (table: string) => ({
+  code: '42501',
+  message: `new row violates row-level security policy for table "${table}"`,
+});
+
+/** A statement refused before any row is judged, the role holding no grant for it. */
+export const refusedByGrant = (kind: 'table' | 'function', name: string) => ({
+  code: '42501',
+  message: `permission denied for ${kind} ${name}`,
+});
 
 /**
  * The **database's** clock, for a lower bound on a column the database wrote.

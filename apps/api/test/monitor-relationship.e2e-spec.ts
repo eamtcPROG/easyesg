@@ -25,6 +25,8 @@ const EMAILS = {
   client: 'client@monitor-relationship.test',
   waiting: 'waiting@monitor-relationship.test',
   renamed: 'renamed@monitor-relationship.test',
+  baker: 'baker@monitor-relationship.test',
+  colleague: 'colleague@monitor-relationship.test',
 };
 
 interface Problem {
@@ -49,6 +51,8 @@ describe('the monitoring organization and its relationships (task 245)', () => {
   let client: SignedInAccount;
   let waiting: SignedInAccount;
   let renamed: SignedInAccount;
+  let baker: SignedInAccount;
+  let colleague: SignedInAccount;
   const organizations: string[] = [];
   let monitorId: string;
   let clientId: string;
@@ -99,6 +103,8 @@ describe('the monitoring organization and its relationships (task 245)', () => {
     client = await signInFreshAccount({ server, worker, email: EMAILS.client });
     waiting = await signInFreshAccount({ server, worker, email: EMAILS.waiting });
     renamed = await signInFreshAccount({ server, worker, email: EMAILS.renamed });
+    baker = await signInFreshAccount({ server, worker, email: EMAILS.baker });
+    colleague = await signInFreshAccount({ server, worker, email: EMAILS.colleague });
   }, 180_000);
 
   afterAll(async () => {
@@ -233,6 +239,69 @@ describe('the monitoring organization and its relationships (task 245)', () => {
       expect(await announcedTo(moaraId)).toEqual([
         expect.objectContaining({ notice: 'access', relationshipId: entry?.id, monitorOrganizationId: monitorId }),
       ]);
+    });
+
+    describe('what a waiting request does not bind to (task 270; §12.5.6’s task-245 row (2), (10))', () => {
+      let bakeryId: string;
+
+      /** The request still waiting as it was asked, and the company told nothing of it. */
+      const stillWaits = async (clientName: string, email: string) => {
+        expect((await roster()).find((relationship) => relationship.clientName === clientName)).toMatchObject({
+          clientOrganizationId: null,
+          invitedEmail: email,
+          state: 'pending',
+        });
+        expect(await announcedTo(bakeryId)).toEqual([]);
+      };
+      const rename = (name: string) =>
+        http().patch('/api/v1/organization').set(baker.authorization).send({ name }).expect(200);
+      /** The colleague's standing in the bakery, as its administrator's acts would leave it. */
+      const standing = (assignment: string) =>
+        asOrganization(owner, bakeryId, (run) =>
+          run(`UPDATE identity.membership SET ${assignment} WHERE account_id = $1 AND organization_id = $2`, [
+            colleague.accountId,
+            bakeryId,
+          ]),
+        );
+
+      it('waits while the invited administrator’s company goes by another name, at its founding and a rename', async () => {
+        await add({ name: 'Brutăria Nordică SRL', email: EMAILS.baker }).expect(201);
+
+        bakeryId = await found(baker, { name: 'Brutăria Sudică SRL', countryCode: 'MD' });
+        await stillWaits('Brutăria Nordică SRL', EMAILS.baker);
+
+        await rename('Brutăria Estică SRL');
+        await stillWaits('Brutăria Nordică SRL', EMAILS.baker);
+      });
+
+      it('waits while the invited address is no active administrator of the company of that name', async () => {
+        await asOrganization(owner, bakeryId, (run) =>
+          run(`INSERT INTO identity.membership (account_id, organization_id, role) VALUES ($1, $2, $3)`, [
+            colleague.accountId,
+            bakeryId,
+            MEMBERSHIP_ROLE.EDITOR,
+          ]),
+        );
+        await add({ name: 'Brutăria de Aur SRL', email: EMAILS.colleague }).expect(201);
+
+        // An editor of the company that takes the name the request waits for.
+        await rename('Brutaria de Aur SRL');
+        await stillWaits('Brutăria de Aur SRL', EMAILS.colleague);
+
+        // One who administered it and was removed. Each rename below folds to the same name.
+        await standing(`role = '${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}', status = 'removed', removed_at = now()`);
+        await rename('BRUTARIA de Aur SRL');
+        await stillWaits('Brutăria de Aur SRL', EMAILS.colleague);
+
+        // The same request binds once the address administers the company, so what held it back was the address.
+        await standing(`status = 'active', removed_at = NULL`);
+        await rename('Brutăria De Aur SRL');
+        expect((await roster()).find((relationship) => relationship.clientOrganizationId === bakeryId)).toMatchObject({
+          clientName: 'Brutăria De Aur SRL',
+          invitedEmail: null,
+          state: 'pending',
+        });
+      });
     });
 
     it('refuses an organization that is not a monitor (403)', async () => {

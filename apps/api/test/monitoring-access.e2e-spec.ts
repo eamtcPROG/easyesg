@@ -441,7 +441,7 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
         await runner.query(`ALTER TABLE audit.monitor_report_opening NO FORCE ROW LEVEL SECURITY`);
         await expect(
           runner.query(`DELETE FROM audit.monitor_report_opening WHERE organization_id = $1`, [clientId]),
-        ).rejects.toThrow();
+        ).rejects.toThrow(/append-only/iu);
       } finally {
         await runner.rollbackTransaction();
         await runner.release();

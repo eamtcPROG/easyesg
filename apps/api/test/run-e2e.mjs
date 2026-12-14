@@ -2,6 +2,8 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { proveSuiteMarks } from './prove-suite-marks.mjs';
+import { problemsOf } from './suite-marks.mjs';
 import { SUITES_RUN_ALONE } from './suites-run-alone.mjs';
 
 /**
@@ -15,38 +17,22 @@ import { SUITES_RUN_ALONE } from './suites-run-alone.mjs';
  * always has. Flags pass through to both passes.
  *
  * **It refuses to start on a list that has gone wrong**: a suite whose own text, or a `support/` helper it imports,
- * issues DDL, publishes configuration, deletes with no `WHERE` or reads `pg_stat_activity` and is not named, or a name
- * with no suite. Those are the marks a reader can find in a file; any other global job or assertion is the list's
- * reasons alone.
+ * carries a mark `suite-marks.mjs` knows — DDL, a configuration publication, a delete with no `WHERE`, a read of
+ * `pg_stat_activity` — and is not named, or a name with no suite. Those are the marks a reader can find in a file; any
+ * other global job or assertion is the list's reasons alone. **And on a refusal that has gone wrong**:
+ * `prove-suite-marks.mjs` puts a fixture to each mark first (task 270).
  */
 const here = dirname(fileURLToPath(import.meta.url));
 const SUITE = '.e2e-spec.ts';
-const DDL = /\b(?:NO FORCE|DISABLE ROW LEVEL|DISABLE TRIGGER|ALTER TABLE|DROP POLICY|CREATE TABLE|DROP TABLE)\b/u;
-const PUBLISHES = /\bConfigurationPublisher\b/u;
-/** A statement ending at its table — `DELETE FROM x` or `TRUNCATE x` closed by its quote — on a line that is not a comment. */
-const UNSCOPED = /(?:DELETE FROM|TRUNCATE) [\w.${}]+[`'"]/u;
-const COMMENT = /^\s*(?:\*|\/\/)/u;
-const unscoped = (text) => text.split('\n').some((line) => !COMMENT.test(line) && UNSCOPED.test(line));
-/** Every session the database holds, the other worker's with them — the one global assertion with a marker. */
-const EVERY_SESSION = /\bpg_stat_activity\b/u;
-const touchesGlobal = (text) => DDL.test(text) || PUBLISHES.test(text) || unscoped(text) || EVERY_SESSION.test(text);
-
 const read = (path) => readFileSync(path, 'utf8');
-const supportDir = join(here, 'support');
-const globalHelpers = readdirSync(supportDir)
-  .filter((name) => name.endsWith('.ts') && touchesGlobal(read(join(supportDir, name))))
-  .map((name) => name.slice(0, -'.ts'.length));
-const importsHelper = (text, helper) => text.includes(`'./support/${helper}'`);
-
-const suites = readdirSync(here)
-  .filter((name) => name.endsWith(SUITE))
-  .map((name) => name.slice(0, -SUITE.length));
+/** Every file of a directory under one ending, its text by its stem. */
+const texts = (directory, ending) =>
+  Object.fromEntries(
+    readdirSync(directory)
+      .filter((name) => name.endsWith(ending))
+      .map((name) => [name.slice(0, -ending.length), read(join(directory, name))]),
+  );
 const named = Object.keys(SUITES_RUN_ALONE);
-const unnamed = suites.filter((suite) => {
-  const text = read(join(here, `${suite}${SUITE}`));
-  return !named.includes(suite) && (touchesGlobal(text) || globalHelpers.some((helper) => importsHelper(text, helper)));
-});
-const stale = named.filter((suite) => !suites.includes(suite));
 
 const args = process.argv.slice(2);
 const flags = args.filter((arg) => arg.startsWith('-'));
@@ -66,11 +52,12 @@ const jest = (extra) =>
 
 if (args.length > flags.length) process.exit(jest(['--maxWorkers=1', ...args]));
 
-if (unnamed.length > 0 || stale.length > 0) {
-  for (const suite of unnamed) {
-    console.error(`run-e2e: ${suite}${SUITE} issues DDL, publishes configuration, deletes unscoped or reads every session, and is not in suites-run-alone.mjs`);
-  }
-  for (const suite of stale) console.error(`run-e2e: suites-run-alone.mjs names ${suite}, which no suite is`);
+const problems = [
+  ...proveSuiteMarks().map((failure) => `the refusal itself is broken: ${failure}`),
+  ...problemsOf({ suites: texts(here, SUITE), helpers: texts(join(here, 'support'), '.ts'), named }),
+];
+if (problems.length > 0) {
+  for (const problem of problems) console.error(`run-e2e: ${problem}`);
   process.exit(1);
 }
 

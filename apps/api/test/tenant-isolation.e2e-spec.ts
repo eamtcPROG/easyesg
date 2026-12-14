@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { DataSource, QueryRunner } from 'typeorm';
-import { asOrganization } from './support/database';
+import { asOrganization, refusedByGrant, refusedByPolicy } from './support/database';
 
 /**
  * AD-2's cross-tenant probe suite, at the database boundary (DR-5, NFR-63).
@@ -1049,19 +1049,34 @@ describe.each([
  * request naming the report say the client shares it. Bound to the client, the copy is out of reach; bound to nobody, so
  * is everything. And a copy row cannot be filed under the client from the monitor's binding.
  *
- * Three roles: the request tier's, the worker's — which writes the copy — and the owner FORCE subjects. Seeded once as the
- * owner, committed, and deleted with the organizations; the naming's outbox row with them.
+ * Three roles: the request tier's, the worker's — which writes the copy — and the owner FORCE subjects. **What refuses the
+ * last is not the same for each** (task 270): the request tier holds no `INSERT` at all, so its refusal is the grant's and
+ * is asserted as that, while the two roles that may write meet the policy. Seeded once as the owner, committed, and
+ * deleted with the organizations; the naming's outbox row with them.
  */
 describe.each([
-  ['esg_app — the runtime role', 'DB_USER', 'DB_PASSWORD', 'easyesg-isolation-shared-copy-app'],
-  ['esg_worker — the copy’s writer', 'DB_WORKER_USER', 'DB_WORKER_PASSWORD', 'easyesg-isolation-shared-copy-worker'],
+  [
+    'esg_app — the runtime role',
+    'DB_USER',
+    'DB_PASSWORD',
+    'easyesg-isolation-shared-copy-app',
+    refusedByGrant('table', 'monitor_shared_figure'),
+  ],
+  [
+    'esg_worker — the copy’s writer',
+    'DB_WORKER_USER',
+    'DB_WORKER_PASSWORD',
+    'easyesg-isolation-shared-copy-worker',
+    refusedByPolicy('monitor_shared_figure'),
+  ],
   [
     'esg_migrator — the table owner, which only FORCE subjects to policy',
     'DB_MIGRATOR_USER',
     'DB_MIGRATOR_PASSWORD',
     'easyesg-isolation-shared-copy-owner',
+    refusedByPolicy('monitor_shared_figure'),
   ],
-])('a monitor reaches its copy and no client row, as %s (task 249.3)', (_label, userKey, passwordKey, applicationName) => {
+])('a monitor reaches its copy and no client row, as %s (task 249.3)', (_label, userKey, passwordKey, applicationName, refusal) => {
   const MONITOR = randomUUID();
   const CLIENT = randomUUID();
   const CLIENT_TABLES = ['core.reporting_entity', 'core.reporting_period', 'core.report', 'core.report_disclosure_value'] as const;
@@ -1202,6 +1217,6 @@ describe.each([
               VALUES ($1, $2, $1, 'draft', 'Assets', 1)`,
         [CLIENT, requestId],
       ),
-    ).rejects.toMatchObject({ code: '42501' });
+    ).rejects.toMatchObject(refusal);
   });
 });

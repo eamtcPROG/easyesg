@@ -8,7 +8,15 @@ import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteMonitorEventsOf, deleteNoticeWithdrawalsOf } from './support/database';
+import {
+  asOrganization,
+  connectAs,
+  deleteMonitorEventsOf,
+  deleteNoticeWithdrawalsOf,
+  refusedByPolicy,
+  rolledBack,
+  type SeveralSides,
+} from './support/database';
 import { openReport } from './support/opened-report';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
@@ -19,6 +27,10 @@ import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } fro
  * and its two triggers in force; and below the routes, as `esg_app` bound to each side, that a naming the use case did
  * not judge is refused by the policy and a change of the wrong side's columns by the guard (`architecture.md` §12.5.6's
  * task-247 row (2), (a)). The report's and the period's own changes un-naming it are the client's own routes.
+ *
+ * **Each arm of the insert policy, the client's policy and the guard has a case of its own** (task 270), refused in the
+ * policy's or the guard's own words beside a control the same statement passes — so a case fails when its arm is gone,
+ * rather than being refused by a neighbour.
  */
 
 const EMAILS = {
@@ -92,6 +104,7 @@ describe('report requests and the report named in answer (task 247.1)', () => {
   const organizations: string[] = [];
   let monitorId: string;
   let clientId: string;
+  let strangerId: string;
   let periodId: string;
   let basicReport: string;
   let widerReport: string;
@@ -228,7 +241,8 @@ describe('report requests and the report named in answer (task 247.1)', () => {
       .set(stranger.authorization)
       .send({ name: 'Moara Veche SRL', countryCode: 'MD' })
       .expect(201);
-    organizations.push((strangerFounded.body as { object: { id: string } }).object.id);
+    strangerId = (strangerFounded.body as { object: { id: string } }).object.id;
+    organizations.push(strangerId);
 
     await asOrganization(owner, monitorId, async (run) => {
       for (const account of [officer, limited]) {
@@ -313,6 +327,177 @@ describe('report requests and the report named in answer (task 247.1)', () => {
     });
   });
 
+  describe('what the database refuses below the use case (task 270; §12.5.6’s task-247 row (2), (a))', () => {
+    const REQUEST_TABLE = 'monitor_report_request';
+    let requestId: string;
+
+    beforeAll(async () => {
+      [{ id: requestId }] = (await listed(monitor)).filter((entry) => entry.relationshipId === relationshipId);
+    });
+
+    /** One statement over the open request, as `esg_app` bound to a side. */
+    const move = (organizationId: string, assignment: string, parameters: unknown[] = []) =>
+      rolledBack(application, async ({ bind, run }) => {
+        await bind({ organizationId });
+        return run(`UPDATE core.monitor_report_request SET ${assignment} WHERE id = $1`, [requestId, ...parameters]);
+      });
+
+    describe('the guard, over who may change what', () => {
+      const refusedByGuard = (message: string) => ({ code: '42501', message });
+
+      it.each([
+        ['the due date', `due_date = due_date + 1`],
+        ['the scope', `scope = '${COMPREHENSIVE}'`],
+        ['the year', `fiscal_year = fiscal_year + 1`],
+        ['the withdrawal', `withdrawn_at = now()`],
+      ])('refuses the company moving %s, which is the monitor’s', async (_what, assignment) => {
+        await expect(move(clientId, assignment)).rejects.toMatchObject(
+          refusedByGuard('only the monitor changes what it asked'),
+        );
+        await expect(move(monitorId, assignment)).resolves.toEqual([[], 1]);
+      });
+
+      it.each([
+        ['the monitor re-pointing it at another company', () => monitorId, 'client_organization_id', () => strangerId],
+        ['the monitor re-pointing it at another relationship', () => monitorId, 'relationship_id', () => otherRelationshipId],
+        ['the company handing it to another organization', () => clientId, 'organization_id', () => strangerId],
+      ])('refuses %s', async (_what, side, column, target) => {
+        await expect(move(side(), `${column} = $2`, [target()])).rejects.toMatchObject(
+          refusedByGuard("a report request's parties are fixed"),
+        );
+      });
+
+      it('refuses the monitor naming the report itself', async () => {
+        await expect(
+          move(monitorId, `named_report_id = $2, named_scope = '${BASIC}', named_at = now()`, [basicReport]),
+        ).rejects.toMatchObject(refusedByGuard('only the client names a report'));
+      });
+
+      it('refuses the monitor taking a withdrawal back', async () => {
+        await expect(
+          rolledBack(application, async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            await run(`UPDATE core.monitor_report_request SET withdrawn_at = now() WHERE id = $1`, [requestId]);
+            return run(`UPDATE core.monitor_report_request SET withdrawn_at = NULL WHERE id = $1`, [requestId]);
+          }),
+        ).rejects.toMatchObject(refusedByGuard('a withdrawn report request stays withdrawn'));
+      });
+    });
+
+    describe('the insert policy, over who may ask whom', () => {
+      interface Ask {
+        readonly organizationId: string;
+        readonly relationshipId: string;
+        readonly clientId: string;
+      }
+      const ask = (run: SeveralSides['run'], { organizationId, relationshipId: over, clientId: asked }: Ask) =>
+        // A year no other case asks for, so the one-open-request key never answers in the policy's place.
+        run(
+          `INSERT INTO core.monitor_report_request (organization_id, relationship_id, client_organization_id, fiscal_year, scope, due_date, due_date_tz)
+           VALUES ($1, $2, $3, 2031, '${BASIC}', '2032-06-30', '${CHISINAU}')`,
+          [organizationId, over, asked],
+        );
+      const relate = async (run: SeveralSides['run'], input: { clientId: string; type: string }): Promise<string> =>
+        (
+          (await run(
+            `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, state)
+             VALUES ($1, $2, 'peer', $3, 'active') RETURNING id`,
+            [monitorId, input.clientId, input.type],
+          )) as { id: string }[]
+        )[0].id;
+      const mine = (): Ask => ({ organizationId: monitorId, relationshipId, clientId });
+
+      it('admits the monitor’s ask over its own active relationship — the statement every case below varies', async () => {
+        await expect(
+          rolledBack(application, async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            return ask(run, mine());
+          }),
+        ).resolves.toEqual([]);
+      });
+
+      it.each<[string, (sides: SeveralSides) => Promise<unknown>]>([
+        [
+          'an ask in another organization’s name',
+          async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            return ask(run, { ...mine(), organizationId: strangerId });
+          },
+        ],
+        [
+          'an ask of a company the relationship does not name',
+          async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            return ask(run, { ...mine(), clientId: strangerId });
+          },
+        ],
+        [
+          'an ask over a relationship that has ended',
+          async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            await run(`UPDATE core.org_relationship SET state = 'ended' WHERE id = $1`, [relationshipId]);
+            return ask(run, mine());
+          },
+        ],
+        [
+          'an ask over the ended relationship while a later one with the company is active',
+          async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            await run(`UPDATE core.org_relationship SET state = 'ended' WHERE id = $1`, [relationshipId]);
+            await relate(run, { clientId, type: 'monitor' });
+            return ask(run, mine());
+          },
+        ],
+        [
+          'an ask over a relationship that is an advisor’s',
+          async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            return ask(run, {
+              ...mine(),
+              relationshipId: await relate(run, { clientId: strangerId, type: 'advisor' }),
+              clientId: strangerId,
+            });
+          },
+        ],
+        [
+          'the company asking itself over the relationship it granted',
+          async ({ bind, run }) => {
+            await bind({ organizationId: clientId });
+            return ask(run, { ...mine(), organizationId: clientId });
+          },
+        ],
+      ])('refuses %s', async (_what, statement) => {
+        await expect(rolledBack(application, statement)).rejects.toMatchObject(refusedByPolicy(REQUEST_TABLE));
+      });
+    });
+
+    describe('the company’s policy, over which report answers', () => {
+      /** The company naming a report in answer, the monitor first asking for the scope given. */
+      const answer = (input: { asked: string; named: string }) =>
+        rolledBack(application, async ({ bind, run }) => {
+          await bind({ organizationId: monitorId });
+          await run(`UPDATE core.monitor_report_request SET scope = $2 WHERE id = $1`, [requestId, input.asked]);
+          await bind({ organizationId: clientId });
+          return run(
+            `UPDATE core.monitor_report_request SET named_report_id = $2, named_scope = $3, named_at = now() WHERE id = $1`,
+            [requestId, basicReport, input.named],
+          );
+        });
+
+      it('admits a Basic report in answer to a Basic request', async () => {
+        await expect(answer({ asked: BASIC, named: BASIC })).resolves.toEqual([[], 1]);
+      });
+
+      it('refuses a Basic report in answer to a Comprehensive request', async () => {
+        await expect(answer({ asked: COMPREHENSIVE, named: BASIC })).rejects.toMatchObject(refusedByPolicy(REQUEST_TABLE));
+      });
+
+      it('refuses a report named at a scope it does not have', async () => {
+        await expect(answer({ asked: BASIC, named: COMPREHENSIVE })).rejects.toMatchObject(refusedByPolicy(REQUEST_TABLE));
+      });
+    });
+  });
+
   describe('the answer (FR-222)', () => {
     let requestId: string;
 
@@ -374,10 +559,10 @@ describe('report requests and the report named in answer (task 247.1)', () => {
           widerReport,
           BASIC,
         ]),
-      ).rejects.toThrow();
+      ).rejects.toThrow(/only the client names a report/u);
       await expect(
         asApplication(clientId, `UPDATE core.monitor_report_request SET fiscal_year = 2025 WHERE id = $1`, [requestId]),
-      ).rejects.toThrow();
+      ).rejects.toThrow(/only the monitor changes what it asked/u);
       expect((await row(requestId)).named_report_id).toBe(basicReport);
     });
 
