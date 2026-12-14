@@ -5,8 +5,8 @@ import { useRouter } from '@/i18n/navigation';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { runValidationAction } from '../../../actions/actions';
 import { CHECK_EVENT, CHECK_STAGE, INITIAL_CHECK_STATE, checkReducer, type CheckStage } from '../../../tools/check-state';
-import { flushIsBlocked } from '../../../tools/autosave-state';
-import { useAutosaveContext } from '../../providers/autosave-context';
+import { flushIsBlocked, hasUnsynced } from '../../../tools/autosave-state';
+import { useAutosaveActions, useAutosaveNow, useAutosaveSelector } from '../../providers/autosave-context';
 
 export interface CheckReport {
   readonly stage: CheckStage;
@@ -29,13 +29,19 @@ export interface CheckReport {
  *
  * **Why an effect rather than the handler**: the queue drains on its own schedule, after the press, so what moves a
  * waiting check on is a change in the queue — the switch's own arrangement (`organization-switch-provider.tsx`).
+ *
+ * **The queue is followed only by a check that waits on it** (task 276.2; §12.5.6's task-276 row (5)); a press reads it
+ * as it stands. Followed always, every answer's way out and back drew the whole panel for a value nothing in it shows.
  */
 export function useCheckReport(reportId: string): CheckReport {
-  const { state: autosave, unsynced, retry } = useAutosaveContext();
-  const blocked = flushIsBlocked(autosave);
+  const { retry } = useAutosaveActions();
+  const queueNow = useAutosaveNow();
   const router = useRouter();
   const [check, dispatch] = useReducer(checkReducer, INITIAL_CHECK_STATE);
   const [refreshing, startTransition] = useTransition();
+  const waits = check.stage === CHECK_STAGE.WAITING || check.stage === CHECK_STAGE.STUCK;
+  const drained = useAutosaveSelector((queue) => waits && !hasUnsynced(queue));
+  const blocked = useAutosaveSelector((queue) => waits && flushIsBlocked(queue));
 
   const run = useCallback(() => {
     startTransition(async () => {
@@ -47,21 +53,20 @@ export function useCheckReport(reportId: string): CheckReport {
   }, [reportId, router]);
 
   const press = useCallback(() => {
-    const unsent = unsynced > 0;
+    const unsent = hasUnsynced(queueNow());
     dispatch({ type: CHECK_EVENT.PRESSED, unsent });
     // UX-37's *sent first*: another attempt now, rather than on the queue's own backoff.
     if (unsent) retry();
     else run();
-  }, [unsynced, retry, run]);
+  }, [queueNow, retry, run]);
 
   // A waiting check moves when its answers do: run once they have gone, stuck while they cannot go.
   useEffect(() => {
-    if (check.stage !== CHECK_STAGE.WAITING && check.stage !== CHECK_STAGE.STUCK) return;
-    if (unsynced === 0) {
+    if (drained) {
       dispatch({ type: CHECK_EVENT.QUEUE_DRAINED });
       run();
     } else if (blocked) dispatch({ type: CHECK_EVENT.QUEUE_STUCK });
-  }, [check.stage, unsynced, blocked, run]);
+  }, [drained, blocked, run]);
 
   return {
     stage: check.stage,

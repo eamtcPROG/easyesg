@@ -2,7 +2,7 @@
 
 import type { Validation } from '@easyesg/contracts';
 import type { FieldValue, Finding } from '@easyesg/validation';
-import { createContext, use, useCallback, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, use, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { createStateStore, type StateStore } from '@/client/selection/state-store';
 import { useStoreSelector } from '@/client/selection/use-store-selector';
 import type { ReadOnlyCause } from '@/lib/read-only-cause';
@@ -32,18 +32,18 @@ export interface ValidationContextValue {
    * the provider rather than as a second copy across the client boundary (`server-dedup-props`).
    */
   readonly validation: Validation | null;
-  /**
-   * Whether the answers held now no longer raise a finding the last run listed — by `findingKey` (task 42.2). S-08
-   * keeps such a finding in view as cleared since the last check.
-   */
-  readonly isCleared: (findingKey: string) => boolean;
 }
 
 const ValidationContext = createContext<ValidationContextValue | null>(null);
 
-/** Each field's findings by the key the queue addresses it with — what a field selects its own from (task 244). */
-type FindingsByField = ReadonlyMap<string, readonly Finding[]>;
-const VerdictsContext = createContext<StateStore<FindingsByField> | null>(null);
+/** The step's live verdicts, published for the readers that select from them (tasks 244, 276.2). */
+interface Verdicts {
+  /** Each field's findings by the key the queue addresses it with — what a field selects its own from. */
+  readonly byField: ReadonlyMap<string, readonly Finding[]>;
+  /** The last run's findings the answers held now no longer raise, by `findingKey`. */
+  readonly cleared: ReadonlySet<string>;
+}
+const VerdictsContext = createContext<StateStore<Verdicts> | null>(null);
 
 /**
  * Why the reader cannot write, or `null` (task 272): what a finding's *what now* is chosen by. Its own context, beside the
@@ -82,7 +82,7 @@ export function ValidationProvider({
 
   // Expensive enough to keep off every render — the interpreter over the step's rules and rows — and it feeds a
   // context value, so it is recomputed only when what it reads moves (the rerender rule, by hand: no compiler here).
-  const verdicts = useMemo(() => {
+  const verdicts = useMemo<Verdicts>(() => {
     const lastRun = validation?.findings ?? NONE;
     const stepElements = new Set(served.map((answer) => answer.elementKey));
     const values = answersHeld({ served, state: { committed, pending, committedInputs } });
@@ -90,17 +90,17 @@ export function ValidationProvider({
     return { byField: findingsByField(step.findings), cleared: step.cleared };
   }, [served, committed, pending, committedInputs, rules, prior, validation]);
 
-  const isCleared = useCallback((findingKey: string) => verdicts.cleared.has(findingKey), [verdicts]);
-  const value = useMemo<ValidationContextValue>(() => ({ validation, isCleared }), [validation, isCleared]);
+  const value = useMemo<ValidationContextValue>(() => ({ validation }), [validation]);
 
-  // **Each field reads its own findings, not the whole set** (task 244): a recomputed set re-renders only the fields
-  // whose findings changed, where a function in the context value re-rendered every field on the step.
-  const [byField] = useState(() => createStateStore<FindingsByField>(verdicts.byField));
-  useLayoutEffect(() => byField.publish(verdicts.byField), [byField, verdicts]);
+  // **Each reader reads its own part, not the whole** (task 244): verdicts recomputed for an answer re-render the fields
+  // whose findings changed and, since task 276.2, S-08 where what is cleared did — a function in the context value
+  // re-rendered every one of them on every answer.
+  const [published] = useState(() => createStateStore<Verdicts>(verdicts));
+  useLayoutEffect(() => published.publish(verdicts), [published, verdicts]);
 
   return (
     <ReaderContext.Provider value={readOnly}>
-      <VerdictsContext.Provider value={byField}>
+      <VerdictsContext.Provider value={published}>
         <ValidationContext.Provider value={value}>{children}</ValidationContext.Provider>
       </VerdictsContext.Provider>
     </ReaderContext.Provider>
@@ -113,7 +113,23 @@ export function useFieldFindings(key: string): readonly Finding[] {
   if (store === null) {
     throw new Error('useFieldFindings must be used within ValidationProvider (S-07).');
   }
-  return useStoreSelector(store, (byField) => byField.get(key) ?? NONE, sameFindings);
+  return useStoreSelector(store, ({ byField }) => byField.get(key) ?? NONE, sameFindings);
+}
+
+/**
+ * The last run's findings the answers held now no longer raise, by `findingKey` (tasks 42.2, 276.2) — S-08 keeps each in
+ * view as cleared since the last check. The same set until one is cleared or raised again.
+ */
+export function useClearedFindings(): ReadonlySet<string> {
+  const store = use(VerdictsContext);
+  if (store === null) {
+    throw new Error('useClearedFindings must be used within ValidationProvider (S-07).');
+  }
+  return useStoreSelector(store, ({ cleared }) => cleared, sameKeys);
+}
+
+function sameKeys(previous: ReadonlySet<string>, next: ReadonlySet<string>): boolean {
+  return previous.size === next.size && [...next].every((key) => previous.has(key));
 }
 
 /** One verdict per finding, in order: the same findings rendered twice say the same thing. */

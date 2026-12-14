@@ -1,6 +1,6 @@
 import type { Locale } from '@easyesg/i18n';
-import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
-import { useWatch, type Control, type UseFormGetValues, type UseFormReset } from 'react-hook-form';
+import { useCallback, useEffect, useSyncExternalStore } from 'react';
+import type { UseFormGetValues, UseFormReset, UseFormSubscribe } from 'react-hook-form';
 import {
   clearSupportDraft,
   draftReadBack,
@@ -20,18 +20,22 @@ import type { ContactFields } from '../../tools/contact-request';
  * browser kept it; an untouched form keeps nothing. `forget` clears it once the request is sent. Where it stands is the
  * store's (`support-draft-store.ts`), read through `useSyncExternalStore`.
  *
- * **The read-back is declared before the write**, so in the commit that mounts the form the draft is put into the form
- * first and the write that follows keeps what was restored rather than the form's starting values.
+ * **Written from the form's own subscription, which draws nothing** (task 276.3; §12.5.6's task-276 row (6)): the form is
+ * the caller, so watching the fields from here drew every part of it again for each letter of the question. At every
+ * change still, with no wait between — a tab closed mid-sentence keeps the sentence.
+ *
+ * **The read-back is declared before the subscription**, so in the commit that mounts the form the draft is in it before
+ * the first change is listened for.
  */
 export function useSupportDraft({
-  control,
+  subscribe,
   getValues,
   reset,
   slot,
   reports,
   startedIn,
 }: {
-  readonly control: Control<ContactFields>;
+  readonly subscribe: UseFormSubscribe<ContactFields>;
   readonly getValues: UseFormGetValues<ContactFields>;
   readonly reset: UseFormReset<ContactFields>;
   /** The reader's slot — their account's, or the visitor's. */
@@ -41,22 +45,24 @@ export function useSupportDraft({
   readonly startedIn: Locale;
 }) {
   const standing = useSyncExternalStore(subscribeDraftStanding, () => draftStandingOf(slot), serverDraftStanding);
-  const fields = useWatch({ control });
-  const readBack = useRef(false);
 
   useEffect(() => {
     const draft = storedDraftOf(readSupportDraft(slot));
     if (draft !== null) reset(restoredDraftOf({ draft, reports }));
-    readBack.current = true;
     draftReadBack({ slot, restored: draft !== null });
   }, [slot, reports, reset]);
 
-  useEffect(() => {
-    if (!readBack.current) return;
-    const current = getValues();
-    if (holdsDraft({ fields: current, startedIn })) writeSupportDraft({ slot, draft: current });
-    else clearSupportDraft(slot);
-  }, [fields, getValues, slot, startedIn]);
+  useEffect(
+    () =>
+      subscribe({
+        formState: { values: true },
+        callback: ({ values }) => {
+          if (holdsDraft({ fields: values, startedIn })) writeSupportDraft({ slot, draft: values });
+          else clearSupportDraft(slot);
+        },
+      }),
+    [subscribe, slot, startedIn],
+  );
 
   const save = useCallback(() => {
     writeSupportDraft({ slot, draft: getValues(), saying: true });

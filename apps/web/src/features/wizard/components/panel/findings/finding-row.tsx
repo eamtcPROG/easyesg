@@ -1,8 +1,9 @@
+import type { ValidationFinding as RunFinding } from '@easyesg/contracts';
 import { FINDING_WEIGHT, TextLink, ValidationFinding, type FindingWeight } from '@easyesg/ui';
 import { useFormatter, useMessages, useTranslations } from 'next-intl';
+import { memo } from 'react';
 import { FIELD_DETAIL, fieldDetail } from '../../../tools/field-detail';
 import { findingWords } from '../../../tools/finding-words';
-import type { PanelFinding } from '../../../tools/panel-findings';
 import { useReaderCause } from '../../providers/validation-context';
 import { useReaderAction } from '../../shared/use-reader-action';
 import { VALIDATION_MESSAGES } from '../../shared/validation-messages';
@@ -23,17 +24,24 @@ const WEIGHT_KEY = {
  * rule's (task 272), and the link stays — the field can still be read. A finding of inconsistency also links the field it conflicts with (FR-42
  * item 4), at that field's own address.
  *
+ * **Compared on the finding and its weight** (task 276.2; §12.5.6's task-276 row (5)), both the same from one answer to the
+ * next unless the answer moved them: a report can list a hundred of these, and the panel above them is drawn again for
+ * a press, a filter and a finding cleared.
+ *
  * No directive: drawn inside the panel's section, a client boundary already, and it reads its own words (task 158).
  */
-export function FindingRow({
+export const FindingRow = memo(function FindingRow({
   reportId,
   module,
-  entry,
+  finding,
+  weight,
 }: {
   readonly reportId: string;
   /** The module the panel lists it under — the step it leads to. */
   readonly module: string;
-  readonly entry: PanelFinding;
+  /** The finding as the last run answered it — the read's own object. */
+  readonly finding: RunFinding;
+  readonly weight: FindingWeight;
 }) {
   const t = useTranslations(PANEL_MESSAGES);
   const tValidation = useTranslations(VALIDATION_MESSAGES);
@@ -41,7 +49,6 @@ export function FindingRow({
   // The country names by ISO code, the step's own source for them (task 36.9) — a record keyed by a value the read
   // supplies, which a translator call cannot take (`apps/web/CLAUDE.md`, task 158's third kind).
   const countries = useMessages().vocabulary.countries as Readonly<Record<string, string>>;
-  const { finding, weight } = entry;
   const readerAction = useReaderAction(useReaderCause());
   const words = findingWords({ t: tValidation, format, finding, readerAction });
   const detail = fieldDetail({ field: finding.field, countries });
@@ -76,4 +83,4 @@ export function FindingRow({
       }
     />
   );
-}
+});

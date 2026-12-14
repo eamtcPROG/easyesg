@@ -123,6 +123,14 @@
     "hide": "Ascundeți",
     "closeMessage": "Închideți mesajul",
     "summaryTitle": "Câteva câmpuri au nevoie de atenție înainte de a putea continua",
+    "onDemand": {
+      "loading": "Se încarcă formularul.",
+      "unavailable": {
+        "title": "Formularul nu s-a putut încărca",
+        "body": "Nimic nu s-a schimbat. Verificați conexiunea la internet și încercați din nou; dacă tot nu se încarcă, reîncărcați pagina.",
+        "action": "Încercați din nou"
+      }
+    },
     "scriptingRequired": {
       "title": "Această pagină are nevoie de JavaScript",
       "body": "Fără el formularul nu poate fi trimis, iar nimic din ce ați scris nu a fost trimis.",

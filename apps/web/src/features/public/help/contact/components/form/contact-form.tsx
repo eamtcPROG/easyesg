@@ -106,12 +106,12 @@ export function ContactForm({
   // An Organization Administrator's alone to give (task 238); held apart from the fields so the draft never keeps it.
   const mayGrantAccess = administersOrganization(reader?.role);
   const [granting, setGranting] = useState(startsGranting);
-  const { control, handleSubmit, getValues, setValue, reset } = useForm<ContactFields>({
+  const { control, handleSubmit, getValues, setValue, reset, subscribe } = useForm<ContactFields>({
     mode: 'onTouched',
     defaultValues: { topic: '', question: '', replyLocale: locale, name: '', email: '', ...preselected },
   });
   const draft = useSupportDraft({
-    control,
+    subscribe,
     getValues,
     reset,
     slot: supportDraftSlot(reader?.accountId ?? null),

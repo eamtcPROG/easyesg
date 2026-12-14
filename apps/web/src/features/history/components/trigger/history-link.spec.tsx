@@ -7,9 +7,7 @@ import { HISTORY_SUBJECT } from '@/client/history/history-subject';
 import { HistoryProvider } from '../provider/history-context';
 import { HistoryLink } from './history-link';
 
-vi.mock('@/client/history/use-change-history', () => ({
-  useChangeHistory: () => ({ data: undefined, isError: false }),
-}));
+vi.mock('../entries/section/history-entries', () => ({ HistoryEntries: () => <p>Intrările</p> }));
 
 const REQUEST = { subject: { kind: HISTORY_SUBJECT.ORGANIZATION }, naming: 'Brutăria Lina SRL' } as const;
 
@@ -38,6 +36,8 @@ describe('HistoryLink', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Modificat de 3 ori · istoric' }));
     const panel = screen.getByRole('dialog', { name: ro.history.title });
     expect(panel).toHaveTextContent('Brutăria Lina SRL');
+    // The panel is there on the press, and its entries are fetched into it (task 276.1).
+    expect(await screen.findByText('Intrările')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: ro.history.close }));
     expect(screen.queryByRole('dialog')).toBeNull();
     // Focus goes back to the field's footer it was opened from (UX-113), not to the top of the page.

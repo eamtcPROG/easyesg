@@ -123,6 +123,14 @@
     "hide": "Hide",
     "closeMessage": "Close this message",
     "summaryTitle": "A few fields need attention before you can continue",
+    "onDemand": {
+      "loading": "Loading the form.",
+      "unavailable": {
+        "title": "The form could not be loaded",
+        "body": "Nothing has changed. Check your internet connection and try again; if it still does not load, reload the page.",
+        "action": "Try again"
+      }
+    },
     "scriptingRequired": {
       "title": "This page needs JavaScript",
       "body": "The form cannot be sent without it, and nothing you typed has been sent.",

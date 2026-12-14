@@ -4,7 +4,7 @@ import { DIALOG_SIZE, Dialog, ValidationCountBar, ValidationDock } from '@easyes
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { PANEL_FILTER, panelFindings, type PanelFilter } from '../../../tools/panel-findings';
-import { useValidationContext } from '../../providers/validation-context';
+import { useClearedFindings, useValidationContext } from '../../providers/validation-context';
 import { useCheckReport } from '../run/use-check-report';
 import { FindingFollowContext, type FindingFollow } from '../shared/finding-follow';
 import { PANEL_MESSAGES } from '../shared/panel-messages';
@@ -49,7 +49,8 @@ export function ValidationSection({
 }) {
   const t = useTranslations(PANEL_MESSAGES);
   // The run the step was read with, from the provider that verdicts the fields with it — one copy across the boundary.
-  const { validation, isCleared } = useValidationContext();
+  const { validation } = useValidationContext();
+  const cleared = useClearedFindings();
   const check = useCheckReport(reportId);
   const [filter, setFilter] = useState<PanelFilter>(PANEL_FILTER.ALL);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -57,8 +58,8 @@ export function ValidationSection({
 
   // Grouping a report's findings is the panel's most expensive derivation, and it feeds both placements.
   const findings = useMemo(
-    () => panelFindings({ findings: validation?.findings ?? [], moduleOrder, cleared: isCleared, filter }),
-    [validation, moduleOrder, isCleared, filter],
+    () => panelFindings({ findings: validation?.findings ?? [], moduleOrder, cleared: (key) => cleared.has(key), filter }),
+    [validation, moduleOrder, cleared, filter],
   );
 
   // Read by every finding's link, in both placements; its identity changes only when the sheet opens or closes.

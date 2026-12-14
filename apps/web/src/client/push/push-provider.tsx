@@ -1,13 +1,14 @@
 'use client';
 
-import { createContext, useEffect, useState, type ReactNode } from 'react';
-import { tabIsVisible } from '@/client/polling/tab-visibility';
-import { mintSocketTicket } from './mint-socket-ticket';
-import { FrameHub } from './frame-hub';
-import { PushConnection } from './push-connection';
+import { createContext, useEffect, type ReactNode } from 'react';
+import { keptForAccount } from '@/client/account/kept-for-account';
+import type { FrameHub } from './frame-hub';
+import { TabPush } from './tab-push';
 
 /** The tab's registry, for `useFrame`. `null` outside the provider, where nothing is ever pushed. */
 export const PushContext = createContext<FrameHub | null>(null);
+
+const tabPush = keptForAccount(() => new TabPush());
 
 /**
  * AD-15's accelerator for the authenticated shell (task 149; §12.5.6's task-149 row) — one socket per tab, handing
@@ -17,41 +18,24 @@ export const PushContext = createContext<FrameHub | null>(null);
  * **`apiOrigin` is `PUBLIC_API_URL`'s, read by the server at request time**, so no build inlines it; `null` means the
  * accelerator is off and no socket is ever opened — every surface runs on its poll alone, which is the floor.
  *
- * **Wanted while the tab is visible and a surface subscribes**, and closed otherwise: a hidden tab holds no place under
- * the account's ten connections, and no frame asks for a refetch OQ-36 has stopped. Reopened when the tab is shown,
- * which is also what releases a connection parked after a `4001` (`reconnect-policy.ts`).
+ * **Wanted while the tab is visible and a surface subscribes** (`want-while-demanded.ts`), and **kept for the account
+ * across a remount** since task 276.4: `(app)` and `(help)` each mount this, and crossing between them finds the socket
+ * the first one opened. Nothing is undone on unmount — the last surface leaving is what closes it.
  */
 export function PushProvider({
+  accountId,
   apiOrigin,
   children,
 }: {
+  readonly accountId: string | null;
   readonly apiOrigin: string | null;
   readonly children: ReactNode;
 }) {
-  const [hub] = useState(() => new FrameHub());
+  const push = tabPush({ accountId });
 
   useEffect(() => {
-    if (apiOrigin === null) return;
-    const connection = new PushConnection({
-      apiOrigin,
-      onFrame: (frame) => hub.publish(frame),
-      deps: {
-        openSocket: (address) => new WebSocket(address),
-        mintTicket: () => mintSocketTicket(),
-        setTimer: (run, delay) => setTimeout(run, delay),
-        clearTimer: (timer) => clearTimeout(timer),
-      },
-    });
-    const sync = () => connection.want(tabIsVisible() && hub.demanded);
-    hub.onDemand(sync);
-    document.addEventListener('visibilitychange', sync);
-    sync();
-    return () => {
-      hub.onDemand(null);
-      document.removeEventListener('visibilitychange', sync);
-      connection.want(false);
-    };
-  }, [apiOrigin, hub]);
+    if (apiOrigin !== null) push.start(apiOrigin);
+  }, [apiOrigin, push]);
 
-  return <PushContext.Provider value={hub}>{children}</PushContext.Provider>;
+  return <PushContext.Provider value={push.hub}>{children}</PushContext.Provider>;
 }

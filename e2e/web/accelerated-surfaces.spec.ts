@@ -330,3 +330,43 @@ test('the count and the open panel gain a delivered notice on the poll while the
   await arrives(page, { count: countOf(bell(page, 'Notificări, 1 necitită')), expected: 1 });
   await arrives(page, { count: countOf(panel(page).getByRole('listitem')), expected: 1 });
 });
+
+// ── The band drawn again: the workspace's, then the help's ────────────────────────────────────────────────────────
+
+/**
+ * `(app)` and `(help)` are two layouts, so a crossing unmounts one band and mounts the other (task 276.4;
+ * `architecture.md` §12.5.6's task-276 rows (7) … (9)). Until that task every crossing read the count again and opened a
+ * socket with a ticket of its own. On the page's real clock, unlike the cases above: what is asked here is what the
+ * crossing itself sends, seconds after a load whose poll is a minute away.
+ */
+test('crossing into the help and back keeps the socket, and reads nothing the band already holds', async ({ page }) => {
+  const email = addressFor('crossing');
+  await registerAndVerify(page, email);
+  organizations.push(await grantMembership({ email, organizationName: `${RUN_PREFIX}-crossing` }));
+
+  let sockets = 0;
+  const asked: string[] = [];
+  page.on('websocket', () => (sockets += 1));
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.endsWith('/unread-count') || pathname.endsWith('/socket-ticket')) asked.push(pathname);
+  });
+  // The band's first mount, which proves the listeners hear what a crossing would send.
+  await signIn(page, { email, lands: '/home' });
+  await expect(bell(page, 'Notificări, nimic necitit')).toBeVisible();
+  await expect.poll(() => sockets).toBe(1);
+  expect(asked).toHaveLength(2);
+
+  for (let round = 0; round < 2; round += 1) {
+    await page.getByRole('banner').getByRole('link', { name: 'Centrul de ajutor' }).click();
+    await page.waitForURL('**/help**');
+    await expect(bell(page, 'Notificări, nimic necitit')).toBeVisible();
+    await page.getByRole('navigation').getByRole('link', { name: 'Acasă', exact: true }).click();
+    await page.waitForURL('**/home');
+    await expect(bell(page, 'Notificări, nimic necitit')).toBeVisible();
+  }
+  // What a mounting band asks for leaves from its effects, a moment after it is on screen.
+  await new Promise((settled) => setTimeout(settled, 1_000));
+  expect(asked).toHaveLength(2);
+  expect(sockets).toBe(1);
+});

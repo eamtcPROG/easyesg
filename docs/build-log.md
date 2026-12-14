@@ -40961,3 +40961,77 @@ abandoned-stream message under one digest. `pnpm e2e` was red once, on the suppo
 1,159 and 2,184. After that fix the api's row ran again whole, with the worker's and the console's project (42); the web's
 did not, the fix touching one route only the console reads. Skipped, by the same table: `migrations:check`, there being no
 migration. The three review agents run at the Stage's end, which this row does not bring.
+
+## The wizard's first load, and renders nothing reads · 2026-12-14
+
+Task 276, its four sub-steps. Decisions are in §12.5.6's task-276 row; none was put to the project owner, each being one
+the row itself left to the build.
+
+**Measured on the build that ships, before and after**, signed in, a fresh browser context per address, gzipped. *Waited
+for* is what started before the page's load event; *settled* adds what the page fetches afterwards, the dialogue's body and
+the links it prefetches.
+
+| | Before | After |
+| --- | --- | --- |
+| S-07's script, waited for | 299.6 KB, `react-hook-form` in it | 282.2 KB, without it |
+| S-07's script, settled | 316.6 KB | 308.2 KB |
+| Script run per committed answer beside 25 findings, 4× CPU | 139 to 210 ms | 31 to 63 ms |
+| Script run per keystroke in S-34's question, 4× CPU | 16.2 ms | 3.9 ms |
+| A crossing between the workspace and the help | a socket, its ticket and the count read again, four times of four | nothing |
+
+Those are the inputs AD-9's open question about the compiler asks for. Every one of them was a subscription wider than what it
+drew, and none was an expensive render the compiler would have memoized away: `FindingRow` was handed a new object each
+time because its parent built one each time, which the compiler does fix, and its parent was drawn for a queue event it
+shows nothing of, which it does not.
+
+**S-09 waits for the form library still, 286.4 KB before and 284.5 after**, by decision: its forms go through the queue and
+work with no connection. The row named S-07's first load, and the calculator is the address it did not name.
+
+**The style sheets grew by 2 KB on S-07 and the help centre's settled script by 9**, which is the bundler grouping the same
+modules differently once three of them left: what the help centre waits for went from 229.6 KB to 229.4. It is written
+down because the settled figure alone reads as a regression, and did until the load event was used to split it.
+
+**The row named three ways into the form library and there were two.** The walk of the step's static imports found nine
+chains on the old tree, all through B3's computed figure or the re-authentication dialogue. S-12's panel holds no form. Its
+entries are fetched on the press all the same, as the row asks, for their own weight. `first-load.spec.ts` keeps the walk,
+from the step's page and each layout above it, and prints any chain it finds, so the next one is named and not measured.
+It reads imports: a bundler that merged the library into a chunk the step already needs would pass it.
+
+**`next/dynamic` was weighed and declined.** It is `React.lazy`: an import refused once is refused for the life
+of the page, and thrown at an error boundary this application does not have. The re-authentication dialogue is the case
+that matters. It opens over a page left for hours, perhaps over a release that removed the file it would ask for, with
+answers on it that may be on no server. So its body is also fetched ahead, at the browser's first idle moment, and
+where even that failed the dialogue says so, offers another try and keeps *sign out and finish later*.
+
+**The dialogue opens once its form is here rather than at once over a line saying it is loading.** Its specs required focus
+on the password, and an empty dialogue takes focus itself and keeps it when the field arrives.
+
+**What "the queue is empty" costs to ask.** The exit's guard, the panel's run and the re-authentication dialogue each followed
+the whole autosave state to know one thing at a press. `useAutosaveNow()` hands back the store's getter for that, and
+each follows the queue only while it is waiting on it. The guard is used by every finding's link, so it alone drew each
+row on every event of a flush; memoizing the row without this would have changed nothing.
+
+**The minute stayed the ceiling by being counted from the read.** Making the count fresh for its interval is one line,
+and alone it would have broken NFR-110 quietly: a poll's timer is set at mount, so a reader crossing every fifty seconds
+would never have had one run out. `untilNextPoll` counts from the last answer. It also puts a one-second floor under a
+poll, which closes a gap that was there before: after a failure the jitter may draw zero, and TanStack Query reads an
+interval of zero as no polling at all.
+
+**One thing given up.** A frame that arrives in the moment between one band and the next is heard by nobody, and where the
+new band used to read the count on mounting it now waits for the poll. That is inside the minute NFR-110 allows.
+
+**Searched for the shape.** Every reader of `useAutosaveContext()`: three remain, the indicator and the two banners, which draw
+what they read. Every `useWatch` over a whole form and every `watch()` in both front ends: none. Every `useState` or module
+holding a client, a socket or a store that `(app)` and `(help)` both mount: the two providers and no other.
+
+**Every new case was seen red first** where the behaviour was missing, and the guards that passed before the change were then
+proven by breaking the code: eleven breaks, eleven red. The account ignored and the server's
+check removed; the poll counted from the mount, the count not fresh, the grace gone, a hidden tab keeping its socket, a second
+start opening another; a row not compared and a check that no longer waits; the draft not read back, and an empty one kept.
+
+**Verified**, by the close table's `apps/web` row, one suite at a time with no dev server running: `pnpm lint`, `pnpm typecheck`,
+`pnpm boundaries`, `pnpm docs:check`, the web unit suite (2,849) and `pnpm e2e:web --project identity --project expansion`
+(424 journeys), whose log carries one error, the abandoned stream `apps/web/CLAUDE.md` describes, under one digest. A lasting
+journey in `accelerated-surfaces.spec.ts` crosses into the help and back twice and requires one socket and one read. The
+measuring spec was a throwaway and is gone. **Not run**: the api's and the console's suites, which nothing here reaches, and
+`image:check`, the two `prove` gates and the rest of the full set, which CI runs on the push and the Stage's end runs cold.

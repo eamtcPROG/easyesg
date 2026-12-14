@@ -419,8 +419,12 @@ Six things to know before touching it:
   (NFR-56). A key is acknowledged only if its sequence still equals the one sent — edit a field while
   its previous value is in flight and the newer edit survives. `architecture.md` §12.5.6 records why
   Query's mutation cache could not be the queue.
-- **The `QueryClientProvider` is the `(app)` layout's since task 50.2.1** (`client/query/query-provider.tsx`).
-  It moved up from the `[reportId]` layout when the notification count needed Query on every screen; one client serves both. Do not create a second client.
+- **The `QueryClientProvider` is the signed-in frame's** (`client/query/query-provider.tsx`, drawn by
+  `shared/app-frame.tsx`; task 50.2.1). It moved up from the `[reportId]` layout when the notification count needed Query
+  on every screen; one client serves both. Do not create a second client. **Since task 276.4 the tab keeps that client for
+  its account** (`client/account/kept-for-account.ts`), so the two layouts that draw the frame, `(app)` and `(help)`, hand
+  one to the other rather than each starting empty — and a remount is no longer a fresh cache: what a query holds is
+  drawn first, and read again only as its `staleTime` says.
 - **A step change persists and does not fire.** Unmount writes nothing; the queue is in IndexedDB and
   the next step's mount restores and flushes it. The exit control warns (UX-37); the rail does not,
   because a step change abandons nothing. The queue's key carries the **account id** from the sealed
@@ -484,7 +488,7 @@ src/
 │                 └─ a domain serving SEVERAL screens splits per screen — see below
 ├─ shared/         chrome owned by no single feature (GlobalTier, AccountCorner, SiteFooter), S-37's gate
 ├─ server/         server-only: session/ · api/ · sealed/ · data/ · messages/
-├─ client/         browser-only: history (task 84 — S-12's read through the pass-through and its paged query), applicability (task 95 — which of S-07's applicability notes a reader dismissed, in the tab's `sessionStorage` since Stage 2's close), autosave (live since task 35.2 — hook, IndexedDB queue, the PUT), spreadsheet (task 204.2 — an `.xlsx` or `.csv` read into rows of text, its two readers loaded when the import opens), unsent-work, polling, session (task 92 — the probe and the re-authentication posts), notifications (task 50.2 — the count's poll, the panel's read, the opening mark), push (task 149 — AD-15's socket, its backoff and `useFrame`), query (the one Query client), support-draft (task 236 — S-34's question kept in `localStorage` until it is sent), support-request (task 237 — S-34's request sent as multipart through the pass-through, its files beside it), selection (task 244 — a store read through per-reader selection), client-board (task 118.4 — S-42's workbook fetched through the pass-through and saved), workbook-download (task 250.3 — any workbook the api writes on request, fetched through the pass-through and saved, its refusal read rather than saved)
+├─ client/         browser-only: account (task 276.4 — one of something kept for the account on this tab: the Query client, the push connection), on-demand (task 276.1 — a part of a screen fetched when it is opened, and where it stands meanwhile), history (task 84 — S-12's read through the pass-through and its paged query), applicability (task 95 — which of S-07's applicability notes a reader dismissed, in the tab's `sessionStorage` since Stage 2's close), autosave (live since task 35.2 — hook, IndexedDB queue, the PUT), spreadsheet (task 204.2 — an `.xlsx` or `.csv` read into rows of text, its two readers loaded when the import opens), unsent-work, polling, session (task 92 — the probe and the re-authentication posts), notifications (task 50.2 — the count's poll, the panel's read, the opening mark), push (task 149 — AD-15's socket, its backoff, when it is wanted and `useFrame`), query (the one Query client), support-draft (task 236 — S-34's question kept in `localStorage` until it is sent), support-request (task 237 — S-34's request sent as multipart through the pass-through, its files beside it), selection (task 244 — a store read through per-reader selection), client-board (task 118.4 — S-42's workbook fetched through the pass-through and saved), workbook-download (task 250.3 — any workbook the api writes on request, fetched through the pass-through and saved, its refusal read rather than saved)
 └─ lib/            env, pagination, session-cookie, routes, route-access, notice, api-outcome, legal-date, locale-path, revalidate-paths, requested-path, unit-words (moved from the wizard in task 250, S-48 its second reader), membership (what a membership lets the app draw, moved from `server/data/memberships.ts` in task 269 so a Client Component handed the membership asks it too)
 ```
 
@@ -785,6 +789,20 @@ conditional render, which is how it ends up half-suppressed on one screen.
   redirect before S-07 renders, so it is for a caller that holds no module — S-10's and S-11's way back, a report just
   created — and for a row whose `resumeModule` is `null`.
 
+- **What a screen draws only once it is opened is fetched then, through `client/on-demand/`** (task 276.1;
+  `architecture.md` §12.5.6's task-276 row (1) … (4)): `onDemandPart(() => import('./the-part'))` at module level beside
+  what draws it, read with `useOnDemandPart`, and for a form `shared/form-on-demand.tsx`, which owns the words for *on its
+  way* and *could not be loaded*. **Not `next/dynamic`**, whose rejected import stays rejected for the page's life with no
+  error boundary here to catch it. The form library is the case it was built for: no step waits for `react-hook-form`,
+  and `src/test/first-load.spec.ts` walks the step's static imports and names the chain that brings it back. What
+  the opener and the fetched module both read lives in neither: `FIGURE_FORM` is in `tools/`.
+  S-09 keeps its forms in its first load by decision: they work with no connection.
+
+- **A row of a long list compares what it draws, and a value only a press needs is read at the press** (task 276.2).
+  S-08's findings are `memo`'d on the finding and its weight, and `useAutosaveNow()` hands back a getter for an act that
+  turns on the queue — *is anything unsent?* — and shows nothing of it. Reaching for `useAutosaveContext()` re-renders the
+  reader on every event of every flush: it is for what draws the queue, the indicator and the two banners.
+
 - **Every route is a shell since task 137** (`shell-composes-only`): it pins the locale and renders a section in its
   feature's `components/`, which reads, decides the arm and draws — task 134 gave the shape to the routes declaring a
   second component, task 157 to `(identity)`, and task 137 to the last seven that held their read, each with a
@@ -915,7 +933,10 @@ conditional render, which is how it ends up half-suppressed on one screen.
 
 - **Everything polls, and two surfaces are also pushed to — never instead** (AD-15, task 149).
   `client/push/` holds one socket per tab to the api's origin (`PUBLIC_API_URL`, read at request
-  time; unset, no socket opens), wanted only while the tab is visible and a surface subscribes. A
+  time; unset, no socket opens), wanted only while the tab is visible and a surface subscribes — closed at once when the
+  tab is hidden, and five seconds after the last surface leaves, which carries it from the workspace's frame to the help's
+  (task 276.4). **A poll's next turn is timed from its last read, not from its mount** (`untilNextPoll`), or a reader
+  crossing often would never see one. A
   frame reaches a surface through `useFrame`, and **its handler is the surface's existing refetch
   and nothing else** — nothing paints from a frame, and UX-138 admits no connected or reconnecting
   state anywhere. **Every event in the catalogue names its poll floor** in
@@ -1000,7 +1021,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **355 files here are Client Components**, so the three
+  **360 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and
