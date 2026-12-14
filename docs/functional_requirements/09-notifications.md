@@ -516,7 +516,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 3. **A recipient without an account is recorded by the address the email went to**, which is personal data kept for NFR-109's period (task-50.1 row (16)).
 4. A read or dismissed marker is refused by the database on any outcome but `delivered`. Both are write-once, and only the recipient's own reading writes `read_at` (task-50.1 row (9); task-52.2 row (1)).
 5. The record names the application its link opens (FR-162).
-6. **Retention.** Delivery records are kept for the life of the organization plus one year, and a platform notice for one year from sending, readable independently of the centre (NFR-109; task-50.1 row (19)). **Enforced since task 163** by the worker's nightly purge, each table's `DELETE` policy carrying the period, and an organization's end recorded by its row's deletion (§12.5.6 task-163 row). A recipient's own rows are removed earlier when that recipient's account is erased under FR-207 (§12.5.6 task-182 data-subject requests row, 182/125).
+6. **Retention.** Delivery records are kept for the life of the organization plus one year, and a platform notice for one year from sending, readable independently of the centre (NFR-109; task-50.1 row (19)). **Enforced since task 163** by the worker's nightly purge, each table's `DELETE` policy carrying the period, and an organization's end recorded by its row's deletion (§12.5.6 task-163 row). A recipient's own rows are removed earlier when that recipient's account is erased under FR-207 (§12.5.6 task-182 data-subject requests row, 182/125), as are those of an address with no account (task-197 row (3)); a notice left without a recipient goes with them.
 
 **Boundaries.** **A recorded limit** (task 51.4): a transient failure that exhausts its attempts leaves the notice undelivered and the job in the queue's failed set with no delivery row, since a row is written only on acceptance. The outcome therefore covers what was sent, bounced, suppressed or declined, and not what was never accepted. **No read surface is owed.** The table is the evidence, read by an operator at the database (`esg_admin_ro`), and no route, console screen or export returns it. This is a recorded deferral: the billing producers (task 61.2) say what an invoice's delivery history needs (§12.5.6 task-182 notifications row, 182/138).
 
@@ -552,7 +552,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 1. **The signal is what SMTP reports**, normalised at the adapter onto two platform outcomes so no vendor type crosses the port. A **hard bounce** is a recipient rejected with a 5xx reply, never a bare 5xx: `535` is *authentication failed*, and reading it as a bounce would suppress every address a mistyped password wrote to. A **transient** failure is a 4xx, a timeout or a network error (task-51.4 row (1) and shipped note).
 2. **Retry is the queue's.** Eleven attempts on an exponential backoff from 60 s (60, 120, 240 … 61 440 s), about 17 hours in all, which lands the last attempt inside NFR-107's 24. A retried job re-sends only the recipients with no delivery row (task-51.4 row (3); `DELIVERY_RETRY`).
 3. **A hard bounce never retries.** The address is suppressed before the outcome is answered, the bounce is recorded `bounced`, and the next notice to that address is recorded `suppressed` and not attempted.
-4. **Suppression is platform-wide**: one row per normalised address in `notification.suppressed_address`, with no organization and no row security, because a dead mailbox is dead for every tenant. The worker writes it, the request tier may only read it, and nobody deletes (task-51.4 row (2)).
+4. **Suppression is platform-wide**: one row per normalised address in `notification.suppressed_address`, with no organization and no row security, because a dead mailbox is dead for every tenant. The worker writes it, the request tier may only read it, and nobody deletes (task-51.4 row (2)), but for one path: an address leaves the list when its person's data is erased (FR-207; §12.5.6 task-197 row (3), amended 14 Dec 2026).
 5. **The administrator sees it on S-16**, as a second chip beside the standing, because an invitation can be both invited and undeliverable (task-51.4 row (4)).
 
 **Boundaries.** An asynchronous bounce (accepted, then rejected hours later) returns over SMTP as a DSN to the sender mailbox and would need IMAP; **complaints** are out of reach, since a feedback loop is an ESP relationship. Neither is modelled, because nothing produces them (task-51.4 row (1)). A transient failure that exhausts its attempts leaves no delivery row (FR-170).
@@ -567,6 +567,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 
 **History.**
 - 23 Sep 2026 · project owner · task 51.4 · the bounce signal is SMTP's own, since Gmail has no webhook; suppression is platform-wide; retry is the queue's; the administrator sees it on S-16 · §12.5.6 task-51.4 row
+- 14 Dec 2026 · project owner (task 197) · an erasure takes the person's address off the list · §12.5.6 task-197 row (3)
 
 ### FR-172 — Dispatch is asynchronous
 

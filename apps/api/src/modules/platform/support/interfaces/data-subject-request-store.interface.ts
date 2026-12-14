@@ -30,6 +30,23 @@ export interface DataSubjectRequestTransaction {
   standing(query: { readonly reference: string; readonly kind: DataSubjectRequestKind }): Promise<string | null>;
 
   append(record: DataSubjectRequestFacts & { readonly corrects: string | null }): Promise<DataSubjectRequestRecord>;
+
+  /**
+   * Erases the account data of a ticket's sender (task 197; §12.5.6's task-197 row (2)) — through
+   * `identity.erase_requester`, which takes the reference alone and finds the person itself. `null` where no ticket on
+   * record carries the reference; nothing is erased where `heldBackBy` names an organization.
+   */
+  eraseRequester(query: { readonly reference: string }): Promise<RequesterErasure | null>;
+
+  /** Asks the worker to forget the queue's finished jobs an erasure found, once this transaction commits (row (5)). */
+  forgetJobs(input: { readonly recordId: string; readonly jobIds: readonly string[] }): Promise<void>;
+}
+
+export interface RequesterErasure {
+  /** The organizations, by id, whose only administrator the person is while others are members. Empty once erased. */
+  readonly heldBackBy: readonly string[];
+  /** The finished jobs, by id, that carried a mail to the address. */
+  readonly jobIds: readonly string[];
 }
 
 export interface DataSubjectRequestPage {

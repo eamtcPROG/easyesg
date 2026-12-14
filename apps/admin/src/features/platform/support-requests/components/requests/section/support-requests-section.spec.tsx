@@ -15,9 +15,10 @@ import { SupportRequestsSection } from './support-requests-section';
  * cannot see: each request's reference, first line, sender and status word in the api's order; every status but the one
  * a request stands at offered as a mark, naming the request; the mark sent with the request's id; a refused mark said
  * above the list; the filter written to the address; the api's 403 as the permission state; and since task 196 a row's
- * ⋯ opening the data-request form on that row's reference, and the list that holds the record opened once it is written.
+ * ⋯ opening the data-request form on that row's reference, and the list that holds the record opened once it is written;
+ * since task 197 the same of the erasure, whose item is the menu's last.
  */
-const mocks = vi.hoisted(() => ({ read: vi.fn(), mark: vi.fn(), form: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), mark: vi.fn(), form: vi.fn(), erasure: vi.fn() }));
 
 vi.mock('../../../queries/support-requests', () => ({
   SUPPORT_REQUESTS_QUERY_KEY: ['admin', 'support-requests'],
@@ -33,6 +34,19 @@ vi.mock('../../shared/data-request-dialog', () => ({
       <div role="dialog">
         <button type="button" onClick={props.onRecorded}>
           recorded
+        </button>
+      </div>
+    );
+  },
+}));
+
+vi.mock('../erasure/requester-erasure-dialog', () => ({
+  RequesterErasureDialog: (props: { reference: string; onErased: () => void }) => {
+    mocks.erasure(props.reference);
+    return (
+      <div role="dialog">
+        <button type="button" onClick={props.onErased}>
+          erased
         </button>
       </div>
     );
@@ -163,5 +177,18 @@ describe('A-22, support requests (task 239)', () => {
     expect(mocks.form).toHaveBeenLastCalledWith({ kind: 'ticket', reference: 'SR-000041' });
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'recorded' }));
     expect(onSearchChange).toHaveBeenCalledWith({ view: 'data', onpage: 50 });
+  });
+
+  it('opens the erasure on that row’s reference, and the same list once the data is erased', async () => {
+    const onSearchChange = renderSection({ status: 'open' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Mai multe acțiuni pentru SR-000042' }));
+    const items = await screen.findAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual([words.recordData, words.eraseData]);
+    await userEvent.click(items[1]);
+
+    expect(mocks.erasure).toHaveBeenLastCalledWith('SR-000042');
+    expect(mocks.form).not.toHaveBeenCalled();
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'erased' }));
+    expect(onSearchChange).toHaveBeenCalledWith({ view: 'data' });
   });
 });

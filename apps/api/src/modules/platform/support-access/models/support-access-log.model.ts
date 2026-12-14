@@ -49,6 +49,8 @@ export const ACQUISITION_PURPOSE = {
   TAXONOMY_EXPOSURE: 'taxonomy_exposure',
   /** A-06's adoption metrics (task 69) — every organization's metering events at once (FR-83). */
   ADOPTION_METRICS: 'adoption_metrics',
+  /** What is held about the sender of a request, before an erasure (task 197) — which categories, never the data. */
+  REQUESTER_ERASURE: 'requester_erasure',
 } as const;
 
 export type AcquisitionPurpose = (typeof ACQUISITION_PURPOSE)[keyof typeof ACQUISITION_PURPOSE];

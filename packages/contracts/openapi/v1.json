@@ -9792,7 +9792,8 @@
                 "admin.help_search.chip_removed",
                 "admin.platform_status.published",
                 "admin.support_request.marked",
-                "admin.data_subject_request.recorded"
+                "admin.data_subject_request.recorded",
+                "admin.account_data.erased"
               ],
               "type": "string"
             }
@@ -12231,6 +12232,143 @@
           }
         },
         "summary": "Record a data-subject request once carried out, or correct a record",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/data-subject-requests/erasures/{reference}": {
+      "get": {
+        "description": "Whose data is meant is the ticket’s to say: the account that sent it, or the one registered at its address, or, with no account there, the address alone. Answers the categories that would go, the ones kept, and the organizations that hold the erasure back or would be left with nobody. Changes nothing; the read is logged.",
+        "operationId": "AdminDataSubjectRequestsController_previewErasure",
+        "parameters": [
+          {
+            "name": "reference",
+            "required": true,
+            "in": "path",
+            "description": "The ticket the request came in.",
+            "schema": {
+              "example": "SR-000197",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What an erasure would do now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RequesterErasurePreviewDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No support request on record has this reference (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "What erasing a ticket’s sender would do",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/data-subject-requests/erasures": {
+      "post": {
+        "description": "Erases the account with its memberships, sessions, preferences, notifications and accepted documents, and what names its address, and writes the request’s record with what was erased and what was kept, both or neither. The changes the person made stay attributed to an account that no longer exists. It cannot be undone. Recorded in the system audit log.",
+        "operationId": "AdminDataSubjectRequestsController_erase",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EraseRequesterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The record of the erasure, as written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/DataSubjectRequestDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The reference is missing or is not a ticket’s (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The person is the only administrator of an organization with other members (problem type last-administrator), or an erasure is already on record for the ticket (problem type conflict). Nothing was erased.",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "The reference names no support request on record (problem type ticket-reference-unknown).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Erase the account data of a ticket’s sender",
         "tags": [
           "platform"
         ]
@@ -23116,7 +23254,8 @@
               "admin.help_search.chip_removed",
               "admin.platform_status.published",
               "admin.support_request.marked",
-              "admin.data_subject_request.recorded"
+              "admin.data_subject_request.recorded",
+              "admin.account_data.erased"
             ],
             "description": "What happened."
           },
@@ -25399,6 +25538,111 @@
           "categories",
           "retained",
           "corrects"
+        ]
+      },
+      "RequesterErasurePreviewDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "example": "SR-000197",
+            "description": "The ticket whose sender is meant."
+          },
+          "sentSignedIn": {
+            "type": "boolean",
+            "description": "Whether the ticket was sent signed in. Where it was not, whoever wrote only typed the address, and the request is confirmed by writing to it before anything is erased."
+          },
+          "hasAccount": {
+            "type": "boolean",
+            "description": "Whether an account sent the ticket, or is registered at its address. Without one, only what names the address goes."
+          },
+          "erases": {
+            "type": "array",
+            "description": "The categories erased; empty where nothing is held to erase.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "memberships",
+                "sessions",
+                "preferences",
+                "notifications",
+                "consents",
+                "support_requests",
+                "report_content",
+                "calculator_inputs",
+                "exports",
+                "change_history",
+                "access_records",
+                "system_audit",
+                "fiscal_records"
+              ]
+            }
+          },
+          "keeps": {
+            "type": "array",
+            "description": "The categories kept to the end of their periods that still name the person — the ticket itself always.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "memberships",
+                "sessions",
+                "preferences",
+                "notifications",
+                "consents",
+                "support_requests",
+                "report_content",
+                "calculator_inputs",
+                "exports",
+                "change_history",
+                "access_records",
+                "system_audit",
+                "fiscal_records"
+              ]
+            }
+          },
+          "heldBackBy": {
+            "description": "The organizations, by name, whose only administrator the person is while others are members. While there is one, the erasure is refused.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "leavesEmpty": {
+            "description": "The organizations, by name, whose only member the person is, which stay with nobody in them.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recorded": {
+            "type": "boolean",
+            "description": "Whether an erasure is already on record for this ticket, which refuses another."
+          }
+        },
+        "required": [
+          "reference",
+          "sentSignedIn",
+          "hasAccount",
+          "erases",
+          "keeps",
+          "heldBackBy",
+          "leavesEmpty",
+          "recorded"
+        ]
+      },
+      "EraseRequesterDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "example": "SR-000196",
+            "description": "The ticket the request came in. Letters in either case."
+          }
+        },
+        "required": [
+          "reference"
         ]
       },
       "RegisteredVersionResponseDto": {

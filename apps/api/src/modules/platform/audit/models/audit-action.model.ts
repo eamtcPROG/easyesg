@@ -170,6 +170,11 @@ export const AUDIT_ACTION = {
    * it is this row's to say, and the record itself names no one.
    */
   ADMIN_DATA_SUBJECT_REQUEST_RECORDED: 'admin.data_subject_request.recorded',
+  /**
+   * The account data of a ticket's sender erased from A-22, and the request recorded (task 197). The target is the
+   * record's id: the account is gone, and a row naming it would be the one new trace an erasure left.
+   */
+  ADMIN_ACCOUNT_DATA_ERASED: 'admin.account_data.erased',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];

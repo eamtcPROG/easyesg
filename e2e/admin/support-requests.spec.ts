@@ -1,7 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
 import { settleAnimations } from '../web/support/animations';
-import { cleanupSupportRequests, recordSupportRequest } from '../web/support/db';
+import {
+  cleanupAccounts,
+  cleanupOrganizations,
+  cleanupSupportRequests,
+  grantMembership,
+  organizationIdsForAccount,
+  recordSupportRequest,
+  seedSeatHolders,
+  setMembershipRole,
+} from '../web/support/db';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
 import { currentTotpCode } from './support/totp';
 
@@ -16,28 +25,38 @@ import { currentTotpCode } from './support/totp';
  * request that brought it, listed first under its reference, then corrected — the first record marked replaced — with
  * the form and the list both scanned.
  *
- * **What it needs and does not create**: nothing — it records the requests it marks. **What it leaves**: the two records
- * of a data-subject request, which nothing may delete, under a reference of this run's own; the requests go with their
- * sender's prefix, the operator with the run's.
+ * And since task 197 the erasure (§12.5.6's task-197 row): held back while the person is an organization's only
+ * administrator, then — once a colleague is promoted and the operator has the person's word — carried out and recorded
+ * in one step, the account gone and the request refusing another.
+ *
+ * **What it needs and does not create**: nothing — it records the requests it marks. **What it leaves**: the three
+ * records of data-subject requests, which nothing may delete, under references of this run's own; the requests go with
+ * their sender's prefix, the operators and the accounts with the run's.
  */
 const RUN_PREFIX = `e2e-support-requests-${process.pid}-${Date.now()}`;
-const OPERATOR = `${RUN_PREFIX}-pa@easyesg.md`;
 const SENDER = `${RUN_PREFIX}-sender@example.md`;
 const PASSWORD = 'Parola123!';
 const TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+/** Two members of one organization, the first of whom asks to be erased (task 197). */
+const REQUESTER = `${RUN_PREFIX}-seat-1@example.md`;
+const COLLEAGUE = `${RUN_PREFIX}-seat-2@example.md`;
+const ORGANIZATION = `Ștearsă ${RUN_PREFIX}`;
+
 let reference = '';
 let dataReference = '';
+let organizationId = '';
 
 test.beforeAll(async () => {
   reference = await recordSupportRequest({ senderEmail: SENDER });
   dataReference = await recordSupportRequest({ senderEmail: SENDER });
-  provisionOperator({ email: OPERATOR, password: PASSWORD, totpSecret: TOTP_SECRET, role: OPERATOR_ROLE.PLATFORM_ADMINISTRATOR });
 });
 
 test.afterAll(async () => {
   await cleanupSupportRequests(RUN_PREFIX);
+  if (organizationId !== '') await cleanupOrganizations([organizationId]);
+  await cleanupAccounts(RUN_PREFIX);
   await cleanupOperators(RUN_PREFIX);
 });
 
@@ -52,10 +71,15 @@ function todayInChisinau(): string {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Chisinau' }).format(new Date());
 }
 
-/** UC-68 through A-01's two steps. */
-async function signIn(page: Page): Promise<void> {
+/**
+ * UC-68 through A-01's two steps, as an operator of the journey's own: a code signs one operator in once, so two
+ * journeys sharing one and starting within its thirty seconds would refuse the second (found by task 197's, the third).
+ */
+async function signIn(page: Page, journey: string): Promise<void> {
+  const email = `${RUN_PREFIX}-${journey}@easyesg.md`;
+  provisionOperator({ email, password: PASSWORD, totpSecret: TOTP_SECRET, role: OPERATOR_ROLE.PLATFORM_ADMINISTRATOR });
   await page.goto('/sign-in');
-  await page.getByLabel('Adresa de e-mail').fill(OPERATOR);
+  await page.getByLabel('Adresa de e-mail').fill(email);
   await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Continuați' }).click();
   await page.getByLabel('Cod de verificare').fill(currentTotpCode(TOTP_SECRET));
@@ -64,7 +88,7 @@ async function signIn(page: Page): Promise<void> {
 }
 
 test('an operator marks a request answered, and finds it under that status', async ({ page }) => {
-  await signIn(page);
+  await signIn(page, 'marks');
 
   await page.getByRole('link', { name: 'Cereri de suport' }).click();
   await page.waitForURL('**/support-requests');
@@ -92,7 +116,7 @@ test('an operator marks a request answered, and finds it under that status', asy
 });
 
 test('an operator records a data-subject request from its row, then corrects the record', async ({ page }) => {
-  await signIn(page);
+  await signIn(page, 'records');
   await page.goto('/support-requests');
 
   // From the request's own ⋯, its reference carried in.
@@ -151,4 +175,73 @@ test('an operator records a data-subject request from its row, then corrects the
   await lists.getByRole('radio', { name: 'Cereri de suport' }).check();
   await expect(page).toHaveURL(/\/support-requests$/u);
   await expect(page.getByRole('row', { name: new RegExp(dataReference) })).toBeVisible();
+});
+
+test('an operator erases a requester’s account data once nothing is in the way, and the request is recorded', async ({
+  page,
+}) => {
+  // Founded by nobody — the address holds no account yet — then given its two members.
+  organizationId = await grantMembership({ email: REQUESTER, organizationName: ORGANIZATION });
+  await seedSeatHolders({ organizationId, prefix: RUN_PREFIX, count: 2 });
+  await setMembershipRole({ email: REQUESTER, organizationId, role: 'organization_administrator' });
+  const erasureReference = await recordSupportRequest({ senderEmail: REQUESTER });
+
+  await signIn(page, 'erases');
+  await page.goto('/support-requests');
+  const openErasure = async () => {
+    await page.getByRole('button', { name: `Mai multe acțiuni pentru ${erasureReference}` }).click();
+    await page.getByRole('menuitem', { name: 'Ștergeți datele contului…' }).click();
+  };
+  const dialog = page.getByRole('dialog', { name: 'Ștergeți datele contului' });
+
+  // The only administrator of an organization with a colleague in it: the plan is shown, the erasure is not offered.
+  await openErasure();
+  await expect(dialog).toContainText('Datele nu se pot șterge încă');
+  await expect(dialog).toContainText(ORGANIZATION);
+  await expect(dialog.getByRole('button', { name: 'Ștergeți datele…' })).toHaveCount(0);
+  await expectNoViolations(page);
+  await dialog.getByRole('button', { name: 'Închideți', exact: true }).last().click();
+  await expect(dialog).toHaveCount(0);
+
+  // A colleague promoted, it is offered — and waits for the person's word, the request having been sent signed out.
+  await setMembershipRole({ email: COLLEAGUE, organizationId, role: 'organization_administrator' });
+  await openErasure();
+  await expect(dialog.getByRole('listitem')).toContainText([
+    'Profilul contului',
+    'Organizațiile și rolurile',
+    'Sesiunile de conectare',
+    'Preferințele de notificare și articolele salvate',
+    'Notificările primite',
+    'Acceptarea documentelor legale și alegerile privind cookie-urile',
+    'Cererile către suport',
+  ]);
+  await dialog.getByRole('button', { name: 'Ștergeți datele…' }).click();
+  await expect(dialog).toContainText('Nu ați bifat confirmarea');
+  await expect(page.getByRole('alertdialog')).toHaveCount(0);
+  await dialog.getByLabel('Persoana a confirmat cererea, răspunzând de la adresa ei').check();
+  await expectNoViolations(page);
+  await dialog.getByRole('button', { name: 'Ștergeți datele…' }).click();
+
+  const confirmation = page.getByRole('alertdialog', { name: 'Ștergeți definitiv datele persoanei?' });
+  await expect(confirmation).toContainText(erasureReference);
+  await expectNoViolations(page);
+  expect(await organizationIdsForAccount(REQUESTER)).toEqual([organizationId]);
+  await confirmation.getByRole('button', { name: 'Ștergeți definitiv' }).click();
+
+  // Recorded in the same step, listed first, the page focused; the account is gone and its colleague is not.
+  await expect(dialog).toHaveCount(0);
+  await expect(page).toHaveURL(/[?&]view=data(&|$)/u);
+  await expect(page.locator('#main-content')).toBeFocused();
+  const first = page.getByRole('row').nth(1);
+  await expect(first).toContainText(erasureReference);
+  await expect(first).toContainText('Profilul contului');
+  await expect(first).toContainText('Cererile către suport');
+  expect(await organizationIdsForAccount(REQUESTER)).toEqual([]);
+  expect(await organizationIdsForAccount(COLLEAGUE)).toEqual([organizationId]);
+
+  // The request erases nothing again.
+  await page.goto('/support-requests');
+  await openErasure();
+  await expect(dialog).toContainText('O ștergere este deja înregistrată');
+  await expect(dialog.getByRole('button', { name: 'Ștergeți datele…' })).toHaveCount(0);
 });

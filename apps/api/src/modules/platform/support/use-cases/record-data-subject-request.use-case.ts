@@ -1,7 +1,7 @@
 import type { Clock } from '@api/contracts/clock.port';
-import { calendarDateIn, isLegalDate, type LegalDate } from '@api/contracts/types/time';
+import { isLegalDate, type LegalDate } from '@api/contracts/types/time';
 import { SUPPORT_TIMEZONE } from '../constants/support.constants';
-import { categoriesFit, statesTheSame } from '../domain/data-subject-request';
+import { categoriesFit, statesTheSame, supportDayOf } from '../domain/data-subject-request';
 import {
   DataSubjectRequestAlreadyRecordedError,
   DataSubjectRequestCategoriesError,
@@ -80,8 +80,7 @@ export class RecordDataSubjectRequest {
   /** The day carried out, refused where it is no calendar day or has not come yet in Chișinău. */
   private fulfilmentDay(date: string): LegalDate {
     const day = { date, timezone: SUPPORT_TIMEZONE };
-    const today = calendarDateIn({ instant: this.now(), timezone: SUPPORT_TIMEZONE });
-    if (!isLegalDate(day) || date > today) throw new DataSubjectRequestFulfilmentInvalidError();
+    if (!isLegalDate(day) || date > supportDayOf(this.now()).date) throw new DataSubjectRequestFulfilmentInvalidError();
     return day;
   }
 
@@ -95,6 +94,6 @@ export class RecordDataSubjectRequest {
   private async arrivalOf(store: DataSubjectRequestTransaction, reference: string): Promise<LegalDate> {
     const sentAt = await store.ticketSentAt({ reference });
     if (sentAt === null) throw new DataSubjectRequestTicketUnknownError();
-    return { date: calendarDateIn({ instant: sentAt, timezone: SUPPORT_TIMEZONE }), timezone: SUPPORT_TIMEZONE };
+    return supportDayOf(sentAt);
   }
 }

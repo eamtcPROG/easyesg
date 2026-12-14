@@ -23,10 +23,13 @@ import { SUPPORT_TICKETS } from '@api/contracts/support-tickets.port';
 import { HmacAttachmentLinks } from '@api/infrastructure/adapters/attachment-link/hmac-attachment-links';
 import { MalwareScannerModule } from '@api/infrastructure/adapters/malware-scanner/malware-scanner.module';
 import { ObjectStorageModule } from '@api/infrastructure/adapters/object-storage/object-storage.module';
+import { AdminReadOnly } from '@api/infrastructure/persistence/admin-readonly';
 import { DataSubjectRequestStoreRepository } from '@api/infrastructure/persistence/platform/data-subject-request-store.repository';
+import { RequesterHoldingsRepository } from '@api/infrastructure/persistence/platform/requester-holdings.repository';
 import { SupportAccessGrantsRepository } from '@api/infrastructure/persistence/platform/support-access-grants.repository';
 import { SupportRequestStoreRepository } from '@api/infrastructure/persistence/platform/support-request-store.repository';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
+import { ForgetErasedJobsHandler } from './consumers/forget-erased-jobs.handler';
 import { ScanSupportAttachmentsHandler } from './consumers/scan-support-attachments.handler';
 import { SupportRequestCopyHandler } from './consumers/support-request-copy.handler';
 import { SupportRequestEmailHandler } from './consumers/support-request-email.handler';
@@ -41,6 +44,7 @@ import {
   DATA_SUBJECT_REQUEST_STORE,
   type DataSubjectRequestStore,
 } from './interfaces/data-subject-request-store.interface';
+import { REQUESTER_HOLDINGS, type RequesterHoldingsReader } from './interfaces/requester-holdings.interface';
 import { SUPPORT_CHANNEL_READER, type SupportChannelReader } from './interfaces/support-channel-reader.interface';
 import { SUPPORT_REQUEST_STORE, type SupportRequestStore } from './interfaces/support-request-store.interface';
 import { AccountSupportRequestsService } from './services/account-support-requests.service';
@@ -52,10 +56,12 @@ import { SupportChannelService } from './services/support-channel.service';
 import { SupportRequestConsoleService } from './services/support-request-console.service';
 import { SupportRequestService } from './services/support-request.service';
 import { SupportTicketsService } from './services/support-tickets.service';
+import { EraseRequester } from './use-cases/erase-requester.use-case';
 import { ListAccountSupportRequests } from './use-cases/list-account-support-requests.use-case';
 import { ListConsoleSupportRequests } from './use-cases/list-console-support-requests.use-case';
 import { ListDataSubjectRequests } from './use-cases/list-data-subject-requests.use-case';
 import { MarkSupportRequest } from './use-cases/mark-support-request.use-case';
+import { PreviewRequesterErasure } from './use-cases/preview-requester-erasure.use-case';
 import { PurgeSupportRequests } from './use-cases/purge-support-requests.use-case';
 import { RecordDataSubjectRequest } from './use-cases/record-data-subject-request.use-case';
 import { ReadMedianReply } from './use-cases/read-median-reply.use-case';
@@ -87,6 +93,10 @@ import { SubmitSupportRequest } from './use-cases/submit-support-request.use-cas
  * module's channel and the record reads its ticket. The request tier writes and lists it for the admin realm through
  * `DataSubjectRequestConsoleService`; the worker cuts it at six years with the other append-only stores, so this
  * module's worker half holds nothing of it.
+ *
+ * **And the erasure one may ask for** (task 197; §12.5.6's task-197 row): the request tier reads what is held through the
+ * logged cross-tenant role — `AdminReadOnly`, provided here as `platform/content` provides it — and has the database
+ * erase the ticket's sender; the worker forgets the queue's jobs that carried a mail to them.
  */
 const { mode } = configuration();
 
@@ -191,6 +201,21 @@ const httpProviders: Provider[] = [
     inject: [DATA_SUBJECT_REQUEST_STORE, CLOCK],
     useFactory: (store: DataSubjectRequestStore, now: Clock) => new RecordDataSubjectRequest(store, now),
   },
+  // Task 197: the erasure a data-subject request may ask for.
+  AdminReadOnly,
+  { provide: REQUESTER_HOLDINGS, useClass: RequesterHoldingsRepository },
+  {
+    provide: PreviewRequesterErasure,
+    inject: [REQUESTER_HOLDINGS, DATA_SUBJECT_REQUEST_STORE],
+    useFactory: (holdings: RequesterHoldingsReader, store: DataSubjectRequestStore) =>
+      new PreviewRequesterErasure(holdings, store),
+  },
+  {
+    provide: EraseRequester,
+    inject: [REQUESTER_HOLDINGS, DATA_SUBJECT_REQUEST_STORE, CLOCK],
+    useFactory: (holdings: RequesterHoldingsReader, store: DataSubjectRequestStore, now: Clock) =>
+      new EraseRequester(holdings, store, now),
+  },
   {
     provide: ReadSupportAttachment,
     inject: [ATTACHMENT_LINKS, CLOCK, SUPPORT_REQUEST_STORE, OBJECT_READER],
@@ -205,6 +230,7 @@ const workerProviders: Provider[] = [
   SupportRequestCopyHandler,
   SupportRequestPurgeHandler,
   ScanSupportAttachmentsHandler,
+  ForgetErasedJobsHandler,
   {
     provide: PurgeSupportRequests,
     inject: [SUPPORT_REQUEST_STORE, OBJECT_REMOVAL],

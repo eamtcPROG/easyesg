@@ -23,10 +23,19 @@ import {
 } from '../../../tools/support-requests-search';
 import { DataRequestDialog } from '../../shared/data-request-dialog';
 import { SUPPORT_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
+import { RequesterErasureDialog } from '../erasure/requester-erasure-dialog';
 import { SupportRequestsList } from '../list/support-requests-list';
 
 /** The filter's choices: every status, then each one alone. */
 const FILTERS: readonly (SupportRequestStatus | null)[] = [null, ...Object.values(SUPPORT_REQUEST_STATUS)];
+
+/** What a row's ⋯ opens. */
+const ROW_DIALOG = { RECORD: 'record', ERASE: 'erase' } as const;
+
+interface RowDialog {
+  readonly kind: (typeof ROW_DIALOG)[keyof typeof ROW_DIALOG];
+  readonly reference: string;
+}
 
 /**
  * A-22's board, ready (task 239; `design_spec.md` §5.2 A-22; `architecture.md` §12.5.6's task-239 row (5)): the heading,
@@ -36,7 +45,8 @@ const FILTERS: readonly (SupportRequestStatus | null)[] = [null, ...Object.value
  * mailbox, and the reference is what finds it.
  *
  * **A row's ⋯ records the data-subject request it brought** (task 196), once carried out: the form opens with the row's
- * reference, and a record written opens the list that holds it.
+ * reference, and a record written opens the list that holds it. **Or it carries an erasure out** (task 197), which
+ * writes its own record and lands on the same list.
  */
 export function SupportRequestsBoard({
   page,
@@ -56,8 +66,8 @@ export function SupportRequestsBoard({
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [shownFailure, dismissFailure] = useDismissible(failure);
-  // The reference being recorded — one value, the form open exactly while it holds one.
-  const [recording, setRecording] = useState<string | null>(null);
+  // The dialogue a row opened and the row's reference — one value, so never two dialogues and never one with no row.
+  const [dialog, setDialog] = useState<RowDialog | null>(null);
 
   const { mutate, isPending, variables } = useMutation({
     mutationFn: markSupportRequest,
@@ -75,6 +85,10 @@ export function SupportRequestsBoard({
     },
     [mutate],
   );
+  const recordData = useCallback((reference: string) => setDialog({ kind: ROW_DIALOG.RECORD, reference }), []);
+  const eraseData = useCallback((reference: string) => setDialog({ kind: ROW_DIALOG.ERASE, reference }), []);
+  const closeDialog = () => setDialog(null);
+  const openRecords = () => onSearchChange(withSupportView(search, SUPPORT_VIEW.DATA));
   const changePageSize = useCallback(
     (size: number) => onSearchChange(withSupportRequestsPageSize(search, size)),
     [onSearchChange, search],
@@ -115,19 +129,23 @@ export function SupportRequestsBoard({
         filtered={view.status !== null}
         marking={isPending ? (variables?.id ?? null) : null}
         onMark={mark}
-        onRecordData={setRecording}
+        onRecordData={recordData}
+        onEraseData={eraseData}
         onPageChange={(next) => onSearchChange(withSupportRequestsPage(search, next))}
         onPageSizeChange={changePageSize}
         onShowEvery={showEvery}
       />
 
-      {recording === null ? null : (
+      {dialog?.kind === ROW_DIALOG.RECORD ? (
         <DataRequestDialog
-          subject={{ kind: DATA_REQUEST_SUBJECT.TICKET, reference: recording }}
-          onClose={() => setRecording(null)}
-          onRecorded={() => onSearchChange(withSupportView(search, SUPPORT_VIEW.DATA))}
+          subject={{ kind: DATA_REQUEST_SUBJECT.TICKET, reference: dialog.reference }}
+          onClose={closeDialog}
+          onRecorded={openRecords}
         />
-      )}
+      ) : null}
+      {dialog?.kind === ROW_DIALOG.ERASE ? (
+        <RequesterErasureDialog reference={dialog.reference} onClose={closeDialog} onErased={openRecords} />
+      ) : null}
     </section>
   );
 }

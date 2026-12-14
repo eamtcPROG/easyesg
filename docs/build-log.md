@@ -40393,3 +40393,84 @@ typecheck; `@easyesg/web`'s (305 files, 2,721 tests) and typecheck; `pnpm routes
 `pnpm docs:check`; and `pnpm e2e:web --project identity --project expansion --project admin`, 463 journeys over its two
 passes against the built bundles, the new one recording an erasure and correcting it with both the form and the list
 scanned, the server's only `⨯` lines the abandoned-stream message. Skipped, by the close table: nothing it names.
+
+## The erasure of a requester's account data · 2026-12-14
+
+Task 197, the operation behind the erasure that task 196's record only describes. **Four questions before any code, in
+one batch, each answered by the project owner with the recommended option**, written into `architecture.md` §12.5.6's new
+task-197 row with what was declined, and into FR-207, FR-60, FR-171, FR-81, UC-182, `actors.md`, §12.5.7 and A-22's
+specification:
+
+- **An organization's only administrator** — refused while somebody else is a member, naming the organization; carried out
+  where the person is alone in it (row (1)).
+- **Whose data** — the ticket decides, and nobody types an address (row (2)). It is the answer that shaped the rest: the
+  route, the use case and the database function each take a reference and nothing more.
+- **The address's own traces** — invitations, the outgoing queue's rows and the list of dead mailboxes go too (row (3)),
+  which amends task 51.4, where nobody deleted a suppressed address.
+- **Where it runs** — on A-22, writing the record itself (row (4)), so the scope grew from `api` to the console, the
+  contracts and the two catalogues.
+
+**The shape.** `identity.erase_requester(ticket)`, a definer function beside `core.delete_report` and
+`identity.reclaim_lapsed_accounts`, judges, deletes and answers; the use case writes the record in the same transaction.
+The account's foreign keys do most of the work, and the function's own statements are for what has none: preferences, an
+advisor's staff scope, an officer's limit, and everything keyed by address. What is *kept* is looked for rather than
+listed from §12.5.7, through the console's logged read-only role, and the same reading draws the plan on screen and fills
+the record.
+
+**Met in the work.**
+
+- **The queue keeps what the outbox hands it.** BullMQ holds a finished job with its payload, so an invited address and
+  its link's token were still in Redis after the row was gone. The erasure announces the job ids on its own transaction
+  and the worker removes them (row (5)). Nothing ever pruned those jobs, or the sent rows they came from: OQ-54 promised a
+  prune in Phase 8 and no task carries it. Found here, not built here, and put to the owner.
+- **A `DELETE` a role lacks is a claim to check.** The row first said `esg_app` cannot delete an account. It can, for
+  registration's reclaim, and has since task 19; what it lacks is everything *around* the account. Read off
+  `information_schema` before the commit, and corrected in three places.
+- **The plan would have re-read itself on every return to the tab**, the console's default, and the operator leaves the tab
+  by design, to find the person's reply in the mailbox. Each read is a logged acquisition, so it now reads when opened,
+  after a refusal and on a retry (A-07's rule, task 67.9).
+- **A sentence §12.5.7 made untrue**: the dialogue said each kept category is erased when its period ends, and calculator
+  inputs have no end. It says they are kept as long as their period provides.
+- **The browser file's journeys shared one operator**, and a third sign-in inside thirty seconds replayed a spent
+  one-time code. Each journey now provisions its own, which takes a latent flake out of the two older ones too.
+
+**What it does not do, said in the row**: a bare account id stays in the trails; an invitation's deletion writes its
+address into its organization's change history once more, append-only as that is; what people typed into a report is not
+searched; and the confirmation a signed-out request needs is the operator's ticked word, which the api cannot check.
+
+**Searched for the shape**: every column in the schema that names a person, by account or by address. The e2e suite's last
+test makes that search on every run, listing each as erased or kept and failing on one it does not know, so the next
+table that names a person has to be decided rather than forgotten. And every other path that deletes an
+account: the lapsed-account sweep and registration's reclaim reach only accounts that never became active, under their own
+rows (tasks 19, 200), and are unchanged.
+
+**Read against the skills**: `nestjs-best-practices` — `di-use-interfaces-tokens` and `di-interface-segregation` (the
+reader, the store's one added method and the queue's port are separate and narrow), `db-use-transactions` (erased and
+recorded together), `arch-use-events` (the queue's half); `error-throw-http-exceptions` declined, as always.
+`nestjs-data` — *check-then-write in one statement or a transaction* is why the function judges the last administrator
+again after the plan has. `nestjs-feature`. `one-idea-per-file` and `one-kind-per-folder` — `erasure/` is one region
+beside the list that opens it, its standing judged in `tools/` with a spec. `vercel-react-best-practices` — the row's
+callbacks are stable because the columns are memoised on them, and the two row dialogues are one value, so never both.
+
+**The full api run found what this task's own runs could not, as task 196's did and by the same test**: the new suite
+sends one request from an address in capitals, to prove case is folded, and its cleanup matched addresses as typed, so that
+ticket and its two mails stayed and twelve cases of `outbox.e2e-spec.ts` failed on them. The cleanup folds case now, the
+ticket's and the deliveries' both. Five other suites type an address in capitals and none leaves a request or an unsent
+mail: the test stack held neither after the whole run.
+
+**Measured to bite**: the function was broken five ways in turn — preferences deleted for everybody, deliveries found by
+the account alone, the last administrator never held back, the suppressed address kept, an operator's console invitation
+taken — and the e2e file failed on each.
+
+**Verified**, by the close table's `apps/api` row with `pnpm e2e:worker` for the handler, `pnpm openapi:check`'s emission for
+the routes and `pnpm migrations:check` for the migration, the `packages/*` row's dependents and `apps/admin`'s row — one
+at a time, the dev servers stopped: the api's unit suite (487 suites, 3,837 tests); `pnpm typecheck` over every workspace;
+`pnpm migrations:check`, both stacks, 89 invariant cases; the contract and its types emitted again and byte for byte the
+ones committed; `pnpm events:check`; `pnpm e2e` (118 files, 3,273 tests, red once as above and whole on the next run, no
+unhandled rejection or dependency warning); `pnpm e2e:worker` (36 cases); `@easyesg/i18n`'s suite (11 files, 186 tests);
+`@easyesg/admin`'s (76 files, 576 tests); `@easyesg/web`'s (305 files, 2,721 tests); `pnpm routes:check`;
+`pnpm boundaries`; `pnpm lint`; `pnpm docs:check`; and `pnpm e2e:web --project identity --project expansion --project
+admin`, 464 journeys over its two passes against the built bundles, the new one refused while the person is an
+organization's only administrator, then erasing them and finding the record, the dialogues scanned, the server's only `⨯`
+lines the abandoned-stream message. Skipped, by the close table: nothing it names. The three review agents run at the
+Stage's end, which this row does not bring.

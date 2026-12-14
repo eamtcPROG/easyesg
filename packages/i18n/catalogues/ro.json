@@ -1265,6 +1265,10 @@
         "not_found": "Înregistrarea de corectat nu mai este păstrată, așa că nu s-a schimbat nimic. Reîncărcați lista și alegeți alta.",
         "already_replaced": "Înregistrarea a fost deja corectată, așa că nu s-a schimbat nimic. Reîncărcați lista și corectați înregistrarea care a înlocuit-o.",
         "correction_unchanged": "Corectura spune același lucru ca înregistrarea existentă, așa că nu s-a schimbat nimic. Modificați ce este greșit sau închideți formularul."
+      },
+      "erasure": {
+        "last_administrator": "Persoana este singurul administrator al unei organizații cu alți membri, așa că nu s-a șters nimic. Cereți-i să promoveze întâi un coleg ca administrator, apoi reluați ștergerea.",
+        "already_recorded": "Pentru această referință există deja înregistrarea unei ștergeri, așa că nu s-a șters nimic acum. Găsiți-o în lista solicitărilor privind datele."
       }
     },
     "notification": {

@@ -21,16 +21,19 @@ export type SupportRequestsColumn = (typeof SUPPORT_REQUESTS_COLUMN)[keyof typeo
  * organization — its topic, when it was sent, where it stands with when that last changed, and the marks it may take.
  * **Every other status is offered**, since any moves to any (the task-239 row (1)); while one row's mark is in flight,
  * its pressed button is busy and every other mark waits. **Recording a data-subject request is the row's ⋯** (task 196),
- * apart from the marks, which every request takes: few requests are one, and any may be, since no topic says so.
+ * apart from the marks, which every request takes: few requests are one, and any may be, since no topic says so. So is
+ * **erasing the sender's account data** (task 197), set apart below it as the one item that cannot be undone.
  */
 export function useSupportRequestsColumns({
   marking,
   onMark,
   onRecordData,
+  onEraseData,
 }: {
   readonly marking: string | null;
   readonly onMark: (id: string, status: SupportRequestStatus) => void;
   readonly onRecordData: (reference: string) => void;
+  readonly onEraseData: (reference: string) => void;
 }): readonly DataTableColumn<ConsoleSupportRequest, SupportRequestsColumn>[] {
   const t = useTranslations(SUPPORT_REQUESTS_MESSAGES);
   const tRow = useTranslations('chrome.rowActions');
@@ -99,12 +102,20 @@ export function useSupportRequestsColumns({
             ))}
             <OverflowMenu
               label={tRow('more', { name: request.reference })}
-              items={[{ key: 'record', label: t('recordData'), onSelect: () => onRecordData(request.reference) }]}
+              items={[
+                { key: 'record', label: t('recordData'), onSelect: () => onRecordData(request.reference) },
+                {
+                  key: 'erase',
+                  label: t('eraseData'),
+                  onSelect: () => onEraseData(request.reference),
+                  destructive: true,
+                },
+              ]}
             />
           </span>
         ),
       },
     ],
-    [t, tRow, format, marking, onMark, onRecordData],
+    [t, tRow, format, marking, onMark, onRecordData, onEraseData],
   );
 }

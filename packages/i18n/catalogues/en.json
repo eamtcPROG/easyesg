@@ -1265,6 +1265,10 @@
         "not_found": "The record to correct is no longer kept, so nothing changed. Reload the list and choose another.",
         "already_replaced": "This record was already corrected, so nothing changed. Reload the list and correct the record that replaced it.",
         "correction_unchanged": "The correction says the same as the existing record, so nothing changed. Change what is wrong or close the form."
+      },
+      "erasure": {
+        "last_administrator": "This person is the only administrator of an organisation with other members, so nothing was erased. Ask them to promote a colleague to administrator first, then repeat the erasure.",
+        "already_recorded": "An erasure is already on record for this reference, so nothing was erased now. Find it in the list of data requests."
       }
     },
     "notification": {

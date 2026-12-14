@@ -437,6 +437,36 @@ export async function addMember(input: {
 }
 
 /**
+ * Changes what a member may do in one organization, as S-16's role change does (task 197) — for a journey whose member
+ * has no session to change it from. Bound to the organization, for `addMember`'s reason, and refused when it matched
+ * nobody for the same one.
+ */
+export async function setMembershipRole(input: {
+  readonly email: string;
+  readonly organizationId: string;
+  readonly role: 'editor' | 'viewer' | 'organization_administrator';
+}): Promise<void> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`SELECT set_config('app.current_org', $1, true)`, [input.organizationId]);
+    const changed = await client.query(
+      `UPDATE identity.membership m SET role = $3 FROM identity.account a
+        WHERE m.account_id = a.id AND lower(a.email) = lower($1) AND m.organization_id = $2 AND m.status = 'active'`,
+      [input.email, input.organizationId, input.role],
+    );
+    if (changed.rowCount !== 1) throw new Error(`setMembershipRole matched ${changed.rowCount} memberships`);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    await client.end();
+  }
+}
+
+/**
  * Withdraws an account's membership in one organization the way S-16's removal does (FR-59) — the row
  * stays and stops granting — so a choice left stale by a removal can be met (task 83.3). Bound to the
  * organization, because `identity.membership`'s `UPDATE` policy is the organization's alone.

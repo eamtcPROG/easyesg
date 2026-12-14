@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Post, Req, UseInterceptors } from '@nestjs/common';
-import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Get, Param, Post, Req, UseInterceptors } from '@nestjs/common';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { ApiObjectResponse, ApiListResponse } from '@api/app/decorators/api-envelope.decorator';
 import { AUDIT_TARGET, AuditAction } from '@api/app/decorators/audit-action.decorator';
@@ -12,6 +12,7 @@ import {
   DataSubjectRequestDto,
   RecordDataSubjectRequestDto,
 } from '@api/modules/platform/support/dto/data-subject-request.dto';
+import { EraseRequesterDto, RequesterErasurePreviewDto } from '@api/modules/platform/support/dto/requester-erasure.dto';
 import { DataSubjectRequestConsoleService } from '@api/modules/platform/support/services/data-subject-request-console.service';
 import { RequiresAdminPermission } from '../decorators/requires-admin-permission.decorator';
 import { RequiresAdminRole } from '../decorators/requires-admin-role.decorator';
@@ -19,6 +20,7 @@ import { ADMIN_ROLE } from '../models/admin-session.model';
 import { ADMIN_PERMISSION } from '../models/console-role.model';
 
 const PROBLEM = { 'application/problem+json': {} };
+const REFERENCE = 'reference';
 const SIGNED_OUT = {
   status: 401,
   description: 'No usable operator session (problem type authentication-required).',
@@ -40,6 +42,10 @@ const NOT_PERMITTED = {
  * **Nothing here changes or deletes a record**, and no route could: the store is append-only by privilege, and a
  * correction is a new record naming the one it replaces. Each is one row in the system audit log, which is where the
  * operator is named. Read and written as `esg_app`: the table names no organization, so no cross-tenant read is made.
+ *
+ * **And the erasure itself** (task 197; §12.5.6's task-197 row): what it would do to a ticket's sender, then doing it,
+ * which writes the record. Both take the ticket's reference and no person, and what is held is read across
+ * organizations, logged first.
  */
 @ApiTags('platform')
 @Controller('admin/data-subject-requests')
@@ -115,5 +121,54 @@ export class AdminDataSubjectRequestsController {
   })
   async record(@Body() body: RecordDataSubjectRequestDto): Promise<DataSubjectRequestDto> {
     return new DataSubjectRequestDto(await this.records.record(body));
+  }
+
+  @Get(`erasures/:${REFERENCE}`)
+  @RequiresAdminPermission(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE)
+  @ApiOperation({
+    summary: 'What erasing a ticket’s sender would do',
+    description:
+      'Whose data is meant is the ticket’s to say: the account that sent it, or the one registered at its address, or, ' +
+      'with no account there, the address alone. Answers the categories that would go, the ones kept, and the ' +
+      'organizations that hold the erasure back or would be left with nobody. Changes nothing; the read is logged.',
+  })
+  @ApiParam({ name: REFERENCE, example: 'SR-000197', description: 'The ticket the request came in.' })
+  @ApiObjectResponse(RequesterErasurePreviewDto, { status: 200, description: 'What an erasure would do now.' })
+  @ApiResponse(SIGNED_OUT)
+  @ApiResponse(NOT_PERMITTED)
+  @ApiResponse({ status: 404, description: 'No support request on record has this reference (problem type not-found).', content: PROBLEM })
+  async previewErasure(@Param(REFERENCE) reference: string): Promise<RequesterErasurePreviewDto> {
+    return new RequesterErasurePreviewDto(await this.records.previewOf({ reference }));
+  }
+
+  @Post('erasures')
+  @RequiresAdminPermission(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE)
+  @AuditAction({ action: AUDIT_ACTION.ADMIN_ACCOUNT_DATA_ERASED, target: { from: AUDIT_TARGET.RESULT } })
+  @ApiOperation({
+    summary: 'Erase the account data of a ticket’s sender',
+    description:
+      'Erases the account with its memberships, sessions, preferences, notifications and accepted documents, and what ' +
+      'names its address, and writes the request’s record with what was erased and what was kept, both or neither. The ' +
+      'changes the person made stay attributed to an account that no longer exists. It cannot be undone. Recorded in ' +
+      'the system audit log.',
+  })
+  @ApiObjectResponse(DataSubjectRequestDto, { status: 201, description: 'The record of the erasure, as written.' })
+  @ApiResponse({ status: 400, description: 'The reference is missing or is not a ticket’s (problem type validation-failed).', content: PROBLEM })
+  @ApiResponse(SIGNED_OUT)
+  @ApiResponse(NOT_PERMITTED)
+  @ApiResponse({
+    status: 409,
+    description:
+      'The person is the only administrator of an organization with other members (problem type last-administrator), or ' +
+      'an erasure is already on record for the ticket (problem type conflict). Nothing was erased.',
+    content: PROBLEM,
+  })
+  @ApiResponse({
+    status: 422,
+    description: 'The reference names no support request on record (problem type ticket-reference-unknown).',
+    content: PROBLEM,
+  })
+  async erase(@Body() body: EraseRequesterDto): Promise<DataSubjectRequestDto> {
+    return new DataSubjectRequestDto(await this.records.erase(body));
   }
 }

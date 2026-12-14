@@ -230,6 +230,7 @@ export {
   DATA_SUBJECT_REQUEST_KIND_MIRRORS_WIRE,
   PERSONAL_DATA_CATEGORY,
   PERSONAL_DATA_CATEGORY_MIRRORS_BODY,
+  PERSONAL_DATA_CATEGORY_MIRRORS_ERASURE,
   PERSONAL_DATA_CATEGORY_MIRRORS_WIRE,
   isDataSubjectRequestKind,
   type DataSubjectRequestKind,
@@ -239,6 +240,9 @@ export {
 export type DataSubjectRequestRecord = components['schemas']['DataSubjectRequestDto'];
 /** A request recorded once carried out, or — with `corrects` — a record corrected by a new one. */
 export type RecordDataSubjectRequest = components['schemas']['RecordDataSubjectRequestDto'];
+/** What erasing a ticket's sender would do, and the erasure, named by the ticket alone (task 197). */
+export type RequesterErasurePreview = components['schemas']['RequesterErasurePreviewDto'];
+export type EraseRequester = components['schemas']['EraseRequesterDto'];
 
 // platform — the platform's status (task 233; S-32, A-24): what an operator published, read with no session, and A-24's
 // reading and publication, which publishes a new revision.

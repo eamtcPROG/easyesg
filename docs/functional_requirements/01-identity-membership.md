@@ -935,6 +935,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 **Behaviour.**
 1. Promotion is FR-58's operation with the role fixed. The rule that gives it purpose is the guard on the two paths that take an administrator away, demotion and removal: a change is refused when it would leave the organization with no Organization Administrator (`wouldLeaveNoAdministrator`, task 25.2).
 2. The count is administrators who still hold access, read inside the request transaction and **in the bound organization only**. A role held in another organization does not count (task 130).
+3. **An erasure is the third path** (FR-207; `architecture.md` §12.5.6's task-197 row (1)): an account is not erased while it is the only administrator of an organization somebody else is a member of. An organization the person is alone in does not hold it back, since nobody is left to lose its settings.
 
 **Refusals.** Would leave none → 409 `last-administrator` · not an active member → 404 · not OA → 403.
 
@@ -947,6 +948,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 **History.**
 - 25 Aug 2026 · project owner · demotion and removal carry the same rule as one predicate · task 25.2 row
 - 11 Sep 2026 · build · the count is of the bound organization only; a live bypass closed · task 130 row
+- 14 Dec 2026 · project owner (task 197) · an erasure waits for a promotion where somebody else is a member · §12.5.6's task-197 row (1)
 
 ## 4. Business rules held in this part
 

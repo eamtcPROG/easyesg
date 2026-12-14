@@ -552,7 +552,8 @@
           "helpSearchChipRemoved": "A încetat să arate o căutare cititorilor centrului de ajutor",
           "platformStatusPublished": "A publicat starea platformei",
           "supportRequestMarked": "A schimbat starea unei cereri de suport",
-          "dataSubjectRequestRecorded": "A înregistrat o cerere privind datele personale"
+          "dataSubjectRequestRecorded": "A înregistrat o cerere privind datele personale",
+          "accountDataErased": "A șters datele unui cont, la cererea persoanei"
         }
       },
       "consoleRoles": {
@@ -1779,7 +1780,8 @@
         "body": "Serverul nu a răspuns, așa că lista nu se poate afișa. Nimic nu s-a schimbat.",
         "action": "Încercați din nou"
       },
-      "recordData": "Înregistrați cererea privind datele…"
+      "recordData": "Înregistrați cererea privind datele…",
+      "eraseData": "Ștergeți datele contului…"
     },
     "dataRequests": {
       "title": "Cereri privind datele personale",
@@ -1874,6 +1876,49 @@
         "problemTitle": "Cererea nu a fost înregistrată",
         "problemBody": "Serverul a refuzat înregistrarea, așa că nu s-a adăugat nimic. Verificați câmpurile și încercați din nou.",
         "cancel": "Renunțați"
+      },
+      "erasure": {
+        "title": "Ștergeți datele contului",
+        "lede": "Se șterg datele persoanei care a trimis cererea {reference}. Ștergerea și înregistrarea cererii se fac împreună.",
+        "loading": "Se verifică ce date există",
+        "erases": "Ce se șterge",
+        "keeps": "Ce se păstrează",
+        "keepsHelp": "Fiecare categorie se păstrează cât prevede termenul ei. Comunicați-le persoanei în răspuns.",
+        "addressOnly": "La adresa din cerere nu există un cont, așa că se șterge doar ce amintește adresa: invitațiile și notificările trimise la ea.",
+        "leavesEmpty": "După ștergere, în {organizations} nu mai rămâne nimeni. Rapoartele se păstrează până la sfârșitul termenului lor.",
+        "unconfirmed": {
+          "title": "Cererea nu este încă confirmată",
+          "body": "A fost trimisă fără conectare, așa că oricine putea scrie adresa. Scrieți la adresa din cerere și ștergeți datele doar după ce persoana răspunde de acolo.",
+          "confirm": "Persoana a confirmat cererea, răspunzând de la adresa ei",
+          "missing": "Nu ați bifat confirmarea, așa că datele nu se pot șterge. Așteptați răspunsul persoanei, apoi bifați."
+        },
+        "heldBack": {
+          "title": "Datele nu se pot șterge încă",
+          "body": "Persoana este singurul administrator în {organizations}, unde mai sunt și alți membri. Cereți-i să promoveze întâi un coleg ca administrator, apoi redeschideți această fereastră."
+        },
+        "recorded": {
+          "title": "O ștergere este deja înregistrată",
+          "body": "Cererea {reference} are deja înregistrarea unei ștergeri, așa că nu se mai poate șterge nimic prin ea. Dacă persoana a scris din nou, deschideți cererea nouă."
+        },
+        "submit": "Ștergeți datele…",
+        "close": "Închideți",
+        "cancel": "Renunțați",
+        "confirm": {
+          "title": "Ștergeți definitiv datele persoanei?",
+          "object": "Cererea {reference}",
+          "consequence": "Se șterg: {categories}. Datele șterse nu se pot recupera, iar persoana este deconectată imediat.",
+          "consequenceAddress": "Se șterg: {categories}. Datele șterse nu se pot recupera.",
+          "consequenceNothing": "Nu există nimic de șters. Se înregistrează doar că cererea a fost îndeplinită.",
+          "retained": "Modificările făcute de persoană în rapoarte rămân în istoric, fără numele ei.",
+          "submit": "Ștergeți definitiv"
+        },
+        "refusedTitle": "Datele nu au fost șterse",
+        "refusedBody": "Serverul a refuzat ștergerea, așa că nu s-a schimbat nimic. Redeschideți fereastra și încercați din nou.",
+        "unavailable": {
+          "title": "Nu s-a putut verifica ce date există",
+          "body": "Serverul nu a răspuns, așa că ștergerea nu poate începe. Nimic nu s-a schimbat.",
+          "action": "Încercați din nou"
+        }
       }
     }
   }

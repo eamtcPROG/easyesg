@@ -3,6 +3,8 @@ import { BullModule } from '@nestjs/bullmq';
 import { ConfigService } from '@nestjs/config';
 import { DiscoveryModule } from '@nestjs/core';
 import configuration, { APP_MODE, type AppConfig } from '@api/config/configuration';
+import { QUEUED_JOBS } from '@api/contracts/queued-jobs.port';
+import { BullQueuedJobs } from './bull-queued-jobs';
 import { ExportConsumer } from './export-consumer';
 import { JobPlacement } from './job-placement';
 import { OutboxConsumer } from './outbox-consumer';
@@ -47,8 +49,11 @@ const { mode } = configuration();
     BullModule.registerQueue({ name: OUTBOX_QUEUE }, { name: EXPORT_QUEUE }),
   ],
   // A consumer per queue since task 44.5, and `JobPlacement` beside them: the dispatcher reads from it which queue each
-  // job goes to and how often it is tried.
-  providers: mode === APP_MODE.WORKER ? [OutboxConsumer, ExportConsumer, JobPlacement] : [],
-  exports: mode === APP_MODE.WORKER ? [BullModule, JobPlacement] : [BullModule],
+  // job goes to and how often it is tried. And `QUEUED_JOBS`, by which a handler forgets jobs already done (task 197).
+  providers:
+    mode === APP_MODE.WORKER
+      ? [OutboxConsumer, ExportConsumer, JobPlacement, { provide: QUEUED_JOBS, useClass: BullQueuedJobs }]
+      : [],
+  exports: mode === APP_MODE.WORKER ? [BullModule, JobPlacement, QUEUED_JOBS] : [BullModule],
 })
 export class QueueModule {}

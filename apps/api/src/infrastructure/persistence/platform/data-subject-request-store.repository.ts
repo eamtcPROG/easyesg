@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource, EntityManager } from 'typeorm';
+import { writeOutboxEvent } from '@api/infrastructure/outbox/outbox-writer';
+import { REQUESTER_ERASED } from '@api/modules/platform/support/constants/support.constants';
 import type {
   DataSubjectRequestPage,
   DataSubjectRequestStore,
@@ -91,7 +93,7 @@ export class DataSubjectRequestStoreRepository implements DataSubjectRequestStor
   }
 }
 
-/** The four statements one `run` may make, on its transaction. */
+/** The statements one `run` may make, on its transaction. */
 const transactionOver = (manager: EntityManager): DataSubjectRequestTransaction => {
   const find = async ({ id }: { readonly id: string }): Promise<DataSubjectRequestRecord | null> => {
     const [row] = await manager.query<(RecordRow | undefined)[]>(`${RECORD} WHERE r.id = $1`, [id]);
@@ -140,6 +142,26 @@ const transactionOver = (manager: EntityManager): DataSubjectRequestTransaction 
       const written = await find({ id });
       if (written === null) throw new Error('a data-subject request’s record was not readable in the transaction that wrote it');
       return written;
+    },
+
+    eraseRequester: async ({ reference }) => {
+      const [erasure] = await manager.query<({ held_back_by: string[]; forgotten_jobs: string[] } | undefined)[]>(
+        `SELECT held_back_by, forgotten_jobs FROM identity.erase_requester($1)`,
+        [reference],
+      );
+      return erasure === undefined ? null : { heldBackBy: erasure.held_back_by, jobIds: erasure.forgotten_jobs };
+    },
+
+    forgetJobs: async ({ recordId, jobIds }) => {
+      const { queryRunner } = manager;
+      if (queryRunner === undefined) throw new Error('an erasure’s jobs are forgotten on the transaction that erased it');
+      await writeOutboxEvent(queryRunner, {
+        eventType: REQUESTER_ERASED,
+        // The platform's: the jobs were sent for whichever organizations the person dealt with, or none.
+        organizationId: null,
+        payload: { jobIds },
+        idempotencyKey: `${REQUESTER_ERASED}/${recordId}`,
+      });
     },
   };
 };

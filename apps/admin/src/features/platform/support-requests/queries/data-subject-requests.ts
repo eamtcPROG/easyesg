@@ -1,5 +1,11 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-import type { ApiOutcome, DataSubjectRequestRecord, RecordDataSubjectRequest } from '@easyesg/contracts';
+import type {
+  ApiOutcome,
+  DataSubjectRequestRecord,
+  EraseRequester,
+  RecordDataSubjectRequest,
+  RequesterErasurePreview,
+} from '@easyesg/contracts';
 import { api } from '~/realm/api/api-client';
 import { dataRequestsApiPath, type SupportRequestsView } from '../tools/support-requests-search';
 
@@ -21,3 +27,23 @@ export const recordDataSubjectRequest = (
   body: RecordDataSubjectRequest,
 ): Promise<ApiOutcome<DataSubjectRequestRecord>> =>
   api.post<RecordDataSubjectRequest, DataSubjectRequestRecord>('/admin/data-subject-requests', body);
+
+/**
+ * What erasing a ticket's sender would do now (task 197). **Read when the dialogue opens, and again only when asked**: each
+ * read crosses every organization the person was in and is logged (`architecture.md` §12.5.6's task-197 row (4)), so an
+ * operator coming back from support's mailbox, where the person's reply is, does not write one more. **Never kept once the
+ * dialogue closes** either, so opening it again decides on what is true then. The api judges it all afresh at the erasure.
+ */
+export const requesterErasureQuery = (reference: string) =>
+  queryOptions({
+    queryKey: ['admin', 'requester-erasure', reference] as const,
+    queryFn: () =>
+      api.get<RequesterErasurePreview>(`/admin/data-subject-requests/erasures/${encodeURIComponent(reference)}`),
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
+
+/** Erases the sender's account data and writes the request's record, both or neither (task 197). */
+export const eraseRequester = (body: EraseRequester): Promise<ApiOutcome<DataSubjectRequestRecord>> =>
+  api.post<EraseRequester, DataSubjectRequestRecord>('/admin/data-subject-requests/erasures', body);

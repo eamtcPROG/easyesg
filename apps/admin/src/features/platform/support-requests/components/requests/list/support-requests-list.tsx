@@ -22,6 +22,7 @@ export function SupportRequestsList({
   marking,
   onMark,
   onRecordData,
+  onEraseData,
   onPageChange,
   onPageSizeChange,
   onShowEvery,
@@ -33,12 +34,14 @@ export function SupportRequestsList({
   readonly onMark: (id: string, status: SupportRequestStatus) => void;
   /** Records the data-subject request this reference brought. */
   readonly onRecordData: (reference: string) => void;
+  /** Opens the erasure of the account data this reference asks for. */
+  readonly onEraseData: (reference: string) => void;
   readonly onPageChange: (page: number) => void;
   readonly onPageSizeChange: (pageSize: number) => void;
   readonly onShowEvery: () => void;
 }) {
   const t = useTranslations(SUPPORT_REQUESTS_MESSAGES);
-  const columns = useSupportRequestsColumns({ marking, onMark, onRecordData });
+  const columns = useSupportRequestsColumns({ marking, onMark, onRecordData, onEraseData });
 
   return (
     <IndexView

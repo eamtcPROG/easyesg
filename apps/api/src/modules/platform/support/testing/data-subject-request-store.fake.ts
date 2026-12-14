@@ -2,6 +2,7 @@ import type {
   DataSubjectRequestPage,
   DataSubjectRequestStore,
   DataSubjectRequestTransaction,
+  RequesterErasure,
 } from '../interfaces/data-subject-request-store.interface';
 import type { DataSubjectRequestRecord } from '../models/data-subject-request.model';
 
@@ -13,6 +14,13 @@ export class FakeDataSubjectRequestStore implements DataSubjectRequestStore {
   /** The tickets on record, by reference — delete one to purge it. */
   readonly tickets = new Map<string, Date>();
 
+  /** What erasing a ticket's sender answers, by reference (task 197) — erased with no jobs unless a test says otherwise. */
+  readonly erasures = new Map<string, RequesterErasure>();
+
+  /** The references erased, and the jobs each record asked to forget, as committed. */
+  erased: string[] = [];
+  forgotten: { readonly recordId: string; readonly jobIds: readonly string[] }[] = [];
+
   private rows: { readonly record: DataSubjectRequestRecord; readonly corrects: string | null }[] = [];
 
   constructor(private readonly now: () => Date) {}
@@ -22,7 +30,7 @@ export class FakeDataSubjectRequestStore implements DataSubjectRequestStore {
   }
 
   async run<T>(work: (store: DataSubjectRequestTransaction) => Promise<T>): Promise<T> {
-    const before = [...this.rows];
+    const before = { rows: [...this.rows], erased: [...this.erased], forgotten: [...this.forgotten] };
     try {
       return await work({
         ticketSentAt: ({ reference }) => Promise.resolve(this.tickets.get(reference) ?? null),
@@ -38,9 +46,21 @@ export class FakeDataSubjectRequestStore implements DataSubjectRequestStore {
           this.rows.push({ record: { ...facts, id, recordedAt: this.now(), corrects: null, replacedAt: null }, corrects });
           return Promise.resolve(this.asRead(id));
         },
+        eraseRequester: ({ reference }) => {
+          if (!this.tickets.has(reference)) return Promise.resolve(null);
+          const erasure = this.erasures.get(reference) ?? { heldBackBy: [], jobIds: [] };
+          if (erasure.heldBackBy.length === 0) this.erased.push(reference);
+          return Promise.resolve(erasure);
+        },
+        forgetJobs: (input) => {
+          this.forgotten.push(input);
+          return Promise.resolve();
+        },
       });
     } catch (error) {
-      this.rows = before;
+      this.rows = before.rows;
+      this.erased = before.erased;
+      this.forgotten = before.forgotten;
       throw error;
     }
   }

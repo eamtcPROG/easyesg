@@ -78,3 +78,9 @@ export const SUPPORT_BROWSER_MAX_LENGTH = 120;
 
 /** The days a data subject's request may take, from the day its ticket was sent (NFR-28; task 196, §12.5.6's task-196 row (4)). */
 export const DATA_SUBJECT_REQUEST_RESPONSE_DAYS = 30;
+
+/**
+ * The outbox event an erasure writes on its own transaction (task 197; §12.5.6's task-197 row (5)) — its job name, and
+ * a payload of the finished jobs to forget, by id alone. Keyed by the erasure's record.
+ */
+export const REQUESTER_ERASED = 'support.requester_erased';

@@ -267,3 +267,27 @@ export class DataSubjectRequestUnchangedError extends DomainError {
     super('platform.support.data_request.correction_unchanged');
   }
 }
+
+/**
+ * An erasure refused because the person is the only administrator of an organization other people are members of (task
+ * 197; §12.5.6's task-197 row (1); FR-60) — S-16's refusal for the same reason, and its slug. Nothing was erased. A-22
+ * names the organizations before the erasure is asked for, so this is what a membership changed meanwhile meets.
+ */
+export class RequesterLastAdministratorError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.LastAdministrator;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.support.erasure.last_administrator');
+  }
+}
+
+/** An erasure is already on record for the ticket (task 197; §12.5.6's task-197 row (2)). Nothing was erased. */
+export class RequesterAlreadyErasedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.support.erasure.already_recorded');
+  }
+}

@@ -33,8 +33,8 @@ export const DATA_SUBJECT_REQUEST_KIND_MIRRORS_BODY: SameSet<
 
 /**
  * The personal data a request is carried out on, or kept from one (task 196) — the mirror of the api's
- * `PERSONAL_DATA_CATEGORY`, in its order, which is the order the form lists them in. Held to all four lists the wire
- * carries.
+ * `PERSONAL_DATA_CATEGORY`, in its order, which is the order the form lists them in. Held to every list the wire
+ * carries, an erasure's preview among them (task 197).
  */
 export const PERSONAL_DATA_CATEGORY = {
   PROFILE: 'profile',
@@ -63,4 +63,9 @@ export const PERSONAL_DATA_CATEGORY_MIRRORS_WIRE: SameSet<
 export const PERSONAL_DATA_CATEGORY_MIRRORS_BODY: SameSet<
   PersonalDataCategory,
   components['schemas']['RecordDataSubjectRequestDto']['categories' | 'retained'][number]
+> = true;
+
+export const PERSONAL_DATA_CATEGORY_MIRRORS_ERASURE: SameSet<
+  PersonalDataCategory,
+  components['schemas']['RequesterErasurePreviewDto']['erases' | 'keeps'][number]
 > = true;

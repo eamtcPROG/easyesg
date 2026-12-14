@@ -128,6 +128,8 @@ export const SYSTEM_AUDIT_ACTION = {
   ADMIN_SUPPORT_REQUEST_MARKED: 'admin.support_request.marked',
   /** Task 196 — a data-subject request recorded, or a record corrected, on A-22. */
   ADMIN_DATA_SUBJECT_REQUEST_RECORDED: 'admin.data_subject_request.recorded',
+  /** Task 197 — the account data of a ticket's sender erased on A-22, and the request recorded. */
+  ADMIN_ACCOUNT_DATA_ERASED: 'admin.account_data.erased',
 } as const;
 
 export type SystemAuditAction = (typeof SYSTEM_AUDIT_ACTION)[keyof typeof SYSTEM_AUDIT_ACTION];

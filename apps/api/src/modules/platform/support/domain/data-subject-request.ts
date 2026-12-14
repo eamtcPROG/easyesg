@@ -1,5 +1,5 @@
-import { calendarDaysAfter } from '@api/contracts/types/time';
-import { DATA_SUBJECT_REQUEST_RESPONSE_DAYS } from '../constants/support.constants';
+import { calendarDateIn, calendarDaysAfter, type LegalDate } from '@api/contracts/types/time';
+import { DATA_SUBJECT_REQUEST_RESPONSE_DAYS, SUPPORT_TIMEZONE } from '../constants/support.constants';
 import { DATA_SUBJECT_REQUEST_KIND, type DataSubjectRequestFacts } from '../models/data-subject-request.model';
 
 /**
@@ -15,6 +15,12 @@ export const categoriesFit = (
   if (record.kind === DATA_SUBJECT_REQUEST_KIND.ERASURE) return record.retained.length > 0;
   return record.retained.length === 0 && record.categories.length > 0;
 };
+
+/** The day an instant falls on where support works — how a request's arrival and its fulfilment are dated (row (4)). */
+export const supportDayOf = (instant: Date): LegalDate => ({
+  date: calendarDateIn({ instant, timezone: SUPPORT_TIMEZONE }),
+  timezone: SUPPORT_TIMEZONE,
+});
 
 /** The last day a request could be carried out in time — the thirtieth after it arrived (NFR-28; row (4)). */
 export const dueOn = (record: Pick<DataSubjectRequestFacts, 'receivedOn'>): DataSubjectRequestFacts['receivedOn'] => ({
