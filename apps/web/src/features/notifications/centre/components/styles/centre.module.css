@@ -115,7 +115,8 @@
   gap: var(--space-3);
 }
 
-.loadingRow {
+/* Under its list, so it outranks `Skeleton`'s own height by specificity rather than by which stylesheet loaded last. */
+.loadingRows .loadingRow {
   block-size: 88px;
 }
 

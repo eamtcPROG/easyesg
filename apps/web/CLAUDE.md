@@ -754,6 +754,16 @@ conditional render, which is how it ends up half-suppressed on one screen.
   Assert on the **markup** (`role="status"`), never on the fallback's label: next-intl ships the
   whole catalogue in the same payload, so the sentence is in the HTML either way.
 
+- **A class handed to a component outranks the component's own by specificity, never by load order** (task 273;
+  `architecture.md` §12.5.6's task-273 row). `<Panel className={styles.formPanel}>` puts two stylesheets' classes on one
+  element, and at one specificity the stylesheet loaded last wins. Each route loads the styles of what it draws
+  (`experimental.cssChunking: 'graph'` in `next.config.ts`), and a client navigation adds the ones it lacks after those
+  already there, so *last* depends on where the reader came from: right on a reload, wrong after some navigations, and
+  nothing in a unit spec or `next dev` shows it. Write the class under its parent's (`.loading .loadingRow`) or, where
+  the stylesheet has no parent for it, twice (`.formPanel.formPanel`). `src/test/stylesheet-order.spec.ts` names any that
+  does neither, read from the sources of this app and `packages/ui`; it does not read a rule that reaches a component by
+  a combinator, `.columns > *`.
+
 - **Every route is a shell since task 137** (`shell-composes-only`): it pins the locale and renders a section in its
   feature's `components/`, which reads, decides the arm and draws — task 134 gave the shape to the routes declaring a
   second component, task 157 to `(identity)`, and task 137 to the last seven that held their read, each with a

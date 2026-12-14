@@ -29,7 +29,8 @@
   padding: var(--space-7) var(--space-4) var(--space-9);
 }
 
-.card {
+/* Twice, so the padding outranks `Panel`'s own by specificity rather than by which stylesheet loaded last. */
+.card.card {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);

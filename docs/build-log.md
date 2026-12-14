@@ -40727,3 +40727,61 @@ no fixture proves; left, since its reach is every browser journey and the row do
 and then green whole, 64 suites two at a time and 56 alone, 3,339 tests; and `pnpm docs:check`. Skipped, by the same table: `openapi:check`, `migrations:check` and
 `e2e:worker`, no controller, migration or consumer having changed, and every front-end suite. The three review agents run
 at the Stage's end, which this row does not bring.
+
+## Each page's bundle without the components it never draws · 2026-12-14
+
+Task 273, from the screens' performance review of 10 Dec 2026. The line the row asked for, `"sideEffects": ["*.css"]` in
+`packages/ui/package.json`, does what it was expected to do for script. What it did to the stylesheets is why the task
+is larger than a line: `architecture.md` §12.5.6's task-273 row holds the decisions and every size.
+
+**The declaration alone would have shipped a visual regression that no gate sees.** Turbopack's default grouping, freed
+to split the package's one stylesheet, put `Panel`'s own padding after the sign-in card's, so the card would have drawn
+32px all round where its artboard says 28, 32 and 30; ten such places came out reversed, over 34 routes for that one. Typecheck, lint,
+the unit suites and the build are all green on it, and no browser journey measures a padding. It was found by comparing
+the order of every pair of rules that meet on one element, in the built files, before and after.
+
+**`optimizePackageImports` was built and measured, and changes nothing**, so it is not in the config: what the row made
+conditional on a measurement, the measurement declined.
+
+**Two remedies, because one does not cover both ways in.** `cssChunking: 'graph'` keeps each route's own import order, so
+a first load is right; a client navigation adds the stylesheets a page lacks after those already there, so three places
+could still be reversed by where the reader came from. Those are settled by a second class in the selector, which is
+what three stylesheets here already did with a comment saying so. With every such rule order-free the setting is kept
+for its weight alone, which is what makes an experimental flag acceptable: taking it out would not move a pixel.
+
+**Which rules relied on load order, and how the list was closed.** First from the built files; then from live pages, a
+probe over the whole browser suite reading which rule won on each element both dressed; then from the sources, by what
+became `stylesheet-order.spec.ts`. Eleven: the sign-in card and its label's link, the export and migration cards, the
+organization choice, the list search's button, the wizard rail's offer, three loading rows, and `TextArea`'s box over
+the text field's. The spec was proven by undoing each in turn: eleven reds, each naming its site.
+
+**The probe gave four false failures.** Its script, injected into every frame, was refused by the report preview's
+sandboxed one, and that journey asserts a quiet console. They went with the probe: the run below is without it.
+
+**The console gains less, and this says so.** Every screen's first files lose 52 of 224; a screen's whole load is level on
+average and seven screens are heavier, their shared components now in some 90 small files. Merging them was tried at
+three thresholds and was worse at each. My first reading of those trials showed a large gain and was wrong: the
+script's pattern dropped the chunk names Rolldown gives its groups. The console has no load-order question at all, its
+classes being Tailwind's in a layer; the same analysis run over its sources finds none.
+
+**What is not reached.** Two things, stated in the row: a route's styles still carry 6 to 18 components it does not draw,
+where its script carries none; and S-07's step is barely lighter, its styles having grown as its script shrank. Its
+weight is 276.1's.
+
+**Searched for the shape**: the other workspace packages the front ends import. `i18n`, `validation`, `contracts` and
+`vsme` were not declared: the row names the design system, and none was measured.
+
+**Found in passing.** The install wrote two notices the registry has added since the lockfile was last resolved. One is
+of weight: `@smithy/core` 3.35.2, beneath the S3 client, is deprecated for a fault in how it redacts what it hands a
+custom logger. `s3-object-storage.ts` gives the client no logger, so nothing here is exposed; the bump is the quarterly
+review's.
+
+**Verified**, by the close table's `packages/*` row and both apps' rows under it, one suite at a time with no dev server
+running: `pnpm lint`; the three workspaces' `typecheck`; `@easyesg/ui`'s suite (69 files, 532 tests), `@easyesg/web`'s
+(307, 2,780) and `@easyesg/admin`'s (78, 584); `pnpm routes:check`, `pnpm image:check` and `pnpm boundaries`, a manifest
+and the lockfile having changed; `pnpm docs:check`; and `pnpm e2e:web` whole, its three projects over two passes, 309
+and 156 journeys, the servers' only `⨯` lines the abandoned-stream message under one digest. **And once by hand**, two
+throwaway specs against the same built bundles, deleted after: the sign-in card measured 28, 32 and 30 on a first load
+and again when reached by a link from the help centre, and the cascade's values read in both apps. Skipped, by the close
+table: every api suite, nothing it reads having changed. Not run: the images themselves, which CI builds on the push. The three review
+agents run at the Stage's end, which this row does not bring.

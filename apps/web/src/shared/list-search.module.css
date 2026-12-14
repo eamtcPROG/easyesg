@@ -12,6 +12,7 @@
   min-inline-size: 0;
 }
 
-.button {
+/* Under `.search`, so it outranks `Button`'s own height by specificity rather than by which stylesheet loaded last. */
+.search .button {
   min-block-size: var(--field-block-size);
 }

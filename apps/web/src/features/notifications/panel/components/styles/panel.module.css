@@ -87,7 +87,8 @@
   padding: var(--space-5);
 }
 
-.loadingRow {
+/* Under its list, so it outranks `Skeleton`'s own height by specificity rather than by which stylesheet loaded last. */
+.loading .loadingRow {
   block-size: 64px;
 }
 

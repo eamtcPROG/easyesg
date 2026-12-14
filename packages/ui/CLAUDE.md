@@ -94,6 +94,14 @@ src/
   The spec's own set is the enumeration; this sentence names the reasons. So adding a tier-3 token that reads tier 1 no longer relies on
   anyone remembering — it goes red.
 
+- **The package promises that only its stylesheets act on import, and both bundlers hold it to that** (task 273;
+  `architecture.md` §12.5.6's task-273 row). `"sideEffects": ["*.css"]` is what keeps a page from loading the components it
+  never draws. **So no module here may do anything on import** — register, patch a global, fill a shared map another
+  module reads: it would be dropped from a page that imports it for that alone, with no error and no warning. And two
+  components' stylesheets may now load in either order: where one component's class lands on an element another has
+  dressed, it carries a second class in its selector, as `text-area.module.css`'s does over the text field's.
+  `apps/web/src/test/stylesheet-order.spec.ts` reads this package too and fails on the next one.
+
 - **No colour may be written outside `tokens.css`** (none is, since task 82). A scrim is `--scrim`, whose dark value is 65 % because 45 % black over a near-black page separates nothing.
 
 - **`forms/` is the only place in this package that may import a form library**, and

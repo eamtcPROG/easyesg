@@ -28,6 +28,15 @@ const nextConfig: NextConfig = {
 
   // NFR-81: fail explicitly rather than silently outside the supported browser matrix.
   poweredByHeader: false,
+
+  experimental: {
+    // Each route loads the styles of what it draws (task 273; architecture.md §12.5.6's task-273 row). Turbopack's default
+    // merges small stylesheets without asking which route needs them, and beside the design system's `sideEffects` that
+    // put `Panel`'s own padding after the forms' on the identity screens. `'graph'` groups by route and keeps each
+    // route's import order; across navigations no order holds, so an app's class outranks a component's by specificity
+    // (`src/test/stylesheet-order.spec.ts`).
+    cssChunking: 'graph',
+  },
 };
 
 export default withNextIntl(nextConfig);
