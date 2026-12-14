@@ -1255,7 +1255,17 @@
       "attachment_refused": "The file {fileName} is not an accepted PDF, image or spreadsheet, so the request was not sent. Remove it, or save it as a PDF, and send it again.",
       "attachment_unavailable": "The file can no longer be opened: the link has expired or the file is no longer kept. Ask the sender to send it again.",
       "request_not_found": "No request to support has that reference any more — it was sent more than 24 months ago, or never. Reload the list and choose another.",
-      "status_unchanged": "The request already has that status, so nothing was changed. Choose another status, or leave it as it is."
+      "status_unchanged": "The request already has that status, so nothing was changed. Choose another status, or leave it as it is.",
+      "data_request": {
+        "ticket_unknown": "No support request carries this reference, so nothing was recorded. Check the reference — it starts with SR- — and try again.",
+        "fulfilment_invalid": "The day given does not exist or has not come yet, so nothing was recorded. Choose the day the request was carried out, today at the latest.",
+        "fulfilled_before_received": "The day it was carried out is before the day the request arrived, so nothing was recorded. Check the day and the reference, then try again.",
+        "categories_unfit": "The categories chosen do not fit this type of request, so nothing was recorded. Choose at least one category and, for an erasure, say what was kept, without naming a category twice.",
+        "already_recorded": "A record of this type already exists for this reference, so another was not added. If the existing one has a mistake, correct it from the list.",
+        "not_found": "The record to correct is no longer kept, so nothing changed. Reload the list and choose another.",
+        "already_replaced": "This record was already corrected, so nothing changed. Reload the list and correct the record that replaced it.",
+        "correction_unchanged": "The correction says the same as the existing record, so nothing changed. Change what is wrong or close the form."
+      }
     },
     "notification": {
       "not_found": "This notification is not among yours, so nothing changed. Reload the page to see your current notifications.",

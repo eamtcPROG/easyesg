@@ -1,4 +1,4 @@
-import { calendarDateIn, calendarDaysBefore } from './time';
+import { calendarDateIn, calendarDaysAfter, calendarDaysBefore } from './time';
 
 describe('calendarDateIn', () => {
   it('answers the day the instant falls on in the zone asked, not in UTC', () => {
@@ -20,5 +20,13 @@ describe('calendarDaysBefore', () => {
     expect(calendarDaysBefore({ date: '2027-01-05', days: 10 })).toBe('2026-12-26');
     expect(calendarDaysBefore({ date: '2026-03-30', days: 1 })).toBe('2026-03-29');
     expect(calendarDaysBefore({ date: '2026-03-01', days: 0 })).toBe('2026-03-01');
+  });
+});
+
+describe('calendarDaysAfter', () => {
+  it('counts calendar days across a month, a leap day and a clock change', () => {
+    expect(calendarDaysAfter({ date: '2026-12-05', days: 30 })).toBe('2027-01-04');
+    expect(calendarDaysAfter({ date: '2028-02-10', days: 30 })).toBe('2028-03-11');
+    expect(calendarDaysAfter({ date: '2026-03-28', days: 2 })).toBe('2026-03-30');
   });
 });

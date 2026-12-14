@@ -222,6 +222,24 @@ export type AccountSupportRequests = components['schemas']['AccountSupportReques
 export type ConsoleSupportRequest = components['schemas']['ConsoleSupportRequestDto'];
 export type MarkSupportRequest = components['schemas']['MarkSupportRequestDto'];
 
+// platform — the record of a data-subject request (task 196; FR-207, NFR-28; A-22's *Data requests*): what it was about,
+// what it was carried out on and what was kept.
+export {
+  DATA_SUBJECT_REQUEST_KIND,
+  DATA_SUBJECT_REQUEST_KIND_MIRRORS_BODY,
+  DATA_SUBJECT_REQUEST_KIND_MIRRORS_WIRE,
+  PERSONAL_DATA_CATEGORY,
+  PERSONAL_DATA_CATEGORY_MIRRORS_BODY,
+  PERSONAL_DATA_CATEGORY_MIRRORS_WIRE,
+  isDataSubjectRequestKind,
+  type DataSubjectRequestKind,
+  type PersonalDataCategory,
+} from './data-subject-request';
+/** A record as `GET /admin/data-subject-requests` lists it and the write answers it. It names no person. */
+export type DataSubjectRequestRecord = components['schemas']['DataSubjectRequestDto'];
+/** A request recorded once carried out, or — with `corrects` — a record corrected by a new one. */
+export type RecordDataSubjectRequest = components['schemas']['RecordDataSubjectRequestDto'];
+
 // platform — the platform's status (task 233; S-32, A-24): what an operator published, read with no session, and A-24's
 // reading and publication, which publishes a new revision.
 export {

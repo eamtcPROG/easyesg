@@ -184,3 +184,86 @@ export class SupportRequestStatusUnchangedError extends DomainError {
     super('platform.support.status_unchanged');
   }
 }
+
+/**
+ * A data-subject request recorded, or corrected onto another ticket, under a reference naming no request on record
+ * (task 196; §12.5.6's task-196 row (4)) — the slug support access answers for the same reason. Nothing was recorded.
+ */
+export class DataSubjectRequestTicketUnknownError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.TicketReferenceUnknown;
+  readonly status = 422;
+
+  constructor() {
+    super('platform.support.data_request.ticket_unknown');
+  }
+}
+
+/** The day fulfilled is no calendar day, or is after today in Chișinău (task 196; row (4)). Nothing was recorded. */
+export class DataSubjectRequestFulfilmentInvalidError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('platform.support.data_request.fulfilment_invalid');
+  }
+}
+
+/** The day fulfilled is before the day the ticket was sent (task 196; row (4)). Nothing was recorded. */
+export class DataSubjectRequestFulfilledBeforeReceivedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('platform.support.data_request.fulfilled_before_received');
+  }
+}
+
+/** The categories do not fit the kind (task 196; row (3), `domain/data-subject-request.ts`). Nothing was recorded. */
+export class DataSubjectRequestCategoriesError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('platform.support.data_request.categories_unfit');
+  }
+}
+
+/** A record of this kind already stands for the ticket (task 196; row (2)): a mistake in it is corrected. */
+export class DataSubjectRequestAlreadyRecordedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.support.data_request.already_recorded');
+  }
+}
+
+/** A correction names no record kept (task 196; row (2)). */
+export class DataSubjectRequestNotFoundError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.NotFound;
+  readonly status = 404;
+
+  constructor() {
+    super('platform.support.data_request.not_found');
+  }
+}
+
+/** A correction of a record already corrected (task 196; row (2)): the one that replaced it is the one to correct. */
+export class DataSubjectRequestReplacedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.support.data_request.already_replaced');
+  }
+}
+
+/** A correction that states what the record already states (task 196; row (2)): nothing to write for six years. */
+export class DataSubjectRequestUnchangedError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.support.data_request.correction_unchanged');
+  }
+}

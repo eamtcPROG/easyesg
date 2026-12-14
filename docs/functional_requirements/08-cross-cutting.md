@@ -458,7 +458,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 ### FR-207 — Data-subject requests: access, rectification, erasure and portability
 
-**Status.** Partial — delivered 77 (the support channel a request arrives by, and how its sender is checked), 163 (retention of one category) · remaining 73.3 (the runbook), 196 (the record of a request), 197 (erasure of account data), 198 (the member's data export)
+**Status.** Partial — delivered 77 (the support channel a request arrives by, and how its sender is checked), 163 (retention of one category), 196 (the record of a request) · remaining 73.3 (the runbook), 197 (erasure of account data), 198 (the member's data export)
 
 **Obligation.** The system shall permit a data subject's request for access, rectification, erasure or portability of their personal data to be fulfilled within 30 calendar days, retaining a record of what was disclosed. On an erasure request it shall retain what statute requires (issued fiscal documents and their transmission receipts for six years, and the disclosure audit trail for the life of the report) and report the retained categories to the requester.
 
@@ -466,15 +466,17 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 |---|---|
 | **Actors** | The data subject makes the request, through support (UC-182). The platform carries it out for the data of the requester's account (a Platform Administrator, by runbook), and the organization for report content (its Organization Administrator, through the product) (§12.5.6 task-182 data-subject requests row, 182/123, 182/124). |
 | **Traces** | NFR-5 · NFR-27 … NFR-32 · NFR scenario 5.3 · UC-182, FR-81 · FR-130, BR-INV-7, UC-135 · FR-54, FR-55, FR-59, BR-ACC-4 · D-13 · P-12 · `architecture.md` §12.5.7, OQ-20 · index §9.4 G-4, §10 OQ-5 |
-| **Surfaces** | A request arrives through S-34, the support channel (UC-182, FR-212; task 77). The runbook (task 73.3) and the three tasks it rests on are the artefacts the plan names: the record of a request (196), the erasure of account data (197) and the member's data export (198). |
+| **Surfaces** | A request arrives through S-34, the support channel (UC-182, FR-212; task 77). The record of a request is A-22's second view, `GET` and `POST /admin/data-subject-requests` (task 196). The runbook (task 73.3), the erasure of account data (197) and the member's data export (198) are the artefacts the plan still names. |
 
 **Behaviour.**
 1. The four kinds of request are access, rectification, erasure and portability (NFR-28; task 73.3 row). Export is NFR-28's portability. Rectifying a member's own account data is the profile edit (S-27, task 52.3), with no request; anything else is a request to the Organization Administrator or to support (§12.5.6 task-182 data-subject requests row, 182/129).
 2. A request is fulfillable within 30 calendar days, and a record of what was disclosed is retained (NFR-28):
    - a request reaches the platform through support (UC-182), and the 30 days run from its ticket reference (§12.5.6 task-182 data-subject requests row, 182/123);
    - a request is acted on only once it is confirmed from the email address registered on the account it concerns. A signed-in reader's request already is; a visitor's is answered by writing to that address and acted on from the reply (§12.5.6's task-77 row (7); the runbook of 73.3 repeats it);
-   - the record of what was disclosed is one new append-only row per request, in a store of its own kept six years — not the platform audit log, whose partitions are cut at 24 months (`architecture.md` §12.5.6's task-262 row (2), amended 10 Dec 2026). It names the request by its ticket reference, its kind, the date it was fulfilled and the categories disclosed or retained, and holds no personal data itself, as the `subject` hash of task 28.4 holds none;
-   - a Platform Administrator reads it in the console (FR-81), where task 196 settles;
+   - the record of what was disclosed is one new append-only row per request, in a store of its own kept six years — not the platform audit log, whose partitions are cut at 24 months (`architecture.md` §12.5.6's task-262 row (2), amended 10 Dec 2026). It names the request by its ticket reference, its kind, the day it arrived and the day it was fulfilled, the categories it was carried out on (disclosed, rectified or erased, as the kind says) and those kept, each category one of a closed set, and holds no personal data itself (`architecture.md` §12.5.6's task-196 row (3), (5); amended 14 Dec 2026);
+   - the day it arrived is copied from the ticket and never asked, so the row shows on its own whether the 30 days were met after the ticket is purged (§12.5.6's task-196 row (4));
+   - one record stands per ticket and kind. A mistake is corrected by a new row naming the one it replaces, and both stay readable (§12.5.6's task-196 row (2));
+   - a Platform Administrator whose roles hold `data_subject_requests.manage`, the support role's, writes and reads it on A-22 (§12.5.6's task-196 row (1));
    - it is kept for **6 years**, the fiscal floor (BR-INV-7), longer than the system audit's 24 months, which is why it does not sit there, so an erasure dispute stays answerable while the fiscal records the erasure spared exist (`architecture.md` §12.5.7; §12.5.6 task-182 starting-values row, 182/127).
 3. **What fiscal retention keeps.** Issued fiscal documents and their transmission receipts are retained in immutable storage for the statutory period, at least six years for Moldovan VAT records, and this takes precedence over a customer's erasure request (FR-130; BR-INV-7; UC-135; NFR-29).
 4. **What the audit trail keeps.** The disclosure audit trail is retained for the life of the report (NFR-29). It cannot be mutated to effect an erasure, because append-only is enforced at database privilege level (NFR-33; scenario 5.3). Historical attribution survives the removal of a user's access (FR-55; FR-59).
@@ -501,7 +503,11 @@ Notifications are purged nightly since task 163, and support requests since task
 10. Portability is "full customer data export in an open format, irrespective of subscription state" (NFR-31; D-13). A data subject's portability is **the data about that member (the profile, the memberships and the changes attributed to them) in JSON**. NFR-31's organization-wide export stays the organization's exit (§12.5.6 task-182 data-subject requests row, 182/128).
 11. **Evidence.** The runbook is rehearsed annually against a seeded tenant, with NFR-29 rehearsed alongside (NFR-28 and NFR-29 verification, class D; task 73.3).
 
-**Refusals.** A request is not refused as a whole. The data the statute requires is refused erasure and reported (behaviours 3, 4 and 6). No wire outcome exists yet.
+**Refusals.** A request is not refused as a whole. The data the statute requires is refused erasure and reported (behaviours 3, 4 and 6). Recording one is refused, with nothing written:
+- A ticket reference naming no request on record → 422 `ticket-reference-unknown`
+- A fulfilment day before the request arrived or after today in Chișinău; no category named; a category kept on a request that erases nothing, or none kept on one that does; a category named as both → 400 `validation-failed`
+- A second record for a ticket and kind already recorded; a correction of a record already replaced, or one that changes nothing → 409 `conflict`
+- A correction of a record that does not exist → 404 `not-found`
 
 **Effects.** A record of what was disclosed (NFR-28). The retained categories reported to the requester (NFR-29).
 
@@ -512,7 +518,7 @@ Notifications are purged nightly since task 163, and support requests since task
 **Acceptance criteria.**
 - **AC-1** Given an organization that holds issued fiscal documents, when a data subject's erasure request is fulfilled, then the documents and their transmission receipts remain, and the requester is told they were retained. *(source: NFR-29; FR-130; scenario 5.3)*
 - **AC-2** Given a completed report with a disclosure audit trail, when an erasure request is fulfilled, then the trail's rows are not mutated and remain attributed. *(source: NFR-29; NFR-33; FR-55)*
-- **AC-3** Given a request is fulfilled, then a record of what was disclosed has been retained as an append-only row, kept six years, that holds no personal data. *(source: NFR-28; §12.5.6 task-182 data-subject requests row, 182/127)* Unmet until 196.
+- **AC-3** Given a request is fulfilled, then a record of what was disclosed has been retained as an append-only row, kept six years, that holds no personal data. *(source: NFR-28; §12.5.6 task-182 data-subject requests row, 182/127)* Met by 196.
 - **AC-4** Given a request is made, then it is fulfilled within 30 calendar days. *(source: NFR-28; §12.5.6 task-182 data-subject requests row, 182/123)* Unmet until 73.3.
 - **AC-5** Given an erasure request, then the categories that were retained are reported to the requester. *(source: NFR-29)* Unmet until 73.3.
 - **AC-6** Given the annual rehearsal against a seeded tenant, then access, rectification, erasure and portability are each carried out and NFR-29 is rehearsed with it. *(source: NFR-28 and NFR-29 verification; task 73.3 row)* Unmet until 73.3.
@@ -522,6 +528,8 @@ Notifications are purged nightly since task 163, and support requests since task
 - **AC-10** Given a portability request, then the member receives their profile, memberships and attributed changes as a JSON file. *(source: §12.5.6 task-182 data-subject requests row, 182/128)* Unmet until 198.
 - **AC-11** Given a member who corrects their own name, job title or phone on the profile screen, then that is the rectification of their account data and no request is raised. *(source: §12.5.6 task-182 data-subject requests row, 182/129; task 52.3)*
 - **AC-12** Given the disclosure audit trail, when its person's account is erased, then the rows are unaltered and keep their actor id for as long as the trail is kept, which is the organization's life plus one year. *(source: §12.5.6 task-182 data-subject requests row, 182/126; NFR-33)*
+- **AC-13** Given a record with a mistake, when it is corrected, then a new row names it, both are listed, and the corrected one is marked replaced. *(source: §12.5.6 task-196 row (2))* Met by 196.
+- **AC-14** Given a request recorded, then its record carries the day its ticket was sent in Chișinău, the thirtieth day after it and whether the request was fulfilled later than that, with no one having typed the first. *(source: §12.5.6 task-196 row (4); NFR-28)* Met by 196.
 
 **History.**
 - 5 Oct 2026 · project owner · written to close OQ-5 and G-4, from NFR-5, NFR-27 … NFR-32 and `architecture.md` §12.5.7 · index §10 OQ-5
@@ -534,6 +542,7 @@ Notifications are purged nightly since task 163, and support requests since task
 - 5 Oct 2026 · project owner · rectifying one's own account data is the profile edit · §12.5.6 task-182 data-subject requests row (182/129)
 - 5 Oct 2026 · project owner · the request record is kept 6 years (182/127) · §12.5.6 task-182 starting-values row
 - 30 Oct 2026 · project owner (task 77) · a request arrives through S-34 and is acted on once confirmed from the account's registered address · §12.5.6's task-77 row (7)
+- 14 Dec 2026 · project owner (task 196) · the record is written and read on A-22, in a store of its own; a mistake is corrected by a new row; it lists the categories acted on and those kept; and it carries the day the request arrived, copied from the ticket · §12.5.6's task-196 row
 
 ## 4. Business rules held in this part
 

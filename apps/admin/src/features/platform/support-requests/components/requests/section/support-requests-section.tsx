@@ -2,12 +2,13 @@ import { useQuery } from '@tanstack/react-query';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
 import { supportRequestsQuery } from '../../../queries/support-requests';
-import { readSupportRequestsOutcome } from '../../../tools/support-requests-read';
+import { readSupportListOutcome } from '../../../tools/support-requests-read';
 import { supportRequestsViewOf, type SupportRequestsSearch } from '../../../tools/support-requests-search';
+import { SUPPORT_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
+import { SupportViewForbidden } from '../../shared/support-view-forbidden';
+import { SupportViewLoading } from '../../shared/support-view-loading';
+import { SupportViewUnavailable } from '../../shared/support-view-unavailable';
 import { SupportRequestsBoard } from '../board/support-requests-board';
-import { SupportRequestsForbidden } from '../states/support-requests-forbidden';
-import { SupportRequestsLoading } from '../states/support-requests-loading';
-import { SupportRequestsUnavailable } from '../states/support-requests-unavailable';
 
 /**
  * A-22's region (task 239). **The section reads and picks the arm**: the board for the page the address names, the
@@ -26,20 +27,20 @@ export function SupportRequestsSection({
 
   if (query.data === undefined) {
     return query.isError ? (
-      <SupportRequestsUnavailable onRetry={() => void query.refetch()} />
+      <SupportViewUnavailable messages={SUPPORT_REQUESTS_MESSAGES} onRetry={() => void query.refetch()} />
     ) : (
-      <SupportRequestsLoading />
+      <SupportViewLoading messages={SUPPORT_REQUESTS_MESSAGES} />
     );
   }
 
-  const read = readSupportRequestsOutcome({ outcome: query.data, page: view.page, pageSize: view.pageSize });
+  const read = readSupportListOutcome({ outcome: query.data, page: view.page, pageSize: view.pageSize });
   switch (read.kind) {
     case REALM_READ.SIGNED_OUT:
       return <SessionEnded />;
     case REALM_READ.FORBIDDEN:
-      return <SupportRequestsForbidden />;
+      return <SupportViewForbidden messages={SUPPORT_REQUESTS_MESSAGES} />;
     case REALM_READ.UNAVAILABLE:
-      return <SupportRequestsUnavailable onRetry={() => void query.refetch()} />;
+      return <SupportViewUnavailable messages={SUPPORT_REQUESTS_MESSAGES} onRetry={() => void query.refetch()} />;
     case REALM_READ.READY:
       return (
         <SupportRequestsBoard

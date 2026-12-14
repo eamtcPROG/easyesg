@@ -3884,6 +3884,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/data-subject-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The record of data-subject requests
+         * @description Every record kept — six years — newest written first: the ticket it came in, what was asked for, when it arrived, when it was carried out and whether that was late, what it was carried out on and what was kept. A corrected record stays, marked by when it was replaced. No person is named.
+         */
+        get: operations["AdminDataSubjectRequestsController_list"];
+        put?: never;
+        /**
+         * Record a data-subject request once carried out, or correct a record
+         * @description One record stands per ticket and kind. The day the request arrived is read from its ticket, or, on a correction that keeps its ticket, from the record it corrects. Nothing recorded is ever changed or deleted before its six years: a correction is a new record. Recorded in the system audit log.
+         */
+        post: operations["AdminDataSubjectRequestsController_record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/taxonomy": {
         parameters: {
             query?: never;
@@ -7900,7 +7924,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish" | "support_requests.manage")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish" | "support_requests.manage" | "data_subject_requests.manage")[];
         };
         AdminFactorRequestDto: {
             /**
@@ -7919,7 +7943,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish" | "support_requests.manage")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish" | "support_requests.manage" | "data_subject_requests.manage")[];
             /** @description Unspent recovery codes left after the one this sign-in used. Zero is a real answer: the operator should issue a new set before they need one. */
             recoveryCodesRemaining: number;
         };
@@ -8126,7 +8150,7 @@ export interface components {
              * @description What happened.
              * @enum {string}
              */
-            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked";
+            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded";
             /**
              * Format: uuid
              * @description The operator who acted. Null for the provisioning command, and for a sign-in attempt against an address that matches no account.
@@ -8888,6 +8912,78 @@ export interface components {
              * @enum {string}
              */
             status: "open" | "answered" | "closed";
+        };
+        CorrectedDataSubjectRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description The ticket that record names.
+             * @example SR-000196
+             */
+            reference: string;
+            /** @description Unix epoch milliseconds when that record was written. */
+            recordedAt: number;
+        };
+        DataSubjectRequestDto: {
+            /**
+             * Format: uuid
+             * @description The record’s id, which a correction names.
+             */
+            id: string;
+            /**
+             * @description The ticket the request came in.
+             * @example SR-000196
+             */
+            reference: string;
+            /**
+             * @description What was asked for.
+             * @enum {string}
+             */
+            kind: "access" | "rectification" | "erasure" | "portability";
+            /** @description The day the ticket was sent, copied from it. */
+            receivedOn: components["schemas"]["LegalDateDto"];
+            /** @description The last day to carry it out in time: the thirtieth after it arrived. */
+            dueOn: components["schemas"]["LegalDateDto"];
+            /** @description The day it was carried out. */
+            fulfilledOn: components["schemas"]["LegalDateDto"];
+            /** @description Whether it was carried out after `dueOn`. */
+            late: boolean;
+            /** @description The categories disclosed, rectified, erased or exported, as the kind says. */
+            categories: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /** @description The categories an erasure kept; empty for any other kind. */
+            retained: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /** @description Unix epoch milliseconds when the record was written. */
+            recordedAt: number;
+            /** @description The record this one corrects; null for none, and for one no longer kept. */
+            corrects: components["schemas"]["CorrectedDataSubjectRequestDto"] | null;
+            /** @description Unix epoch milliseconds when a later record corrected this one; null while it stands. */
+            replacedAt: number | null;
+        };
+        RecordDataSubjectRequestDto: {
+            /**
+             * @description The ticket the request came in. Letters in either case.
+             * @example SR-000196
+             */
+            reference: string;
+            /**
+             * @description What was asked for.
+             * @enum {string}
+             */
+            kind: "access" | "rectification" | "erasure" | "portability";
+            /**
+             * @description The day it was carried out, in Chișinău (ISO 8601 calendar date): not after today there, nor before the ticket was sent.
+             * @example 2026-12-14
+             */
+            fulfilledOn: string;
+            /** @description The categories disclosed, rectified, erased or exported — at least one, except on an erasure. */
+            categories: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /** @description The categories an erasure kept — at least one, since its own ticket is always kept — and empty for any other kind. */
+            retained: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /**
+             * Format: uuid
+             * @description The record this one corrects; null to record a request for the first time.
+             */
+            corrects: string | null;
         };
         RegisteredVersionResponseDto: {
             /** @example 2026-05-01 */
@@ -17102,7 +17198,7 @@ export interface operations {
                 /** @description Unix epoch milliseconds; only events at or after it. */
                 from?: number;
                 /** @description Only this kind of event. */
-                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked";
+                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded";
                 /** @description Only what this operator account did (uuid). */
                 operator?: unknown;
             };
@@ -18933,6 +19029,131 @@ export interface operations {
             };
             /** @description The request already has that status; nothing changed (problem type conflict). */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminDataSubjectRequestsController_list: {
+        parameters: {
+            query?: {
+                /** @description Records per page, 25 unless given, at most 200. `-1` is refused. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page, and `total`, every record kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["DataSubjectRequestDto"][];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminDataSubjectRequestsController_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordDataSubjectRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The record as written. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["DataSubjectRequestDto"];
+                    };
+                };
+            };
+            /** @description A field is missing or unknown; the day carried out is before the ticket was sent or after today in Chișinău; or the categories do not fit the kind — none acted on, one kept where nothing is erased, none kept on an erasure, or one in both lists (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No record kept has the id `corrects` names (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A record of this kind already stands for the ticket; the record to correct was already corrected; or the correction changes nothing (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The reference names no support request on record (problem type ticket-reference-unknown). */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

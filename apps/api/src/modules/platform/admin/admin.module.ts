@@ -15,6 +15,7 @@ import { ConfigurationModule } from '@api/modules/platform/configuration/configu
 import { AdminTaxonomyController } from './controllers/admin-taxonomy.controller';
 import { AdminContentController } from './controllers/admin-content.controller';
 import { AdminHelpSearchesController } from './controllers/admin-help-searches.controller';
+import { AdminDataSubjectRequestsController } from './controllers/admin-data-subject-requests.controller';
 import { AdminSupportRequestsController } from './controllers/admin-support-requests.controller';
 import { SupportModule } from '@api/modules/platform/support/support.module';
 import { AdminReadOnly } from '@api/infrastructure/persistence/admin-readonly';
@@ -505,6 +506,7 @@ const workerProviders: Provider[] = [AdminInvitationEmailHandler];
           AdminContentController,
           AdminHelpSearchesController,
           AdminSupportRequestsController,
+          AdminDataSubjectRequestsController,
           AdminTaxonomyController,
           AdminMigrationRunsController,
           AdminRulesController,

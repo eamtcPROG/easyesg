@@ -20,6 +20,7 @@ import { connectAs } from './support/database';
  * from the database's own month, in UTC as the partitions are bounded, so the suite holds on whatever day it runs.
  */
 const STEP: Readonly<Record<string, 'month' | 'year'>> = {
+  'audit.data_subject_request': 'month',
   'audit.metering_event': 'month',
   'audit.monitor_report_opening': 'year',
   'audit.support_access_log': 'year',
@@ -231,17 +232,24 @@ describe('the partitions’ upkeep (task 262)', () => {
     });
   });
 
-  it('cuts a partition whose rows are all past 24 months, keeping the next and every store with no retention', async () => {
+  it('cuts a partition whose rows are all past its store’s retention, keeping the next and every store with none', async () => {
     await rolledBack(async (runner) => {
       const expired = `${THIS_MONTH} - interval '25 months'`;
       const kept = `${THIS_MONTH} - interval '24 months'`;
+      // A data-subject request's record is kept six years (task 196): the month ending six years before now is cut.
+      const sixYearsExpired = `${THIS_MONTH} - interval '73 months'`;
+      const sixYearsKept = `${THIS_MONTH} - interval '72 months'`;
       const cut = [
         await makePartition(runner, { store: 'audit.metering_event', from: expired, step: 'month' }),
         await makePartition(runner, { store: 'audit.system_audit_log', from: expired, step: 'month' }),
+        await makePartition(runner, { store: 'audit.data_subject_request', from: sixYearsExpired, step: 'month' }),
       ];
       const left = [
         await makePartition(runner, { store: 'audit.metering_event', from: kept, step: 'month' }),
         await makePartition(runner, { store: 'audit.system_audit_log', from: kept, step: 'month' }),
+        await makePartition(runner, { store: 'audit.data_subject_request', from: sixYearsKept, step: 'month' }),
+        // Past the log's and the stream's 24 months, and this store's own six years away.
+        await makePartition(runner, { store: 'audit.data_subject_request', from: expired, step: 'month' }),
         await makePartition(runner, { store: 'core.field_change', from: `'2001-01-01'::timestamptz`, step: 'year' }),
         await makePartition(runner, {
           store: 'audit.support_access_log',

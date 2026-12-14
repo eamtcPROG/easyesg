@@ -213,6 +213,8 @@ const APPEND_ONLY_TABLES = [
   'audit.metering_event',
   // Each opening of a client's report by a monitor's officer (task 246.1): the client's record of who looked.
   'audit.monitor_report_opening',
+  // What a data subject's request disclosed, erased and kept (task 196): six years, naming no person.
+  'audit.data_subject_request',
 ];
 
 /** Named, with the reason, so task 15 did not have to rediscover why these are exempt. */

@@ -23,6 +23,7 @@ import { SUPPORT_TICKETS } from '@api/contracts/support-tickets.port';
 import { HmacAttachmentLinks } from '@api/infrastructure/adapters/attachment-link/hmac-attachment-links';
 import { MalwareScannerModule } from '@api/infrastructure/adapters/malware-scanner/malware-scanner.module';
 import { ObjectStorageModule } from '@api/infrastructure/adapters/object-storage/object-storage.module';
+import { DataSubjectRequestStoreRepository } from '@api/infrastructure/persistence/platform/data-subject-request-store.repository';
 import { SupportAccessGrantsRepository } from '@api/infrastructure/persistence/platform/support-access-grants.repository';
 import { SupportRequestStoreRepository } from '@api/infrastructure/persistence/platform/support-request-store.repository';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
@@ -36,9 +37,14 @@ import { AccountSupportRequestsController } from './controllers/account-support-
 import { SupportChannelController } from './controllers/support-channel.controller';
 import { SupportRequestsController } from './controllers/support-requests.controller';
 import { ATTACHMENT_LINKS, type AttachmentLinks } from './interfaces/attachment-links.interface';
+import {
+  DATA_SUBJECT_REQUEST_STORE,
+  type DataSubjectRequestStore,
+} from './interfaces/data-subject-request-store.interface';
 import { SUPPORT_CHANNEL_READER, type SupportChannelReader } from './interfaces/support-channel-reader.interface';
 import { SUPPORT_REQUEST_STORE, type SupportRequestStore } from './interfaces/support-request-store.interface';
 import { AccountSupportRequestsService } from './services/account-support-requests.service';
+import { DataSubjectRequestConsoleService } from './services/data-subject-request-console.service';
 import { MedianReplyService } from './services/median-reply.service';
 import { PlatformStatusService } from './services/platform-status.service';
 import { SupportAttachmentService } from './services/support-attachment.service';
@@ -48,8 +54,10 @@ import { SupportRequestService } from './services/support-request.service';
 import { SupportTicketsService } from './services/support-tickets.service';
 import { ListAccountSupportRequests } from './use-cases/list-account-support-requests.use-case';
 import { ListConsoleSupportRequests } from './use-cases/list-console-support-requests.use-case';
+import { ListDataSubjectRequests } from './use-cases/list-data-subject-requests.use-case';
 import { MarkSupportRequest } from './use-cases/mark-support-request.use-case';
 import { PurgeSupportRequests } from './use-cases/purge-support-requests.use-case';
+import { RecordDataSubjectRequest } from './use-cases/record-data-subject-request.use-case';
 import { ReadMedianReply } from './use-cases/read-median-reply.use-case';
 import { ReadSupportAttachment } from './use-cases/read-support-attachment.use-case';
 import { ScanSupportAttachments } from './use-cases/scan-support-attachments.use-case';
@@ -74,6 +82,11 @@ import { SubmitSupportRequest } from './use-cases/submit-support-request.use-cas
  * **A request's status** (task 239; §12.5.6's task-239 row): the request tier lists a member's earlier requests, serves
  * the median reply time with the channel, and lends A-22's list and mark to the admin realm through
  * `SupportRequestConsoleService`, as `platform/content` lends A-23's.
+ *
+ * **The record of a data-subject request** (task 196; §12.5.6's task-196 row): here because such a request arrives by this
+ * module's channel and the record reads its ticket. The request tier writes and lists it for the admin realm through
+ * `DataSubjectRequestConsoleService`; the worker cuts it at six years with the other append-only stores, so this
+ * module's worker half holds nothing of it.
  */
 const { mode } = configuration();
 
@@ -165,6 +178,19 @@ const httpProviders: Provider[] = [
     inject: [SUPPORT_REQUEST_STORE],
     useFactory: (store: SupportRequestStore) => new ReadMedianReply(store),
   },
+  // Task 196: A-22's second view, the record of data-subject requests.
+  DataSubjectRequestConsoleService,
+  { provide: DATA_SUBJECT_REQUEST_STORE, useClass: DataSubjectRequestStoreRepository },
+  {
+    provide: ListDataSubjectRequests,
+    inject: [DATA_SUBJECT_REQUEST_STORE],
+    useFactory: (store: DataSubjectRequestStore) => new ListDataSubjectRequests(store),
+  },
+  {
+    provide: RecordDataSubjectRequest,
+    inject: [DATA_SUBJECT_REQUEST_STORE, CLOCK],
+    useFactory: (store: DataSubjectRequestStore, now: Clock) => new RecordDataSubjectRequest(store, now),
+  },
   {
     provide: ReadSupportAttachment,
     inject: [ATTACHMENT_LINKS, CLOCK, SUPPORT_REQUEST_STORE, OBJECT_READER],
@@ -214,7 +240,8 @@ const workerProviders: Provider[] = [
           PlatformStatusController,
         ],
   providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,
-  // Task 239: A-22's service, for the admin realm's controller.
-  exports: mode === APP_MODE.WORKER ? [] : [SUPPORT_TICKETS, SupportRequestConsoleService],
+  // A-22's two services, for the admin realm's controllers (tasks 239, 196).
+  exports:
+    mode === APP_MODE.WORKER ? [] : [SUPPORT_TICKETS, SupportRequestConsoleService, DataSubjectRequestConsoleService],
 })
 export class SupportModule {}

@@ -9791,7 +9791,8 @@
                 "admin.help_search.chip_chosen",
                 "admin.help_search.chip_removed",
                 "admin.platform_status.published",
-                "admin.support_request.marked"
+                "admin.support_request.marked",
+                "admin.data_subject_request.recorded"
               ],
               "type": "string"
             }
@@ -12084,6 +12085,152 @@
           }
         },
         "summary": "Mark a request to support open, answered or closed",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/data-subject-requests": {
+      "get": {
+        "description": "Every record kept — six years — newest written first: the ticket it came in, what was asked for, when it arrived, when it was carried out and whether that was late, what it was carried out on and what was kept. A corrected record stays, marked by when it was replaced. No person is named.",
+        "operationId": "AdminDataSubjectRequestsController_list",
+        "parameters": [
+          {
+            "name": "onpage",
+            "required": false,
+            "in": "query",
+            "description": "Records per page, 25 unless given, at most 200. `-1` is refused.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "1-based.",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page, and `total`, every record kept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/DataSubjectRequestDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "The record of data-subject requests",
+        "tags": [
+          "platform"
+        ]
+      },
+      "post": {
+        "description": "One record stands per ticket and kind. The day the request arrived is read from its ticket, or, on a correction that keeps its ticket, from the record it corrects. Nothing recorded is ever changed or deleted before its six years: a correction is a new record. Recorded in the system audit log.",
+        "operationId": "AdminDataSubjectRequestsController_record",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordDataSubjectRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The record as written.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/DataSubjectRequestDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A field is missing or unknown; the day carried out is before the ticket was sent or after today in Chișinău; or the categories do not fit the kind — none acted on, one kept where nothing is erased, none kept on an erasure, or one in both lists (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No record kept has the id `corrects` names (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "A record of this kind already stands for the ticket; the record to correct was already corrected; or the correction changes nothing (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "The reference names no support request on record (problem type ticket-reference-unknown).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Record a data-subject request once carried out, or correct a record",
         "tags": [
           "platform"
         ]
@@ -22370,7 +22517,8 @@
                 "rules.manage",
                 "metrics.read",
                 "platform_status.publish",
-                "support_requests.manage"
+                "support_requests.manage",
+                "data_subject_requests.manage"
               ]
             }
           }
@@ -22445,7 +22593,8 @@
                 "rules.manage",
                 "metrics.read",
                 "platform_status.publish",
-                "support_requests.manage"
+                "support_requests.manage",
+                "data_subject_requests.manage"
               ]
             }
           },
@@ -22966,7 +23115,8 @@
               "admin.help_search.chip_chosen",
               "admin.help_search.chip_removed",
               "admin.platform_status.published",
-              "admin.support_request.marked"
+              "admin.support_request.marked",
+              "admin.data_subject_request.recorded"
             ],
             "description": "What happened."
           },
@@ -25007,6 +25157,248 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "CorrectedDataSubjectRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reference": {
+            "type": "string",
+            "example": "SR-000196",
+            "description": "The ticket that record names."
+          },
+          "recordedAt": {
+            "type": "integer",
+            "description": "Unix epoch milliseconds when that record was written."
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "recordedAt"
+        ]
+      },
+      "DataSubjectRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The record’s id, which a correction names."
+          },
+          "reference": {
+            "type": "string",
+            "example": "SR-000196",
+            "description": "The ticket the request came in."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "access",
+              "rectification",
+              "erasure",
+              "portability"
+            ],
+            "description": "What was asked for."
+          },
+          "receivedOn": {
+            "description": "The day the ticket was sent, copied from it.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "dueOn": {
+            "description": "The last day to carry it out in time: the thirtieth after it arrived.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "fulfilledOn": {
+            "description": "The day it was carried out.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LegalDateDto"
+              }
+            ]
+          },
+          "late": {
+            "type": "boolean",
+            "description": "Whether it was carried out after `dueOn`."
+          },
+          "categories": {
+            "type": "array",
+            "description": "The categories disclosed, rectified, erased or exported, as the kind says.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "memberships",
+                "sessions",
+                "preferences",
+                "notifications",
+                "consents",
+                "support_requests",
+                "report_content",
+                "calculator_inputs",
+                "exports",
+                "change_history",
+                "access_records",
+                "system_audit",
+                "fiscal_records"
+              ]
+            }
+          },
+          "retained": {
+            "type": "array",
+            "description": "The categories an erasure kept; empty for any other kind.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "memberships",
+                "sessions",
+                "preferences",
+                "notifications",
+                "consents",
+                "support_requests",
+                "report_content",
+                "calculator_inputs",
+                "exports",
+                "change_history",
+                "access_records",
+                "system_audit",
+                "fiscal_records"
+              ]
+            }
+          },
+          "recordedAt": {
+            "type": "integer",
+            "description": "Unix epoch milliseconds when the record was written."
+          },
+          "corrects": {
+            "nullable": true,
+            "description": "The record this one corrects; null for none, and for one no longer kept.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CorrectedDataSubjectRequestDto"
+              }
+            ]
+          },
+          "replacedAt": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Unix epoch milliseconds when a later record corrected this one; null while it stands."
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "kind",
+          "receivedOn",
+          "dueOn",
+          "fulfilledOn",
+          "late",
+          "categories",
+          "retained",
+          "recordedAt",
+          "corrects",
+          "replacedAt"
+        ]
+      },
+      "RecordDataSubjectRequestDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "example": "SR-000196",
+            "description": "The ticket the request came in. Letters in either case."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "access",
+              "rectification",
+              "erasure",
+              "portability"
+            ],
+            "description": "What was asked for."
+          },
+          "fulfilledOn": {
+            "type": "string",
+            "example": "2026-12-14",
+            "description": "The day it was carried out, in Chișinău (ISO 8601 calendar date): not after today there, nor before the ticket was sent."
+          },
+          "categories": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "The categories disclosed, rectified, erased or exported — at least one, except on an erasure.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "memberships",
+                "sessions",
+                "preferences",
+                "notifications",
+                "consents",
+                "support_requests",
+                "report_content",
+                "calculator_inputs",
+                "exports",
+                "change_history",
+                "access_records",
+                "system_audit",
+                "fiscal_records"
+              ]
+            }
+          },
+          "retained": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "The categories an erasure kept — at least one, since its own ticket is always kept — and empty for any other kind.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "profile",
+                "memberships",
+                "sessions",
+                "preferences",
+                "notifications",
+                "consents",
+                "support_requests",
+                "report_content",
+                "calculator_inputs",
+                "exports",
+                "change_history",
+                "access_records",
+                "system_audit",
+                "fiscal_records"
+              ]
+            }
+          },
+          "corrects": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The record this one corrects; null to record a request for the first time."
+          }
+        },
+        "required": [
+          "reference",
+          "kind",
+          "fulfilledOn",
+          "categories",
+          "retained",
+          "corrects"
         ]
       },
       "RegisteredVersionResponseDto": {

@@ -127,3 +127,7 @@ const DAY_MS = 86_400_000;
  */
 export const calendarDaysBefore = (input: { readonly date: string; readonly days: number }): string =>
   new Date(new Date(`${input.date}T00:00:00Z`).getTime() - input.days * DAY_MS).toISOString().slice(0, 10);
+
+/** The calendar day `days` after a calendar day (task 196) — `calendarDaysBefore`'s arithmetic, the other way. */
+export const calendarDaysAfter = (input: { readonly date: string; readonly days: number }): string =>
+  calendarDaysBefore({ date: input.date, days: -input.days });

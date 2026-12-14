@@ -11,15 +11,19 @@ import { useCallback, useId, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
 import { SUPPORT_REQUESTS_QUERY_KEY, markSupportRequest } from '../../../queries/support-requests';
+import { DATA_REQUEST_SUBJECT } from '../../../tools/data-request-fields';
 import {
+  SUPPORT_VIEW,
   withSupportRequestsPage,
   withSupportRequestsPageSize,
   withSupportRequestsStatus,
+  withSupportView,
   type SupportRequestsSearch,
   type SupportRequestsView,
 } from '../../../tools/support-requests-search';
+import { DataRequestDialog } from '../../shared/data-request-dialog';
+import { SUPPORT_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 import { SupportRequestsList } from '../list/support-requests-list';
-import { SUPPORT_REQUESTS_MESSAGES } from '../shared/support-requests-messages';
 
 /** The filter's choices: every status, then each one alone. */
 const FILTERS: readonly (SupportRequestStatus | null)[] = [null, ...Object.values(SUPPORT_REQUEST_STATUS)];
@@ -27,9 +31,12 @@ const FILTERS: readonly (SupportRequestStatus | null)[] = [null, ...Object.value
 /**
  * A-22's board, ready (task 239; `design_spec.md` §5.2 A-22; `architecture.md` §12.5.6's task-239 row (5)): the heading,
  * the status filter held in the address — `packages/ui`'s segmented control since task 265 — the requests newest first,
- * and each row's marks. **A mark is the one write**, reaching the sender's S-34 at once; a mark the api refused says so
- * above the list and leaves after a while. The question itself is not here — it stays in support's mailbox, and the
- * reference is what finds it.
+ * and each row's marks. **A mark is the one write to a request**, reaching the sender's S-34 at once; a mark the api
+ * refused says so above the list and leaves after a while. The question itself is not here — it stays in support's
+ * mailbox, and the reference is what finds it.
+ *
+ * **A row's ⋯ records the data-subject request it brought** (task 196), once carried out: the form opens with the row's
+ * reference, and a record written opens the list that holds it.
  */
 export function SupportRequestsBoard({
   page,
@@ -49,6 +56,8 @@ export function SupportRequestsBoard({
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [shownFailure, dismissFailure] = useDismissible(failure);
+  // The reference being recorded — one value, the form open exactly while it holds one.
+  const [recording, setRecording] = useState<string | null>(null);
 
   const { mutate, isPending, variables } = useMutation({
     mutationFn: markSupportRequest,
@@ -106,10 +115,19 @@ export function SupportRequestsBoard({
         filtered={view.status !== null}
         marking={isPending ? (variables?.id ?? null) : null}
         onMark={mark}
+        onRecordData={setRecording}
         onPageChange={(next) => onSearchChange(withSupportRequestsPage(search, next))}
         onPageSizeChange={changePageSize}
         onShowEvery={showEvery}
       />
+
+      {recording === null ? null : (
+        <DataRequestDialog
+          subject={{ kind: DATA_REQUEST_SUBJECT.TICKET, reference: recording }}
+          onClose={() => setRecording(null)}
+          onRecorded={() => onSearchChange(withSupportView(search, SUPPORT_VIEW.DATA))}
+        />
+      )}
     </section>
   );
 }

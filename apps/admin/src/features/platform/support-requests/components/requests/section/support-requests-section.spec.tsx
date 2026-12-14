@@ -14,14 +14,29 @@ import { SupportRequestsSection } from './support-requests-section';
  * A-22's section over a mocked wire (task 239; `architecture.md` §12.5.6's task-239 row (5)). Under test is what a gate
  * cannot see: each request's reference, first line, sender and status word in the api's order; every status but the one
  * a request stands at offered as a mark, naming the request; the mark sent with the request's id; a refused mark said
- * above the list; the filter written to the address; and the api's 403 as the permission state.
+ * above the list; the filter written to the address; the api's 403 as the permission state; and since task 196 a row's
+ * ⋯ opening the data-request form on that row's reference, and the list that holds the record opened once it is written.
  */
-const mocks = vi.hoisted(() => ({ read: vi.fn(), mark: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), mark: vi.fn(), form: vi.fn() }));
 
 vi.mock('../../../queries/support-requests', () => ({
   SUPPORT_REQUESTS_QUERY_KEY: ['admin', 'support-requests'],
   supportRequestsQuery: () => ({ queryKey: ['admin', 'support-requests'], queryFn: mocks.read }),
   markSupportRequest: mocks.mark,
+}));
+
+// The form is proved in its own spec; here, what opens it and what a record written does.
+vi.mock('../../shared/data-request-dialog', () => ({
+  DataRequestDialog: (props: { subject: unknown; onRecorded: () => void }) => {
+    mocks.form(props.subject);
+    return (
+      <div role="dialog">
+        <button type="button" onClick={props.onRecorded}>
+          recorded
+        </button>
+      </div>
+    );
+  },
 }));
 
 const AT = Date.UTC(2026, 11, 1, 9, 30);
@@ -138,5 +153,15 @@ describe('A-22, support requests (task 239)', () => {
     });
     renderSection();
     expect(await screen.findByText(words.forbidden.title)).toBeTruthy();
+  });
+
+  it('records a row’s data-subject request from its menu, then opens the list that holds it', async () => {
+    const onSearchChange = renderSection({ status: 'open', page: 2, onpage: 50 });
+    await userEvent.click(await screen.findByRole('button', { name: 'Mai multe acțiuni pentru SR-000041' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: words.recordData }));
+
+    expect(mocks.form).toHaveBeenLastCalledWith({ kind: 'ticket', reference: 'SR-000041' });
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'recorded' }));
+    expect(onSearchChange).toHaveBeenCalledWith({ view: 'data', onpage: 50 });
   });
 });

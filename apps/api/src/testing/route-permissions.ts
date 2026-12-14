@@ -361,6 +361,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // Task 239: A-22, support's.
   'GET /admin/support-requests': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE),
   'POST /admin/support-requests/:requestId/status': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE),
+  // Task 196 — A-22's record of data-subject requests, support's as the channel they arrive by is.
+  'GET /admin/data-subject-requests': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
+  'POST /admin/data-subject-requests': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
   'POST /admin/help-searches/chips': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   'DELETE /admin/help-searches/chips/:chipId': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   // ── A-04 (tasks 67.21, 67.22, 67.6): versions, mappings, adoption, exposure and EFRAG's label diff.

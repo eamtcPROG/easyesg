@@ -51,7 +51,10 @@ export const ADMIN_PERMISSION = {
   METRICS_READ: 'metrics.read',
   /** A-24's platform status, which S-32 reports (task 233; §12.5.6's task-233 row (6)). */
   PLATFORM_STATUS_PUBLISH: 'platform_status.publish',
+  /** A-22's requests to support and their marks (task 239). */
   SUPPORT_REQUESTS_MANAGE: 'support_requests.manage',
+  /** A-22's record of data-subject requests, written and read (task 196; §12.5.6's task-196 row (1)). */
+  DATA_SUBJECT_REQUESTS_MANAGE: 'data_subject_requests.manage',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSION)[keyof typeof ADMIN_PERMISSION];
@@ -94,6 +97,8 @@ export const CONSOLE_ROLE_PERMISSIONS: Readonly<Record<ConsoleRole, readonly Adm
     ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST,
     // Task 239: support answers the requests it is sent, so it marks them on A-22 (§12.5.6's task-239 row (5)).
     ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE,
+    // Task 196: a data subject's request arrives by support's channel, and support records it once carried out.
+    ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE,
   ],
   [CONSOLE_ROLE.OPERATIONS]: [
     ADMIN_PERMISSION.IDENTITY_PROVIDERS_MANAGE,

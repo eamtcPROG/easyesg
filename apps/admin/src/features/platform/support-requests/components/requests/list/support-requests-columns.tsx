@@ -1,9 +1,9 @@
 import { marksFrom, type ConsoleSupportRequest, type SupportRequestStatus } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, StatusChip, type DataTableColumn } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, OverflowMenu, StatusChip, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { SUPPORT_REQUEST_STATUS_TONE } from '../../../tools/support-request-status';
-import { SUPPORT_REQUESTS_MESSAGES } from '../shared/support-requests-messages';
+import { SUPPORT_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 
 export const SUPPORT_REQUESTS_COLUMN = {
   REFERENCE: 'reference',
@@ -20,16 +20,20 @@ export type SupportRequestsColumn = (typeof SUPPORT_REQUESTS_COLUMN)[keyof typeo
  * A-22's columns (task 239): the reference a reply quotes, the request — its first line, and who sent it for which
  * organization — its topic, when it was sent, where it stands with when that last changed, and the marks it may take.
  * **Every other status is offered**, since any moves to any (the task-239 row (1)); while one row's mark is in flight,
- * its pressed button is busy and every other mark waits.
+ * its pressed button is busy and every other mark waits. **Recording a data-subject request is the row's ⋯** (task 196),
+ * apart from the marks, which every request takes: few requests are one, and any may be, since no topic says so.
  */
 export function useSupportRequestsColumns({
   marking,
   onMark,
+  onRecordData,
 }: {
   readonly marking: string | null;
   readonly onMark: (id: string, status: SupportRequestStatus) => void;
+  readonly onRecordData: (reference: string) => void;
 }): readonly DataTableColumn<ConsoleSupportRequest, SupportRequestsColumn>[] {
   const t = useTranslations(SUPPORT_REQUESTS_MESSAGES);
+  const tRow = useTranslations('chrome.rowActions');
   const format = useFormatter();
 
   return useMemo(
@@ -79,7 +83,7 @@ export function useSupportRequestsColumns({
         key: SUPPORT_REQUESTS_COLUMN.ACTION,
         header: t('columns.action'),
         cell: (request: ConsoleSupportRequest) => (
-          <span className="flex flex-wrap gap-[var(--space-2)]">
+          <span className="flex flex-wrap items-center gap-[var(--space-2)]">
             {marksFrom(request.status).map((status) => (
               <Button
                 key={status}
@@ -93,10 +97,14 @@ export function useSupportRequestsColumns({
                 {t(`marks.${status}.action`)}
               </Button>
             ))}
+            <OverflowMenu
+              label={tRow('more', { name: request.reference })}
+              items={[{ key: 'record', label: t('recordData'), onSelect: () => onRecordData(request.reference) }]}
+            />
           </span>
         ),
       },
     ],
-    [t, format, marking, onMark],
+    [t, tRow, format, marking, onMark, onRecordData],
   );
 }

@@ -3283,7 +3283,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   1. The reader states their question.
   2. The request reaches support.
 - **Postconditions:** A support request exists with a ticket reference, which UC-85 depends on; this use case has provided it since 30 Oct 2026 (task 77; FR-212).
-- **Business rules:** **The channel is a form posting to the API** (decided 30 Oct 2026, project owner, task 77.1; `architecture.md` §12.5.6's task-77 row): the request is recorded, given a reference the reader quotes, and delivered to the support address through the outbox; support replies from its own mailbox. Five requests in fifteen minutes per sender. **Amended 5 Oct 2026** (project owner, task 182, 182/123): a data-subject request (FR-207) reaches the platform through this use case, and its ticket reference starts the request's 30 days.
+- **Business rules:** **The channel is a form posting to the API** (decided 30 Oct 2026, project owner, task 77.1; `architecture.md` §12.5.6's task-77 row): the request is recorded, given a reference the reader quotes, and delivered to the support address through the outbox; support replies from its own mailbox. Five requests in fifteen minutes per sender. **Amended 5 Oct 2026** (project owner, task 182, 182/123): a data-subject request (FR-207) reaches the platform through this use case, and its ticket reference starts the request's 30 days. **Amended 14 Dec 2026** (project owner, task 196): once carried out, support records it on A-22 from its ticket — what was disclosed, corrected or erased, what was kept, and when.
 - **Related FRs:** FR-212
 - **Related UCs:** UC-85, UC-180, UC-181
 

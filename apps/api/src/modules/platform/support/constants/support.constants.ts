@@ -75,3 +75,6 @@ export const SUPPORT_MODULE_MAX_LENGTH = 3;
 
 /** The longest browser summary a request carries (task 236) — `Chrome 141 · Windows` is twenty; the table's `CHECK`. */
 export const SUPPORT_BROWSER_MAX_LENGTH = 120;
+
+/** The days a data subject's request may take, from the day its ticket was sent (NFR-28; task 196, §12.5.6's task-196 row (4)). */
+export const DATA_SUBJECT_REQUEST_RESPONSE_DAYS = 30;

@@ -164,6 +164,12 @@ export const AUDIT_ACTION = {
    * and S-34's median reply time is measured to (task 239; §12.5.6's task-239 row (1)). The target is the request.
    */
   ADMIN_SUPPORT_REQUEST_MARKED: 'admin.support_request.marked',
+
+  /**
+   * A-22's record of a data-subject request, written or corrected (task 196). The target is the record's id — who wrote
+   * it is this row's to say, and the record itself names no one.
+   */
+  ADMIN_DATA_SUBJECT_REQUEST_RECORDED: 'admin.data_subject_request.recorded',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];

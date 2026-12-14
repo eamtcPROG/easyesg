@@ -1,12 +1,12 @@
 import { SKELETON_SHAPE, Skeleton } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
-import { SUPPORT_REQUESTS_MESSAGES } from '../shared/support-requests-messages';
+import type { SupportViewMessages } from './support-requests-messages';
 
 const PLACEHOLDER_ROWS = 6;
 
-/** A-22's *loading — initial* (task 239), announced once. */
-export function SupportRequestsLoading() {
-  const t = useTranslations(SUPPORT_REQUESTS_MESSAGES);
+/** A view's *loading — initial* (tasks 239, 196), announced once, in its own words. */
+export function SupportViewLoading({ messages }: { readonly messages: SupportViewMessages }) {
+  const t = useTranslations(messages);
   return (
     <div className="flex flex-col gap-[var(--space-4)]" aria-busy="true">
       <p role="status" className="sr-only">

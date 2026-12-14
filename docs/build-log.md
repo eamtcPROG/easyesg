@@ -40321,3 +40321,75 @@ no DTO or controller change required; and `pnpm e2e:web --project identity --pro
 36 of them sharing one digest, which `apps/web/CLAUDE.md` says is not a finding. Skipped, by the close table: nothing it
 names. `vercel-react-best-practices` was not opened: no `.tsx` changed, and the one hook that did reads a second
 namespace and builds the same records it built.
+
+## The record of a data-subject request · 2026-12-14
+
+Task 196, which task 262 had given a store of its own after finding the 24-month system audit log could not keep a
+six-year row. **Four questions before any code, in one batch, each answered by the project owner with the recommended
+option**, all written into `architecture.md` §12.5.6's new task-196 row with what was declined, and into FR-207, FR-81,
+UC-182, `actors.md`, §12.5.7 and A-22's specification:
+
+- **Where the console shows it** — a second view on A-22, support's, opened from the request's own row (row (1)), so the
+  task's scope grew from `api` to the console, the contracts and the two catalogues.
+- **A mistake** — a new row that names the one it corrects, both readable (row (2)), rather than final once recorded.
+- **What is listed** — the categories acted on *and* those kept, from one closed set of fourteen, with no free text
+  (row (3)).
+- **The thirty days** — the arrival day, copied from the ticket by the server and never typed (row (4)), so the row
+  proves NFR-28's deadline by itself once the ticket is purged at 24 months.
+
+**The shape.** `audit.data_subject_request` is the sixth store on `audit.partition_plan()` and the first with a retention
+other than 24 months or none: monthly partitions, sealed by `audit.enforce_append_only`, cut at six years by the worker's
+existing night, which needed no change. Its `CHECK`s hold the vocabularies, the lists' rules and the dates' order;
+**one standing record per ticket and kind, and one correction per record, are the writer's**, under one transaction-scoped
+advisory lock, since a unique index on a partitioned table must include `recorded_at`. It carries no organization and no
+row security, names neither who asked nor who recorded it, and leaves the operator to the system audit log.
+A-22 holds the two lists behind a segmented pair kept in the address, and one form records or corrects.
+
+**Two consequences worth knowing.** A correction keeping its ticket copies the arrival from the record it corrects, so it
+can still be made after the ticket is gone; one naming another ticket cannot. And **an erasure always names something
+kept**, because its own ticket outlives the account by design — the form says so at the set rather than refusing without
+a reason.
+
+**Met in the work.** A record written leaves the form's opener gone — its list left behind, or its row replaced — and
+`Dialog` then hands focus to nothing (`useReturnFocus` focuses an opener only while it is in the document). So the form
+sends focus to the page's content in that one case, through the same `onCloseAutoFocus` S-08's sheet uses, and back to
+its opener otherwise (UX-113). And the console had never formatted a `LegalDate`: `tools/legal-day.ts` prints noon of the
+day in the console's zone, since a day read as a UTC midnight prints as the one before in any zone behind it.
+
+**Searched for the shape**: every place that lists the stores the night keeps — the plan,
+`schema-invariants.e2e-spec.ts`, `partition-upkeep.e2e-spec.ts`, `architecture.md` §7's partitioning and audit-surface
+text and `apps/api/CLAUDE.md` — each naming the sixth; every `Dialog` in the console closed by its own success; and
+every calendar day the console shows. **The last two each found one more, recorded and not changed here**, neither being
+this task's: A-04's *start a run* dialogue navigates to the run's page and leaves focus on the document, and A-04's and
+A-05's windows print their days as the wire's bare `2027-01-01` rather than through a named format (NFR-26).
+
+**Read against the skills**: `nestjs-best-practices` — `di-use-interfaces-tokens` (the store is a symbol beside its
+interface), `db-use-transactions` (the check and the append are one transaction under the lock),
+`security-validate-all-input` (both lists are closed, so nothing personal can be typed), `api-use-dto-serialization`;
+`error-throw-http-exceptions` declined, as always. `nestjs-feature` and `nestjs-data` — *map constraint violations, don't
+pre-check* declined for the partition-key reason above, which is what the lock is for, and *page with a cursor* declined
+for §6.8's pages. `one-idea-per-file` and `one-kind-per-folder` — A-22's message namespaces and its three read states moved
+up to `components/shared/` the day a second list read them, taking the namespace rather than being copied.
+`vercel-react-best-practices` — the columns are memoised and their callbacks stable, only the list shown is read, and the
+form subscribes to three fields rather than to the whole form.
+
+**The full api run found what this task's own runs could not**: its purge case deleted a ticket by itself, leaving that
+ticket's two mails in the outbox, where only `outbox.e2e-spec.ts` looks — twelve of its cases failed. One helper deletes a
+ticket with its mails now, in the case and in the cleanup. The suites that send a request and then delete it were read
+for the same shape; none deletes one outside its cleanup.
+
+**Measured to bite**: with the advisory lock's line removed, the e2e case where two writers record one ticket and kind at
+once fails, and only that one.
+
+
+**Verified**, by the close table's `apps/api` row with `pnpm e2e:worker` for the plan the worker's night reads,
+`pnpm openapi:check` for the controller and `pnpm migrations:check` for the migration, the `packages/*` row's dependents
+and `apps/admin`'s row — one at a time, the dev servers stopped: the api's unit suite (483 suites, 3,811 tests) and
+typecheck; `pnpm migrations:check`, both stacks, 89 invariant cases; `pnpm openapi:check`; `pnpm e2e` (117 files, 3,254
+tests, red once as above and whole on the next run, nothing printed an unhandled rejection or a dependency warning);
+`pnpm e2e:worker` (36 cases); `@easyesg/i18n`'s suite (11 files, 186 tests) and typecheck; `@easyesg/contracts`'
+typecheck, which holds both vocabularies to the generated types; `@easyesg/admin`'s suite (74 files, 563 tests) and
+typecheck; `@easyesg/web`'s (305 files, 2,721 tests) and typecheck; `pnpm routes:check`; `pnpm boundaries`; `pnpm lint`;
+`pnpm docs:check`; and `pnpm e2e:web --project identity --project expansion --project admin`, 463 journeys over its two
+passes against the built bundles, the new one recording an erasure and correcting it with both the form and the list
+scanned, the server's only `⨯` lines the abandoned-stream message. Skipped, by the close table: nothing it names.

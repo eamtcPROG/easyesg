@@ -2,7 +2,7 @@ import type { ConsoleSupportRequest, SupportRequestStatus } from '@easyesg/contr
 import { BUTTON_VARIANT, Button, EmptyState, SORT_DIRECTION, type IndexPage } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import { IndexView } from '~/shared/index-view';
-import { SUPPORT_REQUESTS_MESSAGES } from '../shared/support-requests-messages';
+import { SUPPORT_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 import { SUPPORT_REQUESTS_COLUMN, useSupportRequestsColumns } from './support-requests-columns';
 
 /** The list has one order — newest first — and no control to change it. */
@@ -21,6 +21,7 @@ export function SupportRequestsList({
   filtered,
   marking,
   onMark,
+  onRecordData,
   onPageChange,
   onPageSizeChange,
   onShowEvery,
@@ -30,12 +31,14 @@ export function SupportRequestsList({
   /** The request whose mark is in flight, or `null`. */
   readonly marking: string | null;
   readonly onMark: (id: string, status: SupportRequestStatus) => void;
+  /** Records the data-subject request this reference brought. */
+  readonly onRecordData: (reference: string) => void;
   readonly onPageChange: (page: number) => void;
   readonly onPageSizeChange: (pageSize: number) => void;
   readonly onShowEvery: () => void;
 }) {
   const t = useTranslations(SUPPORT_REQUESTS_MESSAGES);
-  const columns = useSupportRequestsColumns({ marking, onMark });
+  const columns = useSupportRequestsColumns({ marking, onMark, onRecordData });
 
   return (
     <IndexView
