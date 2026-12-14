@@ -1,5 +1,6 @@
-import { RELATIONSHIP_STATE, type MonitorRelationship } from '@easyesg/contracts';
+import { RELATIONSHIP_STATE, type AccountMembership, type MonitorRelationship } from '@easyesg/contracts';
 import type { IndexPage } from '@easyesg/ui';
+import { administersMonitor } from '@/lib/membership';
 
 /**
  * S-44's read model beyond the view (task 245.3; UC-219, UC-220; `design_spec.md` S-44). The facet, the search and the
@@ -31,9 +32,9 @@ export type MonitorEnding = (typeof MONITOR_ENDING)[keyof typeof MONITOR_ENDING]
  */
 export const monitorEnding = (input: {
   readonly entry: MonitorRelationship;
-  readonly administrator: boolean;
+  readonly membership: AccountMembership | null;
 }): MonitorEnding | null => {
-  if (!input.administrator) return null;
+  if (!administersMonitor(input.membership)) return null;
   if (input.entry.state === RELATIONSHIP_STATE.ACTIVE) return MONITOR_ENDING.END;
   if (input.entry.state === RELATIONSHIP_STATE.PENDING) return MONITOR_ENDING.WITHDRAW;
   return null;

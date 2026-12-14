@@ -1,6 +1,7 @@
 import type { Invitation } from '@easyesg/contracts';
 import { readOutstandingInvitations } from '@/server/data/invitations';
-import { mayAdminister, readActiveMembership } from '@/server/data/memberships';
+import { mayAdminister } from '@/lib/membership';
+import { readActiveMembership } from '@/server/data/memberships';
 import { readOverviewRows } from '@/server/data/overview';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';

@@ -1,5 +1,5 @@
-import { MONITOR_FIGURES_MESSAGES } from '@/features/monitor/figures/components/monitor-figures-messages';
-import { MonitorFiguresSection } from '@/features/monitor/figures/components/monitor-figures-section';
+import { MONITOR_FIGURES_MESSAGES } from '@/features/monitor/figures/components/shared/monitor-figures-messages';
+import { MonitorFiguresSection } from '@/features/monitor/figures/components/section/monitor-figures-section';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**

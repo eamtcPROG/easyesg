@@ -1,4 +1,5 @@
-import { organizationTypeOf, readsThroughMonitor, mayAdminister, readActiveMembership } from '@/server/data/memberships';
+import { mayAdminister, organizationTypeOf, readsThroughMonitor } from '@/lib/membership';
+import { readActiveMembership } from '@/server/data/memberships';
 import { WorkspaceNavigation } from './workspace-navigation';
 import { workspaceSectionsFor } from './workspace-sections';
 

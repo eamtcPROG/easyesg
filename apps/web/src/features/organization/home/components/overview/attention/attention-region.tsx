@@ -1,7 +1,7 @@
 import { EmptyState } from '@easyesg/ui';
 import type { AccountMembership, Invitation } from '@easyesg/contracts';
 import { getTranslations } from 'next-intl/server';
-import { mayWrite } from '@/server/data/memberships';
+import { mayWrite } from '@/lib/membership';
 import { ATTENTION_ITEM_KIND, attentionItems } from '../../../tools/attention';
 import type { OverviewRow } from '../../../tools/overview';
 import { OverviewRegion } from '../shared/overview-region';

@@ -1,5 +1,5 @@
-import { AddClientSection } from '@/features/monitor/add/components/add-client-section';
-import { ADD_CLIENT_MESSAGES } from '@/features/monitor/add/components/add-client-messages';
+import { AddClientSection } from '@/features/monitor/add/components/section/add-client-section';
+import { ADD_CLIENT_MESSAGES } from '@/features/monitor/add/components/shared/add-client-messages';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**

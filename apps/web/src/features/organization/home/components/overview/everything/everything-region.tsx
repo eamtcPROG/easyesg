@@ -3,7 +3,7 @@ import type { AccountMembership } from '@easyesg/contracts';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { mayWrite } from '@/server/data/memberships';
+import { mayWrite } from '@/lib/membership';
 import { everythingRows, type OverviewRow } from '../../../tools/overview';
 import { OverviewRegion } from '../shared/overview-region';
 import { OVERVIEW_MESSAGES } from '../shared/overview-messages';

@@ -1,4 +1,4 @@
-import { MonitorRosterSection } from '@/features/monitor/roster/components/monitor-roster-section';
+import { MonitorRosterSection } from '@/features/monitor/roster/components/section/monitor-roster-section';
 import { MONITOR_ROSTER_MESSAGES } from '@/features/monitor/shared/monitor-roster-messages';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 

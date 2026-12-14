@@ -1,7 +1,8 @@
 import { getLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { isFirm, isMonitor, readActiveMembership, readsThroughMonitor } from '@/server/data/memberships';
+import { isFirm, isMonitor, readsThroughMonitor } from '@/lib/membership';
+import { readActiveMembership } from '@/server/data/memberships';
 
 /**
  * An organization that holds no reports lands on its *Clients* entry, never on S-05's overview, which is of reporting

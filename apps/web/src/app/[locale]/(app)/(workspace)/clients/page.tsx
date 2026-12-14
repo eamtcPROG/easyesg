@@ -1,4 +1,4 @@
-import { RosterSection } from '@/features/advisor/roster/components/roster-section';
+import { RosterSection } from '@/features/advisor/roster/components/section/roster-section';
 import { ROSTER_MESSAGES } from '@/features/advisor/shared/roster-messages';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 

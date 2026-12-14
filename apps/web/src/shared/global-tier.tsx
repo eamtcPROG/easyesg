@@ -4,7 +4,8 @@ import { NotificationsPanel } from '@/features/notifications/panel/components/se
 import { OrganizationCorner } from '@/features/organization/switcher/components/organization-corner';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { organizationTypeOf, readsThroughMonitor, mayAdminister, readMemberships } from '@/server/data/memberships';
+import { mayAdminister, organizationTypeOf, readsThroughMonitor } from '@/lib/membership';
+import { readMemberships } from '@/server/data/memberships';
 import { readSession } from '@/server/session/session';
 import { AccountCorner } from './account-corner';
 import { WorkspaceDrawer } from './workspace-drawer';

@@ -1,5 +1,5 @@
-import { BoardSection } from '@/features/advisor/board/components/board-section';
-import { BOARD_MESSAGES } from '@/features/advisor/board/components/board-messages';
+import { BoardSection } from '@/features/advisor/board/components/section/board-section';
+import { BOARD_MESSAGES } from '@/features/advisor/board/components/shared/board-messages';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**

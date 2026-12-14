@@ -1,6 +1,7 @@
 import 'server-only';
 import type { ReactNode } from 'react';
-import { mayReadReportRecord, readActiveMembership } from '@/server/data/memberships';
+import { mayReadReportRecord } from '@/lib/membership';
+import { readActiveMembership } from '@/server/data/memberships';
 import { readSession } from '@/server/session/session';
 import { HistoryProvider } from './history-context';
 

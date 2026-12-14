@@ -40590,3 +40590,74 @@ refusal's description spelled a third time in the controller, which is a constan
 bundles, the new one waiting for the confirmation, reading the downloaded file back, finding one record and making the
 file a second time without another, the dialogue scanned, the server's only `⨯` lines the abandoned-stream message. Skipped, by the close table: `pnpm migrations:check`, with no migration, and `pnpm e2e:worker`, with
 no handler or worker provider touched. The three review agents run at the Stage's end, which this row does not bring.
+
+## The monitor and advisor screens cut to the folder skills · 2026-12-14
+
+Task 269, appended at Stage 6's close by its convention review: the five monitor screens' `components/` (S-44 … S-48)
+were flat folders whose sections drew their *not a monitor* and *unreachable* arms inline, the advisor's three (S-40 …
+S-42) the same, and two sections handed their parts a boolean made from the membership. **Nothing a reader sees changes**;
+no open question was met, and no §12.5.6 row is owed.
+
+**What each screen looks like now.** `components/` holds `section/`, `heading/`, the region that carries the rows
+(`list/`, `table/` or `form/`), whatever else the section's `return` reaches (`counts/`, `totals/`, `columns/`,
+`reminder/`, `dialogs/`), `states/` and `shared/`. A section is now its reads and one choice of arm: no string, no
+`Callout`, no translator. The refusal, the failed read and the empty states are a file each, named for the screen and the
+state.
+
+**The membership is handed on whole.** S-44's section passed `administrator` to its list and toolbar, and the row action
+passed a literal `true` to the predicate that decides its ending. Each now takes the membership and asks. That needed the
+predicates where a Client Component may read them: they sat in `server/data/memberships.ts`, under its `server-only`, and
+are `lib/membership.ts` now, the reads staying behind. `administersMonitor` is new — *a monitor's, and its
+Administrator's*, the pair S-44's section had spelled out. Every reader of either half was repointed; nothing re-exports
+the old address, since a second one is how the next caller finds the `server-only` copy again.
+
+**S-41 reads the roster in the one arm that draws it.** It kept a boolean, *a firm's Administrator*, to decide whether
+to read `GET /advisor/roster` and then asked the same two questions again to choose the arm. The read is in the form's arm
+now: the same request for the same reader, and nothing to keep in step.
+
+**Decided on the way.**
+
+- **The stylesheets are in `shared/`, not `styles/`.** The skill allows either and S-05 has a `styles/` leaf; the row's
+  own result says *the messages and styles in `shared/`*, and `help/contact/` already does it.
+- **The empty states moved too**, though S-16's `AccessList` keeps its own inline. They are the same kind of thing as the
+  refusals, and S-44's and S-46's lists each held two *first use* states chosen by who is reading.
+- **The monitor screens' loading state still draws the title alone**, where the advisor's draws the lede as well. Making
+  them alike would change what is seen, so only the advisor's share `heading/` with their section. S-44's loading docblock
+  said its lede was the Administrator's; it draws none, and says so now.
+- **Declined: cutting the column definitions and the two forms.** `file-one-idea` counts ideas and not lines: each is one
+  component, its columns or its fields being what it is.
+
+**One conversion came out of a component.** S-48's totals built their lines inside a `useMemo`, from two arrays matched
+by position. It is `totalLines` in `tools/combined-figures.ts` with a case of its own
+(`pure-logic-leaves-the-component`).
+
+**Searched for the shape**, over every `components/` in `apps/web`: flat folders remain in `features/reports` (S-06),
+`periods` (S-14) and `report-migration` (S-49); arms drawn inline in their sections and in S-13's two, S-15's and S-16's;
+and a boolean made from a read handed down at S-05, S-06, S-14, the wizard's bar and validation panel and the support
+banner. None is this row's, so they are **task 280**, appended to Stage 7. The small `identity/` and `notifications/`
+folders are flat by task 134's decision or hold only a few files that one parent reads, and are left out of it.
+
+**Paths a move can break, and what saw each**: imports, by the compiler, which found the one importer the script had
+missed, `report-preview.ts` reaching the predicates by a relative path; the one `vi.mock` string, rewritten with the
+imports and proven by its spec running; `tools/`, `e2e/`, the boundary config and ESLint's, searched, none naming a moved
+file; and the message keys, which no compiler reads — each literal key these two features ask for, looked up in the three
+catalogues.
+
+**Read against the skills**: both folder skills in full, rule by rule over the diff — `shared-admission-test` is why each
+messages file and panel hook now names its readers. `vercel-react-best-practices`: the monitor and advisor lists keep
+their memoized columns, and S-44's gained the membership in its dependencies, one object per render of the section.
+
+**Measured to bite**: `administersMonitor` with either half removed, the ending offered to an officer, the totals read
+from one column for all, and the member dropped from a figure's name, each failing a spec.
+
+**Verified**, by the close table's `apps/web` row, one suite at a time with the dev servers stopped: `pnpm --filter
+@easyesg/web typecheck`; `pnpm lint`; `@easyesg/web`'s unit suite (306 files, 2,775 tests, `folder-shape.spec.ts` among
+them); `pnpm boundaries` and `pnpm boundaries:prove`, since predicates left the server tier; `pnpm docs:check`, red once
+on the count of client modules, which the empty states raised from 339 to 355; and `pnpm e2e:web --project identity
+--project expansion`, 423 journeys over its two passes, the server's only `⨯` lines the abandoned-stream message.
+**And once by hand**, because no journey opens S-42 or any of the *not yours* arms: a throwaway spec against the same
+built bundle read all eight screens as a company's member, S-40 and S-42 as a firm's Administrator and the firm's three
+as its staff, S-46 … S-48 as a monitor's Administrator and S-44 and S-45 as its officer — each heading, each refusal and
+each first use in its own words — and was deleted. Not driven: the *unreachable* arms, S-42's entitlement arm and its two notes, which are moved markup whose
+keys were looked up and whose props the compiler holds. Skipped, by the close table: every api suite, nothing outside
+`apps/web` and the docs having changed. The three review agents run at the Stage's end, which this row does not bring.

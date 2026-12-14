@@ -1,5 +1,5 @@
-import { RequestAccessSection } from '@/features/advisor/request/components/request-access-section';
-import { REQUEST_ACCESS_MESSAGES } from '@/features/advisor/request/components/request-access-messages';
+import { RequestAccessSection } from '@/features/advisor/request/components/section/request-access-section';
+import { REQUEST_ACCESS_MESSAGES } from '@/features/advisor/request/components/shared/request-access-messages';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**

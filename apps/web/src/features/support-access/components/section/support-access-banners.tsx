@@ -1,5 +1,6 @@
 import { getNow } from 'next-intl/server';
-import { mayAdminister, readActiveMembership, readsThroughMonitor } from '@/server/data/memberships';
+import { mayAdminister, readsThroughMonitor } from '@/lib/membership';
+import { readActiveMembership } from '@/server/data/memberships';
 import { readSupportAccess } from '@/server/data/support-access';
 import { ActiveBanner } from '../active/section/active-banner';
 import { AwaitingBanner } from '../awaiting/section/awaiting-banner';

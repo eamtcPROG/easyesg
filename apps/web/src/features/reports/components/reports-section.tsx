@@ -1,13 +1,8 @@
 import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
-import {
-  mayAdminister,
-  mayReadReportRecord,
-  mayWrite,
-  readActiveMembership,
-  readsThroughMonitor,
-} from '@/server/data/memberships';
+import { mayAdminister, mayReadReportRecord, mayWrite, readsThroughMonitor } from '@/lib/membership';
+import { readActiveMembership } from '@/server/data/memberships';
 import { readReportList } from '@/server/data/reports';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';

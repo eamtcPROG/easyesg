@@ -3,6 +3,7 @@ import {
   type CombinedFigures,
   type FigureColumn,
   type FigureRow,
+  type FigureTotal,
   type SharedReportState,
 } from '@easyesg/contracts';
 import {
@@ -188,6 +189,22 @@ export const sortFigureRows = (input: {
 /** A column's name as the header and the totals say it: the figure, and its member after it where it has one. */
 export const columnName = (column: FigureColumn): string =>
   column.memberLabel === null ? column.label : `${column.label} — ${column.memberLabel}`;
+
+/** One line of S-48's totals: a column's sum in one unit, under the column's name. */
+export interface TotalLine extends FigureTotal {
+  readonly key: string;
+  readonly figure: string;
+}
+
+/** The totals as their table lists them: the columns in the order shown, a line for each unit a column holds. */
+export const totalLines = (figures: CombinedFigures): readonly TotalLine[] =>
+  figures.columns.flatMap((column, index) =>
+    (figures.totals[index] ?? []).map((total) => ({
+      key: `${column.key}/${total.unit ?? ''}`,
+      figure: columnName(column),
+      ...total,
+    })),
+  );
 
 /** The unit a column's figures all hold — `null` for none — or `undefined` where they hold several (row (6)). */
 export const columnUnit = (input: { readonly rows: readonly FigureRow[]; readonly index: number }): string | null | undefined => {

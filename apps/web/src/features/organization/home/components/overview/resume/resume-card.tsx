@@ -9,7 +9,7 @@ import { reportIdentity } from '@/features/wizard/tools/report-identity';
 import { Link } from '@/i18n/navigation';
 import { calendarDay } from '@/lib/legal-date';
 import { reportRoute, reportStepRoute } from '@/lib/routes';
-import { mayWrite } from '@/server/data/memberships';
+import { mayWrite } from '@/lib/membership';
 import { readReportProgress } from '@/server/data/report-progress';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { resumeModule } from '@/server/data/wizard';

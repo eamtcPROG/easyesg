@@ -1,5 +1,5 @@
-import { MONITOR_PROGRESS_MESSAGES } from '@/features/monitor/progress/components/monitor-progress-messages';
-import { MonitorProgressSection } from '@/features/monitor/progress/components/monitor-progress-section';
+import { MONITOR_PROGRESS_MESSAGES } from '@/features/monitor/progress/components/shared/monitor-progress-messages';
+import { MonitorProgressSection } from '@/features/monitor/progress/components/section/monitor-progress-section';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**

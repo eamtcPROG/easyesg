@@ -210,7 +210,7 @@ read in the `(app)` frame follows the same rule, or S-37 sends itself to S-37. A
 `monitoring-access-refused`, the address carrying `via=monitor` so S-37 words the monitor's standings and offers no new
 request — `lib/client-refusal.ts` is the one reader of both kinds, an address without `via` still a firm's. **Inside the
 client the role is `monitor`** (`ACTING_ROLE`, never a membership role), and the browser draws only what the api admits
-it: `readsThroughMonitor` (`server/data/memberships.ts`) takes out the bell, the drawer's centre row, the support-access
+it: `readsThroughMonitor` (`lib/membership.ts`) takes out the bell, the drawer's centre row, the support-access
 banners, S-07's following notice and *Review the report*, and `MONITORED_CLIENT_SECTIONS` leaves the tier *Reports*
 alone; *Home* and S-06 with one report open S-07; S-07 reads `READ_ONLY_CAUSE.MONITOR`, which outranks the lock and the
 archive; S-11 shows its history and download alone. **`mayWrite` names the two writing roles**, so a fourth role reads as
@@ -485,7 +485,7 @@ src/
 ├─ shared/         chrome owned by no single feature (GlobalTier, AccountCorner, SiteFooter), S-37's gate
 ├─ server/         server-only: session/ · api/ · sealed/ · data/ · messages/
 ├─ client/         browser-only: history (task 84 — S-12's read through the pass-through and its paged query), applicability (task 95 — which of S-07's applicability notes a reader dismissed, in the tab's `sessionStorage` since Stage 2's close), autosave (live since task 35.2 — hook, IndexedDB queue, the PUT), spreadsheet (task 204.2 — an `.xlsx` or `.csv` read into rows of text, its two readers loaded when the import opens), unsent-work, polling, session (task 92 — the probe and the re-authentication posts), notifications (task 50.2 — the count's poll, the panel's read, the opening mark), push (task 149 — AD-15's socket, its backoff and `useFrame`), query (the one Query client), support-draft (task 236 — S-34's question kept in `localStorage` until it is sent), support-request (task 237 — S-34's request sent as multipart through the pass-through, its files beside it), selection (task 244 — a store read through per-reader selection), client-board (task 118.4 — S-42's workbook fetched through the pass-through and saved), workbook-download (task 250.3 — any workbook the api writes on request, fetched through the pass-through and saved, its refusal read rather than saved)
-└─ lib/            env, pagination, session-cookie, routes, route-access, notice, api-outcome, legal-date, locale-path, revalidate-paths, requested-path, unit-words (moved from the wizard in task 250, S-48 its second reader)
+└─ lib/            env, pagination, session-cookie, routes, route-access, notice, api-outcome, legal-date, locale-path, revalidate-paths, requested-path, unit-words (moved from the wizard in task 250, S-48 its second reader), membership (what a membership lets the app draw, moved from `server/data/memberships.ts` in task 269 so a Client Component handed the membership asks it too)
 ```
 
 Route groups carry no URL segment, which is the whole reason there are nine. **The table is the
@@ -613,7 +613,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   **A domain serving ONE screen does not split per screen** — there is no second screen to split
   by — **but its root is a directory like any other** (task 132), so it holds `components/ ·
   tools/ · actions/` directly rather than files beside `components/`. Task 134 gave `periods/`,
-  `entities/`, `reports/`, `credentials/` and `wizard/` that shape, task 75 gave it `public/`, and task 43.2 `export/` — per screen, S-10's `preview/` its first; the three unbuilt scaffolds — `commerce/`, `reporting/`, `validation/` — are one `index.ts` each, their empty folders gone. What this rule answers is the shape a domain grows
+  `entities/`, `reports/`, `credentials/` and `wizard/` that shape, task 75 gave it `public/`, and task 43.2 `export/` — per screen, S-10's `preview/` its first; `monitor/` and `advisor/` are per screen too, each one's `components/` cut into its regions by task 269; the three unbuilt scaffolds — `commerce/`, `reporting/`, `validation/` — are one `index.ts` each, their empty folders gone. What this rule answers is the shape a domain grows
   into, not a shape to impose on arrival.
 
   **`identity/` was the outstanding case for both halves and is split per journey, not per
@@ -969,7 +969,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **339 files here are Client Components**, so the three
+  **355 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

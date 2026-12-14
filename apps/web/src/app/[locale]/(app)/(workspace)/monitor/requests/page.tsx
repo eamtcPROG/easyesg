@@ -1,5 +1,5 @@
-import { MONITOR_REQUESTS_MESSAGES } from '@/features/monitor/requests/components/monitor-requests-messages';
-import { MonitorRequestsSection } from '@/features/monitor/requests/components/monitor-requests-section';
+import { MONITOR_REQUESTS_MESSAGES } from '@/features/monitor/requests/components/shared/monitor-requests-messages';
+import { MonitorRequestsSection } from '@/features/monitor/requests/components/section/monitor-requests-section';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**

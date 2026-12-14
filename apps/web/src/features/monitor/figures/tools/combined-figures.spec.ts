@@ -12,6 +12,7 @@ import {
   figuresViewQuery,
   readFiguresView,
   sortFigureRows,
+  totalLines,
 } from './combined-figures';
 
 const column = (key: string): FigureColumn => ({ key, label: key, memberLabel: null, additive: true });
@@ -115,6 +116,26 @@ describe('the table’s order', () => {
     expect(
       applyFiguresView({ figures: { ...figures, years: [], year: null, rows: [] }, view: DEFAULT_FIGURES_VIEW }),
     ).toMatchObject({ matched: 0, total: 0 });
+  });
+});
+
+describe('the totals’ lines', () => {
+  it('lists the columns in the order shown, a line per unit, and none for a column that totals nothing', () => {
+    const total = { value: '3', rows: 2, draftRows: 1, fromDrafts: '1' };
+    const columns = [{ ...column('Fuel'), memberLabel: 'Renewable' }, column('Water'), column('Turnover')];
+    const figures: CombinedFigures = {
+      years: [2026],
+      year: 2026,
+      columns,
+      offered: columns,
+      rows: [],
+      totals: [[{ ...total, unit: 'MWh' }], [], [{ ...total, unit: 'MDL' }, { ...total, unit: null, value: null }]],
+    };
+    expect(totalLines(figures)).toEqual([
+      { ...total, key: 'Fuel/MWh', figure: 'Fuel — Renewable', unit: 'MWh' },
+      { ...total, key: 'Turnover/MDL', figure: 'Turnover', unit: 'MDL' },
+      { ...total, key: 'Turnover/', figure: 'Turnover', unit: null, value: null },
+    ]);
   });
 });
 
