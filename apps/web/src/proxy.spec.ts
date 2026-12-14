@@ -39,6 +39,7 @@ const offered = vi.fn<() => Promise<readonly string[]>>();
 vi.mock('@/server/data/locale-offer', () => ({ offeredLocales: () => offered() }));
 
 import { LOCALES } from '@easyesg/i18n';
+import { OFFERED_LOCALES_HEADER } from '@/lib/offered-locales-header';
 import { REQUESTED_PATH_HEADER } from '@/lib/requested-path';
 import { REFRESH_COOKIE } from '@/lib/session-cookie';
 import { sealSession, unsealSession, type SessionPayload } from '@/server/session/session-codec';
@@ -453,5 +454,15 @@ describe('proxy · the locales offered', () => {
     const link = await alternates();
     expect(link).toContain('hreflang="en"');
     expect(link).not.toContain('hreflang="ru"');
+  });
+
+  /** Task 274: the layouts' language choices read this rather than ask the api again (§12.5.6's task-274 row (4)). */
+  it('hands the render the offer it routed by, replacing a header of that name the browser sent', async () => {
+    withoutRussian();
+
+    const request = new NextRequest('http://web.test/en/help', { headers: { [OFFERED_LOCALES_HEADER]: 'ro,ru' } });
+    const response = await proxy(request);
+
+    expect(response.headers.get(`x-middleware-request-${OFFERED_LOCALES_HEADER}`)).toBe('ro,en');
   });
 });

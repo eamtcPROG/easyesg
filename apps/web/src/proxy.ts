@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { ACCOUNT_STATUS } from '@easyesg/contracts';
 import { toLocale, type Locale } from '@easyesg/i18n';
 import { offeredLocales } from '@/server/data/locale-offer';
+import { OFFERED_LOCALES_HEADER, offeredLocalesToHeader } from '@/lib/offered-locales-header';
 import { withdrawnLocaleAddress } from '@/lib/withdrawn-locale-address';
 import { routing } from '@/i18n/routing';
 import { REFRESH_COOKIE } from '@/lib/session-cookie';
@@ -43,9 +44,10 @@ import { completeAccountRoute, ROUTES } from '@/lib/routes';
  * address that needs a session but S-36's own (§12.5.6's task-155 row). The API refuses such an
  * account everything but its setup routes, so rendering the address would only draw refusals.
  *
- * **Since task 252, the locales are the platform's offer**, read through `GET /locales` and held five seconds per
- * process (§12.5.6's task-252 row (2)): next-intl routes over them alone, and an address in a built locale that is not
- * offered is sent to the source locale's.
+ * **Since task 252, the locales are the platform's offer**, read through `GET /locales` (§12.5.6's task-252 row (2)):
+ * next-intl routes over them alone, and an address in a built locale that is not offered is sent to the source
+ * locale's. Since task 274 no request waits for that read while the process holds an answer, and the render is handed
+ * the one its address was routed by.
  */
 /**
  * **next-intl over the offered locales, never every built one** (task 252; `architecture.md` §12.5.6's task-252 row
@@ -162,6 +164,8 @@ export default async function proxy(request: NextRequest): Promise<NextResponse>
   // `request.headers` downstream — and set rather than appended, so a header of this name sent by the
   // browser is replaced rather than believed.
   request.headers.set(REQUESTED_PATH_HEADER, pathname + request.nextUrl.search);
+  // Task 274: the offer this request is routed by, for the layouts' language choices, set the same way.
+  request.headers.set(OFFERED_LOCALES_HEADER, offeredLocalesToHeader(offered));
 
   // Locale first: it may return a redirect (bare path → negotiated locale) or a rewrite, and
   // either way it establishes the locale the sign-in redirect below has to preserve.

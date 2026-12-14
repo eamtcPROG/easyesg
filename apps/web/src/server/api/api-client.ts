@@ -78,7 +78,8 @@ const PROBLEM_MEDIA_TYPE = 'application/problem+json';
 /**
  * A stuck upstream must fail the Server Action, not hang it: the interactive budgets are
  * sub-second (§8.5), so ten seconds is already the far side of wrong, and the abort surfaces
- * as `unreachable` — the outcome whose catalogue text tells the user to try again.
+ * as `unreachable` — the outcome whose catalogue text tells the user to try again. One read sets a shorter limit of its
+ * own, `detachedApi.get`, since it stands before every page (task 274).
  */
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -186,6 +187,7 @@ async function send(
   path: string,
   body?: unknown,
   context: RequestContext = REQUEST_CONTEXT.Ambient,
+  timeoutMs: number = REQUEST_TIMEOUT_MS,
 ): Promise<{ response: Response } | ApiFailure> {
   const ambient = context !== REQUEST_CONTEXT.Detached;
   const locale = ambient ? await getLocale() : null;
@@ -202,7 +204,7 @@ async function send(
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       cache: 'no-store',
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
     // **A request that never completed is the one failure an operator must be able to see**, and
@@ -281,8 +283,9 @@ async function requestObject<TObject>(
   path: string,
   body?: unknown,
   context?: RequestContext,
+  timeoutMs?: number,
 ): Promise<ApiOutcome<TObject>> {
-  const sent = await send(method, path, body, context);
+  const sent = await send(method, path, body, context, timeoutMs);
   if (!('response' in sent)) return sent;
 
   // §6.8's bypasses — a 204, and a 202 with nothing to say; a 202 answering what it accepted is read (task 47.4).
@@ -410,11 +413,12 @@ export const switchingApi = {
  * (architecture.md §12.5.6, task 26.4), and since task 252 the locales offered
  * (`server/data/locale-offer.ts`), which the proxy routes by before any request scope exists. `get`
  * is for that read alone — a public one, bound to no tenant and worded in no language; any other
- * `get` here would be a read whose tenant nobody bound.
+ * `get` here would be a read whose tenant nobody bound. It is given its limit rather than the seam's ten
+ * seconds (task 274), because what waits on it is every page.
  */
 export const detachedApi = {
-  get: <TObject>(path: string): Promise<ApiOutcome<TObject>> =>
-    requestObject<TObject>(METHOD.Get, path, undefined, REQUEST_CONTEXT.Detached),
+  get: <TObject>(path: string, { timeoutMs }: { readonly timeoutMs: number }): Promise<ApiOutcome<TObject>> =>
+    requestObject<TObject>(METHOD.Get, path, undefined, REQUEST_CONTEXT.Detached, timeoutMs),
 
   post: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<TObject>> =>
     requestObject<TObject>(METHOD.Post, path, body, REQUEST_CONTEXT.Detached),

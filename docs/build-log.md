@@ -40785,3 +40785,59 @@ throwaway specs against the same built bundles, deleted after: the sign-in card 
 and again when reached by a link from the help centre, and the cascade's values read in both apps. Skipped, by the close
 table: every api suite, nothing it reads having changed. Not run: the images themselves, which CI builds on the push. The three review
 agents run at the Stage's end, which this row does not bring.
+
+## The offered locales off every request's critical path · 2026-12-14
+
+Task 274, from the screens' performance review of 10 Dec 2026. The row named its own open question, and reading the code
+raised two beside it: what a failed read does once a last answer is kept, and how long the read may take. All three went
+to the owner in one batch before any code, and `architecture.md` §12.5.6's task-274 row holds the answers; the task-252
+row (2) and FR-63's behaviour 7 are amended in place.
+
+**The proxy had to become the only reader for the rest to mean anything.** The proxy and the pages are compiled apart and
+share no module state, so a hold in each is two holds, two requests and five seconds in which the chrome lists a locale
+the proxy turns back, which task 252 met in its own browser journey and wrote a second wait for. With the offer on the
+request that wait is gone from the journey: it asks the chrome once, straight after the proxy's redirect, and a layout
+that went back to asking for itself would fail it.
+
+**Measured on the built bundle, against a stub api that takes `GET /locales` and never answers**, by a throwaway script:
+
+| A page opened | Time | Asked of the api |
+| --- | --- | --- |
+| The home, on a process that never had an answer | 1,060 ms, where the limit was ten seconds | once |
+| The home again, the api still hanging | 22 ms | one attempt behind it |
+| Sign-in and the help centre, the api still hanging | 223 and 71 ms | nothing, the attempt still out |
+| Any of four pages inside five seconds of an answer | 19 … 44 ms | nothing |
+| The home and sign-in with an answer held past its five seconds, the api hanging again | 25 and 63 ms | one attempt between them |
+
+It also showed the two edges the row states: after a withdrawal the first page is served the old list and the next the
+new one, and an address the matcher leaves out (`/en/help/a.b`, a 404 in the help centre's chrome) lists every built
+locale, or whatever the browser itself put in the header, which draws that reader's own menu and nothing else. On an
+address the proxy does match, the browser's header is replaced.
+
+**One new case passed before the code existed.** The api client's, that a read is cut off at its caller's limit, went
+green on the general ten seconds, the suite allowing thirty. It carries a bound of two seconds of its own since, and was
+red under it first.
+
+**Considered and declined.** `server-after-nonblocking`, which would hand the refresh to `after()` or the proxy event's
+`waitUntil`: both are for a host that freezes the process once it has answered, and this one is a long-lived Node server
+(§10.4); what a shutdown loses is one refresh. `server-no-shared-module-state`, for task 252's reason: the offer is the
+same for every request. `server-parallel-fetching`, which task 252 declined for the layouts' read, has nothing left to
+apply to.
+
+**Searched for the shape**: every importer of the read, which is the proxy alone now; and every call made through
+`detachedApi`, which is this and the refresh exchange. That one must be waited for, the render needing the token it
+brings, and it keeps the client's ten seconds, so a hanging api still costs a page that long when its token is due.
+
+
+**Found in passing, and not this task's**: a wizard picker whose option is detached under the click and whose list does
+not come back. B7's waste journey lost thirty seconds to it once in the first browser run. It is the symptom task 67.9's
+entry recorded on 14 Sep 2026, so it predates the offer, and it did not recur in twelve repeats two at a time or in the
+pass run again whole. Its cause is not known. Two sightings under load make it worth finding: whatever closes the list
+on a slow machine would close it for a reader on one.
+
+**Verified**, by the close table's `apps/web` row, one suite at a time with no dev server running: `pnpm lint`; `pnpm
+typecheck` whole; `@easyesg/web`'s suite (309 files, 2,791 tests); `pnpm docs:check`; and `pnpm e2e:web --project identity
+--project expansion`, the two-worker pass red once as above, 308 of 309, then green whole, 309, and the alone pass, 114,
+which holds the offer's own journey. The servers' only `⨯` lines were the abandoned-stream message under one digest.
+Skipped, by the same table: the console's project and every api suite, nothing either reads having changed. The three
+review agents run at the Stage's end, which this row does not bring.

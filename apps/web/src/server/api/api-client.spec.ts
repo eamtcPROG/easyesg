@@ -33,7 +33,7 @@ vi.mock('../session/client-refusal-redirect', () => ({ redirectToClientRefusal }
 
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { REFRESH_COOKIE } from '@/lib/session-cookie';
-import { api, observingApi, switchingApi } from './api-client';
+import { api, detachedApi, observingApi, switchingApi } from './api-client';
 import { sealSession, type SessionPayload } from '../session/session-codec';
 
 const fetchMock = vi.fn();
@@ -313,6 +313,27 @@ describe('what reaches the log when a call fails (NFR-30)', () => {
     expect(logged).toHaveLength(1);
     expect(logged[0]?.[1]).toEqual({ method: 'POST', path: '/auth/register', reason: 'TimeoutError' });
   });
+
+  /** Task 274: the one read on every page request's path, cut off at its caller's limit rather than at ten seconds. */
+  it('gives a detached read the limit its caller set, the wait for a body included', async () => {
+    // A server that answers the headers and never the body: the limit must outlive the first byte.
+    fetchMock.mockImplementation((_url: string, { signal }: RequestInit) =>
+      Promise.resolve(
+        new Response(
+          new ReadableStream({
+            start: (body) => signal?.addEventListener('abort', () => body.error(signal.reason)),
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+      ),
+    );
+
+    await expect(detachedApi.get('/locales', { timeoutMs: 20 })).resolves.toEqual({
+      status: API_OUTCOME.Unreachable,
+    });
+    expect(logged[0]?.[1]).toMatchObject({ path: '/locales' });
+    // Bounded here, or the general ten seconds would end the request inside the suite's own limit and prove nothing.
+  }, 2_000);
 
   it('names a network failure by its own class', async () => {
     fetchMock.mockRejectedValue(new TypeError('fetch failed'));

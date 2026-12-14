@@ -539,14 +539,19 @@ conditional render, which is how it ends up half-suppressed on one screen.
   static page nobody is heading for should do the same; a link to a dynamic page is unaffected, its prefetch aborting
   cleanly.
 
-- **The locales offered are the platform's, and the proxy keeps every address inside them** (task 252; `architecture.md`
-  §12.5.6's task-252 row). `server/data/locale-offer.ts` reads `GET /locales` and holds it five seconds — per bundle, so the proxy and the pages each hold their own and may disagree for that long; the
-  proxy redirects a withdrawn locale's address to the source locale's and routes next-intl over the offer alone, so a
-  cookie or a browser preference naming a withdrawn locale is never negotiated to. **The language choices read it
-  through `shared/offered-locales.tsx`'s context**, which `OfferedLocalesScope` provides in `(app)`, `(help)` and
-  `(identity)`; anywhere else — the prerendered home and the legal pages — the context's default is every built locale,
-  by decision. **A new dynamic group with a language choice wraps its chrome in `OfferedLocalesScope`**, or it lists
-  every built locale and the proxy turns a withdrawn one back. A read failure offers every built locale and is not held.
+- **The locales offered are the platform's, and the proxy keeps every address inside them** (tasks 252, 274;
+  `architecture.md` §12.5.6's rows of those numbers). The proxy redirects a withdrawn locale's address to the source
+  locale's and routes next-intl over the offer alone, so a cookie or a browser preference naming a withdrawn locale is
+  never negotiated to. **No request waits on `GET /locales` while an answer is held**: `server/data/locale-offer.ts`
+  serves the held one whatever its age, with one refresh behind the request once it is five seconds old, keeps it when
+  the refresh fails, and gives the read one second rather than the seam's ten. A process that has never had an answer
+  offers every built locale. **Only the proxy asks.** It stamps the answer on the request
+  (`lib/offered-locales-header.ts`), and `OfferedLocalesScope` reads it there for `(app)`, `(help)` and `(identity)`,
+  whose language choices take it from `shared/offered-locales.tsx`'s context: the proxy and the pages are separate
+  bundles, so a page that asked for itself would be a second hold and a second request. Anywhere else — the prerendered
+  home and the legal pages — the context's default is every built locale, by decision. **A new dynamic group with a
+  language choice wraps its chrome in `OfferedLocalesScope`**, or it lists every built locale and the proxy turns a
+  withdrawn one back.
 
 - **`proxy.ts` has two jobs and only one file.** Next accepts one proxy module; AD-9 needs the
   session tier there and next-intl needs locale negotiation there. They compose in one exported

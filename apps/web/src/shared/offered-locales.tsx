@@ -12,7 +12,7 @@ const OfferedLocalesContext = createContext<readonly Locale[]>(LOCALES);
 
 /**
  * The locales the platform offers, handed to every language choice beneath a dynamic group (task 252; row (3)) —
- * `OfferedLocalesScope` reads them per request and renders this. A context rather than a prop because the choices sit
+ * `OfferedLocalesScope` reads them off the request and renders this. A context rather than a prop because the choices sit
  * at every depth of three chromes and S-27, and none of the components between them has any business with the list.
  */
 export function OfferedLocalesProvider({

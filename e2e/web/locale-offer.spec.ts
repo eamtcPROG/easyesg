@@ -12,7 +12,7 @@ import { accountTrigger } from './support/session';
  * The interface's language choices read the platform's offer (task 252; FR-63 behaviour 6; `architecture.md` §12.5.6's
  * task-252 row). What only this suite can prove: a registration published to the store reaches the signed-in chrome's
  * language choice and the proxy's routing through the real api and the built bundle — the store's poll, the api's read
- * and the web's five-second hold between them — while the prerendered home keeps its static switcher.
+ * and the web's hold between them — while the prerendered home keeps its static switcher.
  *
  * **It changes what every other suite is offered**, so it restores the registration it found and waits, before it
  * ends, until the withdrawn locale is served again: the api's poll and the web's hold would otherwise carry the
@@ -21,7 +21,7 @@ import { accountTrigger } from './support/session';
 const RUN_PREFIX = `e2e-web-locale-offer-${process.pid}-${Date.now()}`;
 const PASSWORD = 'Parola123!';
 const organizations: string[] = [];
-/** The api polls the store within five seconds, and the proxy and the pages each hold an answer five more. */
+/** The api polls the store within five seconds, and the proxy serves the answer it holds until one it asks for after five more lands. */
 const OFFER_PROPAGATION = { timeout: 25_000, intervals: [500, 1_000] };
 
 let found: SlotSnapshot | null = null;
@@ -75,16 +75,14 @@ test('a registration naming two locales is what a signed-in screen offers, and t
     await page.goto('/ru/reports?status=open');
     expect(new URL(page.url())).toMatchObject({ pathname: '/reports', search: '?status=open' });
 
-    // The signed-in chrome: the account corner's language submenu lists the two offered, in the registry's order.
-    // Waited for in its own right: the proxy and the pages are separate bundles, each holding the offer five seconds,
-    // so the chrome may follow the proxy by up to that long.
-    await expect(async () => {
-      await page.goto('/home');
-      await accountTrigger(page, { email }).click();
-      await page.getByRole('menuitem', { name: /Limba interfeței/ }).click();
-      const submenu = page.getByRole('menu', { name: /Limba interfeței/ });
-      await expect(submenu.getByRole('menuitem')).toHaveText(['Română', 'English'], { timeout: 1_000 });
-    }).toPass(OFFER_PROPAGATION);
+    // The signed-in chrome: the account corner's language submenu lists the two offered, in the registry's order. Asked
+    // once, with no wait of its own: the layout reads the answer the proxy routed this request by (task 274), so the
+    // two cannot disagree.
+    await page.goto('/home');
+    await accountTrigger(page, { email }).click();
+    await page.getByRole('menuitem', { name: /Limba interfeței/ }).click();
+    const submenu = page.getByRole('menu', { name: /Limba interfeței/ });
+    await expect(submenu.getByRole('menuitem')).toHaveText(['Română', 'English']);
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
 
