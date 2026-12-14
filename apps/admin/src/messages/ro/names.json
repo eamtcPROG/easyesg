@@ -1,0 +1,27 @@
+{
+  "providers": {
+    "google": "Google",
+    "microsoft": "Microsoft"
+  },
+  "categories": {
+    "emailVerification": "Confirmarea adresei de e-mail",
+    "passwordReset": "Resetarea parolei",
+    "invitation": "Invitații în organizații",
+    "adminInvitation": "Invitații în consola de administrare",
+    "manualReminder": "Mementouri",
+    "reportUpdate": "Actualizări ale rapoartelor",
+    "outstandingReport": "Câmpuri de completat",
+    "reportDeadline": "Termene de depunere",
+    "exportFinished": "Exporturi încheiate",
+    "supportRequest": "Cereri de asistență",
+    "supportRequestCopy": "Copii ale cererilor de asistență",
+    "advisorRelationship": "Accesul firmelor de consultanță",
+    "monitoringClientInvitation": "Invitații de la organizații de monitorizare",
+    "monitoringRelationship": "Organizații de monitorizare"
+  },
+  "locales": {
+    "ro": "Română",
+    "en": "Engleză",
+    "ru": "Rusă"
+  }
+}

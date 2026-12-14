@@ -79,7 +79,7 @@ fixture violates *through* the alias, so a dropped mapping fails `boundaries:pro
 switching the four rules off.
 
 **Romanian-only is a decision about catalogues, not permission to write a sentence in a `.tsx`.**
-Every string a person reads is still a message key in `src/messages/ro.json`; the JSXText lint rule
+Every string a person reads is still a message key in `src/messages/ro/`, a file per screen since task 277.2; the JSXText lint rule
 enforces it here exactly as it does in the tenant app. `LOCALES` is still exported for A-03, where an
 operator authors all three locales — reading the registry while rendering one of its members is
 deliberate.
@@ -102,8 +102,8 @@ Run lint and boundary checks from the **repo root**; they are workspace-wide.
 
 ```
 src/
-├─ app/         entry/ (main.tsx) · providers/ (composition root, the router's two fallbacks) · routes/ ·
-│  │            styles/ — and the generated route-tree.gen.ts, the one file the router places beside them
+├─ app/         entry/ (main.tsx) · providers/ (composition root, the router's two fallbacks) · opening/ (a screen's
+│  │            code and reads started beside the session probe, task 277.1) · routes/ · styles/ — and the generated route-tree.gen.ts, the one file the router places beside them
 │  └─ routes/   _focus (A-01, A-20) · _realm (everything behind the guard) — both pathless
 ├─ realm/       api/ (the one API client) · components/ (sign-in/ A-01's screen · invitation/ A-20's ·
 │               credentials/ A-19's · chrome/ the realm layout's chrome · shared/ the realm chip, the
@@ -120,12 +120,14 @@ src/
 ├─ shared/      what BOTH contexts need — index-view.tsx, the Index archetype's chrome and page-size offer
 │               bound once; row-actions.tsx, a row's labelled button and ⋯ menu; filter-bar.tsx, the
 │               symmetric filter row (task 170). A LEAF
-├─ i18n/        use-intl wiring, the console locale, formats, the expansion harness, global.d.ts
+├─ i18n/        use-intl wiring, the console locale, formats, the expansion harness, `ScreenWords` (task 277.2), global.d.ts
 ├─ lib/         env (build-time only) and vite-env.d.ts beside it. The three page sizes a paged list
 │               offers, and how an address's `onpage` is read (task 170), moved to `@easyesg/ui` in
 │               task 203.1, when the tenant lists took the same choice
-├─ messages/    ro.json — one catalogue, by decision
-└─ test/        the setup file, and folder-shape.spec.ts — the folder invariant's failing state
+├─ messages/    ro/ — one catalogue, by decision, in a file per screen: console.json (the chrome's and the realm's, the
+│               only one in the first load), names.json (the sets several screens read), and one per `platform` namespace
+└─ test/        the setup file, folder-shape.spec.ts — the folder invariant's failing state — and, since task 277.2,
+                screen-words.spec.ts and whole-catalogue.ts, every screen's words at once, for specs alone
 ```
 
 Not drawn in the tree: `platform/admin/legal-controller/` (A-21, task 75) and `platform/support-access/` (A-07, task 67.9) under `features/`, and `restated-tokens.spec.ts` under `test/`, which holds the token values `index.html` restates (tasks 82, 152) to `packages/ui`'s `tokens.css`.
@@ -210,6 +212,26 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
   amended 26 Oct 2026). **Padding on `Panel` does nothing** — its module CSS is unlayered and beats every
   Tailwind utility — so a panel takes its own padding or none.
 
+- **A screen's code and its reads start beside the session probe, not after it** (task 277.1; `architecture.md`
+  §12.5.6's task-277 row (2), (3)). The router starts a route's chunk and its `loader` only when every guard above has
+  answered, so **a `loader` here waits for the probe and is the wrong place**. `_realm`'s `beforeLoad` calls
+  `openScreen(matches)` first: `app/opening/` starts the chunks and each route's `staticData.reads`, then keeps the
+  answer from being asked for again when the screen mounts over it. **A route that ships a screen declares its
+  `reads`** — the query the screen itself draws, wrapped in `openingRead` — or is named in `opening-reads.spec.ts` as
+  reading nothing. Declare only what every opening of the address makes: never a record its search opens, never a read
+  that needs another's answer. Several of these are in the access log, so one opening must stay one request, which
+  `e2e/admin/screen-opening.spec.ts` counts on the built console for each address. **A sign-in goes through
+  `holdSession`**, which drops what was read before it: a visitor's refused reads would otherwise be the first thing
+  the operator is shown.
+
+- **Each route gives its screen's words, and they load with the screen** (task 277.2; row (5)): a module-level
+  `const WORDS = { … }` of `~/messages/ro/*.json`, handed to `<ScreenWords platform={WORDS}>` around the section. **An
+  import of one of those files anywhere the first load reaches puts that screen's words back in it** — the chrome, a
+  provider, a `realm/` component — so a set the chrome or several screens need lives in `console.json` or `names.json`.
+  `src/test/screen-words.spec.ts` walks each route's imports and refuses a file its screen never names and a word no
+  file it gives holds. That second one is the dangerous one: a missing word draws as an empty string here, never as its
+  key. A spec takes the whole catalogue from `~/test/whole-catalogue`, which nothing outside specs may import.
+
 - **This chrome has no organization selector, and must not grow one.** D-5 gives a Platform
   Administrator no standing access to organization data. A selector here would be that standing
   access arriving as a convenience.
@@ -225,7 +247,8 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
 
 - **`defaultPreload: 'intent'` is safe here and is not in the tenant app.** Every admin route is
   already behind the realm guard; preloading a tenant route can warm data the viewer may lose
-  rights to. Do not copy the setting in the other direction.
+  rights to. Do not copy the setting in the other direction. **It warms a screen's code and never its data** (project
+  owner, task 277): a queue is read when it is opened, and a hover must not write to the access log.
 
 - **A library default is user-facing text nobody wrote.** Unset, TanStack Router renders its own
   hardcoded English "Not Found" — which the JSXText ban structurally cannot catch, because the
@@ -280,7 +303,7 @@ Two checks this app needs that the tenant app does not:
 
 - **Romanian is formal — UX-135, "every surface, without exception".** *Dumneavoastră*, no
   exceptions, and this console is where that rule was found violated wholesale. A new string in
-  `ro.json` is the moment to check.
+  `messages/ro/` is the moment to check.
 - **The e2e project runs against the built bundle, cross-origin.** `pnpm e2e:web` includes it. A
   change that works under `start:dev` and not under `vite preview` is a build-time/runtime
   difference, and this app has one class of those: `VITE_*` inlining. **That

@@ -211,18 +211,90 @@ describe('ResolveAdminSession (task 23)', () => {
     );
   });
 
-  it('refuses a consumed token inside the race grace without revoking, and revokes past it', async () => {
-    const inGrace = storeWithSession({ consumedAt: new Date(NOW.getTime() - 10 * 1000) });
-    await expect(
-      resolve(inGrace).execute({ payload: payload({ accessToken: 'dead' }) }),
-    ).rejects.toBeInstanceOf(AdminSessionInvalidError);
-    expect(inGrace.sessions[0].revokedAt).toBeNull();
+  /**
+   * Task 277 — two requests on one cookie whose access token has run out: the first rotates, and the second presents
+   * the refresh token that rotation has just spent. Refusing it signed the operator out of a live session each time the
+   * console sent two reads at once.
+   */
+  describe('a request that crosses another request’s rotation (task 277)', () => {
+    const TEN_SECONDS_AGO = new Date(NOW.getTime() - 10 * 1000);
 
-    const pastGrace = storeWithSession({ consumedAt: new Date(NOW.getTime() - 60 * 1000) });
-    await expect(
-      resolve(pastGrace).execute({ payload: payload({ accessToken: 'dead' }) }),
-    ).rejects.toBeInstanceOf(AdminSessionInvalidError);
-    expect(pastGrace.sessions[0].revokedReason).toBe(ADMIN_SESSION_REVOKED_REASON.REFRESH_REUSED);
+    /** The session as the winner left it: the presented token spent, its successor live. */
+    function storeJustRotated(options: Parameters<typeof storeWithSession>[0] = {}): FakeAdminSessionStore {
+      const store = storeWithSession({ consumedAt: TEN_SECONDS_AGO, ...options });
+      store.refreshTokens.push({
+        id: 'token-2',
+        sessionId: 'session-1',
+        tokenHash: hashRefreshToken('refresh-2'),
+        issuedAt: TEN_SECONDS_AGO,
+        consumedAt: null,
+      });
+      return store;
+    }
+
+    it('answers as the live session inside the grace, and issues nothing', async () => {
+      const store = storeJustRotated({ role: ADMIN_ROLE.BILLING_OPERATOR });
+
+      await expect(resolve(store).execute({ payload: payload({ accessToken: 'dead' }) })).resolves.toEqual({
+        kind: RESOLVED_ADMIN_SESSION.CURRENT,
+        identity: { ...identity, role: ADMIN_ROLE.BILLING_OPERATOR },
+        sessionId: 'session-1',
+      });
+      // The winner's successor stays the only live token: a second one would be a second session in all but name.
+      expect(store.refreshTokens).toHaveLength(2);
+      expect(store.sessions[0].revokedAt).toBeNull();
+    });
+
+    it('answers the same when the other request spends the token between this one’s read and its own spend', async () => {
+      const store = storeWithSession({});
+      const run = store.run.bind(store);
+      store.run = (work) =>
+        run((tx) => {
+          // What the database answers the loser: the row was unspent when it was read, and is spent by now.
+          tx.consumeRefreshToken = () => {
+            store.refreshTokens[0].consumedAt = NOW;
+            store.refreshTokens.push({
+              id: 'token-2',
+              sessionId: 'session-1',
+              tokenHash: hashRefreshToken('refresh-2'),
+              issuedAt: NOW,
+              consumedAt: null,
+            });
+            return Promise.resolve(false);
+          };
+          return work(tx);
+        });
+
+      const resolved = await resolve(store).execute({ payload: payload({ accessToken: 'dead' }) });
+
+      expect(resolved.kind).toBe(RESOLVED_ADMIN_SESSION.CURRENT);
+      expect(store.refreshTokens).toHaveLength(2);
+    });
+
+    it('still refuses a session revoked, or an account suspended, since that rotation', async () => {
+      for (const ended of [{ revoked: true }, { accountActive: false }]) {
+        await expect(
+          resolve(storeJustRotated(ended)).execute({ payload: payload({ accessToken: 'dead' }) }),
+        ).rejects.toBeInstanceOf(AdminSessionInvalidError);
+      }
+    });
+
+    it('answers expired past the absolute bound, rotation or not', async () => {
+      const store = storeJustRotated({ createdAt: new Date(NOW.getTime() - 13 * 60 * 60 * 1000) });
+
+      await expect(resolve(store).execute({ payload: payload({ accessToken: 'dead' }) })).rejects.toBeInstanceOf(
+        AdminSessionExpiredError,
+      );
+    });
+
+    it('reads a spent token as theft past the grace: refused, and the session revoked', async () => {
+      const store = storeJustRotated({ consumedAt: new Date(NOW.getTime() - 31 * 1000) });
+
+      await expect(resolve(store).execute({ payload: payload({ accessToken: 'dead' }) })).rejects.toBeInstanceOf(
+        AdminSessionInvalidError,
+      );
+      expect(store.sessions[0].revokedReason).toBe(ADMIN_SESSION_REVOKED_REASON.REFRESH_REUSED);
+    });
   });
 
   it('answers expired past the idle bound — the console signs in again, nothing rotates', async () => {

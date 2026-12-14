@@ -7,7 +7,7 @@ import { metricsQueryString, type MetricsSearch } from '../tools/metrics-search'
 /** A-06's read for an address (task 69) — keyed by the filters, so each view is its own cache entry. */
 export const adoptionMetricsQuery = (search: MetricsSearch) =>
   queryOptions({
-    queryKey: ['admin', 'metrics', search] as const,
+    queryKey: ['admin', 'metrics', metricsQueryString(search)] as const,
     queryFn: () => api.get<AdoptionMetrics>(`/admin/metrics${metricsQueryString(search)}`),
   });
 

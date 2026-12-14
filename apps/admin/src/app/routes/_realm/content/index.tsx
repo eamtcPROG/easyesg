@@ -12,17 +12,29 @@
  * permission sees §5.2's permission state, drawn from the api's 403.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { ContentConsoleScreen } from '~/features/platform/localization/components/section/content-console';
+import { contentConsoleQuery } from '~/features/platform/localization/queries/content-console';
 import { readContentConsoleSearch } from '~/features/platform/localization/tools/content-console-search';
+import { ScreenWords } from '~/i18n/screen-words';
+import content from '~/messages/ro/content.json';
+import names from '~/messages/ro/names.json';
 
 export const Route = createFileRoute('/_realm/content/')({
   validateSearch: readContentConsoleSearch,
+  staticData: { reads: () => [openingRead(contentConsoleQuery())] },
   component: ContentConsoleRoute,
 });
+
+const WORDS = { content, names };
 
 function ContentConsoleRoute() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
-  return <ContentConsoleScreen search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />;
+  return (
+    <ScreenWords platform={WORDS}>
+      <ContentConsoleScreen search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+    </ScreenWords>
+  );
 }

@@ -12,18 +12,42 @@
  * list's permission state, drawn from the api's 403.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { SupportRequests } from '~/features/platform/support-requests/components/section/support-requests';
-import { readSupportRequestsSearch } from '~/features/platform/support-requests/tools/support-requests-search';
+import { dataSubjectRequestsQuery } from '~/features/platform/support-requests/queries/data-subject-requests';
+import { supportRequestsQuery } from '~/features/platform/support-requests/queries/support-requests';
+import {
+  SUPPORT_VIEW,
+  readSupportRequestsSearch,
+  supportRequestsViewOf,
+} from '~/features/platform/support-requests/tools/support-requests-search';
+import { ScreenWords } from '~/i18n/screen-words';
+import dataRequests from '~/messages/ro/data-requests.json';
+import supportRequests from '~/messages/ro/support-requests.json';
 
 export const Route = createFileRoute('/_realm/support-requests')({
   validateSearch: readSupportRequestsSearch,
+  staticData: {
+    reads: ({ search: raw }) => {
+      const search = readSupportRequestsSearch(raw);
+      const view = supportRequestsViewOf(search);
+      // The list the address shows, and not the other (A-22's shell).
+      return search.view === SUPPORT_VIEW.DATA
+        ? [openingRead(dataSubjectRequestsQuery(view))]
+        : [openingRead(supportRequestsQuery(view))];
+    },
+  },
   component: SupportRequestsRoute,
 });
+
+const WORDS = { dataRequests, supportRequests };
 
 function SupportRequestsRoute() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
-    <SupportRequests search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+    <ScreenWords platform={WORDS}>
+      <SupportRequests search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+    </ScreenWords>
   );
 }

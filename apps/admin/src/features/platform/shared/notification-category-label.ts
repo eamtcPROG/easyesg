@@ -6,7 +6,7 @@ import { NOTIFICATION_CATEGORY, type NotificationCategoryKey } from '@easyesg/co
  *
  * How the console names a notification category (task 67.10). **A category's wire value is dotted and a message key's
  * segments are dots**, so the value cannot be the key — `LOG_ACTION_LABEL`'s reason — and this table is the one place
- * the two meet, under `platform.notificationCategories.categories`; `satisfies` fails the build when a category
+ * the two meet, under `platform.names.categories`; `satisfies` fails the build when a category
  * arrives without a name. **The console's own words**, not the tenant catalogue's: the operator invitation reaches no
  * tenant and has no name there.
  */

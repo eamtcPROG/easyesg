@@ -27,8 +27,9 @@ const TOKEN_BYTES = 32;
  * whose first attempt actually landed — and the loser presents a token consumed milliseconds
  * ago. Revoking the session on that would sign users out at random under exactly the conditions
  * (slow networks, filing-window load) where retries happen; a stolen token, by contrast, is
- * replayed on the attacker's schedule, far outside this window. Within the grace the answer is
- * still a refusal — the rotation's winner holds the only live token — just not a revocation.
+ * replayed on the attacker's schedule, far outside this window. Within the grace the tenant realm
+ * still refuses — the rotation's winner holds the only live token — without revoking; the admin
+ * realm answers the session as live and issues nothing (task 277, `resolve-admin-session.use-case.ts`).
  */
 export const REFRESH_REUSE_GRACE_MS = 30 * 1000;
 

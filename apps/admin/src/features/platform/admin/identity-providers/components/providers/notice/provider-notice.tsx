@@ -21,7 +21,7 @@ export function ProviderNotice({
   readonly onDismiss: () => void;
 }) {
   const t = useTranslations('platform.identityProviders.notice');
-  const tProviders = useTranslations('platform.identityProviders.providers');
+  const tProviders = useTranslations('platform.names.providers');
   const tChrome = useTranslations('chrome');
   if (notice === null) return null;
 

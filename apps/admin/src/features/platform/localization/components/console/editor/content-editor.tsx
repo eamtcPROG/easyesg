@@ -88,7 +88,7 @@ export function ContentEditor({
 }) {
   const t = useTranslations('platform.content.editor');
   const tKinds = useTranslations('platform.content.kinds');
-  const tLocales = useTranslations('platform.content.locales');
+  const tLocales = useTranslations('platform.names.locales');
   const tChrome = useTranslations('chrome.dialog');
   const queryClient = useQueryClient();
 

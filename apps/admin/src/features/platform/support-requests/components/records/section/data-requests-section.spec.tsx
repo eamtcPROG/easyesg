@@ -5,7 +5,7 @@ import { IntlProvider } from 'use-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import type { DataSubjectRequestRecord, ListResult } from '@easyesg/contracts';
-import ro from '~/messages/ro.json';
+import { ro } from '~/test/whole-catalogue';
 import { CONSOLE_LOCALE, CONSOLE_TIME_ZONE, formats } from '~/i18n';
 import type { SupportRequestsSearch } from '../../../tools/support-requests-search';
 import { DataRequestsSection } from './data-requests-section';

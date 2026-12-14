@@ -38,7 +38,7 @@ export function PublishDialog({
   readonly onClose: () => void;
 }) {
   const t = useTranslations('platform.content.publish');
-  const tLocales = useTranslations('platform.content.locales');
+  const tLocales = useTranslations('platform.names.locales');
   const tChrome = useTranslations('chrome.dialog');
   const queryClient = useQueryClient();
   const waiting = items.filter((item) => item.draft?.state === CONTENT_DRAFT_STATE.IN_REVIEW);

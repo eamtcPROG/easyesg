@@ -13,17 +13,29 @@
  * §5.2's permission state, drawn from the api's 403.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { NotificationCategories } from '~/features/platform/notification/components/section/notification-categories';
+import { notificationCategoriesQuery } from '~/features/platform/notification/queries/notification-categories';
 import { readNotificationCategoriesSearch } from '~/features/platform/notification/tools/notification-categories-search';
+import { ScreenWords } from '~/i18n/screen-words';
+import names from '~/messages/ro/names.json';
+import notificationCategories from '~/messages/ro/notification-categories.json';
 
 export const Route = createFileRoute('/_realm/notification-templates')({
   validateSearch: readNotificationCategoriesSearch,
+  staticData: { reads: () => [openingRead(notificationCategoriesQuery())] },
   component: NotificationTemplatesRoute,
 });
+
+const WORDS = { names, notificationCategories };
 
 function NotificationTemplatesRoute() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
-  return <NotificationCategories search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />;
+  return (
+    <ScreenWords platform={WORDS}>
+      <NotificationCategories search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+    </ScreenWords>
+  );
 }

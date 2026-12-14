@@ -15,7 +15,7 @@ import {
   SlidersHorizontal,
   UserCog,
 } from 'lucide-react';
-import type ro from '~/messages/ro.json';
+import type { Messages } from 'use-intl';
 
 /**
  * Which navigation an operator sees (`design_spec.md` §5.2; project owner, 13 Sep 2026; task 67.1).
@@ -39,7 +39,7 @@ export const CONSOLE_SECTION = {
 
 export type ConsoleSection = (typeof CONSOLE_SECTION)[keyof typeof CONSOLE_SECTION];
 
-type DestinationLabel = `destinations.${Extract<keyof (typeof ro)['realm']['chrome']['destinations'], string>}`;
+type DestinationLabel = `destinations.${Extract<keyof Messages['realm']['chrome']['destinations'], string>}`;
 
 export interface ConsoleDestination {
   /** The route, which is also the item's stable key. */

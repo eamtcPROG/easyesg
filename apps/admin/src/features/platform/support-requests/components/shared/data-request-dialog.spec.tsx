@@ -6,7 +6,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
 import type { DataSubjectRequestRecord } from '@easyesg/contracts';
 import { MAIN_CONTENT_ID } from '@easyesg/ui';
-import ro from '~/messages/ro.json';
+import { ro } from '~/test/whole-catalogue';
 import { CONSOLE_LOCALE, CONSOLE_TIME_ZONE, formats } from '~/i18n';
 import { DATA_REQUEST_SUBJECT, type DataRequestSubject } from '../../tools/data-request-fields';
 import { DataRequestDialog } from './data-request-dialog';

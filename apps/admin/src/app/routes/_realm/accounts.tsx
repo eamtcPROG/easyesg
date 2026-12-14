@@ -15,13 +15,27 @@
  * link here sees §5.2's permission state, drawn from the api's 403.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { AdminAccounts } from '~/features/platform/admin/admin-accounts/components/section/admin-accounts';
-import { readAccountsSearch } from '~/features/platform/admin/admin-accounts/tools/accounts-search';
+import { adminRosterQuery } from '~/features/platform/admin/admin-accounts/queries/admin-roster';
+import { systemAuditLogQuery } from '~/features/platform/admin/admin-accounts/queries/system-audit-log';
+import { logViewOf, readAccountsSearch } from '~/features/platform/admin/admin-accounts/tools/accounts-search';
+import { ScreenWords } from '~/i18n/screen-words';
+import accounts from '~/messages/ro/accounts.json';
+import names from '~/messages/ro/names.json';
 
 export const Route = createFileRoute('/_realm/accounts')({
   validateSearch: readAccountsSearch,
+  staticData: {
+    reads: ({ search }) => [
+      openingRead(adminRosterQuery()),
+      openingRead(systemAuditLogQuery(logViewOf(readAccountsSearch(search)))),
+    ],
+  },
   component: AdminAccountsRoute,
 });
+
+const WORDS = { accounts, names };
 
 function AdminAccountsRoute() {
   const search = Route.useSearch();
@@ -29,10 +43,12 @@ function AdminAccountsRoute() {
   const { account } = Route.useRouteContext();
 
   return (
-    <AdminAccounts
-      search={search}
-      operatorId={account.id}
-      onSearchChange={(next) => void navigate({ search: next, resetScroll: false })}
-    />
+    <ScreenWords platform={WORDS}>
+      <AdminAccounts
+        search={search}
+        operatorId={account.id}
+        onSearchChange={(next) => void navigate({ search: next, resetScroll: false })}
+      />
+    </ScreenWords>
   );
 }

@@ -16,7 +16,7 @@ const rowKey = (entry: ContentFallback): string => `${entry.contentKey}/${entry.
  */
 export function FallbackQueue({ entries }: { readonly entries: readonly ContentFallback[] }) {
   const t = useTranslations('platform.content.queue');
-  const tLocales = useTranslations('platform.content.locales');
+  const tLocales = useTranslations('platform.names.locales');
   const format = useFormatter();
 
   const columns = useMemo<readonly DataTableColumn<ContentFallback, QueueColumn>[]>(

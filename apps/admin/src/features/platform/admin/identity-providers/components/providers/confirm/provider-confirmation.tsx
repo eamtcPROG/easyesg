@@ -24,7 +24,7 @@ export function ProviderConfirmation({
   readonly onCancel: () => void;
 }) {
   const t = useTranslations('platform.identityProviders.confirm');
-  const tProviders = useTranslations('platform.identityProviders.providers');
+  const tProviders = useTranslations('platform.names.providers');
   const name = provider === null ? '' : tProviders(provider.provider);
   const disabling = action?.control === PROVIDER_CONTROL.DISABLE;
 

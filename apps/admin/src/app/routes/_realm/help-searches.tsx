@@ -10,16 +10,29 @@
  * `content.publish` to choose. An operator without the first sees §5.2's permission state, drawn from the api's 403.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { HelpSearches } from '~/features/platform/help-searches/components/section/help-searches';
-import { readHelpSearchesSearch } from '~/features/platform/help-searches/tools/help-searches-search';
+import { helpSearchesQuery } from '~/features/platform/help-searches/queries/help-searches';
+import { helpSearchesLocaleOf, readHelpSearchesSearch } from '~/features/platform/help-searches/tools/help-searches-search';
+import { ScreenWords } from '~/i18n/screen-words';
+import helpSearches from '~/messages/ro/help-searches.json';
 
 export const Route = createFileRoute('/_realm/help-searches')({
   validateSearch: readHelpSearchesSearch,
+  staticData: {
+    reads: ({ search }) => [openingRead(helpSearchesQuery(helpSearchesLocaleOf(readHelpSearchesSearch(search))))],
+  },
   component: HelpSearchesRoute,
 });
+
+const WORDS = { helpSearches };
 
 function HelpSearchesRoute() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <HelpSearches search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />;
+  return (
+    <ScreenWords platform={WORDS}>
+      <HelpSearches search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+    </ScreenWords>
+  );
 }

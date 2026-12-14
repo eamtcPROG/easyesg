@@ -46,6 +46,26 @@ export type ResolvedAdminSession =
 
 export const RESOLVED_ADMIN_SESSION = RESOLVE_OUTCOME;
 
+/** What a presented refresh token came to, file-internal: four ends of one transaction, each answered after it commits. */
+const ROTATION = {
+  ROTATED: 'rotated',
+  /** Another request spent this token a moment ago, so the session is judged and nothing is issued. */
+  CROSSED: 'crossed',
+  EXPIRED: 'expired',
+  REFUSED: 'refused',
+} as const;
+
+type Rotation =
+  | {
+      kind: typeof ROTATION.ROTATED;
+      account: AdminAccount;
+      sessionId: string;
+      sessionCreatedAt: Date;
+    }
+  | { kind: typeof ROTATION.CROSSED; sessionId: string }
+  | { kind: typeof ROTATION.EXPIRED }
+  | { kind: typeof ROTATION.REFUSED };
+
 /**
  * The admin realm's per-request session judgement (task 23) — what `apps/web`'s pass-through
  * does for the tenant realm, done api-side because the api IS this realm's token handler
@@ -60,10 +80,17 @@ export const RESOLVED_ADMIN_SESSION = RESOLVE_OUTCOME;
  * 28's guard for uniformity with the tenant model, and task 28 closed without it. §12.5.6's
  * task-145 row records the reversal and its cost, one read per admin request.
  *
- * An expired token falls through to rotation, which is task 21's exact decision tree over the
- * admin tables: revoked-session check, reuse tripwire with the 30 s race grace, expiry before
+ * An expired token falls through to rotation, which is task 21's decision tree over the admin
+ * tables: revoked-session check, reuse tripwire with the 30 s race grace, expiry before
  * consumption, the conditional consume deciding races once. Rotation re-reads the account too, so
  * neither tier answers for an operator who has since been deactivated.
+ *
+ * **The request that loses that race is answered, where the tenant realm refuses it** (task 277;
+ * §12.5.6's task-277 row (1)). This realm's renewals come from the browser, which sends several
+ * requests at once and rotates on whichever lands first — so refusing the others signed the operator
+ * out of a live session. Inside the grace
+ * the session is judged as a live token's is, by `current`, and nothing is issued: the winner's
+ * successor stays the only live token. Past the grace a spent token is still theft.
  *
  * **Revoked answers invalid, not expired**, where the tenant `AuthGuard` answers `session-expired`
  * for both. This realm's own contract draws the line there — `AdminSessionInvalidError` is every
@@ -87,24 +114,20 @@ export class ResolveAdminSession {
     const presentedHash = hashRefreshToken(payload.refreshToken);
     const next = mintRefreshToken();
 
-    const outcome = await this.store.run<
-      | { rotated: false; expired: boolean }
-      | { rotated: true; account: AdminAccount; sessionId: string; sessionCreatedAt: Date }
-    >(async (tx) => {
+    const outcome = await this.store.run<Rotation>(async (tx) => {
       const presented = await tx.findRefreshToken(presentedHash);
-      if (presented === null || presented.sessionRevokedAt !== null) {
-        return { rotated: false, expired: false };
-      }
+      if (presented === null || presented.sessionRevokedAt !== null) return { kind: ROTATION.REFUSED };
 
       if (presented.tokenConsumedAt !== null) {
-        if (now.getTime() - presented.tokenConsumedAt.getTime() > REFRESH_REUSE_GRACE_MS) {
-          await tx.revokeSession(
-            presented.sessionId,
-            ADMIN_SESSION_REVOKED_REASON.REFRESH_REUSED,
-            now,
-          );
+        if (now.getTime() - presented.tokenConsumedAt.getTime() <= REFRESH_REUSE_GRACE_MS) {
+          return { kind: ROTATION.CROSSED, sessionId: presented.sessionId };
         }
-        return { rotated: false, expired: false };
+        await tx.revokeSession(
+          presented.sessionId,
+          ADMIN_SESSION_REVOKED_REASON.REFRESH_REUSED,
+          now,
+        );
+        return { kind: ROTATION.REFUSED };
       }
 
       if (
@@ -116,30 +139,31 @@ export class ResolveAdminSession {
           now,
         )
       ) {
-        return { rotated: false, expired: true };
+        return { kind: ROTATION.EXPIRED };
       }
 
+      // Unspent when it was read and spent by now: the same crossing, met a moment earlier.
       if (!(await tx.consumeRefreshToken(presented.tokenId, now))) {
-        return { rotated: false, expired: false };
+        return { kind: ROTATION.CROSSED, sessionId: presented.sessionId };
       }
       await tx.issueRefreshToken(presented.sessionId, next.hash, now);
 
       // Re-read rather than trust the sealed identity block: rotation is where a deactivation
       // or role change lands. An inactive account answers null and the rotation refuses.
       const account = await tx.findAdminAccountById(presented.accountId);
-      if (account === null) return { rotated: false, expired: false };
+      if (account === null) return { kind: ROTATION.REFUSED };
 
       return {
-        rotated: true,
+        kind: ROTATION.ROTATED,
         account,
         sessionId: presented.sessionId,
         sessionCreatedAt: presented.sessionCreatedAt,
       };
     });
 
-    if (!outcome.rotated) {
-      throw outcome.expired ? new AdminSessionExpiredError() : new AdminSessionInvalidError();
-    }
+    if (outcome.kind === ROTATION.CROSSED) return this.current(outcome.sessionId);
+    if (outcome.kind === ROTATION.EXPIRED) throw new AdminSessionExpiredError();
+    if (outcome.kind === ROTATION.REFUSED) throw new AdminSessionInvalidError();
 
     const accessTokenExpiresAt = new Date(now.getTime() + ADMIN_ACCESS_TOKEN_TTL_MS);
     return {
@@ -163,9 +187,10 @@ export class ResolveAdminSession {
   }
 
   /**
-   * The live-token tier (task 145): one read, judged here rather than in the query, because the
-   * lifetimes are §12.5.6's policy and `admin-session-expiry.ts` is where it is cited. Nothing is
-   * written — a live access token is judged, never exchanged.
+   * The live-token tier (task 145), and since task 277 the request that crossed a rotation: one read,
+   * judged here rather than in the query, because the lifetimes are §12.5.6's policy and
+   * `admin-session-expiry.ts` is where it is cited. Nothing is written — the session is judged, never
+   * exchanged.
    *
    * **The checks run in rotation's order — revoked, then the lifetimes, then the account** — so a
    * session in two dead states at once answers the same whichever tier meets it. A revoked session

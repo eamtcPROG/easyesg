@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider, createRouter } from '@tanstack/react-router';
+import { RouterProvider, createRouter, type AnyRoute } from '@tanstack/react-router';
 import { IntlProvider } from 'use-intl';
+import { createScreenOpening } from '~/app/opening/screen-opening';
 import { routeTree } from '~/app/route-tree.gen';
 import { CONSOLE_LOCALE, CONSOLE_TIME_ZONE, formats, messages } from '~/i18n';
 import { RouteError } from '~/app/providers/route-error';
@@ -24,12 +25,16 @@ import { RouteNotFound } from '~/app/providers/route-not-found';
  * trade this app gets to make. Accelerating a console screen is an amendment to AD-15, not a
  * ticket — and until one is taken, "nothing pushes" stays true here and false of the platform.
  */
+const screenOpening = createScreenOpening();
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       // Admin reads are operator-driven and cross-tenant; a stale queue is a wrong decision,
       // not a slow one. Screens that poll set their own refetchInterval (§11.2).
       staleTime: 0,
+      // One opening, one read (task 277.1): the answer an opening started is drawn as it is, once.
+      refetchOnMount: screenOpening.readsOnMount,
       refetchOnWindowFocus: true,
       // The rate budget is 300 req/min per organization (§12.5.6). Unbounded retry on a
       // dense screen is how a queue view alone exhausts it.
@@ -42,11 +47,23 @@ const queryClient = new QueryClient({
  * `context` is how a route's loader reaches the query client without importing it — the router
  * owns the dependency, not each route file. `defaultPreload: 'intent'` is safe here and is not
  * in the tenant app: preloading a tenant route can warm data the viewer may lose rights to,
- * while every admin route is already gated by the realm.
+ * while every admin route is already gated by the realm. **A hover warms a screen's code and never its data**
+ * (project owner, task 277; §12.5.6's task-277 row (4)): a queue is read when it is opened.
  */
 const router = createRouter({
   routeTree,
-  context: { queryClient },
+  context: {
+    queryClient,
+    openScreen: (matches): void => {
+      // Spread because the generated route map is an interface, which no index signature accepts.
+      const routes: Readonly<Record<string, AnyRoute>> = { ...router.routesById };
+      screenOpening.open({
+        queryClient,
+        matches,
+        startChunk: (routeId) => void router.loadRouteChunk(routes[routeId]),
+      });
+    },
+  },
   defaultPreload: 'intent',
   // The console's window does not scroll — its chrome is a frame and `<main>` is where a screen scrolls
   // (task 170's review) — so a change of screen resets that region to the top, as the window used to be.

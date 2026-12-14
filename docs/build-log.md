@@ -41035,3 +41035,86 @@ start opening another; a row not compared and a check that no longer waits; the 
 journey in `accelerated-surfaces.spec.ts` crosses into the help and back twice and requires one socket and one read. The
 measuring spec was a throwaway and is gone. **Not run**: the api's and the console's suites, which nothing here reaches, and
 `image:check`, the two `prove` gates and the rest of the full set, which CI runs on the push and the Stage's end runs cold.
+
+## The console's first screen without four round trips in series · 2026-12-14
+
+Task 277, its two sub-steps. Decisions are in §12.5.6's task-277 row. Three were the project owner's, asked in one batch
+before the work: what happens to two requests that cross a session's renewal, whether a read the api records may start
+early, and whether a hover may read data.
+
+**Measured on the build that ships, before and after**: fourteen cold addresses, signed in, a fresh browser context each,
+150 ms of latency added, gzipped.
+
+| | Before | After |
+| --- | --- | --- |
+| Round trips in series to the screen's data, the document's own among them | 5 | 3 |
+| The same on A-04 | 6 | 4 |
+| Last api answer, the median address | 2,862 ms | 1,492 ms |
+| A-02's first page of organizations | 2,936 ms | 1,501 ms |
+| Scripts that waited for the session probe | 23 to 41 KB | none |
+| Script `index.html` loads, as built | 500.3 KB, 165.6 gzipped | 436.7 KB, 152.4 gzipped |
+| Largest paint, the median address | 2,852 ms | 2,720 ms |
+
+**The last line is the small one, and it is the preview server's.** The screen's data is now in hand a second before the
+screen can draw it. What it waits for is its own code, in 63 to 82 files, which `vite preview` serves over HTTP/1.1 six
+at a time, each half dozen costing the added latency once more. An edge speaking HTTP/2 asks for them together. The
+depth of the chain is the figure that carries over to it, and what the row named. NFR-43's 2.5 s is not claimed from this: no
+edge of production's exists to measure.
+
+**A-04 is still one trip longer than the rest**, its proposal and its label diff needing the versions the console read
+answers with: its last answer moved from 2,959 ms to 2,808. That is 278.3's.
+
+**The first count read six trips where there are five.** The probe took the inline `data:` images a style sheet draws for
+requests, which added a trip and up to a second to five addresses, in both columns. They are left out above.
+
+**The words that left and what came in.** The boot files lose 79.5 KB of catalogue and gain about 14 KB of the queries a
+guard can now start without the screen, a route's query being what its `staticData.reads` names.
+
+**What the owner's first answer fixed was already happening.** A-08 sends two reads as it opens. With the access token
+run out, whichever arrived first renewed the session and the other was refused as carrying a spent token, and the console
+took that 401 for a session that had ended: reproduced at the first try on the old build, `/admin/accounts 401 |
+/admin/audit-log 200`, then A-01. Every fifteen minutes' absence was a chance of it. Starting each screen's reads beside
+the probe would have made it the ordinary case.
+
+**Why `staticData` and not a `loader`.** The row asked for a loader per route that prefetches. The router runs a loader
+only after every guard above it has answered, so each would have waited for the probe, which is the round trip the row
+is about. The guard is the one piece of code that runs before it.
+
+**One opening, one request, took more than starting the read early.** An answer arriving before the screen's code is old
+by the console's rule of zero, so the screen asked again as it mounted: twice the requests and, for five of these, a
+second line in the access log for one look. `refetchOnMount` now answers for exactly the reads an opening started and
+nothing has drawn. The journey counts requests on the built console, per address, with the probe held until the reads
+have left.
+
+**A sign-in had to drop what came before it.** A visitor sent to A-01 from an address leaves its refused reads in the
+cache, and the operator who then signs in was shown the refusal, which the console reads as a session that ended, and
+sent back to A-01. `holdSession` empties the cache first. The case was written after a browser run went round that loop.
+
+**A missing word is silent here, so the split has a gate.** The console draws an empty string for a key it lacks (UX-97).
+`screen-words.spec.ts` walks each route's imports and holds the files it gives to the namespaces its screen names, both
+ways, and holds the root, the chrome and the two sign-in screens to none. What the bundler then does with them is the
+browser's to say: one journey reads the scripts the sign-in page loads and finds no screen's sentence in them, and on
+`/accounts` finds its own two files' alone. The old catalogue and the sixteen files were compared whole: the same words.
+
+**The tenant site has the same defect, and it is not fixed here.** The row's first draft said the tenant realm is spared,
+its renewals coming from one server that sends one per token. Reading `session.ts` to check the sentence showed a map
+held per bundle and only while an exchange is in flight. A throwaway journey on the built site then aged the access token
+and sent two requests on one cookie: a page and a pass-through request together, or any two 60 ms apart, ended four times
+of four with one renewed and the other a `401` that clears the cookie. Two pass-through requests sent together shared one
+exchange, as designed. What the second request should be given there is a decision the console's answer does not settle,
+so it is task 281, with the measurement in its row.
+
+**Broken on purpose, each caught**: the old refusal put back; the reads not started; the answer read again on mount; a
+hover reading; the cache kept over a sign-in; a route without a file its screen reads, and with one it does not; the
+chrome naming a screen's word; a screen's file at the root, which the browser journey caught too.
+
+**Searched for the shape.** Every `beforeLoad` in the console that awaits: `index`, `_realm` and `_focus/sign-in`, of which
+`_realm` alone stands over a screen that reads. Every import of the catalogue outside specs: the root's one. Every place a session's answer is
+set: the two sign-in exits, the sign-out and the ended-session arm, of which only the first two begin a session.
+
+**Verified**, by the close table's `apps/api` and `apps/admin` rows, one suite at a time with no dev server running:
+`pnpm lint`, `pnpm typecheck`, `pnpm boundaries`, `pnpm routes:check`, `pnpm docs:check`, the api's unit suite (3,875) and `pnpm
+e2e` (1,160 and 2,184 in its two passes), the console's unit suite (649) and `pnpm e2e:web --project admin` (60 journeys, 18 of
+them this task's), whose log carries no error. The two measuring journeys were throwaways and are gone. **Not run**: `pnpm
+e2e:worker` and the web's suites, which nothing here reaches, and `image:check`, the two `prove` gates and the rest of
+the full set, which CI runs on the push and the Stage's end runs cold.

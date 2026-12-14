@@ -30,7 +30,7 @@ export function useContentColumns({
 }): readonly DataTableColumn<ContentItem, ContentColumn>[] {
   const t = useTranslations('platform.content.table');
   const tKinds = useTranslations('platform.content.kinds');
-  const tLocales = useTranslations('platform.content.locales');
+  const tLocales = useTranslations('platform.names.locales');
 
   return useMemo(
     () => [

@@ -6,7 +6,7 @@ import {
   type Locale,
   type MessageCatalogue,
 } from '@easyesg/i18n';
-import ro from '~/messages/ro.json';
+import consoleWords from '~/messages/ro/console.json';
 
 /**
  * Locale registry consumption for the console.
@@ -44,7 +44,15 @@ export const CONSOLE_LOCALE: Locale = SOURCE_LOCALE;
  */
 const PSEUDOLOCALE = expansionEnabled(import.meta.env[`VITE_${EXPANSION_FLAG}`] as string | undefined);
 
-export const messages: MessageCatalogue = PSEUDOLOCALE ? expandCatalogue(ro) : ro;
+/** A catalogue as this build shows it: itself, or expanded under the harness. */
+export const catalogueOf = <T extends MessageCatalogue>(words: T): T | MessageCatalogue =>
+  PSEUDOLOCALE ? expandCatalogue(words) : words;
+
+/**
+ * The words every page of the console needs: the route fallbacks', the sign-in screens' and the chrome's. **A screen's
+ * own are not among them** (task 277.2) — its route gives them through `screen-words.tsx`, so they load with it.
+ */
+export const messages: MessageCatalogue = catalogueOf(consoleWords);
 
 /**
  * `use-intl` is `next-intl`'s framework-agnostic core and is pinned to the same version

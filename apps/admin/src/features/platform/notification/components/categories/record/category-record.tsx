@@ -39,7 +39,7 @@ export function CategoryRecord({
   readonly onClose: () => void;
 }) {
   const t = useTranslations('platform.notificationCategories.record');
-  const tCategories = useTranslations('platform.notificationCategories.categories');
+  const tCategories = useTranslations('platform.names.categories');
   const tChrome = useTranslations('chrome.dialog');
 
   return (

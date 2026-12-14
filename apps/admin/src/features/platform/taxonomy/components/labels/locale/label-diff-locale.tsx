@@ -15,7 +15,7 @@ export function LabelDiffLocale({
   readonly onLocaleChange: (locale: Locale) => void;
 }) {
   const t = useTranslations(LABEL_DIFF_MESSAGES);
-  const tLocales = useTranslations('platform.content.locales');
+  const tLocales = useTranslations('platform.names.locales');
 
   return (
     <Select

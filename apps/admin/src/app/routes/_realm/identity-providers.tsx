@@ -16,17 +16,29 @@
  * sees §5.2's permission state, drawn from the api's 403.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { IdentityProviders } from '~/features/platform/admin/identity-providers/components/section/identity-providers';
+import { identityProvidersQuery } from '~/features/platform/admin/identity-providers/queries/identity-providers';
 import { readIdentityProvidersSearch } from '~/features/platform/admin/identity-providers/tools/identity-providers-search';
+import { ScreenWords } from '~/i18n/screen-words';
+import identityProviders from '~/messages/ro/identity-providers.json';
+import names from '~/messages/ro/names.json';
 
 export const Route = createFileRoute('/_realm/identity-providers')({
   validateSearch: readIdentityProvidersSearch,
+  staticData: { reads: () => [openingRead(identityProvidersQuery())] },
   component: IdentityProvidersRoute,
 });
+
+const WORDS = { identityProviders, names };
 
 function IdentityProvidersRoute() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
 
-  return <IdentityProviders search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />;
+  return (
+    <ScreenWords platform={WORDS}>
+      <IdentityProviders search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+    </ScreenWords>
+  );
 }

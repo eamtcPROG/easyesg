@@ -9,20 +9,29 @@
  * operator without it sees §5.2's permission state, drawn from the api's 403.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { MetricsSection } from '~/features/platform/metering/components/section/metrics-section';
+import { adoptionMetricsQuery } from '~/features/platform/metering/queries/adoption-metrics';
 import { readMetricsSearch } from '~/features/platform/metering/tools/metrics-search';
+import { ScreenWords } from '~/i18n/screen-words';
+import metrics from '~/messages/ro/metrics.json';
 
 export const Route = createFileRoute('/_realm/metrics')({
   validateSearch: readMetricsSearch,
+  staticData: { reads: ({ search }) => [openingRead(adoptionMetricsQuery(readMetricsSearch(search)))] },
   component: AdoptionMetricsRoute,
 });
+
+const WORDS = { metrics };
 
 function AdoptionMetricsRoute() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
-    <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
-      <MetricsSection search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
-    </div>
+    <ScreenWords platform={WORDS}>
+      <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
+        <MetricsSection search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+      </div>
+    </ScreenWords>
   );
 }

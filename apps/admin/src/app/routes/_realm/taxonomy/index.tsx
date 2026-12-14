@@ -7,20 +7,30 @@
  * (UX-4). **The realm guard admits any operator; the api decides who reads**, as A-03's does.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { TaxonomyConsoleSection } from '~/features/platform/taxonomy/components/section/taxonomy-console-section';
+import { taxonomyConsoleQuery } from '~/features/platform/taxonomy/queries/taxonomy-console';
 import { readTaxonomySearch } from '~/features/platform/taxonomy/tools/taxonomy-search';
+import { ScreenWords } from '~/i18n/screen-words';
+import names from '~/messages/ro/names.json';
+import taxonomy from '~/messages/ro/taxonomy.json';
 
 export const Route = createFileRoute('/_realm/taxonomy/')({
   validateSearch: readTaxonomySearch,
+  staticData: { reads: () => [openingRead(taxonomyConsoleQuery())] },
   component: TaxonomyRoute,
 });
+
+const WORDS = { names, taxonomy };
 
 function TaxonomyRoute() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   return (
-    <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
-      <TaxonomyConsoleSection search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
-    </div>
+    <ScreenWords platform={WORDS}>
+      <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
+        <TaxonomyConsoleSection search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+      </div>
+    </ScreenWords>
   );
 }

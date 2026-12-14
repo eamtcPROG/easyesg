@@ -26,7 +26,7 @@ export function CategoryNotice({
   readonly onRevert: (notice: Extract<Notice, { kind: typeof CATEGORY_NOTICE.DONE }>) => void;
 }) {
   const t = useTranslations('platform.notificationCategories.notice');
-  const tCategories = useTranslations('platform.notificationCategories.categories');
+  const tCategories = useTranslations('platform.names.categories');
   const tChrome = useTranslations('chrome');
   if (notice === null) return null;
 
