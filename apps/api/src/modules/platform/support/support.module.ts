@@ -25,6 +25,7 @@ import { MalwareScannerModule } from '@api/infrastructure/adapters/malware-scann
 import { ObjectStorageModule } from '@api/infrastructure/adapters/object-storage/object-storage.module';
 import { AdminReadOnly } from '@api/infrastructure/persistence/admin-readonly';
 import { DataSubjectRequestStoreRepository } from '@api/infrastructure/persistence/platform/data-subject-request-store.repository';
+import { MemberDataRepository } from '@api/infrastructure/persistence/platform/member-data.repository';
 import { RequesterHoldingsRepository } from '@api/infrastructure/persistence/platform/requester-holdings.repository';
 import { SupportAccessGrantsRepository } from '@api/infrastructure/persistence/platform/support-access-grants.repository';
 import { SupportRequestStoreRepository } from '@api/infrastructure/persistence/platform/support-request-store.repository';
@@ -44,6 +45,7 @@ import {
   DATA_SUBJECT_REQUEST_STORE,
   type DataSubjectRequestStore,
 } from './interfaces/data-subject-request-store.interface';
+import { MEMBER_DATA, type MemberDataReader } from './interfaces/member-data.interface';
 import { REQUESTER_HOLDINGS, type RequesterHoldingsReader } from './interfaces/requester-holdings.interface';
 import { SUPPORT_CHANNEL_READER, type SupportChannelReader } from './interfaces/support-channel-reader.interface';
 import { SUPPORT_REQUEST_STORE, type SupportRequestStore } from './interfaces/support-request-store.interface';
@@ -57,6 +59,7 @@ import { SupportRequestConsoleService } from './services/support-request-console
 import { SupportRequestService } from './services/support-request.service';
 import { SupportTicketsService } from './services/support-tickets.service';
 import { EraseRequester } from './use-cases/erase-requester.use-case';
+import { ExportMemberData } from './use-cases/export-member-data.use-case';
 import { ListAccountSupportRequests } from './use-cases/list-account-support-requests.use-case';
 import { ListConsoleSupportRequests } from './use-cases/list-console-support-requests.use-case';
 import { ListDataSubjectRequests } from './use-cases/list-data-subject-requests.use-case';
@@ -97,6 +100,9 @@ import { SubmitSupportRequest } from './use-cases/submit-support-request.use-cas
  * **And the erasure one may ask for** (task 197; §12.5.6's task-197 row): the request tier reads what is held through the
  * logged cross-tenant role — `AdminReadOnly`, provided here as `platform/content` provides it — and has the database
  * erase the ticket's sender; the worker forgets the queue's jobs that carried a mail to them.
+ *
+ * **Or the copy one may ask for** (task 198; §12.5.6's task-198 row): the request tier reads the sender's own data through
+ * that same role and answers it as a file, kept nowhere, with the request's record.
  */
 const { mode } = configuration();
 
@@ -215,6 +221,14 @@ const httpProviders: Provider[] = [
     inject: [REQUESTER_HOLDINGS, DATA_SUBJECT_REQUEST_STORE, CLOCK],
     useFactory: (holdings: RequesterHoldingsReader, store: DataSubjectRequestStore, now: Clock) =>
       new EraseRequester(holdings, store, now),
+  },
+  // Task 198: the file a portability request is answered with.
+  { provide: MEMBER_DATA, useClass: MemberDataRepository },
+  {
+    provide: ExportMemberData,
+    inject: [MEMBER_DATA, DATA_SUBJECT_REQUEST_STORE, CLOCK],
+    useFactory: (members: MemberDataReader, store: DataSubjectRequestStore, now: Clock) =>
+      new ExportMemberData(members, store, now),
   },
   {
     provide: ReadSupportAttachment,

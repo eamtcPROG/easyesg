@@ -367,6 +367,8 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // Task 197 — the erasure such a request asks for, and what it would do.
   'GET /admin/data-subject-requests/erasures/:reference': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
   'POST /admin/data-subject-requests/erasures': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
+  // Task 198 — the copy of their data one asks for.
+  'POST /admin/data-subject-requests/exports': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
   'POST /admin/help-searches/chips': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   'DELETE /admin/help-searches/chips/:chipId': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   // ── A-04 (tasks 67.21, 67.22, 67.6): versions, mappings, adoption, exposure and EFRAG's label diff.

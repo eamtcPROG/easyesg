@@ -29,6 +29,13 @@ export class ConsoleSupportRequestDto extends SupportRequestStandingDto {
   @ApiProperty({ type: 'integer', description: 'Unix epoch milliseconds when it was sent.' })
   readonly sentAt: EpochMillis;
 
+  @ApiProperty({
+    description:
+      'Whether an account sent it. Where none did, whoever wrote only typed the address, so a request about the ' +
+      'account’s data is confirmed by writing to it first.',
+  })
+  readonly sentSignedIn: boolean;
+
   constructor(request: SupportRequestOnConsole) {
     super(request);
     this.id = request.id;
@@ -36,6 +43,7 @@ export class ConsoleSupportRequestDto extends SupportRequestStandingDto {
     this.senderName = request.senderName;
     this.organizationName = request.organizationName;
     this.sentAt = request.sentAt.getTime();
+    this.sentSignedIn = request.sentSignedIn;
   }
 }
 

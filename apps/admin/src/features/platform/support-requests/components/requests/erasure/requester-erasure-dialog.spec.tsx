@@ -28,7 +28,7 @@ vi.mock('../../../queries/data-subject-requests', () => ({
 }));
 
 const words = ro.platform.dataRequests.erasure;
-const { categories } = ro.platform.dataRequests;
+const { categories, unconfirmed } = ro.platform.dataRequests;
 
 const PREVIEW: RequesterErasurePreview = {
   reference: 'SR-000042',
@@ -131,12 +131,12 @@ describe('erasing a requester’s account data (task 197)', () => {
   it('waits for the operator’s word where the request was sent signed out', async () => {
     mocks.read.mockResolvedValue(answer({ sentSignedIn: false }));
     await open();
-    expect(await screen.findByText(words.unconfirmed.title)).toBeTruthy();
+    expect(await screen.findByText(unconfirmed.title)).toBeTruthy();
     await userEvent.click(submit()!);
     expect(await screen.findByText(words.unconfirmed.missing)).toBeTruthy();
     expect(screen.queryByRole('alertdialog')).toBeNull();
 
-    await userEvent.click(screen.getByRole('checkbox', { name: words.unconfirmed.confirm }));
+    await userEvent.click(screen.getByRole('checkbox', { name: unconfirmed.confirm }));
     await userEvent.click(submit()!);
     expect(await confirmation()).toBeTruthy();
   });

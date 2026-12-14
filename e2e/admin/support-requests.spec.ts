@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '../support/test';
 import { settleAnimations } from '../web/support/animations';
 import {
@@ -29,7 +30,10 @@ import { currentTotpCode } from './support/totp';
  * administrator, then — once a colleague is promoted and the operator has the person's word — carried out and recorded
  * in one step, the account gone and the request refusing another.
  *
- * **What it needs and does not create**: nothing — it records the requests it marks. **What it leaves**: the three
+ * And since task 198 the export (§12.5.6's task-198 row): the file the browser saved, read as the person will read it,
+ * the request recorded by its making and by its making once.
+ *
+ * **What it needs and does not create**: nothing — it records the requests it marks. **What it leaves**: the four
  * records of data-subject requests, which nothing may delete, under references of this run's own; the requests go with
  * their sender's prefix, the operators and the accounts with the run's.
  */
@@ -44,9 +48,15 @@ const REQUESTER = `${RUN_PREFIX}-seat-1@example.md`;
 const COLLEAGUE = `${RUN_PREFIX}-seat-2@example.md`;
 const ORGANIZATION = `Ștearsă ${RUN_PREFIX}`;
 
+/** The member who asks for their data (task 198). */
+const EXPORTER_PREFIX = `${RUN_PREFIX}-export`;
+const EXPORTER = `${EXPORTER_PREFIX}-seat-1@example.md`;
+const EXPORTER_ORGANIZATION = `Exportată ${RUN_PREFIX}`;
+
 let reference = '';
 let dataReference = '';
-let organizationId = '';
+/** The organizations the journeys founded, removed with them. */
+const founded: string[] = [];
 
 test.beforeAll(async () => {
   reference = await recordSupportRequest({ senderEmail: SENDER });
@@ -55,7 +65,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await cleanupSupportRequests(RUN_PREFIX);
-  if (organizationId !== '') await cleanupOrganizations([organizationId]);
+  await cleanupOrganizations(founded);
   await cleanupAccounts(RUN_PREFIX);
   await cleanupOperators(RUN_PREFIX);
 });
@@ -181,7 +191,8 @@ test('an operator erases a requester’s account data once nothing is in the way
   page,
 }) => {
   // Founded by nobody — the address holds no account yet — then given its two members.
-  organizationId = await grantMembership({ email: REQUESTER, organizationName: ORGANIZATION });
+  const organizationId = await grantMembership({ email: REQUESTER, organizationName: ORGANIZATION });
+  founded.push(organizationId);
   await seedSeatHolders({ organizationId, prefix: RUN_PREFIX, count: 2 });
   await setMembershipRole({ email: REQUESTER, organizationId, role: 'organization_administrator' });
   const erasureReference = await recordSupportRequest({ senderEmail: REQUESTER });
@@ -244,4 +255,60 @@ test('an operator erases a requester’s account data once nothing is in the way
   await openErasure();
   await expect(dialog).toContainText('O ștergere este deja înregistrată');
   await expect(dialog.getByRole('button', { name: 'Ștergeți datele…' })).toHaveCount(0);
+});
+
+test('an operator exports a requester’s account data, and making the file records the request once', async ({ page }) => {
+  const organizationId = await grantMembership({ email: EXPORTER, organizationName: EXPORTER_ORGANIZATION });
+  founded.push(organizationId);
+  await seedSeatHolders({ organizationId, prefix: EXPORTER_PREFIX, count: 1 });
+  const exportReference = await recordSupportRequest({ senderEmail: EXPORTER });
+
+  await signIn(page, 'exports');
+  await page.goto('/support-requests');
+  const dialog = page.getByRole('dialog', { name: 'Exportați datele contului' });
+  const makeFile = async () => {
+    await page.getByRole('button', { name: `Mai multe acțiuni pentru ${exportReference}` }).click();
+    await page.getByRole('menuitem', { name: 'Exportați datele contului…' }).click();
+    await dialog.getByLabel('Persoana a confirmat cererea, răspunzând de la adresa ei').check();
+    const saving = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: 'Descărcați fișierul' }).click();
+    const file = await saving;
+    await expect(dialog).toHaveCount(0);
+    return file;
+  };
+
+  // Sent signed out, the request waits for the person's word; nothing is made until it is given.
+  await page.getByRole('button', { name: `Mai multe acțiuni pentru ${exportReference}` }).click();
+  await page.getByRole('menuitem', { name: 'Exportați datele contului…' }).click();
+  await expect(dialog).toContainText('Valorile introduse aparțin organizației');
+  await dialog.getByRole('button', { name: 'Descărcați fișierul' }).click();
+  await expect(dialog).toContainText('Nu ați bifat confirmarea');
+  await expectNoViolations(page);
+  await dialog.getByRole('button', { name: 'Renunțați' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  // The file the browser saved, as the person will open it: their profile and their organization, the role in words.
+  const saved = await makeFile();
+  expect(saved.suggestedFilename()).toBe(`easyesg-${exportReference}.json`);
+  const file = JSON.parse(await readFile(await saved.path(), 'utf8')) as Record<string, unknown>;
+  expect(file).toMatchObject({
+    language: 'ro',
+    profile: { email: EXPORTER },
+    memberships: [{ organization: EXPORTER_ORGANIZATION, role: 'Editare' }],
+  });
+
+  // Recorded in the same step, listed first, the page focused.
+  await expect(page).toHaveURL(/[?&]view=data(&|$)/u);
+  await expect(page.locator('#main-content')).toBeFocused();
+  const records = page.getByRole('row', { name: new RegExp(exportReference) });
+  await expect(records).toHaveCount(1);
+  await expect(records).toContainText('Portabilitate');
+  await expect(records).toContainText('Profilul contului');
+  await expectNoViolations(page);
+
+  // A file lost is made again, and the request is still recorded once.
+  await page.goto('/support-requests');
+  await makeFile();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cereri privind datele personale' })).toBeVisible();
+  await expect(records).toHaveCount(1);
 });

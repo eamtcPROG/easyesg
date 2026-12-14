@@ -12,6 +12,7 @@ import {
   DataSubjectRequestDto,
   RecordDataSubjectRequestDto,
 } from '@api/modules/platform/support/dto/data-subject-request.dto';
+import { ExportMemberDataDto, MemberExportDto } from '@api/modules/platform/support/dto/member-export.dto';
 import { EraseRequesterDto, RequesterErasurePreviewDto } from '@api/modules/platform/support/dto/requester-erasure.dto';
 import { DataSubjectRequestConsoleService } from '@api/modules/platform/support/services/data-subject-request-console.service';
 import { RequiresAdminPermission } from '../decorators/requires-admin-permission.decorator';
@@ -33,6 +34,11 @@ const NOT_PERMITTED = {
     'insufficient-role).',
   content: PROBLEM,
 } as const;
+const UNKNOWN_REFERENCE = {
+  status: 422,
+  description: 'The reference names no support request on record (problem type ticket-reference-unknown).',
+  content: PROBLEM,
+} as const;
 
 /**
  * `/api/v1/admin/data-subject-requests` — A-22's second view, the record of what was done for each data subject's request
@@ -46,6 +52,9 @@ const NOT_PERMITTED = {
  * **And the erasure itself** (task 197; §12.5.6's task-197 row): what it would do to a ticket's sender, then doing it,
  * which writes the record. Both take the ticket's reference and no person, and what is held is read across
  * organizations, logged first.
+ *
+ * **And the copy one may ask for** (task 198; §12.5.6's task-198 row): the sender's own data as a file for support to
+ * send, with the record of the request. The file is kept nowhere, so a lost one is made again.
  */
 @ApiTags('platform')
 @Controller('admin/data-subject-requests')
@@ -114,11 +123,7 @@ export class AdminDataSubjectRequestsController {
       'correction changes nothing (problem type conflict).',
     content: PROBLEM,
   })
-  @ApiResponse({
-    status: 422,
-    description: 'The reference names no support request on record (problem type ticket-reference-unknown).',
-    content: PROBLEM,
-  })
+  @ApiResponse(UNKNOWN_REFERENCE)
   async record(@Body() body: RecordDataSubjectRequestDto): Promise<DataSubjectRequestDto> {
     return new DataSubjectRequestDto(await this.records.record(body));
   }
@@ -163,12 +168,36 @@ export class AdminDataSubjectRequestsController {
       'an erasure is already on record for the ticket (problem type conflict). Nothing was erased.',
     content: PROBLEM,
   })
-  @ApiResponse({
-    status: 422,
-    description: 'The reference names no support request on record (problem type ticket-reference-unknown).',
-    content: PROBLEM,
-  })
+  @ApiResponse(UNKNOWN_REFERENCE)
   async erase(@Body() body: EraseRequesterDto): Promise<DataSubjectRequestDto> {
     return new DataSubjectRequestDto(await this.records.erase(body));
+  }
+
+  @Post('exports')
+  @RequiresAdminPermission(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE)
+  @AuditAction({ action: AUDIT_ACTION.ADMIN_MEMBER_DATA_EXPORTED, target: { from: AUDIT_TARGET.RESULT } })
+  @ApiOperation({
+    summary: 'Export the account data of a ticket’s sender',
+    description:
+      'Answers a portability request: the sender’s profile, memberships and the changes attributed to them, as a file ' +
+      'for support to send to the account’s address. A change says when, in which organization, what kind of thing and ' +
+      'whether it was added, changed or removed; what was typed is the organization’s and is not in it. Records the ' +
+      'request as carried out today. Asked again, it makes the file again and records nothing new. The file is not ' +
+      'kept; the read is logged, and each export is recorded in the system audit log.',
+  })
+  @ApiObjectResponse(MemberExportDto, { status: 201, description: 'The file, and the record standing for the request.' })
+  @ApiResponse({ status: 400, description: 'The reference is missing or is not a ticket’s (problem type validation-failed).', content: PROBLEM })
+  @ApiResponse(SIGNED_OUT)
+  @ApiResponse(NOT_PERMITTED)
+  @ApiResponse({
+    status: 409,
+    description:
+      'No account sent the ticket and none is registered at its address, or the account is gone (problem type conflict). ' +
+      'Nothing was recorded.',
+    content: PROBLEM,
+  })
+  @ApiResponse(UNKNOWN_REFERENCE)
+  async export(@Body() body: ExportMemberDataDto): Promise<MemberExportDto> {
+    return new MemberExportDto(await this.records.export(body));
   }
 }

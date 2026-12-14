@@ -3,6 +3,8 @@ import type {
   ApiOutcome,
   DataSubjectRequestRecord,
   EraseRequester,
+  ExportMemberData,
+  MemberExport,
   RecordDataSubjectRequest,
   RequesterErasurePreview,
 } from '@easyesg/contracts';
@@ -47,3 +49,10 @@ export const requesterErasureQuery = (reference: string) =>
 /** Erases the sender's account data and writes the request's record, both or neither (task 197). */
 export const eraseRequester = (body: EraseRequester): Promise<ApiOutcome<DataSubjectRequestRecord>> =>
   api.post<EraseRequester, DataSubjectRequestRecord>('/admin/data-subject-requests/erasures', body);
+
+/**
+ * Makes the file of the sender's account data and records the request (task 198) — a write, and never a query: each making
+ * is logged, and a cached answer would be a person's data kept in the page.
+ */
+export const exportMemberData = (body: ExportMemberData): Promise<ApiOutcome<MemberExport>> =>
+  api.post<ExportMemberData, MemberExport>('/admin/data-subject-requests/exports', body);

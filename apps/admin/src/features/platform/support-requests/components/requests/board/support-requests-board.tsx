@@ -24,17 +24,18 @@ import {
 import { DataRequestDialog } from '../../shared/data-request-dialog';
 import { SUPPORT_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 import { RequesterErasureDialog } from '../erasure/requester-erasure-dialog';
+import { MemberExportDialog } from '../export/member-export-dialog';
 import { SupportRequestsList } from '../list/support-requests-list';
 
 /** The filter's choices: every status, then each one alone. */
 const FILTERS: readonly (SupportRequestStatus | null)[] = [null, ...Object.values(SUPPORT_REQUEST_STATUS)];
 
 /** What a row's ⋯ opens. */
-const ROW_DIALOG = { RECORD: 'record', ERASE: 'erase' } as const;
+const ROW_DIALOG = { RECORD: 'record', EXPORT: 'export', ERASE: 'erase' } as const;
 
 interface RowDialog {
   readonly kind: (typeof ROW_DIALOG)[keyof typeof ROW_DIALOG];
-  readonly reference: string;
+  readonly request: ConsoleSupportRequest;
 }
 
 /**
@@ -45,8 +46,8 @@ interface RowDialog {
  * mailbox, and the reference is what finds it.
  *
  * **A row's ⋯ records the data-subject request it brought** (task 196), once carried out: the form opens with the row's
- * reference, and a record written opens the list that holds it. **Or it carries an erasure out** (task 197), which
- * writes its own record and lands on the same list.
+ * reference, and a record written opens the list that holds it. **Or it carries the request out** — an erasure (task 197)
+ * or an export of the sender's data (task 198) — which writes its own record and lands on the same list.
  */
 export function SupportRequestsBoard({
   page,
@@ -66,7 +67,7 @@ export function SupportRequestsBoard({
   const queryClient = useQueryClient();
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [shownFailure, dismissFailure] = useDismissible(failure);
-  // The dialogue a row opened and the row's reference — one value, so never two dialogues and never one with no row.
+  // The dialogue a row opened and the row's request — one value, so never two dialogues and never one with no row.
   const [dialog, setDialog] = useState<RowDialog | null>(null);
 
   const { mutate, isPending, variables } = useMutation({
@@ -85,8 +86,9 @@ export function SupportRequestsBoard({
     },
     [mutate],
   );
-  const recordData = useCallback((reference: string) => setDialog({ kind: ROW_DIALOG.RECORD, reference }), []);
-  const eraseData = useCallback((reference: string) => setDialog({ kind: ROW_DIALOG.ERASE, reference }), []);
+  const recordData = useCallback((request: ConsoleSupportRequest) => setDialog({ kind: ROW_DIALOG.RECORD, request }), []);
+  const exportData = useCallback((request: ConsoleSupportRequest) => setDialog({ kind: ROW_DIALOG.EXPORT, request }), []);
+  const eraseData = useCallback((request: ConsoleSupportRequest) => setDialog({ kind: ROW_DIALOG.ERASE, request }), []);
   const closeDialog = () => setDialog(null);
   const openRecords = () => onSearchChange(withSupportView(search, SUPPORT_VIEW.DATA));
   const changePageSize = useCallback(
@@ -130,6 +132,7 @@ export function SupportRequestsBoard({
         marking={isPending ? (variables?.id ?? null) : null}
         onMark={mark}
         onRecordData={recordData}
+        onExportData={exportData}
         onEraseData={eraseData}
         onPageChange={(next) => onSearchChange(withSupportRequestsPage(search, next))}
         onPageSizeChange={changePageSize}
@@ -138,13 +141,16 @@ export function SupportRequestsBoard({
 
       {dialog?.kind === ROW_DIALOG.RECORD ? (
         <DataRequestDialog
-          subject={{ kind: DATA_REQUEST_SUBJECT.TICKET, reference: dialog.reference }}
+          subject={{ kind: DATA_REQUEST_SUBJECT.TICKET, reference: dialog.request.reference }}
           onClose={closeDialog}
           onRecorded={openRecords}
         />
       ) : null}
+      {dialog?.kind === ROW_DIALOG.EXPORT ? (
+        <MemberExportDialog request={dialog.request} onClose={closeDialog} onExported={openRecords} />
+      ) : null}
       {dialog?.kind === ROW_DIALOG.ERASE ? (
-        <RequesterErasureDialog reference={dialog.reference} onClose={closeDialog} onErased={openRecords} />
+        <RequesterErasureDialog reference={dialog.request.reference} onClose={closeDialog} onErased={openRecords} />
       ) : null}
     </section>
   );

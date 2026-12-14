@@ -1,29 +1,22 @@
 import type { RequesterErasurePreview } from '@easyesg/contracts';
 import { CALLOUT_INTENT, Callout } from '@easyesg/ui';
-import { FormCheckbox } from '@easyesg/ui/forms';
 import type { Control } from 'react-hook-form';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ERASURE_STANDING, erasureStandingOf } from '../../../tools/requester-erasure-read';
 import { DATA_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
+import { UnconfirmedRequest, type RequestConfirmation } from '../shared/unconfirmed-request';
 import { RequesterErasurePlan } from './requester-erasure-plan';
-
-/** The one thing the operator answers: that the person confirmed a request sent without signing in. */
-export interface RequesterErasureFields {
-  readonly confirmed: boolean;
-}
 
 /**
  * What the operator reads before erasing (task 197): what stands in the way, or the plan and — for a request sent
- * without signing in, where anyone could have typed the address — the confirmation it waits for (FR-207). **The box is
- * the operator's word, not the api's knowledge**: the reply it speaks of is in support's mailbox, which nothing here
- * reads.
+ * without signing in — the confirmation it waits for (FR-207).
  */
 export function RequesterErasureReview({
   preview,
   control,
 }: {
   readonly preview: RequesterErasurePreview;
-  readonly control: Control<RequesterErasureFields>;
+  readonly control: Control<RequestConfirmation>;
 }) {
   const t = useTranslations(`${DATA_REQUESTS_MESSAGES}.erasure`);
   const format = useFormatter();
@@ -49,17 +42,7 @@ export function RequesterErasureReview({
         <>
           <RequesterErasurePlan preview={preview} />
           {preview.sentSignedIn ? null : (
-            <>
-              <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('unconfirmed.title')} action={null}>
-                {t('unconfirmed.body')}
-              </Callout>
-              <FormCheckbox
-                control={control}
-                name="confirmed"
-                label={t('unconfirmed.confirm')}
-                rules={{ required: t('unconfirmed.missing') }}
-              />
-            </>
+            <UnconfirmedRequest control={control} body={t('unconfirmed.body')} missing={t('unconfirmed.missing')} />
           )}
         </>
       );

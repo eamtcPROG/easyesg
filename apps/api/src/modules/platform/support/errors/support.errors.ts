@@ -291,3 +291,17 @@ export class RequesterAlreadyErasedError extends DomainError {
     super('platform.support.erasure.already_recorded');
   }
 }
+
+/**
+ * An export asked for a ticket with no account behind it (task 198; §12.5.6's task-198 row (2)): the sender was signed
+ * out and nobody is registered at the address, or the account is gone. There is no member whose data to give, and nothing
+ * was recorded.
+ */
+export class RequesterHasNoAccountError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.Conflict;
+  readonly status = 409;
+
+  constructor() {
+    super('platform.support.member_export.no_account');
+  }
+}

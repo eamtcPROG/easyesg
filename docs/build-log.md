@@ -40525,3 +40525,68 @@ migrations:check`, both stacks, 89 invariant cases; `pnpm e2e` (119 files, 3,281
 once as above); the api's type check; `pnpm boundaries`; `pnpm lint`; `pnpm docs:check`. Skipped: `pnpm openapi:check`,
 with no controller or DTO touched, and every front-end suite, since nothing either app reads has changed. The three review
 agents run at the Stage's end, which this row does not bring.
+
+## A member's data export · 2026-12-14
+
+**Task 198.** One batch of four questions, each answered with the recommended option: a change is given by its moment and
+kind and never by what was typed, support downloads the file and sends it with its reply, the field names are English and
+the values words in the person's language, and making the file records the request (`architecture.md` §12.5.6's task-198
+row, which holds the reasons and what was declined). The row asked two of them; delivery and the record were the two it
+did not say, and each would have been a decision taken by whoever wrote the code.
+
+**What was built**: `POST /admin/data-subject-requests/exports`, answering the ticket's sender's profile, memberships and
+changes; the read behind it on `esg_admin_ro` under a purpose of its own; the request's `portability` record, written the
+first time; and, on A-22, *Export account data…* in a request's menu, with a dialogue that says what the file holds and
+saves it. No migration: the trail, the record's store and the read role were all there.
+
+**The row said api, and a screen came with it.** Task 197 set the pattern the same day: an operation on somebody's data
+that only a script can reach goes unrecorded or is done wrong. The console half is a menu item, a dialogue and the
+browser's own download.
+
+**What the choice of shape turned on.**
+
+- **The person's changes are read with no index.** `core.field_change`'s indexes lead with the organization, and an
+  export cannot use one: a person's changes sit in clients their firm entered and in organizations since deleted, which
+  no membership names. Measured on the test stack before choosing: 2,445,794 rows, 578 MB, the most active person's
+  101,108 rows folding to 5,883 changes in 0.35 s. The row says what to add if that stops being true.
+- **The kinds are a map the database is held to.** Sixteen tables carry the capture trigger. A seventeenth with no word
+  would have reached a person's file as a table's name or not at all; the e2e suite reads the triggers and compares.
+- **`sentSignedIn` moved to the list.** The erasure learns it from its plan, which it reads anyway. An export takes
+  nothing from anyone, so it has no plan, and reading the person's holdings across every organization to decide whether to
+  draw a tick box would have been a logged cross-tenant read for a checkbox.
+- **Whose data it is became one function.** The erasure's repository held the statement; the export needs the same answer,
+  and two copies could one day mean two people. It is `requesterSubject` now, read by both.
+
+**Met in the work.** The browser journey first expected the role *Editor* and got *Editare*. The catalogues and both
+applications agree on the second, so the expectation was wrong and the file right. And the erasure's confirmation box was
+about to be written a second time: it is `unconfirmed-request.tsx`, beside both dialogues, each saying what waits.
+
+**Not done here**: an access request (NFR-28's first kind) has no tool. What a person may ask to see is wider than these
+three categories, and support answers it from 73.3's runbook; the §12.5.6 row says so. The reply that carries the file is
+support's, from its own mailbox, as the erasure's is.
+
+**Searched for the shape**: every reader of `core.field_change` (none other crosses organizations by person but the
+erasure's `EXISTS`); every copy of the statement that names a ticket's sender (one, now gone); every table carrying the
+capture trigger; every place A-22's confirmation words were spelled (the one specs file and the dialogue, both moved).
+
+**Read against the skills**: `nestjs-best-practices` — `di-interface-segregation` (the member's data is a port of its own,
+not a method on the erasure's holdings, which bring back facts alone), `api-use-dto-serialization`. `nestjs-data`'s *short
+transactions*. `one-idea-per-file` and `one-kind-per-folder` (`export/` beside `erasure/`, and `shared/` with its
+admission test), `vercel-react-best-practices`' `rerender-` rules over the row callbacks.
+
+**Measured to bite**: the api broken six ways in turn — everybody in the person's organizations rather than the person,
+what was typed carried beside the kind, a second record at each making, a captured table with no kind, the platform's
+language instead of the person's, an ended membership left out — and the e2e file failed on each. The console broken five ways
+— the box never asked, or asked and not required, the answer saved on a refusal, the dialogue closed without opening the
+records, another name on the file — and its specs failed on each.
+
+**Verified**, by the close table's `apps/api`, `packages/*` and `apps/admin` rows, one at a time with the dev servers
+stopped: the api's unit suite (492 suites, 3,865 tests); `pnpm typecheck` over every workspace; the contract and its types
+emitted again and byte for byte the ones committed; `pnpm events:check`; `pnpm e2e` (120 files, 3,291 tests, no unhandled
+rejection or dependency warning); `@easyesg/i18n`'s suite (11 files, 186 tests); `@easyesg/admin`'s (78 files, 584
+tests); `@easyesg/web`'s (305 files, 2,721 tests); `pnpm routes:check`; `pnpm boundaries`; `pnpm lint`, red once on a
+refusal's description spelled a third time in the controller, which is a constant now; `pnpm docs:check`; and
+`pnpm e2e:web --project identity --project expansion --project admin`, 465 journeys over its two passes against the built
+bundles, the new one waiting for the confirmation, reading the downloaded file back, finding one record and making the
+file a second time without another, the dialogue scanned, the server's only `⨯` lines the abandoned-stream message. Skipped, by the close table: `pnpm migrations:check`, with no migration, and `pnpm e2e:worker`, with
+no handler or worker provider touched. The three review agents run at the Stage's end, which this row does not bring.

@@ -1269,6 +1269,37 @@
       "erasure": {
         "last_administrator": "This person is the only administrator of an organisation with other members, so nothing was erased. Ask them to promote a colleague to administrator first, then repeat the erasure.",
         "already_recorded": "An erasure is already on record for this reference, so nothing was erased now. Find it in the list of data requests."
+      },
+      "member_export": {
+        "no_account": "There is no account on the platform for the sender of this request, so no file was made and nothing was recorded. Ask the person to write from the address they registered with, then try again.",
+        "roles": {
+          "organization_administrator": "Organisation administrator",
+          "editor": "Edit",
+          "viewer": "View only"
+        },
+        "records": {
+          "organization": "Organisation profile",
+          "membership": "A member’s access",
+          "invitation": "Invitation",
+          "relationship": "Relationship with another organisation",
+          "entity": "Reporting entity",
+          "site": "Site",
+          "subsidiary": "Subsidiary",
+          "period": "Reporting period",
+          "report": "Report",
+          "report_answer": "Answer in a report",
+          "derivation_input": "Value used in a report calculation",
+          "calculator_line": "Carbon calculator line",
+          "colleague_clients": "Clients a colleague can open",
+          "access_code": "Access code for an advisor",
+          "report_request": "Report request",
+          "other": "Other record"
+        },
+        "actions": {
+          "added": "Added",
+          "changed": "Changed",
+          "removed": "Removed"
+        }
       }
     },
     "notification": {

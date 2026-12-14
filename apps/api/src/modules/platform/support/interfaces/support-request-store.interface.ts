@@ -123,6 +123,7 @@ export interface StoredConsoleRequest extends StoredStanding {
   readonly senderName: string;
   readonly organizationName: string | null;
   readonly sentAt: Date;
+  readonly sentSignedIn: boolean;
 }
 
 /** What `mark` did. Internal to the store and the use case that reads it. */

@@ -175,6 +175,11 @@ export const AUDIT_ACTION = {
    * record's id: the account is gone, and a row naming it would be the one new trace an erasure left.
    */
   ADMIN_ACCOUNT_DATA_ERASED: 'admin.account_data.erased',
+  /**
+   * The data of a ticket's sender exported from A-22, and the request recorded (task 198). The target is the record's id,
+   * for the erasure's reason: the record names the ticket, and neither row names the person.
+   */
+  ADMIN_MEMBER_DATA_EXPORTED: 'admin.member_data.exported',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];

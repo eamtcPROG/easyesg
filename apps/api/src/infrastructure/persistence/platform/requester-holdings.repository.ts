@@ -15,12 +15,7 @@ import {
 import type { RequesterHoldings } from '@api/modules/platform/support/models/requester-erasure.model';
 import { AdminReadOnly } from '../admin-readonly';
 import { collated } from '../collation';
-
-interface SubjectRow {
-  readonly sent_signed_in: boolean;
-  readonly account_id: string | null;
-  readonly address: string;
-}
+import { requesterSubject } from './requester-subject';
 
 interface OrganizationRow {
   readonly name: string;
@@ -28,17 +23,6 @@ interface OrganizationRow {
   readonly has_other_members: boolean;
   readonly has_other_administrators: boolean;
 }
-
-/**
- * Whom the ticket is from, **as `identity.erase_requester` resolves it**: the account that sent it, else the one
- * registered at the address it was sent from, else the address alone.
- */
-const SUBJECT = `
-  SELECT r.account_id IS NOT NULL AS sent_signed_in, a.id AS account_id, lower(coalesce(a.email, r.sender_email)) AS address
-    FROM identity.support_request r
-    LEFT JOIN identity.account a
-           ON CASE WHEN r.account_id IS NULL THEN lower(a.email) = lower(r.sender_email) ELSE a.id = r.account_id END
-   WHERE r.reference = $1`;
 
 const ORGANIZATIONS = `
   SELECT o.name,
@@ -127,19 +111,19 @@ export class RequesterHoldingsRepository implements RequesterHoldingsReader {
   }
 
   private async held(runner: QueryRunner, reference: string): Promise<RequesterHoldings | null> {
-    const [subject] = (await runner.query(SUBJECT, [reference])) as (SubjectRow | undefined)[];
-    if (subject === undefined) return null;
+    const subject = await requesterSubject(runner, reference);
+    if (subject === null) return null;
 
-    const organizations = (await runner.query(ORGANIZATIONS, [subject.account_id])) as OrganizationRow[];
+    const organizations = (await runner.query(ORGANIZATIONS, [subject.accountId])) as OrganizationRow[];
     const [traces] = (await runner.query(TRACES, [
-      subject.account_id,
+      subject.accountId,
       subject.address,
       auditSubject(subject.address),
     ])) as TraceRow[];
 
     return {
-      sentSignedIn: subject.sent_signed_in,
-      hasAccount: subject.account_id !== null,
+      sentSignedIn: subject.sentSignedIn,
+      hasAccount: subject.accountId !== null,
       organizations: organizations.map((row) => ({
         name: row.name,
         administered: row.administered,

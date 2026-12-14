@@ -1269,6 +1269,37 @@
       "erasure": {
         "last_administrator": "Persoana este singurul administrator al unei organizații cu alți membri, așa că nu s-a șters nimic. Cereți-i să promoveze întâi un coleg ca administrator, apoi reluați ștergerea.",
         "already_recorded": "Pentru această referință există deja înregistrarea unei ștergeri, așa că nu s-a șters nimic acum. Găsiți-o în lista solicitărilor privind datele."
+      },
+      "member_export": {
+        "no_account": "Pe platformă nu mai există un cont pentru expeditorul acestei solicitări, așa că nu s-a făcut niciun fișier și nu s-a înregistrat nimic. Cereți-i persoanei să scrie de la adresa cu care s-a înregistrat, apoi încercați din nou.",
+        "roles": {
+          "organization_administrator": "Administrator al organizației",
+          "editor": "Editare",
+          "viewer": "Doar vizualizare"
+        },
+        "records": {
+          "organization": "Profilul organizației",
+          "membership": "Accesul unui membru",
+          "invitation": "Invitație",
+          "relationship": "Relație cu altă organizație",
+          "entity": "Entitate raportoare",
+          "site": "Amplasament",
+          "subsidiary": "Filială",
+          "period": "Perioadă de raportare",
+          "report": "Raport",
+          "report_answer": "Răspuns în raport",
+          "derivation_input": "Valoare folosită la un calcul din raport",
+          "calculator_line": "Linie în calculatorul de carbon",
+          "colleague_clients": "Clienții accesibili unui coleg",
+          "access_code": "Cod de acces pentru un consultant",
+          "report_request": "Cerere de raport",
+          "other": "Altă înregistrare"
+        },
+        "actions": {
+          "added": "Adăugat",
+          "changed": "Modificat",
+          "removed": "Eliminat"
+        }
       }
     },
     "notification": {

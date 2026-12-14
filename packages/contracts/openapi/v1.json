@@ -9793,7 +9793,8 @@
                 "admin.platform_status.published",
                 "admin.support_request.marked",
                 "admin.data_subject_request.recorded",
-                "admin.account_data.erased"
+                "admin.account_data.erased",
+                "admin.member_data.exported"
               ],
               "type": "string"
             }
@@ -12369,6 +12370,80 @@
           }
         },
         "summary": "Erase the account data of a ticket’s sender",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/data-subject-requests/exports": {
+      "post": {
+        "description": "Answers a portability request: the sender’s profile, memberships and the changes attributed to them, as a file for support to send to the account’s address. A change says when, in which organization, what kind of thing and whether it was added, changed or removed; what was typed is the organization’s and is not in it. Records the request as carried out today. Asked again, it makes the file again and records nothing new. The file is not kept; the read is logged, and each export is recorded in the system audit log.",
+        "operationId": "AdminDataSubjectRequestsController_export",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportMemberDataDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The file, and the record standing for the request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/MemberExportDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The reference is missing or is not a ticket’s (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "No account sent the ticket and none is registered at its address, or the account is gone (problem type conflict). Nothing was recorded.",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "422": {
+            "description": "The reference names no support request on record (problem type ticket-reference-unknown).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Export the account data of a ticket’s sender",
         "tags": [
           "platform"
         ]
@@ -23255,7 +23330,8 @@
               "admin.platform_status.published",
               "admin.support_request.marked",
               "admin.data_subject_request.recorded",
-              "admin.account_data.erased"
+              "admin.account_data.erased",
+              "admin.member_data.exported"
             ],
             "description": "What happened."
           },
@@ -25267,6 +25343,10 @@
           "sentAt": {
             "type": "integer",
             "description": "Unix epoch milliseconds when it was sent."
+          },
+          "sentSignedIn": {
+            "type": "boolean",
+            "description": "Whether an account sent it. Where none did, whoever wrote only typed the address, so a request about the account’s data is confirmed by writing to it first."
           }
         },
         "required": [
@@ -25278,7 +25358,8 @@
           "topic",
           "senderName",
           "organizationName",
-          "sentAt"
+          "sentAt",
+          "sentSignedIn"
         ]
       },
       "MarkSupportRequestDto": {
@@ -25633,6 +25714,222 @@
         ]
       },
       "EraseRequesterDto": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string",
+            "example": "SR-000196",
+            "description": "The ticket the request came in. Letters in either case."
+          }
+        },
+        "required": [
+          "reference"
+        ]
+      },
+      "MemberExportProfileDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "givenName": {
+            "type": "string",
+            "nullable": true
+          },
+          "familyName": {
+            "type": "string",
+            "nullable": true
+          },
+          "jobTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "interfaceLanguage": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ]
+          },
+          "messageLanguage": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ]
+          },
+          "exportLanguage": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ]
+          },
+          "registeredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the account was registered, UTC."
+          },
+          "emailConfirmedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When the address was confirmed, UTC."
+          }
+        },
+        "required": [
+          "email",
+          "givenName",
+          "familyName",
+          "jobTitle",
+          "phone",
+          "interfaceLanguage",
+          "messageLanguage",
+          "exportLanguage",
+          "registeredAt",
+          "emailConfirmedAt"
+        ]
+      },
+      "MemberExportMembershipDto": {
+        "type": "object",
+        "properties": {
+          "organization": {
+            "type": "string",
+            "description": "The organization, by name."
+          },
+          "role": {
+            "type": "string",
+            "description": "The role held, worded in the file’s language."
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the membership began, UTC."
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When it ended, UTC; null while it stands."
+          }
+        },
+        "required": [
+          "organization",
+          "role",
+          "from",
+          "until"
+        ]
+      },
+      "MemberExportChangeDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the change was made, UTC."
+          },
+          "organization": {
+            "type": "string",
+            "nullable": true,
+            "description": "The organization it was made in, by name; null where it is no longer on the platform."
+          },
+          "record": {
+            "type": "string",
+            "description": "The kind of thing changed, worded in the file’s language. Never which one, nor what was typed."
+          },
+          "action": {
+            "type": "string",
+            "description": "Whether it was added, changed or removed, worded in the file’s language."
+          }
+        },
+        "required": [
+          "at",
+          "organization",
+          "record",
+          "action"
+        ]
+      },
+      "MemberExportFileDto": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the file was made, UTC."
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "ro",
+              "en",
+              "ru"
+            ],
+            "description": "The language its worded values are in: the one the person’s mail is written in."
+          },
+          "profile": {
+            "$ref": "#/components/schemas/MemberExportProfileDto"
+          },
+          "memberships": {
+            "description": "Every membership held, ended ones included, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberExportMembershipDto"
+            }
+          },
+          "changes": {
+            "description": "Every change attributed to the person, oldest first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberExportChangeDto"
+            }
+          }
+        },
+        "required": [
+          "generatedAt",
+          "language",
+          "profile",
+          "memberships",
+          "changes"
+        ]
+      },
+      "MemberExportDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The request’s record: the one this export wrote, or the one an earlier export did."
+          },
+          "reference": {
+            "type": "string",
+            "example": "SR-000198",
+            "description": "The ticket whose sender’s data this is."
+          },
+          "fileName": {
+            "type": "string",
+            "example": "easyesg-SR-000198.json",
+            "description": "What to name the file; it names no person."
+          },
+          "file": {
+            "$ref": "#/components/schemas/MemberExportFileDto"
+          }
+        },
+        "required": [
+          "id",
+          "reference",
+          "fileName",
+          "file"
+        ]
+      },
+      "ExportMemberDataDto": {
         "type": "object",
         "properties": {
           "reference": {

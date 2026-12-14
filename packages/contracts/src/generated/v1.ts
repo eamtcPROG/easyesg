@@ -3948,6 +3948,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/data-subject-requests/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export the account data of a ticket’s sender
+         * @description Answers a portability request: the sender’s profile, memberships and the changes attributed to them, as a file for support to send to the account’s address. A change says when, in which organization, what kind of thing and whether it was added, changed or removed; what was typed is the organization’s and is not in it. Records the request as carried out today. Asked again, it makes the file again and records nothing new. The file is not kept; the read is logged, and each export is recorded in the system audit log.
+         */
+        post: operations["AdminDataSubjectRequestsController_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/taxonomy": {
         parameters: {
             query?: never;
@@ -8190,7 +8210,7 @@ export interface components {
              * @description What happened.
              * @enum {string}
              */
-            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased";
+            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
             /**
              * Format: uuid
              * @description The operator who acted. Null for the provisioning command, and for a sign-in attempt against an address that matches no account.
@@ -8945,6 +8965,8 @@ export interface components {
             organizationName: string | null;
             /** @description Unix epoch milliseconds when it was sent. */
             sentAt: number;
+            /** @description Whether an account sent it. Where none did, whoever wrote only typed the address, so a request about the account’s data is confirmed by writing to it first. */
+            sentSignedIn: boolean;
         };
         MarkSupportRequestDto: {
             /**
@@ -9047,6 +9069,101 @@ export interface components {
             recorded: boolean;
         };
         EraseRequesterDto: {
+            /**
+             * @description The ticket the request came in. Letters in either case.
+             * @example SR-000196
+             */
+            reference: string;
+        };
+        MemberExportProfileDto: {
+            /** Format: email */
+            email: string;
+            givenName: string | null;
+            familyName: string | null;
+            jobTitle: string | null;
+            phone: string | null;
+            /** @enum {string} */
+            interfaceLanguage: "ro" | "en" | "ru";
+            /** @enum {string} */
+            messageLanguage: "ro" | "en" | "ru";
+            /** @enum {string} */
+            exportLanguage: "ro" | "en" | "ru";
+            /**
+             * Format: date-time
+             * @description When the account was registered, UTC.
+             */
+            registeredAt: string;
+            /**
+             * Format: date-time
+             * @description When the address was confirmed, UTC.
+             */
+            emailConfirmedAt: string | null;
+        };
+        MemberExportMembershipDto: {
+            /** @description The organization, by name. */
+            organization: string;
+            /** @description The role held, worded in the file’s language. */
+            role: string;
+            /**
+             * Format: date-time
+             * @description When the membership began, UTC.
+             */
+            from: string;
+            /**
+             * Format: date-time
+             * @description When it ended, UTC; null while it stands.
+             */
+            until: string | null;
+        };
+        MemberExportChangeDto: {
+            /**
+             * Format: date-time
+             * @description When the change was made, UTC.
+             */
+            at: string;
+            /** @description The organization it was made in, by name; null where it is no longer on the platform. */
+            organization: string | null;
+            /** @description The kind of thing changed, worded in the file’s language. Never which one, nor what was typed. */
+            record: string;
+            /** @description Whether it was added, changed or removed, worded in the file’s language. */
+            action: string;
+        };
+        MemberExportFileDto: {
+            /**
+             * Format: date-time
+             * @description When the file was made, UTC.
+             */
+            generatedAt: string;
+            /**
+             * @description The language its worded values are in: the one the person’s mail is written in.
+             * @enum {string}
+             */
+            language: "ro" | "en" | "ru";
+            profile: components["schemas"]["MemberExportProfileDto"];
+            /** @description Every membership held, ended ones included, oldest first. */
+            memberships: components["schemas"]["MemberExportMembershipDto"][];
+            /** @description Every change attributed to the person, oldest first. */
+            changes: components["schemas"]["MemberExportChangeDto"][];
+        };
+        MemberExportDto: {
+            /**
+             * Format: uuid
+             * @description The request’s record: the one this export wrote, or the one an earlier export did.
+             */
+            id: string;
+            /**
+             * @description The ticket whose sender’s data this is.
+             * @example SR-000198
+             */
+            reference: string;
+            /**
+             * @description What to name the file; it names no person.
+             * @example easyesg-SR-000198.json
+             */
+            fileName: string;
+            file: components["schemas"]["MemberExportFileDto"];
+        };
+        ExportMemberDataDto: {
             /**
              * @description The ticket the request came in. Letters in either case.
              * @example SR-000196
@@ -17266,7 +17383,7 @@ export interface operations {
                 /** @description Unix epoch milliseconds; only events at or after it. */
                 from?: number;
                 /** @description Only this kind of event. */
-                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased";
+                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
                 /** @description Only what this operator account did (uuid). */
                 operator?: unknown;
             };
@@ -19335,6 +19452,77 @@ export interface operations {
                 };
             };
             /** @description The person is the only administrator of an organization with other members (problem type last-administrator), or an erasure is already on record for the ticket (problem type conflict). Nothing was erased. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The reference names no support request on record (problem type ticket-reference-unknown). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminDataSubjectRequestsController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportMemberDataDto"];
+            };
+        };
+        responses: {
+            /** @description The file, and the record standing for the request. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MemberExportDto"];
+                    };
+                };
+            };
+            /** @description The reference is missing or is not a ticket’s (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No account sent the ticket and none is registered at its address, or the account is gone (problem type conflict). Nothing was recorded. */
             409: {
                 headers: {
                     [name: string]: unknown;

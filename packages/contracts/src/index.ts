@@ -243,6 +243,9 @@ export type RecordDataSubjectRequest = components['schemas']['RecordDataSubjectR
 /** What erasing a ticket's sender would do, and the erasure, named by the ticket alone (task 197). */
 export type RequesterErasurePreview = components['schemas']['RequesterErasurePreviewDto'];
 export type EraseRequester = components['schemas']['EraseRequesterDto'];
+/** The file a portability request is answered with, its record's id beside it, and the export, named by the ticket alone (task 198). */
+export type MemberExport = components['schemas']['MemberExportDto'];
+export type ExportMemberData = components['schemas']['ExportMemberDataDto'];
 
 // platform — the platform's status (task 233; S-32, A-24): what an operator published, read with no session, and A-24's
 // reading and publication, which publishes a new revision.

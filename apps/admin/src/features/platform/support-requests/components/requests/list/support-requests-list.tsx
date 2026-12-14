@@ -22,6 +22,7 @@ export function SupportRequestsList({
   marking,
   onMark,
   onRecordData,
+  onExportData,
   onEraseData,
   onPageChange,
   onPageSizeChange,
@@ -32,16 +33,18 @@ export function SupportRequestsList({
   /** The request whose mark is in flight, or `null`. */
   readonly marking: string | null;
   readonly onMark: (id: string, status: SupportRequestStatus) => void;
-  /** Records the data-subject request this reference brought. */
-  readonly onRecordData: (reference: string) => void;
-  /** Opens the erasure of the account data this reference asks for. */
-  readonly onEraseData: (reference: string) => void;
+  /** Records the data-subject request this one brought. */
+  readonly onRecordData: (request: ConsoleSupportRequest) => void;
+  /** Opens the export of its sender's account data. */
+  readonly onExportData: (request: ConsoleSupportRequest) => void;
+  /** Opens the erasure of its sender's account data. */
+  readonly onEraseData: (request: ConsoleSupportRequest) => void;
   readonly onPageChange: (page: number) => void;
   readonly onPageSizeChange: (pageSize: number) => void;
   readonly onShowEvery: () => void;
 }) {
   const t = useTranslations(SUPPORT_REQUESTS_MESSAGES);
-  const columns = useSupportRequestsColumns({ marking, onMark, onRecordData, onEraseData });
+  const columns = useSupportRequestsColumns({ marking, onMark, onRecordData, onExportData, onEraseData });
 
   return (
     <IndexView

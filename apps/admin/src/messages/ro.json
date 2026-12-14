@@ -553,7 +553,8 @@
           "platformStatusPublished": "A publicat starea platformei",
           "supportRequestMarked": "A schimbat starea unei cereri de suport",
           "dataSubjectRequestRecorded": "A înregistrat o cerere privind datele personale",
-          "accountDataErased": "A șters datele unui cont, la cererea persoanei"
+          "accountDataErased": "A șters datele unui cont, la cererea persoanei",
+          "memberDataExported": "A exportat datele unui cont, la cererea persoanei"
         }
       },
       "consoleRoles": {
@@ -1781,6 +1782,7 @@
         "action": "Încercați din nou"
       },
       "recordData": "Înregistrați cererea privind datele…",
+      "exportData": "Exportați datele contului…",
       "eraseData": "Ștergeți datele contului…"
     },
     "dataRequests": {
@@ -1877,6 +1879,25 @@
         "problemBody": "Serverul a refuzat înregistrarea, așa că nu s-a adăugat nimic. Verificați câmpurile și încercați din nou.",
         "cancel": "Renunțați"
       },
+      "unconfirmed": {
+        "title": "Cererea nu este încă confirmată",
+        "confirm": "Persoana a confirmat cererea, răspunzând de la adresa ei"
+      },
+      "export": {
+        "title": "Exportați datele contului",
+        "lede": "Fișierul conține datele persoanei care a trimis cererea {reference}. Când îl descărcați, cererea se înregistrează ca îndeplinită astăzi.",
+        "holds": "Ce conține fișierul",
+        "withheld": "Pentru fiecare modificare apar momentul, organizația și tipul înregistrării. Valorile introduse aparțin organizației și nu intră în fișier. Comunicați-i aceasta persoanei în răspuns.",
+        "reply": "Atașați fișierul la răspunsul trimis la adresa din cerere. Platforma nu îl păstrează: dacă îl pierdeți, îl puteți descărca din nou.",
+        "unconfirmed": {
+          "body": "A fost trimisă fără conectare, așa că oricine putea scrie adresa. Scrieți la adresa din cerere și descărcați datele doar după ce persoana răspunde de acolo.",
+          "missing": "Nu ați bifat confirmarea, așa că datele nu se pot descărca. Așteptați răspunsul persoanei, apoi bifați."
+        },
+        "submit": "Descărcați fișierul",
+        "cancel": "Renunțați",
+        "refusedTitle": "Fișierul nu a fost creat",
+        "refusedBody": "Serverul a refuzat exportul, așa că nu s-a descărcat nimic. Redeschideți fereastra și încercați din nou."
+      },
       "erasure": {
         "title": "Ștergeți datele contului",
         "lede": "Se șterg datele persoanei care a trimis cererea {reference}. Ștergerea și înregistrarea cererii se fac împreună.",
@@ -1887,9 +1908,7 @@
         "addressOnly": "La adresa din cerere nu există un cont, așa că se șterge doar ce amintește adresa: invitațiile și notificările trimise la ea.",
         "leavesEmpty": "După ștergere, în {organizations} nu mai rămâne nimeni. Rapoartele se păstrează până la sfârșitul termenului lor.",
         "unconfirmed": {
-          "title": "Cererea nu este încă confirmată",
           "body": "A fost trimisă fără conectare, așa că oricine putea scrie adresa. Scrieți la adresa din cerere și ștergeți datele doar după ce persoana răspunde de acolo.",
-          "confirm": "Persoana a confirmat cererea, răspunzând de la adresa ei",
           "missing": "Nu ați bifat confirmarea, așa că datele nu se pot șterge. Așteptați răspunsul persoanei, apoi bifați."
         },
         "heldBack": {

@@ -51,6 +51,8 @@ export const ACQUISITION_PURPOSE = {
   ADOPTION_METRICS: 'adoption_metrics',
   /** What is held about the sender of a request, before an erasure (task 197) — which categories, never the data. */
   REQUESTER_ERASURE: 'requester_erasure',
+  /** The data about the sender of a request, read into their export (task 198) — the data itself, for the person. */
+  MEMBER_EXPORT: 'member_export',
 } as const;
 
 export type AcquisitionPurpose = (typeof ACQUISITION_PURPOSE)[keyof typeof ACQUISITION_PURPOSE];

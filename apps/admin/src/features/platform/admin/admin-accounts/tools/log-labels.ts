@@ -63,6 +63,7 @@ export const LOG_ACTION_LABEL = {
   [SYSTEM_AUDIT_ACTION.ADMIN_SUPPORT_REQUEST_MARKED]: 'supportRequestMarked',
   [SYSTEM_AUDIT_ACTION.ADMIN_DATA_SUBJECT_REQUEST_RECORDED]: 'dataSubjectRequestRecorded',
   [SYSTEM_AUDIT_ACTION.ADMIN_ACCOUNT_DATA_ERASED]: 'accountDataErased',
+  [SYSTEM_AUDIT_ACTION.ADMIN_MEMBER_DATA_EXPORTED]: 'memberDataExported',
 } as const satisfies Record<SystemAuditAction, string>;
 
 export const LOG_OBJECT = {

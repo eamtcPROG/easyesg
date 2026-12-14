@@ -314,7 +314,7 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
     const [rows, [counts]] = await Promise.all([
       this.dataSource.query<ConsoleRow[]>(
         `SELECT id, reference, question, status, coalesce(status_changed_at, sent_at) AS changed_at, topic,
-                sender_name, organization_name, sent_at
+                sender_name, organization_name, sent_at, account_id IS NOT NULL AS sent_signed_in
            FROM identity.support_request
           WHERE $1::text IS NULL OR status = $1
           ORDER BY sent_at DESC, id DESC
@@ -337,6 +337,7 @@ export class SupportRequestStoreRepository implements SupportRequestStore {
         senderName: row.sender_name,
         organizationName: row.organization_name,
         sentAt: row.sent_at,
+        sentSignedIn: row.sent_signed_in,
       })),
     };
   }
@@ -425,6 +426,7 @@ interface ConsoleRow extends StandingRow {
   sender_name: string;
   organization_name: string | null;
   sent_at: Date;
+  sent_signed_in: boolean;
 }
 
 /** A row as its sender's list reads it; a status the vocabulary does not know is read as open, never thrown on. */

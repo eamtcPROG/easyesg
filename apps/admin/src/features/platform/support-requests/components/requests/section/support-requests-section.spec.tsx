@@ -16,9 +16,9 @@ import { SupportRequestsSection } from './support-requests-section';
  * a request stands at offered as a mark, naming the request; the mark sent with the request's id; a refused mark said
  * above the list; the filter written to the address; the api's 403 as the permission state; and since task 196 a row's
  * ⋯ opening the data-request form on that row's reference, and the list that holds the record opened once it is written;
- * since task 197 the same of the erasure, whose item is the menu's last.
+ * since task 197 the same of the erasure, whose item is the menu's last, and since task 198 of the export, between them.
  */
-const mocks = vi.hoisted(() => ({ read: vi.fn(), mark: vi.fn(), form: vi.fn(), erasure: vi.fn() }));
+const mocks = vi.hoisted(() => ({ read: vi.fn(), mark: vi.fn(), form: vi.fn(), erasure: vi.fn(), export: vi.fn() }));
 
 vi.mock('../../../queries/support-requests', () => ({
   SUPPORT_REQUESTS_QUERY_KEY: ['admin', 'support-requests'],
@@ -53,6 +53,19 @@ vi.mock('../erasure/requester-erasure-dialog', () => ({
   },
 }));
 
+vi.mock('../export/member-export-dialog', () => ({
+  MemberExportDialog: (props: { request: unknown; onExported: () => void }) => {
+    mocks.export(props.request);
+    return (
+      <div role="dialog">
+        <button type="button" onClick={props.onExported}>
+          exported
+        </button>
+      </div>
+    );
+  },
+}));
+
 const AT = Date.UTC(2026, 11, 1, 9, 30);
 const REQUESTS: readonly ConsoleSupportRequest[] = [
   {
@@ -65,6 +78,7 @@ const REQUESTS: readonly ConsoleSupportRequest[] = [
     senderName: 'Ana Rusu',
     organizationName: 'Lactis SRL',
     sentAt: AT,
+    sentSignedIn: true,
   },
   {
     id: 'b2',
@@ -76,6 +90,7 @@ const REQUESTS: readonly ConsoleSupportRequest[] = [
     senderName: 'Ion Vieru',
     organizationName: null,
     sentAt: AT - 3_600_000,
+    sentSignedIn: false,
   },
 ];
 
@@ -183,12 +198,23 @@ describe('A-22, support requests (task 239)', () => {
     const onSearchChange = renderSection({ status: 'open' });
     await userEvent.click(await screen.findByRole('button', { name: 'Mai multe acțiuni pentru SR-000042' }));
     const items = await screen.findAllByRole('menuitem');
-    expect(items.map((item) => item.textContent)).toEqual([words.recordData, words.eraseData]);
-    await userEvent.click(items[1]);
+    expect(items.map((item) => item.textContent)).toEqual([words.recordData, words.exportData, words.eraseData]);
+    await userEvent.click(items[2]);
 
     expect(mocks.erasure).toHaveBeenLastCalledWith('SR-000042');
     expect(mocks.form).not.toHaveBeenCalled();
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'erased' }));
+    expect(onSearchChange).toHaveBeenCalledWith({ view: 'data' });
+  });
+
+  it('opens the export on that row’s request, how it was sent included, and the same list once the file is made', async () => {
+    const onSearchChange = renderSection({ status: 'answered' });
+    await userEvent.click(await screen.findByRole('button', { name: 'Mai multe acțiuni pentru SR-000041' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: words.exportData }));
+
+    expect(mocks.export).toHaveBeenLastCalledWith(REQUESTS[1]);
+    expect(mocks.erasure).not.toHaveBeenCalled();
+    await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'exported' }));
     expect(onSearchChange).toHaveBeenCalledWith({ view: 'data' });
   });
 });

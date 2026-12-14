@@ -15,8 +15,9 @@ import {
 import { ERASURE_STANDING, erasureStandingOf, readRequesterErasure } from '../../../tools/requester-erasure-read';
 import { DATA_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 import { SupportViewForbidden } from '../../shared/support-view-forbidden';
+import type { RequestConfirmation } from '../shared/unconfirmed-request';
 import { RequesterErasureConfirmation } from './requester-erasure-confirmation';
-import { RequesterErasureReview, type RequesterErasureFields } from './requester-erasure-review';
+import { RequesterErasureReview } from './requester-erasure-review';
 import { RequesterErasureUnavailable } from './requester-erasure-unavailable';
 
 const STEP = { REVIEWING: 'reviewing', CONFIRMING: 'confirming', REFUSED: 'refused' } as const;
@@ -57,7 +58,7 @@ export function RequesterErasureDialog({
   const formId = useId();
   const erased = useRef(false);
   const [step, setStep] = useState<Step>(REVIEWING);
-  const { control, handleSubmit } = useForm<RequesterErasureFields>({ defaultValues: { confirmed: false } });
+  const { control, handleSubmit } = useForm<RequestConfirmation>({ defaultValues: { confirmed: false } });
   const query = useQuery(requesterErasureQuery(reference));
   const read = query.data === undefined ? null : readRequesterErasure(query.data);
   const ready = read?.kind === REALM_READ.READY && erasureStandingOf(read.preview) === ERASURE_STANDING.READY;

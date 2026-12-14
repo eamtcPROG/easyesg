@@ -43,6 +43,8 @@ export interface SupportRequestOnConsole extends SupportRequestStanding {
   readonly senderName: string;
   readonly organizationName: string | null;
   readonly sentAt: Date;
+  /** Whether an account sent it, or a visitor who typed the address (task 198). */
+  readonly sentSignedIn: boolean;
 }
 
 /** One page of A-22, with how many the filter admitted and how many there are. */
