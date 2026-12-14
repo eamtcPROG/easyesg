@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { Combobox, type ComboboxOption } from './combobox';
@@ -161,5 +161,51 @@ describe('Combobox', () => {
 
     expect(input).toHaveAttribute('aria-expanded', 'false');
     expect(input).toHaveValue('brut');
+  });
+
+  it('stays open when its own input is focused again, as React replays a focus it queued while hydrating', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const input = screen.getByRole('combobox', { name: 'Activity' });
+    await user.type(input, 'brut');
+
+    // What React does with a focus that landed before the page had hydrated: once it has, the event is dispatched
+    // again, after the typing that opened the list — so a list that took it for focus leaving shut under the reader.
+    fireEvent.focusIn(input);
+
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getAllByRole('option')).toHaveLength(OPTIONS.length);
+  });
+
+  it('stays open when the reader clicks in the text they are editing', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const input = screen.getByRole('combobox', { name: 'Activity' });
+    await user.type(input, 'brut');
+
+    await user.click(input);
+
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('closes when focus or a press goes somewhere that is not its input', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Harness />
+        <button type="button">Next</button>
+        <p>Elsewhere</p>
+      </>,
+    );
+    const input = screen.getByRole('combobox', { name: 'Activity' });
+
+    await user.type(input, 'brut');
+    fireEvent.focusIn(screen.getByRole('button', { name: 'Next' }));
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+
+    await user.type(input, 'ar');
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    await user.click(screen.getByText('Elsewhere'));
+    expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 });

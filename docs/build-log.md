@@ -40841,3 +40841,44 @@ typecheck` whole; `@easyesg/web`'s suite (309 files, 2,791 tests); `pnpm docs:ch
 which holds the offer's own journey. The servers' only `⨯` lines were the abandoned-stream message under one digest.
 Skipped, by the same table: the console's project and every api suite, nothing either reads having changed. The three
 review agents run at the Stage's end, which this row does not bring.
+
+## The wizard's picker kept shut by a focus React played back · 2026-12-14
+
+No task row: the defect task 274's entry above found in passing, and task 67.9's of 14 Sep 2026 before it. Both left its
+cause unknown. The omission declaration's journey that timed out waiting for the same option, recorded in the entry of
+10 Dec 2026, is what the same sequence looks like when the list shuts before Playwright first sees the option; that one
+is inferred, not reproduced.
+
+**The cause is the control's, and it needs a slow page only to be seen.** Radix exempts a popover's *trigger* from its
+outside check, and `Combobox` has an anchor and no trigger, so its own input counted as outside its own list. A focus
+that lands while React is still hydrating is queued and dispatched again, as a cloned event, once hydration is done. A
+reader who types in between has opened the list by then, and the replay closes it. Recorded on B7 against the shipped
+bundle with the processor slowed six and twelve times: `focusin`, `input`, the list open, a second `focusin` with
+`isTrusted` false, the list shut. At one and at twenty times the focus fell outside the window and nothing happened, which
+is why repeating the journey never showed it.
+
+**Of the two hypotheses it was handed over with**, the search answering again is out, since the picker filters members the
+step already carries; the other was right that the popover is dismissed, and wrong that a row is remounted.
+
+**The same cause had a form anyone could meet**: on a settled page, a click in the text being edited, with the list open,
+closed the list. `onClick` was written to open it, and Radix's dismissal ran after. Both end with one handler: an
+interaction whose target is the input is not outside. The chevron is left as it was, closing an open list.
+
+**The tests.** Two cases in `combobox.spec.tsx`, each red before the fix, and a third that was green before it and must
+stay so: focus or a press anywhere else still closes the list, which a handler refusing every dismissal would break.
+The journey itself is unchanged, having waited for the right thing. `untilHydrated`'s docblock now says it can answer a
+moment early, the key it reads being attached while React renders the hydration and before it commits.
+
+**After the fix, ten loads slowed four to sixteen times**: React played the focus back in three and the list stayed open
+in all ten. Not settled: whether leaving the window and coming back closed the list too. Headless Chromium kept the page
+focused throughout, so that probe says nothing either way.
+
+**Searched for the shape**: every Radix popover in `packages/ui`, `apps/web` and `apps/admin`. The other one, the
+notification panel, has a trigger. The three pickers over `Combobox` (`MemberPicker`, `ChoiceSet`, `ActivityPicker`) take
+the fix from it.
+
+**Verified**, by the close table's `packages/*` row, one suite at a time with no dev server running: `pnpm lint`; `pnpm
+typecheck` whole; `@easyesg/ui` (69 files, 535 tests), `@easyesg/web` (309, 2,791) and `@easyesg/admin` (78, 584); `pnpm
+routes:check`; and `pnpm e2e:web` whole, 309 in the two-worker pass and 156 in the alone pass. The servers' 36 `⨯` lines
+were the abandoned-stream message under one digest. Skipped, by the same table: every api suite, nothing it reads having
+changed.
