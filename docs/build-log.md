@@ -41504,3 +41504,48 @@ abandoned-stream message, and the console's `taxonomy-console` spec, which decid
 readings, each with one `<h1>` and one `<main>`, and five of the screens looked at. Skipped: the api's suites and the rest of
 the console's, nothing of theirs having changed. **Not crawled**: an advisor firm's and a monitoring organization's accounts,
 whose sections draw their heading above every arm by reading, and S-36, S-38 and S-43.
+
+## Writes only the api refused, refused below it · 2026-12-15
+
+Task 282, from an automated review of the release's diff. Four of its findings were places where PostgreSQL admits more than
+the migrations' own comments say. None is reachable over HTTP, so nothing a reader sees changes. The decisions are the
+§12.5.6 task-282 row's; no open question was met on the way in.
+
+**One migration, `1797033600000-writes-below-the-api.ts`, for three of the four; the fourth is a check.** The trail's policy
+could have been closed instead, with `ELSE false`, but the failure would then be a new table's history missing for
+everyone bound to a report, with nothing said to whoever audited it. The schema gate says it on the day it is added.
+
+**What the client's statements set was read from the repositories, not from the columns.** A grant, a decline, a change
+and a revocation set eight of its seventeen columns between them. A waiting request has a list of its own: the binding
+sets the client, its name and the time, and a state written in the same statement would have been a grant nobody gave.
+
+**Existing rows.** No report request on the development or the test database was withdrawn with its naming kept. The
+migration still clears one before adding the `CHECK`, since it cannot know what another database holds, and the step has
+its case (task 164's rule): the naming goes, an open request's stays, and the trail records the loss.
+
+**Failing first.** Run before the migration existed, the 18 refusals failed, each because the write was admitted, and every
+control passed. Each control stays inside what the api's own statements write, so a refusal departs from something the
+database allows. The first draft of the cases did not hold to that: two wrote values another constraint refuses (`kind`,
+and an organization related to itself), so without the guard they would have shown that constraint's refusal and not the
+write admitted. They write admissible values now.
+The trail check needs no migration to be proven: it is shown a table audited later, a policy that stops naming two, a
+policy gone, a policy made permissive, and a declared table a report comes to reach.
+
+**The first full `pnpm e2e` failed on two of task 270's cases**, in `monitor-entry` and `monitor-notices`. Each withdrew a
+request with its naming kept, to show that a reader's `withdrawn_at IS NULL` is what refuses it: the openings' insert
+policy, and who a filing is told to. No row can be in that state now, so each withdraws as the monitor's act does, and
+proves that a withdrawal ends the opening and the notice rather than which condition ends it. The conditions stay. The
+suites this change names had been run and were green; only the full run reached these.
+
+**Found and not changed: the owner's side of the same two tables.** Tried as `esg_app` in rolled-back transactions and
+admitted: a firm setting its own pending request `active` with an entity scope, a firm inserting a relationship already
+`active`, and a monitor inserting a request that already names a report. Task 270 recorded the last; the first two are
+new. No route does any of them. They are the consent itself (the task-116 row (1), the task-247 row (a)), so they ask
+which of the owner's writes are its own, a decision of its own rather than a line in this migration.
+
+**Verified**, by the close table's `apps/api` row, one suite at a time with no dev server running: `pnpm migrations:check`,
+which applied, reverted and re-applied the migration on the test stack and then applied it to the development database,
+the 96 invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api typecheck`; `@easyesg/api`'s unit suite (493
+suites, 3,881 tests); `pnpm e2e`, red once as above and then green whole, 64 suites two at a time and 56 alone, 3,374 tests;
+`pnpm boundaries`; and `pnpm docs:check`. Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or
+consumer having changed, and every front-end suite. Staging's rows were not looked at.

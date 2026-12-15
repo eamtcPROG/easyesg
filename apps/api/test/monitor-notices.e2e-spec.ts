@@ -503,12 +503,18 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
         ({ run }) =>
           run(`UPDATE core.org_relationship SET expires_on = $2, expires_on_tz = '${CHISINAU}' WHERE id = $1`, [relationshipId, day(-1)]),
       ],
+      // Withdrawn as the monitor's act does it: the row may not keep the naming (task 282).
       [
-        'none whose request was withdrawn, its naming still on the row',
+        'none whose request was withdrawn',
         0,
         async ({ bind, run }) => {
           await bind({ organizationId: monitorId });
-          await run(`UPDATE core.monitor_report_request SET withdrawn_at = now() WHERE id = $1`, [requestId]);
+          await run(
+            `UPDATE core.monitor_report_request
+                SET withdrawn_at = now(), named_report_id = NULL, named_scope = NULL, named_at = NULL
+              WHERE id = $1`,
+            [requestId],
+          );
           await bind({ organizationId: clientId });
         },
       ],

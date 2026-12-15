@@ -1187,6 +1187,67 @@ const reportOwnedTablesUnscoped = (x: Executor) =>
     [REPORT_ROOT, REPORT_SCOPE_EXEMPT_TABLES],
   );
 
+/**
+ * **The trail of every audited table is either a report's or declared not to be** (task 282; FR-225; §12.5.6's task-282
+ * row (4)). A monitor's officer reads `core.field_change` through `field_change_report_scope`, which asks of each table
+ * it names whether the recorded row is one the officer can read, and shows every other table's changes: its `CASE` ends
+ * in `ELSE true`. So a table under a report, audited and not named there, would hand the officer the client's other
+ * years one field at a time — and `reportOwnedTablesUnscoped` would stay green, the table itself being scoped.
+ *
+ * **Read from the catalogue on both sides**: the audited tables are those carrying the capture trigger, whichever list
+ * above they were added to, and the named ones are read out of the policy's own expression. A table in neither is
+ * refused, and so is one declared here while a walk from the report reaches it, since the declaration says none does.
+ */
+const TRAIL_POLICY = { table: 'core.field_change', name: 'field_change_report_scope' };
+
+/** Audited tables no report reaches, whose trail the organization and the entity dimension bound instead. */
+const TRAIL_OUTSIDE_REPORTS = [
+  // The organization's own record, its people and who it lets in: no report's.
+  'core.organization',
+  'identity.membership',
+  'identity.invitation',
+  'core.org_relationship',
+  'core.advisor_access_code',
+  // The advisor's and the monitor's own rows, filed under them — never under the client an officer is bound to.
+  'core.advisor_staff_scope',
+  'core.monitor_officer_limit',
+  // The monitor's, for the same reason: it names a report, and its trail is the monitor's organization's to read.
+  'core.monitor_report_request',
+  // The entity's, which the entity dimension bounds to the named reports' own entities.
+  'core.reporting_entity',
+  'core.site',
+  'core.consolidation_member',
+];
+
+const auditedTrailUnclassified = (x: Executor) =>
+  x.query<{ location: string }[]>(
+    `WITH RECURSIVE owned(rel) AS (
+       SELECT $1::regclass
+       UNION
+       SELECT c.conrelid FROM pg_constraint c JOIN owned o ON c.confrelid = o.rel
+        WHERE c.contype = 'f' AND c.conrelid <> c.confrelid
+     ),
+     audited AS (
+       SELECT c.oid, n.nspname || '.' || c.relname AS location
+         FROM pg_trigger t
+         JOIN pg_class     c ON c.oid = t.tgrelid
+         JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE t.tgname = 'capture_field_change' AND NOT t.tgisinternal
+     ),
+     trail AS (
+       SELECT pg_get_expr(p.polqual, p.polrelid) AS expression
+         FROM pg_policy p
+        WHERE p.polrelid = $2::regclass AND p.polname = $3 AND NOT p.polpermissive
+     )
+     SELECT a.location
+       FROM audited a
+      -- The closing quote is in the match, so a table whose name another's begins with is not taken for it.
+      WHERE NOT EXISTS (SELECT 1 FROM trail WHERE position('WHEN ' || quote_literal(a.location) || '::text' IN expression) > 0)
+        AND (a.location <> ALL($4) OR a.oid IN (SELECT rel FROM owned))
+      ORDER BY 1`,
+    [REPORT_ROOT, TRAIL_POLICY.table, TRAIL_POLICY.name, TRAIL_OUTSIDE_REPORTS],
+  );
+
 describe('schema invariants (§7)', () => {
   let db: DataSource;
 
@@ -1850,6 +1911,67 @@ describe('schema invariants (§7)', () => {
     });
   });
 
+  describe('the trail of every audited table is a report’s or declared not to be (task 282)', () => {
+    const CAPTURE = (table: string) => `
+      CREATE TRIGGER capture_field_change AFTER INSERT OR UPDATE OR DELETE ON ${table}
+        FOR EACH ROW EXECUTE FUNCTION core.capture_field_change('organization_id', 'updated_at')`;
+
+    it('holds — every audited table is named by the trail’s report policy, or declared outside every report', async () => {
+      expect((await auditedTrailUnclassified(db)).map((r) => r.location)).toEqual([]);
+    });
+
+    /** The shape it will arrive in: a report child scoped as every other, then audited. */
+    it('catches a table audited later and named by neither', async () => {
+      const caught = await provingViolation(CAPTURE('core.export_artifact'), auditedTrailUnclassified);
+      expect(caught.map((r) => r.location)).toEqual(['core.export_artifact']);
+    });
+
+    it('catches a table the policy stops naming, its trail then shown whole', async () => {
+      const caught = await provingViolation(
+        `DROP POLICY field_change_report_scope ON core.field_change;
+         CREATE POLICY field_change_report_scope ON core.field_change AS RESTRICTIVE FOR SELECT USING (
+           CASE table_name WHEN 'core.report' THEN core.report_in_scope(record_id)
+                           WHEN 'core.reporting_period' THEN core.period_in_report_scope(record_id)
+                           WHEN 'core.calc_source' THEN false
+                           ELSE true END)`,
+        auditedTrailUnclassified,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.report_derivation_input', 'core.report_disclosure_value']);
+    });
+
+    it.each([
+      ['gone', ''],
+      [
+        'written as a permissive policy, which narrows nothing',
+        `CREATE POLICY field_change_report_scope ON core.field_change FOR SELECT USING (
+           CASE table_name WHEN 'core.report' THEN false WHEN 'core.reporting_period' THEN false
+                           WHEN 'core.report_disclosure_value' THEN false
+                           WHEN 'core.report_derivation_input' THEN false
+                           WHEN 'core.calc_source' THEN false ELSE true END)`,
+      ],
+    ])('catches the policy %s', async (_what, rewritten) => {
+      const caught = await provingViolation(
+        `DROP POLICY field_change_report_scope ON core.field_change; ${rewritten}`,
+        auditedTrailUnclassified,
+      );
+      expect(caught.map((r) => r.location)).toEqual([
+        'core.calc_source',
+        'core.report',
+        'core.report_derivation_input',
+        'core.report_disclosure_value',
+        'core.reporting_period',
+      ]);
+    });
+
+    it('catches a declared table that a report comes to reach', async () => {
+      const caught = await provingViolation(
+        `ALTER TABLE core.site ADD COLUMN __probe_report_id uuid REFERENCES core.report (id)`,
+        auditedTrailUnclassified,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.site']);
+    });
+  });
+
   describe('a recoverable secret is unrepresentable in plaintext (NFR-61, task 27.1)', () => {
     it('holds — every column claimed as encrypted carries the domain type', async () => {
       expect(await encryptedColumnsNotTyped(db)).toEqual([]);
@@ -2027,6 +2149,7 @@ describe('schema invariants (§7)', () => {
       ['LOCK_GUARD_EXEMPT_TABLES', LOCK_GUARD_EXEMPT_TABLES],
       ['ENTITY_SCOPE_EXEMPT_TABLES', ENTITY_SCOPE_EXEMPT_TABLES],
       ['REPORT_SCOPE_EXEMPT_TABLES', REPORT_SCOPE_EXEMPT_TABLES],
+      ['TRAIL_OUTSIDE_REPORTS', TRAIL_OUTSIDE_REPORTS],
       ['FIELD_AUDITED_TABLES', FIELD_AUDITED_TABLES],
       ['RLS_EXEMPT_TABLES', RLS_EXEMPT_TABLES],
       ['MUTABLE_AUDIT_TABLES', MUTABLE_AUDIT_TABLES],

@@ -1,7 +1,7 @@
 # Tasks
 
 **What is left, in the order it will be delivered.** The closed rows are in
-[archived_tasks.md](archived_tasks.md) — 252 numbers and 365 of them — and moving them out is what
+[archived_tasks.md](archived_tasks.md) — 253 numbers and 366 of them — and moving them out is what
 lets this file answer *what is left* without a reader filtering a third of it away first.
 
 The order is the **Stage** sequence below, authored 12 Sep 2026 and **independent of the task
@@ -234,6 +234,8 @@ and invitation issue and resend.
 **Tasks `269` and `270` were appended 8 Dec 2026** at Stage 6's close, from its convention and test-soundness reviews: neither needs billing nor changes what a reader sees, so they sit here beside `264` … `266` rather than reopening the Stage they found. **Task `280` followed on 14 Dec 2026**, at task `269`'s close: the same shape on the screens that row did not name. It closed on 15 Dec 2026.
 
 **Tasks `273` … `278` were appended 10 Dec 2026** (project owner, from a performance review of both front ends' screens): none needs billing, and each changes how soon a reader sees a screen rather than what it shows, so they sit here beside `264` … `270`. Each states its measurement or its count of round trips, so its close can measure the same thing again.
+
+**Task `282` was appended and closed 15 Dec 2026**, from an automated review of the release's diff: it needs no billing and changes nothing a reader sees, so it counts here with the rest.
 
 | # | Name | Scope | Description | Expected result | Related documents | Covered FR | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
