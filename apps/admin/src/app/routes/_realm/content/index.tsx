@@ -19,6 +19,7 @@ import { readContentConsoleSearch } from '~/features/platform/localization/tools
 import { ScreenWords } from '~/i18n/screen-words';
 import content from '~/messages/ro/content.json';
 import names from '~/messages/ro/names.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/content/')({
   validateSearch: readContentConsoleSearch,
@@ -30,11 +31,11 @@ const WORDS = { content, names };
 
 function ContentConsoleRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
 
   return (
     <ScreenWords platform={WORDS}>
-      <ContentConsoleScreen search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+      <ContentConsoleScreen search={search} onSearchChange={onSearchChange} />
     </ScreenWords>
   );
 }

@@ -1,3 +1,4 @@
+import type { SearchChange } from '~/shared/search-change';
 import { GrantSection } from '../grant/section/grant-section';
 import { SupportAccessHeading } from '../heading/support-access-heading';
 import { InProgressSection } from '../in-progress/section/in-progress-section';
@@ -20,7 +21,7 @@ export function SupportAccess({
   readonly search: SupportAccessSearch;
   /** The signed-in operator — the only one who may read under the grants they asked for. */
   readonly operatorId: string;
-  readonly onSearchChange: (next: SupportAccessSearch) => void;
+  readonly onSearchChange: SearchChange<SupportAccessSearch>;
 }) {
   return (
     <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
@@ -28,7 +29,7 @@ export function SupportAccess({
       <RequestSection search={search} onSearchChange={onSearchChange} />
       <GrantSection search={search} operatorId={operatorId} onSearchChange={onSearchChange} />
       <InProgressSection search={search} operatorId={operatorId} onSearchChange={onSearchChange} />
-      <WithRequestSection search={search} onSearchChange={onSearchChange} />
+      <WithRequestSection onSearchChange={onSearchChange} />
       <LogSection search={search} onSearchChange={onSearchChange} />
     </div>
   );

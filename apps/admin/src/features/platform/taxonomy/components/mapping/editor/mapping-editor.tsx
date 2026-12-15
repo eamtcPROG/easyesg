@@ -12,7 +12,8 @@ import { BUTTON_VARIANT, Button, RadioGroup, Select, TextField, useDismissible }
 import { useReducer, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
-import { TAXONOMY_QUERY_SCOPE, publishVersionMapping } from '../../../queries/taxonomy-console';
+import { RUN_PREVIEW_SCOPE } from '../../../queries/migration-runs';
+import { publishVersionMapping, taxonomyConsoleQuery } from '../../../queries/taxonomy-console';
 import {
   MAPPING_EVENT,
   mappedFields,
@@ -62,7 +63,9 @@ export function MappingEditor({
         setFailure(outcome);
         return;
       }
-      await queryClient.invalidateQueries({ queryKey: TAXONOMY_QUERY_SCOPE });
+      // The determination decides how a run lands each report, so a blast radius read before this is no longer true.
+      void queryClient.invalidateQueries({ queryKey: RUN_PREVIEW_SCOPE });
+      await queryClient.invalidateQueries({ queryKey: taxonomyConsoleQuery().queryKey });
     },
   });
 

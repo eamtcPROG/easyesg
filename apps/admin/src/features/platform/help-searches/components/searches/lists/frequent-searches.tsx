@@ -1,6 +1,6 @@
 import type { FrequentSearch } from '@easyesg/contracts';
 import { COLUMN_ALIGN, DataTable } from '@easyesg/ui';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ChooseAction } from '../shared/choose-action';
 import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
@@ -9,8 +9,10 @@ import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
  * The searches made most often over the window (task 232; the task-232 row (4)), most first, each with what its latest
  * search kept — a frequent search that keeps nothing is the library's gap as surely as an unanswered one. In the api's
  * order, which is the ranking.
+ *
+ * **Memoized** (task 278.4): the dialogue a row opened redraws no row.
  */
-export function FrequentSearches({
+export const FrequentSearches = memo(function FrequentSearches({
   rows,
   chosen,
   onChoose,
@@ -61,4 +63,4 @@ export function FrequentSearches({
       )}
     </section>
   );
-}
+});

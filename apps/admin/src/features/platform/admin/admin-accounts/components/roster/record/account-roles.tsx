@@ -63,10 +63,9 @@ export function AccountRoles({ row, operatorId }: { readonly row: AdminRosterRow
         return;
       }
       setOutcome({ kind: ROLE_DRAFT_OUTCOME.SAVED, roles: sent.roles });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ADMIN_ROSTER_QUERY_KEY }),
-        queryClient.invalidateQueries({ queryKey: SYSTEM_AUDIT_LOG_QUERY_KEY }),
-      ]);
+      // The log gains this write's entry behind the button; only the roster, whose row this form edits, is waited for.
+      void queryClient.invalidateQueries({ queryKey: SYSTEM_AUDIT_LOG_QUERY_KEY });
+      await queryClient.invalidateQueries({ queryKey: ADMIN_ROSTER_QUERY_KEY });
     },
   });
 

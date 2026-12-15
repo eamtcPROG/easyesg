@@ -24,6 +24,7 @@ import {
 import { ScreenWords } from '~/i18n/screen-words';
 import dataRequests from '~/messages/ro/data-requests.json';
 import supportRequests from '~/messages/ro/support-requests.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/support-requests')({
   validateSearch: readSupportRequestsSearch,
@@ -44,10 +45,10 @@ const WORDS = { dataRequests, supportRequests };
 
 function SupportRequestsRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
   return (
     <ScreenWords platform={WORDS}>
-      <SupportRequests search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+      <SupportRequests search={search} onSearchChange={onSearchChange} />
     </ScreenWords>
   );
 }

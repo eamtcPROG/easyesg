@@ -15,6 +15,7 @@ import { adoptionMetricsQuery } from '~/features/platform/metering/queries/adopt
 import { readMetricsSearch } from '~/features/platform/metering/tools/metrics-search';
 import { ScreenWords } from '~/i18n/screen-words';
 import metrics from '~/messages/ro/metrics.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/metrics')({
   validateSearch: readMetricsSearch,
@@ -26,11 +27,11 @@ const WORDS = { metrics };
 
 function AdoptionMetricsRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
   return (
     <ScreenWords platform={WORDS}>
       <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
-        <MetricsSection search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+        <MetricsSection search={search} onSearchChange={onSearchChange} />
       </div>
     </ScreenWords>
   );

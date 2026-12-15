@@ -1,5 +1,6 @@
 import type { DataSubjectRequestRecord } from '@easyesg/contracts';
 import { EmptyState, SORT_DIRECTION, type IndexPage } from '@easyesg/ui';
+import { memo } from 'react';
 import { useTranslations } from 'use-intl';
 import { IndexView } from '~/shared/index-view';
 import { DATA_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
@@ -15,8 +16,10 @@ const recordKey = (record: DataSubjectRequestRecord): string => record.id;
 /**
  * The records on the Index archetype (task 196), paged like the requests beside them. **One empty state**: nothing
  * narrows this list, so an empty one has recorded nothing yet, and says where a request is recorded from.
+ *
+ * **Memoized** (task 278.4): a correction opened over it redraws no row.
  */
-export function DataRequestsList({
+export const DataRequestsList = memo(function DataRequestsList({
   page,
   onCorrect,
   onPageChange,
@@ -51,4 +54,4 @@ export function DataRequestsList({
       }}
     />
   );
-}
+});

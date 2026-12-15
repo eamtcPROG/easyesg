@@ -10,6 +10,7 @@ import { SegmentedControl, useDismissible, type IndexPage } from '@easyesg/ui';
 import { useCallback, useId, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
+import type { SearchChange } from '~/shared/search-change';
 import { SUPPORT_REQUESTS_QUERY_KEY, markSupportRequest } from '../../../queries/support-requests';
 import { DATA_REQUEST_SUBJECT } from '../../../tools/data-request-fields';
 import {
@@ -52,15 +53,13 @@ interface RowDialog {
 export function SupportRequestsBoard({
   page,
   view,
-  search,
   refreshing,
   onSearchChange,
 }: {
   readonly page: IndexPage<ConsoleSupportRequest>;
   readonly view: SupportRequestsView;
-  readonly search: SupportRequestsSearch;
   readonly refreshing: boolean;
-  readonly onSearchChange: (next: SupportRequestsSearch) => void;
+  readonly onSearchChange: SearchChange<SupportRequestsSearch>;
 }) {
   const t = useTranslations(SUPPORT_REQUESTS_MESSAGES);
   const titleId = useId();
@@ -78,7 +77,7 @@ export function SupportRequestsBoard({
     },
   });
 
-  // Stable, because the columns are memoised on it — and `reactCompiler` is off (AD-9).
+  // Stable, as everything the list is handed below is, because it is memoized — and `reactCompiler` is off (AD-9).
   const mark = useCallback(
     (id: string, status: SupportRequestStatus) => {
       setFailure(null);
@@ -90,12 +89,16 @@ export function SupportRequestsBoard({
   const exportData = useCallback((request: ConsoleSupportRequest) => setDialog({ kind: ROW_DIALOG.EXPORT, request }), []);
   const eraseData = useCallback((request: ConsoleSupportRequest) => setDialog({ kind: ROW_DIALOG.ERASE, request }), []);
   const closeDialog = () => setDialog(null);
-  const openRecords = () => onSearchChange(withSupportView(search, SUPPORT_VIEW.DATA));
-  const changePageSize = useCallback(
-    (size: number) => onSearchChange(withSupportRequestsPageSize(search, size)),
-    [onSearchChange, search],
+  const openRecords = () => onSearchChange((current) => withSupportView(current, SUPPORT_VIEW.DATA));
+  const changePage = useCallback(
+    (next: number) => onSearchChange((current) => withSupportRequestsPage(current, next)),
+    [onSearchChange],
   );
-  const showEvery = useCallback(() => onSearchChange(withSupportRequestsStatus(search, null)), [onSearchChange, search]);
+  const changePageSize = useCallback(
+    (size: number) => onSearchChange((current) => withSupportRequestsPageSize(current, size)),
+    [onSearchChange],
+  );
+  const showEvery = useCallback(() => onSearchChange((current) => withSupportRequestsStatus(current, null)), [onSearchChange]);
 
   return (
     <section aria-labelledby={titleId} aria-busy={refreshing} className="flex flex-col gap-[var(--space-5)]">
@@ -113,7 +116,7 @@ export function SupportRequestsBoard({
             label: status === null ? t('filters.every') : t(`statuses.${status}`),
           }))}
           value={view.status}
-          onValueChange={(status) => onSearchChange(withSupportRequestsStatus(search, status))}
+          onValueChange={(status) => onSearchChange((current) => withSupportRequestsStatus(current, status))}
         />
       </header>
 
@@ -134,7 +137,7 @@ export function SupportRequestsBoard({
         onRecordData={recordData}
         onExportData={exportData}
         onEraseData={eraseData}
-        onPageChange={(next) => onSearchChange(withSupportRequestsPage(search, next))}
+        onPageChange={changePage}
         onPageSizeChange={changePageSize}
         onShowEvery={showEvery}
       />

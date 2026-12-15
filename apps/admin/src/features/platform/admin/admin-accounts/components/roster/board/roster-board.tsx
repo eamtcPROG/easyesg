@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_OUTCOME, type AdminRosterRow } from '@easyesg/contracts';
 import { Button } from '@easyesg/ui';
-import { useCallback, useId, useReducer } from 'react';
+import { useCallback, useId, useMemo, useReducer } from 'react';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import { runAccountControl } from '../../../queries/account-actions';
 import { ADMIN_ROSTER_QUERY_KEY } from '../../../queries/admin-roster';
 import { SYSTEM_AUDIT_LOG_QUERY_KEY } from '../../../queries/system-audit-log';
@@ -53,7 +54,7 @@ export function RosterBoard({
   readonly rows: readonly AdminRosterRow[];
   readonly search: AccountsSearch;
   readonly operatorId: string;
-  readonly onSearchChange: (next: AccountsSearch) => void;
+  readonly onSearchChange: SearchChange<AccountsSearch>;
 }) {
   const t = useTranslations('platform.accounts');
   const titleId = useId();
@@ -102,15 +103,16 @@ export function RosterBoard({
   );
 
   const onOpen = useCallback(
-    (id: string) => onSearchChange(withSelected(search, id)),
-    [onSearchChange, search],
+    (id: string) => onSearchChange((current) => withSelected(current, id)),
+    [onSearchChange],
   );
 
   const inviting = search.panel === ACCOUNTS_PANEL.INVITE;
   const selected = inviting
     ? null
     : (rows.find((row) => row.id === search.selected) ?? null);
-  const tally = rosterTallyOf(rows);
+  // One object per reading of the roster: the list is memoized on it, with the callbacks above.
+  const tally = useMemo(() => rosterTallyOf(rows), [rows]);
 
   const notice = (
     <AccountNotice
@@ -129,7 +131,7 @@ export function RosterBoard({
           <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
           <p className="t-caption text-[var(--text-muted)]">{t('summary', { accounts: tally.accounts })}</p>
         </div>
-        <Button type="button" onClick={() => onSearchChange(withInvitePanel(search, true))}>
+        <Button type="button" onClick={() => onSearchChange((current) => withInvitePanel(current, true))}>
           {t('invite')}
         </Button>
       </header>
@@ -150,10 +152,10 @@ export function RosterBoard({
           notice={notice}
           onSent={(email) => {
             dispatch({ type: ACCOUNT_ACTION_EVENT.INVITATION_SENT, email });
-            onSearchChange(withInvitePanel(search, false));
+            onSearchChange((current) => withInvitePanel(current, false));
             void settle();
           }}
-          onCancel={() => onSearchChange(withInvitePanel(search, false))}
+          onCancel={() => onSearchChange((current) => withInvitePanel(current, false))}
         />
       ) : null}
       {selected === null ? null : (
@@ -163,7 +165,7 @@ export function RosterBoard({
           pending={state.pending}
           notice={notice}
           onControl={request}
-          onClose={() => onSearchChange(withSelected(search, null))}
+          onClose={() => onSearchChange((current) => withSelected(current, null))}
         />
       )}
 

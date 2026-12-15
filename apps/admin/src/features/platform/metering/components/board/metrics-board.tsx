@@ -1,6 +1,7 @@
 import type { AdoptionMetrics } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import { adoptionMetricsExportUrl } from '../../queries/adoption-metrics';
 import type { MetricsSearch } from '../../tools/metrics-search';
 import { FiguresRegion } from '../figures/figures-region';
@@ -21,7 +22,7 @@ export function MetricsBoard({
 }: {
   readonly metrics: AdoptionMetrics;
   readonly search: MetricsSearch;
-  readonly onSearchChange: (next: MetricsSearch) => void;
+  readonly onSearchChange: SearchChange<MetricsSearch>;
 }) {
   const t = useTranslations(METRICS_MESSAGES);
 

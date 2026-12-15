@@ -10,6 +10,7 @@ import type {
   SupportAccessRaised,
 } from '@easyesg/contracts';
 import { api } from '~/realm/api/api-client';
+import { RECORDED_READ } from '~/realm/queries/recorded-read';
 import { anyRunning, logIsMoving } from '../tools/support-access-read';
 import { grantApiPath, logApiPath, type GrantScope, type LogView } from '../tools/support-access-search';
 
@@ -19,7 +20,8 @@ import { grantApiPath, logApiPath, type GrantScope, type LogView } from '../tool
  * retry would ask again for an answer already final.
  *
  * **The log polls only while it is moving** (`logIsMoving`): every read of it is itself logged, so a console left
- * open on a finished log writes nothing, and one watching a request waits at most half a minute to see it answered.
+ * open on a finished log writes nothing — returned to, either (task 278.1) — and one watching a request waits at most half
+ * a minute to see it answered.
  * The countdown does not need the poll — it counts down from the expiry the last read carried.
  *
  * **Keyed by the page and its size together** (task 170), since both change what the api answers — and never by the
@@ -35,19 +37,21 @@ export const supportAccessLogQuery = (view: LogView) =>
     queryFn: () => api.list<SupportAccessLogEntry>(logApiPath(view)),
     placeholderData: keepPreviousData,
     refetchInterval: (query) => (logIsMoving(query.state.data) ? MOVING_LOG_POLL_MS : false),
+    ...RECORDED_READ,
   });
 
 /**
  * A-07's *Granted with a request* (task 238): every grant an organization gave with a request to support that runs now,
  * across organizations. **Logged like the log** — read through the cross-tenant role — so it polls only while one runs,
- * and a grant newly given appears on the next focus or navigation rather than on a poll that would log every half
- * minute of an idle console.
+ * and a grant newly given appears at the next opening of the screen rather than on a poll that would log every half
+ * minute of an idle console, or on the window's return, which would log every one of those (task 278.1).
  */
 export const grantsWithRequestsQuery = () =>
   queryOptions({
     queryKey: [...SUPPORT_ACCESS_QUERY_KEY, 'with-requests'] as const,
     queryFn: () => api.list<SupportAccessLogEntry>('/admin/support-access/with-requests'),
     refetchInterval: (query) => (anyRunning(query.state.data) ? MOVING_LOG_POLL_MS : false),
+    ...RECORDED_READ,
   });
 
 /** The organization a request is written for, by id — the register's row, read and logged as A-02's is. */
@@ -55,6 +59,7 @@ export const requestOrganizationQuery = (organizationId: string) =>
   queryOptions({
     queryKey: ['admin', 'organization', organizationId] as const,
     queryFn: () => api.get<OrganizationRegisterRow>(`/admin/organizations/${encodeURIComponent(organizationId)}`),
+    ...RECORDED_READ,
   });
 
 /**
@@ -68,7 +73,7 @@ const GRANT_READ_KEY = ['admin', 'support-access-grant'] as const;
 const ONLY_WHEN_OPENED = {
   staleTime: Number.POSITIVE_INFINITY,
   gcTime: 0,
-  refetchOnWindowFocus: false,
+  ...RECORDED_READ,
 } as const;
 
 export const grantReportsQuery = (grant: GrantScope) =>

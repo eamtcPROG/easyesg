@@ -5,6 +5,8 @@ import { IntlProvider } from 'use-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import type { DataSubjectRequestRecord, ListResult } from '@easyesg/contracts';
+import type { SearchChange } from '~/shared/search-change';
+import { addressAfter } from '~/test/address-after';
 import { ro } from '~/test/whole-catalogue';
 import { CONSOLE_LOCALE, CONSOLE_TIME_ZONE, formats } from '~/i18n';
 import type { SupportRequestsSearch } from '../../../tools/support-requests-search';
@@ -74,7 +76,7 @@ const page = (items: readonly DataSubjectRequestRecord[]): ListResult<DataSubjec
 });
 
 const renderSection = (search: SupportRequestsSearch = { view: 'data' }) => {
-  const onSearchChange = vi.fn();
+  const onSearchChange = vi.fn<SearchChange<SupportRequestsSearch>>();
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <IntlProvider locale={CONSOLE_LOCALE} messages={ro} formats={formats} timeZone={CONSOLE_TIME_ZONE}>
@@ -82,7 +84,7 @@ const renderSection = (search: SupportRequestsSearch = { view: 'data' }) => {
     </IntlProvider>
   );
   render(<DataRequestsSection search={search} onSearchChange={onSearchChange} />, { wrapper });
-  return onSearchChange;
+  return () => addressAfter({ from: search, asked: onSearchChange });
 };
 
 const words = ro.platform.dataRequests;
@@ -124,12 +126,12 @@ describe('A-22, data requests (task 196)', () => {
   });
 
   it('corrects a standing record, then returns the list to its first page', async () => {
-    const onSearchChange = renderSection({ view: 'data', page: 3, onpage: 50 });
+    const address = renderSection({ view: 'data', page: 3, onpage: 50 });
     await userEvent.click(await screen.findByRole('button', { name: /^Corectați înregistrarea SR-000042 din/u }));
     expect(mocks.form).toHaveBeenLastCalledWith({ kind: 'record', record: STANDING });
 
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'recorded' }));
-    expect(onSearchChange).toHaveBeenCalledWith({ view: 'data', onpage: 50 });
+    expect(address()).toEqual({ view: 'data', onpage: 50 });
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

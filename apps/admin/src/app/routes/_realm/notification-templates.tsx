@@ -20,6 +20,7 @@ import { readNotificationCategoriesSearch } from '~/features/platform/notificati
 import { ScreenWords } from '~/i18n/screen-words';
 import names from '~/messages/ro/names.json';
 import notificationCategories from '~/messages/ro/notification-categories.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/notification-templates')({
   validateSearch: readNotificationCategoriesSearch,
@@ -31,11 +32,11 @@ const WORDS = { names, notificationCategories };
 
 function NotificationTemplatesRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
 
   return (
     <ScreenWords platform={WORDS}>
-      <NotificationCategories search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+      <NotificationCategories search={search} onSearchChange={onSearchChange} />
     </ScreenWords>
   );
 }

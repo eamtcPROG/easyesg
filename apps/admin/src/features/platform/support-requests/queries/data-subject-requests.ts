@@ -9,6 +9,7 @@ import type {
   RequesterErasurePreview,
 } from '@easyesg/contracts';
 import { api } from '~/realm/api/api-client';
+import { RECORDED_READ } from '~/realm/queries/recorded-read';
 import { dataRequestsApiPath, type SupportRequestsView } from '../tools/support-requests-search';
 
 /**
@@ -43,7 +44,7 @@ export const requesterErasureQuery = (reference: string) =>
       api.get<RequesterErasurePreview>(`/admin/data-subject-requests/erasures/${encodeURIComponent(reference)}`),
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
-    refetchOnWindowFocus: false,
+    ...RECORDED_READ,
   });
 
 /** Erases the sender's account data and writes the request's record, both or neither (task 197). */

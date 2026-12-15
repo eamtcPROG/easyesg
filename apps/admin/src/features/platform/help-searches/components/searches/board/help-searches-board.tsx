@@ -5,6 +5,7 @@ import { SegmentedControl } from '@easyesg/ui';
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { adminSessionQuery } from '~/realm/queries/session';
+import type { SearchChange } from '~/shared/search-change';
 import type { HelpSearchesSearch } from '../../../tools/help-searches-search';
 import { ChooseChipDialog } from '../choose/choose-chip-dialog';
 import { ChosenChips } from '../chips/chosen-chips';
@@ -24,14 +25,14 @@ export function HelpSearchesBoard({
   onSearchChange,
 }: {
   readonly searches: HelpSearchConsole;
-  readonly onSearchChange: (next: HelpSearchesSearch) => void;
+  readonly onSearchChange: SearchChange<HelpSearchesSearch>;
 }) {
   const t = useTranslations(HELP_SEARCHES_MESSAGES);
   const { data: operator } = useQuery(adminSessionQuery);
   const canPublish = operator?.permissions.includes(ADMIN_PERMISSION.CONTENT_PUBLISH) ?? false;
   // The words whose chip is being written — one value, the dialogue open exactly while it holds some.
   const [choosing, setChoosing] = useState<string | null>(null);
-  // Memoized: both lists' columns depend on it, and a fresh set each render would rebuild them every time.
+  // Memoized: both lists are memoized on it, and a fresh set each render would redraw them every time.
   const chosenWords = useMemo(() => new Set(searches.chips.map((chip) => chip.words)), [searches.chips]);
   const choose = canPublish ? setChoosing : null;
 
@@ -49,7 +50,7 @@ export function HelpSearchesBoard({
           label={t('language')}
           options={LOCALES.map((locale) => ({ value: locale, label: t(`locales.${locale}`) }))}
           value={searches.locale}
-          onValueChange={(locale) => onSearchChange({ locale })}
+          onValueChange={(locale) => onSearchChange(() => ({ locale }))}
         />
       </header>
 

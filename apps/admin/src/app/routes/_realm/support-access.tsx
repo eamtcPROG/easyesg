@@ -22,6 +22,7 @@ import { grantsWithRequestsQuery, supportAccessLogQuery } from '~/features/platf
 import { firstLogPageOf, logViewOf, readSupportAccessSearch } from '~/features/platform/support-access/tools/support-access-search';
 import { ScreenWords } from '~/i18n/screen-words';
 import supportAccess from '~/messages/ro/support-access.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/support-access')({
   validateSearch: readSupportAccessSearch,
@@ -43,7 +44,7 @@ const WORDS = { supportAccess };
 
 function SupportAccessRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
   const { account } = Route.useRouteContext();
 
   return (
@@ -51,7 +52,7 @@ function SupportAccessRoute() {
       <SupportAccess
         search={search}
         operatorId={account.id}
-        onSearchChange={(next) => void navigate({ search: next, resetScroll: false })}
+        onSearchChange={onSearchChange}
       />
     </ScreenWords>
   );

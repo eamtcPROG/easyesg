@@ -5,6 +5,8 @@ import { IntlProvider } from 'use-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import type { ConsoleSupportRequest, ListResult } from '@easyesg/contracts';
+import type { SearchChange } from '~/shared/search-change';
+import { addressAfter } from '~/test/address-after';
 import { ro } from '~/test/whole-catalogue';
 import { CONSOLE_LOCALE, CONSOLE_TIME_ZONE, formats } from '~/i18n';
 import type { SupportRequestsSearch } from '../../../tools/support-requests-search';
@@ -101,7 +103,8 @@ const page = (items: readonly ConsoleSupportRequest[]): ListResult<ConsoleSuppor
   unfiltered: items.length,
 });
 
-const renderSection = (search: SupportRequestsSearch = {}, onSearchChange = vi.fn()) => {
+const renderSection = (search: SupportRequestsSearch = {}) => {
+  const onSearchChange = vi.fn<SearchChange<SupportRequestsSearch>>();
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrapper = ({ children }: { children: ReactNode }) => (
     <IntlProvider locale={CONSOLE_LOCALE} messages={ro} formats={formats} timeZone={CONSOLE_TIME_ZONE}>
@@ -109,7 +112,7 @@ const renderSection = (search: SupportRequestsSearch = {}, onSearchChange = vi.f
     </IntlProvider>
   );
   render(<SupportRequestsSection search={search} onSearchChange={onSearchChange} />, { wrapper });
-  return onSearchChange;
+  return () => addressAfter({ from: search, asked: onSearchChange });
 };
 
 const words = ro.platform.supportRequests;
@@ -159,10 +162,10 @@ describe('A-22, support requests (task 239)', () => {
   });
 
   it('writes the status chosen to the address, starting at the first page', async () => {
-    const onSearchChange = renderSection({ page: 3 });
+    const address = renderSection({ page: 3 });
     const filter = await screen.findByRole('radiogroup', { name: words.filter });
     await userEvent.click(within(filter).getByRole('radio', { name: words.statuses.closed }));
-    expect(onSearchChange).toHaveBeenCalledWith({ status: 'closed' });
+    expect(address()).toEqual({ status: 'closed' });
   });
 
   it('tells a status that matched nothing from a list nothing has reached', async () => {
@@ -185,17 +188,17 @@ describe('A-22, support requests (task 239)', () => {
   });
 
   it('records a row’s data-subject request from its menu, then opens the list that holds it', async () => {
-    const onSearchChange = renderSection({ status: 'open', page: 2, onpage: 50 });
+    const address = renderSection({ status: 'open', page: 2, onpage: 50 });
     await userEvent.click(await screen.findByRole('button', { name: 'Mai multe acțiuni pentru SR-000041' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: words.recordData }));
 
     expect(mocks.form).toHaveBeenLastCalledWith({ kind: 'ticket', reference: 'SR-000041' });
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'recorded' }));
-    expect(onSearchChange).toHaveBeenCalledWith({ view: 'data', onpage: 50 });
+    expect(address()).toEqual({ view: 'data', onpage: 50 });
   });
 
   it('opens the erasure on that row’s reference, and the same list once the data is erased', async () => {
-    const onSearchChange = renderSection({ status: 'open' });
+    const address = renderSection({ status: 'open' });
     await userEvent.click(await screen.findByRole('button', { name: 'Mai multe acțiuni pentru SR-000042' }));
     const items = await screen.findAllByRole('menuitem');
     expect(items.map((item) => item.textContent)).toEqual([words.recordData, words.exportData, words.eraseData]);
@@ -204,17 +207,17 @@ describe('A-22, support requests (task 239)', () => {
     expect(mocks.erasure).toHaveBeenLastCalledWith('SR-000042');
     expect(mocks.form).not.toHaveBeenCalled();
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'erased' }));
-    expect(onSearchChange).toHaveBeenCalledWith({ view: 'data' });
+    expect(address()).toEqual({ view: 'data' });
   });
 
   it('opens the export on that row’s request, how it was sent included, and the same list once the file is made', async () => {
-    const onSearchChange = renderSection({ status: 'answered' });
+    const address = renderSection({ status: 'answered' });
     await userEvent.click(await screen.findByRole('button', { name: 'Mai multe acțiuni pentru SR-000041' }));
     await userEvent.click(await screen.findByRole('menuitem', { name: words.exportData }));
 
     expect(mocks.export).toHaveBeenLastCalledWith(REQUESTS[1]);
     expect(mocks.erasure).not.toHaveBeenCalled();
     await userEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'exported' }));
-    expect(onSearchChange).toHaveBeenCalledWith({ view: 'data' });
+    expect(address()).toEqual({ view: 'data' });
   });
 });

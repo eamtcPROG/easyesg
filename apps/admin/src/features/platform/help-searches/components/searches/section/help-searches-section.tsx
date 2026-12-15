@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import type { SearchChange } from '~/shared/search-change';
 import { helpSearchesQuery } from '../../../queries/help-searches';
 import { readHelpSearchesOutcome } from '../../../tools/help-searches-read';
 import { helpSearchesLocaleOf, type HelpSearchesSearch } from '../../../tools/help-searches-search';
@@ -19,7 +20,7 @@ export function HelpSearchesSection({
   onSearchChange,
 }: {
   readonly search: HelpSearchesSearch;
-  readonly onSearchChange: (next: HelpSearchesSearch) => void;
+  readonly onSearchChange: SearchChange<HelpSearchesSearch>;
 }) {
   const query = useQuery(helpSearchesQuery(helpSearchesLocaleOf(search)));
 

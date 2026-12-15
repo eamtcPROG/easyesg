@@ -12,6 +12,7 @@ import {
   type ReportPins,
 } from '../web/support/db';
 import { untilHydrated } from '../web/support/hydration';
+import { afterReturningTo } from './support/access-log';
 import { restoreSchedule, snapshotSchedule, type ScheduleSnapshot } from './support/configuration-schedule';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
 import {
@@ -236,6 +237,8 @@ test('a run moves an organization’s reports, the one that failed is retried al
   await revertRun(page);
   await expect(ours).toContainText('Anulate: 2', { timeout: 30_000 });
   expect(await taxonomyPinsOf({ organizationId, reportIds: [refused, moved] })).toEqual([FROM, FROM]);
+  // Nothing is left to follow, so the page polls no more — and returning to its tab records no further read (task 278.1).
+  expect(await afterReturningTo(page, OPERATORS.run)).toEqual({ recorded: 0, asked: [] });
 
   await page
     .getByRole('navigation', { name: 'Secțiunile consolei' })

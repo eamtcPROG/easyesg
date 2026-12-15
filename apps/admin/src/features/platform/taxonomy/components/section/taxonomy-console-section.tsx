@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { SearchChange } from '~/shared/search-change';
 import { taxonomyConsoleQuery } from '../../queries/taxonomy-console';
 import type { TaxonomySearch } from '../../tools/taxonomy-search';
 import { TaxonomyBoard } from '../board/taxonomy-board';
@@ -13,7 +14,7 @@ export function TaxonomyConsoleSection({
   onSearchChange,
 }: {
   readonly search: TaxonomySearch;
-  readonly onSearchChange: (next: TaxonomySearch) => void;
+  readonly onSearchChange: SearchChange<TaxonomySearch>;
 }) {
   const query = useQuery(taxonomyConsoleQuery());
   return (

@@ -11,7 +11,9 @@ import { currentTotpCode } from './support/totp';
  * **The probe is held back until the screen's reads have been asked**, which is the property itself rather than a timing:
  * a screen that waited for the guard would never ask, and the test would time out naming it. Once released, each read
  * must have been sent **once** — an answer that arrives before the screen's code is drawn as it is, and the recorded
- * ones among these write one line in the access log for one opening.
+ * ones among these write one line in the access log for one opening. A-04's address is here twice (task 278.3): one that
+ * names a pair starts the pair's two reads beside the console's, and one that names none has them to wait for, since the
+ * pair it opens is the console's answer to give.
  *
  * **And the words load with the screen** (277.2, row (5)): the catalogue is a file per screen, and the scripts a page
  * downloads are read for a sentence of each — none on the sign-in page, its own on a screen. `screen-words.spec.ts`
@@ -23,12 +25,24 @@ const TOTP_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 
 const SESSION = '/auth/admin/session';
 
+/** The two versions the seed registers, which A-04's address can name. */
+const PAIR = { from: '2026-02-01', to: '2026-05-01' } as const;
+
 /** Each screen's address and the reads it opens with, as the api is asked for them. */
 const OPENINGS = [
   { address: '/organizations', reads: ['/admin/organizations'] },
   { address: '/accounts', reads: ['/admin/accounts', '/admin/audit-log'] },
   { address: '/content', reads: ['/admin/content'] },
-  { address: '/taxonomy', reads: ['/admin/taxonomy'] },
+  { address: '/taxonomy', reads: ['/admin/taxonomy', '/admin/taxonomy/migration-runs'] },
+  {
+    address: `/taxonomy?from=${PAIR.from}&to=${PAIR.to}`,
+    reads: [
+      '/admin/taxonomy',
+      '/admin/taxonomy/migration-runs',
+      `/admin/taxonomy/mappings/${PAIR.from}/${PAIR.to}/proposal`,
+      `/admin/taxonomy/label-diff/${PAIR.from}/${PAIR.to}`,
+    ],
+  },
   { address: '/rules', reads: ['/admin/rules'] },
   { address: '/metrics', reads: ['/admin/metrics'] },
   { address: '/support-access', reads: ['/admin/support-access', '/admin/support-access/with-requests'] },

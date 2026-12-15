@@ -23,6 +23,7 @@ import { readIdentityProvidersSearch } from '~/features/platform/admin/identity-
 import { ScreenWords } from '~/i18n/screen-words';
 import identityProviders from '~/messages/ro/identity-providers.json';
 import names from '~/messages/ro/names.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/identity-providers')({
   validateSearch: readIdentityProvidersSearch,
@@ -34,11 +35,11 @@ const WORDS = { identityProviders, names };
 
 function IdentityProvidersRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
 
   return (
     <ScreenWords platform={WORDS}>
-      <IdentityProviders search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+      <IdentityProviders search={search} onSearchChange={onSearchChange} />
     </ScreenWords>
   );
 }

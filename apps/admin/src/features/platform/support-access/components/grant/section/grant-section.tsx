@@ -3,6 +3,7 @@ import { API_OUTCOME, SUPPORT_ACCESS_STATE } from '@easyesg/contracts';
 import { Panel } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import type { SearchChange } from '~/shared/search-change';
 import { grantsWithRequestsQuery, supportAccessLogQuery } from '../../../queries/support-access';
 import { mayReadUnder, readLogOutcome } from '../../../tools/support-access-read';
 import {
@@ -42,7 +43,7 @@ export function GrantSection({
 }: {
   readonly search: SupportAccessSearch;
   readonly operatorId: string;
-  readonly onSearchChange: (next: SupportAccessSearch) => void;
+  readonly onSearchChange: SearchChange<SupportAccessSearch>;
 }) {
   const t = useTranslations('platform.supportAccess.grant');
   const view = firstLogPageOf(search);
@@ -53,7 +54,7 @@ export function GrantSection({
   const read = readLogOutcome({ outcome: query.data, view });
   if (read.kind !== REALM_READ.READY) return null;
 
-  const close = () => onSearchChange(withGrant(search, null));
+  const close = () => onSearchChange((current) => withGrant(current, null));
   // Task 238: a grant given with a request may sit past the log's first page; *Granted with a request* read it.
   const given = withRequests.data?.status === API_OUTCOME.Ok ? withRequests.data.value.items : [];
   const entry = [...read.page.rows, ...given].find((row) => row.id === search.request);
@@ -67,14 +68,14 @@ export function GrantSection({
       <Panel className="flex flex-col gap-[var(--space-4)]">
         <GrantHeading entry={entry} expiresAt={entry.expiresAt} onClose={close} />
         {search.report === undefined ? (
-          <GrantReports grant={grant} onClose={close} onOpen={(reportId) => onSearchChange(withReport(search, reportId))} />
+          <GrantReports grant={grant} onClose={close} onOpen={(reportId) => onSearchChange((current) => withReport(current, reportId))} />
         ) : search.module === undefined ? (
           <GrantModules
             grant={grant}
             reportId={search.report}
             onClose={close}
-            onOpen={(module) => onSearchChange(withModule(search, module))}
-            onBack={() => onSearchChange(withReport(search, null))}
+            onOpen={(module) => onSearchChange((current) => withModule(current, module))}
+            onBack={() => onSearchChange((current) => withReport(current, null))}
           />
         ) : (
           <GrantStep
@@ -82,7 +83,7 @@ export function GrantSection({
             reportId={search.report}
             module={search.module}
             onClose={close}
-            onBack={() => onSearchChange(withModule(search, null))}
+            onBack={() => onSearchChange((current) => withModule(current, null))}
           />
         )}
       </Panel>

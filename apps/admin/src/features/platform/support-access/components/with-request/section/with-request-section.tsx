@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { API_OUTCOME } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import { grantsWithRequestsQuery } from '../../../queries/support-access';
 import { withGrant, type SupportAccessSearch } from '../../../tools/support-access-search';
 import { SupportAccessUnavailable } from '../../shared/support-access-unavailable';
@@ -15,11 +16,9 @@ import { WithRequestItem } from '../list/with-request-item';
  * a refusal or while loading, and its own retry where the read failed.
  */
 export function WithRequestSection({
-  search,
   onSearchChange,
 }: {
-  readonly search: SupportAccessSearch;
-  readonly onSearchChange: (next: SupportAccessSearch) => void;
+  readonly onSearchChange: SearchChange<SupportAccessSearch>;
 }) {
   const t = useTranslations('platform.supportAccess.withRequest');
   const query = useQuery(grantsWithRequestsQuery());
@@ -39,7 +38,7 @@ export function WithRequestSection({
         <ul className="flex flex-col gap-[var(--space-3)]">
           {running.map((entry) => (
             <li key={entry.id}>
-              <WithRequestItem entry={entry} onRead={() => onSearchChange(withGrant(search, entry.id))} />
+              <WithRequestItem entry={entry} onRead={() => onSearchChange((current) => withGrant(current, entry.id))} />
             </li>
           ))}
         </ul>

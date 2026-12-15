@@ -2,6 +2,7 @@ import type { DataSubjectRequestRecord } from '@easyesg/contracts';
 import type { IndexPage } from '@easyesg/ui';
 import { useCallback, useId, useState } from 'react';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import { DATA_REQUEST_SUBJECT } from '../../../tools/data-request-fields';
 import {
   withSupportRequestsPage,
@@ -20,27 +21,30 @@ import { DataRequestsList } from '../list/data-requests-list';
  */
 export function DataRequestsBoard({
   page,
-  search,
   refreshing,
   onSearchChange,
 }: {
   readonly page: IndexPage<DataSubjectRequestRecord>;
-  readonly search: SupportRequestsSearch;
   readonly refreshing: boolean;
-  readonly onSearchChange: (next: SupportRequestsSearch) => void;
+  readonly onSearchChange: SearchChange<SupportRequestsSearch>;
 }) {
   const t = useTranslations(DATA_REQUESTS_MESSAGES);
   const titleId = useId();
   // The record being corrected — one value, the form open exactly while it holds one.
   const [correcting, setCorrecting] = useState<DataSubjectRequestRecord | null>(null);
 
+  // Stable, both of them, because the list is memoized on them — and `reactCompiler` is off (AD-9).
+  const changePage = useCallback(
+    (next: number) => onSearchChange((current) => withSupportRequestsPage(current, next)),
+    [onSearchChange],
+  );
   const changePageSize = useCallback(
-    (size: number) => onSearchChange(withSupportRequestsPageSize(search, size)),
-    [onSearchChange, search],
+    (size: number) => onSearchChange((current) => withSupportRequestsPageSize(current, size)),
+    [onSearchChange],
   );
   const finish = () => {
     setCorrecting(null);
-    onSearchChange(withSupportRequestsPage(search, 1));
+    onSearchChange((current) => withSupportRequestsPage(current, 1));
   };
 
   return (
@@ -55,7 +59,7 @@ export function DataRequestsBoard({
       <DataRequestsList
         page={page}
         onCorrect={setCorrecting}
-        onPageChange={(next) => onSearchChange(withSupportRequestsPage(search, next))}
+        onPageChange={changePage}
         onPageSizeChange={changePageSize}
       />
 

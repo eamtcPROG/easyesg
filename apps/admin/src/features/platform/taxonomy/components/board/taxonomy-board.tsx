@@ -1,5 +1,6 @@
 import type { TaxonomyConsole } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import { diffLocaleOf, openPair, type TaxonomySearch } from '../../tools/taxonomy-search';
 import { AdoptionRegion } from '../adoption/section/adoption-region';
 import { ExposureRegion } from '../exposure/section/exposure-region';
@@ -20,7 +21,7 @@ export function TaxonomyBoard({
 }: {
   readonly console: TaxonomyConsole;
   readonly search: TaxonomySearch;
-  readonly onSearchChange: (next: TaxonomySearch) => void;
+  readonly onSearchChange: SearchChange<TaxonomySearch>;
 }) {
   const t = useTranslations('platform.taxonomy');
   const pair = openPair({ search, versions: console.versions.map((version) => version.version) });
@@ -33,12 +34,12 @@ export function TaxonomyBoard({
       </header>
       <VersionsRegion console={console} />
       <AdoptionRegion console={console} />
-      <MappingRegion console={console} pair={pair} onPairChange={(next) => onSearchChange({ ...search, ...next })} />
+      <MappingRegion console={console} pair={pair} onPairChange={(next) => onSearchChange((current) => ({ ...current, ...next }))} />
       {pair === null ? null : (
         <LabelDiffRegion
           pair={pair}
           locale={diffLocaleOf(search)}
-          onLocaleChange={(locale) => onSearchChange({ ...search, ...pair, locale })}
+          onLocaleChange={(locale) => onSearchChange((current) => ({ ...current, ...pair, locale }))}
         />
       )}
       <ExposureRegion />

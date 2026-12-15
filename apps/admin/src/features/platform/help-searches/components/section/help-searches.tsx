@@ -1,3 +1,4 @@
+import type { SearchChange } from '~/shared/search-change';
 import type { HelpSearchesSearch } from '../../tools/help-searches-search';
 import { HelpSearchesSection } from '../searches/section/help-searches-section';
 
@@ -11,7 +12,7 @@ export function HelpSearches({
   onSearchChange,
 }: {
   readonly search: HelpSearchesSearch;
-  readonly onSearchChange: (next: HelpSearchesSearch) => void;
+  readonly onSearchChange: SearchChange<HelpSearchesSearch>;
 }) {
   return (
     <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">

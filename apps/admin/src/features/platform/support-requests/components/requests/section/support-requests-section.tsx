@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import type { SearchChange } from '~/shared/search-change';
 import { supportRequestsQuery } from '../../../queries/support-requests';
 import { readSupportListOutcome } from '../../../tools/support-requests-read';
 import { supportRequestsViewOf, type SupportRequestsSearch } from '../../../tools/support-requests-search';
@@ -13,19 +15,26 @@ import { SupportRequestsBoard } from '../board/support-requests-board';
 /**
  * A-22's region (task 239). **The section reads and picks the arm**: the board for the page the address names, the
  * permission state for an operator whose roles do not hold the support requests' permission, a sign-in for a session
- * that ended, or a retry.
+ * that ended, or a retry. **The page is the same object until something is read or asked for** (task 278.4), which is
+ * what the memoized list is handed.
  */
 export function SupportRequestsSection({
   search,
   onSearchChange,
 }: {
   readonly search: SupportRequestsSearch;
-  readonly onSearchChange: (next: SupportRequestsSearch) => void;
+  readonly onSearchChange: SearchChange<SupportRequestsSearch>;
 }) {
   const view = supportRequestsViewOf(search);
   const query = useQuery(supportRequestsQuery(view));
 
-  if (query.data === undefined) {
+  const { data } = query;
+  const read = useMemo(
+    () => (data === undefined ? null : readSupportListOutcome({ outcome: data, page: view.page, pageSize: view.pageSize })),
+    [data, view.page, view.pageSize],
+  );
+
+  if (read === null) {
     return query.isError ? (
       <SupportViewUnavailable messages={SUPPORT_REQUESTS_MESSAGES} onRetry={() => void query.refetch()} />
     ) : (
@@ -33,7 +42,6 @@ export function SupportRequestsSection({
     );
   }
 
-  const read = readSupportListOutcome({ outcome: query.data, page: view.page, pageSize: view.pageSize });
   switch (read.kind) {
     case REALM_READ.SIGNED_OUT:
       return <SessionEnded />;
@@ -46,7 +54,6 @@ export function SupportRequestsSection({
         <SupportRequestsBoard
           page={read.page}
           view={view}
-          search={search}
           refreshing={query.isPlaceholderData}
           onSearchChange={onSearchChange}
         />

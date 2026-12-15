@@ -119,7 +119,8 @@ src/
 │               (task 67.10), and platform/shared/ its category names, which A-08's log reads too
 ├─ shared/      what BOTH contexts need — index-view.tsx, the Index archetype's chrome and page-size offer
 │               bound once; row-actions.tsx, a row's labelled button and ⋯ menu; filter-bar.tsx, the
-│               symmetric filter row (task 170). A LEAF
+│               symmetric filter row (task 170); search-change.ts, how a screen asks for another address
+│               (task 278.4). A LEAF
 ├─ i18n/        use-intl wiring, the console locale, formats, the expansion harness, `ScreenWords` (task 277.2), global.d.ts
 ├─ lib/         env (build-time only) and vite-env.d.ts beside it. The three page sizes a paged list
 │               offers, and how an address's `onpage` is read (task 170), moved to `@easyesg/ui` in
@@ -127,7 +128,8 @@ src/
 ├─ messages/    ro/ — one catalogue, by decision, in a file per screen: console.json (the chrome's and the realm's, the
 │               only one in the first load), names.json (the sets several screens read), and one per `platform` namespace
 └─ test/        the setup file, folder-shape.spec.ts — the folder invariant's failing state — and, since task 277.2,
-                screen-words.spec.ts and whole-catalogue.ts, every screen's words at once, for specs alone
+                screen-words.spec.ts and whole-catalogue.ts, every screen's words at once, for specs alone; since task
+                278.4 list-redraws.spec.tsx, and address-after.ts, the address a spec's screen asked for
 ```
 
 Not drawn in the tree: `platform/admin/legal-controller/` (A-21, task 75) and `platform/support-access/` (A-07, task 67.9) under `features/`, and `restated-tokens.spec.ts` under `test/`, which holds the token values `index.html` restates (tasks 82, 152) to `packages/ui`'s `tokens.css`.
@@ -219,10 +221,25 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
   answer from being asked for again when the screen mounts over it. **A route that ships a screen declares its
   `reads`** — the query the screen itself draws, wrapped in `openingRead` — or is named in `opening-reads.spec.ts` as
   reading nothing. Declare only what every opening of the address makes: never a record its search opens, never a read
-  that needs another's answer. Several of these are in the access log, so one opening must stay one request, which
+  that needs another's answer — and what the address itself settles is no such read: A-04 starts its pair's two reads
+  when the address names the pair (task 278.3). Several of these are in the access log, so one opening must stay one request, which
   `e2e/admin/screen-opening.spec.ts` counts on the built console for each address. **A sign-in goes through
   `holdSession`**, which drops what was read before it: a visitor's refused reads would otherwise be the first thing
   the operator is shown.
+
+- **A read the api records takes `RECORDED_READ`** (`realm/queries/recorded-read.ts`; task 278.1, project owner;
+  §12.5.6's task-278 row (1)): the client's defaults read everything on screen again when the tab is returned to, and a
+  read through the cross-tenant role leaves a row in `audit.support_access_log` each time, saying somebody looked when
+  nobody asked. So a query whose endpoint goes through the api's `AdminReadOnly` spreads it, last, and its screen shows a
+  colleague's change at the next opening, page, filter or write. A poll a query sets for itself is unaffected: A-07 still
+  polls while something waits, a run while it moves. **`e2e/admin/recorded-reads.spec.ts` counts the log's rows**, not
+  which reads are recorded, so a new screen joins its addresses and no list.
+
+- **A write is busy until the read that brings its next revision lands, and for no other** (A-17's and A-18's rule; on
+  A-04 and in A-08's role editor since task 278.2, row (2)): await that one query's key, `void` the rest of what the
+  write changed, and name each — never a scope that holds every read of the screen. A write that leaves for another page
+  waits for none.
+  `taxonomy-console-section.spec.tsx` holds every read after a write and frees one.
 
 - **Each route gives its screen's words, and they load with the screen** (task 277.2; row (5)): a module-level
   `const WORDS = { … }` of `~/messages/ro/*.json`, handed to `<ScreenWords platform={WORDS}>` around the section. **An
@@ -269,7 +286,8 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
   by that decision's own scope: the upgrade admits only the tenant origin and its ticket is a
   tenant session's (NFR-65). `providers.tsx` says so; accelerating a console screen is an amendment
   to AD-15. `staleTime: 0` is deliberate — an admin read is
-  operator-driven and cross-tenant, so a stale queue is a wrong decision rather than a slow one.
+  operator-driven and cross-tenant, so a stale queue is a wrong decision rather than a slow one — on focus too, except
+  for a read the api records (`RECORDED_READ`, above).
   Retry is capped at 2 against §12.5.6's rate budget.
 
 - **The folder rules bind this app, and it meets them since task 135** (the `one-kind-per-folder`
@@ -287,8 +305,14 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
   `index.html`, which this project wrote. Proven to bite by a stray file at the root, in `realm/` and
   in `app/`, and by a folder added to a scaffold — and not to fire on a file inside `app/routes/`.
 
-- **Nothing here is memoized, and no compiler is doing it for you.** `reactCompiler` is off across
-  the repo with a recorded reason (AD-9). Every component here is a Client Component (about 140 `.tsx` files outside `app/routes/`) with **no server tier to absorb a render**, which is where the `vercel-react-best-practices` skill's `rerender-` and `client-` categories land; its `server-` and `async-` categories are the tenant app's half — see the root `CLAUDE.md`'s "Project skills".
+- **A list is `memo()`, and what it is handed must hold still** (task 278.4; §12.5.6's task-278 row (4)), since no compiler
+  is doing it for you: `reactCompiler` is off across the repo with a recorded reason (AD-9). Opening a record is a change
+  of address, so the whole screen renders, and a list redraws every row unless each of its props is the object it was.
+  Three habits keep them so: the route passes `useSearchChange(Route.useNavigate())`, whose one function takes **a change
+  of the address, never an address** — `onSearchChange((current) => withEntry(current, id))` — so no callback closes over
+  the search; the section `useMemo`s what it reads out of the answer; and a list takes the values it draws, never a view
+  that also holds the open record. **One inline callback undoes it silently**, which `src/test/list-redraws.spec.tsx`
+  fails on: a new list screen joins its table. Elsewhere nothing is memoized by habit. Every component here is a Client Component (about 140 `.tsx` files outside `app/routes/`) with **no server tier to absorb a render**, which is where the `vercel-react-best-practices` skill's `rerender-` and `client-` categories land; its `server-` and `async-` categories are the tenant app's half — see the root `CLAUDE.md`'s "Project skills".
 
 ## Before you call it done
 

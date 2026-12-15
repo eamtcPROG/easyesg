@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'use-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SearchChange } from '~/shared/search-change';
+import { addressAfter } from '~/test/address-after';
 import { ro } from '~/test/whole-catalogue';
 import { CONSOLE_LOCALE, CONSOLE_TIME_ZONE, formats } from '~/i18n';
 import type { SupportRequestsSearch } from '../../tools/support-requests-search';
@@ -15,7 +17,7 @@ vi.mock('../requests/section/support-requests-section', () => ({ SupportRequests
 vi.mock('../records/section/data-requests-section', () => ({ DataRequestsSection: () => <p>records</p> }));
 
 const words = ro.platform.supportRequests.views;
-const onSearchChange = vi.fn();
+const onSearchChange = vi.fn<SearchChange<SupportRequestsSearch>>();
 
 const renderScreen = (search: SupportRequestsSearch) =>
   render(
@@ -30,12 +32,13 @@ beforeEach(() => {
 
 describe('A-22, the screen', () => {
   it('opens on the requests alone, and writes the other list to the address', async () => {
-    renderScreen({ status: 'open', page: 2 });
+    const from: SupportRequestsSearch = { status: 'open', page: 2 };
+    renderScreen(from);
     expect(screen.getByText('requests')).toBeTruthy();
     expect(screen.queryByText('records')).toBeNull();
 
     await userEvent.click(screen.getByRole('radio', { name: words.data }));
-    expect(onSearchChange).toHaveBeenCalledWith({ view: 'data' });
+    expect(addressAfter({ from, asked: onSearchChange })).toEqual({ view: 'data' });
   });
 
   it('opens on the data requests alone where the address says so', () => {

@@ -1,6 +1,6 @@
 import type { UnansweredSearch } from '@easyesg/contracts';
 import { COLUMN_ALIGN, DataTable } from '@easyesg/ui';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ChooseAction } from '../shared/choose-action';
 import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
@@ -9,8 +9,10 @@ import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
  * What readers did not find over the window (task 232; the task-232 row (3), (4)): searches that kept no article, and
  * what readers sent from *Nothing here answered it?*, grouped by their words, most first — the second count saying how
  * many a reader sent. In the api's order, which is the ranking.
+ *
+ * **Memoized** (task 278.4): the dialogue a row opened redraws no row.
  */
-export function UnansweredSearches({
+export const UnansweredSearches = memo(function UnansweredSearches({
   rows,
   chosen,
   onChoose,
@@ -56,4 +58,4 @@ export function UnansweredSearches({
       )}
     </section>
   );
-}
+});

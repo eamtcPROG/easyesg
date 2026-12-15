@@ -16,6 +16,7 @@ import { helpSearchesQuery } from '~/features/platform/help-searches/queries/hel
 import { helpSearchesLocaleOf, readHelpSearchesSearch } from '~/features/platform/help-searches/tools/help-searches-search';
 import { ScreenWords } from '~/i18n/screen-words';
 import helpSearches from '~/messages/ro/help-searches.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/help-searches')({
   validateSearch: readHelpSearchesSearch,
@@ -29,10 +30,10 @@ const WORDS = { helpSearches };
 
 function HelpSearchesRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
   return (
     <ScreenWords platform={WORDS}>
-      <HelpSearches search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+      <HelpSearches search={search} onSearchChange={onSearchChange} />
     </ScreenWords>
   );
 }

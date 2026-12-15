@@ -1,5 +1,6 @@
 import type { SystemAuditLogEntry } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button, EmptyState, SORT_DIRECTION, type IndexPage } from '@easyesg/ui';
+import { memo } from 'react';
 import { useTranslations } from 'use-intl';
 import { IndexView } from '~/shared/index-view';
 import { LOG_COLUMN, useLogColumns } from './log-columns';
@@ -17,8 +18,10 @@ const entryKey = (entry: SystemAuditLogEntry): string => entry.id;
  * nothing has been recorded, and **filtered**, when the filters admitted nothing — told apart by the
  * page's `total` against `matched`. **Numbered pages and a page size since task 170**, `IndexView`'s
  * footer: the log is append-only and unbounded, so it is the one list here that must page.
+ *
+ * **Memoized** (task 278.4): a record opened in the roster above redraws no entry.
  */
-export function LogList({
+export const LogList = memo(function LogList({
   page,
   filtered,
   onPageChange,
@@ -68,4 +71,4 @@ export function LogList({
       }}
     />
   );
-}
+});

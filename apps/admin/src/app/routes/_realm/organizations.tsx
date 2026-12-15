@@ -23,6 +23,7 @@ import { organizationRegisterQuery } from '~/features/platform/admin/organizatio
 import { readRegisterSearch, registerViewOf } from '~/features/platform/admin/organization-register/tools/register-search';
 import { ScreenWords } from '~/i18n/screen-words';
 import organizations from '~/messages/ro/organizations.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/organizations')({
   validateSearch: readRegisterSearch,
@@ -36,11 +37,11 @@ const WORDS = { organizations };
 
 function OrganizationRegisterRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
 
   return (
     <ScreenWords platform={WORDS}>
-      <OrganizationRegister search={search} onSearchChange={(next) => void navigate({ search: next, resetScroll: false })} />
+      <OrganizationRegister search={search} onSearchChange={onSearchChange} />
     </ScreenWords>
   );
 }

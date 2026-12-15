@@ -1,5 +1,6 @@
 import type { ConsoleSupportRequest, SupportRequestStatus } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button, EmptyState, SORT_DIRECTION, type IndexPage } from '@easyesg/ui';
+import { memo } from 'react';
 import { useTranslations } from 'use-intl';
 import { IndexView } from '~/shared/index-view';
 import { SUPPORT_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
@@ -15,8 +16,10 @@ const requestKey = (request: ConsoleSupportRequest): string => request.id;
 /**
  * A-22's table on the Index archetype (task 239), paged like A-08's log, with its two empty states — **first use**, no
  * request on record, and **filtered**, none at the status chosen — told apart by the page's `total` against `matched`.
+ *
+ * **Memoized** (task 278.4): a dialogue a row opened redraws no row; a mark in flight does, since it stills the others.
  */
-export function SupportRequestsList({
+export const SupportRequestsList = memo(function SupportRequestsList({
   page,
   filtered,
   marking,
@@ -80,4 +83,4 @@ export function SupportRequestsList({
       }}
     />
   );
-}
+});

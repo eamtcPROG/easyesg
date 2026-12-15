@@ -3,6 +3,7 @@ import { BUTTON_VARIANT, Button, DateField, Select } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useTranslations } from 'use-intl';
 import { FilterBar } from '~/shared/filter-bar';
+import type { SearchChange } from '~/shared/search-change';
 import { ANY_SEGMENT, metricsIsFiltered, metricsSearchFromForm, type MetricsSearch } from '../../tools/metrics-search';
 import { METRICS_MESSAGES } from '../shared/metrics-messages';
 
@@ -19,7 +20,7 @@ export function MetricsFiltersForm({
 }: {
   readonly metrics: AdoptionMetrics;
   readonly search: MetricsSearch;
-  readonly onSearchChange: (next: MetricsSearch) => void;
+  readonly onSearchChange: SearchChange<MetricsSearch>;
 }) {
   const t = useTranslations(`${METRICS_MESSAGES}.filters`);
   const choices = useMemo(() => {
@@ -34,14 +35,17 @@ export function MetricsFiltersForm({
     <FilterBar
       key={JSON.stringify(search)}
       label={t('region')}
-      action={(data) => onSearchChange(metricsSearchFromForm(data))}
+      action={(data) => {
+        const filters = metricsSearchFromForm(data);
+        onSearchChange(() => filters);
+      }}
       actions={
         <>
           <Button type="submit" variant={BUTTON_VARIANT.SECONDARY}>
             {t('submit')}
           </Button>
           {metricsIsFiltered(search) ? (
-            <Button type="button" variant={BUTTON_VARIANT.SUBTLE} onClick={() => onSearchChange({})}>
+            <Button type="button" variant={BUTTON_VARIANT.SUBTLE} onClick={() => onSearchChange(() => ({}))}>
               {t('clear')}
             </Button>
           ) : null}

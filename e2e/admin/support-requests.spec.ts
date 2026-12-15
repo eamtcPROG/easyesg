@@ -12,6 +12,7 @@ import {
   seedSeatHolders,
   setMembershipRole,
 } from '../web/support/db';
+import { afterReturningTo } from './support/access-log';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
 import { currentTotpCode } from './support/totp';
 
@@ -85,7 +86,7 @@ function todayInChisinau(): string {
  * UC-68 through A-01's two steps, as an operator of the journey's own: a code signs one operator in once, so two
  * journeys sharing one and starting within its thirty seconds would refuse the second (found by task 197's, the third).
  */
-async function signIn(page: Page, journey: string): Promise<void> {
+async function signIn(page: Page, journey: string): Promise<string> {
   const email = `${RUN_PREFIX}-${journey}@easyesg.md`;
   provisionOperator({ email, password: PASSWORD, totpSecret: TOTP_SECRET, role: OPERATOR_ROLE.PLATFORM_ADMINISTRATOR });
   await page.goto('/sign-in');
@@ -95,6 +96,7 @@ async function signIn(page: Page, journey: string): Promise<void> {
   await page.getByLabel('Cod de verificare').fill(currentTotpCode(TOTP_SECRET));
   await page.getByRole('button', { name: 'Continuați în consolă' }).click();
   await page.waitForURL('**/organizations');
+  return email;
 }
 
 test('an operator marks a request answered, and finds it under that status', async ({ page }) => {
@@ -197,7 +199,7 @@ test('an operator erases a requester’s account data once nothing is in the way
   await setMembershipRole({ email: REQUESTER, organizationId, role: 'organization_administrator' });
   const erasureReference = await recordSupportRequest({ senderEmail: REQUESTER });
 
-  await signIn(page, 'erases');
+  const operator = await signIn(page, 'erases');
   await page.goto('/support-requests');
   const openErasure = async () => {
     await page.getByRole('button', { name: `Mai multe acțiuni pentru ${erasureReference}` }).click();
@@ -211,6 +213,8 @@ test('an operator erases a requester’s account data once nothing is in the way
   await expect(dialog).toContainText(ORGANIZATION);
   await expect(dialog.getByRole('button', { name: 'Ștergeți datele…' })).toHaveCount(0);
   await expectNoViolations(page);
+  // The plan is a recorded read: returning to the tab reads the list behind it again, and never the plan (task 278.1).
+  expect(await afterReturningTo(page, operator)).toEqual({ recorded: 0, asked: ['/admin/support-requests'] });
   await dialog.getByRole('button', { name: 'Închideți', exact: true }).last().click();
   await expect(dialog).toHaveCount(0);
 

@@ -41181,3 +41181,86 @@ after *Back*, so the press probably landed before React had the button, which `s
 That is a reading of the log, not a reproduction, and neither is fixed here. **Not run**: `pnpm e2e:worker` and
 `pnpm migrations:check`, no consumer and no migration having changed, and `image:check`, `facade:check`, the two `prove`
 gates and the rest of the full set, which CI runs on the push and the Stage's end runs cold.
+
+## The console's reads repeated for nothing · 2026-12-15
+
+Task 278, its four sub-steps. Decisions are in `architecture.md` §12.5.6's task-278 row. Two were the project owner's,
+asked in one batch before the work and each answered with the recommended option: which recorded reads stop repeating,
+and what a write's button waits for. The second amended the row's own exit.
+
+**Measured before and after, on the build that ships**: the access log's rows counted in the database for a fresh
+operator, A-04's answers each held 400 ms for the reads in series, and its console read held 200 ms and the others 1,500
+ms after a write. Rows redrawn are counted in jsdom, every screen opened through its own route.
+
+| | Before | After |
+| --- | --- | --- |
+| Log rows written per return to the tab: A-02, with a record open | 1, 3 | 0, 0 |
+| A-07, with a request's form open | 2, 3 | 0, 0 |
+| A-08 · A-06 · A-04, with the exposure read · a run's page | 2 · 1 · 1, 2 · 1 | 0 |
+| A-04 on a named pair: its last answer | 1,015 ms, two trips | 476 ms, one |
+| A-04 on a bare address: its last answer | 999 ms, two trips | 1,042 ms, two |
+| *Adoptați versiunea* freed after its answer | 1,579 ms | 248 ms |
+| *Publicați corespondența* freed after its answer | 242 ms | 247 ms |
+| Reads each of the two made again | 5 | 1 |
+| *Porniți mutarea* to the run's page after its answer | 1,611 ms, five reads | 10 ms, none |
+| Rows redrawn opening a record, and again closing it: A-02, A-03, A-07, A-08, A-22 | 20 of 20 | 0 |
+| A-17 · A-18 | 4 of 4 · 2 of 2 | 0 |
+| A-08's roster, as the log beneath it turns a page | 20 of 20 | 0 |
+
+**What did not move, and why.** A-04 opened from the navigation names no pair, and its proposal and label diff still
+wait for the console's answer to say which two versions are the latest: the runs alone joined the first trip there. The
+row asked for the pair *once chosen*. *Publicați corespondența* was already waiting for one read: the editor is keyed by
+the revision, so it is mounted afresh when the console read lands, whatever its own promise still awaits. And turning a
+page or sorting draws the rows twice, 40 for 20, before and after: once as the pager and the headers move over the rows
+kept, once as the new ones arrive.
+
+**The row named four recorded reads and there were more.** Every call of the api's `AdminReadOnly` was read against the
+console's queries. A-08 wrote two rows at each return, since the roster counts support access requests across
+organizations and reading the log is itself logged; A-06, A-04's runs and A-07's two other reads wrote theirs. So the
+question put was how many to still, and the guard counts the log's rows, for every screen, and holds no list of reads.
+
+**A button freed at the write's answer would have been a defect.** The row asked for it. The console read brings the
+revision the next press is judged against, so the second press would have been refused as a colleague's, which A-17 and
+A-18 met and settled on 23 Oct 2026. The console read stays awaited and the rest is named and not awaited.
+
+**Waiting for less meant saying what each write changes.** One invalidation over the whole screen had hidden three
+facts: a registration changes the exposure's *newest version*; it makes a proposal answerable where the address already
+named the version; and a mapping published changes how a run lands each report, so the blast radius read before it is
+wrong. The last is kept between openings by design, and would have been shown stale. Each has a case.
+
+**`run-summary.tsx` is the fifth place that invalidates the whole scope, and it is left.** Only the run's own read is
+mounted on that page, so that is all it waits for. **A-08's role editor had the shape in small**: *save* waited for the
+log's read as well as the roster's, and now waits for the roster alone.
+
+**One function, and everything else followed from it.** The callback each route handed down was new at every render and
+every board's callbacks closed over the search. `onSearchChange` now takes a change of the address rather than an
+address, so one stable function serves the screen. Two things besides would still have broken a list's `memo()`: the
+page object, rebuilt from the same answer at each render, and A-02's view, which carries the open record beside the
+sort. A-22's and A-23's lists had the same shape and took the same change. A-04's and A-06's tables were left, no record
+opening over them.
+
+**Accepted with the first answer**: a session that has ended is not noticed by returning to one of those tabs. The next
+thing the operator asks for says so.
+
+**Broken on purpose, each caught.** *In the unit suite*: an adoption awaiting the whole scope; a publication freed at
+its own answer, and one that keeps the blast radius; a registration awaiting the exposure; a start that awaits the
+scope, and one that keeps the blast radius; a role save that awaits the log; a list without `memo()` on A-02 and A-23;
+A-02's page rebuilt at each render; one inline callback on A-02, A-08's log and each of A-22's lists; and every route's
+function inline, which fails six screens. *In the browser, on one build broken five ways*: a record's members and
+the run without `RECORDED_READ`, the run preview and the erasure plan without it and without the `staleTime` that
+already held them still, and A-04's runs left out of its route's reads, each failing the journey that names it.
+
+**The two guards that count rather than list.** `recorded-reads.spec.ts` reads the log's rows, and asserts too that the
+operator has rows at all and that an unrecorded screen does read again, or a return the query client never heard would
+pass it. `list-redraws.spec.tsx` counts every table already on screen, so A-03's queue and A-08's log are held without
+being named.
+
+**Searched for the shape.** Every `useQuery` in the console against every `AdminReadOnly.acquire` in the api; every
+`invalidateQueries`, of which A-04's four and A-08's one awaited more than the read their form edits; every route that
+passed an inline `onSearchChange`, ten of ten changed; and every list under a board.
+
+**Verified**, by the close table's `apps/admin` row, one suite at a time with no dev server running: `pnpm lint`, the
+console's typecheck, `pnpm boundaries`, `pnpm routes:check`, `pnpm docs:check`, the console's unit suite (665) and `pnpm
+e2e:web --project admin` (63 journeys, 3 of them new here). The measuring journey was a throwaway and is gone. **Not
+run**: the api's and the web's suites, which nothing here reaches, and `image:check`, the two `prove` gates and the rest
+of the full set, which CI runs on the push and the Stage's end runs cold.

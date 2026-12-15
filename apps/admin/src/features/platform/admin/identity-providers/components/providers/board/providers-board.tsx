@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_OUTCOME, type IdentityProvider, type SocialProvider } from '@easyesg/contracts';
 import { useCallback, useId, useReducer } from 'react';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import { IDENTITY_PROVIDERS_QUERY_KEY, runProviderAction } from '../../../queries/identity-providers';
 import { withProvider, type IdentityProvidersSearch } from '../../../tools/identity-providers-search';
 import {
@@ -43,7 +44,7 @@ export function ProvidersBoard({
 }: {
   readonly providers: readonly IdentityProvider[];
   readonly search: IdentityProvidersSearch;
-  readonly onSearchChange: (next: IdentityProvidersSearch) => void;
+  readonly onSearchChange: SearchChange<IdentityProvidersSearch>;
 }) {
   const t = useTranslations('platform.identityProviders');
   const titleId = useId();
@@ -82,8 +83,8 @@ export function ProvidersBoard({
   );
 
   const onOpen = useCallback(
-    (provider: SocialProvider) => onSearchChange(withProvider(search, provider)),
-    [onSearchChange, search],
+    (provider: SocialProvider) => onSearchChange((current) => withProvider(current, provider)),
+    [onSearchChange],
   );
 
   const selected = providerNamed({ providers, provider: search.provider });
@@ -114,7 +115,7 @@ export function ProvidersBoard({
           pending={state.pending}
           notice={notice}
           onAction={request}
-          onClose={() => onSearchChange(withProvider(search, null))}
+          onClose={() => onSearchChange((current) => withProvider(current, null))}
         />
       )}
 

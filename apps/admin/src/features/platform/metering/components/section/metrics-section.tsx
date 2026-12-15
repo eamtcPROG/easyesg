@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import type { SearchChange } from '~/shared/search-change';
 import { adoptionMetricsQuery } from '../../queries/adoption-metrics';
 import { readMetricsOutcome } from '../../tools/metrics-read';
 import type { MetricsSearch } from '../../tools/metrics-search';
@@ -19,7 +20,7 @@ export function MetricsSection({
   onSearchChange,
 }: {
   readonly search: MetricsSearch;
-  readonly onSearchChange: (next: MetricsSearch) => void;
+  readonly onSearchChange: SearchChange<MetricsSearch>;
 }) {
   const query = useQuery({ ...adoptionMetricsQuery(search), placeholderData: keepPreviousData });
 

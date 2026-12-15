@@ -1,3 +1,4 @@
+import type { SearchChange } from '~/shared/search-change';
 import { SUPPORT_VIEW, type SupportRequestsSearch } from '../../tools/support-requests-search';
 import { DataRequestsSection } from '../records/section/data-requests-section';
 import { SupportRequestsSection } from '../requests/section/support-requests-section';
@@ -15,7 +16,7 @@ export function SupportRequests({
   onSearchChange,
 }: {
   readonly search: SupportRequestsSearch;
-  readonly onSearchChange: (next: SupportRequestsSearch) => void;
+  readonly onSearchChange: SearchChange<SupportRequestsSearch>;
 }) {
   return (
     <div className="flex flex-col items-stretch gap-[var(--space-6)] p-[var(--space-6)]">

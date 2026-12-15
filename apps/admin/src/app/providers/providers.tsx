@@ -35,6 +35,7 @@ const queryClient = new QueryClient({
       staleTime: 0,
       // One opening, one read (task 277.1): the answer an opening started is drawn as it is, once.
       refetchOnMount: screenOpening.readsOnMount,
+      // Except a read that leaves a line in an access log, which its query opts out (`RECORDED_READ`, task 278.1).
       refetchOnWindowFocus: true,
       // The rate budget is 300 req/min per organization (§12.5.6). Unbounded retry on a
       // dense screen is how a queue view alone exhausts it.

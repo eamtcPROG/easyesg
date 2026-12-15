@@ -15,7 +15,7 @@ import { AdoptionForm } from './adoption-form';
  * they chose the version, before they had reached it — and that error, cleared later, moved the button under the
  * pointer (`useBoundField`'s `choice` says how that lost a click in CI).
  */
-vi.mock('../../../queries/taxonomy-console', () => ({ TAXONOMY_QUERY_SCOPE: ['taxonomy'], adoptTaxonomyVersion: vi.fn() }));
+vi.mock('../../../queries/taxonomy-console', () => ({ taxonomyConsoleQuery: vi.fn(), adoptTaxonomyVersion: vi.fn() }));
 
 /** jsdom implements none of these, and Radix Select calls them while opening (`form-select.spec.tsx`'s stubs). */
 beforeAll(() => {

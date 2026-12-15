@@ -1,5 +1,6 @@
 import { SegmentedControl } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import { SUPPORT_VIEW, withSupportView, type SupportRequestsSearch } from '../../tools/support-requests-search';
 import { SUPPORT_REQUESTS_MESSAGES } from '../shared/support-requests-messages';
 
@@ -15,7 +16,7 @@ export function SupportViewSwitch({
   onSearchChange,
 }: {
   readonly search: SupportRequestsSearch;
-  readonly onSearchChange: (next: SupportRequestsSearch) => void;
+  readonly onSearchChange: SearchChange<SupportRequestsSearch>;
 }) {
   const t = useTranslations(`${SUPPORT_REQUESTS_MESSAGES}.views`);
   return (
@@ -24,7 +25,7 @@ export function SupportViewSwitch({
         label={t('label')}
         options={VIEWS.map((view) => ({ value: view, label: t(view) }))}
         value={search.view ?? SUPPORT_VIEW.REQUESTS}
-        onValueChange={(view) => onSearchChange(withSupportView(search, view))}
+        onValueChange={(view) => onSearchChange((current) => withSupportView(current, view))}
       />
     </div>
   );

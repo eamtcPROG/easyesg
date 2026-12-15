@@ -2,6 +2,7 @@ import type { AdminRosterRow, SystemAuditLogEntry } from '@easyesg/contracts';
 import type { IndexPage } from '@easyesg/ui';
 import { useCallback, useId } from 'react';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import {
   NO_LOG_FILTERS,
   logIsFiltered,
@@ -24,33 +25,35 @@ import { LogList } from '../list/log-list';
 export function LogBoard({
   page,
   view,
-  search,
   operators,
   refreshing,
   onSearchChange,
 }: {
   readonly page: IndexPage<SystemAuditLogEntry>;
   readonly view: LogView;
-  readonly search: AccountsSearch;
   readonly operators: readonly AdminRosterRow[];
   readonly refreshing: boolean;
-  readonly onSearchChange: (next: AccountsSearch) => void;
+  readonly onSearchChange: SearchChange<AccountsSearch>;
 }) {
   const t = useTranslations('platform.accounts.log');
   const titleId = useId();
 
   const applyFilters = useCallback(
-    (filters: LogFilters) => onSearchChange(withLogFilters(search, filters)),
-    [onSearchChange, search],
+    (filters: LogFilters) => onSearchChange((current) => withLogFilters(current, filters)),
+    [onSearchChange],
   );
   const clearFilters = useCallback(
-    () => onSearchChange(withLogFilters(search, NO_LOG_FILTERS)),
-    [onSearchChange, search],
+    () => onSearchChange((current) => withLogFilters(current, NO_LOG_FILTERS)),
+    [onSearchChange],
   );
-  // Stable, because `IndexView` memoises the size offer on it — and `reactCompiler` is off (AD-9).
+  // Stable, like the two above, because the list is memoized on them — and `reactCompiler` is off (AD-9).
+  const changePage = useCallback(
+    (next: number) => onSearchChange((current) => withLogPage(current, next)),
+    [onSearchChange],
+  );
   const changePageSize = useCallback(
-    (size: number) => onSearchChange(withLogPageSize(search, size)),
-    [onSearchChange, search],
+    (size: number) => onSearchChange((current) => withLogPageSize(current, size)),
+    [onSearchChange],
   );
 
   return (
@@ -67,7 +70,7 @@ export function LogBoard({
       <LogList
         page={page}
         filtered={logIsFiltered(view)}
-        onPageChange={(next) => onSearchChange(withLogPage(search, next))}
+        onPageChange={changePage}
         onPageSizeChange={changePageSize}
         onClearFilters={clearFilters}
       />

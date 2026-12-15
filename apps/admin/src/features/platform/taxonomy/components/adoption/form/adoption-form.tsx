@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
-import { TAXONOMY_QUERY_SCOPE, adoptTaxonomyVersion } from '../../../queries/taxonomy-console';
+import { adoptTaxonomyVersion, taxonomyConsoleQuery } from '../../../queries/taxonomy-console';
 import { ADOPTION_MESSAGES } from '../shared/adoption-messages';
 
 type AdoptionChoice = Pick<AdoptTaxonomyVersionRequest, 'version' | 'templateVersion' | 'from'>;
@@ -22,7 +22,8 @@ type AdoptionChoice = Pick<AdoptTaxonomyVersionRequest, 'version' | 'templateVer
  * template, **once the template holds a value** (10 Dec 2026). `deps` judged it whatever it held, so choosing the first
  * field told the operator to choose the second before they had reached it; a template not yet chosen is the summary's
  * at submission, like any other field left empty. The refusal is one value with a lifecycle, cleared on the next
- * submission — a `useState`.
+ * submission — a `useState`. **Busy until the schedule is read again** (task 278.2): it holds the revision the next
+ * adoption is made against, and nothing else on the screen changes with it.
  */
 export function AdoptionForm({ console }: { readonly console: TaxonomyConsole }) {
   const t = useTranslations(ADOPTION_MESSAGES);
@@ -46,7 +47,7 @@ export function AdoptionForm({ console }: { readonly console: TaxonomyConsole })
         setFailure(outcome);
         return;
       }
-      await queryClient.invalidateQueries({ queryKey: TAXONOMY_QUERY_SCOPE });
+      await queryClient.invalidateQueries({ queryKey: taxonomyConsoleQuery().queryKey });
     },
   });
 

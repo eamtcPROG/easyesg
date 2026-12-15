@@ -8,14 +8,16 @@ import { useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
 import { RefusalCallout } from '~/realm/components/shared/refusal-callout';
-import { previewMigrationRun, startMigrationRun } from '../../../queries/migration-runs';
-import { TAXONOMY_QUERY_SCOPE } from '../../../queries/taxonomy-console';
+import { RUN_PREVIEW_SCOPE, migrationRunPreviewQuery, startMigrationRun } from '../../../queries/migration-runs';
 
 /**
  * UX-123 before a run starts (task 67.7; UC-78; 182/42, 182/43): the blast radius — how the pair's determination lands
  * each report, how many reports across how many organizations, and how many on the version a run leaves out as
  * read-only — stated before the confirmation, and the run started on it. **The request returns at once** and the
- * console goes to the run's page, where the worker's progress is read.
+ * console goes to the run's page, where the worker's progress is read. **It goes as soon as the start is answered** (task
+ * 278.2): nothing of this screen is read again on the way out, since the next opening of it reads everything — only the
+ * blast radius is kept between openings, so only that is marked untrue. The button stays busy until the page is up, so a
+ * second press cannot start a second run.
  *
  * **The template is a bound field** (`@easyesg/ui/forms`), opening on the newer version's latest, so its id, its error
  * and its summary entry come from one `control`; the blast radius is read for whichever template it holds. The start is
@@ -44,12 +46,9 @@ export function StartRunDialog({
   const template = useWatch({ control, name: 'toTemplateVersion' });
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [shownFailure, dismissFailure] = useDismissible(failure);
-  const request = { ...pair, toTemplateVersion: template };
   const preview = useQuery({
-    queryKey: [...TAXONOMY_QUERY_SCOPE, 'run-preview', pair.from, pair.to, template],
-    queryFn: () => previewMigrationRun(request),
+    ...migrationRunPreviewQuery({ ...pair, toTemplateVersion: template }),
     enabled: template !== '',
-    staleTime: Infinity,
   });
 
   const { mutate: start, isPending } = useMutation({
@@ -59,7 +58,7 @@ export function StartRunDialog({
         setFailure(outcome);
         return;
       }
-      await queryClient.invalidateQueries({ queryKey: TAXONOMY_QUERY_SCOPE });
+      void queryClient.invalidateQueries({ queryKey: RUN_PREVIEW_SCOPE, refetchType: 'none' });
       await navigate({ to: '/taxonomy/runs/$runId', params: { runId: outcome.value.id } });
     },
   });

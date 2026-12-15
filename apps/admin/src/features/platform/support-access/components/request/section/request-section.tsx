@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { SearchChange } from '~/shared/search-change';
 import { withoutRequestForm, type SupportAccessSearch } from '../../../tools/support-access-search';
 import { RequestChoose } from '../states/request-choose';
 import { RequestOrganization } from './request-organization';
@@ -17,7 +18,7 @@ export function RequestSection({
   onSearchChange,
 }: {
   readonly search: SupportAccessSearch;
-  readonly onSearchChange: (next: SupportAccessSearch) => void;
+  readonly onSearchChange: SearchChange<SupportAccessSearch>;
 }) {
   const [sentTo, setSentTo] = useState<string | null>(null);
 
@@ -27,9 +28,9 @@ export function RequestSection({
         organizationId={search.organization}
         onSent={(organizationName) => {
           setSentTo(organizationName);
-          onSearchChange(withoutRequestForm(search));
+          onSearchChange(withoutRequestForm);
         }}
-        onCancel={() => onSearchChange(withoutRequestForm(search))}
+        onCancel={() => onSearchChange(withoutRequestForm)}
       />
     );
   }

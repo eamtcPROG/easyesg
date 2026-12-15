@@ -23,6 +23,7 @@ import { logViewOf, readAccountsSearch } from '~/features/platform/admin/admin-a
 import { ScreenWords } from '~/i18n/screen-words';
 import accounts from '~/messages/ro/accounts.json';
 import names from '~/messages/ro/names.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/accounts')({
   validateSearch: readAccountsSearch,
@@ -39,7 +40,7 @@ const WORDS = { accounts, names };
 
 function AdminAccountsRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
   const { account } = Route.useRouteContext();
 
   return (
@@ -47,7 +48,7 @@ function AdminAccountsRoute() {
       <AdminAccounts
         search={search}
         operatorId={account.id}
-        onSearchChange={(next) => void navigate({ search: next, resetScroll: false })}
+        onSearchChange={onSearchChange}
       />
     </ScreenWords>
   );
