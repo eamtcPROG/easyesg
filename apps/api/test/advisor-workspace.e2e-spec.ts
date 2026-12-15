@@ -229,7 +229,8 @@ describe('the advisor workspace (task 118)', () => {
       const relationship = (await asOrganization(owner, firmId, (run) =>
         run(`SELECT id FROM core.org_relationship WHERE related_organization_id = $1`, [quietId]),
       )) as { id: string }[];
-      await asOrganization(owner, firmId, (run) =>
+      // As the client, whose the revocation is (task 283).
+      await asOrganization(owner, quietId, (run) =>
         run(`UPDATE core.org_relationship SET state = 'revoked' WHERE id = $1`, [relationship[0].id]),
       );
       try {
@@ -241,7 +242,7 @@ describe('the advisor workspace (task 118)', () => {
           entities: null,
         });
       } finally {
-        await asOrganization(owner, firmId, (run) =>
+        await asOrganization(owner, quietId, (run) =>
           run(`UPDATE core.org_relationship SET state = 'active' WHERE id = $1`, [relationship[0].id]),
         );
       }

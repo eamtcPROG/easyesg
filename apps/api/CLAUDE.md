@@ -271,7 +271,11 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   onto it (row (9)); one open relationship per firm and client is `org_relationship_open_key`. **Since task 282 a trigger
   says which columns the client's side may change** (`core.guard_relationship_client_side`; §12.5.6's task-282 row (1)):
   its answer on a row that names it, the binding on a row still waiting — so **a column a client statement newly sets is
-  added to the trigger's list in the same migration**, or the write is refused `42501`. The firm's routes are
+  added to the trigger's list in the same migration**, or the write is refused `42501`. **Since task 283 the owner's side
+  is held too** (§12.5.6's task-283 row): it inserts a `pending` row carrying no answer, by its insert policy, and updates
+  one only to `ended`, by `core.guard_relationship_owner_side` — so **a fixture bound to the firm or the monitor cannot
+  write a grant**: it asks as the owner and answers as the client (`grantedRelationship`, `test/support/database.ts`), and
+  a last day is backdated bound to the client. The firm's routes are
   `GET`/`POST /advisor/clients` — the request by an administrator's address, 202 with no body whatever it matched, judged
   per administered organization for the open relationship, the throttle (`advisor_request_throttle`) and the quota — and
   `POST /advisor/clients/{id}/end`; the client's are `POST /advisor-access/{id}/{grant,decline,revoke}`; a staff
@@ -358,7 +362,8 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   the Organization Administrator's. **The due date is a day in Chișinău** (`MONITOR_DAY_TIMEZONE`), refused before its today.
   **The naming's match is the database's**: the client's update policy admits a named report only of the request's year
   at its scope or wider, a guard trigger keeps each side to its own columns (the monitor what it asked, the client the
-  naming), and triggers on `core.report` and `core.reporting_period` un-name it when the
+  naming) and since task 283 the insert policy refuses an ask that names one, and triggers on `core.report` and
+  `core.reporting_period` un-name it when the
   report's scope narrows, the report is deleted or its period's year moves; a change the report no longer meets clears it
   in the same statement, and a withdrawal always does, which `monitor_report_request_withdrawn_unnamed` holds since task
   282. A partial unique index holds one open request per relationship
