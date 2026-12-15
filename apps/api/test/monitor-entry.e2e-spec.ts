@@ -23,6 +23,7 @@ import {
   connectAs,
   deleteMonitorEventsOf,
   deleteNoticeWithdrawalsOf,
+  MOVED_NOW,
   refusedByPolicy,
   rolledBack,
   type SeveralSides,
@@ -495,7 +496,7 @@ describe('an officer entering a client read-only over its named report (task 248
           'a report over a relationship that is no longer active',
           async (sides) => {
             await sides.bind({ organizationId: clientId });
-            await sides.run(`UPDATE core.org_relationship SET state = 'revoked' WHERE id = $1`, [relationshipId]);
+            await sides.run(`UPDATE core.org_relationship SET state = 'revoked', ${MOVED_NOW} WHERE id = $1`, [relationshipId]);
             return open(sides, mine());
           },
         ],

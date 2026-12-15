@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { DataSource, QueryRunner } from 'typeorm';
-import { asOrganization, refusedByGrant, refusedByPolicy } from './support/database';
+import { asOrganization, MOVED_NOW, refusedByGrant, refusedByPolicy } from './support/database';
 
 /**
  * AD-2's cross-tenant probe suite, at the database boundary (DR-5, NFR-63).
@@ -947,7 +947,7 @@ describe.each([
     });
     // The grant is the client's own write (task 283).
     await asOrganization(owner, CLIENT, (run) =>
-      run(`UPDATE core.org_relationship SET state = 'active', entity_scope = ARRAY[$2]::uuid[] WHERE organization_id = $1`, [
+      run(`UPDATE core.org_relationship SET state = 'active', ${MOVED_NOW}, entity_scope = ARRAY[$2]::uuid[] WHERE organization_id = $1`, [
         FIRM,
         ENTITIES[0],
       ]),
@@ -1134,7 +1134,7 @@ describe.each([
     });
     // The grant is the client's own write (task 283).
     await asOrganization(owner, CLIENT, (run) =>
-      run(`UPDATE core.org_relationship SET state = 'active' WHERE id = $1`, [relationshipId]),
+      run(`UPDATE core.org_relationship SET state = 'active', ${MOVED_NOW} WHERE id = $1`, [relationshipId]),
     );
     await asOrganization(owner, MONITOR, async (run) => {
       const [asked] = (await run(

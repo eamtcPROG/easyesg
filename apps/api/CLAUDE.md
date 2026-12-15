@@ -275,7 +275,9 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   is held too** (§12.5.6's task-283 row): it inserts a `pending` row carrying no answer, by its insert policy, and updates
   one only to `ended`, by `core.guard_relationship_owner_side` — so **a fixture bound to the firm or the monitor cannot
   write a grant**: it asks as the owner and answers as the client (`grantedRelationship`, `test/support/database.ts`), and
-  a last day is backdated bound to the client. The firm's routes are
+  a last day is backdated bound to the client. **Since task 284 a bound statement that moves the state dates it `now()`, and
+  one that does not leaves the date alone** (`core.guard_relationship_state_date`; §12.5.6's task-284 row), so a fixture
+  moving a state writes that module's `MOVED_NOW`. The firm's routes are
   `GET`/`POST /advisor/clients` — the request by an administrator's address, 202 with no body whatever it matched, judged
   per administered organization for the open relationship, the throttle (`advisor_request_throttle`) and the quota — and
   `POST /advisor/clients/{id}/end`; the client's are `POST /advisor-access/{id}/{grant,decline,revoke}`; a staff

@@ -41600,3 +41600,35 @@ invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api typechec
 3,881 tests); `pnpm boundaries`; `pnpm docs:check`; and `pnpm e2e`, 64 suites two at a time and 56 alone, 3,404 tests.
 Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or consumer having changed, and every front-end
 suite. Staging's rows were not looked at.
+
+## A relationship's state dated when it moves, and only then · 2026-12-15
+
+Task 284, from an automated review of task 283's pull request. That review said an owner could end a relationship and leave
+or invent its date, which was true, and which task 283's own migration had described as if it were refused. The project owner
+put the fix after the merges, so it is a third migration, `1797206400000-relationship-state-dates.ts`. The decisions are the
+§12.5.6 task-284 row's.
+
+**The client's side had it too**, which the review did not say. Tried as `esg_app` in a rolled-back transaction: a grant, a
+decline and a revocation each dated 2020, and an active grant dated again with its state unmoved, all admitted. Every
+statement the api, the worker and the erasure make already keeps the rule, `settle`'s change of an active grant
+included, so none changed.
+
+**The cases had to be rewritten as well as added.** Once a date is judged, a case that moves a state and leaves the date alone
+is refused for two reasons and shows neither. Task 283's write it properly now, and its refusals of a column are each
+tried alone and as part of an ending. Every fixture that moved a state without dating it, across nine files,
+does so now, most by one shared fragment, `MOVED_NOW`.
+
+**Failing first.** Run before the migration was registered, the nine refusals failed, each because the write was admitted,
+and the other 453 cases of the fourteen suites that write or read a relationship passed. The migration's first draft did not
+apply: PL/pgSQL ends an `IF` at the first `THEN` it reads, which was a `CASE`'s, so the date is a declared variable.
+
+**With it, the rest of that review**: a case that expired a shared relationship put it back only if its assertions passed, and
+puts it back whatever they say now; and the comments it found unclear were reworded. Its fourth finding did not hold: the guard it named runs on an
+update and the case inserts.
+
+**Verified**, by the close table's `apps/api` row, one suite at a time with no dev server running: `pnpm migrations:check`,
+which applied, reverted and re-applied the migration on the test stack and then applied it to the development database, the 97
+invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api typecheck`; `@easyesg/api`'s unit suite (493 suites,
+3,881 tests); `pnpm boundaries`; `pnpm docs:check`; and `pnpm e2e`, 64 suites two at a time and 56 alone, 3,415 tests.
+Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or consumer having changed, and every front-end
+suite. Staging's rows were not looked at.
