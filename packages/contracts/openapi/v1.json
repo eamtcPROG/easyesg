@@ -863,7 +863,7 @@
     },
     "/api/v1/auth/session/refresh": {
       "post": {
-        "description": "Rotates the session: the presented refresh token is consumed and a successor pair issued. Presenting an already-consumed token is refused; the session stays bounded by its idle and absolute lifetimes.",
+        "description": "Rotates the session: the presented refresh token is consumed and a successor pair issued. A token another request spent within the last 30 seconds is answered with an access token alone; one spent longer ago is refused and ends the session. The session stays bounded by its idle and absolute lifetimes.",
         "operationId": "SessionController_refresh",
         "parameters": [],
         "requestBody": {
@@ -878,7 +878,7 @@
         },
         "responses": {
           "200": {
-            "description": "The rotated session.",
+            "description": "Two shapes, discriminated by `kind`. `signed_in` is the rotated session, its successor pair replacing the one presented. `renewed_elsewhere` means another request renewed the session with the same token a moment ago: it carries an access token for this request and no refresh token, so keep what the other renewal answered and nothing from this one.",
             "content": {
               "application/json": {
                 "schema": {
@@ -889,7 +889,21 @@
                     {
                       "properties": {
                         "object": {
-                          "$ref": "#/components/schemas/SessionResponseDto"
+                          "oneOf": [
+                            {
+                              "$ref": "#/components/schemas/SessionResponseDto"
+                            },
+                            {
+                              "$ref": "#/components/schemas/RenewedElsewhereResponseDto"
+                            }
+                          ],
+                          "discriminator": {
+                            "propertyName": "kind",
+                            "mapping": {
+                              "signed_in": "#/components/schemas/SessionResponseDto",
+                              "renewed_elsewhere": "#/components/schemas/RenewedElsewhereResponseDto"
+                            }
+                          }
                         }
                       }
                     }
@@ -15407,12 +15421,42 @@
           "code"
         ]
       },
+      "RenewedElsewhereResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "renewed_elsewhere"
+            ],
+            "description": "The discriminator. `signed_in` is the rotated session; this one means another request renewed the session with the same refresh token a moment ago, and carries an access token for this request alone."
+          },
+          "accessToken": {
+            "type": "string",
+            "description": "Bearer token for the Authorization header, for the same session. Signed, short-lived; carries the session identity and no authorization data. Use it for the request at hand and keep nothing: the renewal this one crossed holds the session’s refresh token."
+          },
+          "accessTokenExpiresAt": {
+            "type": "integer",
+            "description": "Unix epoch milliseconds, UTC. At most 15 minutes after issuance.",
+            "example": 1787444100000
+          },
+          "account": {
+            "$ref": "#/components/schemas/SessionAccountDto"
+          }
+        },
+        "required": [
+          "kind",
+          "accessToken",
+          "accessTokenExpiresAt",
+          "account"
+        ]
+      },
       "RefreshSessionRequestDto": {
         "type": "object",
         "properties": {
           "refreshToken": {
             "type": "string",
-            "description": "The refresh token exactly as issued. Single-use: a successful refresh replaces it, and the replaced value is rejected from then on."
+            "description": "The refresh token exactly as issued. Single-use: a successful refresh replaces it. Presented again within 30 seconds, it is answered with an access token alone; after that it is refused and ends the session."
           }
         },
         "required": [

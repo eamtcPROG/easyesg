@@ -1,4 +1,35 @@
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
 import { type Page } from '@playwright/test';
+import { WEB_SESSION_SECRET } from '../../stack';
+
+/** The sealed cookie's name, as `apps/web`'s `REFRESH_COOKIE` spells it. */
+export const SESSION_COOKIE = 'easyesg_session';
+
+const GCM_IV_LENGTH = 12;
+const GCM_TAG_LENGTH = 16;
+
+/**
+ * The same session with its access token past its fifteen minutes (task 281) — what a tab returned to after a break
+ * presents, which no journey can wait out. The rest of the session is untouched, so the refresh token is the live one.
+ *
+ * The seal is `session-codec.ts`'s, written again: that module is `server-only` and refuses to load outside the server
+ * bundle. A seal that drifted from it would read as no session, and the journey would end at sign-in.
+ */
+export function withAgedAccessToken(sealed: string): string {
+  const key = createHash('sha256').update(WEB_SESSION_SECRET).digest();
+  const raw = Buffer.from(sealed, 'base64url');
+  const opened = createDecipheriv('aes-256-gcm', key, raw.subarray(0, GCM_IV_LENGTH));
+  opened.setAuthTag(raw.subarray(GCM_IV_LENGTH, GCM_IV_LENGTH + GCM_TAG_LENGTH));
+  const payload = JSON.parse(
+    Buffer.concat([opened.update(raw.subarray(GCM_IV_LENGTH + GCM_TAG_LENGTH)), opened.final()]).toString('utf8'),
+  ) as Record<string, unknown>;
+
+  const iv = randomBytes(GCM_IV_LENGTH);
+  const cipher = createCipheriv('aes-256-gcm', key, iv);
+  const aged = JSON.stringify({ ...payload, accessTokenExpiresAt: Date.now() - 1_000 });
+  const ciphertext = Buffer.concat([cipher.update(aged, 'utf8'), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), ciphertext]).toString('base64url');
+}
 
 /**
  * The name every browser journey registers under — `registerAndVerify` and its siblings all fill

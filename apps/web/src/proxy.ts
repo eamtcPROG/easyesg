@@ -94,7 +94,8 @@ function localePath(locale: Locale, path: string): string {
  * Only for routes that read the session — the gated ones, and since task 112 the two that issue
  * one. An address that does neither pays nothing, not even an unseal. A failed refresh is not an
  * error here — a dead session falls through to the redirect below, which is the same answer as no
- * cookie at all, and an unreachable API keeps the cookie so a network blip signs nobody out.
+ * cookie at all, and an unreachable API keeps the cookie so a network blip signs nobody out. A request that
+ * crossed another's renewal is lent an access token for its own render and returns nothing to carry (task 281).
  */
 const ROTATION = {
   /** A successor was issued. The response must carry it too, so the browser holds it next time. */
@@ -120,6 +121,11 @@ async function rotateIfDue(request: NextRequest): Promise<RotationOutcome | null
     clear() {
       outcome = { kind: ROTATION.Ended };
       request.cookies.delete(REFRESH_COOKIE);
+    },
+    // Task 281: this render reads the token it was lent, and no outcome is recorded, so no response carries it — the
+    // request that renewed writes the successor.
+    lend(cookie) {
+      request.cookies.set(cookie.name, cookie.value);
     },
   };
 

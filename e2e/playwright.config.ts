@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { PASS, RUNS_ALONE, RUNS_TOGETHER, assertListComplete, pass } from './runs-alone';
-import { STACK_API_BASE, STACK_EXPANSION_API_BASE, STACK_ORIGIN, STACK_PORT } from './stack';
+import { STACK_API_BASE, STACK_EXPANSION_API_BASE, STACK_ORIGIN, STACK_PORT, WEB_SESSION_SECRET } from './stack';
 
 /**
  * Browser e2e for `apps/web` (task 20 — the first one). Runs against the SAME stack the api
@@ -108,7 +108,7 @@ const webEnv = {
   BILLING_ENABLED: process.env.BILLING_ENABLED ?? 'true',
   // Synthetic and e2e-only — but load-bearing since task 22: it seals the session cookie the
   // sign-in journey sets and the pass-through unseals (OQ-33).
-  SESSION_SECRET: 'e2e-only-0000000000000000000000000000000000',
+  SESSION_SECRET: WEB_SESSION_SECRET,
   /**
    * **`0.0.0.0`, matching `apps/web/Dockerfile` — and never `127.0.0.1`, which breaks the app.**
    *

@@ -76,6 +76,7 @@ const refreshAnswers = (session: SessionPayload) => {
     new Response(
       JSON.stringify({
         object: {
+          kind: 'signed_in',
           accessToken: session.accessToken,
           accessTokenExpiresAt: session.accessTokenExpiresAt,
           refreshToken: session.refreshToken,
@@ -86,6 +87,27 @@ const refreshAnswers = (session: SessionPayload) => {
           // A fixture supplying it would be indistinguishable from code that reads it off the
           // response — the one mistake this arrangement exists to prevent.
           account: session.account,
+        },
+        messages: [],
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    ),
+  );
+};
+
+/**
+ * What the api answers a request that crossed another's renewal (task 281): an access token for the session, and no
+ * refresh token — the request that renewed holds the only live one.
+ */
+const crossingAnswers = (accessToken: string) => {
+  fetchMock.mockResolvedValue(
+    new Response(
+      JSON.stringify({
+        object: {
+          kind: 'renewed_elsewhere',
+          accessToken,
+          accessTokenExpiresAt: Date.now() + 15 * 60 * 1000,
+          account: sessionWith().account,
         },
         messages: [],
       }),
@@ -215,6 +237,55 @@ describe('proxy · page-load rotation', () => {
     expect(header).toContain(REFRESH_COOKIE);
     expect(header.toLowerCase()).toContain('httponly');
     expect(header.toLowerCase()).toContain('samesite=lax');
+  });
+
+  /**
+   * **A request that crossed another's renewal renders with the token it was lent, and the browser is given nothing**
+   * (task 281; §12.5.6's task-281 row (2)). The renewal it crossed writes the successor on its own response; a cookie
+   * written here would carry the spent refresh token, and clearing it would sign the reader out — the defect.
+   */
+  it('lends a crossing’s access token to the render and writes no cookie to the browser', async () => {
+    crossingAnswers('lent-access-token');
+
+    const response = await proxy(requestFor('/en/organization/users', staleSession()));
+
+    expect(response.headers.get('location')).toBeNull();
+    const forwarded = forwardedCookie(response);
+    const sealed = forwarded?.split(`${REFRESH_COOKIE}=`)[1]?.split(';')[0] ?? '';
+    expect(unsealSession({ sealed, secret: SECRET })?.accessToken).toBe('lent-access-token');
+    expect(setCookie(response)).not.toContain(REFRESH_COOKIE);
+  });
+
+  /**
+   * **Two requests sharing one exchange each carry its answer** (§12.5.6's task-281 row (3)). The exchange is
+   * single-flighted per refresh token; the jar is each request's own. While the flight wrote only its first caller's
+   * jar, the second page rendered with the stale token and was given no successor.
+   */
+  it('gives both of two requests that share an exchange the successor, asking the api once', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(() => new Promise<Response>((resolve) => { answer = resolve; }));
+    const stale = staleSession();
+
+    const first = proxy(requestFor('/en/organization/users', stale));
+    const second = proxy(requestFor('/en/reports', stale));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    answer(
+      new Response(
+        JSON.stringify({
+          object: { kind: 'signed_in', ...sessionWith({ accessToken: 'rotated-access-token', refreshToken: 'refresh-token-2' }) },
+          messages: [],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+    const responses = await Promise.all([first, second]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    for (const response of responses) {
+      const sealed = forwardedCookie(response)?.split(`${REFRESH_COOKIE}=`)[1]?.split(';')[0] ?? '';
+      expect(unsealSession({ sealed, secret: SECRET })?.accessToken).toBe('rotated-access-token');
+      expect(setCookie(response)).toContain(REFRESH_COOKIE);
+    }
   });
 
   /** The API judged the session dead — the cookie is worthless and the gate must take over. */

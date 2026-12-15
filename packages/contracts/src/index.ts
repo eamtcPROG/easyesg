@@ -67,6 +67,11 @@ export type SignInRequest = components['schemas']['SignInRequestDto'];
 export type RefreshSessionRequest = components['schemas']['RefreshSessionRequestDto'];
 export type SignOutRequest = components['schemas']['SignOutRequestDto'];
 export type SessionResponse = components['schemas']['SessionResponseDto'];
+// What a refresh answers since task 281: the rotated session, or — for a token another request spent a moment ago — an
+// access token alone, discriminated by `kind` (`REFRESH_ANSWER`).
+export type RenewedElsewhereResponse = components['schemas']['RenewedElsewhereResponseDto'];
+export type RefreshSessionResponse = SessionResponse | RenewedElsewhereResponse;
+export { REFRESH_ANSWER, type RefreshAnswerKind } from './session-renewal';
 export type SessionAccount = components['schemas']['SessionAccountDto'];
 export type RequestPasswordResetRequest =
   components['schemas']['RequestPasswordResetRequestDto'];

@@ -9,7 +9,7 @@ import {
   SESSION_SHORT_ABSOLUTE_TTL_MS,
 } from '../domain/session-expiry';
 import { SessionExpiredError, SessionInvalidError } from '../errors/session.errors';
-import { SESSION_REVOKED_REASON } from '../models/session.model';
+import { REFRESH_ANSWER, SESSION_REVOKED_REASON, type IssuedSession } from '../models/session.model';
 import { FakeAccessTokenSigner, FakeSessionStore } from '../testing/session-store.fake';
 import { RefreshSession } from './refresh-session.use-case';
 
@@ -72,10 +72,17 @@ describe('RefreshSession (AD-12)', () => {
     refresh = new RefreshSession(store, signer, () => now);
   });
 
+  /** The rotation's session — or the case fails naming what was answered instead (task 281). */
+  const rotate = async (): Promise<IssuedSession> => {
+    const answer = await refresh.execute({ refreshToken: raw });
+    if (answer.kind !== REFRESH_ANSWER.SIGNED_IN) throw new Error(`expected a rotation, answered ${answer.kind}`);
+    return answer.session;
+  };
+
   it('rotates: consumes the presented token, issues a successor, same session', async () => {
     seedSession();
 
-    const issued = await refresh.execute({ refreshToken: raw });
+    const issued = await rotate();
 
     expect(issued.sessionId).toBe('session-1');
     expect(issued.refreshToken).not.toBe(raw);
@@ -88,7 +95,7 @@ describe('RefreshSession (AD-12)', () => {
   it('reports the idle bound rolled from this rotation — until the absolute cap is nearer', async () => {
     seedSession({ sessionAgeMs: SESSION_ABSOLUTE_TTL_MS - 60_000, tokenAgeMs: 24 * 60 * 60 * 1000 });
 
-    const issued = await refresh.execute({ refreshToken: raw });
+    const issued = await rotate();
 
     // 30 days minus a minute into the session, the absolute cap is what remains — not 7 days.
     expect(issued.refreshTokenExpiresAt.getTime()).toBe(now.getTime() + 60_000);
@@ -121,13 +128,89 @@ describe('RefreshSession (AD-12)', () => {
       expect(store.rollbacks).toBe(0);
     });
 
-    it('reads a token consumed within the grace as a race, not a theft', async () => {
+    /**
+     * Task 281 (§12.5.6's task-281 row (1)): a token another request spent a moment ago is a race, not a theft, and the
+     * request that crossed the renewal is answered — with an access token for the same session and nothing that could be
+     * renewed again, so the winner's successor stays the only live refresh token. Refusing it was what signed a member out.
+     */
+    it('answers a token spent within the grace with an access token alone, spending and issuing nothing', async () => {
       seedSession({ consumedAgoMs: 1000 });
 
-      await expect(refresh.execute({ refreshToken: raw })).rejects.toBeInstanceOf(
-        SessionInvalidError,
-      );
+      const answer = await refresh.execute({ refreshToken: raw });
+
+      expect(answer.kind).toBe(REFRESH_ANSWER.RENEWED_ELSEWHERE);
+      if (answer.kind !== REFRESH_ANSWER.RENEWED_ELSEWHERE) return;
+      expect(answer.access.sessionId).toBe('session-1');
+      expect(answer.access.account.id).toBe(account.id);
+      expect(signer.signed).toEqual([{ sessionId: 'session-1', expiresAt: answer.access.accessTokenExpiresAt }]);
+      expect(answer.access.accessTokenExpiresAt.getTime()).toBe(now.getTime() + 15 * 60 * 1000);
+      expect(answer.access).not.toHaveProperty('refreshToken');
+      // Nothing written: no successor of its own, the spent token's spending moment untouched, the session alive.
+      expect(store.refreshTokens).toHaveLength(1);
+      expect(store.refreshTokens[0].consumedAt).toEqual(new Date(now.getTime() - 1000));
       expect(store.sessions[0].revokedAt).toBeNull();
+    });
+
+    /**
+     * The idle clock of a session whose token was spent runs from the spending, when its successor was issued — the
+     * spent token's own issuance would end a live session that was renewed in the last second of its idle window.
+     */
+    it('counts a crossing session’s idle time from the renewal that spent the token', async () => {
+      seedSession({ tokenAgeMs: SESSION_IDLE_TTL_MS + 1000, consumedAgoMs: 2000 });
+
+      const answer = await refresh.execute({ refreshToken: raw });
+
+      expect(answer.kind).toBe(REFRESH_ANSWER.RENEWED_ELSEWHERE);
+    });
+
+    it('answers a crossing past the session’s absolute cap session-expired', async () => {
+      seedSession({ sessionAgeMs: SESSION_ABSOLUTE_TTL_MS, tokenAgeMs: 60_000, consumedAgoMs: 1000 });
+
+      await expect(refresh.execute({ refreshToken: raw })).rejects.toBeInstanceOf(SessionExpiredError);
+      expect(signer.signed).toHaveLength(0);
+    });
+
+    it('refuses a crossing for an account past its setup deadline', async () => {
+      store.accounts[0] = { ...account, status: ACCOUNT_STATUS.AWAITING_SETUP, setupExpiresAt: new Date(now.getTime() - 1) };
+      seedSession({ consumedAgoMs: 1000 });
+
+      await expect(refresh.execute({ refreshToken: raw })).rejects.toBeInstanceOf(SessionInvalidError);
+      expect(signer.signed).toHaveLength(0);
+    });
+
+    /**
+     * The same race at its last instant: both requests read the token unspent, and the conditional consume picks the
+     * other. Refused, this loser signed a member out as surely as the later one did — and two requests sent together
+     * reach the api together.
+     */
+    it('answers the request that loses a simultaneous renewal as a crossing', async () => {
+      seedSession();
+      store.concurrently = () => {
+        store.refreshTokens[0].consumedAt = now;
+      };
+
+      const answer = await refresh.execute({ refreshToken: raw });
+
+      expect(answer.kind).toBe(REFRESH_ANSWER.RENEWED_ELSEWHERE);
+      expect(store.refreshTokens).toHaveLength(1);
+    });
+
+    it('refuses the losing request when what spent the token ended the session', async () => {
+      seedSession();
+      store.concurrently = () => {
+        store.refreshTokens[0].consumedAt = now;
+        store.sessions[0].revokedAt = now;
+      };
+
+      await expect(refresh.execute({ refreshToken: raw })).rejects.toBeInstanceOf(SessionInvalidError);
+      expect(signer.signed).toHaveLength(0);
+    });
+
+    it('refuses a crossing on a revoked session, whatever the grace says', async () => {
+      seedSession({ consumedAgoMs: 1000, revoked: true });
+
+      await expect(refresh.execute({ refreshToken: raw })).rejects.toBeInstanceOf(SessionInvalidError);
+      expect(signer.signed).toHaveLength(0);
     });
   });
 
@@ -165,7 +248,7 @@ describe('RefreshSession (AD-12)', () => {
     it('reports the shorter bound when it rotates a not-remembered session (OQ-35)', async () => {
       seedSession({ sessionAgeMs: 60 * 60 * 1000, tokenAgeMs: 60 * 60 * 1000, remembered: false });
 
-      const issued = await refresh.execute({ refreshToken: raw });
+      const issued = await rotate();
 
       // From SIGN-IN, not from this rotation: with the pair equal, the absolute cap binds.
       expect(issued.refreshTokenExpiresAt.getTime()).toBe(
@@ -214,7 +297,7 @@ describe('RefreshSession (AD-12)', () => {
       store.accounts[0] = inSetup(null);
       seedSession();
 
-      const issued = await refresh.execute({ refreshToken: raw });
+      const issued = await rotate();
 
       expect(issued.account.status).toBe('awaiting_setup');
     });

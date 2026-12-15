@@ -41118,3 +41118,66 @@ e2e` (1,160 and 2,184 in its two passes), the console's unit suite (649) and `pn
 them this task's), whose log carries no error. The two measuring journeys were throwaways and are gone. **Not run**: `pnpm
 e2e:worker` and the web's suites, which nothing here reaches, and `image:check`, the two `prove` gates and the rest of
 the full set, which CI runs on the push and the Stage's end runs cold.
+
+## Two requests that cross a renewal sign a member out · 2026-12-15
+
+Task 281, appended by the console's task 277 the day before. The decision is `architecture.md` §12.5.6's task-281 row: one
+question, put before the work and answered with the recommended option. FR-4 gained the behaviour and AC-12.
+
+**What was wrong.** A session's access token lasts fifteen minutes, and renewing it spends a single-use refresh token. A
+tab returned to after a break sends its page, its unread count and its socket ticket at once, all with the same token.
+The page is renewed in the proxy and the rest in a Route Handler, two bundles with a map of renewals each, so the second
+request presented a token the first had spent. The api knew that for a race and kept the session, but refused the
+request, and the web tier answers any refusal by clearing the cookie.
+
+**The spent token is answered, not the winner shared.** The api gives the second request an access token and no refresh
+token; the web forwards that one request with it and tells the browser nothing. So there is still one live refresh token,
+and no store holding live tokens for other replicas to read.
+
+**Requests that arrive together are a second path to the same refusal.** The row described a token already spent when it
+is read. Two requests can also both read it unspent, and the database picks one: the other was refused by a different
+line. It now reads the token again and is answered the same way, unless what spent the token ended the session, as a
+sign-out does. The fake store gained a hook that stages the other request's commit between the read and the write.
+
+**The idle clock moved for a crossing.** A spent token was issued up to seven days ago, so judging it by its own age would
+end a session renewed in the last second of its idle window. It is judged from the moment it was spent, which is when its
+successor was issued.
+
+**The sharing inside one bundle had a hole of its own.** The map held the whole renewal, the cookie's writing included, so
+two pages in the proxy shared one exchange and only the first page's request was given the new session: the second
+rendered with the stale token. What is shared now is the api's answer, and each request settles it for itself. The case
+failed before the change with the stale token in hand.
+
+**Left as it is, and not measured**: a renewing request abandoned before its answer reaches the browser leaves the browser
+with the spent token, and its next request is answered only for the 30 seconds. After them the session ends, as it did
+before this task. And a Server Action that renews on purpose, to re-read the account, keeps the crossing's cookie when it
+loses the race, so the name in the band catches up at the next renewal; an account finishing its setup in that instant
+is shown S-36's *complete* state and goes on from there.
+
+**Broken on purpose, each caught**: the proxy lending nothing; the proxy carrying the lent session to the browser; the
+Route Handler writing it; and the api refusing a crossing again, which turns the browser journey's two background requests
+into `401`s.
+
+**Searched for the shape.** Every caller of the refresh: the proxy, the pass-through, the session probe and the two
+actions that renew on purpose, all through `session.ts`. Every place that reads a refused refresh as an ending: that file
+alone, with the console's judged by its own realm since task 277. The other suites that post to the route expect a
+refusal for a lapsed account and after a reset, and both still get one.
+
+**A permanent browser journey holds it** (`session.spec.ts`), on the build that ships: a page and a background request sent
+together with an access token past its time, and a third a moment later. All three answer 200, one tells the browser what
+to keep, one refresh token is unspent, and what was kept renews again. Task 277 measured the same pair ending in a
+`401` four times of four. The cookie's seal is written a second time for it, `session-codec.ts` being `server-only`.
+
+**Verified**, by the close table's `apps/api`, `apps/web` and `packages/*` rows, one suite at a time with no dev server
+running: `pnpm lint`, `pnpm typecheck`, `pnpm boundaries`, `pnpm openapi:check`, `pnpm events:check`, `pnpm routes:check`, `pnpm docs:check`,
+the api's unit suite (3,881) and `pnpm e2e` (1,160 and 2,184 in its two passes), the web's unit suite (2,852) and the
+console's (649), and `pnpm e2e:web`: the tenant and expansion projects, 422 of 425, and the console's 60 of 60.
+
+**The three that failed, each passing alone afterwards.** This task's journey asked for an address that does not exist, and was
+corrected (5 of 5). `advisor-access.spec.ts`'s cleanup met a deadlock, its third time in this log: `ALTER TABLE … NO FORCE
+ROW LEVEL SECURITY` against a read of `notification.delivery` (3 of 3). And `reports.spec.ts`'s first report was not
+created within its 30 seconds (6 of 6): Playwright's log has the page still loading when *Creați raportul* was pressed
+after *Back*, so the press probably landed before React had the button, which `support/hydration.ts` exists to wait for.
+That is a reading of the log, not a reproduction, and neither is fixed here. **Not run**: `pnpm e2e:worker` and
+`pnpm migrations:check`, no consumer and no migration having changed, and `image:check`, `facade:check`, the two `prove`
+gates and the rest of the full set, which CI runs on the push and the Stage's end runs cold.

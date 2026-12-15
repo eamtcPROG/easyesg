@@ -213,7 +213,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 6. Every sign-in attempt counts toward a window of 5 attempts per 15 minutes per (IP, account), the attempt being admitted before the password is verified. The 6th is 429 `rate-limited`, uniform whether or not the address holds an account (§12.5.6 limits table; task-141 row).
 7. 10 consecutive failures lock the account: 403 `account-locked`, a durable state and not a pressure valve. The lock is released by consuming a password-reset link (FR-6). A Platform Administrator may also release it, stating a reason (FR-209). Failed attempts on an unverified account count, so the unverified window is not a free guessing lane (OQ-57).
 8. A wrong second-factor code leaves the user on the step to retype it and counts toward the same lockout (UC-194). The challenge is a sealed five-minute value, deliberately not single-use. Enrolling, answering and recovering with a second factor are FR-208's (UC-193 … UC-195).
-9. A refresh token is consumed on use. Presenting a consumed one past the race grace reads as theft and revokes the session (§12.5.6, the page-load rotation paragraph of task 26.4). A session past its idle or absolute bound is 401 `session-expired`; one that never existed or was revoked is 401 `authentication-required` (`architecture.md` §6.2).
+9. A refresh token is consumed on use. Presenting a consumed one within the 30-second race grace is a request that crossed another's renewal: 200 `renewed_elsewhere`, an access token for the same session and no refresh token, so the renewal's successor stays the only live one (§12.5.6 task-281 row). Past the grace it reads as theft and revokes the session (§12.5.6, the page-load rotation paragraph of task 26.4). A session past its idle or absolute bound is 401 `session-expired`; one that never existed or was revoked is 401 `authentication-required` (`architecture.md` §6.2).
 10. Sign-in exits per §4.3 (FR-12) — **except a factor step answered with a recovery code, which lands on S-28 carrying §4.3's destination and offering it** (§12.5.6 task-190 row (1); UC-195 step 3). A caller already holding a session is never served the sign-in form again: the destination is the branch (UX-136; task-112 row).
 
 **Refusals.**
@@ -242,6 +242,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - **AC-9** Given an account with a second factor and the correct password, then a challenge is answered in place of a session, and a wrong code leaves the user on the step and counts toward the lockout. *(source: UC-194; §12.5.6 task-27.3 rows)*
 - **AC-10** Given a provider identity linked to no account, then registration is offered and no account is created. *(source: UC-05 alternate flow)*
 - **AC-11** Given a consumed refresh token presented past the race grace, then the session is revoked. *(source: `architecture.md` §12.5.6, the page-load rotation paragraph of task 26.4)*
+- **AC-12** Given two requests presenting one refresh token within the race grace, then both are answered, the second with an access token alone, and one refresh token is live. *(source: `architecture.md` §12.5.6 task-281 row)*
 
 **History.**
 - 18 Aug 2026 · OQ-19 closed · 5 attempts per 15 minutes per (IP, account); lockout at 10 consecutive failures · `architecture.md` OQ-19, §12.5.6 limits table
@@ -250,6 +251,7 @@ Business rules held here: BR-ID-1 … BR-ID-5, BR-ACC-2 … BR-ACC-4 (§4). Enti
 - 4 Sep 2026 · project owner · two lifetime policies, chosen by the person; a provider session is always remembered · `architecture.md` OQ-35 as amended; §12.5.6 task-97 row
 - 14 Sep 2026 · project owner · S-36's password step on S-02's path carries the same choice · §12.5.6 task-155 row (4)
 - 25 Sep 2026 · project owner · the callback's `iss` travels with the code · §12.5.6 task-24 row, task 171
+- 15 Dec 2026 · project owner · a request crossing another's renewal is answered with an access token alone, for 30 seconds · §12.5.6 task-281 row
 - 5 Oct 2026 · project owner · a Platform Administrator may release a locked tenant account · §12.5.6 task-182 identity and organization row (182/1); FR-209
 - 5 Oct 2026 · project owner · the second-factor step is specified by FR-208, not by NFR-95 alone · §12.5.6 task-182 identity and organization row (182/156)
 

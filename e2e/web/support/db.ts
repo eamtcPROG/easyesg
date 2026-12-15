@@ -1222,6 +1222,25 @@ export async function endSessionsOf(input: { readonly email: string }): Promise<
   }
 }
 
+/** How many refresh tokens an account's live sessions hold unspent — one per session, whatever crossed (task 281). */
+export async function unspentRefreshTokensOf(input: { readonly email: string }): Promise<number> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const result = await client.query<{ unspent: number }>(
+      `SELECT count(*)::int AS unspent
+         FROM identity.refresh_token t
+         JOIN identity.session s ON s.id = t.session_id
+         JOIN identity.account a ON a.id = s.account_id
+        WHERE lower(a.email) = lower($1) AND s.revoked_at IS NULL AND t.consumed_at IS NULL`,
+      [input.email],
+    );
+    return result.rows[0]?.unspent ?? 0;
+  } finally {
+    await client.end();
+  }
+}
+
 /**
  * Notices in a member's centre, written the way the worker's dispatch writes them (task 50.2.1): each a delivered
  * notice with one in-app delivery to the account, reaching it `minutesAgo` minutes ago, and read already where

@@ -351,7 +351,7 @@ export interface paths {
         put?: never;
         /**
          * Exchange a refresh token for a fresh token pair
-         * @description Rotates the session: the presented refresh token is consumed and a successor pair issued. Presenting an already-consumed token is refused; the session stays bounded by its idle and absolute lifetimes.
+         * @description Rotates the session: the presented refresh token is consumed and a successor pair issued. A token another request spent within the last 30 seconds is answered with an access token alone; one spent longer ago is refused and ends the session. The session stays bounded by its idle and absolute lifetimes.
          */
         post: operations["SessionController_refresh"];
         delete?: never;
@@ -5080,8 +5080,23 @@ export interface components {
              */
             code: string;
         };
+        RenewedElsewhereResponseDto: {
+            /**
+             * @description The discriminator. `signed_in` is the rotated session; this one means another request renewed the session with the same refresh token a moment ago, and carries an access token for this request alone. (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            kind: "renewed_elsewhere";
+            /** @description Bearer token for the Authorization header, for the same session. Signed, short-lived; carries the session identity and no authorization data. Use it for the request at hand and keep nothing: the renewal this one crossed holds the session’s refresh token. */
+            accessToken: string;
+            /**
+             * @description Unix epoch milliseconds, UTC. At most 15 minutes after issuance.
+             * @example 1787444100000
+             */
+            accessTokenExpiresAt: number;
+            account: components["schemas"]["SessionAccountDto"];
+        };
         RefreshSessionRequestDto: {
-            /** @description The refresh token exactly as issued. Single-use: a successful refresh replaces it, and the replaced value is rejected from then on. */
+            /** @description The refresh token exactly as issued. Single-use: a successful refresh replaces it. Presented again within 30 seconds, it is answered with an access token alone; after that it is refused and ends the session. */
             refreshToken: string;
         };
         SignOutRequestDto: {
@@ -10657,14 +10672,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The rotated session. */
+            /** @description Two shapes, discriminated by `kind`. `signed_in` is the rotated session, its successor pair replacing the one presented. `renewed_elsewhere` means another request renewed the session with the same token a moment ago: it carries an access token for this request and no refresh token, so keep what the other renewal answered and nothing from this one. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
-                        object?: components["schemas"]["SessionResponseDto"];
+                        object?: components["schemas"]["SessionResponseDto"] | components["schemas"]["RenewedElsewhereResponseDto"];
                     };
                 };
             };

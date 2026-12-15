@@ -572,6 +572,15 @@ conditional render, which is how it ends up half-suppressed on one screen.
   per token for the same reason. And rotating a `SESSION_SECRET` signs everyone out by design:
   unsealable is indistinguishable from absent, and that is the correct failure.
 
+  **A request that crosses another's renewal is lent an access token, and writes no cookie** (task 281;
+  `architecture.md` §12.5.6's task-281 row). The single flight is per bundle — the proxy and the Route Handlers hold
+  one each — and lasts only while the exchange is in flight, so a second request can still present a token the first
+  has just spent; inside the 30 s the api answers it `renewed_elsewhere`, and `session.ts` hands the jar `lend`, never
+  `write` or `clear`. The proxy's jar lends on the request alone, so the render reads the token; `headerJar`'s does
+  nothing, the caller using the session it is handed back. **Writing a lent session to the browser is the defect this
+  closes, one step later**: it carries the spent refresh token. And **each caller settles its own jar** — the flight
+  shares the api's answer, not the write, or a second page sharing it renders with the stale token.
+
   **The page-load rotation point is `proxy.ts`, and it is built (task 26.4).** The gate here checks the cookie carries a **live**
   session — the 7-day idle bound — which says nothing about the ≤15-minute access token inside it, so
   without rotation a member returning after twenty minutes met a 401 holding a session with six days
