@@ -384,6 +384,33 @@ describe('report requests and the report named in answer (task 247.1)', () => {
       });
     });
 
+    describe('the withdrawal, which takes the naming with it (task 282)', () => {
+      /** The company names its report, and the monitor then withdraws with the assignment given. */
+      const withdraw = (assignment: string) =>
+        rolledBack(application, async ({ bind, run }) => {
+          await bind({ organizationId: clientId });
+          await run(
+            `UPDATE core.monitor_report_request SET named_report_id = $2, named_scope = '${BASIC}', named_at = now() WHERE id = $1`,
+            [requestId, basicReport],
+          );
+          await bind({ organizationId: monitorId });
+          return run(`UPDATE core.monitor_report_request SET ${assignment} WHERE id = $1`, [requestId]);
+        });
+
+      it('admits a withdrawal that clears the naming, the one the monitor’s act writes', async () => {
+        await expect(
+          withdraw(`withdrawn_at = now(), named_report_id = NULL, named_scope = NULL, named_at = NULL`),
+        ).resolves.toEqual([[], 1]);
+      });
+
+      it('refuses one that keeps it, which the company could then never clear', async () => {
+        await expect(withdraw(`withdrawn_at = now()`)).rejects.toMatchObject({
+          code: '23514',
+          constraint: 'monitor_report_request_withdrawn_unnamed',
+        });
+      });
+    });
+
     describe('the insert policy, over who may ask whom', () => {
       interface Ask {
         readonly organizationId: string;

@@ -477,11 +477,17 @@ describe('an officer entering a client read-only over its named report (task 248
         // Bound to the monitor, which reads its own request: each of these two is refused by one arm and no other.
         ['the company’s opening written from the monitor’s own binding', (sides) => open(sides, mine(), monitorId)],
         ['an opening filed under the monitor itself', (sides) => open(sides, { ...mine(), organizationId: monitorId }, monitorId)],
+        // Withdrawn as the monitor's act does it: the row may not keep the naming (task 282).
         [
-          'a report whose request the monitor withdrew, its naming still on the row',
+          'a report whose request the monitor withdrew',
           async (sides) => {
             await sides.bind({ organizationId: monitorId });
-            await sides.run(`UPDATE core.monitor_report_request SET withdrawn_at = now() WHERE id = $1`, [requestId]);
+            await sides.run(
+              `UPDATE core.monitor_report_request
+                  SET withdrawn_at = now(), named_report_id = NULL, named_scope = NULL, named_at = NULL
+                WHERE id = $1`,
+              [requestId],
+            );
             return open(sides, mine());
           },
         ],

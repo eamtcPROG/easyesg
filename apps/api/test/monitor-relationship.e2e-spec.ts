@@ -8,7 +8,7 @@ import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteMonitorEventsOf } from './support/database';
+import { asOrganization, connectAs, deleteMonitorEventsOf, refusedByPolicy, rolledBack } from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
@@ -45,6 +45,7 @@ describe('the monitoring organization and its relationships (task 245)', () => {
   let app: NestExpressApplication;
   let owner: DataSource;
   let worker: DataSource;
+  let application: DataSource;
 
   let monitor: SignedInAccount;
   let officer: SignedInAccount;
@@ -95,6 +96,7 @@ describe('the monitoring organization and its relationships (task 245)', () => {
 
     owner = await connectAs('DB_MIGRATOR_USER', 'DB_MIGRATOR_PASSWORD', 'easyesg-monitor-owner');
     worker = await connectAs('DB_WORKER_USER', 'DB_WORKER_PASSWORD', 'easyesg-monitor-worker');
+    application = await connectAs('DB_USER', 'DB_PASSWORD', 'easyesg-monitor-app');
     await owner.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [Object.values(EMAILS)]);
 
     const server = app.getHttpServer();
@@ -117,6 +119,7 @@ describe('the monitoring organization and its relationships (task 245)', () => {
     await app?.close();
     if (owner?.isInitialized) await owner.destroy();
     if (worker?.isInitialized) await worker.destroy();
+    if (application?.isInitialized) await application.destroy();
   });
 
   describe('the monitoring organization (245.1; FR-213)', () => {
@@ -300,6 +303,57 @@ describe('the monitoring organization and its relationships (task 245)', () => {
           clientName: 'Brutăria De Aur SRL',
           invitedEmail: null,
           state: 'pending',
+        });
+      });
+
+      /**
+       * The binding's own statement, below the use case (task 282): the bakery is addressed by the request still
+       * waiting for *Brutăria Nordică*, so the policy lets its transaction reach the row whatever its name is.
+       */
+      describe('what the database lets the binding change', () => {
+        const bindWith = (assignment: string) =>
+          rolledBack(application, async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            // What the monitor holds open with a company would refuse a second by its key, not by the guard or the policy.
+            await run(
+              `UPDATE core.org_relationship SET state = 'ended'
+                WHERE related_organization_id IS NOT NULL AND state IN ('pending', 'active')`,
+            );
+            await bind({ organizationId: bakeryId });
+            return run(
+              `UPDATE core.org_relationship SET ${assignment} WHERE related_organization_id IS NULL AND invited_email = $1`,
+              [EMAILS.baker],
+            );
+          });
+        const binding = () =>
+          `related_organization_id = '${bakeryId}', client_name = 'Brutăria de Aur', updated_at = now()`;
+
+        it('admits the company written as the client, with its name', async () => {
+          await expect(bindWith(binding())).resolves.toEqual([[], 1]);
+        });
+
+        it.each<[string, () => string]>([
+          ['the company taking the request as its own', () => `organization_id = '${bakeryId}'`],
+          ['the request handed to another organization', () => `${binding()}, organization_id = '${clientId}'`],
+          ['a grant written as it binds', () => `${binding()}, state = 'active'`],
+          ['a change of when it was asked', () => `${binding()}, created_at = created_at - interval '2 days'`],
+          ['a change of the type it is of', () => `${binding()}, organization_type = 'advisor'`],
+          ['a change of the address it was sent to', () => `${binding()}, invited_email = 'nimeni@monitor-relationship.test'`],
+          ['a change of the name it waits for', () => `${binding()}, invited_name_key = 'nimeni'`],
+          ['a change of who asked', () => `${binding()}, requested_by = NULL`],
+          ['an expiry written as it binds', () => `${binding()}, expires_on = '2098-12-31', expires_on_tz = 'Europe/Chisinau'`],
+        ])('refuses %s', async (_what, assignment) => {
+          await expect(bindWith(assignment())).rejects.toMatchObject({
+            code: '42501',
+            message: 'a waiting request is bound to its company and nothing else of it changes',
+          });
+        });
+
+        // The guard admits the column, so whom it names is the binding policy's to refuse: the bound company alone.
+        it('refuses the request bound to a company other than the one binding it', async () => {
+          await expect(
+            bindWith(`related_organization_id = '${clientId}', client_name = 'Brutăria de Aur', updated_at = now()`),
+          ).rejects.toMatchObject(refusedByPolicy('org_relationship'));
         });
       });
     });

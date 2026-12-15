@@ -26,6 +26,7 @@ import { backfillReportUpdateCause } from '../src/infrastructure/persistence/mig
 import { backfillOrganizationType } from '../src/infrastructure/persistence/migrations/1795392000000-organization-type';
 import { backfillReportingEntity } from '../src/infrastructure/persistence/migrations/1795651200000-entity-dimension';
 import { deleteWaitingRequests } from '../src/infrastructure/persistence/migrations/1795996800000-monitor-relationship';
+import { clearWithdrawnNamings } from '../src/infrastructure/persistence/migrations/1797033600000-writes-below-the-api';
 import { connectAs } from './support/database';
 
 /**
@@ -223,6 +224,58 @@ describe('the migrations’ data steps, against rows (task 164)', () => {
         runner.query(`SELECT related_organization_id FROM core.org_relationship WHERE organization_id = $1`, [monitor]),
       )) as { related_organization_id: string | null }[];
       expect(rows).toEqual([{ related_organization_id: client }]);
+    });
+  });
+
+  it('task 282’s clearing takes the naming off a withdrawn report request, records it, and leaves an open one’s', async () => {
+    await inRolledBack(async (runner) => {
+      const [monitor, client, relationship, withdrawn, open, report] = Array.from({ length: 6 }, () => randomUUID());
+      const requests = 'core.monitor_report_request';
+      // The state `up` finds: the constraint it adds afterwards not there yet.
+      await runner.query(`ALTER TABLE ${requests} DROP CONSTRAINT monitor_report_request_withdrawn_unnamed`);
+      await unforced(runner, 'core.organization', () =>
+        runner.query(
+          `INSERT INTO core.organization (id, name, type, country_code) VALUES ($1, 'Banca Verde', 'monitor', 'MD'), ($2, 'Cașcaval', 'direct_sme', 'MD')`,
+          [monitor, client],
+        ),
+      );
+      await unforced(runner, 'core.org_relationship', () =>
+        runner.query(
+          `INSERT INTO core.org_relationship (id, organization_id, related_organization_id, kind, organization_type, state)
+           VALUES ($1, $2, $3, 'peer', 'monitor', 'active')`,
+          [relationship, monitor, client],
+        ),
+      );
+      await unforced(runner, requests, () =>
+        runner.query(
+          `INSERT INTO ${requests}
+             (id, organization_id, relationship_id, client_organization_id, fiscal_year, scope, due_date, due_date_tz,
+              named_report_id, named_scope, named_at, withdrawn_at)
+           VALUES ($1, $3, $4, $5, 2025, 'basic', '2026-06-30', 'Europe/Chisinau', $6, 'basic', now(), now()),
+                  ($2, $3, $4, $5, 2026, 'basic', '2027-06-30', 'Europe/Chisinau', $6, 'basic', now(), NULL)`,
+          [withdrawn, open, monitor, relationship, client, report],
+        ),
+      );
+
+      await clearWithdrawnNamings(runner);
+
+      const rows = (await unforced(runner, requests, () =>
+        runner.query(`SELECT id, named_report_id, named_scope, named_at IS NULL AS unnamed FROM ${requests} WHERE organization_id = $1`, [
+          monitor,
+        ]),
+      )) as { id: string; named_report_id: string | null; named_scope: string | null; unnamed: boolean }[];
+      expect(Object.fromEntries(rows.map(({ id, ...naming }) => [id, naming]))).toEqual({
+        [withdrawn]: { named_report_id: null, named_scope: null, unnamed: true },
+        [open]: { named_report_id: report, named_scope: 'basic', unnamed: false },
+      });
+      const trail = (await unforced(runner, 'core.field_change', () =>
+        runner.query(
+          `SELECT old_value, new_value FROM core.field_change
+            WHERE record_id = $1 AND field_name = 'named_report_id' AND operation = 'UPDATE'`,
+          [withdrawn],
+        ),
+      )) as { old_value: string | null; new_value: string | null }[];
+      expect(trail).toEqual([{ old_value: report, new_value: null }]);
     });
   });
 

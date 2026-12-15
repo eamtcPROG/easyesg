@@ -10,7 +10,7 @@ import { configureHttpApp } from '../src/main.http';
 import { RelationshipExpiryDirectoryRepository } from '../src/infrastructure/persistence/core/relationship-expiry-directory.repository';
 import { ExpireRelationships } from '../src/modules/core/advisor/use-cases/expire-relationships.use-case';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteRelationshipChangesOf } from './support/database';
+import { asOrganization, connectAs, deleteRelationshipChangesOf, rolledBack } from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
@@ -46,6 +46,7 @@ describe('the advisor relationship (task 116)', () => {
   let app: NestExpressApplication;
   let owner: DataSource;
   let worker: DataSource;
+  let application: DataSource;
 
   let firm: SignedInAccount;
   let colleague: SignedInAccount;
@@ -90,6 +91,7 @@ describe('the advisor relationship (task 116)', () => {
 
     owner = await connectAs('DB_MIGRATOR_USER', 'DB_MIGRATOR_PASSWORD', 'easyesg-advisor-owner');
     worker = await connectAs('DB_WORKER_USER', 'DB_WORKER_PASSWORD', 'easyesg-advisor-worker');
+    application = await connectAs('DB_USER', 'DB_PASSWORD', 'easyesg-advisor-app');
     await owner.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [Object.values(EMAILS)]);
 
     const server = app.getHttpServer();
@@ -109,6 +111,7 @@ describe('the advisor relationship (task 116)', () => {
     await app?.close();
     if (owner?.isInitialized) await owner.destroy();
     if (worker?.isInitialized) await worker.destroy();
+    if (application?.isInitialized) await application.destroy();
   });
 
   describe('the organization records its type (116.4, 116.1)', () => {
@@ -275,6 +278,47 @@ describe('the advisor relationship (task 116)', () => {
         .set(client.authorization)
         .send({ reason: 'Too late.' })
         .expect(409);
+    });
+
+    describe('what the database lets the client’s side change (task 282)', () => {
+      /** One statement over the granted relationship, as `esg_app` bound to a side. */
+      const move = (organizationId: string, assignment: string) =>
+        rolledBack(application, async ({ bind, run }) => {
+          await bind({ organizationId });
+          return run(`UPDATE core.org_relationship SET ${assignment} WHERE id = $1`, [relationshipId]);
+        });
+
+      it('admits every column its grant, its change of one, its decline and its revocation write', async () => {
+        await expect(
+          move(
+            clientId,
+            `state = 'revoked', state_changed_at = now(), updated_at = now(), entity_scope = '{}', client_name = 'Lina',
+             expires_on = '2098-12-31', expires_on_tz = 'Europe/Bucharest', decline_reason = 'Nu mai lucrăm împreună.'`,
+          ),
+        ).resolves.toEqual([[], 1]);
+      });
+
+      // Each is a row every other check of the table admits, so what refuses it is the guard.
+      it.each([
+        ['which side it is on', `organization_id = related_organization_id, related_organization_id = organization_id`],
+        ['its kind', `kind = 'parent'`],
+        ['the type it is of', `organization_type = 'monitor'`],
+        ['when it was asked', `created_at = created_at - interval '2 days'`],
+        ['who asked', `requested_by = NULL`],
+        ['its identity', `id = gen_random_uuid()`],
+        ['an address it was never sent to', `invited_email = 'nimeni@advisor-relationship.test', invited_name_key = 'nimeni'`],
+      ])('refuses the client changing %s', async (_what, assignment) => {
+        await expect(move(clientId, assignment)).rejects.toMatchObject({
+          code: '42501',
+          message: 'the client of a relationship changes its own answer alone',
+        });
+      });
+
+      it('leaves the firm its own ending', async () => {
+        await expect(
+          move(firmId, `state = 'ended', state_changed_at = now(), updated_at = now()`),
+        ).resolves.toEqual([[], 1]);
+      });
     });
   });
 
