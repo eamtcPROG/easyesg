@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
+import { renderToString } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ro from '@/messages/ro.json';
 import {
@@ -49,6 +50,14 @@ beforeEach(() => {
 });
 
 describe('S-02 · confirm surface (?token=…)', () => {
+  it('holds the confirmation in the server’s HTML, where a press has no handler to reach', () => {
+    const served = document.createElement('div');
+    served.innerHTML = renderToString(withIntl(<ConfirmEmail token={TOKEN} />));
+    const confirm = [...served.querySelectorAll('button')].find((button) => button.textContent === 'Confirmați adresa');
+    expect(confirm?.disabled).toBe(true);
+    // Open once the browser renders it: every case below presses it.
+  });
+
   it('consumes the token only on the explicit action, never on render (task 19)', async () => {
     const user = userEvent.setup();
     verify.mockResolvedValue({

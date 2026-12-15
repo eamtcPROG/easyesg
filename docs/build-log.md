@@ -41313,3 +41313,43 @@ two-worker pass and 178 in the alone pass, with no deadlock in the database's lo
 were the abandoned-stream message under one digest. **Not run**: every unit suite and the api's, the change being under
 `e2e/` alone. **One thing found by the way**: `tsc -p e2e/tsconfig.json` cannot find `node`'s types from the repository's
 root and stops there, and no gate runs it; given `apps/api`'s it finds no error.
+
+## Two buttons held until the page can hear them · 2026-12-15
+
+No task row: the question the entry above put to the project owner, answered *hold them*. S-39's *Creați raportul* and
+S-02's *Confirmați adresa* are disabled until hydrated, by task 153's hook. The decision is §12.5.6's task-153 row, as
+amended.
+
+**Measured on the built bundle, the press made as soon as Playwright could**, two runs at each slowdown. *Held* is how
+long the new build draws the button before opening it.
+
+| Processor slowed | *Creați raportul* before | After | Held | *Confirmați adresa* before | After | Held |
+| --- | --- | --- | --- | --- | --- | --- |
+| not | 2 of 2 | 2 of 2 | 93, 124 ms | 2 of 2 | 2 of 2 | 38, 40 ms |
+| 4 times | 2 of 2 | 2 of 2 | 358, 668 ms | 2 of 2 | 2 of 2 | 306, 313 ms |
+| 8 times | **0 of 2** | 2 of 2 | 803, 977 ms | 2 of 2 | 2 of 2 | 686, 704 ms |
+| 16 times | **0 of 2** | 2 of 2 | 2,023, 2,072 ms | 2 of 2 | 2 of 2 | 1,229, 1,369 ms |
+| 20 times | **0 of 2** | 2 of 2 | 2,792, 2,956 ms | 2 of 2 | 2 of 2 | 1,616, 1,633 ms |
+
+**S-02's button never lost a press, which corrects the entry above.** That entry said an early press would fit the two
+timeouts this log left unexplained, `global-tier.spec.ts`'s setup and `calculator.spec.ts`'s sign-up. Twelve more presses
+on the old build, made from the navigation's commit rather than its load, up to sixteen times slower, all landed too, so
+the cause was looked for and not found there, and **both timeouts stay unexplained**. The button is held all the same: it is drawn before it can
+act, and the wait costs nothing a reader at full speed would notice.
+
+**The creation flow's journey lost the wait the entry above gave it.** It presses with none of its own, so it is the
+browser's proof of the hold: Playwright waits for a button to be enabled. Each button also has a unit case over the
+server's HTML, both red before the change.
+
+**Searched for the shape**: of the web's 176 buttons that act on a press or a submit, the held ones are these two, the
+credential forms' and S-33's *save as PDF*. Many of the rest are drawn only after a press. The nearest to S-02's are S-03's
+*accept* and S-38's *unsubscribe*, each opened from a mail. They are left, the owner's answer being about two buttons and
+no loss having been seen on them.
+
+**Considered and not done**: the `<noscript>` notice the credential forms draw. Its words say that nothing typed was
+sent, and nothing is typed on either screen. With scripting off these two buttons did nothing before and do nothing now.
+
+**Verified**: `pnpm lint`, the web's `typecheck` and its unit suite (2,855), and `pnpm e2e:web --project identity
+--project expansion`, 310 in the two-worker pass and 115 alone, the only `⨯` lines the known abandoned stream's. The
+comments were reworded after those runs, and lint and `typecheck` were run again. **Not run**: the api's suites and the
+console's, which nothing here reaches.

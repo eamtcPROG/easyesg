@@ -939,6 +939,9 @@ conditional render, which is how it ends up half-suppressed on one screen.
   submitted by Enter, so a press before hydration sends nothing; task 96's `method="post"` stays beneath it. **A new
   credential form takes both**, and `e2e/web/form-method.spec.ts` drives four of the seven with scripting off. A form
   that appears only after a press — the re-authentication dialogue, S-28's second factor — needs neither.
+  **Two buttons with no credential are held by the same hook** (15 Dec 2026, the row's amendment): S-39's create,
+  which lost presses on a slow device, and S-02's confirm, by the same reasoning. They draw no notice, and a browser journey presses
+  either with no wait of its own, since Playwright waits for a button to be enabled.
 
 - **Everything polls, and two surfaces are also pushed to — never instead** (AD-15, task 149).
   `client/push/` holds one socket per tab to the api's origin (`PUBLIC_API_URL`, read at request

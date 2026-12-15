@@ -4,6 +4,7 @@ import { DEFAULT_REPORT_SCOPE, isReportScope, REPORT_SCOPE, type ReportScope } f
 import { Button, BUTTON_VARIANT, ExpiringCallout, RadioGroup, useDismissible } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useId, useState, useTransition } from 'react';
+import { useHydrated } from '@/client/hydration/use-hydrated';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import { failureNotice } from '@/lib/notice';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -24,6 +25,9 @@ import styles from './reports.module.css';
  * **Two `useState`s, and the reducer rule is why not one**: the scope and the failure never move together — choosing an
  * option writes the first, the submit and its answer the second — so they are two independent values, each with one
  * setter, not one piece of state described twice.
+ *
+ * **The confirm is disabled until hydrated**, as a credential form's submit is (task 153; §12.5.6): on a slow device the
+ * button is drawn well before its handler exists, and a press in between was heard by nobody and said nothing.
  */
 export interface CreateReportFormProps {
   readonly periodId: string;
@@ -34,6 +38,7 @@ export function CreateReportForm({ periodId }: CreateReportFormProps) {
   const tForms = useTranslations('forms');
   const router = useRouter();
   const scopeHeading = useId();
+  const hydrated = useHydrated();
   const [pending, startTransition] = useTransition();
   // FR-177's default, Basic, chosen until the reader chooses otherwise (task 78.4; §12.5.6's task-182 row (9)).
   const [scope, setScope] = useState<ReportScope>(DEFAULT_REPORT_SCOPE);
@@ -114,7 +119,7 @@ export function CreateReportForm({ periodId }: CreateReportFormProps) {
           </ExpiringCallout>
         )}
 
-        <Button type="button" busy={pending} onClick={submit}>
+        <Button type="button" busy={pending} disabled={!hydrated} onClick={submit}>
           {t('submit')}
         </Button>
         <Button asChild variant={BUTTON_VARIANT.SUBTLE}>
