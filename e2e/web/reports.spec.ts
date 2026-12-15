@@ -146,7 +146,11 @@ test('the teaching empty state offers the first report, and the creation flow ma
   await expect(page.getByRole('button', { name: 'Creați raportul' })).toHaveCount(0);
   await page.goBack();
 
-  await page.getByRole('button', { name: 'Creați raportul' }).click();
+  // Back is a document load of its own, and a press before React has the button is heard by nobody: the journey then
+  // waited out its time on the same address (15 Dec 2026).
+  const create = page.getByRole('button', { name: 'Creați raportul' });
+  await untilHydrated(create);
+  await create.click();
   // Straight into the wizard at the step work should start on — the created report carries the
   // period's pins, which the API copies rather than re-resolving (task 31.3).
   await page.waitForURL(/\/reports\/[0-9a-f-]+\/B1$/u);

@@ -1331,10 +1331,16 @@ export async function seedNotices(input: {
 /**
  * Removes the notices seeded for these organizations (task 50.2.1).
  *
- * **`FORCE` is lifted for the one transaction that deletes**, the api e2e's `deleteNotificationsOf` shape: neither
- * table has a `DELETE` policy or a parent to cascade from, so a plain `DELETE` as the owner removes nothing and says
- * so quietly (`apps/api/CLAUDE.md`). It must run before `cleanupOrganizations` or after — the rows reference the
- * organization by id alone, which is why deleting the organization leaves them behind.
+ * **`FORCE` is lifted for the one transaction that deletes**, the api e2e's `deleteNotificationsOf` shape: the owner
+ * meets no `DELETE` policy on a notice, so a plain `DELETE` removes nothing and says so quietly (`apps/api/CLAUDE.md`).
+ * It must run before `cleanupOrganizations` or after — the rows reference the organization by id alone, which is why
+ * deleting the organization leaves them behind.
+ *
+ * **On the notices alone, never on `notification.delivery` too**: the deliveries go by the cascade from their notice.
+ * Each lift takes its table's strongest lock, and the worker this suite runs reads a notice and then its deliveries in
+ * one transaction, where the centre's read takes them the other way round — so a cleanup holding one table and waiting
+ * for the other deadlocks with one of the two, in either order. The cascade's own lock on the deliveries waits for no
+ * reader.
  */
 export async function cleanupNotifications(organizationIds: readonly string[]): Promise<void> {
   if (organizationIds.length === 0) return;
@@ -1342,18 +1348,13 @@ export async function cleanupNotifications(organizationIds: readonly string[]): 
   await client.connect();
   try {
     await client.query('BEGIN');
-    for (const table of ['notification.delivery', 'notification.notification']) {
-      await client.query(`ALTER TABLE ${table} NO FORCE ROW LEVEL SECURITY`);
-    }
-    await client.query(`DELETE FROM notification.delivery WHERE organization_id = ANY($1::uuid[])`, [organizationIds]);
+    await client.query(`ALTER TABLE notification.notification NO FORCE ROW LEVEL SECURITY`);
     await client.query(`DELETE FROM notification.notification WHERE organization_id = ANY($1::uuid[])`, [
       organizationIds,
     ]);
     // A raised notice's outbox row names users, not an address, so `cleanupAccounts` cannot find it (task 50.3).
     await client.query(`DELETE FROM audit.outbox_event WHERE organization_id = ANY($1::uuid[])`, [organizationIds]);
-    for (const table of ['notification.delivery', 'notification.notification']) {
-      await client.query(`ALTER TABLE ${table} FORCE ROW LEVEL SECURITY`);
-    }
+    await client.query(`ALTER TABLE notification.notification FORCE ROW LEVEL SECURITY`);
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');

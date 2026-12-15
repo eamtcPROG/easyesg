@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
  *   operator, a category, the status, a taxonomy, the content — and the specs that do not publish sign operators in
  *   under the same realm. Splitting the seventeen would buy little and lose the one-line reason.
  * - **A publication from a web spec**, through `support/provider-config.ts`.
- * - **DDL**: `support/db.ts`'s notice cleanup lifts `FORCE` on the notification tables, and its organization cleanup on
+ * - **DDL**: `support/db.ts`'s notice cleanup lifts `FORCE` on the notices' table, and its organization cleanup on
  *   the calculator's, which takes a table's strongest lock mid-run. The organization cleanup lifts it only for an
  *   organization that has calculator rows (task 268), so the forty-odd specs that clean up an organization with none
  *   stay together, and it refuses the lift in the together pass, so a spec that starts computing is told where it goes.
@@ -36,13 +36,13 @@ const WEB_SPECS_RUN_ALONE: Readonly<Record<string, string>> = {
   calculator: "seeds calculator rows, whose cleanup lifts FORCE on the calculator's tables",
   'calculator.expansion': "seeds calculator rows, whose cleanup lifts FORCE on the calculator's tables",
   'calculator-import': "seeds calculator rows, whose cleanup lifts FORCE on the calculator's tables",
-  'accelerated-surfaces': 'cleans up notices, which lifts FORCE on the notification tables',
-  'advisor-access': 'cleans up notices, which lifts FORCE on the notification tables',
-  accessibility: 'cleans up notices, which lifts FORCE on the notification tables',
-  exports: 'cleans up notices, which lifts FORCE on the notification tables',
-  notifications: 'cleans up notices, which lifts FORCE on the notification tables',
-  'notifications.expansion': 'cleans up notices, which lifts FORCE on the notification tables',
-  'users-access': 'cleans up notices, which lifts FORCE on the notification tables',
+  'accelerated-surfaces': "cleans up notices, which lifts FORCE on the notices' table",
+  'advisor-access': "cleans up notices, which lifts FORCE on the notices' table",
+  accessibility: "cleans up notices, which lifts FORCE on the notices' table",
+  exports: "cleans up notices, which lifts FORCE on the notices' table",
+  notifications: "cleans up notices, which lifts FORCE on the notices' table",
+  'notifications.expansion': "cleans up notices, which lifts FORCE on the notices' table",
+  'users-access': "cleans up notices, which lifts FORCE on the notices' table",
 };
 
 const escape = (stem: string) => stem.replaceAll('.', '\\.');

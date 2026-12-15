@@ -41264,3 +41264,52 @@ console's typecheck, `pnpm boundaries`, `pnpm routes:check`, `pnpm docs:check`, 
 e2e:web --project admin` (63 journeys, 3 of them new here). The measuring journey was a throwaway and is gone. **Not
 run**: the api's and the web's suites, which nothing here reaches, and `image:check`, the two `prove` gates and the rest
 of the full set, which CI runs on the push and the Stage's end runs cold.
+
+## Two unreliable browser journeys, each with its cause · 2026-12-15
+
+No task row: the two failures task 281's entry above recorded and left, taken up at the project owner's word. No
+application code changed.
+
+**The notice cleanup deadlocked with whoever was reading.** `cleanupNotifications` lifted `FORCE` on
+`notification.delivery` and then on `notification.notification`, each lift its table's strongest lock, while the worker the
+suite runs reads a notice and then its deliveries in one transaction (`NotificationStoreRepository.open`). The test
+stack's log had kept the pair from that morning, so this one was read rather than guessed. It had been met three times:
+`notifications.expansion.spec.ts` on 30 Nov 2026 and `advisor-access.spec.ts` twice since.
+
+**Swapping the two would only have moved it.** The centre's read joins the deliveries to their notices, so it locks them
+the other way round. A throwaway script held each order open against the real helper on the test stack:
+
+| The cleanup | Against the worker's order | Against the centre's |
+| --- | --- | --- |
+| As it was | deadlock, 3 of 3 | clean, 3 of 3 |
+| The two swapped | clean, 2 of 2 | deadlock, 2 of 2 |
+| `FORCE` lifted on the notices alone | clean, 5 of 5 | clean, 5 of 5 |
+
+The deliveries go by the cascade from their notice, as the api's `deleteNotificationsOf` has always had it, and the cascade's
+lock on them waits for no reader. Each round also held that the organization's rows were gone and another's were not.
+
+**The first report's *Creați raportul* was pressed before React had it.** Task 281's entry called that a reading of the log.
+The failed run's error context was still on disk and says more: after the press, a navigation to the address the page was
+already on, which is Next's router writing its own history entry as the hydration commits. So the press came first. A
+throwaway journey then slowed the processor at *Back*: at one, four, eight, sixteen and twenty times, twice each, the press
+was lost in four of ten, every one at sixteen and twenty and each with that same single navigation after it. With
+`untilHydrated` before the press, none of ten.
+
+**What the second one says of the product, and is not changed here**: a person who presses that button in the same moment
+loses the press too, with nothing on the screen to say so. The credential forms hold their submit until hydration (task
+153) and S-33's *save as PDF* its own; the creation flow's button and S-02's *Confirmați adresa* do not. Put to the
+project owner at this close.
+
+**Searched for the shape.** Every `NO FORCE` in `e2e/`: the other is the calculator's, in `cleanupOrganizations`, which
+lifts three tables in turn. Its keys take no `ON DELETE` action, so it cannot have this remedy, and this log holds no
+deadlock on it since task 268 gave it a pass of its own; left. Every `goBack()` in `e2e/`: one. And by a rough scan of the
+tenant journeys, 142 presses follow a document load with neither a wait for React nor a held button, 70 of them
+*Confirmați adresa* across 51 files. Two failures this log left unexplained are timeouts at exactly that press,
+`global-tier.spec.ts`'s setup and `calculator.spec.ts`'s sign-up; the same cause fits both and neither was reproduced. The
+journeys are left, since holding the buttons in the product would answer all of them and the reader too.
+
+**Verified**: `pnpm lint`; and `pnpm e2e:web` whole, since eight specs over two projects share the cleanup, 310 in the
+two-worker pass and 178 in the alone pass, with no deadlock in the database's log for the run. The servers' 56 `⨯` lines
+were the abandoned-stream message under one digest. **Not run**: every unit suite and the api's, the change being under
+`e2e/` alone. **One thing found by the way**: `tsc -p e2e/tsconfig.json` cannot find `node`'s types from the repository's
+root and stops there, and no gate runs it; given `apps/api`'s it finds no error.
