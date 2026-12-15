@@ -2,7 +2,7 @@ import { Button, BUTTON_VARIANT, Callout, CALLOUT_INTENT, TextLink } from '@easy
 import { useFormatter, useTranslations } from 'next-intl';
 import type { ApplicabilityNote as Note } from '../../../tools/applicability-notes';
 import { noteWords, placeOf } from '../../../tools/applicability-words';
-import { fieldHref } from '../../../tools/field-anchor';
+import { fieldHref } from '@/lib/field-href';
 import { StepLink } from '../../shared/step-link';
 import { APPLICABILITY_MESSAGES } from '../shared/step-messages';
 import styles from '../styles/step.module.css';

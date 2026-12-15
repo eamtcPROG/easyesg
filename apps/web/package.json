@@ -45,6 +45,7 @@
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "catalog:",
     "tailwindcss": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   }
 }

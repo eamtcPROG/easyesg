@@ -3,17 +3,26 @@
  * page a start lands on is the page an operator returns to.
  */
 import { createFileRoute } from '@tanstack/react-router';
-import { RunScreen } from '~/features/platform/taxonomy/components/run/run-screen';
+import { openingRead } from '~/app/opening/opening-read';
+import { RunScreen } from '~/features/platform/taxonomy/components/run/screen/run-screen';
+import { migrationRunQuery } from '~/features/platform/taxonomy/queries/migration-runs';
+import { ScreenWords } from '~/i18n/screen-words';
+import taxonomy from '~/messages/ro/taxonomy.json';
 
 export const Route = createFileRoute('/_realm/taxonomy/runs/$runId')({
+  staticData: { reads: ({ params }) => [openingRead(migrationRunQuery({ runId: params.runId, presses: [] }))] },
   component: MigrationRunRoute,
 });
+
+const WORDS = { taxonomy };
 
 function MigrationRunRoute() {
   const { runId } = Route.useParams();
   return (
-    <div className="p-[var(--space-6)]">
-      <RunScreen runId={runId} />
-    </div>
+    <ScreenWords platform={WORDS}>
+      <div className="p-[var(--space-6)]">
+        <RunScreen runId={runId} />
+      </div>
+    </ScreenWords>
   );
 }

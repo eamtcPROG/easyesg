@@ -1,14 +1,22 @@
 import { useQuery } from '@tanstack/react-query';
-import { ADMIN_PERMISSION, CONTENT_KIND, type ContentConsole, type ContentKind } from '@easyesg/contracts';
+import {
+  ADMIN_PERMISSION,
+  CONTENT_KIND,
+  type ContentConsole,
+  type ContentItem,
+  type ContentKind,
+} from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button } from '@easyesg/ui';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { adminSessionQuery } from '~/realm/queries/session';
+import type { SearchChange } from '~/shared/search-change';
 import { CONTENT_KIND_LABEL } from '../../../tools/content-kind-labels';
 import {
   CONTENT_PANEL,
   itemAddress,
   itemRefOf,
+  sameItem,
   type ContentConsoleSearch,
 } from '../../../tools/content-console-search';
 import { ContentEditor } from '../editor/content-editor';
@@ -30,7 +38,7 @@ export function ConsoleBoard({
 }: {
   readonly view: ContentConsole;
   readonly search: ContentConsoleSearch;
-  readonly onSearchChange: (next: ContentConsoleSearch) => void;
+  readonly onSearchChange: SearchChange<ContentConsoleSearch>;
 }) {
   const t = useTranslations('platform.content');
   const tKinds = useTranslations('platform.content.kinds');
@@ -40,9 +48,14 @@ export function ConsoleBoard({
   const [published, setPublished] = useState(false);
 
   const open = itemRefOf(search.item);
-  const item = open === null ? null : (view.items.find((candidate) => candidate.kind === open.kind && candidate.key === open.key) ?? null);
-  const create = (kind: ContentKind) => onSearchChange({ create: kind });
-  const close = () => onSearchChange({});
+  const item = open === null ? null : (view.items.find((candidate) => sameItem({ item: open, candidate })) ?? null);
+  const create = (kind: ContentKind) => onSearchChange(() => ({ create: kind }));
+  const close = () => onSearchChange(() => ({}));
+  // Stable, because the list is memoized on it — and `reactCompiler` is off (AD-9).
+  const openItem = useCallback(
+    (entry: ContentItem) => onSearchChange(() => ({ item: itemAddress(entry) })),
+    [onSearchChange],
+  );
 
   return (
     <section aria-labelledby="content-title" className="flex flex-col gap-[var(--space-6)]">
@@ -64,7 +77,7 @@ export function ConsoleBoard({
               type="button"
               onClick={() => {
                 setPublished(false);
-                onSearchChange({ panel: CONTENT_PANEL.PUBLISH });
+                onSearchChange(() => ({ panel: CONTENT_PANEL.PUBLISH }));
               }}
             >
               {t('publishSet')}
@@ -79,7 +92,7 @@ export function ConsoleBoard({
         </p>
       ) : null}
 
-      <ContentList items={view.items} onOpen={(entry) => onSearchChange({ item: itemAddress(entry) })} />
+      <ContentList items={view.items} onOpen={openItem} />
       <FallbackQueue entries={view.fallbacks} />
       {canPublish ? (
         <LocaleRegistration
@@ -97,7 +110,7 @@ export function ConsoleBoard({
           item={item}
           createKind={open === null ? (search.create ?? null) : null}
           canPublish={canPublish}
-          onCreated={(created) => onSearchChange({ create: search.create, item: itemAddress(created) })}
+          onCreated={(created) => onSearchChange(({ create }) => ({ create, item: itemAddress(created) }))}
           onClose={close}
         />
       ) : null}

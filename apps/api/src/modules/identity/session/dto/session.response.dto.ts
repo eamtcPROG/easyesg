@@ -7,7 +7,13 @@ import {
   SECOND_FACTOR_ANSWER,
   type SecondFactorAnswer,
 } from '@api/modules/identity/account/models/totp.model';
-import { SIGN_IN_OUTCOME, type CompletedFactorChallenge, type IssuedSession } from '../models/session.model';
+import {
+  REFRESH_ANSWER,
+  SIGN_IN_OUTCOME,
+  type CompletedFactorChallenge,
+  type IssuedSession,
+  type LentAccess,
+} from '../models/session.model';
 
 /**
  * The identity block a session response carries — deliberately three fields, each with a caller
@@ -137,6 +143,49 @@ export class SessionResponseDto {
     this.refreshToken = issued.refreshToken;
     this.refreshTokenExpiresAt = issued.refreshTokenExpiresAt.getTime();
     this.account = new SessionAccountDto(issued.account);
+  }
+}
+
+/**
+ * What a refresh answers the request that crossed another's renewal (task 281; §12.5.6's task-281 row (1)) — the
+ * refresh token it presented was spent by another request moments ago, inside the race grace, on a session still live.
+ *
+ * **An access token and no refresh token**, so the renewal it crossed holds the only live one: a client forwards this
+ * one request with it and keeps nothing — writing it where the session is kept would keep a spent refresh token, which
+ * ends the session at its next renewal. A shape of its own rather than `SessionResponseDto` with the refresh token
+ * optional, for that class's reason: a client branches on `kind`, never on the presence of a field.
+ */
+export class RenewedElsewhereResponseDto {
+  @ApiProperty({
+    enum: [REFRESH_ANSWER.RENEWED_ELSEWHERE],
+    description:
+      'The discriminator. `signed_in` is the rotated session; this one means another request renewed the session ' +
+      'with the same refresh token a moment ago, and carries an access token for this request alone.',
+  })
+  readonly kind = REFRESH_ANSWER.RENEWED_ELSEWHERE;
+
+  @ApiProperty({
+    description:
+      'Bearer token for the Authorization header, for the same session. Signed, short-lived; carries the session ' +
+      'identity and no authorization data. Use it for the request at hand and keep nothing: the renewal this one ' +
+      'crossed holds the session’s refresh token.',
+  })
+  readonly accessToken: string;
+
+  @ApiProperty({
+    type: 'integer',
+    description: 'Unix epoch milliseconds, UTC. At most 15 minutes after issuance.',
+    example: 1_787_444_100_000,
+  })
+  readonly accessTokenExpiresAt: EpochMillis;
+
+  @ApiProperty({ type: SessionAccountDto })
+  readonly account: SessionAccountDto;
+
+  constructor(access: LentAccess) {
+    this.accessToken = access.accessToken;
+    this.accessTokenExpiresAt = access.accessTokenExpiresAt.getTime();
+    this.account = new SessionAccountDto(access.account);
   }
 }
 

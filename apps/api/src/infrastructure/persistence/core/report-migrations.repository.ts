@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   REPORT_MIGRATION_STATUS,
-  RESTORE_ANSWER,
+  restoreAnswerOf,
   RESTORE_OUTCOME,
   isReportMigrationStatus,
   type ReportMigrationStatus,
@@ -16,7 +16,7 @@ import type {
   ReportMigrations,
 } from '@api/modules/platform/taxonomy/interfaces/report-migrations.interface';
 import { TenantRepository } from '../tenant-repository';
-import { editAudience } from './edit-audience';
+import { editAudience, entitiesOfReports } from './edit-audience';
 
 const BOUND = `NULLIF(current_setting('app.current_org', true), '')::uuid`;
 
@@ -144,13 +144,11 @@ export class ReportMigrationsRepository extends TenantRepository<never> implemen
       `SELECT core.restore_report_migration($1, NULL, $2) AS answer`,
       [input.migrationId, RESTORE_OUTCOME.REVERTED],
     );
-    const answer = Object.values(RESTORE_ANSWER).find((known) => known === row?.answer);
-    if (answer === undefined) throw new Error(`core.restore_report_migration answered ${String(row?.answer)}.`);
-    return answer;
+    return restoreAnswerOf(row?.answer);
   }
 
-  editors(): Promise<readonly string[]> {
-    return editAudience(this.manager);
+  async editors(query: { readonly reportIds: readonly string[] }): Promise<readonly string[]> {
+    return editAudience(this.manager, { entityIds: await entitiesOfReports(this.manager, query.reportIds) });
   }
 
   async administrators(): Promise<readonly string[]> {

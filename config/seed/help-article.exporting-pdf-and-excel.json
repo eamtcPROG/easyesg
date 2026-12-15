@@ -7,67 +7,70 @@
   "locales": {
     "ro": {
       "title": "Exportul în PDF și în Excel",
-      "summary": "Alegeți formatul și limba la fiecare export. Raportul îl trimiteți dumneavoastră; platforma nu depune nimic în numele companiei.",
+      "summary": "Un raport se exportă ca PDF de citit și ca fișierul Excel al EFRAG pentru cine are nevoie de cifre, fiecare în limba pe care o alegeți la acel export. Fișierul îl trimiteți dumneavoastră; platforma nu depune nimic în numele companiei.",
       "module": "Export",
       "sections": [
         {
-          "heading": "Pe scurt",
-          "body": "Un raport se exportă în două formate: un PDF de citit și fișierul Excel al EFRAG pentru cine are nevoie de cifre. La fiecare export alegeți limba — română, engleză sau rusă —, indiferent de limba în care folosiți platforma. Fiecare export rămâne în istoricul raportului și poate fi descărcat din nou exact așa cum a fost generat.",
+          "heading": "Două formate",
+          "body": "| Formatul | Pentru cine | Ce cuprinde |\n| --- | --- | --- |\n| **PDF** | Cine citește raportul — banca, un client | Raportul ca document, cu constatările și secțiunile omise numite ca atare |\n| **Excel** | Cine vrea cifrele în fișierul EFRAG | Fiecare valoare în celula ei din modelul EFRAG |\n\nLa fiecare export alegeți limba — română, engleză sau rusă —, indiferent de limba în care folosiți platforma. Fiecare export rămâne în istoricul raportului și poate fi descărcat din nou exact așa cum a fost generat.",
           "disclosed": false
         },
         {
           "heading": "Constatări nerezolvate",
-          "body": "Dacă raportul mai are constatări nerezolvate, înainte de export vedeți lista lor și confirmați că exportați cu ele. În fișier golurile sunt marcate clar: un câmp fără date apare cu motivul indicat de dumneavoastră, iar o secțiune omisă apare ca omisă.",
+          "body": "Dacă raportul mai are constatări nerezolvate, înainte de export vedeți lista lor și confirmați că exportați cu ele. În fișier golurile sunt marcate clar: un câmp fără date apare cu motivul indicat de dumneavoastră, iar o secțiune omisă apare ca omisă.\n\n> [!WARNING]\n> A exporta nu înseamnă a depune. Platforma nu trimite raportul nicăieri: fișierul îl trimiteți dumneavoastră celui care vi l-a cerut.",
           "disclosed": false
         },
         {
           "heading": "După ce l-ați trimis",
-          "body": "Platforma nu depune raportul nicăieri. După ce l-ați trimis băncii sau clientului, marcați-l ca depus, ca starea raportului să o arate.",
-          "disclosed": true
+          "body": "După ce ați trimis raportul băncii sau clientului, marcați-l ca depus, ca starea raportului să o arate. Marcajul se poate retrage dacă a fost pus din greșeală.",
+          "disclosed": true,
+          "summary": "Marcați raportul ca depus"
         }
       ]
     },
     "en": {
       "title": "Exporting to PDF and Excel",
-      "summary": "You choose the format and the language each time. You send the report yourself; the platform files nothing on your company's behalf.",
+      "summary": "A report exports as a PDF to read and as EFRAG's Excel file for anyone who wants the figures, each in the language you choose for that export. You send the file yourself; the platform files nothing on your company's behalf.",
       "module": "Export",
       "sections": [
         {
-          "heading": "In short",
-          "body": "A report exports in two formats: a PDF to read, and EFRAG's Excel file for anyone who wants the figures. Each export is in the language you choose for it — Romanian, English or Russian — whatever language you use the platform in. Every export stays in the report's history and downloads again exactly as it was made.",
+          "heading": "Two formats",
+          "body": "| Format | For whom | What it holds |\n| --- | --- | --- |\n| **PDF** | Whoever reads the report — a bank, a buyer | The report as a document, with its findings and its omitted sections named |\n| **Excel** | Whoever wants the figures in EFRAG's own file | Each value in its own cell of EFRAG's template |\n\nEach export is in the language you choose for it — Romanian, English or Russian — whatever language you use the platform in. Every export stays in the report's history and downloads again exactly as it was made.",
           "disclosed": false
         },
         {
           "heading": "Unresolved findings",
-          "body": "If the report still has unresolved findings, you see them listed before the export and confirm that you are exporting with them. The file marks each gap plainly: a field with no data carries the reason you gave, and an omitted section is named as omitted.",
+          "body": "If the report still has unresolved findings, you see them listed before the export and confirm that you are exporting with them. The file marks each gap plainly: a field with no data carries the reason you gave, and an omitted section is named as omitted.\n\n> [!WARNING]\n> Exporting is not filing. The platform sends your report nowhere: you send the file to whoever asked for it.",
           "disclosed": false
         },
         {
           "heading": "After you send it",
-          "body": "The platform files your report nowhere. Once you have sent it to the bank or the buyer, mark it as filed so the report's state says so.",
-          "disclosed": true
+          "body": "Once you have sent the report to the bank or the buyer, mark it as filed so the report's state says so. The mark can be withdrawn if it was made by mistake.",
+          "disclosed": true,
+          "summary": "Mark the report as filed"
         }
       ]
     },
     "ru": {
       "title": "Экспорт в PDF и Excel",
-      "summary": "Формат и язык выбираются при каждом экспорте. Отчёт отправляете вы сами: платформа ничего не подаёт от имени компании.",
+      "summary": "Отчёт экспортируется в PDF для чтения и в Excel-файл EFRAG для тех, кому нужны цифры, — каждый раз на том языке, который вы выберете для этого экспорта. Файл отправляете вы сами: платформа ничего не подаёт от имени компании.",
       "module": "Экспорт",
       "sections": [
         {
-          "heading": "Коротко",
-          "body": "Отчёт экспортируется в двух форматах: PDF для чтения и Excel-файл EFRAG для тех, кому нужны цифры. Язык выбирается при каждом экспорте — румынский, английский или русский — независимо от языка, на котором вы работаете в платформе. Каждый экспорт остаётся в истории отчёта, и его можно скачать снова точно в том виде, в каком он был создан.",
+          "heading": "Два формата",
+          "body": "| Формат | Для кого | Что в нём |\n| --- | --- | --- |\n| **PDF** | Для тех, кто читает отчёт, — банка, покупателя | Отчёт как документ, с замечаниями и с пропущенными разделами, названными пропущенными |\n| **Excel** | Для тех, кому нужны цифры в файле EFRAG | Каждое значение в своей ячейке шаблона EFRAG |\n\nЯзык выбирается при каждом экспорте — румынский, английский или русский — независимо от языка, на котором вы работаете в платформе. Каждый экспорт остаётся в истории отчёта, и его можно скачать снова точно в том виде, в каком он был создан.",
           "disclosed": false
         },
         {
           "heading": "Неустранённые замечания",
-          "body": "Если в отчёте остались неустранённые замечания, перед экспортом вы увидите их список и подтвердите, что экспортируете с ними. В файле пропуски отмечены явно: у поля без данных указана ваша причина, а пропущенный раздел назван пропущенным.",
+          "body": "Если в отчёте остались неустранённые замечания, перед экспортом вы увидите их список и подтвердите, что экспортируете с ними. В файле пропуски отмечены явно: у поля без данных указана ваша причина, а пропущенный раздел назван пропущенным.\n\n> [!WARNING]\n> Экспорт — это ещё не подача. Платформа никуда не отправляет ваш отчёт: файл вы отправляете сами тому, кто его запросил.",
           "disclosed": false
         },
         {
           "heading": "После отправки",
-          "body": "Платформа никуда не подаёт ваш отчёт. Отправив его банку или покупателю, отметьте отчёт как поданный, чтобы это было видно по его состоянию.",
-          "disclosed": true
+          "body": "Отправив отчёт банку или покупателю, отметьте его как поданный, чтобы это было видно по его состоянию. Отметку можно снять, если она поставлена по ошибке.",
+          "disclosed": true,
+          "summary": "Отметьте отчёт как поданный"
         }
       ]
     }

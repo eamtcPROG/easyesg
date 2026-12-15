@@ -16,7 +16,7 @@ This document is the canonical use case specification for the ESG Platform MVP. 
 
 A use case here is a single, distinct outcome an actor sets out to achieve in the platform, stated from the actor's point of view rather than the system's. Each one stands on its own: registering an account, verifying it, and logging in are three use cases, not one, because they have different preconditions, different failure modes, and can be designed, built, and tested independently. A use case is not a screen and not a feature — one screen may serve several use cases, and one use case may span several screens or run with no interface at all.
 
-**In scope.** The 235 MVP use cases covering the reporting platform (UC-01 … UC-88, UC-183 … UC-195, UC-212 … UC-215), the billing, payment and subscription domain (UC-89 … UC-164), notifications (UC-165 … UC-176), the public tier (UC-177 … UC-182), the advisor domain (UC-196 … UC-211) and the monitoring domain (UC-216 … UC-235); the design decisions `D-1` … `D-18` that resolve contradictions and gaps between them; the external Moldovan payment and fiscal constraints the billing use cases are shaped around; traceability from use case to actor and to functional requirement.
+**In scope.** The 237 MVP use cases covering the reporting platform (UC-01 … UC-88, UC-183 … UC-195, UC-212 … UC-215, UC-236, UC-237), the billing, payment and subscription domain (UC-89 … UC-164), notifications (UC-165 … UC-176), the public tier (UC-177 … UC-182), the advisor domain (UC-196 … UC-211) and the monitoring domain (UC-216 … UC-235); the design decisions `D-1` … `D-18` that resolve contradictions and gaps between them; the external Moldovan payment and fiscal constraints the billing use cases are shaped around; traceability from use case to actor and to functional requirement.
 
 **Out of scope of this document.** The functional requirement statements themselves, held in `functional_requirements.md`; non-functional requirements, held in `non_functional_requirements.md`; interface and interaction design, held in `design_spec.md`; system decomposition, held in `architecture.md`. FR definitions and the FR → UC source mapping are held in `functional_requirements.md`.
 
@@ -26,7 +26,7 @@ A use case here is a single, distinct outcome an actor sets out to achieve in th
 
 ## 2. Use case model conventions
 
-**ID scheme.** Use case identifiers take the form `UC-nn`. Identifiers UC-01 … UC-09 are zero-padded; UC-10 … UC-235 are not; the zero-padding is preserved. IDs are stable: they are never reused and never renumbered once assigned, so they can be cited from designs, backlog items, and test cases.
+**ID scheme.** Use case identifiers take the form `UC-nn`. Identifiers UC-01 … UC-09 are zero-padded; UC-10 … UC-237 are not; the zero-padding is preserved. IDs are stable: they are never reused and never renumbered once assigned, so they can be cited from designs, backlog items, and test cases.
 
 **Level.** Every entry in this register is a user-goal-level use case — a single distinct outcome, not a sub-step and not a business summary. Sub-steps that cannot fail, be built, or be tested independently are not registered as use cases; they appear inside a flow.
 
@@ -300,8 +300,10 @@ Priority is MVP for every entry. "Related FRs" inverts the `Source UC` column of
 | UC-233 | Send a reminder to late clients | MO | Prompt the clients that are behind without waiting for the schedule | MVP | FR-228 |
 | UC-234 | Keep the shared figures in step | SYS | Make the monitor's copy follow the client's saves, and leave nothing behind when access ends | MVP | FR-229 |
 | UC-235 | Notify both sides of requests, outcomes, due dates and filing | SYS | Ensure no monitor gains or loses access silently, and nobody is surprised by a due date | MVP | FR-228 |
+| UC-236 | Curate what the help centre's readers searched for | PA | Find what the library fails to answer, and offer members the searches worth repeating | MVP | FR-61, FR-81 |
+| UC-237 | Publish the platform's status | PA | Tell readers of the help centre what is wrong, or what is planned, before they ask | MVP | FR-74, FR-81 |
 
-**Count:** 235 use cases — 23 CA, 43 RC, 59 OA, **24 PA**, 28 BO, 30 SYS, 6 VI, 9 AD, 13 MO, across 50 modules. UC-01 … UC-88 cover the reporting platform, UC-89 … UC-164 the billing, payment and subscription domain, and UC-165 … UC-176 notifications. Later use cases are appended, never inserted, so each sits in the module its entry names, not where its number falls. The additions:
+**Count:** 237 use cases — 23 CA, 43 RC, 59 OA, **26 PA**, 28 BO, 30 SYS, 6 VI, 9 AD, 13 MO, across 50 modules. UC-01 … UC-88 cover the reporting platform, UC-89 … UC-164 the billing, payment and subscription domain, and UC-165 … UC-176 notifications. Later use cases are appended, never inserted, so each sits in the module its entry names, not where its number falls. The additions:
 
 - **UC-177 … UC-182**, the public tier, added 24 Aug 2026 with the Visitor actor, closing `design_spec.md` OQ-12 (UX-7: every screen traces to a use case).
 - **UC-183 … UC-192**, added 25 Aug 2026 with the Comprehensive Module's promotion into MVP scope (`problem_overview.md` OQ-12). They are RC use cases in the reporting-platform group.
@@ -310,6 +312,7 @@ Priority is MVP for every entry. "Related FRs" inverts the `Source UC` column of
 - **UC-212**, added 12 Sep 2026 with FR-80's amendment (admin-realm credential self-service). A Billing Operator performs it too since 14 Sep 2026 (project owner, task 144), with the same realm credential and no second-factor reset on A-08; it is counted once, under PA.
 - **UC-213 and UC-214**, added 5 Oct 2026 (task 182): report deletion (OA) and a lockout released by a Platform Administrator.
 - **UC-215**, added 7 Oct 2026 (task 204): importing consumption lines from a spreadsheet, which `design_spec.md` §4.7 listed among S-09's elements with no use case behind it. It is an RC use case in the Carbon calculator module.
+- **UC-236 and UC-237**, added 3 Dec 2026 (project owner, at Stage 4's close): A-23 and A-24 were built (tasks 232, 233) tracing to no use case of their own, which UX-7 forbids; the owner chose a use case for each over a third UX-7 exemption class. They are PA use cases, in Content & localization and Support & audit.
 - **UC-216 … UC-235**, added 17 Nov 2026 (project owner) with the promotion of the monitoring half of the Corporate Buyer out of section 7.1 into MVP scope and the registration of the `MO` actor. They introduce six modules (Monitoring organization, Monitored-client relationship, Monitoring access, Report requests, Monitoring workspace, Shared figures).
 
 ---
@@ -342,11 +345,11 @@ Seven groups (§4.1 … §4.7), fifty modules. Modules are a reading and estimat
 | Plan & oversight | UC-65 … UC-67 | OA |
 | Admin access | UC-68, UC-69, UC-214 | PA |
 | Identity providers | UC-70 | PA |
-| Content & localization | UC-71 … UC-74 | PA |
+| Content & localization | UC-71 … UC-74, UC-236 | PA |
 | Taxonomy & versioning | UC-75 … UC-79 | PA |
 | Calculation & rules | UC-80 … UC-82 | PA |
 | Metrics | UC-83, UC-84 | PA |
-| Support & audit | UC-85 … UC-88, UC-212 | PA |
+| Support & audit | UC-85 … UC-88, UC-212, UC-237 | PA |
 
 ### 4.2 Billing, payment and subscription (UC-89 … UC-164)
 
@@ -745,7 +748,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   1. The invited person opens the link.
   2. They either create an account — by password or social provider — or link an existing one.
   3. On acceptance they gain the role the inviting Organization Administrator assigned, edit or view-only, scoped to that organization's reports.
-- **Exception flows:** Invitations are single-use and expire if unaccepted; a revoked invitation's link is invalid immediately (UC-61). **Added 13 Sep 2026 (task 142):** acceptance is refused, and the invitation left pending, where the organization is already over its seat ceiling or the ceiling cannot be read (FR-11's note).
+- **Exception flows:** Invitations are single-use and expire if unaccepted; a revoked invitation's link is invalid immediately (UC-61). **Added 13 Sep 2026 (task 142):** acceptance is refused, and the invitation left pending, where the organization is already over its seat ceiling or the ceiling cannot be read (FR-11's note). *Amended 30 Nov 2026 (task 54.2): the ceiling is the plan's, asked of the entitlement service, and the unreadable case is withdrawn (`architecture.md` §12.5.6's task-54.2 row (1)).*
 - **Business rules:** The invitation binds to the invited email address, so a social sign-in is accepted only where the provider asserts that same address.
 - **Related FRs:** FR-11
 - **Related UCs:** UC-01, UC-02, UC-60, UC-61
@@ -1946,7 +1949,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   2. An Organization Administrator of that organization sees the request in the tenant application and grants it.
   3. For 60 minutes the Administrator reads the organization's reports, read-only, while every member of the organization sees that access is active, by whom and why.
   4. Access expires automatically.
-- **Alternate flows:** 2a. An Organization Administrator declines, and nothing is permitted. 2b. Nobody answers within 24 hours: the request lapses and permits nothing. 3a. An Organization Administrator, or any Platform Administrator, ends access early. 3b. The need outlasts 60 minutes: the Administrator raises a new request with its own reason, which needs its own grant.
+- **Alternate flows:** 2a. An Organization Administrator declines, and nothing is permitted. 2b. Nobody answers within 24 hours: the request lapses and permits nothing. 3a. An Organization Administrator, or any Platform Administrator, ends access early. 3b. The need outlasts 60 minutes: the Administrator raises a new request with its own reason, which needs its own grant. **1a. The organization grants first** (amended 2 Dec 2026, project owner, task 238; `architecture.md` §12.5.6's task-238 row): an Organization Administrator writing to support (UC-182) about a report lets support read it, read-only, for 24 hours; there is no request to answer, any Platform Administrator holding the support-access permission reads that report and no other, every member sees the access while it lasts, and an Organization Administrator reads every screen support opened on S-16.
 - **Business rules:** Standing access to tenant report data does not exist at any point (D-5). Nobody at the platform can grant a request on the organization's behalf. Access is read-only: nothing under a grant enters a value, resolves a finding, files a report or exports a document.
 - **Related FRs:** FR-77, FR-78
 - **Related UCs:** UC-69, UC-86
@@ -2851,6 +2854,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Business rules:** Reporting work already in progress is never lost to a quota block, and a report already started can always be finished and exported.
 - **Related FRs:** FR-102
 - **Note (13 Sep 2026, task 142):** the interim seat ceiling's block offers no upgrade path while no plan exists to upgrade to — step 3 deferred for that ceiling, recorded on FR-102.
+- **Note (30 Nov 2026, task 54.2):** the interim ceiling is deleted; every quota block — the seat gate included — is answered by the entitlement service, and step 3 stays deferred until a plan exists to upgrade to (task 63.1; `architecture.md` §12.5.6's task-54.2 row (4)).
 - **Related UCs:** UC-60, UC-100, UC-148
 
 ### UC-151 — Apply the downgrade data-retention rule
@@ -3248,10 +3252,10 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Main success scenario:**
   1. The reader browses articles grouped by what they are doing.
   2. The reader opens one (UC-181), or contacts support (UC-182).
-- **Postconditions:** None on the platform.
+- **Postconditions:** A search the reader made is recorded with nothing naming them, and so is what they say nothing answered — kept twelve months, then purged — for UC-236 (task 232). **Amended 3 Dec 2026** (Stage 4's close review), which found *None on the platform* standing after tasks 230 … 232.
 - **Business rules:** **UX-109** (WCAG 2.2, Consistent Help) puts help in the same place on every screen, so this screen has one entry affordance and it does not move. Articles are the FR-61 configuration store's published entries, so a wording correction reaches the reader without a release; an unpublished version has no address.
 - **Related FRs:** FR-61
-- **Related UCs:** UC-71, UC-72, UC-181, UC-182
+- **Related UCs:** UC-71, UC-72, UC-181, UC-182, UC-236, UC-237
 
 ### UC-181 — Read a published help article
 
@@ -3263,7 +3267,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Main success scenario:**
   1. The reader reads the article in the active locale.
   2. The reader returns to the help centre, follows the article into the product, or contacts support.
-- **Postconditions:** None on the platform. A locale fallback is reported (FR-64), which applies to FR-61 content because catalogue gaps fail the build instead.
+- **Postconditions:** A reading of the article is counted, naming no reader (task 230), and a reader's answer to *Did this answer your question?* adds to the month's counts (task 231); both are kept with no limit. **Amended 3 Dec 2026** (Stage 4's close review), which found *None on the platform* standing. A locale fallback is reported (FR-64), which applies to FR-61 content because catalogue gaps fail the build instead.
 - **Business rules:** Articles are written for people who run a business, not for people who read standards. No article may carry an internal identifier — `FR-`, an enum member, a taxonomy element key — under the user-facing-text rule.
 - **Related FRs:** FR-61
 - **Related UCs:** UC-180, UC-182, UC-71
@@ -3279,7 +3283,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   1. The reader states their question.
   2. The request reaches support.
 - **Postconditions:** A support request exists with a ticket reference, which UC-85 depends on; this use case has provided it since 30 Oct 2026 (task 77; FR-212).
-- **Business rules:** **The channel is a form posting to the API** (decided 30 Oct 2026, project owner, task 77.1; `architecture.md` §12.5.6's task-77 row): the request is recorded, given a reference the reader quotes, and delivered to the support address through the outbox; support replies from its own mailbox. Five requests in fifteen minutes per sender. **Amended 5 Oct 2026** (project owner, task 182, 182/123): a data-subject request (FR-207) reaches the platform through this use case, and its ticket reference starts the request's 30 days.
+- **Business rules:** **The channel is a form posting to the API** (decided 30 Oct 2026, project owner, task 77.1; `architecture.md` §12.5.6's task-77 row): the request is recorded, given a reference the reader quotes, and delivered to the support address through the outbox; support replies from its own mailbox. Five requests in fifteen minutes per sender. **Amended 5 Oct 2026** (project owner, task 182, 182/123): a data-subject request (FR-207) reaches the platform through this use case, and its ticket reference starts the request's 30 days. **Amended 14 Dec 2026** (project owner, task 196): once carried out, support records it on A-22 from its ticket — what was disclosed, corrected or erased, what was kept, and when. **And the same day** (project owner, task 197): support carries an erasure out from the same row, for whoever sent the request, and it records itself. **And an export** (project owner, task 198): from the same row support downloads the sender's own data as a file, which records the request, and sends it with its reply.
 - **Related FRs:** FR-212
 - **Related UCs:** UC-85, UC-180, UC-181
 
@@ -3387,7 +3391,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Main success scenario:**
   1. The Administrator revokes the relationship.
   2. The system withdraws access at the advisor's next request.
-  3. Any advisor session currently inside the organization is terminated at its next action, with the reason shown. Terminated means that the session's active organization is cleared and the user, still signed in, lands on the choose-organization screen S-37 (amended 5 Oct 2026, 182/143).
+  3. Any advisor session currently inside the organization is terminated at its next action, with the reason shown. Terminated means that the session acts for no organization — every request that would act for one is refused with the reason until the user chooses another — and the user, still signed in, lands on the choose-organization screen S-37 (amended 5 Oct 2026, 182/143; amended 4 Dec 2026, `architecture.md` §12.5.6's task-267 row (5)).
 - **Business rules:** Revocation takes effect on the next request rather than at the next login, matching the immediacy rule already applied to a role downgrade (UC-62). A firm removed mid-engagement loses access at once.
 - **Related FRs:** FR-197
 - **Related UCs:** UC-62, UC-63, UC-200, UC-204
@@ -3416,7 +3420,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   2. The system verifies the relationship is active, unexpired, and within the staff member's own scope.
   3. The system sets the tenant context to that single client organization.
   4. The user works in that client's context with Reporting Contributor rights over the entities the grant covers.
-- **Business rules:** Mechanically this is UC-16 with membership resolved through the relationship rather than through a direct membership record — the single extension point on which the whole advisor group rests. The tenant context resolves to **exactly one** organization, so no isolation exception arises (D-15). Actions taken here are attributed to the advisor user in the client's change history (UC-47), not to the client. **Amended 5 Oct 2026** (project owner, task 182, 182/144, 182/139): the Advisor Administrator is bound by no staff scope and may enter every active client, a staff member's scope defaulting to no client; the entity scope is enforced by an entity dimension of the row-security policy, bound per request.
+- **Business rules:** Mechanically this is UC-16 with membership resolved through the relationship rather than through a direct membership record — the single extension point on which the whole advisor group rests. The tenant context resolves to **exactly one** organization, so no isolation exception arises (D-15). Actions taken here are attributed to the advisor user in the client's change history (UC-47), not to the client. **Amended 5 Oct 2026** (project owner, task 182, 182/144, 182/139): the Advisor Administrator is bound by no staff scope and may enter every active client, a staff member's scope defaulting to no client; the entity scope is enforced by an entity dimension of the row-security policy, bound per request. **Amended 3 Dec 2026** (project owner, task 117; `architecture.md` §12.5.6's task-117 row (3), (5)): step 4's rights are the person's role in the firm carried into the client — the Advisor Administrator and an editor hold edit rights, a viewer view-only rights, and no one the client's Organization Administrator rights; a person reaching the client through two firms holds the higher role over the union of the grants, and a direct membership of the client wins over any relationship. The check of step 2 is made again on every request, so a relationship that closes ends a session inside the client at its next action.
 - **Related FRs:** FR-199
 - **Related UCs:** UC-16, UC-18, UC-47, UC-197
 
@@ -3507,7 +3511,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Main success scenario:**
   1. The verified user creates an organization of the monitoring type.
   2. The system grants the creating user the Monitoring Organization Administrator role over it.
-- **Business rules:** Mirrors D-1 and UC-196 — the founding user administers what they create. The organization is created against the same generic relationship model as a direct SME organization (FR-14, UC-49); what differs is the relationship type it may hold, not its schema. As for the Advisor Administrator (182/2, 182/8), the Monitoring Organization Administrator is the Organization Administrator of an organization of its own type, not a role of its own, and the organization records that type. Whether a monitoring organization may also hold reporting entities and periods of its own is not decided (`functional_requirements.md` OQ-16).
+- **Business rules:** Mirrors D-1 and UC-196 — the founding user administers what they create. The organization is created against the same generic relationship model as a direct SME organization (FR-14, UC-49); what differs is the relationship type it may hold, not its schema. As for the Advisor Administrator (182/2, 182/8), the Monitoring Organization Administrator is the Organization Administrator of an organization of its own type, not a role of its own, and the organization records that type. **It holds no reporting entities and no periods of its own**, as an advisor firm does not (`functional_requirements.md` OQ-16, closed 7 Dec 2026).
 - **Related FRs:** FR-213
 - **Related UCs:** UC-49, UC-196, UC-217, UC-218
 
@@ -3521,7 +3525,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   1. The Monitoring Organization Administrator invites a colleague into the monitoring organization, or removes one, or changes their role.
   2. The Administrator may limit the officer to **assigned clients**, choosing which clients on the roster they follow.
   3. The limit is enforced wherever the officer reads: the officer's board and combined numbers cover only their assigned clients, and the officer cannot open any other client's report (UC-230).
-- **Business rules:** Mirrors UC-197, with one difference the owner chose: **by default an officer sees all clients**, and the Administrator limits rather than opens (UC-197's default is none). The Administrator is bound by no officer scope and sees every client, as the Advisor Administrator does (182/144). The limit is enforced at the point of reading, by the server, and not by hiding entries in the interface. Which of the monitor's acts an officer holds beyond reading is not decided (`functional_requirements.md` OQ-17).
+- **Business rules:** Mirrors UC-197, with one difference the owner chose: **by default an officer sees all clients**, and the Administrator limits rather than opens (UC-197's default is none). The Administrator is bound by no officer scope and sees every client, as the Advisor Administrator does (182/144). The limit is enforced at the point of reading, by the server, and not by hiding entries in the interface. **An officer works the clients assigned to them** — reads, downloads, exports, asks for and changes report requests, reminds — while adding and ending clients and managing officers are the Administrator's (`functional_requirements.md` OQ-17, closed 7 Dec 2026).
 - **Related FRs:** FR-214
 - **Related UCs:** UC-15, UC-60, UC-197, UC-219, UC-228, UC-229, UC-230
 
@@ -3532,11 +3536,11 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Preconditions:** A monitoring organization exists.
 - **Trigger:** The monitor begins to follow a client company.
 - **Main success scenario:**
-  1. The Monitoring Organization Administrator gives the company's IDNO and a contact email.
+  1. The Monitoring Organization Administrator gives the company's easyESG organization name and an Organization Administrator's email *(amended 7 Dec 2026: the IDNO no longer identifies)*.
   2. The system creates a relationship in `pending` state.
   3. If the company is on the platform, its Organization Administrator receives the request (UC-235).
   4. If it is not, the email invites the company to register, and the request is waiting once the organization exists.
-- **Business rules:** A pending relationship confers no access of any kind; **nothing is shared until the client's Organization Administrator grants** (UC-221). Per D-17 the monitor requests and the client grants — there is no path by which a monitor attaches itself to an organization. How an IDNO identifies the client organization, whether the answer to the monitor is the same whether or not the company is on the platform (NFR-64), and what bounds the invitation email are not decided (`functional_requirements.md` OQ-15).
+- **Business rules:** A pending relationship confers no access of any kind; **nothing is shared until the client's Organization Administrator grants** (UC-221). Per D-17 the monitor requests and the client grants — there is no path by which a monitor attaches itself to an organization. **The name and the address must both match**, the name compared folded; a request matching nothing waits and binds when an organization of that name has the address as an active Organization Administrator; the advisor's one-open-relationship rule and 24-hour throttle carry over, invitations are capped per day, and the answer says whether the request reached a company or invited one (`functional_requirements.md` OQ-15, closed 7 Dec 2026).
 - **Related FRs:** FR-215
 - **Related UCs:** UC-198, UC-219, UC-221, UC-222, UC-235
 
@@ -3648,7 +3652,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   1. The Administrator changes the request's year, scope or due date, or withdraws it.
   2. The system tells the client's Organization Administrator (UC-235).
   3. On withdrawal the system removes the monitor's shared figures for that request (UC-234).
-- **Business rules:** What a change to the year or the scope does to a request the client has already answered is not decided (`functional_requirements.md` OQ-12).
+- **Business rules:** A change of the year or the scope that the named report no longer answers un-names it, ending its sharing; a change of the due date never does. The due date is a date in Chișinău (`functional_requirements.md` OQ-12, closed 7 Dec 2026).
 - **Related FRs:** FR-221
 - **Related UCs:** UC-225, UC-227, UC-234, UC-235
 
@@ -3663,7 +3667,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   2. The Administrator **names one report** of the organization as the answer.
   3. The system starts sharing that report: its figures reach the monitor's copy (UC-234), and the monitor may open it read-only (UC-230).
   4. While the monitor has access, the client's report screen says that the named organization can see the report as it is filled in.
-- **Business rules:** **One named report per request.** The monitor sees that report and no other, so a request for 2026 exposes no earlier year (D-17). The client may un-name the report, which ends the sharing for it and removes the monitor's figures (UC-234). The notice on the report screen is shown for as long as the access lasts, so no report is shared without its author knowing. Which screen the Administrator names the report on is not designed (`design_spec.md` OQ-28).
+- **Business rules:** **One named report per request.** The monitor sees that report and no other, so a request for 2026 exposes no earlier year (D-17). The client may un-name the report, which ends the sharing for it and removes the monitor's figures (UC-234). The notice on the report screen is shown for as long as the access lasts, so no report is shared without its author knowing. The named report answers the request: its fiscal year is the request's and its scope the requested one or wider (`functional_requirements.md` OQ-12, closed 7 Dec 2026). The Administrator names it on S-16 (`design_spec.md` OQ-28, closed for it 7 Dec 2026).
 - **Related FRs:** FR-222
 - **Related UCs:** UC-221, UC-225, UC-230, UC-234
 
@@ -3675,9 +3679,9 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Trigger:** The monitor reviews how its clients stand against what it asked.
 - **Main success scenario:**
   1. The Administrator, or an officer, opens the board.
-  2. The system presents, for each request: **not started**, **in progress** with its completion percentage, **filed**, or **overdue**.
+  2. The system presents, for each request: **awaiting answer**, **not started**, **in progress** with its completion percentage, **filed**, or **overdue**.
   3. The system presents the portfolio's counts of each, and every figure on it says whether it comes from a draft or from a filed report.
-- **Business rules:** Progress is measured **against the request** — its year, scope and due date — and is **live**: a draft in progress is already an answer. The board of an officer limited to assigned clients (UC-217) covers only those. The board's completion percentage and filed mark come from the progress row the shared copy holds for each named report (`architecture.md` OQ-63, closed 17 Nov 2026); what a request not yet answered shows is not decided (`functional_requirements.md` OQ-12).
+- **Business rules:** Progress is measured **against the request** — its year, scope and due date — and is **live**: a draft in progress is already an answer. The board of an officer limited to assigned clients (UC-217) covers only those. The board's completion percentage and filed mark come from the progress row the shared copy holds for each named report (`architecture.md` OQ-63, closed 17 Nov 2026); a request no report is named for reads *awaiting answer*, and one not filed past its due date in Chișinău *overdue* (`functional_requirements.md` OQ-12, closed 7 Dec 2026).
 - **Related FRs:** FR-223
 - **Related UCs:** UC-38, UC-206, UC-225, UC-233
 
@@ -3709,7 +3713,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   3. The system sets the tenant context to that single client organization, in a read-only role.
   4. The officer reads the named report as the client keeps it, drafts included.
   5. The system records the opening: which officer, of which monitor, which report, when.
-- **Business rules:** Mechanically this is UC-205 — the same resolver, membership resolved through a relationship — in a role that can read and nothing else. **Access derives from two facts, membership of the monitor and the monitor's grant, and is stored nowhere else.** The session resolves to exactly one tenant, so no isolation exception arises (D-17, D-18). The officer sees the named report and no other; how that bound is enforced inside the session is not decided (`architecture.md` OQ-62). The monitor can never edit, file or export on the client's behalf. Each opening is visible to the client's Administrator (UC-224).
+- **Business rules:** Mechanically this is UC-205 — the same resolver, membership resolved through a relationship — in a role that can read and nothing else. **Access derives from two facts, membership of the monitor and the monitor's grant, and is stored nowhere else.** The session resolves to exactly one tenant, so no isolation exception arises (D-17, D-18). The officer sees the named report and no other, a bound the database holds (`architecture.md` OQ-62, closed 8 Dec 2026; §12.5.6's task-248 row (1)), and reads the whole of it, its change trail included (`functional_requirements.md` OQ-10, closed the same day). The monitor can never edit, file or export on the client's behalf. Each opening is visible to the client's Administrator (UC-224).
 - **Related FRs:** FR-225
 - **Related UCs:** UC-16, UC-205, UC-217, UC-224, UC-231
 
@@ -3745,10 +3749,10 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Preconditions:** At least one client is late against a request (UC-228).
 - **Trigger:** The monitor wants to prompt the clients that are behind.
 - **Main success scenario:**
-  1. The Administrator selects the late clients.
-  2. The Administrator sends a reminder.
+  1. The Administrator, or an officer among their assigned clients, selects the late clients.
+  2. They send a reminder.
   3. Each selected client is told (UC-235).
-- **Business rules:** A reminder is manual and sits beside the schedule; the deadline notices (UC-170) also serve a monitor's due date (UC-235). Who receives it and what bounds how often it is sent are not decided (`functional_requirements.md` OQ-13).
+- **Business rules:** A reminder is manual and sits beside the schedule; the deadline notices (UC-170) also serve a monitor's due date (UC-235). It reaches the client's Organization Administrators and, where a report is named, the editors of its entity, at most once per request in 24 hours, with an optional note (`functional_requirements.md` OQ-13, closed 8 Dec 2026). An officer reminds only their assigned clients (OQ-17).
 - **Related FRs:** FR-228
 - **Related UCs:** UC-175, UC-228, UC-235
 
@@ -3764,7 +3768,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   3. When access is granted and a report named, the report's current figures are written.
   4. When access is revoked, the request withdrawn or the report un-named, the figures are removed.
   5. A nightly job compares the monitor's copy with the clients' own figures and reports any disagreement as an operational metric.
-- **Business rules:** **D-18.** No query spans tenants and the row-level predicate is unchanged: the monitor's board, table and totals are ordinary tenant-scoped queries on its own rows, and the copy is the consent boundary. The nightly check reports and does not repair, on task 64's pattern. Only numeric figures are copied, beside one progress row per named report — its state, completion percentage and filed date (`architecture.md` OQ-63, closed 17 Nov 2026). How soon is "within seconds" is not fixed (`non_functional_requirements.md` OQ-18).
+- **Business rules:** **D-18.** No query spans tenants and the row-level predicate is unchanged: the monitor's board, table and totals are ordinary tenant-scoped queries on its own rows, and the copy is the consent boundary. The nightly check reports and does not repair, on task 64's pattern. Only numeric figures are copied, beside one progress row per named report — its state, completion percentage and filed date (`architecture.md` OQ-63, closed 17 Nov 2026). "Within seconds" is p95 ≤ 10 s of the save's commit, NFR-111 (`non_functional_requirements.md` OQ-18, closed 8 Dec 2026).
 - **Related FRs:** FR-229
 - **Related UCs:** UC-35, UC-220, UC-223, UC-226, UC-227, UC-229
 
@@ -3778,9 +3782,44 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
   1. The system notifies the client's Organization Administrator of an access request, of a report request, and of any change or withdrawal of one.
   2. The system notifies the monitoring organization of an outcome — granted, declined, revoked, ended, expired — of the naming of a report, and of its filing.
   3. As a request's due date approaches, the existing deadline notices (UC-170) serve the monitor's due date.
-- **Business rules:** Runs on the common notification mechanism (UC-172, UC-173), like every producer. That a person may not opt out of being told that an outside organization asked to read their company's drafts is the reasoning UC-211 records, and is carried over here; the classification and the shape of the category, and how a request's due date reaches the deadline notice, are not decided (`functional_requirements.md` OQ-13).
+- **Business rules:** Runs on the common notification mechanism (UC-172, UC-173), like every producer. That a person may not opt out of being told that an outside organization asked to read their company's drafts is the reasoning UC-211 records, and is carried over here: the notices are one mandatory category, the monitor told through its Administrators and the officers assigned the client, and the daily deadline sweep reads a request's due date (`functional_requirements.md` OQ-13, closed 8 Dec 2026).
 - **Related FRs:** FR-228
 - **Related UCs:** UC-168, UC-170, UC-172, UC-173, UC-211
+
+### UC-236 — Curate what the help centre's readers searched for
+
+**Added 3 Dec 2026** (project owner, at Stage 4's close) for A-23, built by task 232.
+
+- **Primary actor:** PA
+- **Module:** Content & localization
+- **Stakeholders and interests:** Content team — wants to see where the library fails its readers; member — wants the searches others found worth making offered to them; reader — wants nothing they typed to name them.
+- **Preconditions:** An elevated session holding the content permissions. Readers have searched the help centre (UC-180).
+- **Trigger:** A routine review of the library, or a run of questions to support that the library should have answered.
+- **Main success scenario:**
+  1. The Administrator reads, for one language and the last thirty days, the searches made most often and the searches nothing answered, each with how often and when last.
+  2. The Administrator chooses a search to offer members beneath S-32's search, under a label of their own, up to five a language, or removes one chosen earlier.
+  3. Each choice and each removal is recorded in the system audit log.
+- **Business rules:** A search is recorded with nothing naming its reader, its words folded so that one question asked two ways counts once, and purged after twelve months (`architecture.md` §12.5.6's task-232 row). The words a reader types are content, not analytics about a person: no row links them to a reader, the purge bounds how long they stay, and the privacy notice 1.1 covers them — so NFR-30 is met as the row is written (project owner, 3 Dec 2026, at Stage 4's close; the task-232 row's addendum). Reading the lists is the content team's; choosing what members are offered needs the permission to publish.
+- **Related FRs:** FR-61, FR-81
+- **Related UCs:** UC-71, UC-72, UC-180
+
+### UC-237 — Publish the platform's status
+
+**Added 3 Dec 2026** (project owner, at Stage 4's close) for A-24, built by task 233.
+
+- **Primary actor:** PA
+- **Module:** Support & audit
+- **Stakeholders and interests:** Member — wants to know a slow export is the platform's fault and when it will pass, before writing to support; support — wants fewer requests about a known incident.
+- **Preconditions:** An elevated session holding the permission to publish the platform's status.
+- **Trigger:** An incident begins or ends, or maintenance is planned.
+- **Main success scenario:**
+  1. The Administrator reads the status in force: its state, its message in each language and any planned window.
+  2. The Administrator chooses a state — working normally, slower than usual, or unavailable — adds a message if one helps, Romanian first, and at most one maintenance window in Chișinău time.
+  3. The Administrator publishes it against the revision they read; it reaches S-32 within the store's poll, and the publication is recorded in the system audit log.
+- **Alternate flows:** 3a. Another publication has landed since the read: the publication is refused and the Administrator reads again. 3b. The publication changes nothing: it is refused.
+- **Business rules:** The status is configuration, published without a release (FR-74), read whole or not at all, and shown to a signed-in member alone (`architecture.md` §12.5.6's task-233 row). A message in English or Russian with no Romanian one is refused; a window already over is refused.
+- **Related FRs:** FR-74, FR-81
+- **Related UCs:** UC-180, UC-182
 
 ---
 
@@ -3917,13 +3956,13 @@ There is no per-notification ownership or assignment model and no escalation cha
 | CA | Common Access | UC-01 … UC-16, UC-165 … UC-168, UC-193 … UC-195 | 23 |
 | RC | Reporting Contributor | UC-17 … UC-48, UC-183 … UC-192, UC-215 | 43 |
 | OA | Organization Administrator | UC-49 … UC-67, UC-96 … UC-108, UC-110 … UC-122, UC-132, UC-153, UC-157, UC-175, UC-201 … UC-204, UC-213, UC-221 … UC-224, UC-227 | 59 |
-| PA | Platform Administrator | UC-68 … UC-88, UC-176, UC-212, UC-214 | 24 |
+| PA | Platform Administrator | UC-68 … UC-88, UC-176, UC-212, UC-214, UC-236, UC-237 | 26 |
 | BO | Billing Operator | UC-89 … UC-95, UC-130, UC-133 … UC-135, UC-137, UC-139, UC-140, UC-144 … UC-146, UC-154 … UC-156, UC-158 … UC-164, UC-208 | 28 |
 | SYS | System (scheduled/event-driven) | UC-109, UC-123 … UC-129, UC-131, UC-136, UC-138, UC-141 … UC-143, UC-147 … UC-152, UC-169 … UC-174, UC-210, UC-211, UC-234, UC-235 | 30 |
 | VI | Visitor | UC-177 … UC-182 | 6 |
 | AD | Advisor Administrator | UC-196 … UC-200, UC-205 … UC-207, UC-209 | 9 |
 | MO | Monitoring Organization Administrator | UC-216 … UC-220, UC-225, UC-226, UC-228 … UC-233 | 13 |
-| | | **Total** | **235** |
+| | | **Total** | **237** |
 
 The counts above are reconciled against section 3's count line, which is authoritative.
 
@@ -3935,7 +3974,7 @@ The per-use-case FR links are held in the register in section 3 and repeated in 
 
 Coverage observations from that inversion:
 
-- Every use case UC-01 … UC-235 maps to at least one MVP functional requirement. In the public tier, UC-177, UC-178 and UC-179 map to FR-204, FR-205 and FR-206 (5 Oct 2026, project owner, task 182), UC-180 and UC-181 map to FR-61, and UC-182 maps to FR-212 (30 Oct 2026, task 77.1; `functional_requirements.md` G-9, closed).
+- Every use case UC-01 … UC-237 maps to at least one MVP functional requirement. UC-236 and UC-237 map to the requirements their acts fall under — FR-61's published content and FR-74's change without a redeploy, and FR-81's system audit log, which records each — and their behaviour has no requirement block of its own: its decisions are `architecture.md` §12.5.6's task-232 and task-233 rows (Stage 4's close review, recorded rather than closed). In the public tier, UC-177, UC-178 and UC-179 map to FR-204, FR-205 and FR-206 (5 Oct 2026, project owner, task 182), UC-180 and UC-181 map to FR-61, and UC-182 maps to FR-212 (30 Oct 2026, task 77.1; `functional_requirements.md` G-9, closed).
 - Seven functional requirements have no source use case because they are cross-cutting obligations no single use case owns: **FR-153** (documented API surface), **FR-154** (compliance core free of plan/price/tenant dependency, testable by disabling billing and re-running UC-17 … UC-48), **FR-155** (VSME-mirroring internal schema), **FR-156** (third-party components behind internal interfaces), **FR-157** (one channel-agnostic notification mechanism), **FR-158** (server-side RBAC on every request), **FR-159** (attribution of every state-changing action). **FR-172** (asynchronous notification dispatch) is likewise architectural.
 - One-to-many and many-to-one relationships are normal and are not forced into alignment: FR-24 serves UC-18 and UC-19 … UC-29; UC-116 is served by FR-114, FR-115 and FR-116.
 
@@ -3981,7 +4020,7 @@ Legacy forward-looking entries UC-17 … UC-24 of that document are not carried 
 | OQ-6 | **Closed 18 Aug 2026 — no change, deliberately.** UC-48 stays under Traceability and UC-108/UC-109 stay in one module. | This consolidation | Modules are a reading aid with no system, permission or build meaning, and regrouping would break every citation that locates a use case by module. |
 | OQ-7 | The MIA per-transaction ceiling (~5,000 MDL) and the commission-free monthly threshold (10,000 MDL) are National Bank parameters that move. UC-120 reads the limit from configuration, but the source does not name who owns the value or on what cadence it is reviewed. | D-8, 6.2 | Open — an operational ownership question, not a design gap. |
 | OQ-8 | Free plan seat cap and Standard plan quota values are described qualitatively ("a capped number of users", "higher user and export quotas") but no numbers are fixed anywhere in the source set. Also logged in `problem_overview.md` OQ-8. | D-12, UC-60, UC-90 | Open — a commercial decision to be recorded against UC-90 when taken. **Not closed by task 142 (13 Sep 2026):** its interim seat ceiling of 10 is an operational bound in the configuration store until the entitlement service exists (`architecture.md` §12.5.6), and it states no Free plan cap. |
-| OQ-9 | **The monitoring domain's open points** — the read-only role's reach and officers' acts, the default-column assumption (closed as an assumption), a request's states before it is answered, the notice and reminder details, how an IDNO identifies a client, and whether a monitor may hold reports of its own — are registered in `functional_requirements.md` OQ-10 … OQ-17; the copy's lag in `non_functional_requirements.md` OQ-18; the named-report bound in `architecture.md` OQ-62 (the board's source, OQ-63, is closed); the screens and the privacy-notice decision in `design_spec.md` OQ-28, OQ-29. | UC-216 … UC-235 | Open as each row says. |
+| OQ-9 | **The monitoring domain's open points** — the read-only role's reach and officers' acts, the default-column assumption (closed as an assumption), a request's states before it is answered, the notice and reminder details, how adding a client identifies it, and whether a monitor may hold reports of its own — are registered in `functional_requirements.md` OQ-10 … OQ-17 (OQ-15, OQ-16 and OQ-17 closed 7 Dec 2026, task 245; OQ-10 closed 8 Dec 2026, task 248); the copy's lag in `non_functional_requirements.md` OQ-18; the named-report bound in `architecture.md` OQ-62, closed 8 Dec 2026 (the board's source, OQ-63, is closed too); the screens and the privacy-notice decision in `design_spec.md` OQ-28, OQ-29. | UC-216 … UC-235 | Open as each row says. |
 
 ---
 

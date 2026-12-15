@@ -1,5 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Client } from 'pg';
+import { PASS, pass } from '../../runs-alone';
 
 /**
  * Database access for the browser e2e, mirroring the api e2e's arrangement exactly:
@@ -120,6 +121,15 @@ export async function supportRequestsFrom(email: string): Promise<
     readonly topic: string;
     readonly reply_locale: string;
     readonly question: string;
+    /** What travels with it (task 236): the report's facts as sent, the role, the interface's language and the browser. */
+    readonly report_entity_name: string | null;
+    readonly report_fiscal_year: number | null;
+    readonly taxonomy_version: string | null;
+    readonly factor_set: string | null;
+    readonly module_key: string | null;
+    readonly member_role: string | null;
+    readonly interface_locale: string;
+    readonly browser: string | null;
   }[]
 > {
   const client = new Client(asOwner());
@@ -132,8 +142,17 @@ export async function supportRequestsFrom(email: string): Promise<
       topic: string;
       reply_locale: string;
       question: string;
+      report_entity_name: string | null;
+      report_fiscal_year: number | null;
+      taxonomy_version: string | null;
+      factor_set: string | null;
+      module_key: string | null;
+      member_role: string | null;
+      interface_locale: string;
+      browser: string | null;
     }>(
-      `SELECT reference, sender_name, organization_name, topic, reply_locale, question
+      `SELECT reference, sender_name, organization_name, topic, reply_locale, question, report_entity_name,
+              report_fiscal_year, taxonomy_version, factor_set, module_key, member_role, interface_locale, browser
          FROM identity.support_request WHERE sender_email = $1 ORDER BY sent_at`,
       [email],
     );
@@ -143,14 +162,183 @@ export async function supportRequestsFrom(email: string): Promise<
   }
 }
 
+/**
+ * Each article's readings over *Asked most this month*'s thirty days — today in Chișinău and the 29 before it (task 230;
+ * §12.5.6's task-230 row (3)) — as the api sums them. Read as the owner, as the suite reads every table it checks.
+ */
+export async function helpReadingCounts(): Promise<Map<string, number>> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ article_key: string; readings: string }>(
+      `SELECT article_key, sum(readings)::text AS readings FROM config.help_reading
+        WHERE day >= (now() AT TIME ZONE 'Europe/Chisinau')::date - 29
+        GROUP BY article_key`,
+    );
+    return new Map(rows.map((row) => [row.article_key, Number(row.readings)]));
+  } finally {
+    await client.end();
+  }
+}
+
+/** S-32's searches whose words end with a run's mark, as recorded (task 232) — oldest first, read as the owner. */
+export async function helpSearchesEndingWith(mark: string): Promise<
+  { readonly kind: string; readonly words: string; readonly locale: string; readonly matched: number | null }[]
+> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ kind: string; words: string; locale: string; matched: number | null }>(
+      `SELECT kind, words, locale, matched FROM config.help_search WHERE words LIKE '%' || $1 ORDER BY searched_at, id`,
+      [mark],
+    );
+    return rows;
+  } finally {
+    await client.end();
+  }
+}
+
+/** One of S-32's *Others searched for* as the table holds it (task 232). */
+export interface HelpSearchChipRow {
+  readonly id: string;
+  readonly locale: string;
+  readonly words: string;
+  readonly label: string;
+  readonly chosen_at: Date;
+}
+
+/**
+ * Puts a language's chips to exactly these, as the owner, and answers the ones it replaced — so a journey starts where it
+ * means to and puts back what another run or an operator chose (task 232).
+ */
+export async function replaceHelpSearchChips(
+  locale: string,
+  chips: readonly Omit<HelpSearchChipRow, 'id' | 'chosen_at'>[] | readonly HelpSearchChipRow[],
+): Promise<HelpSearchChipRow[]> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<HelpSearchChipRow>(
+      `DELETE FROM config.help_search_chip WHERE locale = $1 RETURNING id, locale, words, label, chosen_at`,
+      [locale],
+    );
+    for (const [order, chip] of chips.entries()) {
+      await client.query(
+        `INSERT INTO config.help_search_chip (locale, words, label, chosen_at) VALUES ($1, $2, $3, $4)`,
+        [chip.locale, chip.words, chip.label, 'chosen_at' in chip ? chip.chosen_at : new Date(Date.now() + order)],
+      );
+    }
+    return rows;
+  } finally {
+    await client.end();
+  }
+}
+
+/** Deletes S-32's searches whose words end with a run's mark (task 232). */
+export async function cleanupHelpSearches(mark: string): Promise<void> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    await client.query(`DELETE FROM config.help_search WHERE words LIKE '%' || $1`, [mark]);
+  } finally {
+    await client.end();
+  }
+}
+
+/** This month's votes on an article — the row S-33's *Did this answer your question?* adds to (task 231) — or `null`. */
+export type HelpVoteRow = { readonly yes: number; readonly no: number } | null;
+
+const THIS_VOTE_MONTH = `date_trunc('month', now() AT TIME ZONE 'Europe/Chisinau')::date`;
+
+/** Reads this month's votes on an article as the owner, as the suite reads every table it checks (task 231). */
+export async function helpVoteRow(key: string): Promise<HelpVoteRow> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ yes: string; no: string }>(
+      `SELECT yes::text, no::text FROM config.help_vote WHERE article_key = $1 AND month = ${THIS_VOTE_MONTH}`,
+      [key],
+    );
+    return rows.length === 0 ? null : { yes: Number(rows[0].yes), no: Number(rows[0].no) };
+  } finally {
+    await client.end();
+  }
+}
+
+/** Puts this month's votes on an article to a row — or none — as the owner, so a journey starts and ends where it means to. */
+export async function setHelpVoteRow(key: string, row: HelpVoteRow): Promise<void> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    await client.query(`DELETE FROM config.help_vote WHERE article_key = $1 AND month = ${THIS_VOTE_MONTH}`, [key]);
+    if (row !== null) {
+      await client.query(
+        `INSERT INTO config.help_vote (article_key, month, yes, no) VALUES ($1, ${THIS_VOTE_MONTH}, $2, $3)`,
+        [key, row.yes, row.no],
+      );
+    }
+  } finally {
+    await client.end();
+  }
+}
+
 /** Every support request a run sent or recorded, by its sender's prefix, and the mail each queued (task 77). */
-export async function cleanupSupportRequests(prefix: string): Promise<void> {
+/**
+ * The files recorded with the requests sent from `email` (task 237), in the order each request carried them — the name,
+ * the kind its bytes were read as, the size and the scan's verdict.
+ */
+export async function supportAttachmentsFrom(
+  email: string,
+): Promise<{ readonly file_name: string; readonly kind: string; readonly byte_size: number; readonly verdict: string }[]> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const { rows } = await client.query<{ file_name: string; kind: string; byte_size: number; verdict: string }>(
+      `SELECT a.file_name, a.kind, a.byte_size::int AS byte_size, a.verdict
+         FROM identity.support_attachment a JOIN identity.support_request r ON r.id = a.request_id
+        WHERE r.sender_email = $1 ORDER BY r.sent_at, a.position`,
+      [email],
+    );
+    return rows;
+  } finally {
+    await client.end();
+  }
+}
+
+/**
+ * Marks a sender's requests as an operator's mark on A-22 does (task 239) — the status, when it changed, and the first
+ * answer, which the database keeps as it was first written. A-22's own suite drives the mark through the console; this
+ * is S-34's side of it, which reads what the mark left.
+ */
+export async function markSupportRequestsFrom(input: {
+  readonly email: string;
+  readonly status: 'open' | 'answered' | 'closed';
+}): Promise<void> {
   const client = new Client(asOwner());
   await client.connect();
   try {
     await client.query(
+      `UPDATE identity.support_request
+          SET status = $2, status_changed_at = now(),
+              first_answered_at = coalesce(first_answered_at, CASE WHEN $2 = 'answered' THEN now() END)
+        WHERE sender_email = $1`,
+      [input.email, input.status],
+    );
+  } finally {
+    await client.end();
+  }
+}
+
+export async function cleanupSupportRequests(prefix: string): Promise<void> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    // A request with files queues their scan instead of its mails (task 237), under a key of its own.
+    await client.query(
       `DELETE FROM audit.outbox_event
-        WHERE idempotency_key IN (SELECT 'support-request/' || id FROM identity.support_request WHERE sender_email LIKE $1)`,
+        WHERE idempotency_key IN (
+          SELECT key || id FROM identity.support_request, unnest(ARRAY['support-request/', 'support-attachments/']) AS key
+           WHERE sender_email LIKE $1)`,
       [`${prefix}%`],
     );
     await client.query(`DELETE FROM identity.support_request WHERE sender_email LIKE $1`, [`${prefix}%`]);
@@ -239,6 +427,36 @@ export async function addMember(input: {
       [input.email, input.organizationId, input.role],
     );
     if (added.rowCount !== 1) throw new Error(`addMember matched ${added.rowCount} accounts`);
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    await client.end();
+  }
+}
+
+/**
+ * Changes what a member may do in one organization, as S-16's role change does (task 197) — for a journey whose member
+ * has no session to change it from. Bound to the organization, for `addMember`'s reason, and refused when it matched
+ * nobody for the same one.
+ */
+export async function setMembershipRole(input: {
+  readonly email: string;
+  readonly organizationId: string;
+  readonly role: 'editor' | 'viewer' | 'organization_administrator';
+}): Promise<void> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`SELECT set_config('app.current_org', $1, true)`, [input.organizationId]);
+    const changed = await client.query(
+      `UPDATE identity.membership m SET role = $3 FROM identity.account a
+        WHERE m.account_id = a.id AND lower(a.email) = lower($1) AND m.organization_id = $2 AND m.status = 'active'`,
+      [input.email, input.organizationId, input.role],
+    );
+    if (changed.rowCount !== 1) throw new Error(`setMembershipRole matched ${changed.rowCount} memberships`);
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');
@@ -463,10 +681,26 @@ export async function cleanupOrganizations(organizationIds: readonly string[]): 
       // retains a run's inputs permanently — so a report a run rests on cannot cascade away. The run tables carry no
       // `DELETE` policy either, so under forced row security even the owner's delete matches nothing and says nothing;
       // `FORCE` is lifted inside this transaction alone, as `apps/api/test/calculator.e2e-spec.ts` lifts it.
-      for (const table of ['core.calc_input', 'core.calc_result', 'core.calc_run']) {
-        await client.query(`ALTER TABLE ${table} NO FORCE ROW LEVEL SECURITY`);
-        await client.query(`DELETE FROM ${table} WHERE organization_id = $1`, [organizationId]);
-        await client.query(`ALTER TABLE ${table} FORCE ROW LEVEL SECURITY`);
+      // **And only for an organization that has a run** (task 268): the lift is DDL, the table's strongest lock, which
+      // deadlocked a write in the other worker when the suite first ran two at a time. The tenant read policy lets the
+      // bound owner see its own runs; an input or a result belongs to a run, so none means nothing to delete. In the
+      // together pass a spec with runs is refused here, named, rather than left to deadlock (`e2e/runs-alone.ts`).
+      const runs = await client.query<{ any: boolean }>(
+        `SELECT EXISTS (SELECT 1 FROM core.calc_run WHERE organization_id = $1) AS any`,
+        [organizationId],
+      );
+      if (runs.rows[0]?.any === true) {
+        if (pass() === PASS.TOGETHER) {
+          throw new Error(
+            `Organization ${organizationId} has calculator runs, and deleting them lifts FORCE on the calculator's ` +
+              'tables: name the spec in e2e/runs-alone.ts so it runs in the alone pass.',
+          );
+        }
+        for (const table of ['core.calc_input', 'core.calc_result', 'core.calc_run']) {
+          await client.query(`ALTER TABLE ${table} NO FORCE ROW LEVEL SECURITY`);
+          await client.query(`DELETE FROM ${table} WHERE organization_id = $1`, [organizationId]);
+          await client.query(`ALTER TABLE ${table} FORCE ROW LEVEL SECURITY`);
+        }
       }
       await client.query(`DELETE FROM core.organization WHERE id = $1`, [organizationId]);
       await client.query('COMMIT');
@@ -520,7 +754,21 @@ export interface SeedReportInput {
    * only a report whose scope asks its module. Omitted means Basic.
    */
   readonly comprehensive?: boolean;
+  /**
+   * The two pins the period and its report carry (task 263) — A-04's migration runs move a report off an older version,
+   * which a fixture written on the newer one can never be. Omitted means `2026-05-01` with template `1.3.0`, every caller
+   * before it.
+   */
+  readonly pins?: ReportPins;
 }
+
+/** A taxonomy version and the EFRAG template release registered for it, as a period and its report pin them. */
+export interface ReportPins {
+  readonly taxonomyVersion: string;
+  readonly templateVersion: string;
+}
+
+const NEWEST_PINS: ReportPins = { taxonomyVersion: '2026-05-01', templateVersion: '1.3.0' };
 
 /**
  * S-06's fixture (task 32.2.2): the report id, as every caller before this task expected.
@@ -552,6 +800,7 @@ async function seedFiling(input: {
   readonly dueDate?: string;
   readonly archived?: boolean;
   readonly comprehensive?: boolean;
+  readonly pins?: ReportPins;
   readonly withReport: boolean;
 }): Promise<{
   readonly entityId: string;
@@ -566,6 +815,7 @@ async function seedFiling(input: {
     dueDate,
     archived = false,
     comprehensive = false,
+    pins = NEWEST_PINS,
     withReport,
   } = input;
   const client = new Client(asOwner());
@@ -618,7 +868,7 @@ async function seedFiling(input: {
           template_version, taxonomy_version, entity_snapshot_id)
        VALUES ($1, $2, $3, $4, $5, 'Europe/Chisinau', $6, 'Europe/Chisinau',
                $7, CASE WHEN $7::date IS NULL THEN NULL ELSE 'Europe/Chisinau' END,
-               '1.3.0', '2026-05-01', $8)`,
+               $9, $10, $8)`,
       [
         periodId,
         organizationId,
@@ -628,6 +878,8 @@ async function seedFiling(input: {
         `${fiscalYear}-12-31`,
         dueDate ?? null,
         snapshotId,
+        pins.templateVersion,
+        pins.taxonomyVersion,
       ],
     );
     if (withReport) {
@@ -635,8 +887,15 @@ async function seedFiling(input: {
       await client.query(
         `INSERT INTO core.report
            (id, organization_id, reporting_period_id, scope, status, template_version, taxonomy_version)
-         VALUES ($1, $2, $3, $4, 'open', '1.3.0', '2026-05-01')`,
-        [reportId, organizationId, periodId, comprehensive ? 'basic_and_comprehensive' : 'basic'],
+         VALUES ($1, $2, $3, $4, 'open', $5, $6)`,
+        [
+          reportId,
+          organizationId,
+          periodId,
+          comprehensive ? 'basic_and_comprehensive' : 'basic',
+          pins.templateVersion,
+          pins.taxonomyVersion,
+        ],
       );
     }
     await client.query('COMMIT');
@@ -963,6 +1222,25 @@ export async function endSessionsOf(input: { readonly email: string }): Promise<
   }
 }
 
+/** How many refresh tokens an account's live sessions hold unspent — one per session, whatever crossed (task 281). */
+export async function unspentRefreshTokensOf(input: { readonly email: string }): Promise<number> {
+  const client = new Client(asOwner());
+  await client.connect();
+  try {
+    const result = await client.query<{ unspent: number }>(
+      `SELECT count(*)::int AS unspent
+         FROM identity.refresh_token t
+         JOIN identity.session s ON s.id = t.session_id
+         JOIN identity.account a ON a.id = s.account_id
+        WHERE lower(a.email) = lower($1) AND s.revoked_at IS NULL AND t.consumed_at IS NULL`,
+      [input.email],
+    );
+    return result.rows[0]?.unspent ?? 0;
+  } finally {
+    await client.end();
+  }
+}
+
 /**
  * Notices in a member's centre, written the way the worker's dispatch writes them (task 50.2.1): each a delivered
  * notice with one in-app delivery to the account, reaching it `minutesAgo` minutes ago, and read already where
@@ -1053,10 +1331,16 @@ export async function seedNotices(input: {
 /**
  * Removes the notices seeded for these organizations (task 50.2.1).
  *
- * **`FORCE` is lifted for the one transaction that deletes**, the api e2e's `deleteNotificationsOf` shape: neither
- * table has a `DELETE` policy or a parent to cascade from, so a plain `DELETE` as the owner removes nothing and says
- * so quietly (`apps/api/CLAUDE.md`). It must run before `cleanupOrganizations` or after — the rows reference the
- * organization by id alone, which is why deleting the organization leaves them behind.
+ * **`FORCE` is lifted for the one transaction that deletes**, the api e2e's `deleteNotificationsOf` shape: the owner
+ * meets no `DELETE` policy on a notice, so a plain `DELETE` removes nothing and says so quietly (`apps/api/CLAUDE.md`).
+ * It must run before `cleanupOrganizations` or after — the rows reference the organization by id alone, which is why
+ * deleting the organization leaves them behind.
+ *
+ * **On the notices alone, never on `notification.delivery` too**: the deliveries go by the cascade from their notice.
+ * Each lift takes its table's strongest lock, and the worker this suite runs reads a notice and then its deliveries in
+ * one transaction, where the centre's read takes them the other way round — so a cleanup holding one table and waiting
+ * for the other deadlocks with one of the two, in either order. The cascade's own lock on the deliveries waits for no
+ * reader.
  */
 export async function cleanupNotifications(organizationIds: readonly string[]): Promise<void> {
   if (organizationIds.length === 0) return;
@@ -1064,18 +1348,13 @@ export async function cleanupNotifications(organizationIds: readonly string[]): 
   await client.connect();
   try {
     await client.query('BEGIN');
-    for (const table of ['notification.delivery', 'notification.notification']) {
-      await client.query(`ALTER TABLE ${table} NO FORCE ROW LEVEL SECURITY`);
-    }
-    await client.query(`DELETE FROM notification.delivery WHERE organization_id = ANY($1::uuid[])`, [organizationIds]);
+    await client.query(`ALTER TABLE notification.notification NO FORCE ROW LEVEL SECURITY`);
     await client.query(`DELETE FROM notification.notification WHERE organization_id = ANY($1::uuid[])`, [
       organizationIds,
     ]);
     // A raised notice's outbox row names users, not an address, so `cleanupAccounts` cannot find it (task 50.3).
     await client.query(`DELETE FROM audit.outbox_event WHERE organization_id = ANY($1::uuid[])`, [organizationIds]);
-    for (const table of ['notification.delivery', 'notification.notification']) {
-      await client.query(`ALTER TABLE ${table} FORCE ROW LEVEL SECURITY`);
-    }
+    await client.query(`ALTER TABLE notification.notification FORCE ROW LEVEL SECURITY`);
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');

@@ -1,4 +1,4 @@
-/* S-34's card, its form and the facts a signed-in reader is shown (tasks 77, 227; artboard 04) — read by the section,
+/* S-34's card, its form, the facts that travel and *While you write* (tasks 77, 227, 236; artboard 04) — read by the section,
    the form, the topic's choices and the facts, so in `shared/` on the admission test; values through the token
    cascade (OQ-10). */
 
@@ -215,4 +215,176 @@
   margin: 0;
   font: 400 13.5px/20px var(--font-text);
   color: var(--text-muted);
+}
+
+/* The question with *While you write* beside it (task 236; artboard 04), beneath it on a narrow frame. */
+.questionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.question {
+  flex: 1 1 24rem;
+  min-inline-size: 0;
+}
+
+.while {
+  display: flex;
+  flex: 0 1 18rem;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
+}
+
+.whileList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.whileList > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.whileLink {
+  font: 500 14px/20px var(--font-text);
+  color: var(--accent);
+}
+
+.whileMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font: 400 12.5px/18px var(--font-text);
+  color: var(--text-muted);
+}
+
+.footActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* *Attach a file* (task 237; artboard 04): the hint and the action on one row, each held file a row on the sunken
+   ground beneath, its size and *remove* in mono. */
+.attach {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+
+.attachRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+}
+
+/* Never seen and never focused: the action opens it. */
+.attachInput {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.attachList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachFile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
+}
+
+.attachName {
+  min-inline-size: 0;
+  font: 400 13.5px/20px var(--font-text);
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.attachMeta {
+  font: 400 12px/18px var(--font-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.attachRemove {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.attachRemove:focus-visible {
+  border-radius: var(--radius-1);
+  box-shadow: 0 0 0 2px var(--border-focus), 0 0 0 4px var(--border-focus-halo);
+  outline: none;
+}
+
+.sentFiles {
+  margin: var(--space-3) 0 0;
+}
+
+/* The median reply time leading *When you will hear back* (task 239; artboard 04): the figure set as the artboards set a
+   time, its label beside it on the same baseline. */
+.median {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.medianValue {
+  font: 400 26px/32px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-default);
+}
+
+/* *Your earlier requests* (task 239; artboard 04): each request a row — its first line, then its status and when it
+   changed. */
+.earlierRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-6);
+}
+
+.earlierStanding {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }

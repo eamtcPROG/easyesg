@@ -1,6 +1,7 @@
-import type { Validation } from '@easyesg/contracts';
+import type { AccountMembership, Validation } from '@easyesg/contracts';
 import { CALLOUT_INTENT, Callout, CompletenessMeter, ValidationPanel } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
+import { mayWrite } from '@/lib/membership';
 import { failureNotice } from '@/lib/notice';
 import { CHECK_STAGE } from '../../../tools/check-state';
 import type { PanelFilter, PanelFindings } from '../../../tools/panel-findings';
@@ -33,7 +34,7 @@ export function PanelBody({
   filter,
   onFilterChange,
   check,
-  mayRun,
+  membership,
 }: {
   /** The last run as the read answered it, or `null` where the read failed. */
   readonly validation: Validation | null;
@@ -42,8 +43,8 @@ export function PanelBody({
   readonly filter: PanelFilter;
   readonly onFilterChange: (filter: PanelFilter) => void;
   readonly check: CheckReport;
-  /** An editor or the OA (182/22); a view-only member reads the panel without the control. */
-  readonly mayRun: boolean;
+  /** An editor or the OA runs a check (182/22); a view-only member reads the panel without the control. */
+  readonly membership: AccountMembership | null;
 }) {
   const t = useTranslations(PANEL_MESSAGES);
   const format = useFormatter();
@@ -68,7 +69,7 @@ export function PanelBody({
       title={t('title')}
       checked={checked}
       busy={check.busy}
-      action={mayRun ? <CheckReportButton busy={check.busy || waiting} onPress={check.press} /> : undefined}
+      action={mayWrite(membership) ? <CheckReportButton busy={check.busy || waiting} onPress={check.press} /> : undefined}
       meter={
         rollUp === null ? undefined : (
           <CompletenessMeter
@@ -100,7 +101,7 @@ export function PanelBody({
       {validation === null ? (
         <PanelUnreadable />
       ) : run === null ? (
-        <PanelUnchecked mayRun={mayRun} />
+        <PanelUnchecked membership={membership} />
       ) : findings.counts.all === 0 ? (
         <PanelClear />
       ) : findings.groups.length === 0 ? (

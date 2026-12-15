@@ -1,16 +1,17 @@
 import type { ContentItem } from '@easyesg/contracts';
 import { DataTable, EmptyState } from '@easyesg/ui';
+import { memo } from 'react';
 import { useTranslations } from 'use-intl';
+import { itemAddress } from '../../../tools/content-console-search';
 import { useContentColumns } from './content-columns';
-
-/** Hoisted, so the table receives the same function every render. */
-const rowKey = (item: ContentItem): string => `${item.kind}/${item.key}`;
 
 /**
  * A-03's items (task 67.5) — every help topic, article and plan copy the store holds, published or drafted, read whole
  * with nothing to page. The count beneath says the table is all there is (task 170).
+ *
+ * **Memoized** (task 278.4): an item opened over it redraws no row.
  */
-export function ContentList({
+export const ContentList = memo(function ContentList({
   items,
   onOpen,
 }: {
@@ -27,8 +28,8 @@ export function ContentList({
     );
   return (
     <div className="flex min-w-0 flex-col gap-[var(--space-2)]">
-      <DataTable caption={t('caption')} columns={columns} rows={items} rowKey={rowKey} />
+      <DataTable caption={t('caption')} columns={columns} rows={items} rowKey={itemAddress} />
       <p className="t-caption text-[var(--text-muted)]">{t('count', { count: items.length })}</p>
     </div>
   );
-}
+});

@@ -8,8 +8,10 @@ import { formats } from '@/i18n/formats';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { inviteMemberAction } from '../../../actions/actions';
 import { DEFAULT_ACCESS_VIEW, type AccessPage } from '../../../tools/access';
-import { seatRegion } from '../../../tools/seats';
-import { AccessNotice } from '../../board/regions/access-notice';
+import { FIRM_ARM } from '../../../tools/firm-staff';
+import { usageRegion } from '@/lib/usage-region';
+import { AccessNotice } from '../../shared/access-notice';
+import { NOTICE_REGION } from '../../../tools/access-state';
 import { AccessProvider } from '../../shared/access-context';
 import { InviteMember } from './invite-member';
 
@@ -65,15 +67,15 @@ const emptyPage: AccessPage = {
   administrators: 1,
 };
 
-const screenWith = (seats: { allowance: number | null; used: number }) => (
+const screenWith = (seats: { allowance?: number; used: number }) => (
   <NextIntlClientProvider
     locale="ro"
     formats={formats}
     timeZone="Europe/Chisinau"
     messages={{ organization: ro.organization, identity: ro.identity, forms: ro.forms, chrome: ro.chrome }}
   >
-    <AccessProvider page={emptyPage} view={DEFAULT_ACCESS_VIEW} seats={seatRegion(seats)} selfAccountId={null}>
-      <AccessNotice />
+    <AccessProvider page={emptyPage} view={DEFAULT_ACCESS_VIEW} seats={usageRegion(seats)} firm={{ arm: FIRM_ARM.NOT_FIRM }} selfAccountId={null}>
+      <AccessNotice region={NOTICE_REGION.LIST} />
       <InviteMember />
     </AccessProvider>
   </NextIntlClientProvider>
@@ -131,13 +133,13 @@ describe('InviteMember — the seat region’s arms (task 142)', () => {
     expect(dialogue()).toBeInTheDocument();
   });
 
-  /** Fail closed, drawn: the API refuses invitations while the ceiling is unreadable, so none is offered. */
-  it('says invitations are paused, rather than offering a form, when the ceiling cannot be read', () => {
-    render(screenWith({ allowance: null, used: 4 }));
+  /** Task 54.2: a plan setting no ceiling offers the form, however many seats are held. */
+  it('offers the form where the plan sets no ceiling', () => {
+    render(screenWith({ used: 40 }));
 
-    expect(emailField()).toBeNull();
-    expect(screen.getByText('Invitațiile sunt oprite deocamdată')).toBeInTheDocument();
+    expect(emailField()).toBeInTheDocument();
   });
+
 });
 
 describe('InviteMember — the dialogue (28 Sep 2026)', () => {

@@ -30,6 +30,7 @@
     },
     "organizationSwitcher": {
       "label": "Organizația activă",
+      "throughFirm": "Prin {firms}",
       "create": "Creați o altă organizație",
       "unsent": "{count, plural, one {Un răspuns nu a fost încă trimis; va fi trimis înainte de schimbare.} few {# răspunsuri nu au fost încă trimise; vor fi trimise înainte de schimbare.} other {# de răspunsuri nu au fost încă trimise; vor fi trimise înainte de schimbare.}}",
       "confirm": {
@@ -61,6 +62,11 @@
       "home": "Acasă",
       "reports": "Rapoarte",
       "entities": "Entități",
+      "clients": "Clienți",
+      "board": "Panoul clienților",
+      "requests": "Cereri",
+      "progress": "Progres",
+      "figures": "Cifre",
       "organization": "Organizația",
       "users": "Utilizatori și acces",
       "lockedNote": "(doar pentru administratorii organizației)"
@@ -117,6 +123,14 @@
     "hide": "Ascundeți",
     "closeMessage": "Închideți mesajul",
     "summaryTitle": "Câteva câmpuri au nevoie de atenție înainte de a putea continua",
+    "onDemand": {
+      "loading": "Se încarcă formularul.",
+      "unavailable": {
+        "title": "Formularul nu s-a putut încărca",
+        "body": "Nimic nu s-a schimbat. Verificați conexiunea la internet și încercați din nou; dacă tot nu se încarcă, reîncărcați pagina.",
+        "action": "Încercați din nou"
+      }
+    },
     "scriptingRequired": {
       "title": "Această pagină are nevoie de JavaScript",
       "body": "Fără el formularul nu poate fi trimis, iar nimic din ce ați scris nu a fost trimis.",
@@ -604,13 +618,108 @@
       "unreachable": {
         "title": "Alegerea nu a ajuns la EasyESG",
         "body": "Nu am putut deschide organizația aleasă, așa că nu s-a schimbat nimic. Încercați din nou peste câteva momente."
-      }
+      },
+      "subtitleAfterRefusal": "Alegeți organizația în care lucrați în această sesiune; o puteți schimba oricând din „Organizația activă”, în antet sau în meniu.",
+      "refused": {
+        "revoked": {
+          "named": "Accesul firmei dumneavoastră la {client} a fost retras",
+          "unnamed": "Accesul firmei dumneavoastră la acest client a fost retras",
+          "consequence": "Organizația a retras accesul, așa că nu mai puteți lucra în contul ei, iar EasyESG v-a scos din el. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a lucra din nou împreună, administratorul firmei poate trimite o cerere nouă.",
+          "nextAdministrator": "Alegeți mai jos o altă organizație sau trimiteți clientului o cerere nouă din partea firmei dumneavoastră."
+        },
+        "expired": {
+          "named": "Accesul firmei dumneavoastră la {client} a expirat",
+          "unnamed": "Accesul firmei dumneavoastră la acest client a expirat",
+          "consequence": "Ultima zi a accesului acordat de organizație a trecut, așa că nu mai puteți lucra în contul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a lucra din nou împreună, administratorul firmei poate trimite o cerere nouă.",
+          "nextAdministrator": "Alegeți mai jos o altă organizație sau trimiteți clientului o cerere nouă din partea firmei dumneavoastră."
+        },
+        "ended": {
+          "named": "Colaborarea firmei dumneavoastră cu {client} s-a încheiat",
+          "unnamed": "Colaborarea firmei dumneavoastră cu acest client s-a încheiat",
+          "consequence": "Firma a încheiat colaborarea, așa că nu mai puteți lucra în contul organizației. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a lucra din nou împreună, administratorul firmei poate trimite o cerere nouă.",
+          "nextAdministrator": "Alegeți mai jos o altă organizație sau trimiteți clientului o cerere nouă din partea firmei dumneavoastră."
+        },
+        "declined": {
+          "named": "{client} a refuzat cererea firmei dumneavoastră",
+          "unnamed": "Clientul a refuzat cererea firmei dumneavoastră",
+          "consequence": "Fără acces acordat, nu puteți lucra în contul organizației. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Dacă accesul este încă necesar, administratorul firmei poate trimite o cerere nouă.",
+          "nextAdministrator": "Alegeți mai jos o altă organizație. Dacă accesul este încă necesar, trimiteți clientului o cerere nouă din partea firmei dumneavoastră."
+        },
+        "pending": {
+          "named": "{client} nu a răspuns încă cererii firmei dumneavoastră",
+          "unnamed": "Clientul nu a răspuns încă cererii firmei dumneavoastră",
+          "consequence": "Până când organizația acordă accesul, nu puteți lucra în contul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Veți putea intra după ce accesul este acordat."
+        },
+        "outside_staff_scope": {
+          "named": "{client} nu este printre clienții dumneavoastră",
+          "unnamed": "Acest client nu este printre clienții dumneavoastră",
+          "consequence": "Administratorul firmei nu v-a dat acces la această organizație, așa că nu puteți lucra în contul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație sau rugați administratorul firmei să o adauge la lista dumneavoastră de clienți."
+        }
+      },
+      "monitorRefused": {
+        "revoked": {
+          "named": "{client} a retras accesul organizației dumneavoastră la raportul său",
+          "unnamed": "Clientul a retras accesul organizației dumneavoastră la raportul său",
+          "consequence": "Fără acest acces, nu mai puteți citi raportul companiei, iar EasyESG v-a scos din contul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a citi din nou raportul, administratorul organizației dumneavoastră poate trimite companiei o cerere nouă."
+        },
+        "expired": {
+          "named": "Accesul organizației dumneavoastră la raportul {client} a expirat",
+          "unnamed": "Accesul organizației dumneavoastră la raportul acestui client a expirat",
+          "consequence": "Ultima zi a accesului acordat de companie a trecut, așa că nu mai puteți citi raportul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Pentru a citi din nou raportul, administratorul organizației dumneavoastră poate trimite companiei o cerere nouă."
+        },
+        "ended": {
+          "named": "Monitorizarea {client} s-a încheiat",
+          "unnamed": "Monitorizarea acestui client s-a încheiat",
+          "consequence": "Organizația dumneavoastră a încheiat monitorizarea, așa că nu mai puteți citi raportul companiei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Dacă raportul este încă necesar, administratorul organizației dumneavoastră poate trimite companiei o cerere nouă."
+        },
+        "declined": {
+          "named": "{client} a refuzat cererea organizației dumneavoastră",
+          "unnamed": "Clientul a refuzat cererea organizației dumneavoastră",
+          "consequence": "Fără acces acordat, nu puteți citi raportul companiei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Dacă raportul este încă necesar, administratorul organizației dumneavoastră poate trimite companiei o cerere nouă."
+        },
+        "pending": {
+          "named": "{client} nu a răspuns încă cererii organizației dumneavoastră",
+          "unnamed": "Clientul nu a răspuns încă cererii organizației dumneavoastră",
+          "consequence": "Până când compania acordă accesul, nu puteți citi raportul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Veți putea citi raportul după ce compania acordă accesul și îl numește."
+        },
+        "outside_assignment": {
+          "named": "{client} nu este printre clienții atribuiți dumneavoastră",
+          "unnamed": "Acest client nu este printre clienții atribuiți dumneavoastră",
+          "consequence": "Administratorul organizației dumneavoastră nu v-a atribuit această companie, așa că nu puteți citi raportul ei. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație sau rugați administratorul organizației dumneavoastră să vă atribuie această companie."
+        },
+        "no_report_named": {
+          "named": "{client} nu v-a pus încă la dispoziție niciun raport",
+          "unnamed": "Clientul nu v-a pus încă la dispoziție niciun raport",
+          "consequence": "Accesul este acordat, dar compania nu a numit încă raportul care răspunde cererii, așa că nu aveți ce citi. Sesiunea dumneavoastră în EasyESG rămâne deschisă.",
+          "next": "Alegeți mai jos o altă organizație. Veți putea citi raportul după ce compania îl numește în răspunsul la cerere."
+        }
+      },
+      "askAgain": "Trimiteți o cerere nouă"
     },
     "create": {
       "title": "Configurați-vă organizația",
-      "subtitle": "Organizația este contul echipei dumneavoastră în easyESG. Odată cu ea creăm și prima companie — cea despre care este raportul. Deveniți administratorul ei și puteți invita colegi imediat.",
+      "subtitle": "Organizația este contul echipei dumneavoastră în easyESG. Dacă raportați pentru propria companie, o creăm odată cu ea pe prima — cea despre care este raportul. Deveniți administratorul ei și puteți invita colegi imediat.",
+      "typeLabel": "Ce configurați?",
+      "typeCompany": "Compania mea",
+      "typeCompanyDescription": "Pregătiți raportul de sustenabilitate al propriei companii.",
+      "typeFirm": "O firmă de consultanță",
+      "typeFirmDescription": "Lucrați la rapoartele clienților, cu acordul fiecăruia. Nu se creează nicio companie: rapoartele rămân ale clienților.",
       "nameLabel": "Denumirea companiei",
       "nameHelp": "Ca în registrul de stat. Organizația și prima companie primesc amândouă această denumire; o puteți schimba ulterior la oricare dintre ele.",
+      "firmNameLabel": "Denumirea firmei",
+      "firmNameHelp": "Ca în registrul de stat. Clienții vă văd sub această denumire când le cereți acces.",
       "nameRequired": "Scrieți denumirea companiei, altfel organizația nu poate fi creată.",
       "nameTooLong": "Denumirea depășește 200 de caractere și nu poate fi salvată. Scurtați-o.",
       "countryLabel": "Țara",
@@ -624,11 +733,17 @@
       "contactPhoneHelp": "În orice format. Nu se tipărește niciodată într-un raport.",
       "contactPhoneTooLong": "Numărul depășește 40 de caractere și nu poate fi salvat. Lăsați doar numărul de telefon.",
       "oneIsEnough": "O singură organizație este de ajuns. Dacă raportați pentru mai multe companii, le adăugați pe celelalte la Entități, după ce o creați.",
+      "firmNote": "După creare, cereți acces fiecărui client după adresa de e-mail a administratorului său. Nu vedeți nimic din datele unui client până nu vă acordă acces.",
       "submit": "Creați organizația",
       "waitingForInvitation": "Așteptați o invitație? Rugați-vă administratorul să invite această adresă.",
       "problemTitle": "Organizația nu a putut fi creată",
       "problemBody": "Organizația nu a fost creată din cauza unei erori la procesarea cererii.",
-      "loading": "Se încarcă țările disponibile…"
+      "loading": "Se încarcă țările disponibile…",
+      "typeMonitor": "O organizație care își urmărește clienții",
+      "typeMonitorDescription": "Urmăriți raportarea companiilor pe care le finanțați sau de la care cumpărați, cu acordul fiecăreia. Nu se creează nicio companie: rapoartele rămân ale clienților.",
+      "monitorNameLabel": "Denumirea organizației",
+      "monitorNameHelp": "Ca în registrul de stat. Companiile vă văd sub această denumire când le cereți să vă lase să le urmăriți raportarea.",
+      "monitorNote": "Deveniți administratorul organizației. După creare, adăugați companiile pe care le urmăriți, după denumirea lor din easyESG și adresa unui administrator al lor. Nu vedeți nimic din raportarea unei companii până nu vă acordă acces."
     },
     "home": {
       "enrolmentPrompt": {
@@ -1398,7 +1513,8 @@
       "roles": {
         "editor": "Editare",
         "viewer": "Doar vizualizare",
-        "organization_administrator": "Administrator al organizației"
+        "organization_administrator": "Administrator al organizației",
+        "monitor": "Citirea raportului numit"
       },
       "roleDescriptions": {
         "editor": "Completează și modifică datele raportului.",
@@ -1419,6 +1535,7 @@
       "columns": {
         "person": "Persoană",
         "role": "Rol",
+        "clients": "Clienți",
         "standing": "Situație",
         "activity": "Ultima activitate",
         "actions": "Acțiuni"
@@ -1501,8 +1618,37 @@
           "retry": "Încercați din nou"
         }
       },
+      "clients": {
+        "every": "Toți clienții activi",
+        "none": "Niciunul",
+        "unreadable": "Nu au putut fi citiți",
+        "unnamed": "Client fără denumire",
+        "everyFollowed": "Toți clienții"
+      },
+      "clientsDialog": {
+        "heading": "Clienții lui {name}",
+        "headingAnyone": "Clienții unui coleg",
+        "intro": "Bifați clienții la care poate lucra această persoană. Fără bifă nu are acces la niciunul; administratorul firmei lucrează la toți.",
+        "legend": "Clienții firmei",
+        "waiting": "Așteaptă răspunsul clientului. Persoana poate intra după ce clientul acordă accesul.",
+        "unnamed": "Client fără denumire",
+        "cancel": "Anulați",
+        "submit": "Salvați clienții",
+        "saved": "Clienții lui {name} au fost salvați",
+        "savedBody": "Persoana poate intra doar la clienții bifați, de îndată ce aceștia au acordat accesul.",
+        "unavailable": {
+          "body": "Clienții firmei nu au putut fi citiți, așa că nu îi puteți alege acum. Reîncărcați pagina peste câteva minute."
+        },
+        "unknownPerson": {
+          "body": "Adresa nu numește un coleg din această listă căruia să-i alegeți clienții. Deschideți alegerea din rândul persoanei."
+        },
+        "noClients": {
+          "body": "Firma nu are încă niciun client. Cereți acces unui client la Clienți; după aceea îl puteți atribui colegilor aici."
+        }
+      },
       "actions": {
         "changeRole": "Rolul lui {email}",
+        "clients": "Alegeți clienții…",
         "remind": "Amintiți-i…",
         "remove": "Retrageți accesul…",
         "resend": "Retrimiteți invitația",
@@ -1536,22 +1682,313 @@
       },
       "seats": {
         "counter": "Locuri ocupate: {used} din {limit}",
+        "counterUnbounded": "Locuri ocupate: {used}",
         "counterApproaching": "Locuri ocupate: {used} din {limit} · a mai rămas un loc",
         "counterReached": "Locuri ocupate: {used} din {limit} · niciun loc liber",
-        "counterUnknown": "Numărul de locuri ocupate nu poate fi afișat acum",
         "gate": {
           "title": "{limit, plural, =1 {Singurul loc al organizației este ocupat} one {Toate cele # locuri ale organizației sunt ocupate} few {Toate cele # locuri ale organizației sunt ocupate} other {Toate cele # de locuri ale organizației sunt ocupate}}",
           "consumptionLabel": "Locuri ocupate",
           "consumption": "{used} din {limit}",
           "body": "Fiecare persoană cu acces și fiecare invitație în așteptare ocupă un loc — inclusiv invitațiile al căror link a expirat, până le anulați. Ca să invitați pe cineva, închideți fereastra și anulați o invitație sau retrageți accesul unei persoane din listă."
-        },
-        "paused": {
-          "title": "Invitațiile sunt oprite deocamdată",
-          "body": "Nu putem verifica acum câte locuri sunt ocupate în organizație, așa că nu puteți trimite invitații. Lista este corectă și puteți gestiona în continuare accesul fiecărei persoane.",
-          "action": "Reîncărcați pagina peste câteva minute."
         }
       },
-      "searchLabel": "Căutați după nume sau e-mail"
+      "searchLabel": "Căutați după nume sau e-mail",
+      "support": {
+        "heading": "Acces pentru suport",
+        "lede": "De fiecare dată când echipa de suport EasyESG a primit acces la rapoarte, doar pentru citire, și tot ce a deschis cât timp a putut.",
+        "operatorRequest": "{operator} a cerut accesul, cu referința {reference}",
+        "withRequest": "{member} l-a acordat odată cu cererea {reference}",
+        "unknownPerson": "Un cont care nu mai există",
+        "opens": "Deschide",
+        "scope": {
+          "every": "Toate rapoartele",
+          "one": "{entity} · {year}",
+          "unnamed": "Un singur raport"
+        },
+        "reason": "Motiv",
+        "when": "Când",
+        "states": {
+          "awaiting": "Așteaptă un răspuns",
+          "active": "În curs",
+          "declined": "Refuzat",
+          "lapsed": "Fără răspuns",
+          "ended": "Încheiat mai devreme",
+          "expired": "Expirat"
+        },
+        "times": {
+          "asked": "Cerut la {time}.",
+          "granted": "Acordat la {time}.",
+          "runsUntil": "Se încheie de la sine la {time}, {left}.",
+          "ended": "Încheiat la {time}.",
+          "expired": "Încheiat de la sine la {time}."
+        },
+        "reads": {
+          "heading": "{count, plural, one {Ce a deschis echipa de suport — un ecran} few {Ce a deschis echipa de suport — # ecrane} other {Ce a deschis echipa de suport — # de ecrane}}",
+          "none": "Echipa de suport nu a deschis nimic în acest timp.",
+          "entry": "{operator} — {what}, {time}",
+          "unknownOperator": "Un administrator EasyESG",
+          "what": {
+            "reports": "lista rapoartelor",
+            "report_modules": "secțiunile raportului",
+            "report_module": "o secțiune",
+            "section": "secțiunea {module}"
+          }
+        },
+        "loading": "Se încarcă accesul pentru suport…",
+        "empty": {
+          "title": "Echipa de suport nu a avut niciodată acces",
+          "body": "Când permiteți echipei de suport să citească rapoartele — răspunzând cererii ei sau odată cu o cerere a dumneavoastră — accesul apare aici, cu tot ce a fost deschis în timpul lui.",
+          "action": "Scrieți echipei de suport"
+        },
+        "unavailable": {
+          "title": "Accesul pentru suport nu a putut fi încărcat",
+          "body": "Lista persoanelor de mai sus este la zi; doar această listă nu a putut fi adusă. Încercați din nou peste câteva momente.",
+          "retry": "Încercați din nou"
+        }
+      },
+      "advisor": {
+        "heading": "Acces pentru consultanți",
+        "lede": "Firmele de consultanță care lucrează la rapoartele dumneavoastră și cele care au cerut acest lucru.",
+        "generate": "Generați un cod de acces",
+        "loading": "Se încarcă accesul pentru consultanți…",
+        "states": {
+          "pending": "Așteaptă răspunsul dumneavoastră",
+          "active": "Acces acordat",
+          "declined": "Refuzat"
+        },
+        "asked": "Cerut de {person} la {date}",
+        "askedUnknown": "Cerut la {date}",
+        "unknownPerson": "un cont care nu mai există",
+        "opens": "Deschide",
+        "opensNone": "Nicio entitate",
+        "lastDay": "Ultima zi",
+        "noEnd": "Fără dată de încheiere",
+        "enterers": "Pot intra acum",
+        "enterersNone": "Încă nimeni de la firmă",
+        "declinedOn": "Refuzat la {date}",
+        "reason": "Motivul",
+        "actions": {
+          "review": "Răspundeți cererii…",
+          "change": "Modificați accesul…",
+          "menu": "Mai multe pentru {firm}",
+          "revoke": "Retrageți accesul…"
+        },
+        "empty": {
+          "title": "Nicio firmă de consultanță nu a cerut acces",
+          "body": "O firmă de consultanță, de exemplu contabilul dumneavoastră, vă poate ajuta să completați rapoartele. Firma nu se poate adăuga singură: ea cere acces, iar dumneavoastră alegeți ce poate deschide. Pentru a o identifica, îi puteți da un cod de acces sau adresa cu care vă conectați."
+        },
+        "unavailable": {
+          "title": "Accesul pentru consultanți nu a putut fi încărcat",
+          "body": "Nu am putut citi firmele care au cerut acces sau îl au. Nu s-a schimbat nimic între timp. Încercați din nou peste câteva momente.",
+          "retry": "Încercați din nou"
+        },
+        "done": {
+          "granted": "{firm} are acces",
+          "grantedBody": "Firma poate lucra la entitățile alese începând cu următoarea sa cerere.",
+          "declined": "Cererea firmei {firm} a fost refuzată",
+          "declinedBody": "Firma vede pe lista sa de clienți că cererea a fost refuzată și poate cere din nou mai târziu.",
+          "changed": "Accesul firmei {firm} a fost modificat",
+          "changedBody": "Modificarea se aplică de la următoarea cerere a firmei.",
+          "revoked": "Accesul firmei {firm} a fost retras",
+          "revokedBody": "Firma este refuzată de la următoarea sa cerere. Ce a completat rămâne în rapoarte."
+        },
+        "grant": {
+          "legend": "Ce poate deschide firma",
+          "help": "La început nu este bifat nimic: bifați doar entitățile la care firma trebuie să lucreze.",
+          "opens": "Așa cum ați ales, firma va putea deschide: {names}.",
+          "opensNothing": "Așa cum ați ales, firma nu va putea deschide nicio entitate. O puteți adăuga oricând mai târziu.",
+          "lastDay": "Ultima zi de acces (opțional)",
+          "lastDayHelp": "Firma poate lucra până la sfârșitul acestei zile, inclusiv. Lăsați câmpul gol dacă accesul nu are o dată de încheiere.",
+          "entitiesUnavailable": "Entitățile organizației nu au putut fi citite, așa că accesul nu poate fi acordat sau modificat acum. Închideți fereastra și încercați din nou peste câteva momente."
+        },
+        "review": {
+          "heading": "Cererea firmei {firm}",
+          "headingAnyone": "Cererea unei firme",
+          "intro": "{person} de la {firm} a cerut la {date} să lucreze la rapoartele dumneavoastră.",
+          "introUnknown": "Firma {firm} a cerut la {date} să lucreze la rapoartele dumneavoastră.",
+          "declineLegend": "Dacă refuzați",
+          "reason": "Motivul refuzului (opțional)",
+          "reasonHelp": "Rămâne pe această pagină pentru evidența dumneavoastră; firma nu îl vede.",
+          "cancel": "Anulați",
+          "decline": "Refuzați",
+          "submit": "Acordați accesul",
+          "gone": "Această cerere nu mai așteaptă un răspuns. Poate a primit deja unul sau a fost retrasă de firmă. Închideți fereastra pentru a vedea lista așa cum este acum.",
+          "reasonCount": "{used} din {limit} de caractere",
+          "reasonTooLong": "Motivul are mai mult de {limit} de caractere, așa că refuzul nu poate fi trimis. Scurtați-l la cel mult {limit} de caractere."
+        },
+        "change": {
+          "heading": "Modificați accesul firmei {firm}",
+          "headingAnyone": "Modificați accesul unei firme",
+          "intro": "Alegerea de acum este cea în vigoare. Modificarea se aplică de la următoarea cerere a firmei, iar firma o vede pe lista sa de clienți.",
+          "cancel": "Anulați",
+          "submit": "Salvați modificarea",
+          "gone": "Acest acces nu mai este activ. Poate a fost retras sau a expirat între timp. Închideți fereastra pentru a vedea lista așa cum este acum."
+        },
+        "revoke": {
+          "title": "Retrageți accesul firmei?",
+          "consequence": "Accesul firmei se încheie la următoarea sa cerere, nu la următoarea conectare. Oricine de la firmă lucrează acum la rapoartele dumneavoastră este oprit la următoarea acțiune și i se spune de ce. Firma vede pe lista sa de clienți că accesul a fost retras.",
+          "retained": "Ce a completat firma rămâne în istoricul modificărilor, pe numele persoanelor care au completat.",
+          "confirm": "Retrageți accesul",
+          "cancel": "Păstrați accesul",
+          "gone": "Acest acces nu mai este activ, așa că nu mai este nimic de retras. Închideți fereastra pentru a vedea lista așa cum este acum."
+        },
+        "code": {
+          "heading": "Cod de acces pentru o firmă",
+          "intro": "Dați acest cod firmei de consultanță cu care vreți să lucrați. Firma îl introduce în locul adresei dumneavoastră atunci când cere acces, iar cererea ajunge tot la dumneavoastră.",
+          "replaces": "Un cod nou îl înlocuiește pe cel nefolosit, dacă ați generat unul înainte.",
+          "generate": "Generați codul",
+          "label": "Codul dumneavoastră de acces",
+          "once": "Funcționează o singură dată, până la {time}.",
+          "shownOnce": "Copiați-l acum: din motive de securitate nu îl mai afișăm.",
+          "close": "Gata"
+        }
+      },
+      "monitor": {
+        "heading": "Acces pentru monitorizare",
+        "lede": "Organizațiile, de exemplu o bancă, care vă urmăresc raportarea și cele care au cerut să o urmărească.",
+        "loading": "Se încarcă accesul pentru monitorizare…",
+        "states": {
+          "pending": "Așteaptă răspunsul dumneavoastră",
+          "active": "Acces acordat",
+          "declined": "Refuzat"
+        },
+        "asked": "Cerut de {person} pe {date}",
+        "askedUnknown": "Cerut pe {date}",
+        "report": "Rapoartele cerute",
+        "reportNone": "Niciunul deocamdată. Când organizația cere un raport, alegeți dumneavoastră pe care îl poate citi.",
+        "lastDay": "Ultima zi",
+        "noEnd": "Fără dată de încheiere",
+        "openers": "Îl pot deschide acum",
+        "openersNone": "Încă nimeni din organizație",
+        "declinedOn": "Refuzat pe {date}",
+        "reason": "Motivul",
+        "actions": {
+          "review": "Răspundeți la cerere…",
+          "menu": "Mai multe pentru {monitor}",
+          "revoke": "Retrageți accesul…"
+        },
+        "empty": {
+          "title": "Nicio organizație nu a cerut să vă urmărească raportarea",
+          "body": "O organizație precum o bancă sau un cumpărător poate cere să vă urmărească raportarea de sustenabilitate. Nu se poate adăuga singură: cere, și nimic nu este partajat până nu acordați accesul. Îl puteți retrage oricând.",
+          "action": "Întrebați asistența despre aceasta"
+        },
+        "unavailable": {
+          "retry": "Încercați din nou",
+          "region": {
+            "title": "Accesul pentru monitorizare nu a putut fi încărcat",
+            "body": "Nu am putut citi organizațiile care au cerut să vă urmărească raportarea sau care o pot urmări. Între timp nu s-a schimbat nimic. Încercați din nou peste câteva momente."
+          },
+          "openings": {
+            "title": "Evidența celor care v-au deschis raportul nu a putut fi încărcată",
+            "body": "Nu s-a pierdut nimic: fiecare deschidere rămâne înregistrată. Încercați din nou peste câteva momente."
+          }
+        },
+        "done": {
+          "granted": "{monitor} are acces",
+          "grantedBody": "Organizația poate citi raportul pe care îl numiți când îl cere și nimic altceva. Puteți retrage accesul oricând.",
+          "declined": "Cererea de la {monitor} a fost refuzată",
+          "declinedBody": "Organizația vede că cererea a fost refuzată și poate cere din nou mai târziu.",
+          "revoked": "Accesul pentru {monitor} a fost retras",
+          "revokedBody": "Organizația este refuzată de la următoarea cerere. Evidența celor care v-au deschis raportul rămâne.",
+          "named": "Raportul pentru {monitor} a fost numit",
+          "namedBody": "{monitor} îl poate citi pe măsură ce este completat, cât timp are acces. Cei care îl completează văd acest lucru deasupra fiecărui pas.",
+          "unnamed": "Raportul nu mai este partajat cu {monitor}",
+          "unnamedBody": "Cererea rămâne deschisă, așteptând un raport."
+        },
+        "review": {
+          "heading": "Cerere de la {monitor}",
+          "headingAnyone": "Cererea unei organizații",
+          "intro": "{person} de la {monitor} a cerut pe {date} să vă urmărească raportarea.",
+          "introUnknown": "{monitor} a cerut pe {date} să vă urmărească raportarea.",
+          "readOnly": "Dacă acordați accesul, organizația poate citi doar raportul pe care îl numiți când îl cere, pe măsură ce este completat, inclusiv răspunsurile încă nefinalizate. Nu poate modifica, depune sau exporta nimic. Vedeți de fiecare dată când cineva din organizație deschide raportul și puteți retrage accesul oricând.",
+          "lastDay": "Ultima zi de acces (opțional)",
+          "lastDayHelp": "Organizația poate citi până la sfârșitul acestei zile, inclusiv. Lăsați câmpul gol dacă accesul nu are dată de încheiere.",
+          "reason": "Motivul refuzului (opțional)",
+          "reasonHelp": "Se păstrează pe această pagină, pentru evidența dumneavoastră.",
+          "reasonCount": "{used} din {limit} caractere",
+          "reasonTooLong": "Motivul are mai mult de {limit} de caractere, așa că refuzul nu poate fi trimis. Scurtați-l la cel mult {limit} de caractere.",
+          "cancel": "Anulați",
+          "decline": "Refuzați",
+          "submit": "Acordați acces doar pentru citire",
+          "gone": "Această cerere nu mai așteaptă un răspuns. Poate are deja unul sau organizația a retras-o. Închideți fereastra ca să vedeți lista așa cum este acum."
+        },
+        "revoke": {
+          "title": "Retrageți accesul organizației?",
+          "consequence": "Accesul organizației se încheie la următoarea ei cerere, nu la următoarea autentificare. Oricine din organizație vă citește acum raportul este oprit la următoarea acțiune.",
+          "retained": "Evidența celor care v-au deschis raportul rămâne pe această pagină.",
+          "confirm": "Retrageți accesul",
+          "cancel": "Păstrați accesul",
+          "gone": "Acest acces nu mai este activ, deci nu mai este nimic de retras. Închideți fereastra ca să vedeți lista așa cum este acum."
+        },
+        "openings": {
+          "heading": "Cine v-a deschis raportul",
+          "none": "Încă nimeni din aceste organizații nu v-a deschis raportul.",
+          "entry": "{person} de la {monitor} a deschis {report} — {time}",
+          "unknownPerson": "Un cont care nu mai există",
+          "reportName": "raportul {entity} pentru {year}",
+          "reportGone": "un raport șters între timp"
+        },
+        "requests": {
+          "asked": "Raportul pe {year} · {scope}",
+          "due": "Termen: {date}",
+          "awaiting": "Așteaptă răspunsul dumneavoastră",
+          "named": "Ați numit: {entity}, {year} · {scope}",
+          "scope": {
+            "basic": "Modulul de bază",
+            "basic_and_comprehensive": "Modulul de bază și cel cuprinzător"
+          },
+          "name": "Numiți un raport…",
+          "rename": "Numiți alt raport…",
+          "unname": "Nu mai partajați acest raport…",
+          "menu": "Mai multe pentru cererea {monitor} pe {year}"
+        },
+        "nameDialog": {
+          "heading": "Raportul pentru {monitor}",
+          "headingAnyone": "Raportul cerut",
+          "intro": "{monitor} a cerut raportul dumneavoastră pe {year}, {scope}, până la {date}.",
+          "visible": "{monitor} poate citi raportul pe care îl numiți pe măsură ce este completat, inclusiv răspunsurile încă nefinalizate, cât timp are acces sau până nu mai partajați raportul. Nu poate modifica, depune sau exporta nimic.",
+          "report": "Raportul",
+          "reportHelp": "Rapoartele dumneavoastră pe {year} care acoperă cel puțin modulele cerute.",
+          "placeholder": "Alegeți un raport",
+          "required": "Nu ați ales un raport, deci nimic nu poate fi partajat. Alegeți raportul care răspunde cererii.",
+          "option": "{entity} · {year} · {scope}",
+          "noneAnswering": "Nu aveți încă un raport pe {year} care să acopere modulele cerute. Deschideți unul în pagina Rapoarte, apoi reveniți aici ca să-l numiți.",
+          "cancel": "Anulați",
+          "submit": "Numiți acest raport",
+          "gone": "Această cerere nu mai este deschisă. Poate organizația a retras-o sau accesul ei s-a încheiat. Închideți fereastra ca să vedeți lista așa cum este acum."
+        },
+        "unname": {
+          "title": "Nu mai partajați raportul?",
+          "object": "{entity}, {year}",
+          "consequence": "{monitor} nu mai poate citi acest raport de la următoarea sa cerere.",
+          "retained": "Cererea rămâne deschisă și puteți numi alt raport oricând.",
+          "confirm": "Nu mai partajați",
+          "cancel": "Continuați să partajați"
+        }
+      },
+      "officerDialog": {
+        "heading": "Clienții urmăriți de {name}",
+        "headingAnyone": "Clienții urmăriți de un coleg",
+        "intro": "Alegeți clienții pe care îi urmărește această persoană. Fără o alegere îi urmărește pe toți; administratorul organizației îi urmărește mereu pe toți.",
+        "all": "Toți clienții",
+        "allHelp": "Inclusiv clienții adăugați de acum înainte. Debifați ca să alegeți doar unii.",
+        "legend": "Doar acești clienți",
+        "waiting": "Așteaptă răspunsul clientului. Persoana îl poate urmări după ce clientul acordă accesul.",
+        "unnamed": "Client fără denumire",
+        "cancel": "Anulați",
+        "submit": "Salvați clienții",
+        "saved": "Clienții urmăriți de {name} au fost salvați",
+        "savedBody": "Lista clienților acestei persoane arată de acum alegerea făcută.",
+        "unavailable": {
+          "body": "Clienții organizației nu au putut fi citiți, așa că nu îi puteți alege acum. Reîncărcați pagina peste câteva minute."
+        },
+        "unknownPerson": {
+          "body": "Adresa nu numește un coleg din această listă căruia să-i alegeți clienții. Deschideți alegerea din rândul persoanei."
+        },
+        "noClients": {
+          "body": "Organizația nu are încă niciun client. Adăugați unul la Clienți; după aceea îl puteți atribui colegilor aici."
+        }
+      }
     },
     "wizard": {
       "title": "Raport",
@@ -1705,7 +2142,9 @@
         "lockedBody": "Raportul poate fi citit, dar nu modificat. Un administrator al organizației poate redeschide perioada din fișa acesteia, cu un motiv consemnat.",
         "lockedAction": "Deschideți perioada de raportare",
         "viewerTitle": "Aveți acces doar pentru citire",
-        "viewerBody": "Rolul dumneavoastră în această organizație permite citirea raportului, nu completarea lui. Cereți unui administrator al organizației rolul de editor."
+        "viewerBody": "Rolul dumneavoastră în această organizație permite citirea raportului, nu completarea lui. Cereți unui administrator al organizației rolul de editor.",
+        "monitorTitle": "Citiți raportul pe care compania vi l-a pus la dispoziție",
+        "monitorBody": "Accesul organizației dumneavoastră este doar pentru citire: puteți citi răspunsurile, verificările, calculele și istoricul modificărilor și puteți descărca exporturile existente, dar nu puteți modifica, exporta sau marca raportul ca depus."
       },
       "field": {
         "calculated": "Calculat",
@@ -1915,6 +2354,16 @@
         },
         "unnamedDriver": "o altă întrebare",
         "unnamedFields": "o întrebare în plus"
+      },
+      "monitoring": {
+        "title": "{count, plural, one {O organizație urmărește acest raport} few {# organizații urmăresc acest raport} other {# de organizații urmăresc acest raport}}",
+        "body": "{count, plural, one {{names} poate citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.} other {{names} pot citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.}} Administratorul organizației dumneavoastră poate opri acest lucru din pagina de acces."
+      },
+      "readerAction": {
+        "archived": "Nu se mai poate rezolva, pentru că entitatea a fost arhivată.",
+        "locked": "Se poate rezolva după ce un administrator al organizației redeschide perioada de raportare.",
+        "viewer": "Rezolvarea revine unui editor sau unui administrator al organizației.",
+        "monitor": "Rezolvarea revine companiei, în raportul ei."
       }
     },
     "calculator": {
@@ -1923,6 +2372,10 @@
       "crumbLabel": "Unde vă aflați",
       "heading": "Energia dumneavoastră, în unitățile de pe facturi",
       "lede": "Introduceți fiecare factură așa cum este scrisă. Metrii cubi rămân metri cubi, litrii rămân litri. Transformarea lor în tone de CO₂e este treaba noastră.",
+      "reading": {
+        "heading": "Energia din facturi, în unitățile lor",
+        "lede": "Fiecare factură așa cum a fost introdusă, în unitățile de pe ea, și calculul care o transformă în tone de CO₂e."
+      },
       "back": "Înapoi la {module}",
       "forbidden": {
         "title": "Acest calculator nu vă este deschis",
@@ -1941,7 +2394,11 @@
       "noSites": {
         "title": "Adăugați mai întâi locațiile în B1",
         "body": "Fiecare factură aparține uneia dintre locațiile pe care le enumeră raportul, iar acest raport nu enumeră încă niciuna. Adăugați cel puțin o locație la baza de întocmire, apoi reveniți.",
-        "action": "Mergeți la locații"
+        "action": "Mergeți la locații",
+        "reading": {
+          "title": "Raportul nu enumeră încă nicio locație",
+          "body": "Fiecare factură aparține uneia dintre locațiile raportului, iar acest raport nu enumeră încă niciuna, așa că nu există niciun calcul de citit. Calculul apare aici după ce se adaugă locațiile la baza de întocmire și facturile lor."
+        }
       },
       "noFactorSet": {
         "title": "Nu există încă factori de emisie pentru această perioadă",
@@ -1953,7 +2410,11 @@
         "electricity": "Electricitate — situația anuală de la furnizor",
         "gas": "Gaz — facturile de iarnă contează cel mai mult",
         "fuel": "Combustibil pentru vehicule — extrasul cardului de flotă sau bonurile",
-        "note": "Nu aveți una dintre ele? Adăugați linia și spuneți de ce nu există cifră — și acesta este un răspuns complet."
+        "note": "Nu aveți una dintre ele? Adăugați linia și spuneți de ce nu există cifră — și acesta este un răspuns complet.",
+        "reading": {
+          "title": "Nicio factură introdusă încă",
+          "body": "Calculul apare aici după ce se introduc facturile de energie ale raportului — gaz, electricitate și combustibil, în unitățile de pe ele."
+        }
       },
       "columns": {
         "source": "Sursa",
@@ -1962,36 +2423,9 @@
         "converted": "Convertit",
         "emissions": "Emisii"
       },
-      "scopes": {
-        "scope_1": "Domeniul 1 · combustibil ars",
-        "scope_2_location_based": "Domeniul 2 · electricitate cumpărată"
-      },
       "groups": {
         "scope_1": "Combustibil pe care îl ardeți",
         "scope_2_location_based": "Electricitate pe care o cumpărați"
-      },
-      "sources": {
-        "natural_gas": "Gaze naturale",
-        "diesel": "Motorină pentru încălzire sau generatoare",
-        "heating_oil": "Combustibil lichid de încălzire",
-        "residual_fuel_oil": "Păcură",
-        "lpg": "Gaz lichefiat (GPL), în butelii sau rezervor",
-        "coal": "Cărbune",
-        "wood": "Lemne de foc",
-        "diesel_road": "Motorină pentru vehicule",
-        "petrol_road": "Benzină pentru vehicule",
-        "lpg_road": "Gaz lichefiat (GPL) pentru vehicule",
-        "electricity_grid": "Electricitate din rețea"
-      },
-      "unknownSource": "Altă sursă de energie",
-      "units": {
-        "m3": "m³",
-        "l": "litri",
-        "t": "tone",
-        "kg": "kg",
-        "kWh": "kWh",
-        "MWh": "MWh",
-        "tCO2e": "t CO₂e"
       },
       "line": {
         "description": "Denumirea dumneavoastră",
@@ -2195,12 +2629,19 @@
         "now": "Acum",
         "wouldBe": "Ar deveni",
         "recalculate": "Recalculați cu {current}",
-        "pinnedSet": "setul de factori {label}"
+        "pinnedSet": "setul de factori {label}",
+        "reading": {
+          "body": "Cifrele din B3 au fost calculate cu {pinned}. Recalcularea cu {current} le-ar schimba ca mai jos."
+        }
       },
       "entry": {
         "title": "Calculator de carbon",
         "body": "Nu aveți Domeniul 1 și Domeniul 2 în tone? Aproape nimeni nu le are. Introduceți cifrele de pe facturile de energie, în unitățile lor, iar calculatorul le calculează, arătând fiecare pas. Dacă contabilul a calculat deja tonele, introduceți-le mai jos.",
-        "action": "Calculați din facturile mele"
+        "action": "Calculați din facturile mele",
+        "reading": {
+          "body": "Cifrele din Domeniul 1 și Domeniul 2 se pot calcula din facturile de energie ale companiei. Calculatorul arată fiecare factură introdusă, în unitățile ei, și fiecare pas până la tone.",
+          "action": "Vedeți calculul"
+        }
       },
       "figure": {
         "yours": "Cifra dumneavoastră: {figure}",
@@ -2283,6 +2724,8 @@
       "title": "Exportul raportului",
       "heading": "Exportați raportul",
       "lede": "Alegeți fișierul și limba lui. Fișierul se pregătește în fundal, iar între timp puteți părăsi această pagină.",
+      "monitorHeading": "Exporturile raportului",
+      "monitorLede": "Fișierele pe care compania le-a exportat din acest raport. Le puteți descărca; un export nou îl poate face doar compania.",
       "back": "Înapoi la raport",
       "review": "Previzualizați raportul",
       "dialogue": {
@@ -2321,7 +2764,10 @@
           "list": "Ce este nerezolvat",
           "goToField": "Mergeți la câmp",
           "acknowledge": "{count, plural, =0 {Exportați oricum} one {Exportați cu constatarea} few {Exportați cu cele # constatări} other {Exportați cu cele # de constatări}}",
-          "fix": "Rezolvați-le mai întâi"
+          "fix": "Rezolvați-le mai întâi",
+          "reading": {
+            "body": "Fișierul le va arăta pe fiecare la locul ei, marcată, ca cititorul să le vadă. Raportul nu poate fi modificat acum, așa că se exportă cu ele."
+          }
         }
       },
       "pending": {
@@ -2425,6 +2871,230 @@
       "unchecked": "Neverificat încă"
     }
   },
+  "advisor": {
+    "request": {
+      "title": "Cereți acces unui client",
+      "lede": "Identificați clientul după adresa administratorului organizației sale sau după codul de acces pe care vi l-a dat. Îi cerem acordul în numele firmei dumneavoastră.",
+      "back": "Înapoi la lista clienților",
+      "emailLabel": "E-mailul administratorului clientului",
+      "emailHelp": "Adresa cu care administratorul se conectează la easyESG.",
+      "emailRequired": "Scrieți adresa administratorului clientului, altfel cererea nu poate fi trimisă.",
+      "emailInvalid": "Adresa nu are forma unei adrese de e-mail, așa că cererea nu poate fi trimisă. Verificați dacă ați scris corect, de exemplu director@companie.md.",
+      "consequences": {
+        "title": "Ce se întâmplă după trimitere",
+        "asked": "Administratorul clientului primește cererea și decide dacă vă acordă acces.",
+        "nothingUntilGranted": "Până atunci nu vedeți nimic din datele clientului.",
+        "noneUntilChosen": "Chiar și după acord, vedeți doar companiile pe care clientul le alege."
+      },
+      "submit": "Trimiteți cererea",
+      "sent": {
+        "title": "Cererea a fost trimisă",
+        "body": "Dacă adresa aparține administratorului unei companii din easyESG, acesta a primit cererea. Veți afla răspunsul când îl dă.",
+        "action": "Vedeți lista clienților",
+        "bodyCode": "Dacă codul este valabil, administratorul clientului a primit cererea, iar codul nu mai poate fi folosit. Veți vedea răspunsul său de îndată ce îl dă."
+      },
+      "unreachable": {
+        "title": "Cererea nu a putut fi trimisă",
+        "body": "Nu am putut ajunge la easyESG, așa că nimeni nu a primit cererea. Adresa a rămas în câmp: încercați din nou peste câteva minute."
+      },
+      "permission": {
+        "title": "Doar administratorul firmei cere acces",
+        "body": "Cererile de acces către clienți le trimite administratorul firmei dumneavoastră. Rugați-l să o facă; după acord, vă poate atribui clienții la care lucrați."
+      },
+      "notFirm": {
+        "title": "Această organizație raportează pentru sine",
+        "body": "Cererile de acces către clienți sunt ale firmelor de consultanță. Rapoartele organizației dumneavoastră se află la Rapoarte."
+      },
+      "cancel": "Renunțați",
+      "loading": "Se încarcă formularul…",
+      "way": "Cum identificați clientul",
+      "wayEmail": "Adresa administratorului",
+      "wayCode": "Un cod de acces",
+      "codeLabel": "Codul de acces al clientului",
+      "codeHelp": "Douăsprezece caractere, de exemplu K7MD-2QXP-9F3A. Literele mari sau mici și cratimele nu contează.",
+      "codeRequired": "Introduceți codul de acces primit de la client, altfel cererea nu poate fi trimisă."
+    },
+    "roster": {
+      "title": "Clienți",
+      "lede": "Toate companiile cărora firma dumneavoastră le-a cerut acces și unde se află fiecare. Intrați într-un client pentru a lucra în rapoartele lui.",
+      "searchLabel": "Căutați după numele clientului",
+      "filter": {
+        "state": "Starea",
+        "any": "Toate stările"
+      },
+      "request": "Cereți acces",
+      "counter": {
+        "within": "Clienți: {used} din {limit}",
+        "unbounded": "Clienți: {used}",
+        "approaching": "Clienți: {used} din {limit} · a mai rămas un loc",
+        "reached": "Clienți: {used} din {limit} · nu mai e niciun loc"
+      },
+      "caption": "Clienții firmei dumneavoastră",
+      "columns": {
+        "client": "Client",
+        "state": "Starea",
+        "entities": "Deschis firmei",
+        "expiry": "Acces până la",
+        "plan": "Planul clientului",
+        "actions": "Acțiuni"
+      },
+      "state": {
+        "pending": "Se așteaptă răspunsul clientului",
+        "active": "Acces acordat",
+        "revoked": "Acces retras de client",
+        "expired": "Acces expirat",
+        "declined": "Cerere refuzată",
+        "ended": "Colaborare încheiată"
+      },
+      "entities": {
+        "none": "Nimic deocamdată: clientul nu a deschis niciuna dintre companiile sale",
+        "pending": "Nimic până nu răspunde clientul",
+        "closed": "{count, plural, =0 {Nu a deschis nimic} one {A deschis o companie} few {A deschis # companii} other {A deschis # de companii}}",
+        "unreadable": "Companiile deschise nu au putut fi citite acum"
+      },
+      "expiry": {
+        "none": "Fără dată de încheiere",
+        "until": "Până la {date} inclusiv"
+      },
+      "plan": {
+        "none": "Fără plan"
+      },
+      "enter": "Intrați",
+      "enterNamed": "Intrați în {client}",
+      "menu": "Acțiuni pentru {client}",
+      "ending": {
+        "end": {
+          "item": "Încheiați colaborarea",
+          "title": "Încheiați colaborarea?",
+          "consequence": "Nimeni din firma dumneavoastră nu mai poate intra în client, iar cei care lucrează acum în el sunt opriți la următoarea acțiune. Administratorii clientului sunt anunțați.",
+          "retained": "Contribuțiile firmei dumneavoastră rămân atribuite ei în istoricul modificărilor clientului. Intrarea rămâne în această listă ca înregistrare încheiată și își eliberează locul din cota de clienți.",
+          "confirm": "Încheiați colaborarea",
+          "success": {
+            "title": "Colaborare încheiată",
+            "body": "{client} nu mai este deschis firmei dumneavoastră. Administratorii lui au fost anunțați."
+          }
+        },
+        "withdraw": {
+          "item": "Retrageți cererea",
+          "title": "Retrageți cererea?",
+          "consequence": "Cererea este retrasă, iar clientul este anunțat. Nimic de-al său nu a fost deschis firmei dumneavoastră.",
+          "retained": "Intrarea rămâne în această listă ca înregistrare încheiată și își eliberează locul din cota de clienți.",
+          "confirm": "Retrageți cererea",
+          "success": {
+            "title": "Cerere retrasă",
+            "body": "Cererea către {client} a fost retrasă, iar clientul a fost anunțat."
+          }
+        },
+        "cancel": "Păstrați",
+        "unreachable": {
+          "title": "Nu s-a schimbat nimic",
+          "body": "Nu am putut contacta easyESG, deci intrarea a rămas cum era. Încercați din nou peste câteva minute."
+        }
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Niciun client deocamdată",
+          "body": "Un client este o companie care permite firmei dumneavoastră să lucreze în rapoartele sale. Firma cere, compania alege care dintre companiile sale le deschide, iar nimic de-al ei nu poate fi citit până nu o face.",
+          "action": "Cereți acces"
+        },
+        "filtered": {
+          "title": "Niciun client nu corespunde",
+          "body": "Există clienți, dar niciunul nu corespunde acestei căutări și stări. Ștergeți-le pentru a vedea toți clienții.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "permission": {
+          "title": "Doar administratorul firmei vede lista clienților",
+          "body": "Lista clienților aparține administratorului firmei dumneavoastră. Cereți-i clienții la care lucrați: după ce vi-i atribuie, intrați în ei din meniul organizației, sus."
+        },
+        "notFirm": {
+          "title": "Această organizație raportează pentru sine",
+          "body": "Lista clienților este pentru firmele de consultanță. Rapoartele organizației dumneavoastră se află la Rapoarte."
+        },
+        "unreachable": {
+          "title": "Lista clienților nu a putut fi încărcată",
+          "body": "Nu am putut contacta easyESG, deci clienții dumneavoastră nu sunt afișați. Reîncărcați pagina peste câteva minute."
+        }
+      },
+      "unnamed": "Client fără denumire",
+      "loading": "Se încarcă lista clienților…"
+    },
+    "board": {
+      "title": "Panoul clienților",
+      "lede": "Care dintre clienții dumneavoastră sunt în urmă: fiecare perioadă de raportare deschisă a fiecărei companii pe care clienții v-au deschis-o, cu termenul cel mai apropiat întâi.",
+      "searchLabel": "Căutați după client sau companie",
+      "filter": {
+        "client": "Client",
+        "anyClient": "Toți clienții",
+        "validation": "Starea validării",
+        "anyValidation": "Toate stările",
+        "overdue": "Termen",
+        "anyDeadline": "Toate termenele",
+        "overdueOnly": "Termen depășit"
+      },
+      "caption": "Perioadele de raportare deschise ale clienților dumneavoastră",
+      "actionsColumn": "Acțiuni",
+      "periodValue": "{start} – {end}",
+      "noDue": "Fără termen",
+      "days": "{count, plural, =0 {Termenul este azi} one {A mai rămas o zi} few {Au mai rămas # zile} other {Au mai rămas # de zile}}",
+      "overdue": "{count, plural, one {Depășit cu o zi} few {Depășit cu # zile} other {Depășit cu # de zile}}",
+      "completion": "{percent}",
+      "noCompletion": "Neverificat încă",
+      "enter": "Intrați",
+      "enterNamed": "Intrați în {client}",
+      "export": {
+        "action": "Exportați în Excel",
+        "ready": {
+          "title": "Panoul a fost exportat",
+          "body": "Registrul conține coloanele panoului pentru fiecare client și nicio cifră din rapoartele clienților."
+        },
+        "unreachable": {
+          "title": "Panoul nu a fost exportat",
+          "body": "Nu am putut contacta easyESG, deci nu a fost scris niciun fișier. Încercați din nou peste câteva minute."
+        }
+      },
+      "nothingGranted": {
+        "title": "Clienți care nu au deschis încă nimic",
+        "body": "Acești clienți au acordat acces firmei dumneavoastră, dar nu au deschis niciuna dintre companiile lor, deci nu au rânduri aici. Ei aleg ce deschid."
+      },
+      "missing": {
+        "title": "Unii clienți nu au putut fi citiți",
+        "body": "Rândurile lor lipsesc din panoul de mai jos; ceilalți clienți sunt compleți. Încercați din nou pentru fiecare.",
+        "retry": "Încercați din nou {client}",
+        "stillMissing": "{client} tot nu a putut fi citit. Încercați din nou peste câteva minute."
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Niciun client nu a acordat încă acces",
+          "body": "Panoul se umple pe măsură ce clienții acordă acces firmei dumneavoastră: fiecare companie pe care o deschid își aduce aici perioadele de raportare deschise, cu termenul cel mai apropiat întâi.",
+          "roster": "Vedeți clienții",
+          "request": "Cereți acces"
+        },
+        "filtered": {
+          "title": "Nicio perioadă nu corespunde",
+          "body": "Există perioade, dar niciuna nu corespunde acestei căutări și acestor filtre. Ștergeți-le pentru a vedea întregul panou.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "permission": {
+          "title": "Doar administratorul firmei vede panoul",
+          "body": "Panoul clienților aparține administratorului firmei dumneavoastră. Rapoartele clienților vă sunt deschise intrând în fiecare client din meniul organizației, sus."
+        },
+        "notFirm": {
+          "title": "Această organizație raportează pentru sine",
+          "body": "Panoul clienților este pentru firmele de consultanță. Rapoartele organizației dumneavoastră se află la Rapoarte."
+        },
+        "unreachable": {
+          "title": "Panoul nu a putut fi încărcat",
+          "body": "Nu am putut contacta easyESG, deci perioadele clienților nu sunt afișate. Reîncărcați pagina peste câteva minute."
+        }
+      },
+      "unnamed": "Client fără denumire",
+      "loading": "Se încarcă perioadele clienților…"
+    }
+  },
   "supportAccess": {
     "unknownOperator": "Un administrator EasyESG",
     "ticket": "Tichet de asistență",
@@ -2445,6 +3115,11 @@
     "unreachable": {
       "title": "Răspunsul dumneavoastră nu a ajuns la EasyESG",
       "body": "Alegerea nu a putut fi înregistrată, așa că cererea a rămas neschimbată. Încercați din nou peste câteva momente."
+    },
+    "withRequest": {
+      "title": "Echipa de suport EasyESG poate citi acum {report}",
+      "titleUnnamed": "Echipa de suport EasyESG poate citi acum unul dintre rapoartele dumneavoastră",
+      "report": "{entity} · {year}"
     }
   },
   "notifications": {
@@ -2599,7 +3274,7 @@
     "privacy": {
       "phone": "Numărul de telefon, dacă îl adăugați în profil, este păstrat doar pentru ca echipa de asistență să vă poată contacta în legătură cu contul dumneavoastră. Îl pot vedea numai administratorii platformei, câte o persoană odată, iar fiecare vizualizare este înregistrată. Îl puteți șterge oricând din profil.",
       "lede": "Ce date cu caracter personal păstrăm despre dumneavoastră, de ce, cât timp și ce drepturi aveți.",
-      "summary": "<ul><li>Păstrăm doar ce le trebuie contului și raportului: numele, adresa de e-mail, rolul, limba și, dacă îl adăugați, numărul de telefon.</li><li>Nu vindem datele, nu le folosim pentru publicitate și nu le dăm unor modele de inteligență artificială.</li><li>Datele sunt păstrate în Uniunea Europeană sau în Spațiul Economic European.</li><li>Pentru datele despre persoane dintr-un raport, operatorul este organizația care întocmește raportul.</li><li>Ne puteți cere oricând să vedeți, să corectați, să ștergeți sau să primiți datele dumneavoastră, iar noi răspundem în cel mult 30 de zile.</li></ul>",
+      "summary": "<ul><li>Păstrăm doar ce le trebuie contului și raportului: numele, adresa de e-mail, rolul, limba și, dacă îl adăugați, numărul de telefon.</li><li>Nu vindem datele, nu le folosim pentru publicitate și nu le dăm unor modele de inteligență artificială.</li><li>Datele sunt păstrate în Uniunea Europeană sau în Spațiul Economic European.</li><li>Pentru datele despre persoane dintr-un raport, operatorul este organizația care întocmește raportul.</li><li>Administratorul organizației dumneavoastră poate permite unei alte organizații pe care o aprobă — de exemplu, o bancă ce îi urmărește raportarea — să citească un raport pe măsură ce este completat și poate retrage oricând această permisiune.</li><li>Ne puteți cere oricând să vedeți, să corectați, să ștergeți sau să primiți datele dumneavoastră, iar noi răspundem în cel mult 30 de zile.</li></ul>",
       "sections": {
         "controller": {
           "heading": "Cine răspunde de datele dumneavoastră",
@@ -2607,15 +3282,15 @@
         },
         "collect": {
           "heading": "Ce date păstrăm",
-          "body": "<ul><li><strong>Contul:</strong> numele, adresa de e-mail, limba aleasă și parola, păstrată doar ca amprentă criptografică, pe care nu o putem citi.</li><li><strong>Conectarea:</strong> dacă vă conectați prin Google sau Microsoft, identificatorul contului dumneavoastră la acel furnizor; dacă activați autentificarea în doi pași, secretul acesteia, păstrat criptat.</li><li><strong>Organizațiile:</strong> din ce organizații faceți parte și cu ce rol.</li><li><strong>Activitatea:</strong> când v-ați conectat, încercările de conectare eșuate și adresa de internet de la care au venit, ca să protejăm conturile; și cine a modificat fiecare valoare dintr-un raport și când.</li><li><strong>Notificările:</strong> ce mesaje v-am trimis, pe ce canal și dacă au ajuns.</li><li><strong>Răspunsul la anunțul despre cookie-uri:</strong> ce versiune a politicii de cookie-uri v-a fost afișată și când, precum și contul dumneavoastră, dacă erați conectat.</li><li><strong>Cererile trimise asistenței:</strong> numele și adresa de e-mail la care vă răspundem, organizația dumneavoastră dacă scrieți conectat, subiectul, întrebarea și limba răspunsului.</li></ul>"
+          "body": "<ul><li><strong>Contul:</strong> numele, adresa de e-mail, limba aleasă și parola, păstrată doar ca amprentă criptografică, pe care nu o putem citi.</li><li><strong>Conectarea:</strong> dacă vă conectați prin Google sau Microsoft, identificatorul contului dumneavoastră la acel furnizor; dacă activați autentificarea în doi pași, secretul acesteia, păstrat criptat.</li><li><strong>Organizațiile:</strong> din ce organizații faceți parte și cu ce rol.</li><li><strong>Activitatea:</strong> când v-ați conectat, încercările de conectare eșuate și adresa de internet de la care au venit, ca să protejăm conturile; și cine a modificat fiecare valoare dintr-un raport și când.</li><li><strong>Notificările:</strong> ce mesaje v-am trimis, pe ce canal și dacă au ajuns.</li><li><strong>Răspunsul la anunțul despre cookie-uri:</strong> ce versiune a politicii de cookie-uri v-a fost afișată și când, precum și contul dumneavoastră, dacă erați conectat.</li><li><strong>Cererile trimise asistenței:</strong> numele și adresa de e-mail la care vă răspundem, organizația dumneavoastră și rolul pe care îl aveți în ea dacă scrieți conectat, precum și raportul și secțiunea pe care le numiți, cu versiunea taxonomiei și setul de factori de emisie pe care îl folosește raportul; subiectul, întrebarea, limba răspunsului, limba interfeței și numele, versiunea și sistemul de operare ale browserului. Vă trimitem prin e-mail o copie a mesajului.</li><li><strong>Cine a deschis un raport partajat:</strong> când o organizație aprobată de administratorul dumneavoastră deschide raportul organizației, persoana care l-a deschis, ce raport și când.</li></ul>"
         },
         "purposes": {
           "heading": "De ce le folosim și pe ce temei",
-          "body": "<ul><li>Ca să vă oferim contul și serviciul pe care l-ați cerut — temeiul este contractul cu dumneavoastră, adică termenii și condițiile.</li><li>Ca să păstrăm conturile în siguranță și să oprim încercările repetate de a ghici o parolă — temeiul este interesul nostru legitim de a proteja serviciul.</li><li>Ca un raport să poată fi verificat: cine a schimbat o valoare și când — temeiul este interesul nostru legitim ca raportul să poată fi verificat.</li><li>Ca să vă trimitem mesaje despre cont și despre rapoarte. Pe cele care nu sunt indispensabile le puteți opri din preferințele de notificare.</li><li>Ca să putem arăta că v-am informat ce cookie-uri setează site-ul — temeiul este obligația noastră legală de a vă informa.</li><li>Pentru a vă răspunde când scrieți asistenței — temeiul este interesul nostru legitim de a vă ajuta să folosiți serviciul, iar pentru un client, contractul cu dumneavoastră.</li></ul><p>Nu luăm decizii automate cu efecte juridice asupra dumneavoastră și nu vă creăm un profil.</p>"
+          "body": "<ul><li>Ca să vă oferim contul și serviciul pe care l-ați cerut — temeiul este contractul cu dumneavoastră, adică termenii și condițiile.</li><li>Ca să păstrăm conturile în siguranță și să oprim încercările repetate de a ghici o parolă — temeiul este interesul nostru legitim de a proteja serviciul.</li><li>Ca un raport să poată fi verificat: cine a schimbat o valoare și când — temeiul este interesul nostru legitim ca raportul să poată fi verificat.</li><li>Ca să vă trimitem mesaje despre cont și despre rapoarte. Pe cele care nu sunt indispensabile le puteți opri din preferințele de notificare.</li><li>Ca să putem arăta că v-am informat ce cookie-uri setează site-ul — temeiul este obligația noastră legală de a vă informa.</li><li>Pentru a vă răspunde când scrieți asistenței — temeiul este interesul nostru legitim de a vă ajuta să folosiți serviciul, iar pentru un client, contractul cu dumneavoastră.</li><li>Ca o organizație aprobată de administratorul dumneavoastră să poată urmări raportul organizației și ca administratorul să vadă cine l-a deschis — temeiul este contractul cu organizația dumneavoastră, care a ales să-l partajeze.</li></ul><p>Nu luăm decizii automate cu efecte juridice asupra dumneavoastră și nu vă creăm un profil.</p>"
         },
         "recipients": {
           "heading": "Cine are acces la date",
-          "body": "<ul><li>Membrii organizației dumneavoastră văd ce le permite rolul lor.</li><li>Administratorii platformei citesc rapoartele unei organizații numai cu acordul acesteia, pe durată limitată, iar fiecare citire este înregistrată.</li><li>Furnizorii care găzduiesc platforma și trimit mesajele ei e-mail prelucrează datele numai în numele nostru.</li><li>Autoritățile, numai când legea ne obligă să le comunicăm.</li></ul>"
+          "body": "<ul><li>Membrii organizației dumneavoastră văd ce le permite rolul lor.</li><li>Administratorii platformei citesc rapoartele unei organizații numai cu acordul acesteia, pe durată limitată, iar fiecare citire este înregistrată.</li><li>Furnizorii care găzduiesc platforma și trimit mesajele ei e-mail prelucrează datele numai în numele nostru.</li><li>Autoritățile, numai când legea ne obligă să le comunicăm.</li><li>O organizație aprobată de administratorul organizației dumneavoastră — o bancă sau un cumpărător care îi urmărește raportarea — citește raportul care i se arată pe măsură ce este completat, inclusiv răspunsurile încă nefinalizate, și nu îl poate modifica. Administratorul poate retrage oricând accesul și vede de fiecare dată când cineva din acea organizație a deschis raportul.</li></ul>"
         },
         "location": {
           "heading": "Unde sunt păstrate",
@@ -2623,7 +3298,7 @@
         },
         "retention": {
           "heading": "Cât timp le păstrăm",
-          "body": "<ul><li>Contul — cât timp există. Dacă ne cereți ștergerea lui, ștergem imediat profilul, apartenența la organizații, sesiunile, preferințele și evidența mesajelor trimise dumneavoastră.</li><li>Conținutul rapoartelor, exporturile generate și istoricul modificărilor — cât timp există organizația și încă un an după aceea.</li><li>Datele introduse în calculatorul de emisii — fără limită de timp, pentru ca o cifră raportată să poată fi refăcută oricând.</li><li>Notificările — cât timp există organizația și încă un an; un anunț al platformei, un an de la trimitere.</li><li>Jurnalul de audit al sistemului — 24 de luni.</li><li>Facturile și evidența contabilă — 6 ani, cât cere legea.</li><li>Răspunsul la anunțul despre cookie-uri — 12 luni.</li><li>Cererile trimise asistenței — 24 de luni de la trimitere.</li></ul>"
+          "body": "<ul><li>Contul — cât timp există. Dacă ne cereți ștergerea lui, ștergem imediat profilul, apartenența la organizații, sesiunile, preferințele și evidența mesajelor trimise dumneavoastră.</li><li>Conținutul rapoartelor, exporturile generate și istoricul modificărilor — cât timp există organizația și încă un an după aceea.</li><li>Datele introduse în calculatorul de emisii — fără limită de timp, pentru ca o cifră raportată să poată fi refăcută oricând.</li><li>Notificările — cât timp există organizația și încă un an; un anunț al platformei, un an de la trimitere.</li><li>Jurnalul de audit al sistemului — 24 de luni.</li><li>Facturile și evidența contabilă — 6 ani, cât cere legea.</li><li>Răspunsul la anunțul despre cookie-uri — 12 luni.</li><li>Cererile trimise asistenței — 24 de luni de la trimitere.</li><li>Evidența celor care au deschis un raport partajat cu o altă organizație — fără limită de timp, ca organizația dumneavoastră să poată vedea oricând cine l-a consultat.</li></ul>"
         },
         "security": {
           "heading": "Cum le protejăm",
@@ -2720,7 +3395,8 @@
         "resetAddress": "Adresa pentru care ați cerut resetarea parolei, ca să nu o scrieți din nou.",
         "dismissedNotes": "Notele din raport pe care le-ați ascuns, ca să nu reapară cât lucrați.",
         "autosave": "Răspunsurile din raport încă netrimise, ca să nu se piardă dacă rămâneți fără conexiune.",
-        "consoleSidebar": "Pe consola echipei EasyESG: dacă ați restrâns navigarea laterală, ca să o regăsiți cum ați lăsat-o."
+        "consoleSidebar": "Pe consola echipei EasyESG: dacă ați restrâns navigarea laterală, ca să o regăsiți cum ați lăsat-o.",
+        "supportDraft": "O cerere către echipa de asistență pe care o scrieți, ca să nu se piardă dacă plecați înainte de a o trimite. Se șterge după trimitere."
       },
       "summary": "<ul><li>Site-ul păstrează în browserul dumneavoastră doar ce îi trebuie ca să funcționeze: conectarea, limba aleasă și pașii unei autentificări în curs.</li><li>Nu folosim cookie-uri de statistică, de publicitate sau ale unor terți.</li><li>Nu există nimic opțional de activat sau de dezactivat; păstrăm timp de 12 luni evidența faptului că v-am informat. Dacă le ștergeți, veți fi deconectat.</li></ul>"
     },
@@ -2863,6 +3539,10 @@
         "title": "Răsfoiți după ce aveți de făcut",
         "total": "{count, plural, one {# articol} few {# articole} other {# de articole}}"
       },
+      "mostRead": {
+        "title": "Întrebate cel mai des luna aceasta",
+        "aside": "Ordonate după citiri, nu alese de noi"
+      },
       "results": {
         "words": "{count, plural, one {# articol} few {# articole} other {# de articole}} pentru „{query}”",
         "all": "Arătați toată biblioteca"
@@ -2870,7 +3550,8 @@
       "ask": {
         "title": "Întrebați o persoană",
         "body": "În română, rusă sau engleză. Vă răspunde o persoană, la întrebarea pusă, nu cu un link.",
-        "action": "Scrieți asistenței"
+        "action": "Scrieți asistenței",
+        "bodyPromise": "În română, rusă sau engleză. Asistența răspunde în cel mult {within}, la întrebarea pusă, nu cu un link."
       },
       "guest": {
         "eyebrow": "Centrul de ajutor · deschis tuturor",
@@ -2889,6 +3570,42 @@
         "eyebrow": "Întrebați-ne direct",
         "body": "Dacă platforma se potrivește companiei dumneavoastră vă spune o persoană.",
         "languages": "În română, rusă și engleză"
+      },
+      "status": {
+        "title": "Starea platformei",
+        "state": "{state, select, operational {Toate serviciile funcționează normal} degraded {Unele servicii merg mai lent decât de obicei sau sunt parțial indisponibile} outage {Platforma nu este disponibilă} other {}}",
+        "published": "{day, select, today {Publicat azi la {time}.} other {Publicat pe {date}.}}",
+        "maintenance": "{phase, select, ongoing {Mentenanța este în desfășurare până la {end}, ora Chișinăului.} other {Mentenanță planificată: {window}, ora Chișinăului.}}"
+      },
+      "downloads": {
+        "member": "De luat cu dumneavoastră",
+        "visitor": "Gratuit, de descărcat",
+        "format": "{format, select, pdf {PDF} xlsx {XLSX} other {}}",
+        "paged": "{format} · {pages} p."
+      },
+      "others": "Alții au căutat",
+      "unanswered": {
+        "title": "Nimic de aici nu v-a răspuns?",
+        "body": "Spuneți-ne ce căutați. Citim ce nu au găsit cititorii atunci când hotărâm ce articole scriem în continuare. Nimic din ce trimiteți nu vă numește — nu este nevoie de adresa de e-mail.",
+        "label": "Ce căutați?",
+        "send": "Trimiteți",
+        "sent": "Vă mulțumim — se află printre întrebările pe care le citim când scriem articole noi.",
+        "failed": "Nu s-a putut trimite acum, așa că nu s-a înregistrat nimic. Încercați din nou peste câteva momente."
+      },
+      "draft": {
+        "eyebrow": "Pentru că aveți o ciornă deschisă",
+        "module": "{code} — {name}",
+        "back": "Înapoi la {code}",
+        "backReport": "Înapoi la raport"
+      },
+      "saved": {
+        "title": "Salvate",
+        "aside": "Păstrate în contul dumneavoastră"
+      },
+      "supportAccess": {
+        "title": "Lăsați echipa de suport să vadă ce vedeți",
+        "body": "Doar pentru citire, timp de 24 de ore, un singur raport ales de dumneavoastră. Fiecare ecran deschis de echipa de suport este înregistrat și vă este arătat ulterior.",
+        "action": "Acordați acces temporar"
       }
     },
     "article": {
@@ -2909,7 +3626,32 @@
         "body": "Scrieți-ne cu cuvintele dumneavoastră. Vă răspunde o persoană, în limba aleasă.",
         "action": "Scrieți asistenței"
       },
-      "back": "Înapoi la centrul de ajutor"
+      "back": "Înapoi la centrul de ajutor",
+      "warning": "Atenție",
+      "savePdf": "Salvați ca PDF",
+      "taxonomy": "Taxonomia VSME {version}",
+      "vote": {
+        "question": "Articolul a răspuns la întrebarea dumneavoastră?",
+        "count": "Luna aceasta, {yes, number} din {votes, plural, one {# răspuns} few {# răspunsuri} other {# de răspunsuri}} au fost „da”",
+        "yes": "Da",
+        "no": "Nu",
+        "thanks": "Vă mulțumim, răspunsul dumneavoastră a fost înregistrat.",
+        "sorry": "Vă mulțumim. Spuneți-ne ce căutați și vă va răspunde o persoană.",
+        "write": "Scrieți asistenței",
+        "failed": "Răspunsul nu a putut fi înregistrat. Apăsați din nou „Da” sau „Nu”."
+      },
+      "apply": {
+        "eyebrow": "Aplicați în raportul dumneavoastră",
+        "unanswered": "{code} · <field>{label}</field>: încă fără răspuns",
+        "answered": "{code} · <field>{label}</field>: completat",
+        "open": "Deschideți câmpul în {code}"
+      },
+      "save": {
+        "title": "Pentru mai târziu",
+        "action": "Salvați articolul pentru mai târziu",
+        "remove": "Eliminați din salvate",
+        "done": "Salvat în contul dumneavoastră"
+      }
     },
     "contact": {
       "metaTitle": "Scrieți asistenței",
@@ -2928,6 +3670,12 @@
           "billing": "Facturi și plan",
           "other": "Altceva"
         }
+      },
+      "module": {
+        "label": "Secțiune",
+        "help": "Dacă știți ce secțiune a raportului privește, alegeți-o, ca cererea să ajungă la cineva care o cunoaște.",
+        "none": "Nu privește o anumită secțiune",
+        "option": "{code} · {name}"
       },
       "question": {
         "label": "Întrebarea dumneavoastră",
@@ -2958,16 +3706,24 @@
         "heading": "Se trimit odată cu mesajul, ca să nu fie nevoie să le descrieți",
         "name": "Numele",
         "email": "Răspunsul ajunge la",
-        "organization": "Organizația"
+        "organization": "Organizația",
+        "role": "Rol",
+        "report": "Raport",
+        "taxonomy": "Versiunea taxonomiei",
+        "factorSet": "Set de factori",
+        "interface": "Interfață",
+        "browser": "Browser"
       },
-      "promise": "Vă răspundem prin e-mail, iar în răspuns găsiți referința cererii.",
+      "promise": "Răspundem prin e-mail, iar răspunsul poartă referința cererii. Primiți și o copie a mesajului, iar un răspuns la ea ajunge la echipa de asistență.",
       "summaryTitle": "Câteva câmpuri au nevoie de atenție înainte de a putea trimite cererea",
       "submit": "Trimiteți asistenței",
       "refused": "Cererea nu a fost trimisă",
       "sent": {
         "title": "Cererea a fost trimisă",
         "body": "Referința ei este {reference}. Vă răspundem prin e-mail; dacă ne scrieți din nou despre aceeași problemă, menționați referința.",
-        "action": "Înapoi la centrul de ajutor"
+        "action": "Înapoi la centrul de ajutor",
+        "files": "Verificăm fișierele atașate de programe malițioase înainte ca echipa de suport să le poată deschide; un fișier care nu trece verificarea nu ajunge la ea, iar copia trimisă dumneavoastră vă spune care.",
+        "access": "Echipa de suport poate deschide raportul ales, doar pentru citire, în următoarele 24 de ore. Tot ce deschide vă este arătat în Utilizatori și acces, unde puteți încheia accesul mai devreme."
       },
       "back": "Înapoi la centrul de ajutor",
       "unreachable": {
@@ -2978,6 +3734,67 @@
       "urgent": {
         "title": "Urgent și legat de un termen?",
         "body": "Spuneți-o în primul rând, cu data. O persoană citește fiecare cerere, iar cele care numesc un termen de depunere sau al unei bănci primesc răspuns primele."
+      },
+      "reply": {
+        "title": "Când primiți răspuns",
+        "body": "Asistența răspunde în cel mult {within}. Trimisă acum, cererea dumneavoastră primește răspuns {when}.",
+        "when": "{day, select, today {astăzi, până la ora {time}} tomorrow {mâine, până la ora {time}} week {până {weekday}, la ora {time}} other {până pe {date}, la ora {time}}}",
+        "median": {
+          "value": "{shape, select, both {{hours} h {minutes} min} hours {{hours} h} other {{minutes} min}}",
+          "label": "mediana ultimelor 30 de zile"
+        }
+      },
+      "earlier": {
+        "title": "Cererile dumneavoastră anterioare",
+        "link": "Cererile dumneavoastră anterioare ({count})",
+        "caption": "Ultimele {shown} din {total} cereri, cele mai noi primele.",
+        "statuses": {
+          "open": "La asistență",
+          "answered": "Cu răspuns",
+          "closed": "Închisă"
+        },
+        "changed": "{day, select, today {Astăzi · {time}} yesterday {Ieri · {time}} other {{date}}}"
+      },
+      "report": {
+        "label": "Raport",
+        "help": "Dacă întrebarea privește unul dintre rapoartele dumneavoastră, alegeți-l, ca echipa de asistență să vadă ce vedeți.",
+        "none": "Nu privește un anumit raport",
+        "option": "{entity} · {year}"
+      },
+      "whileYouWrite": {
+        "heading": "În timp ce scrieți",
+        "lede": "{count, plural, one {Un răspuns se potrivește cu ce ați scris.} few {# răspunsuri se potrivesc cu ce ați scris.} other {# de răspunsuri se potrivesc cu ce ați scris.}} Trimiteți oricum dacă nu răspund la întrebare.",
+        "share": "a ajutat {share} % dintre cei care au întrebat"
+      },
+      "draft": {
+        "autosaved": "Păstrat în acest browser pe măsură ce scrieți · puteți pleca și reveni",
+        "save": "Salvați ca ciornă",
+        "saved": "Ciorna a fost salvată în acest browser. O găsiți aici când reveniți, până o trimiteți.",
+        "refused": {
+          "title": "Ciorna nu a fost păstrată",
+          "body": "Acest browser nu a păstrat-o, așa că întrebarea există doar pe această pagină. Copiați-o înainte să plecați sau trimiteți-o acum."
+        },
+        "restored": "Cererea netrimisă a fost restabilită așa cum ați lăsat-o."
+      },
+      "copy": "O copie este în drum spre {email}; un răspuns la ea se adaugă acestei cereri.",
+      "attach": {
+        "hint": "Capturile de ecran și fișierele ajută. PDF, imagini sau tabele, până la 20 MB.",
+        "action": "Atașează un fișier",
+        "listLabel": "Fișiere atașate",
+        "size": "{amount, number} {unit, select, kb {KB} other {MB}}",
+        "remove": "elimină",
+        "removeLabel": "Elimină {name}",
+        "refused": {
+          "kind": "{name} nu a fost adăugat: atașați un PDF, o imagine (PNG, JPEG, WebP) sau un tabel (XLSX, XLS, ODS, CSV).",
+          "tooMany": "{name} nu a fost adăugat: o solicitare poate avea cel mult cinci fișiere. Eliminați unul ca să-l puteți adăuga.",
+          "tooLarge": "{name} nu a fost adăugat: fișierele unei solicitări pot avea împreună cel mult 20 MB. Eliminați unul sau trimiteți-l într-o solicitare separată."
+        }
+      },
+      "access": {
+        "label": "Permiteți echipei de suport să deschidă acest raport, doar pentru citire, timp de 24 de ore",
+        "help": "Văd cifrele și constatările din {report} și nimic altceva. Fiecare ecran pe care îl deschid este înregistrat și vă este arătat în Utilizatori și acces. Accesul se încheie de la sine; îl puteți încheia mai devreme de acolo.",
+        "report": "{entity} · {year}",
+        "unavailable": "Alegeți mai întâi un raport mai sus: accesul deschide un singur raport și niciun altul."
       }
     },
     "language": {
@@ -2995,6 +3812,18 @@
       "body": "Cu un cont aveți asistentul raportului, iar cifrele se salvează pe măsură ce le scrieți.",
       "register": "Creați un cont",
       "signIn": "Ați fost invitat de un coleg? <link>Intrați în cont</link>."
+    },
+    "support": {
+      "within": "{unit, select, day {{count, plural, =1 {o zi lucrătoare} few {# zile lucrătoare} other {# de zile lucrătoare}}} other {{count, plural, =1 {o oră lucrătoare} few {# ore lucrătoare} other {# de ore lucrătoare}}}}",
+      "dayRange": "{from}–{to}",
+      "hours": "{days}, {opens}–{closes}",
+      "hoursLabel": "Program, ora Chișinăului",
+      "inZone": "{hours}, ora Chișinăului"
+    },
+    "reading": {
+      "minutes": "{minutes} min",
+      "read": "{minutes} min de citit",
+      "updated": "Actualizat la {day}"
     }
   },
   "history": {
@@ -3018,7 +3847,8 @@
       "platform": "Platforma easyESG",
       "erased": "Un cont care nu mai există",
       "yourself": "{name} · dumneavoastră",
-      "removed": "Acces retras"
+      "removed": "Acces retras",
+      "through": "prin {firms}"
     },
     "empty": "Nicio modificare înregistrată încă.",
     "loading": "Se încarcă istoricul modificărilor…",
@@ -3194,6 +4024,412 @@
     "closing": {
       "title": "Deschideți-vă raportul astăzi",
       "lede": "Pentru a începe ajunge o adresă de e-mail, iar fiecare întrebare o vedeți înainte de a răspunde la prima."
+    }
+  },
+  "monitor": {
+    "roster": {
+      "title": "Clienți",
+      "lede": "Toate companiile cărora le-ați cerut să le urmăriți raportarea și unde se află fiecare.",
+      "ledeOfficer": "Companiile a căror raportare o urmăriți. Administratorul organizației adaugă clienții și alege pe care îi urmăriți.",
+      "loading": "Se încarcă lista clienților…",
+      "searchLabel": "Căutați după numele clientului",
+      "filter": {
+        "state": "Starea",
+        "any": "Toate stările"
+      },
+      "add": "Adăugați un client",
+      "caption": "Clienții organizației dumneavoastră",
+      "columns": {
+        "client": "Client",
+        "state": "Starea",
+        "expiry": "Acces până la",
+        "actions": "Acțiuni"
+      },
+      "notRegistered": "Încă nu este în easyESG · invitație trimisă la {email}",
+      "menu": "Acțiuni pentru {client}",
+      "state": {
+        "pending": "Se așteaptă răspunsul clientului",
+        "active": "Acces acordat",
+        "revoked": "Acces retras de client",
+        "expired": "Acces expirat",
+        "declined": "Cerere refuzată",
+        "ended": "Relație încheiată"
+      },
+      "expiry": {
+        "none": "Fără dată de încheiere",
+        "until": "Până la {date} inclusiv"
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Niciun client deocamdată",
+          "body": "Un client este o companie care vă permite să-i urmăriți raportarea. Dumneavoastră cereți, compania decide, iar nimic din raportarea ei nu poate fi citit până nu vă acordă acces.",
+          "action": "Adăugați un client"
+        },
+        "officer": {
+          "title": "Niciun client de urmărit",
+          "body": "Administratorul organizației nu v-a atribuit încă niciun client. Rugați-l să aleagă clienții pe care îi urmăriți."
+        },
+        "filtered": {
+          "title": "Niciun client nu corespunde",
+          "body": "Există clienți, dar niciunul nu corespunde acestei căutări și stări. Ștergeți-le pentru a vedea toți clienții.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "Această organizație nu urmărește clienți",
+          "body": "Lista clienților urmăriți este pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+        },
+        "unreachable": {
+          "title": "Lista clienților nu a putut fi încărcată",
+          "body": "Nu am putut contacta easyESG, deci clienții dumneavoastră nu sunt afișați. Reîncărcați pagina peste câteva minute."
+        }
+      },
+      "ending": {
+        "end": {
+          "item": "Încheiați relația",
+          "title": "Încheiați relația?",
+          "consequence": "Organizația dumneavoastră nu mai urmărește raportarea acestui client, iar accesul pe care vi l-a acordat se încheie imediat.",
+          "retained": "Intrarea rămâne în această listă ca relație încheiată. Pentru a urmări din nou clientul, trimiteți o cerere nouă.",
+          "confirm": "Încheiați relația",
+          "success": {
+            "title": "Relație încheiată",
+            "body": "Nu mai urmăriți raportarea companiei {client}."
+          }
+        },
+        "withdraw": {
+          "item": "Retrageți cererea",
+          "title": "Retrageți cererea?",
+          "consequence": "Cererea este retrasă și nu mai poate fi acceptată. Nimic din raportarea companiei nu v-a fost deschis.",
+          "retained": "Intrarea rămâne în această listă ca înregistrare încheiată. O cerere nouă se poate trimite oricând mai târziu.",
+          "confirm": "Retrageți cererea",
+          "success": {
+            "title": "Cerere retrasă",
+            "body": "Cererea către {client} a fost retrasă."
+          }
+        },
+        "cancel": "Păstrați",
+        "unreachable": {
+          "title": "Nu s-a schimbat nimic",
+          "body": "Nu am putut contacta easyESG, deci intrarea a rămas cum era. Încercați din nou peste câteva minute."
+        }
+      }
+    },
+    "add": {
+      "title": "Adăugați un client",
+      "lede": "Identificați compania după denumirea ei din easyESG și adresa unui administrator al ei. Îi cerem acordul în numele organizației dumneavoastră.",
+      "back": "Înapoi la clienți",
+      "loading": "Se încarcă formularul…",
+      "nameLabel": "Denumirea companiei în easyESG",
+      "nameHelp": "Așa cum o folosește compania în easyESG. Diacriticele, majusculele și spațiile în plus nu contează.",
+      "nameRequired": "Scrieți denumirea companiei, altfel cererea nu poate fi trimisă.",
+      "nameTooLong": "Denumirea are mai mult de 200 de caractere, așa că cererea nu poate fi trimisă. Scrieți-o așa cum o folosește compania în easyESG.",
+      "emailLabel": "E-mailul unui administrator al companiei",
+      "emailHelp": "Adresa cu care administratorul se conectează la easyESG. Dacă firma nu este încă în easyESG, la această adresă trimitem invitația.",
+      "emailRequired": "Scrieți adresa unui administrator al companiei, altfel cererea nu poate fi trimisă.",
+      "emailInvalid": "Adresa nu are forma unei adrese de e-mail, așa că cererea nu poate fi trimisă. Verificați dacă ați scris corect, de exemplu director@companie.md.",
+      "consequences": {
+        "title": "Ce se întâmplă după trimitere",
+        "asked": "Dacă denumirea și adresa corespund unei companii din easyESG, administratorul ei primește cererea și decide dacă vă acordă acces.",
+        "nothingUntilGranted": "Până atunci nu vedeți nimic din raportarea companiei.",
+        "notRegistered": "Dacă nicio companie nu corespunde, invităm adresa să se înregistreze, iar cererea așteaptă până când compania există în easyESG cu această denumire."
+      },
+      "submit": "Trimiteți cererea",
+      "cancel": "Renunțați",
+      "requested": {
+        "title": "Cererea a ajuns la companie",
+        "body": "Administratorul companiei a primit cererea. Veți vedea răspunsul său în lista clienților."
+      },
+      "invited": {
+        "title": "Compania a fost invitată în easyESG",
+        "body": "Nicio companie din easyESG nu corespunde încă. Am trimis o invitație la adresa dată, iar cererea așteaptă până când compania se înregistrează cu această denumire."
+      },
+      "sentAction": "Vedeți lista clienților",
+      "unreachable": {
+        "title": "Cererea nu a putut fi trimisă",
+        "body": "Nu am putut ajunge la easyESG, așa că nimeni nu a primit cererea. Datele au rămas în câmpuri: încercați din nou peste câteva minute."
+      },
+      "notMonitor": {
+        "title": "Această organizație nu urmărește clienți",
+        "body": "Adăugarea clienților este pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+      },
+      "permission": {
+        "title": "Doar administratorul organizației adaugă clienți",
+        "body": "Clienții îi adaugă administratorul organizației dumneavoastră. Rugați-l să o facă; după ce compania acordă accesul, o vedeți în lista clienților."
+      }
+    },
+    "requests": {
+      "title": "Cereri de raport",
+      "lede": "Rapoartele cerute companiilor pe care le urmăriți și dacă fiecare a ales deja raportul care răspunde.",
+      "loading": "Se încarcă cererile…",
+      "searchLabel": "Căutați după numele clientului",
+      "caption": "Cererile de raport ale organizației dumneavoastră",
+      "ask": "Cereți un raport",
+      "filter": {
+        "answer": "Răspunsul",
+        "any": "Toate cererile",
+        "awaiting": "Fără răspuns încă",
+        "named": "Raport ales"
+      },
+      "columns": {
+        "client": "Client",
+        "year": "Anul",
+        "scope": "Conținutul",
+        "due": "Termen",
+        "answer": "Răspunsul",
+        "actions": "Acțiuni"
+      },
+      "answer": {
+        "awaiting": "Se așteaptă răspunsul",
+        "named": "Raport ales de companie"
+      },
+      "scope": {
+        "basic": "Modulul de bază",
+        "basic_and_comprehensive": "Modulul de bază și cel cuprinzător"
+      },
+      "menu": "Acțiuni pentru cererea către {client} pentru anul {year}",
+      "terms": {
+        "year": "Anul de raportare",
+        "yearHelp": "Anul financiar al raportului cerut, de exemplu 2026.",
+        "yearRequired": "Introduceți anul de raportare. Fără el, compania nu știe ce raport să aleagă. Scrieți anul din patru cifre.",
+        "yearInvalid": "Anul trebuie scris din patru cifre. Așa cum este, cererea nu poate fi trimisă. Scrieți, de exemplu, 2026.",
+        "scope": "Conținutul raportului",
+        "scopeHelp": "Un raport mai cuprinzător răspunde și unei cereri pentru modulul de bază.",
+        "scopePlaceholder": "Alegeți conținutul",
+        "scopeRequired": "Alegeți conținutul raportului. Fără el, compania nu știe ce raport răspunde. Alegeți una dintre variante.",
+        "due": "Termen",
+        "dueHelp": "Ziua până la care așteptați raportul, după ora Chișinăului. Nu poate fi în trecut.",
+        "dueRequired": "Alegeți termenul. Fără el, cererea nu poate fi trimisă. Alegeți ziua până la care așteptați raportul."
+      },
+      "askDialog": {
+        "heading": "Cereți un raport",
+        "intro": "Fiecare companie aleasă primește o cerere pentru același an, conținut și termen. Ea decide ce raport vă arată.",
+        "clients": "Companiile cărora le cereți",
+        "clientsRequired": "Alegeți cel puțin o companie. Fără ea, cererea nu are cui să fie trimisă. Bifați companiile cărora le cereți raportul.",
+        "cancel": "Anulați",
+        "submit": "Trimiteți cererea",
+        "done": "{count, plural, one {Cererea a fost trimisă} few {Cele # cereri au fost trimise} other {Cele # de cereri au fost trimise}}",
+        "doneBody": "Companiile o văd în pagina de acces a organizației și aleg acolo raportul care răspunde."
+      },
+      "change": {
+        "item": "Modificați cererea",
+        "heading": "Modificați cererea către {client}",
+        "intro": "{client} vede cererea așa cum o lăsați aici.",
+        "introNamed": "{client} a ales deja un raport. Dacă acesta nu mai răspunde cererii modificate, nu vă mai este arătat, iar compania alege altul.",
+        "cancel": "Anulați",
+        "submit": "Salvați modificarea",
+        "done": "Cererea către {client} a fost modificată",
+        "doneBody": "Compania vede noul an, conținut și termen."
+      },
+      "withdraw": {
+        "item": "Retrageți cererea",
+        "title": "Retrageți cererea?",
+        "object": "{client} · {year}",
+        "consequence": "{client} nu mai are cererea dumneavoastră de raport pentru acest an.",
+        "consequenceNamed": "{client} nu mai are cererea dumneavoastră, iar raportul ales nu vă mai este arătat.",
+        "retained": "Accesul acordat de companie rămâne. Puteți cere din nou un raport pentru același an.",
+        "confirm": "Retrageți cererea",
+        "cancel": "Păstrați cererea",
+        "done": "Cererea către {client} pentru anul {year} a fost retrasă",
+        "doneBody": "Compania nu mai vede cererea."
+      },
+      "gone": {
+        "title": "Cererea nu mai este aici",
+        "body": "Această cerere a fost retrasă sau accesul companiei s-a încheiat de când ați deschis pagina. Închideți fereastra pentru a vedea cererile de acum."
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Nicio cerere deocamdată",
+          "body": "O cerere îi arată unei companii ce raport așteptați de la ea și până când. Compania alege raportul care răspunde."
+        },
+        "noClients": {
+          "title": "Nicio companie căreia să-i cereți",
+          "body": "Un raport se poate cere doar unei companii care v-a acordat acces. Adăugați un client sau așteptați să vă răspundă.",
+          "action": "Mergeți la clienți"
+        },
+        "filtered": {
+          "title": "Nicio cerere nu corespunde",
+          "body": "Există cereri, dar niciuna nu corespunde acestei căutări și acestui răspuns. Ștergeți-le pentru a vedea toate cererile.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "Această organizație nu cere rapoarte",
+          "body": "Cererile de raport sunt pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+        },
+        "unreachable": {
+          "title": "Cererile nu au putut fi încărcate",
+          "body": "Nu am putut contacta easyESG, deci cererile dumneavoastră nu sunt afișate. Reîncărcați pagina peste câteva minute."
+        }
+      }
+    },
+    "export": {
+      "action": "Exportați în Excel",
+      "ready": {
+        "title": "Registrul a fost exportat",
+        "body": "Registrul conține rândurile pe care le arată această vizualizare, așa cum le arată ecranul."
+      },
+      "unreachable": {
+        "title": "Registrul nu a fost exportat",
+        "body": "Nu am putut contacta easyESG, deci nu a fost scris niciun fișier. Încercați din nou peste câteva minute."
+      }
+    },
+    "progress": {
+      "title": "Progresul portofoliului",
+      "lede": "Unde se află fiecare companie căreia i-ați cerut un raport și cât de complet este acesta.",
+      "loading": "Se încarcă panoul de progres…",
+      "searchLabel": "Căutați după numele clientului",
+      "caption": "Cererile dumneavoastră deschise și stadiul fiecăreia",
+      "toFigures": "Comparați cifrele pe care le partajează companiile",
+      "open": "Deschideți raportul",
+      "openNamed": "Deschideți raportul ales de {client}",
+      "remind": "Trimiteți un memento",
+      "reminded": "Memento trimis la {date}",
+      "remindDialog": {
+        "heading": "Trimiteți un memento",
+        "intro": "Fiecare companie aleasă primește un memento despre raportul pe care vi-l datorează, în aplicație și prin e-mail. O companie poate primi un memento pentru aceeași cerere cel mult o dată la 24 de ore.",
+        "clients": "Companiile întârziate",
+        "clientTerms": "Raportul pentru {year}, cu termenul {due}",
+        "clientsRequired": "Alegeți cel puțin o companie. Fără ea, mementoul nu are cui să fie trimis. Bifați companiile cărora le amintiți.",
+        "note": "Notă (opțional)",
+        "noteHelp": "Fiecare companie aleasă o citește în memento exact cum o scrieți.",
+        "noteCount": "{used} din {limit} de caractere",
+        "noteTooLong": "Nota are mai mult de {limit} de caractere, așa că mementoul nu poate fi trimis. Scurtați-o și trimiteți din nou.",
+        "cancel": "Anulați",
+        "submit": "Trimiteți mementoul",
+        "done": "{count, plural, one {Mementoul a fost trimis} few {Cele # mementouri au fost trimise} other {Cele # de mementouri au fost trimise}}",
+        "doneBody": "Fiecare companie îl vede în centrul său de notificări și îl primește prin e-mail. Rândul ei arată acum când i-ați amintit."
+      },
+      "counts": {
+        "label": "Cereri după stadiu"
+      },
+      "filter": {
+        "state": "Stadiu",
+        "any": "Toate stadiile",
+        "awaiting_answer": "În așteptarea răspunsului",
+        "not_started": "Neînceput",
+        "in_progress": "În lucru",
+        "filed": "Depus",
+        "overdue": "Întârziat"
+      },
+      "columns": {
+        "client": "Client",
+        "year": "Anul",
+        "scope": "Conținut",
+        "due": "Termen",
+        "state": "Stadiu",
+        "completion": "Completare",
+        "actions": "Acțiuni"
+      },
+      "scope": {
+        "basic": "Modulul de bază",
+        "basic_and_comprehensive": "Modulul de bază și cel cuprinzător"
+      },
+      "state": {
+        "awaiting_answer": "În așteptarea răspunsului",
+        "not_started": "Neînceput",
+        "in_progress": "În lucru",
+        "filed": "Depus",
+        "overdue": "Întârziat"
+      },
+      "completion": {
+        "none": "Încă necunoscută",
+        "from": {
+          "draft": "dintr-o ciornă",
+          "filed": "dintr-un raport depus"
+        }
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Nicio cerere deschisă",
+          "body": "Panoul arată fiecare raport pe care l-ați cerut unei companii. Cereți un raport și acesta apare aici cu progresul său.",
+          "action": "Mergeți la cereri"
+        },
+        "filtered": {
+          "title": "Nicio cerere nu corespunde",
+          "body": "Există cereri, dar niciuna nu corespunde acestei căutări și acestui stadiu. Ștergeți-le pentru a vedea tot panoul.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "Această organizație nu urmărește rapoartele altor companii",
+          "body": "Panoul de progres este pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+        },
+        "unreachable": {
+          "title": "Panoul nu a putut fi încărcat",
+          "body": "Nu am putut contacta easyESG, deci panoul nu este afișat. Reîncărcați pagina peste câteva minute."
+        }
+      }
+    },
+    "figures": {
+      "title": "Cifre combinate",
+      "lede": "Cifrele pe care vi le partajează companiile urmărite, una lângă alta pentru un an, cu totalurile lor.",
+      "loading": "Se încarcă cifrele…",
+      "searchLabel": "Căutați după numele clientului",
+      "caption": "Cifrele partajate de companii",
+      "captionYear": "Cifrele partajate de companii pentru {year}",
+      "toProgress": "Vedeți stadiul fiecărui raport",
+      "filter": {
+        "year": "Anul",
+        "from": "Cifre din",
+        "any": "Ciorne și rapoarte depuse",
+        "draft": "Doar ciorne",
+        "filed": "Doar rapoarte depuse"
+      },
+      "columns": {
+        "open": "Coloane…",
+        "heading": "Alegeți coloanele",
+        "intro": "Fiecare cifră bifată devine o coloană, cu totalul ei sub tabel.",
+        "legend": "Cifre",
+        "cancel": "Anulați",
+        "apply": "Afișați aceste coloane"
+      },
+      "table": {
+        "client": "Client",
+        "from": "Cifre din",
+        "withUnit": "{figure} ({unit})",
+        "none": "—",
+        "reported": "raportat ca {amount}"
+      },
+      "from": {
+        "draft": "O ciornă",
+        "filed": "Un raport depus"
+      },
+      "totals": {
+        "heading": "Totaluri",
+        "caption": "Totalul fiecărei cifre pentru clienții afișați, pe unitate",
+        "figure": "Cifra",
+        "unit": "Unitatea",
+        "total": "Total",
+        "rows": "Clienți cuprinși",
+        "draftRows": "Dintre care ciorne",
+        "fromDrafts": "Suma din ciorne",
+        "notAdded": "Nu se adună"
+      },
+      "empty": {
+        "firstUse": {
+          "title": "Încă nu s-au partajat cifre",
+          "body": "Cifrele unei companii apar aici după ce aceasta alege un raport ca răspuns la cererea dumneavoastră. Vedeți pe panoul de progres care companii au făcut-o.",
+          "action": "Mergeți la panoul de progres"
+        },
+        "filtered": {
+          "title": "Niciun client nu corespunde",
+          "body": "Există cifre partajate, dar niciuna nu corespunde acestei căutări și acestei surse. Ștergeți-le pentru a vedea toți clienții.",
+          "action": "Ștergeți filtrele"
+        }
+      },
+      "error": {
+        "notMonitor": {
+          "title": "Această organizație nu urmărește rapoartele altor companii",
+          "body": "Cifrele combinate sunt pentru organizațiile care urmăresc raportarea altor companii. Lucrul organizației dumneavoastră se află în secțiunile de sus."
+        },
+        "unreachable": {
+          "title": "Cifrele nu au putut fi încărcate",
+          "body": "Nu am putut contacta easyESG, deci cifrele nu sunt afișate. Reîncărcați pagina peste câteva minute."
+        }
+      }
     }
   }
 }

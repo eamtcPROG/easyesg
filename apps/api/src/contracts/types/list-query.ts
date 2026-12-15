@@ -31,3 +31,18 @@ export interface ListQueryInput {
   readonly skip: number;
   readonly take: number | undefined;
 }
+
+/**
+ * A window over a list whose order is fixed — no filter, no sort a caller chooses — as `GET /members` and
+ * `GET /invitations` page since task 54.2 (§12.5.6's task-54.2 row (1)): where it starts and how many it holds.
+ */
+export interface ListWindow {
+  readonly skip: number;
+  readonly take: number;
+}
+
+/** One window of such a list, and how many rows the whole list holds — what its pages are counted from. */
+export interface ListPage<T> {
+  readonly rows: readonly T[];
+  readonly total: number;
+}

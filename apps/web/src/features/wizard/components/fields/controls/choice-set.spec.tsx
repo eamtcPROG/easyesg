@@ -42,6 +42,7 @@ const setUp = (over: Partial<Parameters<typeof ChoiceSet>[0]> = {}) => {
     <NextIntlClientProvider locale="ro" messages={{ organization: ro.organization }}>
       <ChoiceSet
         options={NACE}
+        held={[]}
         draft=""
         onCommit={onCommit}
         readOnly={false}

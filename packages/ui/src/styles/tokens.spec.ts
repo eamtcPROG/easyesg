@@ -226,6 +226,12 @@ const NON_TEXT: Pairing[] = [
   { what: 'dropzone boundary, file held over it', fg: '--dropzone-border-active', bg: '--dropzone-surface-active', floor: 3 },
   // §11.5's Number-with-unit (task 221): a fixed unit's box on the unit surface, and a chosen unit's select drawn on it.
   { what: 'a unit’s box edge on the unit surface', fg: '--field-unit-border', bg: '--field-unit-surface', floor: 3 },
+  // §11.5's Segmented control (task 265): each segment's words at rest, under the pointer and chosen, and the chosen
+  // segment's edge on the track — the one thing that tells it from the rest, the two surfaces barely differing.
+  { what: 'segment words at rest', fg: '--segment-text', bg: '--segment-track', floor: 4.5 },
+  { what: 'segment words under the pointer', fg: '--segment-text-chosen', bg: '--segment-surface-hover', floor: 4.5 },
+  { what: 'chosen segment words', fg: '--segment-text-chosen', bg: '--segment-surface-chosen', floor: 4.5 },
+  { what: 'chosen segment edge on the track', fg: '--segment-border-chosen', bg: '--segment-track', floor: 3 },
   { what: 'accent as an active marker', fg: '--accent', bg: '--surface-default', floor: 3 },
   { what: 'accent on its own tint', fg: '--accent', bg: '--accent-tint', floor: 3 },
   // The Enrolment code's modules on their plate (task 143). Held to 4.5 rather than 1.4.11's 3:

@@ -84,7 +84,7 @@ Forward-looking actors are registered separately in §6; they carry no MVP permi
 
 **Interaction channels.** Web interface; email (verification, reset, invitation, notifications); social identity providers (Google, Microsoft) as authentication channel; in-app notification centre.
 
-**Volume and frequency.** Every session, for every user. Per the interface specification, most users will hold exactly one organization membership at MVP even though multi-membership is supported from day one (UC-16). 23 of the 235 registered use cases belong to this actor.
+**Volume and frequency.** Every session, for every user. Per the interface specification, most users will hold exactly one organization membership at MVP even though multi-membership is supported from day one (UC-16). 23 of the 237 registered use cases belong to this actor.
 
 ### RC — Reporting Contributor
 
@@ -100,7 +100,7 @@ Forward-looking actors are registered separately in §6; they carry no MVP permi
 
 **Interaction channels.** Web wizard on desktop or laptop (per the interface specification, ≥ 1024 px, tablet for review; data entry is deliberately not mobile-first); generated PDF and Excel files; email and in-app notifications for outstanding-report and deadline notices (UC-169, UC-170).
 
-**Volume and frequency.** Weeks of intermittent sessions, once a year, per the interface specification. Concentration is around fiscal year-end reporting deadlines, which is the load-spike case NFR-8 exists for. 43 of the 235 registered use cases belong to this actor.
+**Volume and frequency.** Weeks of intermittent sessions, once a year, per the interface specification. Concentration is around fiscal year-end reporting deadlines, which is the load-spike case NFR-8 exists for. 43 of the 237 registered use cases belong to this actor.
 
 ### OA — Organization Administrator
 
@@ -116,13 +116,13 @@ Forward-looking actors are registered separately in §6; they carry no MVP permi
 
 **Interaction channels.** Web administration mode on desktop; email (invitations, invoices, dunning, payment-failure, deadline and quota notices); external acquirer hosted payment pages and SDKs (maib, Victoriabank, MICB), the MIA instant rail, and their own bank for transfers; downloaded proforma and fiscal invoices; the national e-Factura platform as the recipient channel for issued invoices.
 
-**Volume and frequency.** Per the interface specification: an initial setup burst, then oversight, plus billing events. 59 of the 235 registered use cases belong to this actor — the largest single share, because the entire tenant-side commercial surface sits here.
+**Volume and frequency.** Per the interface specification: an initial setup burst, then oversight, plus billing events. 59 of the 237 registered use cases belong to this actor — the largest single share, because the entire tenant-side commercial surface sits here.
 
 ### PA — Platform Administrator
 
 **Description.** The internal team operating the platform: content and translation, taxonomy-version rollouts, calculation rules, usage monitoring and support. Work is campaign-shaped — a publish, a migration — rather than continuous.
 
-**Responsibilities.** Log in through a separate administrative surface with MFA; browse and search the organization register at account-metadata level; manage social identity provider configuration and credential rotation; create, edit and publish translatable content, register additional locales, and work the untranslated-key queue; register new taxonomy/template versions, define inter-version field mappings, identify reports on superseded versions, execute migration runs and notify affected organizations; maintain the versioned emission factor set, the conditional-applicability thresholds, and the validation rule definitions; view and export adoption and usage metrics; raise time-boxed support access requests and review the support-access audit log; manage platform administrator accounts and the roles they hold, a role being a named set of permissions; release a locked tenant account (UC-214); manage their own console credentials (UC-212); review the platform-wide system audit log; and maintain notification categories and templates.
+**Responsibilities.** Log in through a separate administrative surface with MFA; browse and search the organization register at account-metadata level; manage social identity provider configuration and credential rotation; create, edit and publish translatable content, register additional locales, and work the untranslated-key queue; register new taxonomy/template versions, define inter-version field mappings, identify reports on superseded versions, execute migration runs and notify affected organizations; maintain the versioned emission factor set, the conditional-applicability thresholds, and the validation rule definitions; view and export adoption and usage metrics; raise time-boxed support access requests and review the support-access audit log; manage platform administrator accounts and the roles they hold, a role being a named set of permissions; release a locked tenant account (UC-214); manage their own console credentials (UC-212); review the platform-wide system audit log; maintain notification categories and templates; and, since Stage 4, read what the help centre's readers searched for and choose the searches members are offered (UC-236, A-23), publish the platform's status (UC-237, A-24), and mark requests to support answered, closed or open again (FR-212, A-22); and erase a requester's account data from their request (FR-207, A-22; task 197), export it for them (FR-207, A-22; task 198), record a data-subject request once it is carried out, and read those records (FR-207, A-22; task 196).
 
 **Goals and motivations.** Make wording, thresholds, factors, validation rules and locales changeable as data rather than code, which is what makes a quarterly regulatory-watch cadence sustainable (NFR-12). Know the exposure before attempting a migration. Support a customer without acquiring standing access to their data. Provide the evidence base for the Phase 2 go/no-go decision.
 
@@ -132,7 +132,7 @@ Forward-looking actors are registered separately in §6; they carry no MVP permi
 
 **Interaction channels.** Separate administrative console on desktop, MFA-protected; content and translation console; migration and metrics tooling; outbound notices to affected organizations through the common notification mechanism (UC-79 → UC-171).
 
-**Volume and frequency.** Campaign-shaped per the interface specification: bursts around a content publish, a taxonomy release, or a factor-set update, against a quarterly regulatory-watch cadence. 24 of the 235 registered use cases.
+**Volume and frequency.** Campaign-shaped per the interface specification: bursts around a content publish, a taxonomy release, or a factor-set update, against a quarterly regulatory-watch cadence. 26 of the 237 registered use cases.
 
 ### BO — Billing Operator
 
@@ -148,7 +148,7 @@ Forward-looking actors are registered separately in §6; they carry no MVP permi
 
 **Interaction channels.** Internal billing console on desktop — per the interface specification, exception-queue design, keyboard-first, information-dense, at the opposite end of the density scale from RC; bank statement files and bank APIs; acquirer and instant-rail settlement reports; the national e-Factura platform; accounting exports.
 
-**Volume and frequency.** Daily, in queues, per the interface specification. 28 of the 235 registered use cases (their own credentials, UC-212, are counted under PA — task 144).
+**Volume and frequency.** Daily, in queues, per the interface specification. 28 of the 237 registered use cases (their own credentials, UC-212, are counted under PA — task 144).
 
 ### SYS — System (scheduled/event-driven)
 
@@ -164,7 +164,7 @@ Forward-looking actors are registered separately in §6; they carry no MVP permi
 
 **Interaction channels.** Schedulers and event handlers; the metering event stream; the common notification mechanism (in-app and email); external acquirer, instant-rail and e-Factura interfaces; exception queues surfaced to BO and PA.
 
-**Volume and frequency.** Continuous and event-driven; the highest-frequency actor by execution count. 30 of the 235 registered use cases.
+**Volume and frequency.** Continuous and event-driven; the highest-frequency actor by execution count. 30 of the 237 registered use cases.
 
 ---
 
@@ -176,7 +176,9 @@ screens in the build order, UX-7 requires every screen to trace to at least one 
 requires an actor.
 
 **Responsibilities.** Read the marketing home, read the terms of service, the privacy notice and the cookie
-policy, set the cookie choice, browse the help centre, read a help article, and contact support.
+policy, set the cookie choice, browse the help centre, read a help article, and contact support. Since Stage 4
+(tasks 230 … 232, 236; amended 3 Dec 2026 at its close) a visitor's reading, vote and search are each recorded
+with nothing naming them, and a visitor who writes to support is mailed a copy of what they sent.
 
 **Goals and motivations.** Establish whether the platform does what they need before spending anything —
 including an email address. Understand the commitment and the data handling before accepting either. Resolve
@@ -185,7 +187,8 @@ variant.
 
 **Permissions and authority.** None over any platform data. Every capability is a read of content published
 deliberately for an unidentified reader — the FR-61 configuration store's published entries, and the legal
-documents — plus one outbound message to support. **No tenant data is reachable and none becomes reachable**;
+documents — plus one outbound message to support — and since Stage 4 the anonymous records a reading, a vote and a search
+leave (FR-61; `architecture.md` §12.5.7). **No tenant data is reachable and none becomes reachable**;
 §6.2's claim holds, and the public disclosure portal that would let
 an unidentified reader see another organization's report content remains a Phase 3 item (FR-174), out of MVP
 scope. A visitor becomes a CA the moment they register (UC-01, UC-02) and holds nothing carried over.
@@ -194,12 +197,13 @@ scope. A visitor becomes a CA the moment they register (UC-01, UC-02) and holds 
 to register — which is why the prototypes put a plain-language summary above the formal text. Needing an
 answer that is behind a sign-up wall. Being asked to accept cookies before being told what is set.
 
-**Interaction channels.** Web interface only, unauthenticated. No email, no notification, no session. The one
-outbound channel is the support route (UC-182), decided by task 77 on 30 Oct 2026 as FR-212: the request is recorded, the reader is shown a reference to quote, and it is delivered to the platform's support address.
+**Interaction channels.** Web interface only, unauthenticated. No notification and no session; one email, the
+copy of a request to support sent to the address the visitor gave (task 236, `platform.support_request_copy`), to
+which a reply reaches support. The one outbound channel is the support route (UC-182), decided by task 77 on 30 Oct 2026 as FR-212: the request is recorded, the reader is shown a reference to quote, and it is delivered to the platform's support address.
 
 **Volume and frequency.** Structurally the largest population and the least measured: every visitor precedes
 every registration, and none of them is counted anywhere in the platform, since NFR-30 keeps personal data out
-of analytics and no session exists to attribute a visit to. 6 of the 235 registered use cases belong to this
+of analytics and no session exists to attribute a visit to. 6 of the 237 registered use cases belong to this
 actor.
 
 ### AD — Advisor Administrator
@@ -220,7 +224,8 @@ rather than being drawn into each client's billing. Keep engagements separated f
 frequently a contractual obligation and not a preference.
 
 **Permissions and authority.** None over any client organization by virtue of this role. Every capability inside a client is
-exercised as `RC`, under a scope that client's Organization Administrator selected and can withdraw at any time (UC-201,
+exercised as `RC` — a firm viewer's read-only, its role carrying in as `viewer` (`architecture.md` §12.5.6's task-117
+row (3), 3 Dec 2026) — under a scope that client's Organization Administrator selected and can withdraw at any time (UC-201,
 UC-203), and is attributed to the advisor user in that client's change history (UC-47). The firm requests; the client grants
 — **there is no path by which an advisor attaches itself to an organization** (D-15). Two properties follow, and they are
 what keep this actor from being the cross-tenant reader §6.2 still excludes:
@@ -283,7 +288,7 @@ billing and has no use case yet (`use_cases.md` §7.1).
 
 ## 5. Roles and permissions matrix
 
-Legend: **Y** granted; **—** not granted; **R** read-only; **T** time-boxed and audited on request; **S** granted through the system rather than a human action. An `AD` cell reading *as RC in a granted client* means the capability is exercised inside a client organization the firm has been granted access to, under that client's scope and plan, never against the advisor organization itself (D-15, D-16). Every cell traces to a statement in the sources; nothing is inferred where the sources are silent, and silence is recorded in §10.
+Legend: **Y** granted; **—** not granted; **R** read-only; **T** time-boxed and audited on request; **S** granted through the system rather than a human action. An `AD` cell reading *as RC in a granted client* (a firm viewer's read-only there; §12.5.6's task-117 row (3)) means the capability is exercised inside a client organization the firm has been granted access to, under that client's scope and plan, never against the advisor organization itself (D-15, D-16). Every cell traces to a statement in the sources; nothing is inferred where the sources are silent, and silence is recorded in §10.
 
 | Capability | CA | RC | OA | PA | BO | SYS | VI | AD | MO |
 |---|---|---|---|---|---|---|---|---|---|
@@ -295,9 +300,9 @@ Legend: **Y** granted; **—** not granted; **R** read-only; **T** time-boxed an
 | Edit report field data (B1–B11) | — | Y | Y | — | — | — | — | Y (as RC in a granted client) | — |
 | Declare a section omitted as classified or sensitive / a field not available | — | Y | Y | — | — | — | — | Y (as RC in a granted client) | — |
 | Run the carbon calculator; override a computed figure | — | Y (override flagged and attributed) | Y (override flagged and attributed) | — | — | S (computation) | — | Y (as RC in a granted client) | — |
-| View validation state and re-run validation | — | Y | Y | — | — | S (rollup input) | — | Y (as RC in a granted client) | — |
+| View validation state and re-run validation | — | Y | Y | — | — | S (rollup input) | — | Y (as RC in a granted client) | R (view only, the named report) |
 | Export PDF / EFRAG Excel Digital Template; re-download exports | — | Y | Y | — | — | — | — | Y (as RC in a granted client) | R (download an existing export; never create one) |
-| View report change history | — | Y | Y | — | — | — | — | Y (as RC in a granted client) | — |
+| View report change history | — | Y | Y | — | — | — | — | Y (as RC in a granted client) | R (in a client, the named report and its entity) |
 | Select export language independently of interface language | — | Y | Y | — | — | — | — | Y (as RC in a granted client) | — |
 | Mark a report filed, once an export has completed; withdraw the mark | — | Y | Y | — | — | — | — | Y (as RC in a granted client) | — |
 | Organization profile (the account: name, country, contact email and phone) | — | — | Y | R (account metadata only) | — | S (identifier validation) | — | — | — |
@@ -332,6 +337,9 @@ Legend: **Y** granted; **—** not granted; **R** read-only; **T** time-boxed an
 | Adoption/usage metrics and metrics export | — | — | R (own org only) | Y | R (read alongside revenue) | S (metering) | — | — | — |
 | Platform administrator accounts, roles and permissions; platform audit log | — | — | — | Y | — | — | — | — | — |
 | Notification categories and templates | — | — | — | Y | — | — | — | — | — |
+| The help centre's searches: read what readers searched for and said nothing answered, choose the searches members are offered (UC-236) | — | — | — | Y | — | S (purge after twelve months) | — | — | — |
+| The platform's status: publish a state, a message per language and planned maintenance (UC-237) | — | — | — | Y | — | — | — | — | — |
+| Requests to support: read them and mark each answered, closed or open again (FR-212) | — | — | — | Y | — | — | — | — | — |
 | Send a manual reminder to a user | — | — | Y | — | — | S (scheduled notices) | — | — | — |
 | Entitlement evaluation, quota handling, metering emission | — | — | — | — | — | S | — | — | — |
 | Read the public marketing surface | Y (via VI) | Y (via VI) | Y (via VI) | Y (via VI) | Y (via VI) | — | Y | Y (via CA) | Y (via CA) |
@@ -358,7 +366,7 @@ Legend: **Y** granted; **—** not granted; **R** read-only; **T** time-boxed an
 
 The RC column is the **editor** role, and the OA holds the report capabilities the RC column holds, as the matrix's OA cells show (182/22; project owner, task 182, 5 Oct 2026). The matrix has no column for a **view-only** member, who is not an RC: that member reads validation findings and the roll-up and nothing else of those rows — no validation run, preview, export, re-download, export history or change trail. Deleting a report is the OA's alone, and an advisor acting in a client does not hold it (182/23).
 
-An `MO` cell reading *R* is a read-only act **inside a client the monitor has been granted**, over the one report that client named, never against the monitoring organization itself (D-17, D-18; project owner, 17 Nov 2026). What else the read-only role shows — validation findings, the change trail — is neither granted nor refused here (§10 OQ-10).
+An `MO` cell reading *R* is a read-only act **inside a client the monitor has been granted**, over the one report that client named, never against the monitoring organization itself (D-17, D-18; project owner, 17 Nov 2026). The read-only role reads the whole report — its values, validation findings and roll-up, export history and files, and its change trail — and writes nothing (§10 OQ-10, closed 8 Dec 2026; `architecture.md` §12.5.6's task-248 row (3)).
 
 *Mark a report filed* is the reporter's own act on S-11 (FR-41, 182/19): allowed once an export has completed, and withdrawable by whoever may make it. A view-only member does neither (project owner, task 47, 12 Oct 2026; `architecture.md` §12.5.6's task-47 row (3), (4)).
 
@@ -413,21 +421,21 @@ The Use Case Register adds further MVP-active external counterparties not listed
 
 ## 8. Actor-to-use-case coverage summary
 
-Against `use_cases.md` §8.1 — **235** use cases across 51 modules; the counts below sum to 235. `use_cases.md` §3's count line is authoritative if the two ever differ.
+Against `use_cases.md` §8.1 — **237** use cases across 51 modules; the counts below sum to 237. `use_cases.md` §3's count line is authoritative if the two ever differ.
 
 | ID | Actor | Use cases | Share | Ranges | Domain concentration |
 |---|---|---|---|---|---|
 | CA | Common Access | 23 | 10% | UC-01 … UC-16, UC-165 … UC-168, UC-193 … UC-195 | Account, authentication, credentials, profile, membership, notification consumption |
 | RC | Reporting Contributor | 43 | 18% | UC-17 … UC-48, UC-183 … UC-192, UC-215 | Report access, B1–B11 entry, carbon calculator, drafts, validation, export, comparatives, traceability |
 | OA | Organization Administrator | 59 | 25% | UC-49 … UC-67, UC-96 … UC-108, UC-110 … UC-122, UC-132, UC-153, UC-157, UC-175, UC-201 … UC-204, UC-213, UC-221 … UC-224, UC-227 | Organization profile, entities, periods, users and access, plan oversight, subscription lifecycle, orders, payment, invoices, enterprise contracting |
-| PA | Platform Administrator | 24 | 10% | UC-68 … UC-88, UC-176, UC-212, UC-214 | Admin access, identity providers, content and localization, taxonomy and versioning, calculation rules, metrics, support and audit, notification templates, their own credentials |
+| PA | Platform Administrator | 26 | 11% | UC-68 … UC-88, UC-176, UC-212, UC-214, UC-236, UC-237 | Admin access, identity providers, content and localization, taxonomy and versioning, calculation rules, metrics, support and audit, notification templates, their own credentials, the help centre's searches and the platform's status |
 | BO | Billing Operator | 28 | 12% | UC-89 … UC-95, UC-130, UC-133 … UC-135, UC-137, UC-139, UC-140, UC-144 … UC-146, UC-154 … UC-156, UC-158 … UC-164, UC-208 | Plan catalogue, invoicing corrections, reconciliation and collections, refunds and disputes, enterprise contracting, financial reporting and audit; their own credentials through UC-212, counted under PA (task 144) |
 | SYS | System | 30 | 13% | UC-109, UC-123 … UC-129, UC-131, UC-136, UC-138, UC-141 … UC-143, UC-147 … UC-152, UC-169 … UC-174, UC-210, UC-211, UC-234, UC-235 | Recurring charges, invoicing automation, reconciliation matching, dunning and restriction, entitlement enforcement and metering, notification generation and delivery; the monitor's shared figures and its notices |
 | VI | Visitor | 6 | 3% | UC-177 … UC-182 | Public marketing surface, legal documents and the cookie choice, help centre and articles, the route to support |
 | AD | Advisor Administrator | 9 | 4% | UC-196 … UC-200, UC-205 … UC-207, UC-209 | Advisor organization and staff scope, client relationship lifecycle, granted-client entry, consolidated portfolio board and its export, the firm's own plan and invoices |
-| MO | Monitoring Organization Administrator | 13 | 6% | UC-216 … UC-220, UC-225, UC-226, UC-228 … UC-233 | Monitoring organization and officer scope, client relationship lifecycle, report requests, portfolio progress board, combined figures, read-only opening of a client's report and its exports, board and figures export, reminders |
+| MO | Monitoring Organization Administrator | 13 | 5% | UC-216 … UC-220, UC-225, UC-226, UC-228 … UC-233 | Monitoring organization and officer scope, client relationship lifecycle, report requests, portfolio progress board, combined figures, read-only opening of a client's report and its exports, board and figures export, reminders |
 
-Structural split of the register: UC-01 … UC-88 and UC-183 … UC-195 cover the reporting platform and identity, UC-89 … UC-164 the billing, payment and subscription domain, UC-165 … UC-176 notifications, UC-177 … UC-182 the public tier, UC-196 … UC-211 the advisor domain, and UC-216 … UC-235 the monitoring domain.
+Structural split of the register: UC-01 … UC-88 and UC-183 … UC-195 cover the reporting platform and identity, UC-89 … UC-164 the billing, payment and subscription domain, UC-165 … UC-176 notifications, UC-177 … UC-182 the public tier, UC-196 … UC-211 the advisor domain, UC-216 … UC-235 the monitoring domain, and UC-236 and UC-237 the console's half of the help centre (added 3 Dec 2026, Stage 4's close).
 
 **Forward-looking actor coverage.** The combined doc §2.4 maps forward-looking actors to legacy use case identifiers: **UC-17 (legacy)** (Advisor — manage a portfolio of client orgs, now UC-196 … UC-211), **UC-18 (legacy)** (Buyer — invite/monitor supplier orgs, aggregated dashboards, consented data requests; **its invitation, monitoring and consented-request half is now UC-216 … UC-235**, its benchmarked dashboards remain deferred), **UC-19** (Licensee Admin — brand an instance, manage sub-orgs). These legacy identifiers collide numerically with RC use cases in the current register (see §9.3). The forward-looking actors that remain — the Licensee and the Assurance / Referral Partner, and the Buyer's benchmarking — have no coverage in the current MVP register, which is correct: they are design targets, not build items.
 
@@ -457,7 +465,7 @@ The dedicated doc lists three MVP actors (RC, OA, PA). The Use Case Register wor
 
 ### 9.3 Use case identifier collision
 
-The combined doc §2 numbers use cases **UC-1 … UC-24**; the current register numbers them **UC-01 … UC-235**. The two schemes overlap numerically with different meanings — combined-doc UC-17/UC-18/UC-19 are the Advisor/Buyer/Licensee forward-looking cases, while register UC-17/UC-18/UC-19 are RC report-access and B1 entry. Both sets are preserved verbatim above and neither is renumbered. Resolved by §10 OQ-3 (18 Aug 2026): a legacy reference is written `UC-n (legacy)`, and a bare `UC-n` is the current register.
+The combined doc §2 numbers use cases **UC-1 … UC-24**; the current register numbers them **UC-01 … UC-237**. The two schemes overlap numerically with different meanings — combined-doc UC-17/UC-18/UC-19 are the Advisor/Buyer/Licensee forward-looking cases, while register UC-17/UC-18/UC-19 are RC report-access and B1 entry. Both sets are preserved verbatim above and neither is renumbered. Resolved by §10 OQ-3 (18 Aug 2026): a legacy reference is written `UC-n (legacy)`, and a bare `UC-n` is the current register.
 
 ### 9.4 PA access to tenant report data
 
@@ -501,8 +509,8 @@ The combined and dedicated docs named Romanian and English as the live locales (
 | OQ-8 | **Closed 18 Aug 2026 — opt-in TOTP for tenant users is in MVP scope**, entered as NFR-95 in `non_functional_requirements.md` §4.5, promoted from the deferred register and restated as opt-in rather than enforced. PA MFA remains mandatory (UC-68, NFR-65). | TOTP is available to every tenant user and OA enrolment is prompted, not enforced, because an OA holds payment-instrument and user-management authority. Ratified per `architecture.md` §17.1 / `non_functional_requirements.md` C-3. |
 | OQ-9 | **Closed 18 Aug 2026 — three live locales at MVP: Romanian (source), English and Russian**, each separately authored. Ratified into NFR-23 and FR-63. | PA content scope is three locales on every content publish; RC export choice is three, with the Russian export carrying the platform-authored caveat (no EFRAG standing — confirmed, Russian is not in EFRAG's official label set). Also closed in `design_spec.md` OQ-1 and `non_functional_requirements.md` C-3. |
 
-| OQ-10 | **What the read-only role sees of a client's report beyond its values is not decided.** The owner's decision gives the monitoring organization read-only access to *the whole report* and a download of any export that exists; it says nothing about the validation findings, the roll-up of what is outstanding, or the change trail. A view-only member sees the first two and neither the export nor the trail (§5, 182/22), so the monitor's role is not that one. §5's `MO` cells are therefore limited to the two reads the decision names. | Raised 17 Nov 2026 while writing UC-230 and FR-225. Also logged in `functional_requirements.md` OQ-10 | Open — blocks task 248's read-only presentation, not its entry. Different answers change what the role is permitted to read on the api, not the isolation model |
-| OQ-11 | **The monitoring domain's other open points are held where their subject is owned:** the lag between a client's save and the monitor's copy (`non_functional_requirements.md` OQ-18); how the one-named-report bound is enforced inside an entered session (`architecture.md` OQ-62); the screens' missing artboards (`design_spec.md` OQ-28); and the points of FR-213, FR-214, FR-215, FR-221 … FR-223 and FR-228 (`functional_requirements.md` OQ-12, OQ-13, OQ-15, OQ-16, OQ-17). **Closed 17 Nov 2026:** the privacy notice's new wording is drafted as provisional by task 246 and monitoring access is not enabled for real clients until counsel has checked it (`design_spec.md` OQ-29), and the default figure columns are a recorded assumption (`functional_requirements.md` OQ-11). | Raised 17 Nov 2026 with the `MO` actor | Open — each row names what it blocks |
+| OQ-10 | **What the read-only role sees of a client's report beyond its values is not decided.** The owner's decision gives the monitoring organization read-only access to *the whole report* and a download of any export that exists; it says nothing about the validation findings, the roll-up of what is outstanding, or the change trail. A view-only member sees the first two and neither the export nor the trail (§5, 182/22), so the monitor's role is not that one. §5's `MO` cells are therefore limited to the two reads the decision names. | Raised 17 Nov 2026 while writing UC-230 and FR-225. Also logged in `functional_requirements.md` OQ-10 | **Closed 8 Dec 2026, project owner** — the whole report, the change trail included, people named; nothing written. §5's `MO` cells read *R* for validation state and change history (`architecture.md` §12.5.6's task-248 row (3)) |
+| OQ-11 | **The monitoring domain's other open points are held where their subject is owned:** the lag between a client's save and the monitor's copy (`non_functional_requirements.md` OQ-18); how the one-named-report bound is enforced inside an entered session (`architecture.md` OQ-62, closed 8 Dec 2026); the screens' missing artboards (`design_spec.md` OQ-28); and the points of FR-213, FR-214, FR-215, FR-221 … FR-223 and FR-228 (`functional_requirements.md` OQ-12, closed 7 Dec 2026 with task 247, and OQ-13, closed 8 Dec 2026 with task 251; OQ-15, OQ-16 and OQ-17 closed 7 Dec 2026 with task 245). **Closed 17 Nov 2026:** the privacy notice's new wording is drafted as provisional by task 246 and monitoring access is not enabled for real clients until counsel has checked it (`design_spec.md` OQ-29), and the default figure columns are a recorded assumption (`functional_requirements.md` OQ-11). | Raised 17 Nov 2026 with the `MO` actor | Open — each row names what it blocks |
 
 ---
 

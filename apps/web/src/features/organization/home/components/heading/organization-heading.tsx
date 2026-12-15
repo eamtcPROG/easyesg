@@ -2,7 +2,8 @@ import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { mayWrite, readActiveMembership } from '@/server/data/memberships';
+import { mayWrite } from '@/lib/membership';
+import { readActiveMembership } from '@/server/data/memberships';
 import { readSession } from '@/server/session/session';
 import styles from '../styles/home.module.css';
 

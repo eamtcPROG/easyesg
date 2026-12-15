@@ -1,7 +1,21 @@
 import { ADMIN_PERMISSION, ADMIN_ROLE, type AdminPermission, type AdminRole } from '@easyesg/contracts';
 import type { ConsoleNavIcon } from '@easyesg/ui';
-import { Bell, Building2, KeyRound, Landmark, Languages, Layers, LifeBuoy, SlidersHorizontal, UserCog } from 'lucide-react';
-import type ro from '~/messages/ro.json';
+import {
+  Activity,
+  Bell,
+  Building2,
+  Inbox,
+  ChartColumn,
+  KeyRound,
+  Landmark,
+  Languages,
+  Layers,
+  LifeBuoy,
+  Search,
+  SlidersHorizontal,
+  UserCog,
+} from 'lucide-react';
+import type { Messages } from 'use-intl';
 
 /**
  * Which navigation an operator sees (`design_spec.md` §5.2; project owner, 13 Sep 2026; task 67.1).
@@ -25,7 +39,7 @@ export const CONSOLE_SECTION = {
 
 export type ConsoleSection = (typeof CONSOLE_SECTION)[keyof typeof CONSOLE_SECTION];
 
-type DestinationLabel = `destinations.${Extract<keyof (typeof ro)['realm']['chrome']['destinations'], string>}`;
+type DestinationLabel = `destinations.${Extract<keyof Messages['realm']['chrome']['destinations'], string>}`;
 
 export interface ConsoleDestination {
   /** The route, which is also the item's stable key. */
@@ -51,7 +65,8 @@ export const SECTION_OF_ROLE = {
 
 /**
  * Every destination with a screen that renders — A-02's register (67.3), A-08's accounts (67.4), A-07's support
- * access (67.9), A-18's identity providers (67.11), A-17's notification categories (67.10), A-21's platform operator (75).
+ * access (67.9), A-18's identity providers (67.11), A-17's notification categories (67.10), A-21's platform operator (75),
+ * A-23's help-centre searches (232), A-22's support requests (239).
  */
 export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
   [CONSOLE_SECTION.PLATFORM]: [
@@ -68,6 +83,13 @@ export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
       icon: Languages,
       permission: ADMIN_PERMISSION.CONTENT_EDIT,
     },
+    // A-23, since task 232 — beside A-03, whose content its searches are about; no artboard places it.
+    {
+      href: '/help-searches',
+      label: 'destinations.helpSearches',
+      icon: Search,
+      permission: ADMIN_PERMISSION.CONTENT_EDIT,
+    },
     // A-04, since tasks 67.6 and 67.7 — after A-03, as the artboard's navigation draws it.
     {
       href: '/taxonomy',
@@ -82,6 +104,8 @@ export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
       icon: SlidersHorizontal,
       permission: ADMIN_PERMISSION.RULES_MANAGE,
     },
+    // A-06, since task 69 — after A-05, as the artboard's navigation draws *Adoption*.
+    { href: '/metrics', label: 'destinations.metrics', icon: ChartColumn, permission: ADMIN_PERMISSION.METRICS_READ },
     // A-08, since task 67.4.
     { href: '/accounts', label: 'destinations.accounts', icon: UserCog, permission: ADMIN_PERMISSION.ACCOUNTS_READ },
     // A-07, since task 67.9.
@@ -90,6 +114,13 @@ export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
       label: 'destinations.supportAccess',
       icon: LifeBuoy,
       permission: ADMIN_PERMISSION.SUPPORT_ACCESS_READ,
+    },
+    // A-22, since task 239 — beside A-07, the other half of answering a request; no artboard places it.
+    {
+      href: '/support-requests',
+      label: 'destinations.supportRequests',
+      icon: Inbox,
+      permission: ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE,
     },
     // A-18, since task 67.11.
     {
@@ -111,6 +142,13 @@ export const CONSOLE_DESTINATIONS: ConsoleDestinations = {
       label: 'destinations.legalController',
       icon: Landmark,
       permission: ADMIN_PERMISSION.LEGAL_CONTROLLER_MANAGE,
+    },
+    // A-24, since task 233 — after A-21, the platform's other published facts; no artboard places it.
+    {
+      href: '/platform-status',
+      label: 'destinations.platformStatus',
+      icon: Activity,
+      permission: ADMIN_PERMISSION.PLATFORM_STATUS_PUBLISH,
     },
   ],
   [CONSOLE_SECTION.BILLING]: [],

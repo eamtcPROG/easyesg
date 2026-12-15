@@ -14,8 +14,8 @@ export class SwitchActiveOrganizationRequestDto {
     format: 'uuid',
     description:
       'The organization this session acts for from its next request on — one the signed-in ' +
-      'account is an active member of, as `GET /memberships` lists them. Choosing the ' +
-      'organization already active is permitted and changes nothing.',
+      'account is an active member of, as `GET /memberships` lists them, or a client an advisor firm it ' +
+      'belongs to may enter on its behalf. Choosing the organization already active is permitted and changes nothing.',
   })
   @IsUUID()
   organizationId!: string;

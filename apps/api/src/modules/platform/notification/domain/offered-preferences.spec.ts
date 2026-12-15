@@ -33,6 +33,14 @@ describe('offeredPreferences (task 52.1)', () => {
       'reporting.outstanding_report',
       'reporting.report_deadline',
       'reporting.export_finished',
+      // The sender's copy of a support request reaches the sender, a member included, so it is listed locked (task 236).
+      'platform.support_request_copy',
+      // FR-203's notices reach a firm's and a client's administrators, so they are listed locked (task 121.1).
+      'advisor.relationship',
+      // A monitor's invitation reaches an address that may already hold an account, so it is listed locked (task 245.1).
+      'monitoring.client_invitation',
+      // FR-228's notices reach a monitor's and a client's people, so they are listed locked (task 251.1).
+      'monitoring.relationship',
     ]);
   });
 
@@ -111,6 +119,10 @@ describe('offeredPreferences (task 52.1)', () => {
       { categoryKey: 'identity.email_verification', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
       { categoryKey: 'identity.password_reset', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
       { categoryKey: 'identity.invitation', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
+      { categoryKey: 'platform.support_request_copy', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
+      { categoryKey: 'advisor.relationship', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
+      { categoryKey: 'monitoring.client_invitation', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
+      { categoryKey: 'monitoring.relationship', mandatory: true, channels: [{ channel: 'email', enabled: true }] },
     ]);
   });
 });

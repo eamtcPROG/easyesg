@@ -2,6 +2,7 @@ import type { SupportAccessLogEntry } from '@easyesg/contracts';
 import type { IndexPage } from '@easyesg/ui';
 import { useCallback } from 'react';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import {
   withEntry,
   withLogPage,
@@ -32,20 +33,23 @@ export function LogBoard({
   readonly search: SupportAccessSearch;
   readonly page: IndexPage<SupportAccessLogEntry>;
   readonly refreshing: boolean;
-  readonly onSearchChange: (next: SupportAccessSearch) => void;
+  readonly onSearchChange: SearchChange<SupportAccessSearch>;
 }) {
   const t = useTranslations('platform.supportAccess.log');
   const selected = search.entry === undefined ? null : (page.rows.find((row) => row.id === search.entry) ?? null);
 
-  // Stable, because the columns memoise on `onOpen` and the pager's sizes on `onPageSizeChange` — and
-  // `reactCompiler` is off (AD-9).
+  // Stable, all three, because the list is memoized on them — and `reactCompiler` is off (AD-9).
   const onOpen = useCallback(
-    (entryId: string) => onSearchChange(withEntry(search, entryId)),
-    [onSearchChange, search],
+    (entryId: string) => onSearchChange((current) => withEntry(current, entryId)),
+    [onSearchChange],
+  );
+  const onPageChange = useCallback(
+    (next: number) => onSearchChange((current) => withLogPage(current, next)),
+    [onSearchChange],
   );
   const onPageSizeChange = useCallback(
-    (size: number) => onSearchChange(withLogPageSize(search, size)),
-    [onSearchChange, search],
+    (size: number) => onSearchChange((current) => withLogPageSize(current, size)),
+    [onSearchChange],
   );
 
   return (
@@ -54,11 +58,11 @@ export function LogBoard({
       <LogList
         page={page}
         onOpen={onOpen}
-        onPageChange={(next) => onSearchChange(withLogPage(search, next))}
+        onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
       />
       {selected === null ? null : (
-        <LogRecord entry={selected} onClose={() => onSearchChange(withEntry(search, null))} />
+        <LogRecord entry={selected} onClose={() => onSearchChange((current) => withEntry(current, null))} />
       )}
     </section>
   );

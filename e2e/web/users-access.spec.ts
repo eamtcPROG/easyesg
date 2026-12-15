@@ -30,10 +30,11 @@ import {
 const RUN_PREFIX = `e2e-web-access-${process.pid}-${Date.now()}`;
 
 /**
- * The shipped seat ceiling (`config/seed/seat-allowance.global.json`), which the api's
- * `seat-allowance.service.spec.ts` pins — restated here as the number the screen prints.
+ * Task 142's interim ceiling, deleted by task 54.2: the build this suite drives binds AD-5's null
+ * implementation, which sets no ceiling, so S-16 states the seats held alone. The number is kept for
+ * the journey that fills an organization past it and still invites.
  */
-const SEAT_CEILING = 10;
+const FORMER_CEILING = 10;
 const addressFor = (label: string) => `${RUN_PREFIX}-${label}@example.md`;
 const PASSWORD = 'Parola123!';
 
@@ -183,8 +184,8 @@ test('the administrator sees themself, and invites a colleague who appears as in
   // screen. It used to disambiguate against the interim session strip's "Contul activ:", which
   // task 30.1 deleted — the reason changed, the need did not.
   await expect(page.getByText('Activ', { exact: true })).toBeVisible();
-  // Task 142's counter at rest: the administrator alone holds one of the ceiling's seats.
-  await expect(page.getByText(`Locuri ocupate: 1 din ${SEAT_CEILING}`, { exact: true })).toBeVisible();
+  // The counter at rest, with no ceiling (task 54.2): the administrator alone holds a seat.
+  await expect(page.getByText('Locuri ocupate: 1', { exact: true })).toBeVisible();
 
   // The form is a dialogue with an address of its own (UX-4, as §5.2 applies it to A-08's): open, it
   // is in the URL, and a reload reopens it rather than dropping the reader back on the list.
@@ -206,16 +207,17 @@ test('the administrator sees themself, and invites a colleague who appears as in
   await expect(personCell(page, invited)).toBeVisible();
   await expect(page.getByText('Invitat', { exact: true })).toBeVisible();
   // And the invitation holds a seat the moment it is sent — the rule the API gates on, on screen.
-  await expect(page.getByText(`Locuri ocupate: 2 din ${SEAT_CEILING}`, { exact: true })).toBeVisible();
+  await expect(page.getByText('Locuri ocupate: 2', { exact: true })).toBeVisible();
 });
 
 /**
- * UX-52 and UX-50 in one journey, against the shipped ceiling (task 142): one seat left is a warning
- * against the counter with the form still offered, and the invitation that takes it replaces the form
- * with the gate — through the product's own route, so the region, the gate and the API agree about the
- * same count. The seats are seeded as bare memberships; eight registrations would buy nothing.
+ * With no ceiling, nothing a plan sets refuses an invitation (task 54.2; `architecture.md` §12.5.6's task-54.2
+ * row (1)): an organization filled past task 142's ten is still offered the form, the invitation is sent, and the
+ * counter says the seats held with no limit and no warning. The gate and the warning are a plan's, which the shipped
+ * build has none of — their arms are `invite-member.spec.tsx`'s and `seats.spec.ts`'s. The seats are seeded as bare
+ * memberships; ten registrations would buy nothing.
  */
-test('the last seat is warned of, and taking it puts the gate where the invitation form was', async ({
+test('with no seat ceiling, an organization past ten still invites, and the counter states the seats alone', async ({
   page,
 }) => {
   const administrator = await administratorOf(page, 'full');
@@ -223,33 +225,19 @@ test('the last seat is warned of, and taking it puts the gate where the invitati
   await seedSeatHolders({
     organizationId,
     prefix: `${RUN_PREFIX}-full`,
-    count: SEAT_CEILING - 2,
+    count: FORMER_CEILING,
   });
   await openAccessScreen(page);
 
-  await expect(
-    page.getByText(`Locuri ocupate: ${SEAT_CEILING - 1} din ${SEAT_CEILING} · a mai rămas un loc`, {
-      exact: true,
-    }),
-  ).toBeVisible();
+  await expect(page.getByText(`Locuri ocupate: ${FORMER_CEILING + 1}`, { exact: true })).toBeVisible();
 
-  await sendInvitation(page, addressFor('full-last-seat'), 'Editare');
+  await sendInvitation(page, addressFor('full-past-ten'), 'Editare');
   await expect(invitationDialogue(page)).toHaveCount(0);
 
-  await expect(
-    page.getByText(`Locuri ocupate: ${SEAT_CEILING} din ${SEAT_CEILING} · niciun loc liber`, {
-      exact: true,
-    }),
-  ).toBeVisible();
-  // The button is still offered, and what it opens says why no invitation follows: the gate in the
-  // form's place. Not offered, rather than offered and refused — the field is gone, not disabled. The
-  // gate is the dialogue's alone since 28 Sep 2026 (S-16's entry); on the screen the counter says it.
+  await expect(page.getByText(`Locuri ocupate: ${FORMER_CEILING + 2}`, { exact: true })).toBeVisible();
+  // Still offered: the form, not a gate, behind the same button.
   await openInvitation(page);
-  await expect(invitationDialogue(page)).toContainText(
-    `Toate cele ${SEAT_CEILING} locuri ale organizației sunt ocupate`,
-  );
-  await expect(page.getByLabel('Adresa de e-mail')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Trimiteți invitația', exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Adresa de e-mail')).toBeVisible();
 });
 
 test('a second invitation to the same address is refused, in words the reader can act on', async ({

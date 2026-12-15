@@ -1,8 +1,10 @@
-import { CALLOUT_INTENT, Callout, WizardShell } from '@easyesg/ui';
-import { getFormatter, getLocale, getMessages, getTranslations } from 'next-intl/server';
+import { WizardShell } from '@easyesg/ui';
+import { Suspense } from 'react';
+import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { getPathname } from '@/i18n/navigation';
-import { mayWrite, readActiveMembership } from '@/server/data/memberships';
+import { readActiveMembership } from '@/server/data/memberships';
+import { READ_ONLY_CAUSE } from '@/lib/read-only-cause';
 import { WIZARD_READ, readWizardStep } from '@/server/data/wizard';
 import { readCalcFigures } from '@/server/data/calculator';
 import { TENANT_READ } from '@/server/data/tenant-read';
@@ -11,8 +13,8 @@ import { readSession } from '@/server/session/session';
 import { periodRoute, reportStepRoute } from '@/lib/routes';
 import { priorValuesOf } from '../../tools/comparatives';
 import { servedAnswers, servedInputAnswers } from '../../tools/answers-held';
-import { labelledOptions } from '../../tools/step-words';
 import { AutosaveBanner } from '../banner/autosave-banner';
+import { MonitoringBanner } from '../banner/monitoring-banner';
 import { ReadOnlyBanner } from '../banner/read-only-banner';
 import { FieldFocus } from '../fields/focus/field-focus';
 import { StepFields } from '../fields/section/step-fields';
@@ -23,6 +25,8 @@ import { ValidationProvider } from '../providers/validation-context';
 import { StepBody } from './step-body';
 import { ValidationSection } from '../panel/section/validation-section';
 import { WizardReauthentication } from '../session/wizard-reauthentication';
+import { StepNotPermitted } from '../states/step-not-permitted';
+import { StepUnreachable } from '../states/step-unreachable';
 import {
   checkOf,
   comprehensiveAddedAt,
@@ -74,11 +78,10 @@ export async function WizardStep({
   readonly reportId: string;
   readonly module: string;
 }) {
-  const [t, format, messages, read, session, membership, locale, calculatorFigures] =
+  const [t, format, read, session, membership, locale, calculatorFigures] =
     await Promise.all([
       getTranslations(WIZARD_MESSAGES),
       getFormatter(),
-      getMessages(),
       readWizardStep({ reportId, module }),
       readSession(),
       readActiveMembership(),
@@ -90,22 +93,12 @@ export async function WizardStep({
   if (read.status === TENANT_READ.FORBIDDEN) {
     // A choice not made is S-37's to answer, and this arm renders on every navigation (the gate says why).
     await redirectToChoiceIfOwed();
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('forbidden.title')} action={null}>
-        {t('forbidden.body')}
-      </Callout>
-    );
+    return <StepNotPermitted />;
   }
   // A module the pinned taxonomy does not carry — the api's 404 since task 183 — is the same screen as one outside the
   // report's scope, below.
   if (read.status === WIZARD_READ.MODULE_NOT_FOUND || read.status === TENANT_READ.NOT_FOUND) notFound();
-  if (read.status === TENANT_READ.UNREACHABLE || session === null) {
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('unreachable.title')} action={null}>
-        {t('unreachable.body')}
-      </Callout>
-    );
-  }
+  if (read.status === TENANT_READ.UNREACHABLE || session === null) return <StepUnreachable />;
   // **The modules the report's scope asks, and nothing else** (task 179.3; FR-177, UX-9): a Basic report's list stops
   // at B11, and a C module's address on one is a module this report does not carry — the same 404 as one the pinned
   // taxonomy does not. Every part below reads this one list.
@@ -129,7 +122,6 @@ export async function WizardStep({
   // When the Comprehensive Module was added, said while it holds no answer (task 79.1): on its group's head in the list,
   // and as C1's opening in place of its summary — *20 · S-07*.
   const addedAt = comprehensiveAddedAt({ addedAt: read.report.comprehensiveAddedAt, modules });
-  const fields = labelledOptions(read.step.fields, messages.vocabulary.countries);
   // Last year's comparable answers, indexed by the queue's key — read beside each field, and by the interpreter for the
   // year-over-year rule (FR-46).
   const prior = priorValuesOf(read.prior);
@@ -158,6 +150,7 @@ export async function WizardStep({
           rules={inlineRules}
           validation={validation}
           prior={[...prior.values()]}
+          readOnly={read.readOnly}
         >
           <WizardShell
             bar={<ReportBar report={read.report} modules={modules} readOnly={read.readOnly} />}
@@ -196,7 +189,7 @@ export async function WizardStep({
                 entityId={read.report.subject.reportingEntityId}
                 module={module}
                 moduleOrder={modules.map((summary) => summary.module)}
-                mayRun={mayWrite(membership)}
+                membership={membership}
               />
             }
           >
@@ -211,13 +204,20 @@ export async function WizardStep({
                 />
               )}
               <AutosaveBanner />
+              {/* The organizations following this report, which read it as it is filled in (task 247.2; FR-222) — said to
+                  the client's own members, never to a monitor's officer reading it, whom the api does not tell. */}
+              {read.readOnly === READ_ONLY_CAUSE.MONITOR ? null : (
+                <Suspense fallback={null}>
+                  <MonitoringBanner reportId={reportId} />
+                </Suspense>
+              )}
               {/* B3's figures are the carbon calculator's to work out from the bills (task 39.2; S-09's entry point). */}
-              {module === CALCULATOR_MODULE ? <CalculatorEntry reportId={reportId} /> : null}
+              {module === CALCULATOR_MODULE ? <CalculatorEntry reportId={reportId} readOnly={readOnly} /> : null}
               {/* Each field's change history (S-12; task 84), opened from its footer by a member who may read the trail. */}
               <HistoryScope>
                 <StepFiguresProvider reportId={reportId} precision={read.step.precision} calculator={calculatorFigures}>
                   <StepFields
-                    fields={fields}
+                    fields={read.step.fields}
                     axes={read.step.axes}
                     targets={read.step.targets}
                     derivationInputs={read.step.derivationInputs}

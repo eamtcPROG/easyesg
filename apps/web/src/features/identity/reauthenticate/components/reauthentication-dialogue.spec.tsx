@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -57,7 +57,10 @@ describe('ReauthenticationDialogue', () => {
 
     // The session ends while the field holds focus: the screen opens the dialogue from its own state.
     act(() => screen.getByRole('button', { name: 'End the session' }).click());
-    expect(field).not.toHaveFocus();
+    // The form the dialogue holds is fetched first (task 276.1), and the dialogue opens with focus on its first control
+    // — never over an empty body, which would leave the reader outside the password once it arrived.
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Continue' })).toHaveFocus());
 
     act(() => screen.getByRole('button', { name: 'Resume', hidden: true }).click());
     await afterTheHandBack();

@@ -27,7 +27,8 @@ export function readAttributes(tag: string): readonly XmlAttribute[] {
 }
 
 /** The value of one attribute of a start tag, or `null` where the tag does not carry it. */
-export function attributeOf(tag: string, name: string): string | null {
+export function attributeOf(input: { readonly tag: string; readonly name: string }): string | null {
+  const { tag, name } = input;
   return readAttributes(tag).find((attribute) => attribute.name === name)?.value ?? null;
 }
 

@@ -8,10 +8,16 @@ import type {
 import {
   ACQUISITION_PURPOSE,
   SUPPORT_ACCESS_ENTRY_KIND,
-  type SupportAccessReadPurpose,
 } from '@api/modules/platform/support-access/models/support-access-log.model';
 import { AdminReadOnly } from '../admin-readonly';
-import { decisionsFor, toRequestRecord, type Run } from './support-access.queries';
+import {
+  REQUEST_KINDS,
+  accessesFor,
+  decisionsFor,
+  toRequestRecord,
+  type RequestRow,
+  type Run,
+} from './support-access.queries';
 
 /**
  * A-07's log (task 67.9; UC-86, FR-79) — through `esg_admin_ro`, logged first.
@@ -22,8 +28,8 @@ import { decisionsFor, toRequestRecord, type Run } from './support-access.querie
  *
  * **Names come from three tables the role reads**: the organization's from `core.organization`, the
  * requester's and a platform ender's from `identity.admin_account (id, email)`, and a deciding member's from
- * `identity.account`. **Acquisitions are never selected** — they are the log of reading, not of support
- * access, and A-07 lists requests.
+ * `identity.account` — since task 238 also the requester of a grant given with a support request, who is a member.
+ * **Acquisitions are never selected** — they are the log of reading, not of support access, and A-07 lists requests.
  */
 @Injectable()
 export class SupportAccessLogReaderRepository implements SupportAccessLogReader {
@@ -34,58 +40,69 @@ export class SupportAccessLogReaderRepository implements SupportAccessLogReader 
     readonly take: number;
     readonly skip: number;
   }): Promise<SupportAccessLogRows> {
+    return this.acquired(read.requesterId, async (run) => {
+      const [counted] = (await run(
+        `SELECT count(*)::int AS total FROM audit.support_access_log WHERE entry_kind = ANY($1::text[])`,
+        [REQUEST_KINDS],
+      )) as { total: number }[];
+      const requests = await requestsWhere(run, {
+        where: 'l.entry_kind = ANY($1::text[]) ORDER BY l.occurred_at DESC, l.id DESC LIMIT $2 OFFSET $3',
+        parameters: [REQUEST_KINDS, read.take, read.skip],
+      });
+      return { ...(await withRows(run, requests)), total: counted.total };
+    });
+  }
+
+  grantsWithRequests(read: { readonly requesterId: string; readonly since: Date }): Promise<SupportAccessLogRows> {
+    return this.acquired(read.requesterId, async (run) => {
+      const requests = await requestsWhere(run, {
+        where: 'l.entry_kind = $1 AND l.occurred_at >= $2 ORDER BY l.occurred_at DESC, l.id DESC',
+        parameters: [SUPPORT_ACCESS_ENTRY_KIND.REPORT_GRANT, read.since],
+      });
+      return { ...(await withRows(run, requests)), total: requests.length };
+    });
+  }
+
+  private acquired(
+    requesterId: string,
+    work: (run: Run) => Promise<SupportAccessLogRows>,
+  ): Promise<SupportAccessLogRows> {
     return this.adminReadOnly.acquire(
-      { requesterId: read.requesterId, purpose: ACQUISITION_PURPOSE.SUPPORT_ACCESS_LOG, organizationId: null },
-      async (runner: QueryRunner) => {
-        const run: Run = (sql, parameters) => runner.query(sql, parameters as unknown[]);
-
-        const [counted] = (await run(
-          `SELECT count(*)::int AS total FROM audit.support_access_log WHERE entry_kind = $1`,
-          [SUPPORT_ACCESS_ENTRY_KIND.REQUEST],
-        )) as { total: number }[];
-
-        const rows = (await run(
-          `SELECT l.id, l.organization_id, organization.name AS organization_name,
-                  l.requester_id, requester.email AS requester_email,
-                  l.ticket_reference, l.reason, l.occurred_at
-             FROM audit.support_access_log l
-             LEFT JOIN core.organization organization ON organization.id = l.organization_id
-             LEFT JOIN identity.admin_account requester ON requester.id = l.requester_id
-            WHERE l.entry_kind = $1
-            ORDER BY l.occurred_at DESC, l.id DESC
-            LIMIT $2 OFFSET $3`,
-          [SUPPORT_ACCESS_ENTRY_KIND.REQUEST, read.take, read.skip],
-        )) as (Parameters<typeof toRequestRecord>[0] & { organization_name: string | null })[];
-
-        const requests: SupportAccessLogRequestRecord[] = rows.map((row) => ({
-          ...toRequestRecord(row),
-          organizationName: row.organization_name,
-        }));
-        const requestIds = requests.map((request) => request.id);
-
-        const accesses =
-          requestIds.length === 0
-            ? []
-            : ((await run(
-                `SELECT request_id, purpose, subject, occurred_at
-                   FROM audit.support_access_log
-                  WHERE entry_kind = $1 AND request_id = ANY($2::uuid[])
-                  ORDER BY occurred_at, id`,
-                [SUPPORT_ACCESS_ENTRY_KIND.ACCESS, requestIds],
-              )) as { request_id: string; purpose: SupportAccessReadPurpose; subject: string | null; occurred_at: Date }[]);
-
-        return {
-          requests,
-          decisions: await decisionsFor(run, requestIds),
-          accesses: accesses.map((row) => ({
-            requestId: row.request_id,
-            purpose: row.purpose,
-            subject: row.subject,
-            occurredAt: row.occurred_at,
-          })),
-          total: counted.total,
-        };
-      },
+      { requesterId, purpose: ACQUISITION_PURPOSE.SUPPORT_ACCESS_LOG, organizationId: null },
+      (runner: QueryRunner) => work((sql, parameters) => runner.query(sql, parameters as unknown[])),
     );
   }
 }
+
+/**
+ * Both kinds of request (task 238): an operator's, whose requester is an admin account, and a grant given with a support
+ * request, whose requester is the member who gave it. `esg_admin_ro` reads neither the request's recorded report nor its
+ * entity, so the console names the report by id alone. `where` carries its own order and window.
+ */
+const requestsWhere = async (
+  run: Run,
+  query: { readonly where: string; readonly parameters: readonly unknown[] },
+): Promise<SupportAccessLogRequestRecord[]> => {
+  const rows = (await run(
+    `SELECT l.id, l.entry_kind, l.organization_id, organization.name AS organization_name,
+            l.requester_id, coalesce(operator.email, member.email) AS requester_email,
+            l.ticket_reference, l.reason, l.report_id,
+            NULL::text AS report_entity_name, NULL::int AS report_fiscal_year, l.occurred_at
+       FROM audit.support_access_log l
+       LEFT JOIN core.organization organization ON organization.id = l.organization_id
+       LEFT JOIN identity.admin_account operator ON l.entry_kind = 'request' AND operator.id = l.requester_id
+       LEFT JOIN identity.account member ON l.entry_kind = 'report_grant' AND member.id = l.requester_id
+      WHERE ${query.where}`,
+    [...query.parameters],
+  )) as (RequestRow & { organization_name: string | null })[];
+  return rows.map((row) => ({ ...toRequestRecord(row), organizationName: row.organization_name }));
+};
+
+/** The rows answering those requests, and every read made under them. */
+const withRows = async (
+  run: Run,
+  requests: readonly SupportAccessLogRequestRecord[],
+): Promise<Omit<SupportAccessLogRows, 'total'>> => {
+  const ids = requests.map((request) => request.id);
+  return { requests, decisions: await decisionsFor(run, ids), accesses: await accessesFor(run, ids) };
+};

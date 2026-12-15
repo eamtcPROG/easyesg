@@ -1,18 +1,17 @@
-import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
-import { getMessages, getTranslations } from 'next-intl/server';
+import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { readEntityList } from '@/server/data/entities';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
-import { Link } from '@/i18n/navigation';
-import { ROUTES } from '@/lib/routes';
 import { applyEntityView, readEntityView } from '../../tools/entities';
-import { ENTITIES_MESSAGES } from '../shared/entity-messages';
+import { EntitiesHeading } from '../heading/entities-heading';
+import { EntitiesNotPermitted } from '../states/entities-not-permitted';
+import { EntitiesUnreachable } from '../states/entities-unreachable';
 import styles from '../styles/entities.module.css';
 import { EntitiesList } from './entities-list';
 
 /**
- * S-13's index region: the reads, the header, and which of §8.1's arms applies (UC-52 … UC-55; cut
+ * S-13's index region: the reads, and which of §8.1's arms applies (UC-52 … UC-55; cut
  * out of the route by task 134's parent-close review). The query string is in hand and the read is
  * an API round trip, so they run together (`async-parallel`). **The screen never computes the
  * caller's role** — the writes are `@RequiresRole(ORGANIZATION_ADMINISTRATOR)` and the reads are
@@ -25,40 +24,15 @@ export async function EntitiesSection({
 }: {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [query, read, messages, t] = await Promise.all([
-    searchParams,
-    readEntityList(),
-    getMessages(),
-    getTranslations(ENTITIES_MESSAGES),
-  ]);
+  const [query, read, messages] = await Promise.all([searchParams, readEntityList(), getMessages()]);
 
   let body: ReactNode;
   if (read.status === TENANT_READ.FORBIDDEN) {
     // A choice not made is S-37's to answer, and this arm renders on every navigation (the gate says why).
     await redirectToChoiceIfOwed();
-    body = (
-      <Callout
-        intent={CALLOUT_INTENT.WARNING}
-        title={t('error.permission.title')}
-        action={
-          <TextLink asChild>
-            <Link href={ROUTES.HOME}>{t('error.permission.action')}</Link>
-          </TextLink>
-        }
-      >
-        {t('error.permission.body')}
-      </Callout>
-    );
+    body = <EntitiesNotPermitted />;
   } else if (read.status === TENANT_READ.UNREACHABLE) {
-    body = (
-      <Callout
-        intent={CALLOUT_INTENT.ERROR}
-        title={t('error.unreachable.title')}
-        action={t('error.unreachable.action')}
-      >
-        {t('error.unreachable.body')}
-      </Callout>
-    );
+    body = <EntitiesUnreachable />;
   } else {
     const view = readEntityView(query);
     const page = applyEntityView({ rows: read.rows, view });
@@ -68,12 +42,7 @@ export async function EntitiesSection({
 
   return (
     <div className={styles.screen}>
-      <header className={styles.header}>
-        <div>
-          <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-          <p className={`t-body ${styles.lede}`}>{t('lede')}</p>
-        </div>
-      </header>
+      <EntitiesHeading />
       {body}
     </div>
   );

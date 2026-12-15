@@ -5,6 +5,9 @@
   "license": "UNLICENSED",
   "description": "Design system: tier 1/2/3 token cascade, nine page archetypes, WCAG 2.2 AA components (design_spec.md §11)",
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",

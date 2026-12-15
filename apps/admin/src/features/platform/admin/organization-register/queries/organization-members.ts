@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { DisclosedPhone, OrganizationMember, ReleaseMemberLockoutRequest } from '@easyesg/contracts';
 import { api } from '~/realm/api/api-client';
+import { RECORDED_READ } from '~/realm/queries/recorded-read';
 
 /**
  * A-02's record's people, and one member's phone (task 167; §12.5.6's task-167 row), through the realm's one client —
@@ -15,6 +16,7 @@ export const organizationMembersQuery = (organizationId: string) =>
   queryOptions({
     queryKey: ['admin', 'organization-members', organizationId] as const,
     queryFn: () => api.list<OrganizationMember>(membersPath(organizationId)),
+    ...RECORDED_READ,
   });
 
 /**

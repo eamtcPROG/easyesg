@@ -12,8 +12,9 @@ import {
 import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiListResponse, ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
+  ListedReportingPeriodDto,
   OpenReportingPeriodRequestDto,
   PeriodReopeningResponseDto,
   ReopenPeriodRequestDto,
@@ -67,6 +68,7 @@ export class PeriodsController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: 'List reporting periods, newest first — the organization’s, or one entity’s',
@@ -74,16 +76,16 @@ export class PeriodsController {
       'Organization-wide by default, which is what FR-23’s overview reads: it lists every entity ' +
       'AND period, including the periods no report has been opened against. Narrowed to one ' +
       'entity by query parameter, which is S-14’s question. The active organization comes from ' +
-      'the session, never from a parameter.',
+      'the session, never from a parameter. Each row names the module its report opens at.',
   })
   @ApiQuery({ name: 'reportingEntityId', required: false, format: 'uuid' })
-  @ApiListResponse(ReportingPeriodResponseDto, { status: 200, description: 'The periods.' })
+  @ApiListResponse(ListedReportingPeriodDto, { status: 200, description: 'The periods.' })
   async list(
     @Query('reportingEntityId', new ParseUUIDPipe({ optional: true }))
     reportingEntityId?: string,
-  ): Promise<ReportingPeriodResponseDto[]> {
-    const periods = await this.periods.list({ reportingEntityId });
-    return periods.map((period) => new ReportingPeriodResponseDto(period));
+  ): Promise<ListedReportingPeriodDto[]> {
+    const listed = await this.periods.listed({ reportingEntityId });
+    return listed.map((entry) => new ListedReportingPeriodDto(entry));
   }
 
   @Get(':id')
@@ -91,6 +93,7 @@ export class PeriodsController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({ summary: 'One reporting period, with its pinned versions' })
   @ApiParam({ name: 'id', format: 'uuid' })
@@ -138,6 +141,7 @@ export class PeriodsController {
     MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
     MEMBERSHIP_ROLE.EDITOR,
     MEMBERSHIP_ROLE.VIEWER,
+    ACTING_ROLE.MONITOR,
   )
   @ApiOperation({
     summary: 'Every reopening of this period, most recent first (UC-58)',

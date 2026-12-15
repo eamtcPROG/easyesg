@@ -76,3 +76,24 @@
   font: 400 12px/16px var(--font-mono);
   color: var(--text-muted);
 }
+
+/* A result row with its reading time at the end (task 229; artboard 01's *Asked most this month*): the title, summary
+   and module stacked, the minutes in the mono face at the right of the first line. The element in the selector outranks
+   the shared row's `display: flex`, which another module's stylesheet sets in no fixed order against this one. */
+a.timedRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-5);
+}
+
+.timedRow > :not(.minutes) {
+  grid-column: 1;
+}
+
+.minutes {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
+}

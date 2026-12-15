@@ -14,8 +14,8 @@ live in `apps/web/CLAUDE.md`; where a rule there is about `Callout`, `ApiOutcome
 
 ## Current state
 
-**A-01, the chrome, A-02 … A-05, A-07, A-08, A-17, A-18, A-19, A-20 and A-21.** **Since task 67 the platform half is whole**: console roles shown and changed on A-08 and on an invitation, the navigation and each role's home following the permissions the session answers (67.13); a locked member released on A-02's record (67.12); **A-03** in `features/platform/localization/` — content drafted per locale, sent to review and published as a set with each locale's sign-off, FR-64's queue, and the locales offered (67.5); **A-04** in `features/platform/taxonomy/` — versions and candidates, the adoption schedule, a pair's mapping and its EFRAG label diff, the exposure read on request, and migration runs, started through their blast radius and followed on `/taxonomy/runs/{id}`, which polls only while the worker moves the run (67.6, 67.7); **A-05** in `features/platform/configuration/` — the factor sets, thresholds and validation rules, each slot's artefact edited as JSON and published for the window read (67.8). Route files cover the eighteen scaffolded screens
-(`A-01` … `A-18`), A-19, A-20 and A-21. **A-21, the platform operator, since task 75**, in
+**A-01, the chrome, A-02 … A-08, A-17, A-18, A-19, A-20, A-21, A-22, A-23 and A-24.** **A-22 since task 239** (`features/platform/support-requests/`): the requests readers sent to support, newest first, narrowed to a status and paged in the address, each row offering the two statuses it does not stand at — a mark acting at once, reaching the sender's S-34 and A-08's log — under `support_requests.manage`, which the support role holds. **Since task 196 it holds two lists**, `?view=data` in the address for the second: what was done for each data-subject request, recorded from a request's ⋯ once carried out and corrected by a new record, under `data_subject_requests.manage`, the same role's — one form for both, `components/shared/data-request-dialog.tsx`, which returns focus to the page rather than to its opener once a record is written, that control being gone. **A calendar day from the wire is printed through `tools/legal-day.ts`**, noon of it in the console's zone; a second screen printing one moves it up to `i18n/`. **Since task 197 a request's ⋯ also erases its sender's account data**, `components/requests/erasure/`: the plan the api answers, then a consequence dialogue over it, under the same permission. **Since task 198 it also exports that data**, `components/requests/export/`: what the file holds and leaves out, then the file itself, saved from the write's answer by `tools/save-member-export.ts` — a mutation and never a query, so no person's data is cached in the page. What an operator confirms before either, for a request sent signed out, is `components/requests/shared/unconfirmed-request.tsx`. `tools/requester-erasure-read.ts` judges which of the plan's standings a screen is in, and the board holds one `RowDialog` value for every row dialogue, so two can never be open. **Each read of the plan is a logged acquisition**, so it is read when the dialogue opens, after a refusal and on a retry, never on focus, and nothing is kept once it closes. **A-24 since task 233** (`features/platform/admin/platform-status/`): the platform's status S-32 reports — the state, a message per language and one maintenance window typed in Chișinău time and sent as instants through `@easyesg/i18n`'s wall-clock rule, whatever the browser's zone — one form keyed by the revision it opened on, A-21's shape, under `platform_status.publish`, which the operations role holds. **A-23 since task 232** (`features/platform/help-searches/`): what readers of the help centre searched for over thirty days, one help language at a time in the address, the frequent and the unanswered, and the searches S-32 shows as *Others searched for* — written in a dialogue from the recorded words and removed, live at once, under `content.publish`; read under `content.edit`, so a content role's navigation holds it beside A-03. **A-06 since task 69** (`features/platform/metering/`): FR-83's four figures, the module funnel and the top rule firings, each with its confidence mark, the period and segment in the address, and the CSV a link to the api's export, under `metrics.read`. **Since task 67 the platform half is whole**: console roles shown and changed on A-08 and on an invitation, the navigation and each role's home following the permissions the session answers (67.13); a locked member released on A-02's record (67.12); **A-03** in `features/platform/localization/` — content drafted per locale, sent to review and published as a set with each locale's sign-off, FR-64's queue, and the locales offered (67.5); **A-04** in `features/platform/taxonomy/` — versions and candidates, the adoption schedule, a pair's mapping and its EFRAG label diff, the exposure read on request, and migration runs, started through their blast radius and followed on `/taxonomy/runs/{id}`, which polls while the worker moves the run, and for a minute after a retry or a revert pressed there until the run shows it done (67.6, 67.7, 264); **A-05** in `features/platform/configuration/` — the factor sets, thresholds and validation rules, each slot's artefact edited as JSON and published for the window read (67.8). Route files cover the eighteen scaffolded screens
+(`A-01` … `A-18`), A-19, A-20, A-21, A-22, A-23 and A-24. **A-21, the platform operator, since task 75**, in
 `features/platform/admin/legal-controller/` — the four facts the legal documents state about who runs the platform, one
 form keyed by the revision it opened on, its IDNO judged at the field by `@easyesg/validation`'s rule, a save on S-30 within
 seconds and on A-08's log. **A-02's organization register is live since task 67.3** —
@@ -79,7 +79,7 @@ fixture violates *through* the alias, so a dropped mapping fails `boundaries:pro
 switching the four rules off.
 
 **Romanian-only is a decision about catalogues, not permission to write a sentence in a `.tsx`.**
-Every string a person reads is still a message key in `src/messages/ro.json`; the JSXText lint rule
+Every string a person reads is still a message key in `src/messages/ro/`, a file per screen since task 277.2; the JSXText lint rule
 enforces it here exactly as it does in the tenant app. `LOCALES` is still exported for A-03, where an
 operator authors all three locales — reading the registry while rendering one of its members is
 deliberate.
@@ -96,14 +96,14 @@ Run lint and boundary checks from the **repo root**; they are workspace-wide.
 | here | `pnpm build` | `vite build`. **Needs the environment it is built for** — see the env trap |
 | here | `pnpm start:dev` / `start:prod` | Port 3200 both ways; `start:prod` previews `dist/` |
 | here | `pnpm test` | Vitest, `--passWithNoTests` |
-| root | `pnpm e2e:web` | Includes the `admin` Playwright project, which runs against `vite preview`. **Stops your dev server on 3200 first** (task 102) |
+| root | `pnpm e2e:web` | Includes the `admin` Playwright project, which runs against `vite preview`. **Stops your dev server on 3200 first** (task 102). Its specs run in the second pass, one at a time, after the web's two at a time (task 268, `e2e/runs-alone.ts`): an operator's every act is a publication every tenant reads |
 
 ## Where things live
 
 ```
 src/
-├─ app/         entry/ (main.tsx) · providers/ (composition root, the router's two fallbacks) · routes/ ·
-│  │            styles/ — and the generated route-tree.gen.ts, the one file the router places beside them
+├─ app/         entry/ (main.tsx) · providers/ (composition root, the router's two fallbacks) · opening/ (a screen's
+│  │            code and reads started beside the session probe, task 277.1) · routes/ · styles/ — and the generated route-tree.gen.ts, the one file the router places beside them
 │  └─ routes/   _focus (A-01, A-20) · _realm (everything behind the guard) — both pathless
 ├─ realm/       api/ (the one API client) · components/ (sign-in/ A-01's screen · invitation/ A-20's ·
 │               credentials/ A-19's · chrome/ the realm layout's chrome · shared/ the realm chip, the
@@ -119,13 +119,17 @@ src/
 │               (task 67.10), and platform/shared/ its category names, which A-08's log reads too
 ├─ shared/      what BOTH contexts need — index-view.tsx, the Index archetype's chrome and page-size offer
 │               bound once; row-actions.tsx, a row's labelled button and ⋯ menu; filter-bar.tsx, the
-│               symmetric filter row (task 170). A LEAF
-├─ i18n/        use-intl wiring, the console locale, formats, the expansion harness, global.d.ts
+│               symmetric filter row (task 170); search-change.ts, how a screen asks for another address
+│               (task 278.4). A LEAF
+├─ i18n/        use-intl wiring, the console locale, formats, the expansion harness, `ScreenWords` (task 277.2), global.d.ts
 ├─ lib/         env (build-time only) and vite-env.d.ts beside it. The three page sizes a paged list
 │               offers, and how an address's `onpage` is read (task 170), moved to `@easyesg/ui` in
 │               task 203.1, when the tenant lists took the same choice
-├─ messages/    ro.json — one catalogue, by decision
-└─ test/        the setup file, and folder-shape.spec.ts — the folder invariant's failing state
+├─ messages/    ro/ — one catalogue, by decision, in a file per screen: console.json (the chrome's and the realm's, the
+│               only one in the first load), names.json (the sets several screens read), and one per `platform` namespace
+└─ test/        the setup file, folder-shape.spec.ts — the folder invariant's failing state — and, since task 277.2,
+                screen-words.spec.ts and whole-catalogue.ts, every screen's words at once, for specs alone; since task
+                278.4 list-redraws.spec.tsx, and address-after.ts, the address a spec's screen asked for
 ```
 
 Not drawn in the tree: `platform/admin/legal-controller/` (A-21, task 75) and `platform/support-access/` (A-07, task 67.9) under `features/`, and `restated-tokens.spec.ts` under `test/`, which holds the token values `index.html` restates (tasks 82, 152) to `packages/ui`'s `tokens.css`.
@@ -210,13 +214,48 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
   amended 26 Oct 2026). **Padding on `Panel` does nothing** — its module CSS is unlayered and beats every
   Tailwind utility — so a panel takes its own padding or none.
 
+- **A screen's code and its reads start beside the session probe, not after it** (task 277.1; `architecture.md`
+  §12.5.6's task-277 row (2), (3)). The router starts a route's chunk and its `loader` only when every guard above has
+  answered, so **a `loader` here waits for the probe and is the wrong place**. `_realm`'s `beforeLoad` calls
+  `openScreen(matches)` first: `app/opening/` starts the chunks and each route's `staticData.reads`, then keeps the
+  answer from being asked for again when the screen mounts over it. **A route that ships a screen declares its
+  `reads`** — the query the screen itself draws, wrapped in `openingRead` — or is named in `opening-reads.spec.ts` as
+  reading nothing. Declare only what every opening of the address makes: never a record its search opens, never a read
+  that needs another's answer — and what the address itself settles is no such read: A-04 starts its pair's two reads
+  when the address names the pair (task 278.3). Several of these are in the access log, so one opening must stay one request, which
+  `e2e/admin/screen-opening.spec.ts` counts on the built console for each address. **A sign-in goes through
+  `holdSession`**, which drops what was read before it: a visitor's refused reads would otherwise be the first thing
+  the operator is shown.
+
+- **A read the api records takes `RECORDED_READ`** (`realm/queries/recorded-read.ts`; task 278.1, project owner;
+  §12.5.6's task-278 row (1)): the client's defaults read everything on screen again when the tab is returned to, and a
+  read through the cross-tenant role leaves a row in `audit.support_access_log` each time, saying somebody looked when
+  nobody asked. So a query whose endpoint goes through the api's `AdminReadOnly` spreads it, last, and its screen shows a
+  colleague's change at the next opening, page, filter or write. A poll a query sets for itself is unaffected: A-07 still
+  polls while something waits, a run while it moves. **`e2e/admin/recorded-reads.spec.ts` counts the log's rows**, not
+  which reads are recorded, so a new screen joins its addresses and no list.
+
+- **A write is busy until the read that brings its next revision lands, and for no other** (A-17's and A-18's rule; on
+  A-04 and in A-08's role editor since task 278.2, row (2)): await that one query's key, `void` the rest of what the
+  write changed, and name each — never a scope that holds every read of the screen. A write that leaves for another page
+  waits for none.
+  `taxonomy-console-section.spec.tsx` holds every read after a write and frees one.
+
+- **Each route gives its screen's words, and they load with the screen** (task 277.2; row (5)): a module-level
+  `const WORDS = { … }` of `~/messages/ro/*.json`, handed to `<ScreenWords platform={WORDS}>` around the section. **An
+  import of one of those files anywhere the first load reaches puts that screen's words back in it** — the chrome, a
+  provider, a `realm/` component — so a set the chrome or several screens need lives in `console.json` or `names.json`.
+  `src/test/screen-words.spec.ts` walks each route's imports and refuses a file its screen never names and a word no
+  file it gives holds. That second one is the dangerous one: a missing word draws as an empty string here, never as its
+  key. A spec takes the whole catalogue from `~/test/whole-catalogue`, which nothing outside specs may import.
+
 - **This chrome has no organization selector, and must not grow one.** D-5 gives a Platform
   Administrator no standing access to organization data. A selector here would be that standing
   access arriving as a convenience.
 
 - **The console nav is presentation, never the boundary** (task 67.1). It shows an operator their
   own realm's section, and only destinations whose screen renders — `realm/tools/console-sections.ts`
-  holds both rules and the destination table, which holds A-02, A-03, A-04, A-05, A-08, A-07, A-18, A-17 and A-21 for a Platform Administrator, each shown only to an operator whose roles hold its permission (task 67.13). A hidden link refuses nothing:
+  holds both rules and the destination table, which holds A-02, A-03, A-23, A-04, A-05, A-06, A-08, A-07, A-18, A-17, A-21 and A-24 for a Platform Administrator, each shown only to an operator whose roles hold its permission (task 67.13). A hidden link refuses nothing:
   `AdminRealmGuard` (task 67.3) is what stops a Billing Operator reaching A-02 by typing its
   address. **A screen that ships adds its destination in the same change**, with its label under
   `realm.chrome.destinations` — the table's type will not accept a key the catalogue lacks. **A-19 is
@@ -225,7 +264,8 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
 
 - **`defaultPreload: 'intent'` is safe here and is not in the tenant app.** Every admin route is
   already behind the realm guard; preloading a tenant route can warm data the viewer may lose
-  rights to. Do not copy the setting in the other direction.
+  rights to. Do not copy the setting in the other direction. **It warms a screen's code and never its data** (project
+  owner, task 277): a queue is read when it is opened, and a hover must not write to the access log.
 
 - **A library default is user-facing text nobody wrote.** Unset, TanStack Router renders its own
   hardcoded English "Not Found" — which the JSXText ban structurally cannot catch, because the
@@ -246,7 +286,8 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
   by that decision's own scope: the upgrade admits only the tenant origin and its ticket is a
   tenant session's (NFR-65). `providers.tsx` says so; accelerating a console screen is an amendment
   to AD-15. `staleTime: 0` is deliberate — an admin read is
-  operator-driven and cross-tenant, so a stale queue is a wrong decision rather than a slow one.
+  operator-driven and cross-tenant, so a stale queue is a wrong decision rather than a slow one — on focus too, except
+  for a read the api records (`RECORDED_READ`, above).
   Retry is capped at 2 against §12.5.6's rate budget.
 
 - **The folder rules bind this app, and it meets them since task 135** (the `one-kind-per-folder`
@@ -264,8 +305,14 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
   `index.html`, which this project wrote. Proven to bite by a stray file at the root, in `realm/` and
   in `app/`, and by a folder added to a scaffold — and not to fire on a file inside `app/routes/`.
 
-- **Nothing here is memoized, and no compiler is doing it for you.** `reactCompiler` is off across
-  the repo with a recorded reason (AD-9). Every component here is a Client Component (about 140 `.tsx` files outside `app/routes/`) with **no server tier to absorb a render**, which is where the `vercel-react-best-practices` skill's `rerender-` and `client-` categories land; its `server-` and `async-` categories are the tenant app's half — see the root `CLAUDE.md`'s "Project skills".
+- **A list is `memo()`, and what it is handed must hold still** (task 278.4; §12.5.6's task-278 row (4)), since no compiler
+  is doing it for you: `reactCompiler` is off across the repo with a recorded reason (AD-9). Opening a record is a change
+  of address, so the whole screen renders, and a list redraws every row unless each of its props is the object it was.
+  Three habits keep them so: the route passes `useSearchChange(Route.useNavigate())`, whose one function takes **a change
+  of the address, never an address** — `onSearchChange((current) => withEntry(current, id))` — so no callback closes over
+  the search; the section `useMemo`s what it reads out of the answer; and a list takes the values it draws, never a view
+  that also holds the open record. **One inline callback undoes it silently**, which `src/test/list-redraws.spec.tsx`
+  fails on: a new list screen joins its table. Elsewhere nothing is memoized by habit. Every component here is a Client Component (about 140 `.tsx` files outside `app/routes/`) with **no server tier to absorb a render**, which is where the `vercel-react-best-practices` skill's `rerender-` and `client-` categories land; its `server-` and `async-` categories are the tenant app's half — see the root `CLAUDE.md`'s "Project skills".
 
 ## Before you call it done
 
@@ -280,7 +327,7 @@ Two checks this app needs that the tenant app does not:
 
 - **Romanian is formal — UX-135, "every surface, without exception".** *Dumneavoastră*, no
   exceptions, and this console is where that rule was found violated wholesale. A new string in
-  `ro.json` is the moment to check.
+  `messages/ro/` is the moment to check.
 - **The e2e project runs against the built bundle, cross-origin.** `pnpm e2e:web` includes it. A
   change that works under `start:dev` and not under `vite preview` is a build-time/runtime
   difference, and this app has one class of those: `VITE_*` inlining. **That

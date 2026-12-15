@@ -6,7 +6,7 @@ import {
   type InviteAdministratorRequest,
 } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button, Dialog, useDismissible } from '@easyesg/ui';
-import { FormSelect, FormSummary, FormTextField } from '@easyesg/ui/forms';
+import { FormSelect, FormSummary, FormTextField, fieldElementId, useFieldScope } from '@easyesg/ui/forms';
 import { useId, useMemo, useState, type ReactNode } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
@@ -50,6 +50,9 @@ export function InviteForm({
   });
   // A Platform Administrator's account starts with the roles chosen here (task 67.13); a Billing Operator's with none.
   const realm = useWatch({ control, name: 'role' });
+  // The id `FormSummary` derives for the roles, given to the choice so the summary's link lands on its first box.
+  const formScope = useFieldScope(control);
+  const rolesId = fieldElementId({ scope: formScope, name: 'consoleRoles' });
   const tRoles = useTranslations('platform.accounts.consoleRoles');
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   // A refusal leaves after a while, or when closed (design_spec.md §8.1, 28 Sep 2026); the next attempt's is a new
@@ -147,6 +150,7 @@ export function InviteForm({
             }}
             render={({ field, fieldState }) => (
               <ConsoleRolesChoice
+                id={rolesId}
                 value={field.value}
                 onChange={(roles) => field.onChange([...roles])}
                 error={fieldState.error?.message}

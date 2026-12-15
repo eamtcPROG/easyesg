@@ -9,8 +9,10 @@ import { ListQueryInterceptor } from '@api/app/interceptors/list-query.intercept
 import { LOCALES } from '@easyesg/i18n';
 import { SORT_DIRECTION } from '@api/contracts/types/list-query';
 import { NO_SUCH_REPORT } from '@api/modules/core/disclosure/errors/report.errors';
+import { RequiresEntitlement } from '@api/app/decorators/requires-entitlement.decorator';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { EXPORT_ENTITLEMENT_KEYS } from '../constants/entitlement.constants';
 import { EXPORT_FORMAT, EXPORT_MEDIA_TYPE, EXPORT_STATUS } from '../constants/export.constants';
 import { ExportResponseDto } from '../dto/export.dto';
 import { ExportLanguagesResponseDto } from '../dto/export-languages.dto';
@@ -29,17 +31,21 @@ const PROBLEM = { 'application/problem+json': {} };
  *
  * **Nothing renders here** (AD-10): a request writes the export's record and its job and answers 202 with the record,
  * whose id is the job's; the worker produces the file. **The file leaves as itself**, a `StreamableFile` past the
- * envelope (FR-53 behaviour 4), and is never gated by an entitlement (FR-104). **Recorded deferral: no entitlement gate
- * on the request until task 54** (row (e)).
+ * envelope (FR-53 behaviour 4), and is never gated by an entitlement (FR-104). **The request is**: each format is a
+ * switch, `report.export.pdf` or `report.export.xlsx`, chosen by the body's `format` (task 54.2; §12.5.6's task-54.2
+ * row (3)).
  */
 @ApiTags('export')
 @Controller()
+// The four reads name the monitor beside the class's two roles (task 248.1; §12.5.6's task-248 row (3), (d)): an officer
+// reads the history and downloads a file, and asks for none.
 @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR)
 export class ExportsController {
   constructor(private readonly exports: ExportService) {}
 
   @Post('reports/:id/exports')
   @HttpCode(202)
+  @RequiresEntitlement({ byBody: 'format', keys: EXPORT_ENTITLEMENT_KEYS })
   @ApiOperation({
     summary: 'Ask for an export of the report (UC-42, UC-43)',
     description:
@@ -50,6 +56,11 @@ export class ExportsController {
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiObjectResponse(ExportResponseDto, { status: 202, description: 'The export, requested; its id is its job’s.' })
   @ApiResponse({ status: 404, description: NO_SUCH_REPORT, content: PROBLEM })
+  @ApiResponse({
+    status: 403,
+    description: 'The organization’s plan does not include exports in this format (problem type entitlement-not-granted).',
+    content: PROBLEM,
+  })
   @ApiResponse({
     status: 409,
     description:
@@ -71,6 +82,7 @@ export class ExportsController {
   }
 
   @Get('reports/:id/exports')
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, ACTING_ROLE.MONITOR)
   // An instance, not the class: see `AccessController` for what the class does to the application's boot.
   @UseInterceptors(new ListQueryInterceptor())
   @ApiOperation({
@@ -121,6 +133,7 @@ export class ExportsController {
   }
 
   @Get('reports/:id/exports/languages')
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'The languages an export of the report may be written in (FR-52, UX-47)',
     description:
@@ -136,6 +149,7 @@ export class ExportsController {
   }
 
   @Get('exports/:id')
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'One export (FR-49)',
     description: 'What S-11 watches while the file is produced — polled every five seconds while it is requested (OQ-36).',
@@ -148,6 +162,7 @@ export class ExportsController {
   }
 
   @Get('exports/:id/file')
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'The export’s file, exactly as it was produced (UC-44; FR-53)',
     description:

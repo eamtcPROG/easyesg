@@ -4,7 +4,8 @@ import { useTranslations } from 'next-intl';
 import { ReauthenticationDialogue } from '@/features/identity/reauthenticate/components/reauthentication-dialogue';
 import type { ReauthenticatingAccount } from '@/features/identity/reauthenticate/tools/reauthentication-command';
 import { SESSION_STANDING } from '@/lib/session-standing';
-import { useAutosaveContext } from '../providers/autosave-context';
+import { unsyncedCount } from '../../tools/autosave-state';
+import { useAutosaveActions, useAutosaveSelector } from '../providers/autosave-context';
 
 /**
  * S-07's half of UX-38 (task 92): the re-authentication dialogue, open for exactly as long as autosave's
@@ -30,7 +31,10 @@ export function WizardReauthentication({
   readonly returnTo: string;
 }) {
   const t = useTranslations('organization.wizard.session');
-  const { state, unsynced, durable, resume } = useAutosaveContext();
+  const { durable, resume } = useAutosaveActions();
+  const ended = useAutosaveSelector((queue) => queue.session === SESSION_STANDING.ENDED);
+  // Followed only while the dialogue says it (task 276.2): an open session is every answer the reader gives.
+  const unsynced = useAutosaveSelector((queue) => (ended ? unsyncedCount(queue) : 0));
 
   const sentences = [
     t('expired', { module }),
@@ -40,7 +44,7 @@ export function WizardReauthentication({
 
   return (
     <ReauthenticationDialogue
-      open={state.session === SESSION_STANDING.ENDED}
+      open={ended}
       account={account}
       organizationId={organizationId}
       explanation={sentences.join(' ')}

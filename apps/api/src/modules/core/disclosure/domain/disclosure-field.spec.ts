@@ -25,6 +25,7 @@ const resolved = (over: Partial<ResolvedElement> = {}): ResolvedElement => ({
   standing: LABEL_STANDING.OFFICIAL,
   help: null,
   options: null,
+  heldOf: () => null,
   applicable: true,
   applicabilityCause: null,
   drivesApplicability: false,
@@ -112,5 +113,25 @@ describe('toField', () => {
       derived: true,
       unitCodes: ['iso4217:MDL'],
     });
+  });
+
+  it('asks what is held of the stored answer, else of the default it shows (task 260)', () => {
+    const asked: (string | null)[] = [];
+    const heldOf = (answer: string | null) => {
+      asked.push(answer);
+      return [];
+    };
+    const COUNTRY = anElement({ key: 'CountryOfSite', kind: DISCLOSURE_KIND.ENUMERATION });
+    const shown = { valueNumeric: null, valueText: 'country:RO', valueBoolean: null, valueDate: null };
+
+    toField(COUNTRY, row({ defaultValue: shown }), resolved({ options: [], heldOf }));
+    toField(
+      COUNTRY,
+      row({ value: aStoredValue({ elementKey: COUNTRY.key, valueText: 'country:MD' }) }),
+      resolved({ options: [], heldOf }),
+    );
+    toField(COUNTRY, row(), resolved({ options: [], heldOf }));
+
+    expect(asked).toEqual(['country:RO', 'country:MD', null]);
   });
 });

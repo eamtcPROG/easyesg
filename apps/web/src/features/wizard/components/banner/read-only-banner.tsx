@@ -1,6 +1,6 @@
 import { Banner, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
-import { READ_ONLY_CAUSE, type ReadOnlyCause } from '@/server/data/wizard';
+import { READ_ONLY_CAUSE, type ReadOnlyCause } from '@/lib/read-only-cause';
 import { Link } from '@/i18n/navigation';
 import { WIZARD_MESSAGES } from '../shared/wizard-messages';
 
@@ -19,6 +19,14 @@ export async function ReadOnlyBanner({
   readonly periodHref: string;
 }) {
   const t = await getTranslations(`${WIZARD_MESSAGES}.readOnly`);
+  // A monitor's officer (task 248.2): nothing restores editing, so it says what the reading admits instead.
+  if (cause === READ_ONLY_CAUSE.MONITOR) {
+    return (
+      <Banner intent={CALLOUT_INTENT.INFO} title={t('monitorTitle')} action={null}>
+        {t('monitorBody')}
+      </Banner>
+    );
+  }
   if (cause === READ_ONLY_CAUSE.ARCHIVED) {
     return (
       <Banner intent={CALLOUT_INTENT.INFO} title={t('archivedTitle')} action={null}>

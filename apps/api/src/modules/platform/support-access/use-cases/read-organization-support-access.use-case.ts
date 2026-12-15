@@ -35,7 +35,8 @@ export class ReadOrganizationSupportAccess {
         query.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR
           ? requests.filter((request) => request.state === SUPPORT_ACCESS_STATE.AWAITING)
           : [],
-      active: requests.find((request) => request.state === SUPPORT_ACCESS_STATE.ACTIVE) ?? null,
+      // Every grant running now, an operator's and those given with a request (task 238), newest first as read.
+      active: requests.filter((request) => request.state === SUPPORT_ACCESS_STATE.ACTIVE),
     };
   }
 }

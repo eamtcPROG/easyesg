@@ -14,6 +14,7 @@ interface ScheduledEntry {
   validFrom: string | null;
   /** Exclusive, or null for an unbounded artefact such as a locale registration. */
   validTo: string | null;
+  publishedAt: Date | null;
 }
 
 export interface ConfigEntry<T = Record<string, unknown>> {
@@ -21,6 +22,11 @@ export interface ConfigEntry<T = Record<string, unknown>> {
   scope: string;
   revision: number;
   payload: T;
+  /**
+   * When the version in force was published — an instant, `config.entry_version.published_at` (task 229: S-33's *Updated*
+   * day). Every publication writes it; the column admits `null` only for a draft, which no schedule holds.
+   */
+  publishedAt: Date | null;
 }
 
 /**
@@ -42,6 +48,15 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
   private timer?: NodeJS.Timeout;
   private version = -1n;
   private entries: ScheduledEntry[] = [];
+  /**
+   * The refresh in flight, which the next one waits behind. Two may be asked for at once — the timer's poll and a
+   * publication's own (`legal-controller-store.repository.ts` and its siblings) — and each reads the version and then
+   * the schedule on connections of their own, so the one that began first, on an older version, could finish last and
+   * put back the cache the other had just built: a replica serving what was in force before a publication it had
+   * itself confirmed, until the next poll. Found by A-21's journey at Stage 4's close; one at a time, each reads after
+   * the last has written, and a cache never moves backwards.
+   */
+  private refreshing: Promise<unknown> = Promise.resolve();
 
   constructor(@InjectDataSource(CORE_DATA_SOURCE) private readonly dataSource: DataSource) {}
 
@@ -91,6 +106,7 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
       scope: found.scope,
       revision: found.revision,
       payload: found.payload as T,
+      publishedAt: found.publishedAt,
     };
   }
 
@@ -122,6 +138,7 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
         scope: entry.scope,
         revision: entry.revision,
         payload: entry.payload as T,
+        publishedAt: entry.publishedAt,
       }));
   }
 
@@ -136,7 +153,14 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
   }
 
   /** Returns true when the cache was rebuilt, which is what the propagation test asserts on. */
-  async refreshIfStale(): Promise<boolean> {
+  refreshIfStale(): Promise<boolean> {
+    const refresh = this.refreshing.then(() => this.rebuildIfStale());
+    // The queue continues past a failed refresh; the caller still hears of the failure through `refresh`.
+    this.refreshing = refresh.catch(() => undefined);
+    return refresh;
+  }
+
+  private async rebuildIfStale(): Promise<boolean> {
     // A type argument, not a cast: `DataSource.query` is generic, unlike `QueryRunner.query`.
     const versionRows = await this.dataSource.query<{ version: string }[]>(
       `SELECT version::text AS version FROM config.store_version`,
@@ -155,11 +179,13 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
         payload: Record<string, unknown>;
         valid_from: string | null;
         valid_to: string | null;
+        published_at: Date | null;
       }[]
     >(
       `SELECT s.kind, s.scope, v.revision, v.payload,
               lower(s.validity)::text AS valid_from,
-              upper(s.validity)::text AS valid_to
+              upper(s.validity)::text AS valid_to,
+              v.published_at
          FROM config.entry_schedule s
          JOIN config.entry_version  v ON v.id = s.version_id
         ORDER BY s.kind, s.scope, lower(s.validity)`,
@@ -174,6 +200,7 @@ export class ConfigurationStore implements OnModuleInit, OnApplicationShutdown {
       payload: row.payload,
       validFrom: row.valid_from,
       validTo: row.valid_to,
+      publishedAt: row.published_at,
     }));
     this.version = current;
     return true;

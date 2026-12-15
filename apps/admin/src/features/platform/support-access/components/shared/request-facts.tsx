@@ -15,8 +15,13 @@ export function RequestFacts({ entry }: { readonly entry: Pick<SupportAccessLogE
     <dl className="t-body grid grid-cols-1 gap-x-[var(--space-4)] gap-y-[var(--space-1)] wrap-anywhere sm:grid-cols-[auto_1fr]">
       <dt className="text-[var(--text-muted)]">{t('ticket')}</dt>
       <dd>{entry.ticketReference}</dd>
-      <dt className="text-[var(--text-muted)]">{t('reason')}</dt>
-      <dd>{entry.reason}</dd>
+      {/* A grant given with a request to support (task 238) has no reason of its own: the request is its reason. */}
+      {entry.reason === null ? null : (
+        <>
+          <dt className="text-[var(--text-muted)]">{t('reason')}</dt>
+          <dd>{entry.reason}</dd>
+        </>
+      )}
     </dl>
   );
 }

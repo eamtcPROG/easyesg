@@ -569,7 +569,7 @@ Each block's Status names the tasks. The blocks for those requirements state wha
 
 ### FR-51 — Never an export against an unplanned version
 
-**Status.** Partial — delivered 47.1 (every export at the report's own pin, named on its record), 47.3 (S-11's notice where the pin is superseded, with no migration offered) · remaining 67.7 (the migration the notice speaks of)
+**Status.** Built — delivered 47.1 (every export at the report's own pin, named on its record), 47.3 (S-11's notice where the pin is superseded, with no migration offered), 67.7 (the migration the notice speaks of)
 
 **Obligation.** Where a report is pinned to a superseded version, the system shall prompt migration or export against the original version with an explicit notice, and shall never silently export against a version the report was not prepared under.
 

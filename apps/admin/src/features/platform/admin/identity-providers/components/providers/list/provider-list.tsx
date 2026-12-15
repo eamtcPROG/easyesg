@@ -1,5 +1,6 @@
 import type { IdentityProvider, SocialProvider } from '@easyesg/contracts';
 import { DataTable } from '@easyesg/ui';
+import { memo } from 'react';
 import { useTranslations } from 'use-intl';
 import type { ProviderAction } from '../../../tools/provider-action-state';
 import { useProviderColumns } from './provider-columns';
@@ -14,8 +15,10 @@ const rowKey = (row: IdentityProvider): string => row.provider;
  * **It says how many rows it holds, beneath the table** (task 170; `design_spec.md` §5.2's preamble): a list the api
  * answers whole has no pager to state its position, so the count is the line that tells an operator the table is all
  * there is.
+ *
+ * **Memoized** (task 278.4): a provider opened over it redraws no row.
  */
-export function ProviderList({
+export const ProviderList = memo(function ProviderList({
   providers,
   pending,
   onOpen,
@@ -35,4 +38,4 @@ export function ProviderList({
       <p className="t-caption text-[var(--text-muted)]">{t('count', { count: providers.length })}</p>
     </div>
   );
-}
+});

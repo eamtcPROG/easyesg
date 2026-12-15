@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'use-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
-import ro from '~/messages/ro.json';
+import { ro } from '~/test/whole-catalogue';
 import { CONSOLE_LOCALE, CONSOLE_TIME_ZONE, formats } from '~/i18n';
 import { beginSignIn, completeSignIn, recoverSignIn } from '../../queries/session';
 import { SignInScreen } from './sign-in-screen';

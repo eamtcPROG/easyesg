@@ -136,6 +136,7 @@ describe('the /api/[...path] pass-through (task 22)', () => {
       sealSession(sessionWith({ accessTokenExpiresAt: Date.now() - 1000 }), SECRET),
     );
     const rotated = {
+      kind: 'signed_in',
       accessToken: 'rotated-access-token',
       accessTokenExpiresAt: Date.now() + 15 * 60 * 1000,
       refreshToken: 'refresh-token-2',
@@ -166,6 +167,40 @@ describe('the /api/[...path] pass-through (task 22)', () => {
     // The successor pair is sealed back into the cookie — the single-use predecessor is gone.
     const resealed = unsealSession({ sealed: cookieJar.get(REFRESH_COOKIE) ?? '', secret: SECRET });
     expect(resealed?.refreshToken).toBe('refresh-token-2');
+    expect(response.status).toBe(204);
+  });
+
+  /**
+   * Task 281 (§12.5.6's task-281 row (2)): a request that crossed another's renewal is forwarded with the access token
+   * the api lent it, and the cookie is left as it was — the renewal it crossed writes the successor, and a cookie written
+   * here would hold a spent refresh token.
+   */
+  it('forwards a crossing with the access token it was lent, leaving the cookie as it was', async () => {
+    const held = sealSession(sessionWith({ accessTokenExpiresAt: Date.now() - 1000 }), SECRET);
+    cookieJar.set(REFRESH_COOKIE, held);
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            htmlcode: 200,
+            object: {
+              kind: 'renewed_elsewhere',
+              accessToken: 'lent-access-token',
+              accessTokenExpiresAt: Date.now() + 15 * 60 * 1000,
+              account: sessionWith().account,
+            },
+            messages: [],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+      )
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    const response = await GET(request('GET'));
+
+    const [, forwardInit] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(new Headers(forwardInit.headers).get('authorization')).toBe('Bearer lent-access-token');
+    expect(cookieJar.get(REFRESH_COOKIE)).toBe(held);
     expect(response.status).toBe(204);
   });
 

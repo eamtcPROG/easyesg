@@ -1,4 +1,4 @@
-import { FINDING_MESSAGE_PARTS, findingMessagePartKey, type Finding } from '@easyesg/validation';
+import { FINDING_MESSAGE_PART, FINDING_MESSAGE_PARTS, findingMessagePartKey, type Finding } from '@easyesg/validation';
 import type { useFormatter, useTranslations } from 'next-intl';
 
 /**
@@ -18,6 +18,9 @@ import type { useFormatter, useTranslations } from 'next-intl';
  * it reads as a canonical decimal and quoted as it is otherwise. `exact` prints a decimal string as itself, every digit
  * (`i18n/formats.ts`).
  *
+ * **A reader who cannot write reads their own *what now*** (task 272; §12.5.6's task-272 row): the caller passes the line
+ * its read-only cause names (`readerAction`), which takes the third part's place; `null` keeps the rule's own.
+ *
  * Pure given the translator and the formatter, which the caller passes — the field's and the panel's.
  */
 type ValidationTranslator = ReturnType<typeof useTranslations<'validation'>>;
@@ -34,6 +37,8 @@ export function findingWords(input: {
   readonly t: ValidationTranslator;
   readonly format: Formatter;
   readonly finding: Pick<Finding, 'message' | 'params'>;
+  /** The reader's *what now*, for a report they cannot write; `null` for one they can. */
+  readonly readerAction: string | null;
 }): readonly string[] | null {
   const { message, params } = input.finding;
   if (!message.startsWith(NAMESPACE)) return null;
@@ -50,5 +55,10 @@ export function findingWords(input: {
       CANONICAL_DECIMAL.test(value) ? input.format.number(Number(value), 'exact') : value,
     ]),
   );
-  return keys.map((key) => translate(key, values));
+  // The rule's words part by part, the reader's line standing in for its *what now* where there is one.
+  return FINDING_MESSAGE_PARTS.map((part) =>
+    part === FINDING_MESSAGE_PART.ACTION && input.readerAction !== null
+      ? input.readerAction
+      : translate(findingMessagePartKey({ message: relative, part }), values),
+  );
 }

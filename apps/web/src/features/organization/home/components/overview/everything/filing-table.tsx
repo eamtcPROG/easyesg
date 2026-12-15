@@ -1,3 +1,4 @@
+import type { AccountMembership } from '@easyesg/contracts';
 import { getTranslations } from 'next-intl/server';
 import type { OverviewRow } from '../../../tools/overview';
 import { OVERVIEW_MESSAGES } from '../shared/overview-messages';
@@ -17,10 +18,10 @@ import styles from '../../styles/home.module.css';
  */
 export async function FilingTable({
   rows,
-  canWrite,
+  membership,
 }: {
   readonly rows: readonly OverviewRow[];
-  readonly canWrite: boolean;
+  readonly membership: AccountMembership | null;
 }) {
   const t = await getTranslations(`${OVERVIEW_MESSAGES}.everything.columns`);
 
@@ -36,7 +37,7 @@ export async function FilingTable({
       </div>
       <ul className={styles.table}>
         {rows.map((row) => (
-          <FilingRow key={row.periodId} row={row} canWrite={canWrite} />
+          <FilingRow key={row.periodId} row={row} membership={membership} />
         ))}
       </ul>
     </>

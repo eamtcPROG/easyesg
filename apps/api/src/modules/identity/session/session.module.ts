@@ -12,10 +12,7 @@ import {
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { SessionController } from './controllers/session.controller';
 import { AuthGuard } from './guards/auth.guard';
-import {
-  REQUEST_IDENTITY_STORE,
-  type RequestIdentityStore,
-} from './interfaces/request-identity-store.interface';
+import { REQUEST_IDENTITY_STORE, type RequestIdentityStore } from './interfaces/request-identity-store.interface';
 import { RequestIdentityStoreRepository } from '@api/infrastructure/persistence/identity/request-identity-store.repository';
 import { MemberActivityStoreRepository } from '@api/infrastructure/persistence/identity/member-activity-store.repository';
 import {
@@ -97,7 +94,13 @@ const httpProviders: Provider[] = [
   { provide: MEMBER_ACTIVITY_STORE, useClass: MemberActivityStoreRepository },
   {
     provide: AuthGuard,
-    inject: [Reflector, ACCESS_TOKEN_VERIFIER, REQUEST_IDENTITY_STORE, MEMBER_ACTIVITY_STORE, CLOCK],
+    inject: [
+      Reflector,
+      ACCESS_TOKEN_VERIFIER,
+      REQUEST_IDENTITY_STORE,
+      MEMBER_ACTIVITY_STORE,
+      CLOCK,
+    ],
     useFactory: (
       reflector: Reflector,
       verifier: AccessTokenVerifier,

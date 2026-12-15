@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENTITY_STATUS, MEMBERSHIP_ROLE, REPORT_STATUS, type Invitation, type ReportingPeriod } from '@easyesg/contracts';
+import { ENTITY_STATUS, MEMBERSHIP_ROLE, REPORT_STATUS, type Invitation, type ListedReportingPeriod } from '@easyesg/contracts';
 import { toOverviewRows } from './overview';
 import {
   ATTENTION_CONCERN,
@@ -20,7 +20,7 @@ import {
 const CHISINAU = 'Europe/Chisinau';
 const NOW = new Date('2026-09-07T12:00:00.000Z');
 
-const aPeriod = (over: Partial<ReportingPeriod> = {}): ReportingPeriod => ({
+const aPeriod = (over: Partial<ListedReportingPeriod> = {}): ListedReportingPeriod => ({
   id: 'p1',
   reportingEntityId: 'e1',
   entityName: 'Alfa SRL',
@@ -38,10 +38,11 @@ const aPeriod = (over: Partial<ReportingPeriod> = {}): ReportingPeriod => ({
   createdAt: 0,
   updatedAt: 0,
   report: null,
+  resumeModule: null,
   ...over,
 });
 
-const aReport = (over: Partial<NonNullable<ReportingPeriod['report']>> = {}): NonNullable<ReportingPeriod['report']> => ({
+const aReport = (over: Partial<NonNullable<ListedReportingPeriod['report']>> = {}): NonNullable<ListedReportingPeriod['report']> => ({
   id: 'r1',
   status: REPORT_STATUS.OPEN,
   validation: null,
@@ -58,7 +59,7 @@ const anInvitation = (over: Partial<Invitation> = {}): Invitation => ({
   ...over,
 });
 
-const rowOf = (period: ReportingPeriod) => {
+const rowOf = (period: ListedReportingPeriod) => {
   const [row] = toOverviewRows({ periods: [period], now: NOW });
   if (row === undefined) throw new Error('no row');
   return row;

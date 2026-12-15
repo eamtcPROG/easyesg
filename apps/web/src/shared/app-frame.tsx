@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from 'react';
 import { PushProvider } from '@/client/push/push-provider';
 import { QueryProvider } from '@/client/query/query-provider';
 import { env } from '@/lib/env';
+import { readSession } from '@/server/session/session';
 import { UnsentWorkProvider } from '@/client/unsent-work/unsent-work';
 import { OrganizationSwitchNotice } from '@/features/organization/switcher/components/organization-switch-notice';
 import { OrganizationSwitchProvider } from '@/features/organization/switcher/components/organization-switch-provider';
@@ -16,7 +17,7 @@ import styles from './app-frame.module.css';
  * reader of the help centre (§12.5.6's task-77 row (10); S-32's one screen with a session-dependent shell). **Here rather
  * than in either layout** for `PublicFrame`'s reason: a frame composed twice is two frames free to drift.
  */
-export function AppFrame({ children }: { readonly children: ReactNode }) {
+export async function AppFrame({ children }: { readonly children: ReactNode }) {
   // The real §4.2 global tier since task 30.1. Task 22's interim `SessionStrip` is deleted, not
   // left dead — it named this task as its owner in its own comment, and the comment went with it.
   //
@@ -44,9 +45,13 @@ export function AppFrame({ children }: { readonly children: ReactNode }) {
   // **AD-15's accelerator inside it since task 149**: the surfaces it hurries are the count's query and S-16's
   // refresh, both below, and it draws nothing of its own. Its origin is read here, at request time, so no build inlines
   // it; unset, nothing is pushed and every surface runs on its poll.
+  //
+  // **Both are told whose they are since task 276.4**, because the browser keeps them for the account across a crossing
+  // between the two layouts that draw this frame. The sealed cookie says it, so no request waits on it.
+  const accountId = (await readSession())?.account.id ?? null;
   return (
-    <QueryProvider>
-      <PushProvider apiOrigin={env.publicApiOrigin}>
+    <QueryProvider accountId={accountId}>
+      <PushProvider accountId={accountId} apiOrigin={env.publicApiOrigin}>
         <UnsentWorkProvider>
           <SignOutProvider>
             <OrganizationSwitchProvider>

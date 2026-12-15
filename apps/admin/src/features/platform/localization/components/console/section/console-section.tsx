@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import type { SearchChange } from '~/shared/search-change';
 import { contentConsoleQuery } from '../../../queries/content-console';
 import { readContentConsoleOutcome } from '../../../tools/content-console-read';
 import type { ContentConsoleSearch } from '../../../tools/content-console-search';
@@ -18,7 +19,7 @@ export function ConsoleSection({
   onSearchChange,
 }: {
   readonly search: ContentConsoleSearch;
-  readonly onSearchChange: (next: ContentConsoleSearch) => void;
+  readonly onSearchChange: SearchChange<ContentConsoleSearch>;
 }) {
   const query = useQuery(contentConsoleQuery());
 

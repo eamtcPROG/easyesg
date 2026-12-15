@@ -87,6 +87,17 @@ export const isLegalDate = (value: LegalDate): boolean => {
 };
 
 /**
+ * Whether an unvalidated value — an outbox payload's — is a well-formed `LegalDate` (`isLegalDate`'s test, from no
+ * known shape). Beside the type it narrows to, for the reason the root `CLAUDE.md` gives: the advisor's and the
+ * monitor's consumers each wrote a private copy (task 251).
+ */
+export const isLegalDateValue = (value: unknown): value is LegalDate => {
+  if (typeof value !== 'object' || value === null) return false;
+  const { date, timezone } = value as Record<string, unknown>;
+  return typeof date === 'string' && typeof timezone === 'string' && isLegalDate({ date, timezone });
+};
+
+/**
  * The calendar day an instant falls on in a zone, as `YYYY-MM-DD` (task 41.1).
  *
  * **Beside `LegalDate` because it is the way one is made from an instant**, and the question NFR-34 asks of every date
@@ -106,3 +117,17 @@ export const calendarDateIn = (input: { readonly instant: Date; readonly timezon
   const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find((p) => p.type === type)?.value ?? '';
   return `${part('year')}-${part('month')}-${part('day')}`;
 };
+
+const DAY_MS = 86_400_000;
+
+/**
+ * The calendar day `days` before a calendar day, as `YYYY-MM-DD` (tasks 69, 230). **Calendar arithmetic, not instant
+ * arithmetic**: both ends are days, read at UTC midnight so no zone's clock change can move one by an hour into the day
+ * beside it. A-06's rolling period and S-32's thirty days of readings both count back with it.
+ */
+export const calendarDaysBefore = (input: { readonly date: string; readonly days: number }): string =>
+  new Date(new Date(`${input.date}T00:00:00Z`).getTime() - input.days * DAY_MS).toISOString().slice(0, 10);
+
+/** The calendar day `days` after a calendar day (task 196) — `calendarDaysBefore`'s arithmetic, the other way. */
+export const calendarDaysAfter = (input: { readonly date: string; readonly days: number }): string =>
+  calendarDaysBefore({ date: input.date, days: -input.days });

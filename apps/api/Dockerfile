@@ -125,6 +125,11 @@ COPY --chown=node:node config/efrag ./config/efrag
 # seed a release applies is the one its own build was tested with.
 COPY --chown=node:node config/seed ./config/seed
 
+# The help centre's downloads (task 234; architecture.md §12.5.6's task-234 row (2)): the files the seed stores in
+# object storage before it publishes the artefacts naming them, and which the store's rule checks each digest against —
+# `../../config/downloads` from the working directory below. Their sources stay out (`.dockerignore`).
+COPY --chown=node:node config/downloads ./config/downloads
+
 # Never root. The image runs an HTTP tier reachable through the edge, and node's own image already
 # ships an unprivileged user for the purpose.
 USER node

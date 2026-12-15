@@ -1,5 +1,5 @@
-import { ReportsSection } from '@/features/reports/components/reports-section';
-import { REPORTS_MESSAGES } from '@/features/reports/components/reports-messages';
+import { ReportsSection } from '@/features/reports/index/components/section/reports-section';
+import { REPORTS_MESSAGES } from '@/features/reports/shared/reports-messages';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**
@@ -32,7 +32,7 @@ import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/
  * same point from the API's side).
  *
  * States (§8.1): ready · read-only (view-only membership) · empty — first use · empty — filtered ·
- * error — permission · error — recoverable. The two empty states are `ReportsList`'s, because §4.6
+ * error — permission · error — recoverable. Each is a file under `states/`; the two empty ones teach, because §4.6
  * requires them to teach and teaching means naming this object. *
  * **This file is a shell** (task 134, `shell-composes-only`): it pins the locale and renders the
  * section, which reads, decides the arm and draws. `loading.tsx` beside it is the screen's

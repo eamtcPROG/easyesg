@@ -1,5 +1,5 @@
-import { PeriodsSection } from '@/features/periods/components/periods-section';
-import { PERIODS_MESSAGES } from '@/features/periods/components/periods-messages';
+import { PeriodsSection } from '@/features/periods/components/section/periods-section';
+import { PERIODS_MESSAGES } from '@/features/periods/components/shared/periods-messages';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**
@@ -15,7 +15,7 @@ import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/
  * renders what it is given and the record's own refusal names the boundary.
  *
  * States (§8.1): ready · empty — first use · empty — filtered · error — permission · error —
- * recoverable. The two empty states are `PeriodsList`'s, because §4.6 requires them to teach. *
+ * recoverable. Each is a file under `states/`; the two empty ones teach, because §4.6 requires it. *
  * **This file is a shell** (task 134, `shell-composes-only`): it pins the locale and renders the
  * section, which reads, decides the arm and draws. `loading.tsx` beside it is the screen's
  * `loading — initial`, on S-16's precedent — the whole body waits on the read, so there is no

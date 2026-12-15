@@ -1,10 +1,7 @@
 import type { Clock } from '@api/contracts/clock.port';
-import type { SeatAllowance } from '@api/contracts/seat-allowance.port';
-import { withinSeatAllowance } from '@api/modules/identity/access/domain/seat-ceiling';
-import {
-  AcceptanceBeyondSeatAllowanceError,
-  SeatAllowanceUnavailableError,
-} from '@api/modules/identity/access/errors/seat.errors';
+import type { EntitlementPort } from '@api/contracts/entitlement.port';
+import { SEAT_ENTITLEMENT_KEY } from '@api/modules/identity/access/constants/seat.constants';
+import { acceptanceRefusal } from '@api/modules/identity/access/domain/seat-refusal';
 import { emailIdentityKey } from '@api/modules/identity/account/domain/email-address';
 import {
   AUTH_ATTEMPT_LIMIT,
@@ -93,7 +90,8 @@ export interface AcceptedInvitation {
  * somebody else — two different sentences with two different resolutions, and the second would be
  * a false statement to a person who is in fact the invitee.
  *
- * **Task 142's seat ceiling is checked where a membership is created or restored, after the grant.**
+ * **The seat entitlement is checked where a membership is created or restored, after the grant**,
+ * about the invitation's organization rather than the session's bound one (§12.5.6's task-54.2 row (2)).
  * An invitation took its seat when it was sent, so an acceptance moves no count and an ordinary
  * invitee at a full organization is admitted; the gate refuses only an organization already over its
  * ceiling, which is one that lowered it since. Someone who was already a member creates nothing and is
@@ -102,7 +100,7 @@ export interface AcceptedInvitation {
 export class AcceptInvitation {
   constructor(
     private readonly store: InvitationBearerStore,
-    private readonly seats: SeatAllowance,
+    private readonly entitlement: EntitlementPort,
     private readonly now: Clock,
   ) {}
 
@@ -238,7 +236,7 @@ export class AcceptInvitation {
   }
 
   /**
-   * Task 142's acceptance gate, run inside the transaction after the consume and the grant.
+   * The acceptance's seat gate, run inside the transaction after the consume and the grant.
    *
    * **It throws, which every other refusal in this use case is careful not to**, and the difference
    * is what each refusal must leave behind. The others must commit a throttle row, so they return an
@@ -251,10 +249,13 @@ export class AcceptInvitation {
     readonly tx: InvitationBearerTransaction;
     readonly organizationId: string;
   }): Promise<void> {
-    const allowance = await this.seats.allowanceFor({ organizationId: input.organizationId });
-    if (allowance === null) throw new SeatAllowanceUnavailableError();
-
     const held = await input.tx.countSeatsHeld();
-    if (!withinSeatAllowance({ allowance, held })) throw new AcceptanceBeyondSeatAllowanceError();
+    const decision = await this.entitlement.check({
+      organizationId: input.organizationId,
+      key: SEAT_ENTITLEMENT_KEY,
+      held,
+    });
+    const refusal = acceptanceRefusal(decision);
+    if (refusal) throw refusal;
   }
 }

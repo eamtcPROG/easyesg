@@ -25,6 +25,11 @@ export const SUPPORT_ACCESS_ENTRY_KIND = {
   END: 'end',
   /** One read under a grant — FR-79's *what was accessed* — logged before it runs. */
   ACCESS: 'access',
+  /**
+   * An Organization Administrator let support read one report for 24 hours as they wrote to it (task 238;
+   * §12.5.6's task-238 row (4)) — a grant that is its own request, citing the support request's reference.
+   */
+  REPORT_GRANT: 'report_grant',
 } as const;
 
 export type SupportAccessEntryKind =
@@ -42,6 +47,12 @@ export const ACQUISITION_PURPOSE = {
   CONTENT_PUBLICATION: 'content_publication',
   /** A-04's exposure view and a migration run's progress (tasks 67.22, 67.23) — reports per version, counts only. */
   TAXONOMY_EXPOSURE: 'taxonomy_exposure',
+  /** A-06's adoption metrics (task 69) — every organization's metering events at once (FR-83). */
+  ADOPTION_METRICS: 'adoption_metrics',
+  /** What is held about the sender of a request, before an erasure (task 197) — which categories, never the data. */
+  REQUESTER_ERASURE: 'requester_erasure',
+  /** The data about the sender of a request, read into their export (task 198) — the data itself, for the person. */
+  MEMBER_EXPORT: 'member_export',
 } as const;
 
 export type AcquisitionPurpose = (typeof ACQUISITION_PURPOSE)[keyof typeof ACQUISITION_PURPOSE];

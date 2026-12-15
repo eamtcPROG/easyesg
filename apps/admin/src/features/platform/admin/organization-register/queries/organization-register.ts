@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import type { OrganizationRegisterRow } from '@easyesg/contracts';
 import { api } from '~/realm/api/api-client';
+import { RECORDED_READ } from '~/realm/queries/recorded-read';
 import { registerApiPath, type RegisterView } from '../tools/register-search';
 
 /**
@@ -16,8 +17,8 @@ import { registerApiPath, type RegisterView } from '../tools/register-search';
  * stays readable while the next search, order, page or page size loads, rather than blanking to a skeleton.
  *
  * **No `refetchInterval`**: the register changes when an organization registers, and UX-116 forbids a
- * poll more frequent than the state it reflects. The client's defaults refetch on window focus, which
- * is when an operator returning to the tab would want it.
+ * poll more frequent than the state it reflects. **And none on the window's return** (task 278.1): each read is
+ * logged, so a registration since the last one shows at the next search, page or opening.
  */
 export const organizationRegisterQuery = (view: Omit<RegisterView, 'selected'>) =>
   queryOptions({
@@ -32,4 +33,5 @@ export const organizationRegisterQuery = (view: Omit<RegisterView, 'selected'>) 
     ] as const,
     queryFn: () => api.list<OrganizationRegisterRow>(registerApiPath(view)),
     placeholderData: keepPreviousData,
+    ...RECORDED_READ,
   });

@@ -73,6 +73,12 @@ export class FakeSessionStore implements SessionStore {
     return this.refreshTokens.filter((t) => t.sessionId === sessionId && !t.consumedAt);
   }
 
+  /**
+   * What another transaction commits between this one's read and its consume — the conditional consume's race (task
+   * 281). Runs once, at the next consume; null for every case that does not stage one.
+   */
+  concurrently: (() => void) | null = null;
+
   async run<T>(work: (tx: SessionTransaction) => Promise<T>): Promise<T> {
     const snapshot = this.snapshot();
     try {
@@ -201,6 +207,9 @@ export class FakeSessionStore implements SessionStore {
       },
 
       consumeRefreshToken(tokenId: string, at: Date): Promise<boolean> {
+        const concurrently = store.concurrently;
+        store.concurrently = null;
+        concurrently?.();
         const token = store.refreshTokens.find((t) => t.id === tokenId);
         if (!token || token.consumedAt) return Promise.resolve(false);
         token.consumedAt = at;

@@ -59,6 +59,31 @@ export const NOTIFICATION_CATEGORY = {
    * address's**: nobody can switch off support's mail, no tenant account receives it, and it goes by email.
    */
   SUPPORT_REQUEST: 'platform.support_request',
+  /**
+   * The sender's copy of their request to support (task 236; FR-212 behaviour 3; §12.5.6's task-236 row (6)): their
+   * question, its reference and everything that travelled with it, to the address they wrote from, in their reply
+   * language, its Reply-To support's — so answering it reaches support. **Mandatory and an address's**, as a
+   * verification is: it confirms an action the sender has just taken, and a visitor has no account to hold it.
+   */
+  SUPPORT_REQUEST_COPY: 'platform.support_request_copy',
+  /**
+   * FR-203's notices of an advisor relationship (task 121.1; UC-211, UC-210; 182/154): **one category for its eight
+   * notices** — requested, granted, changed, declined, revoked, ended, expiring and expired, a `notice` param choosing the
+   * wording — to the client's Organization Administrators, the firm's Advisor Administrator, or both, as 182/154 names.
+   * **Mandatory, in-app and email**: nobody may opt out of being told an outside firm asked to read, or can read, their
+   * company's data (UC-211's rule, UC-168). Its lead times are the expiring notice's (182/154).
+   */
+  ADVISOR_RELATIONSHIP: 'advisor.relationship',
+  /** A monitor's invitation to register, to an address no organization answered yet (task 245.1; §12.5.6's task-245 row (11)). */
+  MONITORING_CLIENT_INVITATION: 'monitoring.client_invitation',
+  /**
+   * FR-228's notices of a monitoring relationship and its report requests (task 251.1; UC-233, UC-235; §12.5.6's
+   * task-251 row (1)): **one category for its twelve notices**, a `notice` param choosing the wording — to the client's
+   * Organization Administrators, or to the monitor's Administrators and the officers its limits let work the client.
+   * **Mandatory, in-app and email**, the advisor's reasoning carried over (FR-203 behaviour 4): nobody may opt out of
+   * being told an outside organization asked to read, or can read, their company's drafts.
+   */
+  MONITORING_RELATIONSHIP: 'monitoring.relationship',
 } as const;
 
 export type NotificationCategoryKey = (typeof NOTIFICATION_CATEGORY)[keyof typeof NOTIFICATION_CATEGORY];
@@ -85,6 +110,13 @@ export const MANDATORY_NOTIFICATION_CATEGORIES: ReadonlySet<NotificationCategory
   NOTIFICATION_CATEGORY.INVITATION,
   NOTIFICATION_CATEGORY.ADMIN_INVITATION,
   NOTIFICATION_CATEGORY.SUPPORT_REQUEST,
+  NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY,
+  // FR-203 behaviour 4: transactional, so never suppressed by a preference — and in code, so no publication makes it so.
+  NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP,
+  // An invitation to register (task 245.1) — transactional, as the organization invitation is.
+  NOTIFICATION_CATEGORY.MONITORING_CLIENT_INVITATION,
+  // FR-228 (task 251.1; OQ-13): the advisor's reasoning carried over, so no preference silences it.
+  NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP,
 ]);
 
 /**
@@ -99,7 +131,8 @@ export const OPERATOR_NOTIFICATION_CATEGORIES: ReadonlySet<NotificationCategoryK
 
 /**
  * The notices sent to an address with a token in their link — verification, reset and both invitations (task 50.1.4) —
- * and, since task 77, the support request, sent to support's own address with none, which go by email whatever their category says, since a centre could show the link and never act on it (§12.5.6's
+ * and, since task 77, the support request, sent to support's own address with none, and since task 236 its sender's
+ * copy, which go by email whatever their category says, since a centre could show the link and never act on it (§12.5.6's
  * task-50.1 row (20)). **A-17 refuses to publish in-app for them** (task 67.10), so what the console shows and what the
  * delivery does cannot disagree. Declared beside the mandatory set: whoever adds a category decides here too.
  */
@@ -109,6 +142,9 @@ export const ADDRESS_NOTICE_CATEGORIES: ReadonlySet<NotificationCategoryKey> = n
   NOTIFICATION_CATEGORY.INVITATION,
   NOTIFICATION_CATEGORY.ADMIN_INVITATION,
   NOTIFICATION_CATEGORY.SUPPORT_REQUEST,
+  NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY,
+  // A monitor's invitation to register (task 245.1): to an address that may hold no account at all.
+  NOTIFICATION_CATEGORY.MONITORING_CLIENT_INVITATION,
 ]);
 
 /**
@@ -132,6 +168,10 @@ export type NotificationCadence = (typeof NOTIFICATION_CADENCE)[keyof typeof NOT
 export const CADENCE_OF_CATEGORY: Readonly<Partial<Record<NotificationCategoryKey, NotificationCadence>>> = {
   [NOTIFICATION_CATEGORY.OUTSTANDING_REPORT]: NOTIFICATION_CADENCE.REPEAT_INTERVAL,
   [NOTIFICATION_CATEGORY.REPORT_DEADLINE]: NOTIFICATION_CADENCE.LEAD_TIMES,
+  // The expiring notice's two lead times before a grant's last day (182/154); the other seven notices keep none.
+  [NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]: NOTIFICATION_CADENCE.LEAD_TIMES,
+  // The expiring notice's lead times before a monitor's last day (FR-219 behaviour 6); its other notices keep none.
+  [NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP]: NOTIFICATION_CADENCE.LEAD_TIMES,
 };
 
 export interface RaiseNotificationCommand {

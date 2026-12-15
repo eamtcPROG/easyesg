@@ -1,5 +1,6 @@
 import { evaluateRules } from '@easyesg/validation';
 import type { Clock } from '@api/contracts/clock.port';
+import type { MeteringStream } from '@api/contracts/metering.port';
 import type { LegalDate } from '@api/contracts/types/time';
 import { ReportNotFoundError } from '@api/modules/core/disclosure/errors/report.errors';
 import { ruleSetDate } from '../domain/rule-set-date';
@@ -7,6 +8,7 @@ import { withDerivationInputs } from '../domain/derivation-input-fields';
 import { entityFieldValues, withEntityFields } from '../domain/entity-fields';
 import { findingsInScope } from '../domain/findings-in-scope';
 import { rollUp } from '../domain/roll-up';
+import { runEvents } from '../domain/run-events';
 import { ValidationRulesUnavailableError } from '../errors/validation.errors';
 import type { EvaluationScope, EvaluationScopes } from '../interfaces/evaluation-scopes.interface';
 import type { PriorComparables } from '../interfaces/prior-comparables.interface';
@@ -65,6 +67,7 @@ export class RunValidation {
     private readonly ruleSets: ValidationRuleSets,
     private readonly store: ValidationStore,
     private readonly now: Clock,
+    private readonly metering: MeteringStream,
   ) {}
 
   async run(command: RunValidationCommand): Promise<ValidationReading> {
@@ -90,6 +93,15 @@ export class RunValidation {
     });
     // The report was found above in this transaction, so the run row was written; a null is a vanished report.
     if (run === null) throw new ReportNotFoundError();
+    // A-06's funnel and rule firings (task 62.5), on the run's own transaction, so a run rolled back meters nothing.
+    const events = runEvents({
+      reportId: command.reportId,
+      rollUp: counted,
+      findings,
+      evaluatedBy: run.evaluatedBy,
+      evaluatedAt: run.evaluatedAt,
+    });
+    for (const event of events) await this.metering.record(event);
     return { run, findings, rollUp: counted, placedIn: scope, taxonomyVersion: report.taxonomyVersion };
   }
 

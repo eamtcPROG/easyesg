@@ -1,10 +1,11 @@
 import 'server-only';
 import {
+  ACTING_ROLE,
   ENTITY_STATUS,
   MEMBERSHIP_ROLE,
+  type ActingRole,
   type DisclosureModuleSummary,
   type DisclosureStep,
-  type MembershipRole,
   type PriorPeriodComparatives,
   type Report,
   type ReportScope,
@@ -12,6 +13,7 @@ import {
   type Validation,
 } from '@easyesg/contracts';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
+import { READ_ONLY_CAUSE, type ReadOnlyCause } from '@/lib/read-only-cause';
 import { api } from '../api/api-client';
 import { readActiveMembership } from './memberships';
 import { admittedRules, type InlineRules } from './validation';
@@ -34,29 +36,6 @@ import {
  * causes applies, and a locked period (UC-57) is only visible on the report's `status` — the step
  * read carries values and says nothing about whether they may still change.
  */
-
-/**
- * Why S-07 is read-only, where it is — UX-13's three causes, named rather than collapsed.
- *
- * **Two of the three are reachable today.** A locked period is the report's `locked` — never its status, which reads
- * `filed` over the lock since task 47.5; a view-only membership is the caller's role in the active organization. The
- * third, a suspended entitlement
- * (UC-142), is task 54's and is absent from the vocabulary rather than present and unreachable —
- * a cause with no producer would be a screen state nothing can enter.
- */
-export const READ_ONLY_CAUSE = {
-  /**
-   * The report's entity is archived (FR-20 behaviour 7; task 214): read-only for everyone, for good — nothing restores
-   * editing, there being no un-archive — while it can still be checked, exported and marked filed.
-   */
-  ARCHIVED: 'archived',
-  /** UC-57: the reporting period is locked, so the report takes no writes from anyone (FR-22). */
-  LOCKED: 'locked',
-  /** A view-only membership (UC-17): the same screens without the edit affordances. */
-  VIEWER: 'viewer',
-} as const;
-
-export type ReadOnlyCause = (typeof READ_ONLY_CAUSE)[keyof typeof READ_ONLY_CAUSE];
 
 export const WIZARD_READ = {
   MODULE_NOT_FOUND: 'module-not-found',
@@ -133,8 +112,11 @@ export function readOnlyCauseOf(input: {
   /** `locked`, never the status: a filed report reads `filed` over its period's lock (task 47.5). */
   readonly report: Pick<Report, 'locked'> & { readonly subject: Pick<Report['subject'], 'entityStatus'> };
   /** The contract's own union, never `string` — a renamed role must fail here, not read as editable. */
-  readonly role: MembershipRole | null;
+  readonly role: ActingRole | null;
 }): ReadOnlyCause | null {
+  // A monitor's officer first (task 248.2): neither the archive's nor the lock's remedy is theirs, and their reading is
+  // read-only whatever the report's state — naming the lock would point them at a reopening that restores nothing.
+  if (input.role === ACTING_ROLE.MONITOR) return READ_ONLY_CAUSE.MONITOR;
   if (input.report.subject.entityStatus === ENTITY_STATUS.ARCHIVED) return READ_ONLY_CAUSE.ARCHIVED;
   if (input.report.locked) return READ_ONLY_CAUSE.LOCKED;
   if (input.role === MEMBERSHIP_ROLE.VIEWER) return READ_ONLY_CAUSE.VIEWER;
@@ -189,6 +171,9 @@ export async function readWizardModules(reportId: string): Promise<WizardModules
  * modules stamps both with the same millisecond. Strict `>` over a list already in the taxonomy's
  * order is what makes the answer deterministic; `>=` would hand the reporter to whichever module
  * the flush happened to list last.
+ *
+ * **The api applies the same rule to each row of its two lists** (`resumeModuleOf`, task 275.4), so a list links to the
+ * step with no module list read; `e2e/web/resume.spec.ts` holds the two to one answer.
  */
 export function resumeModule(modules: readonly DisclosureModuleSummary[]): string | undefined {
   // Not named `module`: Next reserves that identifier (the entry page records the same).

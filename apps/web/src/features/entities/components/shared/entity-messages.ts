@@ -6,5 +6,5 @@
  */
 export const ENTITY_RECORD_MESSAGES = 'organization.entities.record' as const;
 
-/** The index's namespace: its section, list and loading state read it. */
+/** The index's namespace: its heading, list, loading state and the states of both addresses read it. */
 export const ENTITIES_MESSAGES = 'organization.entities' as const;

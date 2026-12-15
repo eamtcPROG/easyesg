@@ -7,6 +7,7 @@ import type {
   WriteCalcLineRequest,
 } from '@easyesg/contracts';
 import { SAVE_STATE, type SaveState } from '@easyesg/ui';
+import { disclosureKey } from '@/lib/field-href';
 import { SESSION_STANDING, endsSession, type SessionStanding } from '@/lib/session-standing';
 
 /**
@@ -247,8 +248,8 @@ export type AutosaveEvent =
 export const ACKNOWLEDGEMENT_BUDGET_MS = 250;
 
 /**
- * The store's natural key as one string (§7.3) — the same shape the api's `keyOf` uses, so a value
- * addressed here is the row the api upserts. `\u0000` cannot appear in an element or member key.
+ * The write queue's key: a disclosure's natural key (`disclosureKey`, §7.3), so a value addressed here is the row the
+ * api upserts — and a derivation input's and a calculator line's in spaces of their own.
  */
 export const writeKey = (
   write:
@@ -267,7 +268,7 @@ export const writeKey = (
       // element is named — a derivation input is keyed by report and key alone (§7.3), having no
       // dimension to vary along and no ordinal to repeat at.
       `input\u0000${write.inputKey}`
-    : `${write.elementKey}\u0000${write.dimensionKey ?? ''}\u0000${write.ordinal ?? 0}`;
+    : disclosureKey(write);
 
 export const initialAutosaveState = (input: { readonly online: boolean }): AutosaveState => ({
   pending: {},

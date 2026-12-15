@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { AppFrame } from '@/shared/app-frame';
+import { OfferedLocalesScope } from '@/shared/offered-locales-scope';
 
 /**
  * The authenticated shell. `proxy.ts` guarantees a session above this point.
@@ -35,5 +36,10 @@ export const dynamic = 'force-dynamic';
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   // The chrome is `shared/app-frame.tsx` since task 77, which the help centre's layout draws too for a signed-in reader.
-  return <AppFrame>{children}</AppFrame>;
+  // Its language choices — the band's submenu, the drawer, S-27 beneath — list the platform's offer (task 252).
+  return (
+    <OfferedLocalesScope>
+      <AppFrame>{children}</AppFrame>
+    </OfferedLocalesScope>
+  );
 }

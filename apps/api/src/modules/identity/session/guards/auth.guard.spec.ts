@@ -13,6 +13,10 @@ import type {
   RequestIdentityStore,
   ResolvedRequestIdentity,
 } from '../interfaces/request-identity-store.interface';
+import { AdvisorAccessRefusedError } from '@api/modules/core/advisor/errors/advisor.errors';
+import type { NamedEntryPath } from '@api/modules/core/advisor/models/advisor-entry.model';
+import { runInRequestContext, type RequestContext } from '@api/infrastructure/persistence/request-context';
+import { REQUIRES_ACCOUNT } from '@api/modules/identity/membership/constants/membership.constants';
 import { AuthGuard } from './auth.guard';
 
 /** Records what the guard asked to record — the activity port's only behaviour a guard spec can observe. */
@@ -44,6 +48,8 @@ describe('AuthGuard — the setup gate (task 155)', () => {
     revokedAt: null,
     preferredOrganizationId: null,
     memberships: [],
+    entryPaths: [],
+    monitorPaths: [],
   });
 
   const guardFor = (resolved: ResolvedRequestIdentity): AuthGuard => {
@@ -118,6 +124,8 @@ describe('AuthGuard — the legal acceptance gate (task 195)', () => {
     revokedAt: null,
     preferredOrganizationId: null,
     memberships: [],
+    entryPaths: [],
+    monitorPaths: [],
   });
 
   const guardFor = (resolved: ResolvedRequestIdentity): AuthGuard => {
@@ -191,6 +199,8 @@ describe('AuthGuard — a route a visitor reaches (task 223)', () => {
     revokedAt: null,
     preferredOrganizationId: null,
     memberships: [],
+    entryPaths: [],
+    monitorPaths: [],
   });
 
   const guardFor = (resolved: ResolvedRequestIdentity | null): AuthGuard => {
@@ -248,6 +258,7 @@ describe('AuthGuard — the member’s last activity', () => {
     membershipId: 'membership-lina',
     organizationId: 'organization-lina',
     organizationName: 'Brutăria Lina',
+    organizationType: 'direct_sme',
     role: 'editor',
     joinedAt: new Date('2026-09-01T00:00:00Z'),
   } as const;
@@ -260,6 +271,8 @@ describe('AuthGuard — the member’s last activity', () => {
     revokedAt: null,
     preferredOrganizationId: null,
     memberships: [lina],
+    entryPaths: [],
+    monitorPaths: [],
     ...over,
   });
 
@@ -312,5 +325,137 @@ describe('AuthGuard — the member’s last activity', () => {
 
     expect(outcome).toBeInstanceOf(AccountSetupRequiredError);
     expect(recorded).toEqual([]);
+  });
+});
+
+/**
+ * Task 117.1: a session inside a client entered through a firm, judged on every request (FR-199, FR-197; §12.5.6's
+ * task-117 row). The judgement itself is `advisor-entry.spec.ts`'s; what is here is what the guard does with it — the
+ * context an entry writes, the refusal and what a refused session may still reach, and that neither records activity — and that a membership in
+ * hand is never asked about a relationship.
+ */
+describe('AuthGuard — entering a client through a firm (task 117.1)', () => {
+  const now = new Date('2026-12-03T10:00:00Z');
+  const firm = {
+    membershipId: 'membership-firm',
+    organizationId: 'organization-firm',
+    organizationName: 'Contabil SRL',
+    organizationType: 'advisor',
+    role: 'editor',
+    joinedAt: new Date('2026-09-01T00:00:00Z'),
+  } as const;
+  const path = (over: Partial<NamedEntryPath['relationship']> = {}): NamedEntryPath => ({
+    firmOrganizationId: 'organization-firm',
+    firmName: 'Contabil SRL',
+    firmRole: 'editor',
+    inStaffScope: true,
+    relationship: {
+      state: 'active',
+      entityScope: ['entity-a'],
+      expiresOn: null,
+      stateChangedAt: new Date('2026-11-01T00:00:00Z'),
+      clientName: 'Brutăria Lina',
+      ...over,
+    },
+  });
+
+  const identity = (entryPaths: readonly NamedEntryPath[]): ResolvedRequestIdentity => ({
+    accountId: 'account-1',
+    account: { status: ACCOUNT_STATUS.ACTIVE, setupExpiresAt: null },
+    acceptedLegalVersions: LEGAL_VERSIONS_IN_FORCE,
+    anchors: { sessionCreatedAt: now, tokenIssuedAt: now, remembered: true },
+    revokedAt: null,
+    preferredOrganizationId: 'organization-client',
+    memberships: [firm],
+    entryPaths,
+    monitorPaths: [],
+  });
+
+  /** A handler carrying `marks`' metadata, as a route's decorators would set it. */
+  const handlerMarked = (marks: readonly string[]) => {
+    const handler = () => undefined;
+    for (const mark of marks) Reflect.defineMetadata(mark, true, handler);
+    return handler;
+  };
+
+  const run = async (resolved: ResolvedRequestIdentity, marks: readonly string[] = []) => {
+    const activity = recordingActivity();
+    const guard = new AuthGuard(
+      new Reflector(),
+      { verify: () => Promise.resolve('session-1') },
+      { resolve: () => Promise.resolve(resolved) },
+      activity.store,
+      () => now,
+    );
+    const handler = handlerMarked(marks);
+    const context = {
+      getHandler: () => handler,
+      getClass: () => class {},
+      switchToHttp: () => ({ getRequest: () => ({ header: () => 'Bearer token' }) }),
+    } as unknown as ExecutionContext;
+    const ctx: RequestContext = { correlationId: 'c-1', locale: 'ro' };
+    const outcome = await runInRequestContext(ctx, () =>
+      guard.canActivate(context).catch((error: unknown) => error),
+    );
+    return { outcome, ctx, recorded: activity.recorded };
+  };
+
+  it('acts for the client with the carried role, the grant’s entities and the firm, recording no activity', async () => {
+    const { outcome, ctx, recorded } = await run(identity([path()]));
+
+    expect(outcome).toBe(true);
+    expect(ctx).toEqual({
+      correlationId: 'c-1',
+      locale: 'ro',
+      actorId: 'account-1',
+      sessionId: 'session-1',
+      organizationId: 'organization-client',
+      role: 'editor',
+      entityScope: ['entity-a'],
+      // Task 271: the firm the change trail records beside each change.
+      actingThrough: [{ organizationId: 'organization-firm', name: 'Contabil SRL' }],
+    });
+    expect(recorded).toEqual([]);
+  });
+
+  /** 182/143 and task 267 row (5): a route acting for an organization is refused, each time the session asks. */
+  it('refuses with the standing and the client’s name where the relationship has closed', async () => {
+    const { outcome, ctx, recorded } = await run(identity([path({ state: 'revoked' })]));
+
+    expect(outcome).toBeInstanceOf(AdvisorAccessRefusedError);
+    expect(outcome).toMatchObject({
+      status: 403,
+      standing: 'revoked',
+      extensions: { standing: 'revoked', organizationName: 'Brutăria Lina' },
+    });
+    expect(ctx.organizationId).toBeUndefined();
+    expect(recorded).toEqual([]);
+  });
+
+  /**
+   * Task 267 row (5): S-37's list and the switch act for no organization, so a refused session reaches them — acting for
+   * none, never landing in the firm by the stale-preference fallback while the session still names the client.
+   */
+  it.each([
+    ['an account route', [REQUIRES_ACCOUNT]],
+    ['a visitor route', [ADMITS_VISITOR]],
+  ])('admits %s as acting for no organization where the relationship has closed', async (_kind, marks) => {
+    const { outcome, ctx, recorded } = await run(identity([path({ state: 'revoked' })]), marks);
+
+    expect(outcome).toBe(true);
+    expect(ctx).toEqual({ correlationId: 'c-1', locale: 'ro', actorId: 'account-1', sessionId: 'session-1' });
+    expect(recorded).toEqual([]);
+  });
+
+  /**
+   * The firm is this account's only membership, so `selectActiveMembership`'s stale-preference fallback would have
+   * answered it: with no paths in hand the guard lands in the firm, which is the direct member's ordinary case.
+   */
+  it('falls back to the membership only where the account holds no path into the preferred organization', async () => {
+    const { outcome, ctx } = await run(identity([]));
+
+    expect(outcome).toBe(true);
+    expect(ctx).toMatchObject({ organizationId: 'organization-firm', role: 'editor' });
+    expect(ctx.entityScope).toBeUndefined();
   });
 });

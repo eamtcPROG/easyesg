@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import type { SearchChange } from '~/shared/search-change';
 import { adminRosterQuery } from '../../../queries/admin-roster';
 import type { AccountsSearch } from '../../../tools/accounts-search';
 import { readRosterOutcome } from '../../../tools/roster-read';
@@ -23,7 +24,7 @@ export function RosterSection({
 }: {
   readonly search: AccountsSearch;
   readonly operatorId: string;
-  readonly onSearchChange: (next: AccountsSearch) => void;
+  readonly onSearchChange: SearchChange<AccountsSearch>;
 }) {
   const query = useQuery(adminRosterQuery());
 

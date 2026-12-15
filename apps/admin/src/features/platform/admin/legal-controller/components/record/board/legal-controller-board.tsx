@@ -11,6 +11,7 @@ import {
 import { LegalControllerNotice } from '../notice/legal-controller-notice';
 import { LegalControllerAttribution } from './legal-controller-attribution';
 import { LegalControllerForm } from './legal-controller-form';
+import { LEGAL_CONTROLLER_MESSAGES } from '../shared/legal-controller-messages';
 
 /**
  * A-21's record, ready (task 75; FR-205) — §4.6's Record: the identity header, the notice, the change attribution and
@@ -27,7 +28,7 @@ import { LegalControllerForm } from './legal-controller-form';
  * React's own, so it never changes (`reactCompiler` is off, AD-9).
  */
 export function LegalControllerBoard({ record }: { readonly record: LegalControllerRecord }) {
-  const t = useTranslations('platform.legalController');
+  const t = useTranslations(LEGAL_CONTROLLER_MESSAGES);
   const titleId = useId();
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(legalControllerSaveReducer, INITIAL_LEGAL_CONTROLLER_SAVE_STATE);

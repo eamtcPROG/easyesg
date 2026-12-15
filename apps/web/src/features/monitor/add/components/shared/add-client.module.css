@@ -1,0 +1,53 @@
+/* S-45 (task 245.3). No artboard exists (OQ-28); composed as S-41 is — the Focus column's wide measure, drawn without
+   `FocusColumn`'s `<main>`, which the workspace layout already renders. */
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: min(560px, 100%);
+  margin-inline: auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+/* What the request does, stated before it is sent (design_spec.md S-45). */
+.consequences {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.consequencesTitle {
+  margin: 0;
+}
+
+.consequenceList {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--text-body);
+}
+
+/* *Send request* and *cancel*, side by side at the panel's foot. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}

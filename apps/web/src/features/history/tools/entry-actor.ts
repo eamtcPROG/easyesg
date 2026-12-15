@@ -11,17 +11,30 @@ export const ACTOR_KIND = {
 
 export type EntryActor =
   | { readonly kind: typeof ACTOR_KIND.PLATFORM }
-  | { readonly kind: typeof ACTOR_KIND.ERASED; readonly removed: boolean }
-  | { readonly kind: typeof ACTOR_KIND.PERSON; readonly name: string; readonly you: boolean; readonly removed: boolean };
+  | { readonly kind: typeof ACTOR_KIND.ERASED; readonly removed: boolean; readonly through: readonly string[] }
+  | {
+      readonly kind: typeof ACTOR_KIND.PERSON;
+      readonly name: string;
+      readonly you: boolean;
+      readonly removed: boolean;
+      readonly through: readonly string[];
+    };
 
 /**
  * Who an entry names, for the reader looking at it: the platform, an account since erased, or a person — **the reader
- * themself marked as such**, and **a person without access marked, never hidden** (UX-69). Pure, so the arms are a
- * spec's rather than a browser journey's.
+ * themself marked as such**, **a person without access marked, never hidden** (UX-69), and **the advisor firms a change
+ * came through named** (task 271; §12.5.6's task-271 row (b)), which the api never marks removed. Pure, so the arms are
+ * a spec's rather than a browser journey's.
  */
 export function entryActorOf(input: { readonly actor: ChangeActor | null; readonly readerAccountId: string }): EntryActor {
   const { actor } = input;
   if (actor === null) return { kind: ACTOR_KIND.PLATFORM };
-  if (actor.name === null) return { kind: ACTOR_KIND.ERASED, removed: actor.removed };
-  return { kind: ACTOR_KIND.PERSON, name: actor.name, you: actor.accountId === input.readerAccountId, removed: actor.removed };
+  if (actor.name === null) return { kind: ACTOR_KIND.ERASED, removed: actor.removed, through: actor.through };
+  return {
+    kind: ACTOR_KIND.PERSON,
+    name: actor.name,
+    you: actor.accountId === input.readerAccountId,
+    removed: actor.removed,
+    through: actor.through,
+  };
 }

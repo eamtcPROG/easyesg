@@ -4,7 +4,7 @@ import { useReturnFocus } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { Dialog } from 'radix-ui';
 import { HISTORY_SUBJECT } from '@/client/history/history-subject';
-import { HistoryEntries } from '../entries/section/history-entries';
+import { HistoryEntriesOnDemand } from '../entries/section/history-entries-on-demand';
 import type { HistoryRequest } from '../../tools/history-request';
 import { HISTORY_MESSAGES } from '../shared/history-messages';
 import styles from '../styles/history.module.css';
@@ -18,6 +18,9 @@ import styles from '../styles/history.module.css';
  * **A Radix Dialog with `modal={false}`** rather than a hand-rolled panel, for what one gets wrong alone — the
  * dialog's name, Escape, focus moved in and handed back — the notification panel's reason for its Popover. The focus
  * hand-back is `useReturnFocus`, since the panel is opened from state and Radix's own trigger ref is empty.
+ *
+ * **The frame is the page's and the entries are fetched** (task 276.1): a press opens the panel at once, named for what
+ * it is of, and what it lists arrives into it.
  *
  * States (§8.1, the applicable subset): closed · open, with the entries' own arms inside (`entries/`) · read-only by
  * nature — nothing here writes (no restore: §12.5.6's task-84 row (2)).
@@ -61,7 +64,7 @@ export function HistoryPanel({
             <Dialog.Close className={styles.close}>{t('close')}</Dialog.Close>
           </div>
           {request === null ? null : (
-            <HistoryEntries
+            <HistoryEntriesOnDemand
               // A new subject is a new list: its pages and its earlier pages start again.
               key={JSON.stringify(request.subject)}
               subject={request.subject}

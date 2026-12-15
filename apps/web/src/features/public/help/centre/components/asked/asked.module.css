@@ -1,4 +1,5 @@
-/* The visitor's questions (task 227; artboard 02): a question over its answer, a card of them ruled between. */
+/* The two *asked* regions of S-32's main column. The visitor's questions (task 227; artboard 02): a question over its
+   answer, a card of them ruled between. */
 
 .answer {
   display: flex;
@@ -20,4 +21,35 @@
 .questionLink:hover {
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* A member's *Asked most this month* (task 230; artboard 01): the rank, the title over its place, the minutes at the end,
+   on one line. The element in the selector outranks the shared row's `display: flex; flex-direction: column`, which
+   another module's stylesheet sets in no fixed order against this one. */
+a.rankedRow {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.rank {
+  inline-size: 28px;
+  flex-shrink: 0;
+  font: 400 11px/16px var(--font-mono);
+  color: var(--text-muted);
+}
+
+.rankedText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.rankedMinutes {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  white-space: nowrap;
 }

@@ -1,5 +1,6 @@
 import type { ConsoleCategory, NotificationCategoryKey } from '@easyesg/contracts';
 import { DataTable } from '@easyesg/ui';
+import { memo } from 'react';
 import { useTranslations } from 'use-intl';
 import type { CategoryAction } from '../../../tools/category-action-state';
 import { useCategoryColumns } from './category-columns';
@@ -14,8 +15,10 @@ const rowKey = (row: ConsoleCategory): string => row.categoryKey;
  * **It says how many rows it holds, beneath the table** (task 170; `design_spec.md` §5.2's preamble): a list the api
  * answers whole has no pager to state its position, so the count is the line that tells an operator the table is all
  * there is.
+ *
+ * **Memoized** (task 278.4): a category opened over it redraws no row.
  */
-export function CategoryList({
+export const CategoryList = memo(function CategoryList({
   categories,
   busy,
   onOpen,
@@ -35,4 +38,4 @@ export function CategoryList({
       <p className="t-caption text-[var(--text-muted)]">{t('count', { count: categories.length })}</p>
     </div>
   );
-}
+});

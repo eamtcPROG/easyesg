@@ -1,11 +1,13 @@
 import type { Locale } from '@easyesg/i18n';
 import { isAnswered } from '@easyesg/validation';
 import { MEMBER_SEPARATOR } from '@easyesg/vsme';
+import type { CountryNames } from '@api/contracts/country-names.port';
 import type { DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import type { RegisteredTaxonomy, TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import type { OrganizationVocabulary } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { VOCABULARY_COUNTRY } from '../constants/classification.constants';
+import { admittedMembers } from '../domain/admitted-members';
 import { evaluateApplicability, type MemberAncestry } from '../domain/applicability';
 import { moduleResolver, toCause } from '../domain/applicability-cause';
 import { stepDrivers } from '../domain/step-drivers';
@@ -19,6 +21,7 @@ import { rowsOf } from '../domain/field-rows';
 import { moduleSummaries } from '../domain/module-progress';
 import { qualifiedDomainOf } from '../domain/qualified-domain';
 import { recordSiteNames, showsRecordValue } from '../domain/record-provenance';
+import { resumeModuleOf } from '../domain/resume-module';
 import { indexStored, keyOf, type StoredValues } from '../domain/stored-values';
 import { answeredElsewhere, targetRowsOn } from '../domain/target-rows';
 import { answeredRows, withRecordSiteNames } from '../domain/typed-axis-rows';
@@ -43,7 +46,7 @@ import {
   type EvaluatedApplicability,
 } from '../models/applicability.model';
 import { B1_ELEMENT } from '../models/b1-element.model';
-import { NO_DIMENSION, type DisclosureValue } from '../models/disclosure-value.model';
+import { NO_DIMENSION, type DisclosureValue, type StoredAnswer } from '../models/disclosure-value.model';
 import type { EntitySnapshot } from '../models/entity-snapshot.model';
 import { evaluationScope, rolledUpModules, type ReportEvaluationScope } from '../models/evaluation-scope';
 import { OMITTED_DISCLOSURES_ELEMENT, omittedModules, withheldElements } from '../models/omission.model';
@@ -69,6 +72,9 @@ export interface ReadModulesQuery {
    */
   readonly locale: Locale;
 }
+
+/** What a list already holds of a report it names, which is all the rule needs beside the report's answers. */
+export type ResumableReport = Pick<Report, 'id' | 'scope' | 'taxonomyVersion'>;
 
 export interface ReadStepQuery {
   readonly reportId: string;
@@ -152,6 +158,8 @@ export class ReadWizardStep {
     private readonly omissionSections: OmissionSections,
     /** Which members a choice element offers where that is narrower than its domain (task 79.7) — C7's rights. */
     private readonly offeredMembers: OfferedMembers,
+    /** What a country is called (task 260) — the shared catalogue's, so the PDF prints a country as S-07 shows it. */
+    private readonly countryNames: CountryNames,
   ) {}
 
   /** The persistent module list (UX-5), with how much of each module has been answered. */
@@ -170,6 +178,43 @@ export class ReadWizardStep {
       // Which module asks which row of the eight emissions B3 and C3 share (task 79.3).
       targets: this.axisShapes.targetAxes({ standard: registered.standard }),
     });
+  }
+
+  /**
+   * The module each listed report opens at, by report id (task 275.4; `architecture.md` §12.5.6's task-275 row (4)) —
+   * over **one read of every listed report's answers**, never a read per row, and over the same counts `modules` answers,
+   * so a list's link and the entry that redirects agree. Unworded: no cause is read, so no catalogue is asked for.
+   *
+   * **A report pinned to a version the registry no longer carries answers `null` here**, where `modules` refuses it: one
+   * such report must not take the list it stands in down with it, and opening it still says what is wrong.
+   */
+  async resumeModules(query: {
+    readonly reports: readonly ResumableReport[];
+  }): Promise<ReadonlyMap<string, string | null>> {
+    const byReport = Map.groupBy(
+      await this.values.answersOf({ reportIds: query.reports.map((report) => report.id) }),
+      (answer) => answer.reportId,
+    );
+    return new Map(
+      query.reports.map((report) => {
+        const registered = this.taxonomy.taxonomy({
+          standard: TAXONOMY_STANDARD.VSME,
+          version: report.taxonomyVersion,
+        });
+        if (registered === null) return [report.id, null];
+        const byElement = Map.groupBy(byReport.get(report.id) ?? [], (answer) => answer.elementKey);
+        const summaries = moduleSummaries({
+          elements: registered.elements,
+          moduleOrder: registered.modules,
+          applicability: this.applicabilityOf({ registered, byElement }),
+          byElement,
+          catalogue: null,
+          omitted: new Set(),
+          targets: this.axisShapes.targetAxes({ standard: registered.standard }),
+        });
+        return [report.id, resumeModuleOf({ summaries, scope: report.scope })];
+      }),
+    );
   }
 
   /** One step: the module's fields, in the standard's presentation order, with their values. */
@@ -201,6 +246,7 @@ export class ReadWizardStep {
     // Read once and shared: the same catalogue names a choice field's answers and a member-keyed
     // group's columns, and it is 181 entries at `2026-05-01`.
     const memberLabels = this.labels.memberLabels(at);
+    let admitted: ReadonlyMap<string, ReadonlySet<string>> | undefined;
     const options = new OptionResolver({
       registered,
       taxonomy: this.taxonomy,
@@ -208,6 +254,15 @@ export class ReadWizardStep {
       vocabulary: this.vocabulary,
       locale: query.locale,
       offered: this.offeredMembers.offered({ standard: registered.standard }),
+      countryName: (code) => this.countryNames.nameOf({ locale: query.locale, code }),
+      // Built only when a field holds a country the picker does not offer — the write's own question (task 258).
+      admits: ({ domain, member }) => {
+        admitted ??= admittedMembers({
+          registered,
+          axisOf: (key) => this.taxonomy.axis({ standard: registered.standard, version: registered.version, key }),
+        });
+        return admitted.get(domain)?.has(member) ?? false;
+      },
     });
     const members = new MemberResolver({
       registered,
@@ -274,6 +329,7 @@ export class ReadWizardStep {
           standing,
           help: this.labels.help({ ...at, key: element.key }),
           options: options.optionsFor(element),
+          heldOf: (answer: string | null) => options.heldFor({ element, answer }),
           // An element no rule names applies, always — the artefact holds conditions, not verdicts.
           applicable: verdict?.applicable ?? true,
           applicabilityCause: toCause(verdict, catalogue, moduleOf),
@@ -556,7 +612,7 @@ export class ReadWizardStep {
    */
   private applicabilityOf(input: {
     readonly registered: RegisteredTaxonomy;
-    readonly byElement: ReadonlyMap<string, readonly DisclosureValue[]>;
+    readonly byElement: ReadonlyMap<string, readonly StoredAnswer[]>;
   }): ReadonlyMap<string, EvaluatedApplicability> {
     const rules = this.applicability.rulesFor({ standard: input.registered.standard });
     if (rules.length === 0) return new Map();
@@ -578,7 +634,7 @@ export class ReadWizardStep {
   private ancestryOf(input: {
     readonly rules: readonly ApplicabilityRule[];
     readonly registered: RegisteredTaxonomy;
-    readonly byElement: ReadonlyMap<string, readonly DisclosureValue[]>;
+    readonly byElement: ReadonlyMap<string, readonly StoredAnswer[]>;
   }): MemberAncestry {
     const at = { standard: input.registered.standard, version: input.registered.version };
     const domains: ReadonlyMap<string, string | null>[] = [];

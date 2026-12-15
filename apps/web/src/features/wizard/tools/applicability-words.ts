@@ -124,7 +124,7 @@ export function hiddenReason(
 
 /**
  * UX-28's kept answer in the reader's words — what the C9 artboard quotes after *"Kept"*. A quantity takes its unit's
- * symbol (`unit-words.ts`) and an amount the filing's currency code, as the field itself shows them (task 36.12); a date
+ * symbol (`lib/unit-words.ts`) and an amount the filing's currency code, as the field itself shows them (task 36.12); a date
  * is a legal date, formatted in UTC so the day that went in is the day that comes out.
  */
 export function keptWords(input: {

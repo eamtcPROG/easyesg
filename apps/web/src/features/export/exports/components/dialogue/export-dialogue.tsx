@@ -20,6 +20,7 @@ import { refusedFindings } from '../../tools/refused-findings';
 import { EXPORTS_MESSAGES } from '../shared/exports-messages';
 import styles from '../styles/exports.module.css';
 import { ExportPending } from './export-pending';
+import type { ReadOnlyCause } from '@/lib/read-only-cause';
 import { FindingsWarning } from './findings-warning';
 import { LanguageCaveat } from './language-caveat';
 
@@ -35,12 +36,15 @@ import { LanguageCaveat } from './language-caveat';
 export function ExportDialogue({
   reportId,
   entityId,
+  readOnly,
   languages,
   initialLanguage,
 }: {
   readonly reportId: string;
   /** The report's entity, whose record a finding on its IDNO leads to (task 210). */
   readonly entityId: string;
+  /** Why the report cannot be written, or `null` — what the warning's findings tell the reader to do (task 272). */
+  readonly readOnly: ReadOnlyCause | null;
   readonly languages: readonly ExportLanguage[];
   readonly initialLanguage: Locale;
 }) {
@@ -144,6 +148,7 @@ export function ExportDialogue({
         <FindingsWarning
           reportId={reportId}
           entityId={entityId}
+          readOnly={readOnly}
           findings={findings}
           busy={submitting}
           onAcknowledge={submit}

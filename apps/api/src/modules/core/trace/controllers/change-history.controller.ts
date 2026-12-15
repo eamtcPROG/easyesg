@@ -8,7 +8,7 @@ import { ResultListDto } from '@api/app/dto/result-list.dto';
 import { ListQueryInterceptor } from '@api/app/interceptors/list-query.interceptor';
 import { NO_SUCH_REPORT } from '@api/modules/core/disclosure/errors/report.errors';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import { ChangeEntryDto } from '../dto/change-history.dto';
 import { HISTORY_SUBJECT, type HistoryPage, type HistorySubject } from '../models/change-history.model';
 import { TraceService } from '../services/trace.service';
@@ -51,7 +51,7 @@ export class ChangeHistoryController {
   }
 
   @Get('entities/:id/history')
-  @RequiresRole(...WRITING_MEMBERS)
+  @RequiresRole(...WRITING_MEMBERS, ACTING_ROLE.MONITOR)
   @UseInterceptors(new ListQueryInterceptor())
   @ApiOperation({
     summary: 'A reporting entity’s change history (UC-47)',
@@ -69,7 +69,7 @@ export class ChangeHistoryController {
   }
 
   @Get('reports/:id/values/:elementKey/history')
-  @RequiresRole(...WRITING_MEMBERS)
+  @RequiresRole(...WRITING_MEMBERS, ACTING_ROLE.MONITOR)
   @UseInterceptors(new ListQueryInterceptor())
   @ApiOperation({
     summary: 'One disclosure field’s change history (UC-47)',

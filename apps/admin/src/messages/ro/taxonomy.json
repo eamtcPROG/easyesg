@@ -1,0 +1,217 @@
+{
+  "title": "Versiuni ale taxonomiei",
+  "lede": "O versiune este un angajament față de fiecare raport depus deja după ea. Aici înregistrați versiunile livrate, stabiliți de când se adoptă, descrieți ce se schimbă între două versiuni și mutați rapoartele.",
+  "loading": "Se încarcă taxonomia",
+  "forbidden": {
+    "title": "Rolurile dumneavoastră nu includ taxonomia",
+    "body": "Versiunile, corespondențele și mutările le gestionează un operator cu rolul de operațiuni. Cereți unui administrator al conturilor să vă atribuie rolul, dacă aveți nevoie de el."
+  },
+  "unavailable": {
+    "title": "Nu am putut citi taxonomia",
+    "body": "Serviciul nu a răspuns, deci nu știm ce versiuni sunt înregistrate. Încercați din nou peste câteva momente.",
+    "action": "Încercați din nou"
+  },
+  "versions": {
+    "title": "Versiuni înregistrate",
+    "lede": "O versiune se înregistrează din ceea ce livrează actualizarea, nu se încarcă. Înregistrarea nu o adoptă: niciun raport nu o folosește până nu o adoptați.",
+    "caption": "Versiunile înregistrate și șabloanele EFRAG ale fiecăreia",
+    "columns": {
+      "version": "Versiunea",
+      "templates": "Șabloane EFRAG"
+    },
+    "noCandidates": "Actualizarea nu livrează nicio versiune neînregistrată.",
+    "candidate": "Versiunea {version}, livrată și neînregistrată",
+    "register": "Înregistrați",
+    "problemTitle": "Versiunea nu a fost înregistrată",
+    "problemBody": "Platforma a refuzat înregistrarea. Reîncărcați pagina și încercați din nou."
+  },
+  "adoption": {
+    "title": "Adoptare",
+    "lede": "Perioadele care încep din ziua aleasă folosesc versiunea și șablonul ei. Adoptarea merge doar înainte: o greșeală se corectează cu o nouă adoptare, nu prin schimbarea trecutului.",
+    "caption": "Ce versiune folosește o perioadă după ziua în care începe",
+    "columns": {
+      "from": "De la",
+      "to": "Până la",
+      "version": "Versiunea",
+      "template": "Șablonul"
+    },
+    "always": "Dintotdeauna",
+    "open": "În continuare",
+    "summaryTitle": "Adoptarea nu poate fi salvată încă",
+    "version": "Versiunea de adoptat",
+    "versionMissing": "Alegeți versiunea de adoptat, ca perioadele să știe ce folosesc.",
+    "template": "Șablonul EFRAG",
+    "templateMissing": "Alegeți șablonul EFRAG al versiunii, ca exporturile să știe în ce se scriu.",
+    "day": "Ziua de la care se adoptă",
+    "dayHelp": "O zi după azi și după începutul adoptării în vigoare.",
+    "dayMissing": "Alegeți ziua de la care se adoptă, ca perioadele să știe de când se aplică.",
+    "adopt": "Adoptați versiunea",
+    "problemTitle": "Adoptarea nu a fost salvată",
+    "problemBody": "Platforma a refuzat adoptarea. Verificați ziua și versiunea, apoi încercați din nou."
+  },
+  "mapping": {
+    "title": "Corespondența dintre două versiuni",
+    "lede": "Pentru fiecare câmp schimbat se notează doar felul schimbării. O pereche care elimină sau schimbă sensul unui câmp este incompatibilă: rapoartele mutate așteaptă decizia administratorului fiecărei organizații.",
+    "noPair": "Înregistrați cel puțin două versiuni pentru a descrie ce se schimbă între ele.",
+    "from": "De la versiunea",
+    "to": "La versiunea",
+    "unpublished": "Pentru această pereche nu este publicată încă nicio corespondență.",
+    "inForce": "Corespondența în vigoare, revizia {revision}.",
+    "useProposal": "{count, plural, =0 {Preluați propunerea platformei: niciun câmp schimbat} one {Preluați propunerea platformei: un câmp schimbat} few {Preluați propunerea platformei: # câmpuri schimbate} other {Preluați propunerea platformei: # de câmpuri schimbate}}",
+    "noFields": "Niciun câmp schimbat.",
+    "element": "Câmpul",
+    "change": "Felul schimbării",
+    "removeField": "Eliminați rândul",
+    "addField": "Adăugați un câmp",
+    "changes": {
+      "added": "Adăugat",
+      "removed": "Eliminat",
+      "altered": "Cu sens schimbat"
+    },
+    "determination": "Compatibilitatea perechii",
+    "determinationHelp": "O pereche care doar adaugă câmpuri poate fi oricare dintre cele două; una care elimină sau schimbă sensul unui câmp este incompatibilă.",
+    "determinations": {
+      "compatible": {
+        "label": "Compatibilă",
+        "description": "Rapoartele se mută împreună, fără nicio decizie din partea organizațiilor."
+      },
+      "breaking": {
+        "label": "Incompatibilă",
+        "description": "Fiecare raport mutat așteaptă ca administratorul organizației să-l păstreze sau să-l readucă."
+      }
+    },
+    "publish": "Publicați corespondența",
+    "problemTitle": "Corespondența nu a fost publicată",
+    "problemBody": "Platforma a refuzat-o. Verificați câmpurile și compatibilitatea, apoi încercați din nou."
+  },
+  "labels": {
+    "title": "Etichetele EFRAG care s-au schimbat",
+    "lede": "Etichetele oficiale schimbate între versiunile {from} și {to}, într-o limbă.",
+    "locale": "Limba",
+    "unofficial": "EFRAG nu publică etichete în această limbă pentru ambele versiuni, deci nu există o comparație oficială.",
+    "unchanged": "Nicio etichetă nu s-a schimbat în această limbă.",
+    "caption": "{count, plural, one {O etichetă schimbată} few {# etichete schimbate} other {# de etichete schimbate}}",
+    "columns": {
+      "change": "Schimbarea",
+      "before": "Înainte",
+      "after": "După"
+    },
+    "changes": {
+      "added": "Adăugată",
+      "removed": "Eliminată",
+      "changed": "Modificată"
+    }
+  },
+  "exposure": {
+    "title": "Rapoarte pe versiuni mai vechi",
+    "lede": "Fiecare raport care folosește încă o versiune mai veche decât cea mai nouă înregistrată, pe versiuni și pe organizații. Numai numere, niciodată conținutul rapoartelor. Fiecare citire se înregistrează în jurnalul de acces.",
+    "read": "Citiți rapoartele expuse",
+    "none": "Niciun raport nu folosește o versiune mai veche decât {newest}.",
+    "byVersion": "Rapoarte pe versiuni mai vechi decât {newest}",
+    "byOrganization": "Pe organizații",
+    "columns": {
+      "version": "Versiunea",
+      "reports": "Rapoarte",
+      "organizations": "Organizații",
+      "organization": "Organizația",
+      "versions": "Versiuni"
+    },
+    "versionCount": "{version}: {reports}"
+  },
+  "runs": {
+    "title": "Mutări ale rapoartelor",
+    "lede": "O mutare trece rapoartele unei versiuni la alta, păstrând starea lor de dinainte. Pornirea arată mai întâi câte rapoarte și organizații atinge.",
+    "start": "Mutați rapoartele de la {from} la {to}",
+    "empty": "Nicio mutare nu a fost pornită.",
+    "caption": "Ultimele mutări, cele mai noi întâi",
+    "columns": {
+      "pair": "Versiunile",
+      "started": "Pornită",
+      "determination": "Compatibilitatea",
+      "selected": "Rapoarte",
+      "state": "Starea"
+    },
+    "pair": "{from} → {to}",
+    "determinations": {
+      "compatible": "Compatibilă",
+      "breaking": "Incompatibilă"
+    },
+    "state": {
+      "reverted": "Anulată",
+      "moving": "{pending, plural, one {Un raport în lucru} few {# rapoarte în lucru} other {# de rapoarte în lucru}}",
+      "done": "{failed, plural, =0 {Încheiată} one {Încheiată, un raport eșuat} few {Încheiată, # rapoarte eșuate} other {Încheiată, # de rapoarte eșuate}}"
+    }
+  },
+  "start": {
+    "title": "Mutați rapoartele de la {from} la {to}?",
+    "lede": "Se mută fiecare raport care folosește încă versiunea veche și nu este blocat. Starea fiecăruia de dinainte se păstrează.",
+    "summaryTitle": "Mutarea nu poate porni încă",
+    "template": "Șablonul EFRAG al noii versiuni",
+    "templateMissing": "Alegeți șablonul EFRAG al noii versiuni, ca rapoartele mutate să știe în ce se exportă.",
+    "reading": "Se calculează câte rapoarte atinge mutarea…",
+    "determination": "Cum ajung rapoartele",
+    "lands": {
+      "compatible": "Direct pe noua versiune: perechea este compatibilă.",
+      "breaking": "Așteaptă decizia administratorului fiecărei organizații: perechea este incompatibilă."
+    },
+    "reach": "Ce atinge",
+    "reachValue": "{reports, plural, one {un raport} few {# rapoarte} other {# de rapoarte}} în {organizations, plural, one {o organizație} few {# organizații} other {# de organizații}}",
+    "leftOut": "Lăsate deoparte",
+    "leftOutValue": "{reports, plural, =0 {niciun raport} one {un raport blocat sau al unei entități arhivate} few {# rapoarte blocate sau ale unor entități arhivate} other {# de rapoarte blocate sau ale unor entități arhivate}}",
+    "kept": "Organizațiile atinse sunt anunțate. Mutarea se poate anula dintr-un singur pas, iar un raport acceptat de organizația lui rămâne cum a decis ea.",
+    "cancel": "Renunțați",
+    "confirmPending": "Porniți mutarea",
+    "confirm": "{reports, plural, one {Mutați un raport} few {Mutați # rapoarte} other {Mutați # de rapoarte}}",
+    "previewProblemTitle": "Nu putem arăta ce atinge mutarea",
+    "previewProblemBody": "Platforma a refuzat calculul. Verificați versiunile și corespondența lor, apoi încercați din nou.",
+    "problemTitle": "Mutarea nu a pornit",
+    "problemBody": "Platforma a refuzat pornirea. Reîncărcați pagina și încercați din nou."
+  },
+  "run": {
+    "back": "Înapoi la versiuni",
+    "title": "Mutarea de la {from} la {to}",
+    "started": "Pornită pe {at} de {by}",
+    "unknownOperator": "un operator al cărui cont nu mai poate fi citit",
+    "determinations": {
+      "compatible": "Pereche compatibilă: rapoartele mutate sunt direct pe noua versiune.",
+      "breaking": "Pereche incompatibilă: fiecare raport mutat așteaptă decizia organizației lui."
+    },
+    "moving": "{done} din {selected} rapoarte au fost tratate. Pagina se actualizează singură.",
+    "done": {
+      "title": "Mutarea s-a încheiat",
+      "body": "{moved} din {selected} rapoarte au fost mutate. {failed, plural, =0 {Niciunul nu a eșuat.} one {Unul a eșuat și a rămas pe versiunea veche.} few {# au eșuat și au rămas pe versiunea veche.} other {# au eșuat și au rămas pe versiunea veche.}}"
+    },
+    "reverted": {
+      "title": "Mutarea a fost anulată",
+      "body": "Anulată pe {at}. Rapoartele mutate au revenit la starea lor de dinainte, în afara celor pe care organizațiile le-au păstrat."
+    },
+    "statuses": {
+      "migrated": "Mutate",
+      "awaiting_review": "Așteaptă decizia",
+      "accepted": "Păstrate de organizație",
+      "declined": "Readuse de organizație",
+      "reverted": "Anulate",
+      "failed": "Eșuate",
+      "skipped": "Lăsate deoparte"
+    },
+    "retry": "{failed, plural, one {Reîncercați raportul eșuat} few {Reîncercați cele # rapoarte eșuate} other {Reîncercați cele # de rapoarte eșuate}}",
+    "revert": "Anulați mutarea",
+    "problemTitle": "Pasul nu a fost făcut",
+    "problemBody": "Platforma a refuzat pasul. Reîncărcați pagina pentru starea curentă a mutării.",
+    "confirmRevert": {
+      "title": "Anulați această mutare?",
+      "consequence": "Fiecare raport mutat și nedecis revine la versiunea, răspunsurile și datele de dinainte de mutare; tot ce s-a introdus în el de atunci se pierde. Anunțurile mutării se retrag.",
+      "retained": "Un raport pe care organizația lui l-a păstrat rămâne pe noua versiune, iar un raport blocat între timp rămâne cum este.",
+      "confirm": "Anulați mutarea",
+      "cancel": "Renunțați"
+    },
+    "organizations": "Mutarea pe organizații",
+    "columns": {
+      "organization": "Organizația",
+      "selected": "Rapoarte",
+      "pending": "În lucru",
+      "outcome": "Rezultat"
+    },
+    "outcome": "{status}: {reports}"
+  }
+}

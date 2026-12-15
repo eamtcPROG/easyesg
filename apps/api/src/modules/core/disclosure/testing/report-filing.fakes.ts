@@ -1,6 +1,7 @@
 import type { LegalDate } from '@api/contracts/types/time';
 import type { ReportFilingStore } from '../interfaces/report-filing-store.interface';
 import type { Report } from '../models/report.model';
+import type { FilingAnnouncements } from '../interfaces/filing-announcements.interface';
 
 /**
  * The filed mark over a map of reports (task 47.5), modelling what the real statement decides: **a mark lands only on a
@@ -31,5 +32,15 @@ export class FakeReportFiling implements ReportFilingStore {
     if (!report) return Promise.resolve(false);
     this.reports.set(command.reportId, { ...report, filing: null });
     return Promise.resolve(true);
+  }
+}
+
+/** Records each report whose filing was announced (task 251.1). */
+export class RecordingFilings implements FilingAnnouncements {
+  readonly reportIds: string[] = [];
+
+  filed(input: { readonly reportId: string }): Promise<void> {
+    this.reportIds.push(input.reportId);
+    return Promise.resolve();
   }
 }

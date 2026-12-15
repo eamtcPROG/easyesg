@@ -1,0 +1,97 @@
+{
+  "title": "Organizații",
+  "lede": "Registrul tuturor organizațiilor de pe platformă, cu date la nivel de cont — niciodată conținutul rapoartelor.",
+  "summary": "{total, plural, one {# organizație înregistrată} few {# organizații înregistrate} other {# de organizații înregistrate}}",
+  "search": {
+    "label": "Căutați după nume sau IDNO",
+    "submit": "Căutați",
+    "clear": "Ștergeți căutarea",
+    "region": "Căutare în registrul organizațiilor"
+  },
+  "table": {
+    "caption": "Organizațiile înregistrate pe platformă",
+    "name": "Organizație",
+    "idno": "IDNO",
+    "registered": "Înregistrată",
+    "entities": "Entități",
+    "reports": "Rapoarte",
+    "activity": "Ultima autentificare",
+    "idnoMissing": "Nespecificat",
+    "neverSignedIn": "Nicio autentificare"
+  },
+  "empty": {
+    "firstUse": {
+      "title": "Nicio organizație înregistrată încă",
+      "body": "O organizație apare aici din momentul în care este creată în aplicația pentru companii; din consolă nu se creează organizații.",
+      "action": "Reîncărcați registrul"
+    },
+    "filtered": {
+      "title": "Nicio organizație nu corespunde căutării",
+      "body": "Căutarea „{search}” nu a găsit nicio organizație după nume sau după începutul IDNO.",
+      "action": "Ștergeți căutarea"
+    }
+  },
+  "record": {
+    "close": "Închideți fișa",
+    "registered": "Înregistrată",
+    "entities": "Entități active",
+    "reports": "Rapoarte",
+    "activity": "Ultima autentificare a unui membru",
+    "boundaryTitle": "Conținutul rapoartelor nu este afișat",
+    "boundaryBody": "Fișa cuprinde doar date la nivel de cont. Pentru a citi conținutul unei organizații este nevoie de un acces de suport, acordat cu un motiv și referința tichetului, care expiră singur și este înregistrat în jurnal.",
+    "requestAccess": "Cereți acces de suport",
+    "requestAccessMenu": "Cereți acces de suport…",
+    "entityList": {
+      "heading": "Entitățile organizației",
+      "loading": "Se încarcă entitățile organizației…",
+      "none": "Organizația nu are încă nicio entitate raportoare.",
+      "idno": "IDNO {idno}",
+      "noIdno": "Fără IDNO înregistrat.",
+      "status": {
+        "active": "Activă",
+        "archived": "Arhivată"
+      },
+      "unavailableTitle": "Entitățile nu au putut fi citite",
+      "unavailableBody": "Lista entităților nu este disponibilă acum, iar restul fișei rămâne valabil. Încercați din nou peste câteva momente."
+    },
+    "members": {
+      "heading": "Persoanele organizației",
+      "loading": "Se încarcă persoanele organizației…",
+      "none": "Organizația nu are încă niciun membru activ.",
+      "noPhone": "Nu a lăsat un număr de telefon.",
+      "show": "Arătați telefonul",
+      "problemTitle": "Numărul nu a putut fi arătat",
+      "problemBody": "Numărul acestei persoane nu a putut fi citit acum, așa că nu îl puteți vedea. Încercați din nou peste câteva momente.",
+      "unavailableTitle": "Persoanele nu au putut fi citite",
+      "unavailableBody": "Lista persoanelor nu este disponibilă acum, iar restul fișei rămâne valabil. Încercați din nou peste câteva momente.",
+      "lockout": {
+        "locked": "Cont blocat după prea multe încercări greșite de autentificare.",
+        "release": "Deblocați contul",
+        "reasonLabel": "Motivul deblocării",
+        "reasonHelp": "Se păstrează în jurnalul de audit al platformei, alături de numele dumneavoastră. Cel mult 500 de caractere.",
+        "reasonMissing": "Scrieți motivul pentru care deblocați contul, ca deblocarea să poată fi înregistrată.",
+        "reasonTooLong": "Motivul are mai mult de 500 de caractere. Scurtați-l ca să poată fi înregistrat.",
+        "confirm": "Deblocați",
+        "cancel": "Renunțați",
+        "released": "Contul a fost deblocat. Persoana se poate autentifica din nou cu parola sa.",
+        "problemTitle": "Contul nu a putut fi deblocat",
+        "problemBody": "Deblocarea nu a putut fi făcută acum, iar contul rămâne blocat. Încercați din nou peste câteva momente."
+      },
+      "roles": {
+        "organizationAdministrator": "Administrator al organizației",
+        "editor": "Editare",
+        "viewer": "Doar vizualizare"
+      }
+    }
+  },
+  "loading": "Se încarcă registrul organizațiilor",
+  "unavailable": {
+    "title": "Registrul nu a putut fi încărcat",
+    "body": "Cererea nu a primit un răspuns utilizabil, așa că nu se afișează nicio organizație. Încercați din nou peste câteva momente.",
+    "action": "Încercați din nou"
+  },
+  "forbidden": {
+    "title": "Registrul este accesibil administratorilor de platformă",
+    "body": "Rolul contului dumneavoastră de operator nu include registrul organizațiilor. Un administrator de platformă îl poate consulta în locul dumneavoastră."
+  }
+}

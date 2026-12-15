@@ -23,6 +23,7 @@ interface TrailRowRecord {
   actor_given_name: string | null;
   actor_family_name: string | null;
   actor_active: boolean;
+  acting_through: readonly { readonly name: string }[] | null;
 }
 
 /**
@@ -38,7 +39,7 @@ interface TrailRowRecord {
  * **The person is two left joins that read no wider than the trail** (`organization-store.repository.ts`'s argument):
  * the account, which an erased person no longer has, and the membership of the trail's own organization, which says
  * whether they still hold access (UX-69). `actor_id` carries no foreign key by design (task 14), so either may find
- * nothing and the row still reads.
+ * nothing and the row still reads. The firms a change came through are the row's own (task 271), read with it.
  */
 @Injectable()
 export class ChangeTrailRepository extends TenantRepository<never> implements ChangeTrailStore {
@@ -102,7 +103,8 @@ export class ChangeTrailRepository extends TenantRepository<never> implements Ch
               fc.occurred_at, fc.record_id, fc.field_name, fc.old_value, fc.new_value,
               fc.actor_id, a.id IS NOT NULL AS actor_found, a.email AS actor_email,
               a.given_name AS actor_given_name, a.family_name AS actor_family_name,
-              coalesce(m.status = $4, false) AS actor_active
+              coalesce(m.status = $4, false) AS actor_active,
+              fc.acting_through
          FROM core.field_change fc
          LEFT JOIN identity.account a ON a.id = fc.actor_id
          LEFT JOIN identity.membership m ON m.account_id = fc.actor_id AND m.organization_id = fc.organization_id
@@ -123,12 +125,17 @@ export class ChangeTrailRepository extends TenantRepository<never> implements Ch
   }
 }
 
-/** No actor is the platform's change; an actor the join no longer finds is a person with no name (FR-55). */
+/**
+ * No actor is the platform's change; an actor the join no longer finds is a person with no name (FR-55). A change made
+ * through an advisor firm names the firms recorded with it and is never removed (task 271; §12.5.6's task-271 row (b)):
+ * the person's standing in the client is the relationship's, not a membership's.
+ */
 function actorOf(row: TrailRowRecord): ChangeActor | null {
   if (row.actor_id === null) return null;
   const name =
     row.actor_found && row.actor_email !== null
       ? displayName({ givenName: row.actor_given_name, familyName: row.actor_family_name }, row.actor_email)
       : null;
-  return { accountId: row.actor_id, name, removed: !row.actor_active };
+  const through = (row.acting_through ?? []).map((firm) => firm.name);
+  return { accountId: row.actor_id, name, removed: through.length === 0 && !row.actor_active, through };
 }

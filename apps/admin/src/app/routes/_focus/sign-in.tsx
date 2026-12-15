@@ -40,7 +40,7 @@
  */
 import { useQueryClient } from '@tanstack/react-query';
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
-import { ADMIN_SESSION_QUERY_KEY, adminSessionQuery } from '~/realm/queries/session';
+import { adminSessionQuery, holdSession } from '~/realm/queries/session';
 import { SignInScreen } from '~/realm/components/sign-in/sign-in-screen';
 import { consoleHomeFor } from '~/realm/tools/console-home';
 import { operatorOf } from '~/realm/tools/console-operator';
@@ -80,11 +80,11 @@ function AdminSignInRoute() {
       onSignedIn={(account) => {
         // The probe's answer is already in hand — cached, so the realm guard the navigation
         // is about to run asks the api nothing.
-        queryClient.setQueryData(ADMIN_SESSION_QUERY_KEY, account);
+        holdSession({ queryClient, operator: account });
         void navigate({ to: safeRealmPath(target) ?? consoleHomeFor(account) });
       }}
       onRecovered={(recovered) => {
-        queryClient.setQueryData(ADMIN_SESSION_QUERY_KEY, operatorOf(recovered));
+        holdSession({ queryClient, operator: operatorOf(recovered) });
         // The count of codes left is not carried: A-19 reads it, and a number of spare credentials
         // has no place in a history entry (`credentials-arrival.ts`).
         void navigate({ to: '/credentials', search: { notice: CREDENTIALS_ARRIVAL.RECOVERED } });

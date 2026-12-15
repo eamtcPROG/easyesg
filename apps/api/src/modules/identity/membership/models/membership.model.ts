@@ -36,6 +36,30 @@ export const MEMBERSHIP_ROLE = {
 export type MembershipRole = (typeof MEMBERSHIP_ROLE)[keyof typeof MEMBERSHIP_ROLE];
 
 /**
+ * The role a request acts in — the three a membership holds, and **`monitor`**, which none does (task 248.1;
+ * `architecture.md` §12.5.6's task-248 row (a)). An officer of a monitoring organization inside a client the monitor was
+ * granted acts in it, reading the reports the client named and writing nothing; it is carried by `AuthGuard` from the
+ * officer's paths, never stored — `membership_role_known` keeps the three — so an invitation, a role change or a member
+ * list can never name it. **A route admits it by naming it**, as it admits any role.
+ */
+export const ACTING_ROLE = {
+  ...MEMBERSHIP_ROLE,
+  /** A monitor's officer inside a client: the named reports, read-only — the reads a viewer has, the exports and the trail. */
+  MONITOR: 'monitor',
+} as const;
+
+export type ActingRole = (typeof ACTING_ROLE)[keyof typeof ACTING_ROLE];
+
+const ROLES: readonly string[] = Object.values(MEMBERSHIP_ROLE);
+
+/**
+ * Whether an unvalidated value — a query parameter, a stored column — is one of the roles. Beside the vocabulary it
+ * narrows to (moved from `identity/access`'s model by task 236, which gave it its second reader); decided from the
+ * object, so a role added there is accepted here by construction.
+ */
+export const isMembershipRole = (value: unknown): value is MembershipRole => typeof value === 'string' && ROLES.includes(value);
+
+/**
  * Whether the membership still grants access — the `membership_status_known` CHECK's vocabulary.
  *
  * FR-59 removes a member's access "without deleting their account or their historical
@@ -125,6 +149,11 @@ export interface AccountMembership {
   readonly membershipId: string;
   readonly organizationId: string;
   readonly organizationName: string;
+  /**
+   * The organization's type, a key of the registered `organization_relationship_type` vocabulary (task 116.4) — read
+   * here so every screen knows an advisor firm from a company without a read of its own (task 116.5).
+   */
+  readonly organizationType: string;
   readonly role: MembershipRole;
   readonly joinedAt: Date;
 }
@@ -154,7 +183,19 @@ export interface AccountMembership {
  * deliberate), so the honest projection is a list with nothing marked. That is the state the
  * switcher exists to resolve.
  */
-export interface AccountMembershipView extends AccountMembership {
+export interface AccountMembershipView extends Omit<AccountMembership, 'organizationType' | 'role'> {
+  /** The role held, or carried into a client — `monitor` for one read through a monitoring organization (task 248.1). */
+  readonly role: ActingRole;
+  /**
+   * The organization's type — `null` on a client entered through a firm (task 118.2), whose type is not the firm's to
+   * read; a client always holds reports (§12.5.6's task-118 row (1)).
+   */
+  readonly organizationType: string | null;
   /** Whether THIS request resolved to this organization — the guard's answer, not the row's. */
   readonly active: boolean;
+  /**
+   * The firms the person reaches this organization through, by name (task 118.2) — empty for a membership, which is
+   * held directly; a client entered through a firm names every firm whose path admits the person today.
+   */
+  readonly firms: readonly { readonly organizationId: string; readonly organizationName: string }[];
 }

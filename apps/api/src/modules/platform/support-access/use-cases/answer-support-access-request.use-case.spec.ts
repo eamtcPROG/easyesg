@@ -21,6 +21,8 @@ describe('AnswerSupportAccessRequest (task 67.9; UC-85, FR-78)', () => {
       organizationId: 'organization-1',
       requesterId: 'operator-1',
       requesterEmail: null,
+      origin: 'operator_request',
+      report: null,
       ticketReference: 'SUP-1',
       reason: 'why',
       requestedAt: start,

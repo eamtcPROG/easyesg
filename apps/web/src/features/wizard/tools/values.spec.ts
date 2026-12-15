@@ -81,6 +81,7 @@ const shaped = (over: Partial<DisclosureField> & { elementKey: string }): Disclo
   help: null,
   helpStanding: null,
   options: null,
+  held: null,
   defaultValue: null,
   valueNumeric: null,
   valueText: null,

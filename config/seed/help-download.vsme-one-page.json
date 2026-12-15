@@ -1,0 +1,29 @@
+{
+  "order": 2,
+  "locales": {
+    "ro": {
+      "title": "Ce cere VSME, pe o singură pagină",
+      "format": "pdf",
+      "pages": 1,
+      "file": "vsme-one-page.ro.pdf",
+      "sha256": "bec01b3bf4cdd4ca9aa7d436b009c7cb1429864b21529717412aefa92a865de0",
+      "bytes": 52253
+    },
+    "en": {
+      "title": "What VSME asks, in one page",
+      "format": "pdf",
+      "pages": 1,
+      "file": "vsme-one-page.en.pdf",
+      "sha256": "31f4bc49fa516a25a3fd54d5067de11729ea355c641c102fe0f758687aaf8770",
+      "bytes": 43098
+    },
+    "ru": {
+      "title": "Что требует VSME — на одной странице",
+      "format": "pdf",
+      "pages": 1,
+      "file": "vsme-one-page.ru.pdf",
+      "sha256": "9f02267b95d29ad6585a2f7c7713c493a2e38962de3bff1132b517ec60138c10",
+      "bytes": 57849
+    }
+  }
+}

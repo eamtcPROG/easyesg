@@ -21,7 +21,9 @@ import { ReadTaxonomyExposure } from './use-cases/read-taxonomy-exposure.use-cas
 import { RegisterTaxonomyVersion } from './use-cases/register-taxonomy-version.use-case';
 
 /**
- * A-04's application half (tasks 67.21, 67.22, 67.6; §12.5.6's task-67.21 row) — a module of its own beside
+ * A-04's application half (FR-65, FR-67, FR-68; UC-75 … UC-77; tasks 67.21, 67.22, 67.6; §12.5.6's task-67.21 row) —
+ * a version registered and adopted (FR-65), the pair's mapping (FR-67) and the exposure view (FR-68), of the
+ * `platform/taxonomy` range §17.5 gives as FR-65 … FR-70 — a module of its own beside
  * `TaxonomyModule`, because it reads the disclosure labels (`LocalizationModule`) for the EFRAG label diff and the
  * registry is what that module labels: one module holding both would make each the other's dependency. **Request tier
  * only**; a migration run's worker job (67.24) is `TaxonomyMigrationModule`'s. Its service is exported for the admin

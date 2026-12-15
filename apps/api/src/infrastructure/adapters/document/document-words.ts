@@ -28,7 +28,7 @@ export interface DocumentWords {
   /** A calendar date, `YYYY-MM-DD`, as the locale writes a date in full. */
   date(date: string): string;
   /** Two calendar dates as one range — *1 January – 31 December 2026*. */
-  range(start: string, end: string): string;
+  range(input: { readonly start: string; readonly end: string }): string;
   /**
    * An instant — the moment a file was produced (NFR-22) — on the wall clock of `timezone`, the zone named beside it,
    * because a reader holding the file may sit in another.
@@ -89,7 +89,7 @@ export function documentWords(locale: Locale): DocumentWords {
     percent: (value, places) =>
       percentFormat(places).format((places === null ? value : roundHalfUp(value, places + 2)) as Intl.StringNumericLiteral),
     date: (date) => dates.format(asDay(date)),
-    range: (start, end) => dates.formatRange(asDay(start), asDay(end)),
+    range: ({ start, end }) => dates.formatRange(asDay(start), asDay(end)),
     moment: (instant, timezone) =>
       new Intl.DateTimeFormat(locale, {
         year: 'numeric',

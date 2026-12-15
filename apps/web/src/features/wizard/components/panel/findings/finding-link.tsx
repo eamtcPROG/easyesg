@@ -2,7 +2,7 @@ import { isEntityField, type FieldAddress } from '@easyesg/validation';
 import type { MouseEvent, ReactNode } from 'react';
 import { entityFieldRoute } from '@/lib/entity-field-route';
 import { writeKey } from '../../../tools/autosave-state';
-import { fieldAnchor, fieldHref } from '../../../tools/field-anchor';
+import { fieldAnchor, fieldHref } from '@/lib/field-href';
 import { isPlainClick } from '../../../tools/plain-click';
 import { StepLink } from '../../shared/step-link';
 import { useFindingFollow } from '../shared/finding-follow';

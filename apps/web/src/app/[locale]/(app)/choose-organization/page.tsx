@@ -1,4 +1,5 @@
 import { ChooseOrganizationSection } from '@/features/organization/choice/components/choose-organization-section';
+import type { ChoiceSearch } from '@/features/organization/choice/tools/choice-arrival';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**
@@ -18,7 +19,7 @@ import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/
  */
 type Props = {
   params: LocaleParams;
-  searchParams: Promise<{ return?: string }>;
+  searchParams: Promise<ChoiceSearch>;
 };
 
 export const generateMetadata = localizedPageTitle('organization.choice');

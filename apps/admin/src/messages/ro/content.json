@@ -1,0 +1,171 @@
+{
+  "title": "Conținut și traduceri",
+  "lede": "Articolele de ajutor, temele lor și textele planurilor, scrise separat în fiecare limbă. O modificare devine vizibilă doar după ce un set revizuit este publicat.",
+  "loading": "Se încarcă conținutul",
+  "newItem": "{kind} nou",
+  "publishSet": "Publicați setul revizuit",
+  "published": "Setul a fost publicat. Este în vigoare pentru toate organizațiile.",
+  "kinds": {
+    "helpTopic": "Temă de ajutor",
+    "helpArticle": "Articol de ajutor",
+    "planCopy": "Text de plan"
+  },
+  "draftState": {
+    "draft": "Ciornă",
+    "inReview": "În revizuire"
+  },
+  "table": {
+    "caption": "Elementele de conținut, cu versiunea în vigoare și ciorna lor",
+    "item": "Element",
+    "kind": "Tip",
+    "inForce": "În vigoare",
+    "draft": "Ciornă",
+    "locales": "Limbi",
+    "actions": "Acțiuni",
+    "notPublished": "Nepublicat",
+    "revision": "Versiunea {revision}",
+    "noDraft": "—",
+    "count": "{count, plural, one {# element} few {# elemente} other {# de elemente}}",
+    "emptyTitle": "Niciun element de conținut",
+    "emptyBody": "Creați o temă, un articol sau un text de plan cu butoanele de mai sus."
+  },
+  "queue": {
+    "title": "Texte citite fără traducere",
+    "lede": "Fiecare element citit într-o limbă pe care nu o are — cititorul l-a primit în română. Cele citite cel mai des sunt primele; un rând dispare când traducerea este publicată.",
+    "caption": "Elementele citite într-o limbă lipsă, cele mai citite primele",
+    "item": "Element",
+    "locale": "Limba",
+    "count": "De câte ori",
+    "last": "Ultima dată",
+    "empty": "Nimic de tradus: fiecare element citit avea limba cititorului."
+  },
+  "registration": {
+    "title": "Limbile oferite",
+    "lede": "Limbile pe care platforma le oferă cititorilor, dintre cele pentru care aplicația are traducerea interfeței.",
+    "legend": "Limbi oferite",
+    "sourceNote": "Limba sursă: este oferită mereu.",
+    "save": "Salvați limbile oferite",
+    "problemTitle": "Limbile nu au putut fi salvate",
+    "problemBody": "Modificarea nu a putut fi făcută acum, iar limbile oferite au rămas cele de dinainte. Încercați din nou peste câteva momente."
+  },
+  "editor": {
+    "lede": "{kind}. Modificările se salvează ca ciornă și nu sunt vizibile până la publicarea unui set revizuit.",
+    "newTitle": "{kind} nou",
+    "newLede": "Alegeți cheia elementului, apoi completați textul în română și, separat, în celelalte limbi.",
+    "summaryTitle": "Elementul nu poate fi salvat încă",
+    "key": "Cheia elementului",
+    "keyHelp": "Litere mici, cifre și cratime între cuvinte — de exemplu, blocarea-unei-perioade. Nu se mai schimbă după prima salvare.",
+    "keyMissing": "Cheia lipsește, iar elementul nu poate fi salvat fără ea. Scrieți cheia înainte de a salva.",
+    "keyInvalid": "Cheia poate conține doar litere mici, cifre și cratime între cuvinte. Corectați-o înainte de a salva.",
+    "notPublished": "Nepublicat încă",
+    "inForce": "În vigoare: versiunea {revision}",
+    "shared": "Comun tuturor limbilor",
+    "localeHeading": "Textul într-o limbă",
+    "localeLegend": "Limba pe care o editați",
+    "localeMissing": "{locale} — netradus",
+    "withdrawLocale": "Retrageți traducerea în {locale}",
+    "save": "Salvați ciorna",
+    "submit": "Trimiteți spre revizuire",
+    "discard": "Renunțați la ciornă",
+    "revert": "Readuceți versiunea anterioară",
+    "close": "Închideți editorul",
+    "done": {
+      "save": "Ciorna a fost salvată. Nu este vizibilă până la publicare.",
+      "submit": "Ciorna a fost trimisă spre revizuire și poate fi inclusă într-un set publicat.",
+      "discard": "Ciorna a fost ștearsă. Versiunea în vigoare a rămas neschimbată.",
+      "revert": "Versiunea anterioară a fost readusă în vigoare, pentru toate organizațiile."
+    },
+    "problemTitle": "Modificarea nu a fost făcută",
+    "problemBody": "Pasul nu a putut fi făcut acum, iar elementul a rămas cum era. Încercați din nou peste câteva momente."
+  },
+  "fields": {
+    "order": {
+      "label": "Poziția",
+      "help": "Ordinea în listă: un număr întreg, cele mai mici primele."
+    },
+    "topic": {
+      "label": "Tema",
+      "help": "Cheia temei sub care apare articolul."
+    },
+    "related": {
+      "label": "De citit în continuare",
+      "help": "Cheile articolelor recomandate după acesta, câte una pe rând."
+    },
+    "modules": {
+      "label": "Modulele",
+      "help": "Codurile modulelor standardului de care ține articolul, câte unul pe rând — de exemplu B3 sau C1. Lăsați gol pentru un articol general."
+    },
+    "taxonomyVersion": {
+      "label": "Versiunea taxonomiei",
+      "help": "Versiunea pentru care a fost scris articolul, de exemplu 2026-05-01. Necesară dacă numiți câmpuri."
+    },
+    "fields": {
+      "label": "Câmpurile",
+      "help": "Cheile câmpurilor din acea versiune de care ține articolul, câte una pe rând. Cititorul vede denumirea lor, nu cheia."
+    },
+    "title": {
+      "label": "Titlul",
+      "help": "Cum este numit elementul în centrul de ajutor."
+    },
+    "summary": {
+      "label": "Rezumatul",
+      "help": "O frază sau două care spun cititorului ce găsește aici."
+    },
+    "module": {
+      "label": "Modulul",
+      "help": "Partea raportului de care ține articolul, așa cum o citește cititorul."
+    },
+    "name": {
+      "label": "Numele planului",
+      "help": "Cum este numit planul pe pagina de prețuri."
+    },
+    "highlights": {
+      "label": "Ce include",
+      "help": "Câte un avantaj pe rând."
+    },
+    "badge": {
+      "label": "Eticheta",
+      "help": "Un cuvânt scurt lângă nume, de exemplu „Cel mai ales”. Lăsați gol dacă nu este cazul."
+    }
+  },
+  "sections": {
+    "legend": "Secțiunea {number}",
+    "heading": "Titlul secțiunii",
+    "body": "Textul secțiunii",
+    "bodyHelp": "Paragrafe, liste, evidențieri și linkuri, în formatul simplu al centrului de ajutor; un tabel cu bare verticale, un citat cu „> ” și un avertisment cu „> [!WARNING]” pe primul rând.",
+    "disclosed": "Se deschide la cerere",
+    "disclosedHelp": "Cititorul vede doar titlul până când deschide secțiunea.",
+    "summary": "Rândul de sub titlu",
+    "summaryHelp": "Un singur rând pe care cititorul îl vede înainte să deschidă secțiunea. Opțional.",
+    "add": "Adăugați o secțiune",
+    "remove": "Eliminați secțiunea {number}"
+  },
+  "publish": {
+    "title": "Publicați un set revizuit",
+    "lede": "Alegeți elementele trimise spre revizuire, verificați ce conțin și confirmați fiecare limbă. Setul intră în vigoare deodată, pentru toate organizațiile, sau deloc.",
+    "choose": "Elemente în revizuire",
+    "nothingWaiting": "Niciun element nu așteaptă revizuirea. Trimiteți întâi o ciornă spre revizuire.",
+    "firstPublication": "Prima publicare a acestui element",
+    "replaces": "Înlocuiește versiunea {revision}, care poate fi readusă",
+    "preview": "Previzualizați",
+    "scopeHeading": "Ce schimbă publicarea",
+    "reach": "Setul ajunge la toate cele {organizations} organizații. Conținutul niciunui raport nu se schimbă.",
+    "itemReady": "{key}: în {locales}; cititorii în alte limbi îl primesc în română.",
+    "itemNotReady": "{key}: nu poate fi publicat — lipsește textul în română sau un câmp obligatoriu.",
+    "signOff": "Confirmarea revizuirii, pentru fiecare limbă",
+    "signOffLocale": "Am revizuit textul în {locale}",
+    "confirm": "{count, plural, one {Publicați elementul} few {Publicați # elemente} other {Publicați # de elemente}}",
+    "cancel": "Renunțați",
+    "problemTitle": "Setul nu a fost publicat",
+    "problemBody": "Publicarea nu a putut fi făcută acum, iar nimic nu s-a schimbat. Încercați din nou peste câteva momente."
+  },
+  "forbidden": {
+    "title": "Rolurile dumneavoastră nu includ conținutul",
+    "body": "Conținutul centrului de ajutor și al planurilor îl editează administratorii cu rolul de autor sau de publicare de conținut. Cereți unui administrator care gestionează conturile să vă dea rolul, dacă este necesar."
+  },
+  "unavailable": {
+    "title": "Conținutul nu a putut fi citit",
+    "body": "Lista elementelor nu este disponibilă acum, așa că nu poate fi editată. Încercați din nou peste câteva momente.",
+    "action": "Încercați din nou"
+  }
+}

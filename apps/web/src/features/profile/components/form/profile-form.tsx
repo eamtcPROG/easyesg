@@ -126,7 +126,7 @@ export function ProfileForm({ record }: { readonly record: ProfileRecord }) {
         <RecordNotice notice={visibleNotice(state, formState.isDirty)} />
 
         <IdentitySection control={control} profile={state.record.profile} />
-        <LanguagesSection control={control} />
+        <LanguagesSection control={control} profile={state.record.profile} />
         <NotificationsSection control={control} preferences={state.record.preferences} />
       </RecordShell>
     </form>

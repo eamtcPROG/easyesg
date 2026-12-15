@@ -3,7 +3,6 @@ import {
   TAXONOMY_FIELD_CHANGE,
   type MappedField,
   type TaxonomyCompatibility,
-  type TaxonomyFieldChange,
 } from '@easyesg/contracts';
 
 /**
@@ -57,9 +56,3 @@ export function mappingReducer(state: MappingDraft, event: MappingEvent): Mappin
 /** Fields worth sending: an element named. A row left blank is the operator's unfinished line, not a field. */
 export const mappedFields = (draft: MappingDraft): readonly MappedField[] =>
   draft.fields.filter((field) => field.element.trim() !== '').map((field) => ({ ...field, element: field.element.trim() }));
-
-export const isFieldChange = (value: string): value is TaxonomyFieldChange =>
-  (Object.values(TAXONOMY_FIELD_CHANGE) as readonly string[]).includes(value);
-
-export const isCompatibility = (value: string): value is TaxonomyCompatibility =>
-  (Object.values(TAXONOMY_COMPATIBILITY) as readonly string[]).includes(value);

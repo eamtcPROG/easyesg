@@ -15,7 +15,9 @@ export interface OrganizationFoundingStore {
   /**
    * FR-13 in one transaction: the organization, the membership that makes its creator the
    * Organization Administrator (D-1), and — since task 175 — the organization's first reporting
-   * entity, named after it (UC-49's third step).
+   * entity, named after it (UC-49's third step) — **where `foundsFirstEntity` says so**, which since task 116.4 a
+   * direct SME's creation does and an advisor's does not (182/8). The use case decides it from the type; the store
+   * writes what it is told.
    *
    * **One transaction is the requirement, not a convenience.** An organization committed without
    * its founding membership is unreachable by everyone including the person who made it — no
@@ -25,6 +27,14 @@ export interface OrganizationFoundingStore {
    */
   createWithFoundingAdministrator(input: {
     readonly organization: NewOrganization;
+    /** Whether the founding transaction writes the organization's first reporting entity (task-175 row (3), 182/8). */
+    readonly foundsFirstEntity: boolean;
+    /**
+     * The organization's name as a monitor's waiting request holds it, where its type may be a client — the founding then
+     * binds what waits for that name and is addressed to its founder (task 245; §12.5.6's task-245 row (2)) — or null
+     * where it may not. In the founding's own transaction, since the founder becomes the administrator only there.
+     */
+    readonly bindsWaitingRequests: { readonly nameKey: string } | null;
     readonly founderAccountId: string;
     /**
      * The session to point at the organization just created — the last write, and it is not a

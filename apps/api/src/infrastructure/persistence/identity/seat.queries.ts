@@ -14,11 +14,11 @@ import { MEMBERSHIP_STATUS } from '@api/modules/identity/membership/models/membe
  */
 
 /**
- * Active members plus every pending invitation, **lapsed included** (§12.5.6's task-142 row) — the
+ * Active members plus every pending invitation, **lapsed included** (§12.5.6's task-142 and task-54.2 rows) — the
  * same rows `AccessStoreRepository`'s union lists, which `test/seats.e2e-spec.ts` holds equal.
  *
  * It sees the calling transaction's own uncommitted writes, which is what lets the issue and the
- * acceptance gates check after their write with one predicate (`withinSeatAllowance`).
+ * acceptance gates ask the seat entitlement after their write with the count it leaves (`held`; task 54.2).
  */
 export async function countSeatsHeld(runner: QueryRunner): Promise<number> {
   const rows = (await runner.query(

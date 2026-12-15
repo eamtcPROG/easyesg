@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { commaSeparatedKeys } from '@api/contracts/types/comma-separated';
 import { FIELD_CHANGE_COUNTS, type FieldChangeCounts } from '@api/contracts/field-change-counts.port';
 import {
   ELEMENT_PRECISION,
@@ -17,6 +18,10 @@ import type { DisclosureValue } from '../models/disclosure-value.model';
 import type { WordedRefusedInput, WordedRefusedValue } from '../models/refused-write.model';
 import type { DisclosureModuleSummary, PresentedDisclosureStep } from '../models/wizard-step.model';
 import { ClearOutstandingNotice } from '../use-cases/clear-outstanding-notice.use-case';
+import type { FieldStanding } from '../domain/field-standing';
+import { FIELD_STANDINGS_LIMIT } from '../dto/field-standing.dto';
+import { MeterSavedAnswers } from '../use-cases/meter-saved-answers.use-case';
+import { ReadFieldStandings } from '../use-cases/read-field-standings.use-case';
 import { ReadWizardStep } from '../use-cases/read-wizard-step.use-case';
 import {
   WriteDerivationInputs,
@@ -46,12 +51,26 @@ export class WizardService {
     @Inject(FIELD_CHANGE_COUNTS) private readonly changes: FieldChangeCounts,
     @Inject(ELEMENT_PRECISION) private readonly elementPrecision: ElementPrecision,
     @Inject(DISCLOSURE_LABELS) private readonly labels: DisclosureLabelResolver,
+    private readonly savedAnswers: MeterSavedAnswers,
+    private readonly standings: ReadFieldStandings,
   ) {}
 
   modules(query: { readonly reportId: string }): Promise<readonly DisclosureModuleSummary[]> {
     // The list carries an applicability cause of its own since task 91.3, so it resolves the
     // request's locale exactly as `step` does — and falls back the same way, for the same reason.
     return this.reads.modules({ ...query, locale: requestLocale() });
+  }
+
+  /**
+   * Where each element asked stands in the report (task 235), read in the request's language as the steps are. The
+   * elements arrive as the query gave them, and are read here rather than in the controller (Stage 4's close review).
+   */
+  fieldStandings(query: { readonly reportId: string; readonly elements: unknown }): Promise<FieldStanding[]> {
+    return this.standings.execute({
+      reportId: query.reportId,
+      elementKeys: commaSeparatedKeys({ raw: query.elements, max: FIELD_STANDINGS_LIMIT }),
+      locale: requestLocale(),
+    });
   }
 
   async step(query: { readonly reportId: string; readonly module: string }): Promise<PresentedDisclosureStep> {
@@ -73,8 +92,9 @@ export class WizardService {
 
   /**
    * The ordinary write, then — **on the same transaction** — FR-164's notice withdrawn if the write answered the last of
-   * what it listed (task 51.2; 182/134). Two flows composed here rather than one use case doing both: what a write admits
-   * is `WriteDisclosureValues`' rule, and whether it cleared a notice is `ClearOutstandingNotice`'s.
+   * what it listed (task 51.2; 182/134), and the report's first value and its modules metered (tasks 62.4, 62.5). Three flows composed
+   * here rather than one use case doing all: what a write admits is `WriteDisclosureValues`' rule, whether it cleared a
+   * notice is `ClearOutstandingNotice`'s, and the events are `MeterSavedAnswers`'.
    *
    * **What it refused is worded here, in the request's language** (task 218; §12.5.6's task-218 row (a)), with each
    * field named by the version the report pins. **Where nothing was stored, the request is refused** — as its first
@@ -110,6 +130,7 @@ export class WizardService {
       organizationId,
       writtenElements: outcome.stored.map((value) => value.elementKey),
     });
+    await this.meterSavedAnswers({ reportId: command.reportId, modules: outcome.storedModules });
     return { stored: outcome.stored, refused, recomputed: outcome.recomputed };
   }
 
@@ -125,6 +146,19 @@ export class WizardService {
     if (refused.length === command.inputs.length && first !== undefined) {
       throw new ItemsRefusedError({ first: first.refusal, refused });
     }
+    // An input stored, not only cleared: a clearing answers nothing, so it reaches no module and is no first value.
+    if (outcome.storedModules.length > 0) {
+      await this.meterSavedAnswers({ reportId: command.reportId, modules: outcome.storedModules });
+    }
     return { refused, recomputed: outcome.recomputed };
+  }
+
+  /**
+   * UC-83's first value saved and each module reached (tasks 62.4, 62.5; §12.5.6's task-62 row (1), task-69 row (2)) —
+   * composed into both writes once they stored something, on their transaction. Every such write records them; the
+   * stream keeps the first.
+   */
+  private meterSavedAnswers(input: { readonly reportId: string; readonly modules: readonly string[] }): Promise<void> {
+    return this.savedAnswers.execute({ ...input, actorId: requestContext()?.actorId ?? null });
   }
 }

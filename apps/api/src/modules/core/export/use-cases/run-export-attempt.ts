@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { METERED_ACTION, type MeteringStream } from '@api/contracts/metering.port';
 import { NOTIFICATION_CATEGORY, type NotificationPort } from '@api/contracts/notification.port';
 import type { ObjectStorage } from '@api/contracts/object-storage.port';
 import type { TenantWork } from '@api/contracts/tenant-work.port';
@@ -34,6 +35,10 @@ export interface ExportAttemptCommand {
  * **The person who asked is told when it settles — if it took more than 30 s** (task 47.3; §12.5.6's task-47 row (5)):
  * `reporting.export_finished`, raised inside the unit that settles the record, so the notice and the settled record
  * commit together, for a completed file and for a final failure alike. A quicker one was watched on S-11.
+ *
+ * **A completed export is metered in the same unit** (task 62.4; FR-83, FR-105; §12.5.6's task-62 row): its format, its
+ * report and the report's scope, and the requester's interface locale, so the event commits with the settled record. A
+ * failure meters nothing, being no successful export.
  */
 export async function runExportAttempt<Composed>(input: {
   readonly command: ExportAttemptCommand;
@@ -42,6 +47,7 @@ export async function runExportAttempt<Composed>(input: {
   readonly store: ExportArtifactStore;
   readonly storage: ObjectStorage;
   readonly notifications: NotificationPort;
+  readonly metering: MeteringStream;
   readonly now: () => Date;
   /** Reads what the file is made from, inside the organization's unit of work. */
   readonly compose: (requested: RequestedExport, generatedAt: Date) => Promise<Composed>;
@@ -87,6 +93,15 @@ export async function runExportAttempt<Composed>(input: {
         sha256: createHash('sha256').update(file).digest('hex'),
       });
       await notifyIfSlow(EXPORT_STATUS.COMPLETED);
+      if (requested !== null) {
+        await input.metering.record({
+          action: METERED_ACTION.EXPORT_COMPLETED,
+          subjectId: exportId,
+          reportId: requested.reportId,
+          actorId: requested.requestedById,
+          exportFormat: format,
+        });
+      }
     });
   } catch (error) {
     if (command.attempt >= command.attempts) {

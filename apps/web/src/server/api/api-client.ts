@@ -13,9 +13,11 @@ import { REFRESH_COOKIE } from '@/lib/session-cookie';
 import { env } from '@/lib/env';
 import { outcomeEndsSession } from '@/lib/session-standing';
 import { outcomeOwesLegalAcceptance } from '@/lib/legal-acceptance-standing';
+import { clientRefusalOf, outcomeRefusesClientEntry } from '@/lib/client-refusal';
 import { unsealLiveSession } from '../session/session-codec';
 import { redirectToSignIn } from '../session/sign-in-redirect';
 import { redirectToLegalAcceptance } from '../session/legal-acceptance-redirect';
+import { redirectToClientRefusal } from '../session/client-refusal-redirect';
 
 /**
  * The typed client for the public API. **The only place that knows the wire conventions — and
@@ -76,7 +78,8 @@ const PROBLEM_MEDIA_TYPE = 'application/problem+json';
 /**
  * A stuck upstream must fail the Server Action, not hang it: the interactive budgets are
  * sub-second (§8.5), so ten seconds is already the far side of wrong, and the abort surfaces
- * as `unreachable` — the outcome whose catalogue text tells the user to try again.
+ * as `unreachable` — the outcome whose catalogue text tells the user to try again. One read sets a shorter limit of its
+ * own, `detachedApi.get`, since it stands before every page (task 274).
  */
 const REQUEST_TIMEOUT_MS = 10_000;
 
@@ -100,7 +103,8 @@ type Method = (typeof METHOD)[keyof typeof METHOD];
  * there — and the single call it makes, the refresh exchange, wants neither. It authenticates by
  * the token in its own body (task 21: possession is the proof, and it works after the access token
  * has expired), and its answer is read by machinery rather than rendered to a person, so no
- * `Accept-Language` changes what happens.
+ * `Accept-Language` changes what happens. **Since task 252 its second call is `GET /locales`**, a public read the proxy
+ * routes by, which is bound to no one and worded in no language — the same two properties.
  *
  * Anything else reaching for `Detached` is a call that has quietly dropped the caller's language
  * and identity, which is exactly the drift the seam exists to prevent.
@@ -113,6 +117,11 @@ const REQUEST_CONTEXT = {
    * branch alone — `observingApi` below says why.
    */
   Observed: 'observed',
+  /**
+   * Ambient context, and **a refused entry into a client handed back** (task 267) — the switch's own refusal, which
+   * keeps the session's organization and is the switcher's notice, not S-37's. For `switchingApi` alone.
+   */
+  Switching: 'switching',
   Detached: 'detached',
 } as const;
 
@@ -178,6 +187,7 @@ async function send(
   path: string,
   body?: unknown,
   context: RequestContext = REQUEST_CONTEXT.Ambient,
+  timeoutMs: number = REQUEST_TIMEOUT_MS,
 ): Promise<{ response: Response } | ApiFailure> {
   const ambient = context !== REQUEST_CONTEXT.Detached;
   const locale = ambient ? await getLocale() : null;
@@ -194,7 +204,7 @@ async function send(
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
       cache: 'no-store',
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
     // **A request that never completed is the one failure an operator must be able to see**, and
@@ -223,16 +233,31 @@ async function send(
     // Only unparseable JSON reaches null here — `readProblemDocument` repairs everything else.
     if (!problem) return { status: API_OUTCOME.Unreachable };
     const failure = { status: API_OUTCOME.Problem, problem } as const;
+    // The switch is ambient for every refusal but its own (task 267): an ended session or an acceptance owed is still
+    // answered here, whoever asked.
+    const answersEndings = context === REQUEST_CONTEXT.Ambient || context === REQUEST_CONTEXT.Switching;
     // **Only where this seam sent the bearer**: without one the refusal is the caller's to answer —
     // S-02's setup grant holds no session — and a public route never reads a bearer, so sign-in's own
     // reads cannot send it to itself.
-    if (context === REQUEST_CONTEXT.Ambient && 'authorization' in authorization && outcomeEndsSession(failure)) {
+    if (answersEndings && 'authorization' in authorization && outcomeEndsSession(failure)) {
       return redirectToSignIn();
     }
     // Task 195, the same shape: the account owes an acceptance of the terms in force, which only the api knows — a
     // release moves a version while sessions are held — so the first request it refuses sends the reader to S-43.
-    if (context === REQUEST_CONTEXT.Ambient && 'authorization' in authorization && outcomeOwesLegalAcceptance(failure)) {
+    if (answersEndings && 'authorization' in authorization && outcomeOwesLegalAcceptance(failure)) {
       return redirectToLegalAcceptance();
+    }
+    // Task 267: a request that found the session inside a client it may no longer enter — through a firm, or since
+    // task 248.2 through a monitor. The api refuses every such
+    // request until the reader chooses again, so the reader goes to S-37, signed in, told why and which client — from a
+    // read or a write, and from §4.3's branch too, which would otherwise read the refusal as *could not load*. Never from
+    // the switch, whose refusal moves nothing and is answered where it was asked.
+    if (
+      context !== REQUEST_CONTEXT.Switching &&
+      'authorization' in authorization &&
+      outcomeRefusesClientEntry(failure)
+    ) {
+      return redirectToClientRefusal(clientRefusalOf(failure.problem));
     }
     return failure;
   }
@@ -258,8 +283,9 @@ async function requestObject<TObject>(
   path: string,
   body?: unknown,
   context?: RequestContext,
+  timeoutMs?: number,
 ): Promise<ApiOutcome<TObject>> {
-  const sent = await send(method, path, body, context);
+  const sent = await send(method, path, body, context, timeoutMs);
   if (!('response' in sent)) return sent;
 
   // §6.8's bypasses — a 204, and a 202 with nothing to say; a 202 answering what it accepted is read (task 47.4).
@@ -283,7 +309,25 @@ async function requestList<TObject>(
   const search = buildListQuery(query);
   // A path may carry a parameter of its own beside the grammar — S-16's `search` (task 203.2) — so the grammar joins it.
   const joined = search ? `${path}${path.includes('?') ? '&' : '?'}${search}` : path;
-  const sent = await send(METHOD.Get, joined, undefined, context);
+  return readList<TObject>({ sent: await send(METHOD.Get, joined, undefined, context), path });
+}
+
+/**
+ * A write answered by a list — the ask for a report, one request per company asked (task 247). The list envelope is
+ * read as a read's is; no list grammar is sent, since the route answers what it wrote rather than a page of a store.
+ */
+async function requestWrittenList<TBody, TObject>(
+  path: string,
+  body: TBody,
+): Promise<ApiOutcome<ListResult<TObject>>> {
+  return readList<TObject>({ sent: await send(METHOD.Post, path, body), path });
+}
+
+async function readList<TObject>(input: {
+  readonly sent: { response: Response } | ApiFailure;
+  readonly path: string;
+}): Promise<ApiOutcome<ListResult<TObject>>> {
+  const { sent, path } = input;
   if (!('response' in sent)) return sent;
 
   const envelope = await readBody(sent.response, path, (body) =>
@@ -309,6 +353,9 @@ export const api = {
 
   post: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<TObject>> =>
     requestObject<TObject>(METHOD.Post, path, body),
+
+  postList: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<ListResult<TObject>>> =>
+    requestWrittenList<TBody, TObject>(path, body),
 
   patch: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<TObject>> =>
     requestObject<TObject>(METHOD.Patch, path, body),
@@ -349,13 +396,30 @@ export const observingApi = {
 } as const;
 
 /**
+ * The session's switch with **a refused entry into a client handed back** (task 267) — `PUT /session/organization`
+ * alone. Its refusal keeps the organization the session had, so it is the switcher's notice, S-37's own list's, or —
+ * restoring after re-authentication — nobody's; sent to S-37 instead, it would say *taken out* of a client the reader
+ * never entered. Every caller of the switch takes it — today the switcher, S-37's choice and `resumeSession`.
+ */
+export const switchingApi = {
+  put: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<TObject>> =>
+    requestObject<TObject>(METHOD.Put, path, body, REQUEST_CONTEXT.Switching),
+} as const;
+
+/**
  * The same client with the ambient context withheld — see `REQUEST_CONTEXT`.
  *
- * One caller, and it is named rather than general on purpose: `proxy.ts`'s page-load rotation
- * (architecture.md §12.5.6, task 26.4). `post` is the only verb because refresh is the only call
- * that can honestly be made this way; a `get` here would be a read whose tenant nobody bound.
+ * Two callers, each named rather than general on purpose: `proxy.ts`'s page-load rotation
+ * (architecture.md §12.5.6, task 26.4), and since task 252 the locales offered
+ * (`server/data/locale-offer.ts`), which the proxy routes by before any request scope exists. `get`
+ * is for that read alone — a public one, bound to no tenant and worded in no language; any other
+ * `get` here would be a read whose tenant nobody bound. It is given its limit rather than the seam's ten
+ * seconds (task 274), because what waits on it is every page.
  */
 export const detachedApi = {
+  get: <TObject>(path: string, { timeoutMs }: { readonly timeoutMs: number }): Promise<ApiOutcome<TObject>> =>
+    requestObject<TObject>(METHOD.Get, path, undefined, REQUEST_CONTEXT.Detached, timeoutMs),
+
   post: <TBody, TObject>(path: string, body: TBody): Promise<ApiOutcome<TObject>> =>
     requestObject<TObject>(METHOD.Post, path, body, REQUEST_CONTEXT.Detached),
 } as const;

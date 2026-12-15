@@ -59,6 +59,14 @@ export class OrganizationResponseDto {
   @ApiProperty({ description: 'The organization’s name — the account’s, shown to its members.' })
   name: string;
 
+  @ApiProperty({
+    example: 'direct_sme',
+    description:
+      'The organization’s type, a key of the registered organization-type vocabulary, set at creation and never ' +
+      'changed: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own.',
+  })
+  type: string;
+
   @ApiProperty({ example: 'MD', description: 'ISO 3166-1 alpha-2, upper case.' })
   countryCode: string;
 
@@ -95,6 +103,7 @@ export class OrganizationResponseDto {
   constructor(organization: Organization) {
     this.id = organization.id;
     this.name = organization.name;
+    this.type = organization.type;
     this.countryCode = organization.countryCode;
     this.contactEmail = organization.contactEmail;
     this.contactPhone = organization.contactPhone;

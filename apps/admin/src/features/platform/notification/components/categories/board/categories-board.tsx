@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_OUTCOME, type ConsoleCategory, type NotificationCategoryKey } from '@easyesg/contracts';
 import { useCallback, useId, useReducer } from 'react';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import {
   NOTIFICATION_CATEGORIES_QUERY_KEY,
   previewCategoryAction,
@@ -50,7 +51,7 @@ export function CategoriesBoard({
 }: {
   readonly categories: readonly ConsoleCategory[];
   readonly search: NotificationCategoriesSearch;
-  readonly onSearchChange: (next: NotificationCategoriesSearch) => void;
+  readonly onSearchChange: SearchChange<NotificationCategoriesSearch>;
 }) {
   const t = useTranslations('platform.notificationCategories');
   const titleId = useId();
@@ -92,8 +93,8 @@ export function CategoriesBoard({
   };
 
   const onOpen = useCallback(
-    (category: NotificationCategoryKey) => onSearchChange(withCategory(search, category)),
-    [onSearchChange, search],
+    (category: NotificationCategoryKey) => onSearchChange((current) => withCategory(current, category)),
+    [onSearchChange],
   );
 
   const selected = categoryNamed({ categories, categoryKey: search.category });
@@ -130,7 +131,7 @@ export function CategoriesBoard({
           busy={busy}
           notice={notice}
           onPreview={propose}
-          onClose={() => onSearchChange(withCategory(search, null))}
+          onClose={() => onSearchChange((current) => withCategory(current, null))}
         />
       )}
 

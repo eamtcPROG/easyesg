@@ -15,12 +15,15 @@ import { Route as RealmRouteImport } from './routes/_realm';
 import { Route as FocusSignInRouteImport } from './routes/_focus/sign-in';
 import { Route as RealmAccountsRouteImport } from './routes/_realm/accounts';
 import { Route as RealmCredentialsRouteImport } from './routes/_realm/credentials';
+import { Route as RealmHelpSearchesRouteImport } from './routes/_realm/help-searches';
 import { Route as RealmIdentityProvidersRouteImport } from './routes/_realm/identity-providers';
 import { Route as RealmLegalControllerRouteImport } from './routes/_realm/legal-controller';
 import { Route as RealmMetricsRouteImport } from './routes/_realm/metrics';
 import { Route as RealmNotificationTemplatesRouteImport } from './routes/_realm/notification-templates';
 import { Route as RealmOrganizationsRouteImport } from './routes/_realm/organizations';
+import { Route as RealmPlatformStatusRouteImport } from './routes/_realm/platform-status';
 import { Route as RealmSupportAccessRouteImport } from './routes/_realm/support-access';
+import { Route as RealmSupportRequestsRouteImport } from './routes/_realm/support-requests';
 import { Route as FocusInvitationTokenRouteImport } from './routes/_focus/invitation.$token';
 import { Route as RealmBillingCollectionsRouteImport } from './routes/_realm/billing/collections';
 import { Route as RealmBillingEfacturaRouteImport } from './routes/_realm/billing/efactura';
@@ -66,6 +69,11 @@ const RealmCredentialsRoute = RealmCredentialsRouteImport.update({
   path: '/credentials',
   getParentRoute: () => RealmRoute,
 } as any);
+const RealmHelpSearchesRoute = RealmHelpSearchesRouteImport.update({
+  id: '/help-searches',
+  path: '/help-searches',
+  getParentRoute: () => RealmRoute,
+} as any);
 const RealmIdentityProvidersRoute = RealmIdentityProvidersRouteImport.update({
   id: '/identity-providers',
   path: '/identity-providers',
@@ -92,9 +100,19 @@ const RealmOrganizationsRoute = RealmOrganizationsRouteImport.update({
   path: '/organizations',
   getParentRoute: () => RealmRoute,
 } as any);
+const RealmPlatformStatusRoute = RealmPlatformStatusRouteImport.update({
+  id: '/platform-status',
+  path: '/platform-status',
+  getParentRoute: () => RealmRoute,
+} as any);
 const RealmSupportAccessRoute = RealmSupportAccessRouteImport.update({
   id: '/support-access',
   path: '/support-access',
+  getParentRoute: () => RealmRoute,
+} as any);
+const RealmSupportRequestsRoute = RealmSupportRequestsRouteImport.update({
+  id: '/support-requests',
+  path: '/support-requests',
   getParentRoute: () => RealmRoute,
 } as any);
 const FocusInvitationTokenRoute = FocusInvitationTokenRouteImport.update({
@@ -184,12 +202,15 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof FocusSignInRoute;
   '/accounts': typeof RealmAccountsRoute;
   '/credentials': typeof RealmCredentialsRoute;
+  '/help-searches': typeof RealmHelpSearchesRoute;
   '/identity-providers': typeof RealmIdentityProvidersRoute;
   '/legal-controller': typeof RealmLegalControllerRoute;
   '/metrics': typeof RealmMetricsRoute;
   '/notification-templates': typeof RealmNotificationTemplatesRoute;
   '/organizations': typeof RealmOrganizationsRoute;
+  '/platform-status': typeof RealmPlatformStatusRoute;
   '/support-access': typeof RealmSupportAccessRoute;
+  '/support-requests': typeof RealmSupportRequestsRoute;
   '/invitation/$token': typeof FocusInvitationTokenRoute;
   '/billing/collections': typeof RealmBillingCollectionsRoute;
   '/billing/efactura': typeof RealmBillingEfacturaRoute;
@@ -212,12 +233,15 @@ export interface FileRoutesByTo {
   '/sign-in': typeof FocusSignInRoute;
   '/accounts': typeof RealmAccountsRoute;
   '/credentials': typeof RealmCredentialsRoute;
+  '/help-searches': typeof RealmHelpSearchesRoute;
   '/identity-providers': typeof RealmIdentityProvidersRoute;
   '/legal-controller': typeof RealmLegalControllerRoute;
   '/metrics': typeof RealmMetricsRoute;
   '/notification-templates': typeof RealmNotificationTemplatesRoute;
   '/organizations': typeof RealmOrganizationsRoute;
+  '/platform-status': typeof RealmPlatformStatusRoute;
   '/support-access': typeof RealmSupportAccessRoute;
+  '/support-requests': typeof RealmSupportRequestsRoute;
   '/invitation/$token': typeof FocusInvitationTokenRoute;
   '/billing/collections': typeof RealmBillingCollectionsRoute;
   '/billing/efactura': typeof RealmBillingEfacturaRoute;
@@ -243,12 +267,15 @@ export interface FileRoutesById {
   '/_focus/sign-in': typeof FocusSignInRoute;
   '/_realm/accounts': typeof RealmAccountsRoute;
   '/_realm/credentials': typeof RealmCredentialsRoute;
+  '/_realm/help-searches': typeof RealmHelpSearchesRoute;
   '/_realm/identity-providers': typeof RealmIdentityProvidersRoute;
   '/_realm/legal-controller': typeof RealmLegalControllerRoute;
   '/_realm/metrics': typeof RealmMetricsRoute;
   '/_realm/notification-templates': typeof RealmNotificationTemplatesRoute;
   '/_realm/organizations': typeof RealmOrganizationsRoute;
+  '/_realm/platform-status': typeof RealmPlatformStatusRoute;
   '/_realm/support-access': typeof RealmSupportAccessRoute;
+  '/_realm/support-requests': typeof RealmSupportRequestsRoute;
   '/_focus/invitation/$token': typeof FocusInvitationTokenRoute;
   '/_realm/billing/collections': typeof RealmBillingCollectionsRoute;
   '/_realm/billing/efactura': typeof RealmBillingEfacturaRoute;
@@ -273,12 +300,15 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/accounts'
     | '/credentials'
+    | '/help-searches'
     | '/identity-providers'
     | '/legal-controller'
     | '/metrics'
     | '/notification-templates'
     | '/organizations'
+    | '/platform-status'
     | '/support-access'
+    | '/support-requests'
     | '/invitation/$token'
     | '/billing/collections'
     | '/billing/efactura'
@@ -301,12 +331,15 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/accounts'
     | '/credentials'
+    | '/help-searches'
     | '/identity-providers'
     | '/legal-controller'
     | '/metrics'
     | '/notification-templates'
     | '/organizations'
+    | '/platform-status'
     | '/support-access'
+    | '/support-requests'
     | '/invitation/$token'
     | '/billing/collections'
     | '/billing/efactura'
@@ -331,12 +364,15 @@ export interface FileRouteTypes {
     | '/_focus/sign-in'
     | '/_realm/accounts'
     | '/_realm/credentials'
+    | '/_realm/help-searches'
     | '/_realm/identity-providers'
     | '/_realm/legal-controller'
     | '/_realm/metrics'
     | '/_realm/notification-templates'
     | '/_realm/organizations'
+    | '/_realm/platform-status'
     | '/_realm/support-access'
+    | '/_realm/support-requests'
     | '/_focus/invitation/$token'
     | '/_realm/billing/collections'
     | '/_realm/billing/efactura'
@@ -405,6 +441,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RealmCredentialsRouteImport;
       parentRoute: typeof RealmRoute;
     };
+    '/_realm/help-searches': {
+      id: '/_realm/help-searches';
+      path: '/help-searches';
+      fullPath: '/help-searches';
+      preLoaderRoute: typeof RealmHelpSearchesRouteImport;
+      parentRoute: typeof RealmRoute;
+    };
     '/_realm/identity-providers': {
       id: '/_realm/identity-providers';
       path: '/identity-providers';
@@ -440,11 +483,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RealmOrganizationsRouteImport;
       parentRoute: typeof RealmRoute;
     };
+    '/_realm/platform-status': {
+      id: '/_realm/platform-status';
+      path: '/platform-status';
+      fullPath: '/platform-status';
+      preLoaderRoute: typeof RealmPlatformStatusRouteImport;
+      parentRoute: typeof RealmRoute;
+    };
     '/_realm/support-access': {
       id: '/_realm/support-access';
       path: '/support-access';
       fullPath: '/support-access';
       preLoaderRoute: typeof RealmSupportAccessRouteImport;
+      parentRoute: typeof RealmRoute;
+    };
+    '/_realm/support-requests': {
+      id: '/_realm/support-requests';
+      path: '/support-requests';
+      fullPath: '/support-requests';
+      preLoaderRoute: typeof RealmSupportRequestsRouteImport;
       parentRoute: typeof RealmRoute;
     };
     '/_focus/invitation/$token': {
@@ -577,12 +634,15 @@ const FocusRouteWithChildren = FocusRoute._addFileChildren(FocusRouteChildren);
 interface RealmRouteChildren {
   RealmAccountsRoute: typeof RealmAccountsRoute;
   RealmCredentialsRoute: typeof RealmCredentialsRoute;
+  RealmHelpSearchesRoute: typeof RealmHelpSearchesRoute;
   RealmIdentityProvidersRoute: typeof RealmIdentityProvidersRoute;
   RealmLegalControllerRoute: typeof RealmLegalControllerRoute;
   RealmMetricsRoute: typeof RealmMetricsRoute;
   RealmNotificationTemplatesRoute: typeof RealmNotificationTemplatesRoute;
   RealmOrganizationsRoute: typeof RealmOrganizationsRoute;
+  RealmPlatformStatusRoute: typeof RealmPlatformStatusRoute;
   RealmSupportAccessRoute: typeof RealmSupportAccessRoute;
+  RealmSupportRequestsRoute: typeof RealmSupportRequestsRoute;
   RealmBillingCollectionsRoute: typeof RealmBillingCollectionsRoute;
   RealmBillingEfacturaRoute: typeof RealmBillingEfacturaRoute;
   RealmBillingEnterpriseRoute: typeof RealmBillingEnterpriseRoute;
@@ -603,12 +663,15 @@ interface RealmRouteChildren {
 const RealmRouteChildren: RealmRouteChildren = {
   RealmAccountsRoute: RealmAccountsRoute,
   RealmCredentialsRoute: RealmCredentialsRoute,
+  RealmHelpSearchesRoute: RealmHelpSearchesRoute,
   RealmIdentityProvidersRoute: RealmIdentityProvidersRoute,
   RealmLegalControllerRoute: RealmLegalControllerRoute,
   RealmMetricsRoute: RealmMetricsRoute,
   RealmNotificationTemplatesRoute: RealmNotificationTemplatesRoute,
   RealmOrganizationsRoute: RealmOrganizationsRoute,
+  RealmPlatformStatusRoute: RealmPlatformStatusRoute,
   RealmSupportAccessRoute: RealmSupportAccessRoute,
+  RealmSupportRequestsRoute: RealmSupportRequestsRoute,
   RealmBillingCollectionsRoute: RealmBillingCollectionsRoute,
   RealmBillingEfacturaRoute: RealmBillingEfacturaRoute,
   RealmBillingEnterpriseRoute: RealmBillingEnterpriseRoute,

@@ -34,17 +34,17 @@ import { AccessService } from '../services/access.service';
  * that to what this screen can be asked and falls back rather than refusing, because a stale or
  * hand-edited query string should show the list and not a screen about the query string.
  *
- * **Not bounded**: `onpage=-1` is refused. The set is seat-limited — since task 142 by an enforced
- * ceiling rather than by assumption — and a route that can be asked for everything is one a raised
- * ceiling turns into an outage with nobody editing it.
+ * **Not bounded**: `onpage=-1` is refused. No plan need bound the set — with billing off none does
+ * (task 54.2) — so a route that could be asked for everything is one a large organization turns into
+ * an outage with nobody editing it.
  *
  * **`GET /access/seats` sits here because a seat is a row of this union** (task 142): what it counts
  * is exactly what the list publishes, and S-16 reads it beside the list.
  *
  * **Neither read carries `@RequiresEntitlement`, and neither needs a key.** They publish an
- * organization's own people to its administrator, which no plan gates. The seat ceiling bites on the
- * writes that take a seat — `IssueInvitation` and `AcceptInvitation` — and task 54.2's
- * `org.seats.max` check lands there, not on who may see the count.
+ * organization's own people to its administrator, which no plan gates. The seat entitlement bites on
+ * the writes that take a seat — `IssueInvitation` and `AcceptInvitation` ask `org.seats.max` there
+ * (task 54.2) — not on who may see the count.
  */
 @ApiTags('identity')
 @Controller('access')
@@ -136,15 +136,15 @@ export class AccessController {
   @ApiOperation({
     summary: 'How many people the organization may have, and how many seats are taken',
     description:
-      'The seat ceiling in force and the seats held against it: every active member and every ' +
-      'pending invitation, including invitations whose link has lapsed, which hold their seat ' +
-      'until revoked. Inviting beyond the ceiling is refused, so this is what tells an ' +
-      'administrator whether an invitation can be sent before they write one. When the ceiling ' +
-      'cannot be read, allowance is null and the count is still answered.',
+      'The ceiling the organization’s plan sets on seats, and the seats held against it: every ' +
+      'active member and every pending invitation, including invitations whose link has lapsed, ' +
+      'which hold their seat until revoked. Inviting beyond the ceiling is refused, so this is what ' +
+      'tells an administrator whether an invitation can be sent before they write one. Where the ' +
+      'plan sets no ceiling — billing disabled — allowance is absent and the count is the answer.',
   })
   @ApiObjectResponse(SeatConsumptionResponseDto, {
     status: 200,
-    description: 'The ceiling, or null where it cannot be read, and the seats held.',
+    description: 'The ceiling, absent where the plan sets none, and the seats held.',
   })
   @ApiResponse({
     status: 403,

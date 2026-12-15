@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SYSTEM_AUDIT_ACTION } from '@easyesg/contracts';
-import ro from '~/messages/ro.json';
+import { ro } from '~/test/whole-catalogue';
 import { LOG_ACTION_LABEL, logObjectOf, logOperatorOf } from './log-labels';
 
 describe('A-08’s log labels (task 67.4)', () => {

@@ -1,4 +1,5 @@
 import type { CancelNotificationCommand, NotificationPort } from '@api/contracts/notification.port';
+import { FakeOrganizationStore } from '@api/modules/core/organization/testing/organization.fakes';
 import { OpenReportingPeriod } from './open-reporting-period.use-case';
 import { LockReportingPeriod } from './lock-reporting-period.use-case';
 import { FakeReportingEntityStore } from '@api/modules/core/entity/testing/entity.fakes';
@@ -74,6 +75,7 @@ describe('LockReportingPeriod (UC-57, UC-58)', () => {
         new FakeReportingEntityStore(),
         new FakeTaxonomyRegistry(),
         () => now,
+        new FakeOrganizationStore(),
       ),
     };
   };
@@ -92,6 +94,8 @@ describe('LockReportingPeriod (UC-57, UC-58)', () => {
         report: {
           id: '00000000-0000-0000-0000-0000000000d1',
           status: 'open',
+          scope: 'basic',
+          taxonomyVersion: '2026-05-01',
           readyToFile: false,
           filed: false,
           validation: null,

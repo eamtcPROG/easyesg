@@ -24,7 +24,7 @@ export function LocaleRegistration({
   readonly codes: readonly string[];
 }) {
   const t = useTranslations('platform.content.registration');
-  const tLocales = useTranslations('platform.content.locales');
+  const tLocales = useTranslations('platform.names.locales');
   const queryClient = useQueryClient();
   const [chosen, setChosen] = useState<readonly Locale[]>(LOCALES.filter((locale) => codes.includes(locale)));
   const [failure, setFailure] = useState<ApiFailure | null>(null);

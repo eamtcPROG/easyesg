@@ -45,7 +45,7 @@ export function useProviderColumns({
 }): readonly DataTableColumn<IdentityProvider, ProviderColumn>[] {
   const t = useTranslations('platform.identityProviders.table');
   const tMenu = useTranslations('platform.identityProviders.menu');
-  const tProviders = useTranslations('platform.identityProviders.providers');
+  const tProviders = useTranslations('platform.names.providers');
   const tChrome = useTranslations('chrome.rowActions');
   const format = useFormatter();
 

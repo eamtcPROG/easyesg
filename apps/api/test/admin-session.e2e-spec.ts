@@ -373,6 +373,37 @@ describe('the admin realm (UC-68, FR-75, OQ-17; task 23)', () => {
       .expect(200);
   });
 
+  /**
+   * Task 277 — the console asks who is signed in and reads the screen at once, so a session past its access token's
+   * fifteen minutes meets two requests presenting one refresh token. The database decides which of them rotates; until
+   * this task the other was refused, and the operator signed out of a live session.
+   */
+  it('answers every one of several requests that cross at a rotation, and rotates once', async () => {
+    const email = addressFor('crossed');
+    await provision(email);
+    const payload = unsealAdminCookie(sealedCookieOf(await signIn(email)), tokens.cookieKey());
+    if (payload === null) throw new Error('the spec failed to unseal its own cookie');
+    const aged = sealAdminCookie(
+      { ...payload, accessToken: await tokens.sign('spoofed-session-id', new Date(Date.now() - 60_000)) },
+      tokens.cookieKey(),
+    );
+
+    const answers = await Promise.all(
+      ['/api/v1/auth/admin/session', '/api/v1/admin/credentials', '/api/v1/auth/admin/session'].map((path) =>
+        http().get(path).set('cookie', `${ADMIN_SESSION_COOKIE}=${aged}`),
+      ),
+    );
+
+    expect(answers.map((answer) => answer.status)).toEqual([200, 200, 200]);
+    const successors = answers.filter((answer) => answer.headers['set-cookie'] !== undefined);
+    expect(successors).toHaveLength(1);
+    // And the one successor is the session's: the browser that kept it goes on.
+    await http()
+      .get('/api/v1/auth/admin/session')
+      .set('cookie', `${ADMIN_SESSION_COOKIE}=${sealedCookieOf(successors[0])}`)
+      .expect(200);
+  });
+
   it('answers 401 for no cookie and for a tampered one alike', async () => {
     await http().get('/api/v1/auth/admin/session').expect(401);
     await http()

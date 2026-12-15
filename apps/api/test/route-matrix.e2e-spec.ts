@@ -7,7 +7,7 @@ import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { ProblemType, problemTypeUri } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { PERMISSION, SURFACE, type Permission } from '../src/testing/route-permissions';
+import { ALL_MEMBERS, PERMISSION, SURFACE, type Permission } from '../src/testing/route-permissions';
 import { asOrganization, connectAs, deleteHintsOf } from './support/database';
 import {
   cleanupSignedInAccounts,
@@ -152,6 +152,60 @@ const TENANT_ROUTES = Object.entries(SURFACE).filter(
   ([route, permission]) =>
     !route.includes('/auth/admin') && !permission.startsWith(`${PERMISSION.ADMIN}:`),
 );
+
+/**
+ * **The firm's reads, refused to this file's administrator inside the route** (task 116; 182/147). This file's
+ * organization is a company, and a firm-side route refuses any organization that is not an advisory firm with the
+ * guard's own `insufficient-role` — so where the request reaches the use case, the administrator the guard admitted
+ * reads as refused, and nothing in the response can tell the two apart. Those named here are the firm-side routes
+ * whose request carries nothing validated before the use case; the others refuse the matrix's empty body or invented
+ * id first, and read as admitted like any route. **A firm's administrator is admitted to each** in
+ * `advisor-relationship.e2e-spec.ts` (task 116's two) and `advisor-workspace.e2e-spec.ts` (task 118's roster, board
+ * and workbook), which is where the guard's admission of them is proved.
+ */
+const REFUSED_TO_A_COMPANY = new Set([
+  'GET /advisor/clients',
+  'GET /advisor/staff',
+  'GET /advisor/roster',
+  'GET /advisor/board',
+  'GET /advisor/board/export',
+  // The monitor's (task 245): its roster and its officers' limits read nothing first. A monitor's members are admitted
+  // to each in `monitor-relationship.e2e-spec.ts`.
+  'GET /monitor/clients',
+  'GET /monitor/officers',
+  // The report requests (task 247): the list, and the withdrawal, whose path id is read by the use case only after it has
+  // found the organization a monitor. The ask and the change refuse the matrix's empty body first. A monitor's members
+  // are admitted to both in `monitor-report-requests.e2e-spec.ts`.
+  'GET /monitor/requests',
+  'POST /monitor/requests/:requestId/withdraw',
+  // The workspace (task 250): the board, the figures and their workbooks, none of which validates anything a company's
+  // empty request could fail first. A monitor's administrator and a limited officer are admitted to each in
+  // `monitor-portfolio.e2e-spec.ts`.
+  'GET /monitor/progress',
+  'GET /monitor/progress/export',
+  'GET /monitor/figures',
+  'GET /monitor/figures/export',
+]);
+
+/** Of those, the monitor's routes every member reaches; the rest are an administrator's. */
+const MONITOR_MEMBER_ROUTES = new Set([
+  'GET /monitor/clients',
+  'GET /monitor/requests',
+  'POST /monitor/requests/:requestId/withdraw',
+  'GET /monitor/progress',
+  'GET /monitor/progress/export',
+  'GET /monitor/figures',
+  'GET /monitor/figures/export',
+]);
+
+/**
+ * What `actor` should meet at `route`: the declaration's answer, but for a company's member the guard admits to a firm's
+ * or a monitor's read — the administrator alone at the firm's, every member at the monitor's roster (task 245).
+ */
+const expectedAt = (route: string, permission: Permission, actor: ActorName): string => {
+  const declared = expectedFor(permission, actor);
+  return declared === ADMITTED && REFUSED_TO_A_COMPANY.has(route) ? ProblemType.InsufficientRole : declared;
+};
 
 /**
  * The five ways the guard chain refuses on the tenant surface — the fourth since task 155, the fifth since task 195.
@@ -398,9 +452,20 @@ describe('the permission matrix reaches every route (task 28.2, actors.md §5)',
     });
   });
 
+  it('names only routes the surface holds, each a member\'s, as a company\'s refused reads', () => {
+    const surface = new Map(TENANT_ROUTES);
+    for (const route of REFUSED_TO_A_COMPANY) {
+      // A role's route, so the guard admits a company's member and the refusal is the use case's — the monitor's roster
+      // and report requests every member's (tasks 245, 247), each other one the administrator's alone.
+      expect(surface.get(route)).toBe(
+        MONITOR_MEMBER_ROUTES.has(route) ? ALL_MEMBERS : `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+      );
+    }
+  });
+
   describe.each(Object.values(ACTOR))('%s', (actor) => {
     it.each(TENANT_ROUTES)('%s', async (route, permission) => {
-      await expect(outcomeOf(route, actor)).resolves.toBe(expectedFor(permission, actor));
+      await expect(outcomeOf(route, actor)).resolves.toBe(expectedAt(route, permission, actor));
     });
   });
 });

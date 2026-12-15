@@ -4,7 +4,7 @@ import type { FactorSetPin } from '@api/modules/core/calculator/models/factor-se
 import type { AffectedReport } from '@api/modules/core/calculator/models/report-update.model';
 import { REPORT_STATUS } from '@api/modules/core/disclosure/models/report.model';
 import { TenantRepository } from '../tenant-repository';
-import { editAudience } from './edit-audience';
+import { editAudience, entitiesOfReports } from './edit-audience';
 
 /** The roles that hold edit access — who a report-update notice reaches (182/135). */
 /**
@@ -40,7 +40,7 @@ export class ReportUpdateAudienceRepository extends TenantRepository<never> impl
     return rows.map((row) => ({ reportId: row.id, entityName: row.entity_name, fiscalYear: row.fiscal_year }));
   }
 
-  editors(): Promise<readonly string[]> {
-    return editAudience(this.manager);
+  async editors(query: { readonly reportIds: readonly string[] }): Promise<readonly string[]> {
+    return editAudience(this.manager, { entityIds: await entitiesOfReports(this.manager, query.reportIds) });
   }
 }

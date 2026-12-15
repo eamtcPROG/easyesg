@@ -36,6 +36,17 @@ export const RESTORE_ANSWER = {
 
 export type RestoreAnswer = (typeof RESTORE_ANSWER)[keyof typeof RESTORE_ANSWER];
 
+/**
+ * The function's answer as one of its words, or a throw — a word outside the four is the function and this vocabulary
+ * disagreeing, which no caller can recover from. Both of the function's callers (the decline and the run's revert)
+ * read it here, so the two cannot narrow differently.
+ */
+export const restoreAnswerOf = (value: unknown): RestoreAnswer => {
+  const answer = Object.values(RESTORE_ANSWER).find((known) => known === value);
+  if (answer === undefined) throw new Error(`core.restore_report_migration answered ${String(value)}.`);
+  return answer;
+};
+
 /** What a restore records — the organization's decline, or the platform's revert of a whole run. */
 export const RESTORE_OUTCOME = {
   DECLINED: REPORT_MIGRATION_STATUS.DECLINED,

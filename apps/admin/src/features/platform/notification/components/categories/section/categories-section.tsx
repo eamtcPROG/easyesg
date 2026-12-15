@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import type { SearchChange } from '~/shared/search-change';
 import { notificationCategoriesQuery } from '../../../queries/notification-categories';
 import { readCategoriesOutcome } from '../../../tools/categories-read';
 import type { NotificationCategoriesSearch } from '../../../tools/notification-categories-search';
@@ -18,7 +19,7 @@ export function CategoriesSection({
   onSearchChange,
 }: {
   readonly search: NotificationCategoriesSearch;
-  readonly onSearchChange: (next: NotificationCategoriesSearch) => void;
+  readonly onSearchChange: SearchChange<NotificationCategoriesSearch>;
 }) {
   const query = useQuery(notificationCategoriesQuery());
 

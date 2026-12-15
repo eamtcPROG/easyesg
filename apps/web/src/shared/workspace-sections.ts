@@ -1,3 +1,4 @@
+import { ORGANIZATION_TYPE, type OrganizationType } from '@easyesg/contracts';
 import { ROUTES, type RoutePath } from '@/lib/routes';
 
 /**
@@ -48,7 +49,62 @@ export const WORKSPACE_SECTIONS = [
   { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
 ] as const;
 
-export type WorkspaceSectionKey = (typeof WORKSPACE_SECTIONS)[number]['key'];
+/**
+ * An advisory firm's tier (task 116.5; `architecture.md` §12.5.6's task-116 row (8)): its clients and their board, then
+ * the organization and its people. **A firm holds no reports**, so S-05's overview of periods, *Reports* and *Entities*
+ * are not offered — an address among them still answers from the api, which refuses a firm an entity or a period.
+ *
+ * *Clients* is the roster S-40 and *Client board* S-42 (task 118). **Both are administration**: each is the
+ * Administrator's alone (182/144; FR-193 AC-5, FR-200 AC-8), so a staff member sees them locked, as an editor sees
+ * *Organization* — and reaches a client through the switcher, within their scope. The address still answers from the
+ * api's refusal, which each screen draws as its permission state naming the Administrator.
+ */
+export const FIRM_SECTIONS = [
+  { key: 'clients', href: ROUTES.CLIENTS, administration: true },
+  { key: 'board', href: ROUTES.CLIENT_BOARD, administration: true },
+  { key: 'organization', href: ROUTES.ORGANIZATION, administration: true },
+  { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
+] as const;
+
+/**
+ * A monitoring organization's tier (task 245.3; `architecture.md` §12.5.6's task-245 row (9)): its clients, then the
+ * organization and its people. **It holds no reports either** (row (6)), so S-05's overview, *Reports* and *Entities*
+ * are not offered. *Clients* is S-44, and **not administration**: an officer reads the roster too, limited to the clients
+ * assigned to them (FR-216; row (12)) — only adding and ending are the Administrator's, which S-44 draws by itself.
+ * *Requests* is S-46 since task 247.2, after *Clients* (§12.5.6's task-247 row (4)), and not administration either: an
+ * officer asks within their assigned clients (row (d)). *Progress* is S-47 and *Figures* S-48 since task 250, after
+ * *Requests* (§12.5.6's task-250 row (1)), every member's as the requests are, an officer's cut by the api.
+ */
+export const MONITOR_SECTIONS = [
+  { key: 'clients', href: ROUTES.MONITOR_CLIENTS, administration: false },
+  { key: 'requests', href: ROUTES.MONITOR_REQUESTS, administration: false },
+  { key: 'progress', href: ROUTES.MONITOR_PROGRESS, administration: false },
+  { key: 'figures', href: ROUTES.MONITOR_FIGURES, administration: false },
+  { key: 'organization', href: ROUTES.ORGANIZATION, administration: true },
+  { key: 'users', href: ROUTES.ORGANIZATION_USERS, administration: true },
+] as const;
+
+/**
+ * A monitor's officer inside a client (task 248.2; `architecture.md` §12.5.6's task-248 row (f); FR-225): the reports
+ * the client names to the monitor and nothing else — S-06 lists them, the api cutting the list to the named ones, and
+ * S-07, S-09, S-11 and S-12 read them. *Home*, *Entities*, *Organization* and *Users & access* are not offered: none is
+ * a read the entry admits, and each address still answers from the api's refusal.
+ */
+export const MONITORED_CLIENT_SECTIONS = [{ key: 'reports', href: ROUTES.REPORTS, administration: false }] as const;
+
+export type WorkspaceSectionKey =
+  | (typeof WORKSPACE_SECTIONS)[number]['key']
+  | (typeof FIRM_SECTIONS)[number]['key']
+  | (typeof MONITOR_SECTIONS)[number]['key'];
+
+/** Each type's tier; an organization whose type is unknown — none resolved — draws a company's, as before task 116.5. */
+const SECTIONS_BY_TYPE: Readonly<
+  Record<OrganizationType, readonly { key: WorkspaceSectionKey; href: RoutePath; administration: boolean }[]>
+> = {
+  [ORGANIZATION_TYPE.DIRECT_SME]: WORKSPACE_SECTIONS,
+  [ORGANIZATION_TYPE.ADVISOR]: FIRM_SECTIONS,
+  [ORGANIZATION_TYPE.MONITOR]: MONITOR_SECTIONS,
+};
 
 /** A section as one reader's tier draws it: open, or locked because their role may not open it. */
 export interface WorkspaceSection {
@@ -59,16 +115,28 @@ export interface WorkspaceSection {
 
 /**
  * The sections as a reader draws them, given whether their membership administers the organization
- * (task 173). **Computed on the server, where the membership is read**, and handed to the three
+ * (task 173), and the organization's type — a company, an advisory firm (task 116.5) or a monitoring organization (task
+ * 245.3). **Computed on the server, where the
+ * membership is read**, and handed to the three
  * surfaces as data — the band, the compact drawer and the account rail — so none of them holds a
  * belief about a role. `mayAdminister` answers `false` for no membership at all, so a reader whose
  * organization is unresolved sees the administration sections locked: the safe direction.
  */
-export const workspaceSectionsFor = (administers: boolean): readonly WorkspaceSection[] =>
-  WORKSPACE_SECTIONS.map(({ key, href, administration }) => ({
+export const workspaceSectionsFor = (reader: {
+  /** Whether the membership administers the organization — `mayAdminister`'s answer. */
+  readonly administers: boolean;
+  /** The active membership's organization type, or null where none is resolved (tasks 116.5, 245.3). */
+  readonly organizationType: OrganizationType | null;
+  /** Whether the session reads the organization through a monitor — `readsThroughMonitor`'s answer (task 248.2). */
+  readonly throughMonitor: boolean;
+}): readonly WorkspaceSection[] =>
+  (reader.throughMonitor
+    ? MONITORED_CLIENT_SECTIONS
+    : SECTIONS_BY_TYPE[reader.organizationType ?? ORGANIZATION_TYPE.DIRECT_SME]
+  ).map(({ key, href, administration }) => ({
     key,
     href,
-    locked: administration && !administers,
+    locked: administration && !reader.administers,
   }));
 
 /** The address is the section's, or lies beneath it — by whole segments, so `/entitiesx` is not `/entities`. */

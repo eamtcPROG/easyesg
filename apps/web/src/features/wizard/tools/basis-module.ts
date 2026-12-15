@@ -1,4 +1,4 @@
-import type { NamedModule } from './module-names';
+import type { NamedModule } from '@/lib/module-names';
 
 /**
  * B1 — *Basis for preparation*: where a report's sites are listed (S-09 asks for them before a line, FR-33) and where

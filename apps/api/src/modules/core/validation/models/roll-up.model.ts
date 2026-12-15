@@ -42,3 +42,13 @@ export const completionStatus = (counts: Counts): CompletionStatus => {
   if (counts.resolved + counts.reasoned === 0) return COMPLETION_STATUS.NOT_STARTED;
   return counts.outstanding > 0 ? COMPLETION_STATUS.IN_PROGRESS : COMPLETION_STATUS.COMPLETE;
 };
+
+/**
+ * The report's completion as a whole percent (OQ-26 (8)): resolved and reasoned over all, **rounded down**, so a report is
+ * never shown at 100 % while anything is outstanding, and nothing counted at all is 0. Beside the counts it reads since
+ * task 249, when a monitor's progress row became its second reader after S-42's board (task 118.3).
+ */
+export const completionPercent = (counts: Counts): number => {
+  const total = counts.resolved + counts.reasoned + counts.outstanding;
+  return total === 0 ? 0 : Math.floor(((counts.resolved + counts.reasoned) * 100) / total);
+};

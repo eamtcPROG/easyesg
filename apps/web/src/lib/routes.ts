@@ -1,3 +1,4 @@
+import { refusalQuery, type ClientRefusal } from './client-refusal';
 import { PERIODS_FROM_PARAM, type PeriodsFrom } from './periods-from';
 
 /**
@@ -95,6 +96,24 @@ export const ROUTES = {
    *  It is a static sibling of `(wizard)`'s `[reportId]`, which resolves because a static segment
    *  wins over a dynamic one; verified against the build rather than assumed. */
   REPORT_NEW: '/reports/new',
+  /** S-40 — an advisory firm's client roster (task 118.1; UC-199, UC-200, UC-205): its *Clients* entry and its landing. */
+  CLIENTS: '/clients',
+  /** S-41 — an advisory firm asks a company for access (task 116.7; UC-198), beneath the roster it adds to. */
+  CLIENT_REQUEST: '/clients/request',
+  /** S-42 — the firm's consolidated client status board (task 118.3; UC-206, UC-207). Beneath `/clients`, its own
+   *  section: `currentSectionKey`'s longest match marks *Client board* rather than *Clients* there. */
+  CLIENT_BOARD: '/clients/board',
+  /** S-44 — a monitoring organization's clients (task 245.3; UC-219, UC-220): its *Clients* entry and its landing. Its
+   *  own address beside the firm's `/clients`, since the two rosters are different screens over different reads. */
+  MONITOR_CLIENTS: '/monitor/clients',
+  /** S-45 — a monitoring organization adds a client (task 245.3; UC-218), beneath the roster it adds to. */
+  MONITOR_CLIENT_ADD: '/monitor/clients/add',
+  /** S-46 — a monitoring organization's report requests (task 247.2; UC-225, UC-226): its *Requests* section. */
+  MONITOR_REQUESTS: '/monitor/requests',
+  /** S-47 — a monitoring organization's portfolio progress board (task 250.1; UC-228, UC-232): its *Progress* section. */
+  MONITOR_PROGRESS: '/monitor/progress',
+  /** S-48 — a monitoring organization's combined figures (task 250.2; UC-229, UC-232): its *Figures* section. */
+  MONITOR_FIGURES: '/monitor/figures',
 } as const;
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];
@@ -220,6 +239,13 @@ export const chooseOrganizationRoute = (returnTo?: string | null): string =>
   withQuery(ROUTES.CHOOSE_ORGANIZATION, returnTo ? `return=${encodeURIComponent(returnTo)}` : '');
 
 /**
+ * S-37 carrying why a firm's person or a monitor's officer was taken out of a client, and which (tasks 267, 248.2) — never a `?return=`, since the
+ * address asked for was the client's. `lib/client-refusal.ts` writes the query and reads it back.
+ */
+export const clientRefusalRoute = (refusal: ClientRefusal | null): string =>
+  withQuery(ROUTES.CHOOSE_ORGANIZATION, refusalQuery(refusal));
+
+/**
  * S-07's steps (task 35.1). **The module is in the path, not in a query or in React state** — UX-4
  * requires every addressable state to be addressable, and a wizard whose step lives in component
  * state cannot be bookmarked, deep-linked from a validation finding (UX-22) or restored on the
@@ -231,6 +257,16 @@ export const reportStepRoute = (input: {
   readonly reportId: string;
   readonly module: string;
 }): string => `/reports/${input.reportId}/${input.module}`;
+
+/**
+ * Where a link that opens a report leads (task 275.4; `architecture.md` §12.5.6's task-275 row (4)): the step the list it
+ * stands in names, so opening the report is one render — its own address only redirects there, after two reads. That
+ * address is still the answer where the list names no step, since it says what is wrong with a report that has none.
+ */
+export const reportOpeningRoute = (input: { readonly reportId: string; readonly module: string | null }): string =>
+  input.module === null
+    ? reportRoute(input.reportId)
+    : reportStepRoute({ reportId: input.reportId, module: input.module });
 
 /**
  * S-09, the carbon calculator (task 39.1) — B3's sub-flow, at its own address beside the steps. **The site shown is in

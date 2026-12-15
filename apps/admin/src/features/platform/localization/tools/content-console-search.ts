@@ -1,4 +1,4 @@
-import { CONTENT_KIND, type ContentKind } from '@easyesg/contracts';
+import { isContentKind, type ContentKind } from '@easyesg/contracts';
 
 /**
  * A-03's addressable state (task 67.5; UX-4): the item whose editor is open — `kind/key` — or a new one of a kind, and
@@ -19,9 +19,6 @@ export interface ContentConsoleSearch {
   readonly panel?: ContentPanel;
 }
 
-const isContentKind = (value: unknown): value is ContentKind =>
-  typeof value === 'string' && (Object.values(CONTENT_KIND) as readonly string[]).includes(value);
-
 /** An item reference out of the address, or null — `kind/key`, the key lower-case words and hyphens. */
 export const itemRefOf = (value: string | undefined): { readonly kind: ContentKind; readonly key: string } | null => {
   if (value === undefined) return null;
@@ -37,4 +34,17 @@ export const readContentConsoleSearch = (raw: Record<string, unknown>): ContentC
   ...(raw.panel === CONTENT_PANEL.PUBLISH ? { panel: CONTENT_PANEL.PUBLISH } : {}),
 });
 
+/** An item's identity as one string — its address in the URL, and its key wherever a list or a choice names it. */
 export const itemAddress = (item: { readonly kind: ContentKind; readonly key: string }): string => `${item.kind}/${item.key}`;
+
+/**
+ * Whether two references name the same item — its kind and its key both, since a topic and an article may share a key.
+ * Named fields rather than two adjacent references, the root `CLAUDE.md`'s rule for parameters of one type.
+ */
+export const sameItem = ({
+  item,
+  candidate,
+}: {
+  readonly item: { readonly kind: ContentKind; readonly key: string };
+  readonly candidate: { readonly kind: ContentKind; readonly key: string };
+}): boolean => itemAddress(item) === itemAddress(candidate);

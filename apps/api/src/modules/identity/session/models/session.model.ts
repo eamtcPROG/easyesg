@@ -134,3 +134,31 @@ export type SignInOutcome =
       readonly challenge: string;
       readonly expiresAt: Date;
     };
+
+/**
+ * What a refresh answers (AD-12; task 281) — the session rotated, as sign-in answers it, or, for a token another request
+ * spent inside the race grace, an access token for the same session and nothing that could be renewed again. The
+ * rotation keeps sign-in's own member, so a client that reads `kind` on every session answer reads one vocabulary.
+ */
+export const REFRESH_ANSWER = {
+  SIGNED_IN: SIGN_IN_OUTCOME.SIGNED_IN,
+  RENEWED_ELSEWHERE: 'renewed_elsewhere',
+} as const;
+
+export type RefreshAnswerKind = (typeof REFRESH_ANSWER)[keyof typeof REFRESH_ANSWER];
+
+/**
+ * An access token lent to the request that crossed another's renewal (§12.5.6's task-281 row (1)): the session's, signed
+ * afresh, with the account for the identity block — and **no refresh token**, so the renewal it crossed holds the only
+ * live one. A caller forwards with it and keeps nothing.
+ */
+export interface LentAccess {
+  readonly account: Account;
+  readonly sessionId: string;
+  readonly accessToken: string;
+  readonly accessTokenExpiresAt: Date;
+}
+
+export type RefreshAnswer =
+  | { readonly kind: typeof REFRESH_ANSWER.SIGNED_IN; readonly session: IssuedSession }
+  | { readonly kind: typeof REFRESH_ANSWER.RENEWED_ELSEWHERE; readonly access: LentAccess };

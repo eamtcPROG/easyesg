@@ -26,7 +26,8 @@ import { ConfigurationStore } from './configuration-store.service';
  * migration runs once.
  */
 
-const SEED_DIRECTORY = resolve(process.cwd(), '../../config/seed');
+/** `config/seed`, as `apps/api` sees it — exported for the download step that runs before this loader (task 234). */
+export const SEED_DIRECTORY = resolve(process.cwd(), '../../config/seed');
 
 /**
  * `<kind>.<scope>.json` — `factor-set.md.json` is kind `factor_set`, scope `md`.
@@ -170,7 +171,7 @@ export async function seedConfiguration(
       continue;
     }
 
-    const { revision } = await publisher.publish({ ...parsed, payload });
+    const { revision } = await publisher.publish({ ...parsed, payload, announcesChange: false });
     outcomes.push({ ...parsed, published: true, revision });
   }
 
@@ -257,6 +258,8 @@ async function applyWindow({
     payload: window.payload,
     validFrom: window.validFrom ?? null,
     validTo: window.validTo ?? null,
+    // The entrypoint keeps what follows the set in step itself once the loader is done (task 266).
+    announcesChange: false,
   });
   return { ...parsed, published: true, revision, window: label };
 }

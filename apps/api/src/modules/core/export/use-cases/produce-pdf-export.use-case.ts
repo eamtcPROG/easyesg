@@ -1,3 +1,4 @@
+import type { MeteringStream } from '@api/contracts/metering.port';
 import type { NotificationPort } from '@api/contracts/notification.port';
 import type { ObjectStorage } from '@api/contracts/object-storage.port';
 import type { PdfRenderer } from '@api/contracts/pdf-renderer.port';
@@ -28,6 +29,7 @@ export class ProducePdfExport {
     private readonly printer: PdfRenderer,
     private readonly storage: ObjectStorage,
     private readonly notifications: NotificationPort,
+    private readonly metering: MeteringStream,
     private readonly now: () => Date,
   ) {}
 
@@ -39,6 +41,7 @@ export class ProducePdfExport {
       store: this.store,
       storage: this.storage,
       notifications: this.notifications,
+      metering: this.metering,
       now: this.now,
       compose: async (requested, generatedAt) =>
         this.documents.render(

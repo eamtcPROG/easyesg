@@ -6,9 +6,10 @@ import {
   grantMembership,
   moveIntoSetup,
   passwordResetTokenFor,
+  unspentRefreshTokensOf,
   verificationTokenFor,
 } from './support/db';
-import { accountTrigger, signOut } from './support/session';
+import { SESSION_COOKIE, accountTrigger, signOut, withAgedAccessToken } from './support/session';
 
 /**
  * Task 22's stated deliverable, literally: **browser sign-in/out against the public API** —
@@ -428,6 +429,46 @@ test('a session ended elsewhere is sent to sign in, and back to the screen asked
   await page.goto('/account/credentials');
   await page.waitForURL('**/sign-in?**');
   expect(new URL(page.url()).searchParams.get('return')).toBe('/account/credentials');
+});
+
+/**
+ * **Two requests that cross a renewal are both answered** (task 281; `architecture.md` §12.5.6's task-281 row). A tab
+ * returned to after its fifteen minutes sends its page, its unread count and its socket ticket at once, each carrying the
+ * same spent-out access token. The page is renewed in the proxy and the rest in a Route Handler — separate bundles, so
+ * neither can wait for the other's exchange — and the one that came second was refused and its cookie cleared, which
+ * signed the member out of a live session.
+ *
+ * Sent without a browser, because only raw requests can be made to leave together and be asked what each was told to keep.
+ */
+test('a page and a background request that cross a renewal are both answered, and the session lives (task 281)', async ({
+  page,
+  baseURL,
+}) => {
+  const email = await aSignedInMember(page, 'crossing');
+  const held = (await page.context().cookies()).find((c) => c.name === SESSION_COOKIE)?.value ?? '';
+  const aged = withAgedAccessToken(held);
+  const send = async (path: string, sealed: string) => {
+    const response = await fetch(`${baseURL}${path}`, {
+      headers: { cookie: `${SESSION_COOKIE}=${sealed}` },
+      redirect: 'manual',
+    });
+    const told = response.headers.getSetCookie().find((c) => c.startsWith(`${SESSION_COOKIE}=`));
+    return { status: response.status, kept: told?.slice(`${SESSION_COOKIE}=`.length).split(';')[0] };
+  };
+
+  const together = await Promise.all([send('/account', aged), send('/api/v1/memberships', aged)]);
+  // And one a moment later, as a slower request of the same page would be.
+  const later = await send('/api/v1/memberships', aged);
+
+  expect([...together, later].map(({ status }) => status)).toEqual([200, 200, 200]);
+  // One of them renewed and says what to keep; the others say nothing — neither a cookie nor its clearing.
+  const kept = [...together, later].map((answer) => answer.kept).filter((value) => value !== undefined);
+  expect(kept).toHaveLength(1);
+  expect(kept[0]).not.toBe('');
+  expect(await unspentRefreshTokensOf({ email })).toBe(1);
+
+  // What the browser was told to keep is the live session: it renews again once its own token is due.
+  expect((await send('/api/v1/memberships', withAgedAccessToken(kept[0] ?? ''))).status).toBe(200);
 });
 
 /**

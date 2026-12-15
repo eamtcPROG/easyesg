@@ -12,6 +12,7 @@ import {
   publicationRequestOf,
   type LegalControllerFields,
 } from '../../../tools/legal-controller-fields';
+import { LEGAL_CONTROLLER_MESSAGES } from '../shared/legal-controller-messages';
 
 /** The api's cost bounds (`PublishLegalControllerRequestDto`), restated so a person meets them before saving. */
 const NAME_MAX = 300;
@@ -36,7 +37,7 @@ export function LegalControllerForm({
   readonly pending: boolean;
   readonly onSave: (request: PublishLegalControllerRequest) => void;
 }) {
-  const t = useTranslations('platform.legalController.form');
+  const t = useTranslations(`${LEGAL_CONTROLLER_MESSAGES}.form`);
   const titleId = useId();
   const effectId = useId();
   const { control, handleSubmit, reset, formState } = useForm<LegalControllerFields>({

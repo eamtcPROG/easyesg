@@ -1,0 +1,93 @@
+/* Values from `EasyESG Components.dc.html`'s *Segmented control* specimen (task 265): a strip on the page ground with
+   the card's hairline, 14 apart inside each segment at 13.5px, the chosen one raised on the card's surface at weight
+   600. The strip is a field's height, `--field-block-size`, so it stands level with a button or a field beside it.
+   Colour from tier 3 (UX-78); type sizes in px, as the package's other controls set them. */
+
+.track {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  border: 1px solid var(--segment-track-border);
+  border-radius: var(--radius-1);
+  background: var(--segment-track);
+}
+
+/* The segment is the label, so the whole segment is the hit target (NFR-75). It is a positioned box so its radio can
+   lie over it and its focus ring can stand above its neighbours. A transparent edge at rest keeps every segment the
+   chosen one's size, so choosing moves nothing. */
+.segment {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: calc(var(--field-block-size) - 2px);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-1);
+  color: var(--segment-text);
+  font: 400 13.5px/20px var(--font-text);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--motion-instant) var(--motion-ease),
+    color var(--motion-instant) var(--motion-ease);
+}
+
+.segment:hover:has(.radio:not(:checked)) {
+  background: var(--segment-surface-hover);
+  color: var(--segment-text-chosen);
+}
+
+.segment:has(.radio:checked) {
+  border-color: var(--segment-border-chosen);
+  background: var(--segment-surface-chosen);
+  box-shadow: var(--elevation-1);
+  color: var(--segment-text-chosen);
+  font-weight: 600;
+}
+
+/* Replaced, never removed — the field's ring, drawn on the segment, which is what a reader sees as the thing in focus,
+   and above its neighbours so they do not cover it. */
+.segment:has(.radio:focus-visible) {
+  z-index: 1;
+  outline: 2px solid var(--field-border-focus);
+  outline-offset: 2px;
+}
+
+/* A real radio, transparent over its segment: the platform keeps its keyboard and its announcement, and the segment is
+   what the eye reads. Never `display: none`, which would take it out of the tab order and the accessibility tree. */
+.radio {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+/* The words take the width they would have chosen, so the strip does not move when a segment is chosen: a copy at the
+   chosen weight, of no height and withheld from assistive technology by the empty alternative text after the slash. */
+.words {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.words::after {
+  content: attr(data-label) / '';
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+
+/* Forced colours replace every surface and shadow, which are all that tell the chosen segment from the rest — so the
+   edge is the system's highlight there, and the resting segments' edge their canvas. */
+@media (forced-colors: active) {
+  .segment {
+    border-color: Canvas;
+  }
+
+  .segment:has(.radio:checked) {
+    border-color: Highlight;
+  }
+}

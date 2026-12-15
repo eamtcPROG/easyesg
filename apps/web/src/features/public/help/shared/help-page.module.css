@@ -196,3 +196,26 @@
   align-items: center;
   gap: var(--space-5);
 }
+
+/* A fact a card states as a label and its value on one line — support's office hours (task 228), the value set as the
+   artboards set a time: monospaced, so the hours line up. Wraps beneath the label where the column is narrow. */
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.factValue {
+  margin: 0;
+  font: 400 12.5px/18px var(--font-mono);
+  color: var(--text-body);
+}
+
+/* A fact beneath a card's prose, ruled off from it as artboard 04 rules the office hours. */
+.fact.ruled {
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--border-default);
+}

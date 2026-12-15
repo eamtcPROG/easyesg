@@ -135,6 +135,70 @@ describe('the published content read (FR-61, FR-64; task 76)', () => {
     await http().get('/api/v1/content/plans').expect(400);
   });
 
+  it('serves an article’s place, its reading time and the day its revision was published (task 229)', async () => {
+    const energy = 'electricity-and-fuel';
+    const article = object<{
+      modules: string[];
+      taxonomyVersion: string | null;
+      fields: { key: string; label: string }[];
+      readingMinutes: number;
+      publishedAt: number | null;
+      sections: { disclosed: boolean; summary: string | null }[];
+      related: { key: string; module: string; readingMinutes: number }[];
+    }>(await http().get(`/api/v1/content/help/articles/${energy}?locale=en`).expect(200));
+
+    expect(article).toMatchObject({ modules: ['B3'], taxonomyVersion: '2026-05-01' });
+    // Each field labelled from the version's catalogue, in the language the article is served in.
+    expect(article.fields).toEqual([
+      { key: 'GrossScope1GreenhouseGasEmissions', label: 'Gross Scope 1 greenhouse gas emissions' },
+      {
+        key: 'GrossLocationBasedScope2GreenhouseGasEmissions',
+        label: 'Gross location-based Scope 2 greenhouse gas emissions',
+      },
+    ]);
+    expect(article.readingMinutes).toBeGreaterThanOrEqual(1);
+    expect(article.sections.filter((section) => section.disclosed).every((section) => section.summary !== null)).toBe(true);
+    expect(article.sections.filter((section) => !section.disclosed).every((section) => section.summary === null)).toBe(true);
+    expect(article.related).toEqual([
+      {
+        key: 'exporting-pdf-and-excel',
+        locale: 'en',
+        title: 'Exporting to PDF and Excel',
+        module: 'Export',
+        readingMinutes: expect.any(Number) as number,
+      },
+    ]);
+
+    // The day is the revision in force's own publication — the store's column, not the read's clock — in whole
+    // milliseconds, the column's microseconds cut as a JavaScript `Date` cuts them (never rounded).
+    const [published] = await application.query<{ at: string }[]>(
+      `SELECT floor(extract(epoch FROM v.published_at) * 1000)::bigint::text AS at
+         FROM config.entry_schedule s JOIN config.entry_version v ON v.id = s.version_id
+        WHERE s.kind = $1 AND s.scope = $2`,
+      [CONTENT_KIND.HELP_ARTICLE, energy],
+    );
+    expect(article.publishedAt).toBe(Number(published.at));
+
+    const library = objects<{ key: string; modules: string[]; readingMinutes: number; publishedAt: number | null }>(
+      await http().get('/api/v1/content/help/articles?locale=ru').expect(200),
+    );
+    expect(library.find((entry) => entry.key === energy)).toMatchObject({
+      modules: ['B3'],
+      readingMinutes: article.readingMinutes,
+      publishedAt: article.publishedAt,
+    });
+  });
+
+  it('refuses to publish an article naming a field its taxonomy version does not label (task 229)', async () => {
+    await expect(
+      app.get(ConfigurationPublisher).publish({
+        kind: CONTENT_KIND.HELP_ARTICLE,
+        scope: 'e2e-refused',
+        payload: { ...SEEDED_ARTICLE, taxonomyVersion: '2026-05-01', fields: ['NotAnElementOfThisVersion'] },
+      }),
+    ).rejects.toThrow(ConfigurationPayloadRefusedError);
+  });
+
   it('refuses to publish an item the read would leave out — no Romanian, the source', async () => {
     const { ro: _ro, ...translations } = SEEDED_ARTICLE.locales;
     await expect(

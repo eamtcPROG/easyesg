@@ -4,22 +4,26 @@ import { DISCLOSURE_ORIGIN, type DisclosureField } from '@easyesg/contracts';
 import { Button, BUTTON_VARIANT, TextLink } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { onDemandPart } from '@/client/on-demand/on-demand-part';
 import { useAutosaveSelector } from '@/features/wizard/components/providers/autosave-context';
 import { useStepFigures } from '@/features/wizard/components/providers/step-figures-context';
 import { StepLink } from '@/features/wizard/components/shared/step-link';
 import { CONNECTION } from '@/features/wizard/tools/autosave-state';
 import { formatFigure } from '@/lib/figure-format';
 import { reportCalculatorRoute } from '@/lib/routes';
+import { FormOnDemand } from '@/shared/form-on-demand';
+import { FIGURE_FORM, type FigureForm } from '../../tools/figure-form';
 import { FIGURE_UNIT } from '../../tools/figure-unit';
 import { explainFigureAction, overrideFigureAction, restoreFigureAction } from '../../actions/actions';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
-import { FigureOverrideForm } from '../shared/figure-override-form';
 import { REFUSAL_ABOUT } from '../../tools/refusal-about';
 import { RequestRefusal } from '../shared/request-refusal';
 import { useCalculatorWords } from '../shared/use-calculator-words';
 import styles from '../styles/calculator.module.css';
-import { FigureExplainForm } from './figure-explain-form';
 import { useFigureAction } from './use-figure-action';
+
+/** The two forms, fetched when one is first opened (task 276.1). */
+const figureForms = onDemandPart(() => import('./figure-forms'));
 
 /**
  * A B3 scope a calculator run wrote, on S-07 (task 39.3; UC-34, FR-36, UX-43; the artboard's 8.1 *after* and 8.5):
@@ -32,6 +36,10 @@ import { useFigureAction } from './use-figure-action';
  *
  * **Direct requests, and they need a connection** (§12.5.6's task-39 row (2)): offline, the acts are withheld with the
  * reason said. Which form is open is one value nothing else moves with — one `useState`.
+ *
+ * **The forms are fetched when one is opened** (task 276.1; §12.5.6's task-276 row (1)), so no step loads the form
+ * library for a press it may never get; the acts need a connection already. Where they cannot be fetched the control
+ * says so, with the way back to the acts beneath.
  */
 export function CalculatedFigure({ field, readOnly }: { readonly field: DisclosureField; readonly readOnly: boolean }) {
   const t = useTranslations(`${CALCULATOR_MESSAGES}.figure`);
@@ -58,6 +66,7 @@ export function CalculatedFigure({ field, readOnly }: { readonly field: Disclosu
   // Selected (task 244): the figure re-renders when the connection changes, not on every commit on the step.
   const offline = useAutosaveSelector((state) => state.connection === CONNECTION.OFFLINE);
   const target = { reportId, elementKey: field.elementKey };
+  const close = () => setOpen(null);
 
   return (
     <div className={styles.calculated}>
@@ -93,27 +102,36 @@ export function CalculatedFigure({ field, readOnly }: { readonly field: Disclosu
         <StepLink href={reportCalculatorRoute({ reportId })}>{t('how')}</StepLink>
       </TextLink>
 
-      {readOnly ? null : open === FIGURE_FORM.OVERRIDE ? (
-        <FigureOverrideForm
-          initial={overridden ? { tonnes: field.valueNumeric ?? '', reason: field.explanation ?? '' } : null}
-          pending={pending}
-          cancelLabel={overridden ? t('cancel') : tOverride('keep')}
-          onSubmit={(override) =>
-            run(
-              () =>
-                overrideFigureAction({ ...target, valueNumeric: override.tonnesCo2e, explanation: override.explanation }),
-              () => setOpen(null),
-            )
+      {readOnly ? null : open !== null ? (
+        <FormOnDemand
+          part={figureForms}
+          whereUnavailable={
+            <Button type="button" variant={BUTTON_VARIANT.SECONDARY} onClick={close}>
+              {t('cancel')}
+            </Button>
           }
-          onCancel={() => setOpen(null)}
-        />
-      ) : open === FIGURE_FORM.EXPLAIN ? (
-        <FigureExplainForm
-          initial={field.explanation}
-          pending={pending}
-          onSubmit={(explanation) => run(() => explainFigureAction({ ...target, explanation }), () => setOpen(null))}
-          onCancel={() => setOpen(null)}
-        />
+        >
+          {({ FigureForms }) => (
+            <FigureForms
+              open={open}
+              field={field}
+              pending={pending}
+              onOverride={(override) =>
+                run(
+                  () =>
+                    overrideFigureAction({
+                      ...target,
+                      valueNumeric: override.tonnesCo2e,
+                      explanation: override.explanation,
+                    }),
+                  close,
+                )
+              }
+              onExplain={(explanation) => run(() => explainFigureAction({ ...target, explanation }), close)}
+              onCancel={close}
+            />
+          )}
+        </FormOnDemand>
       ) : (
         <div className={styles.lineActions}>
           {overridden ? (
@@ -141,8 +159,3 @@ export function CalculatedFigure({ field, readOnly }: { readonly field: Disclosu
     </div>
   );
 }
-
-/** Which of UC-34's forms is open in the control. */
-const FIGURE_FORM = { OVERRIDE: 'override', EXPLAIN: 'explain' } as const;
-
-type FigureForm = (typeof FIGURE_FORM)[keyof typeof FIGURE_FORM];

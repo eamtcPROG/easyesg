@@ -1,5 +1,5 @@
+import { FakeEntitlement } from '@api/testing/fake-entitlement';
 import type { AccessStore } from '../interfaces/access-store.interface';
-import { FakeSeatAllowance } from '../testing/seat-allowance.fake';
 import { ReadSeatConsumption } from './read-seat-consumption.use-case';
 
 const ORGANIZATION = '01920000-0000-7000-8000-0000000000b1';
@@ -10,27 +10,22 @@ const storeHolding = (held: number): AccessStore => ({
   countSeatsHeld: () => Promise.resolve(held),
 });
 
-describe('ReadSeatConsumption (task 142)', () => {
-  it('answers the ceiling and the seats held against it', async () => {
-    const seats = new FakeSeatAllowance(10);
+describe('ReadSeatConsumption (tasks 142, 54.2)', () => {
+  it('answers the plan ceiling and the seats held against it', async () => {
+    const entitlement = new FakeEntitlement(10);
 
     await expect(
-      new ReadSeatConsumption(storeHolding(4), seats).execute({ organizationId: ORGANIZATION }),
+      new ReadSeatConsumption(storeHolding(4), entitlement).execute({ organizationId: ORGANIZATION }),
     ).resolves.toEqual({ allowance: 10, used: 4 });
 
-    // The configured source ignores it; task 54.2's is keyed by it. A missing id would pass today.
-    expect(seats.asked).toEqual([{ organizationId: ORGANIZATION }]);
+    // Asked with the count, as the gates ask: the ceiling drawn is the one an invitation would meet.
+    expect(entitlement.asked).toEqual([{ organizationId: ORGANIZATION, key: 'org.seats.max', held: 4 }]);
   });
 
-  /**
-   * **A read does not fail closed; the gates do.** The list beside the region is still true, and
-   * S-16 has a state for a count it cannot show — so an unreadable ceiling is answered, not refused.
-   */
-  it('answers an unreadable ceiling as null and still counts', async () => {
+  /** The null implementation's answer with billing off: no ceiling, and the count is the whole answer. */
+  it('answers no allowance where the plan sets no ceiling, and still counts', async () => {
     await expect(
-      new ReadSeatConsumption(storeHolding(4), new FakeSeatAllowance(null)).execute({
-        organizationId: ORGANIZATION,
-      }),
-    ).resolves.toEqual({ allowance: null, used: 4 });
+      new ReadSeatConsumption(storeHolding(4), new FakeEntitlement(null)).execute({ organizationId: ORGANIZATION }),
+    ).resolves.toEqual({ used: 4 });
   });
 });

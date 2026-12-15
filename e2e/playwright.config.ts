@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
-import { STACK_API_BASE, STACK_EXPANSION_API_BASE, STACK_ORIGIN, STACK_PORT } from './stack';
+import { PASS, RUNS_ALONE, RUNS_TOGETHER, assertListComplete, pass } from './runs-alone';
+import { STACK_API_BASE, STACK_EXPANSION_API_BASE, STACK_ORIGIN, STACK_PORT, WEB_SESSION_SECRET } from './stack';
 
 /**
  * Browser e2e for `apps/web` (task 20 — the first one). Runs against the SAME stack the api
@@ -95,6 +96,8 @@ const apiEnv = {
   SECRET_ENCRYPTION_KEY: process.env.SECRET_ENCRYPTION_KEY ?? 'devonly-secret-encryption-key',
   // Task 52.2.2 — FR-169's one-click unsubscribe is checked here, and S-38's journey signs its link under it.
   UNSUBSCRIBE_SIGNING_KEY: process.env.UNSUBSCRIBE_SIGNING_KEY ?? 'devonly-unsubscribe-signing-key-for-local-runs',
+  // Task 237 — support's links to a request's files, which the api refuses to start without.
+  ATTACHMENT_SIGNING_KEY: process.env.ATTACHMENT_SIGNING_KEY ?? 'devonly-attachment-signing-key-for-local-runs',
   ADMIN_ORIGIN: STACK_ORIGIN.CONSOLE,
   BILLING_ENABLED: process.env.BILLING_ENABLED ?? 'true',
 };
@@ -105,7 +108,7 @@ const webEnv = {
   BILLING_ENABLED: process.env.BILLING_ENABLED ?? 'true',
   // Synthetic and e2e-only — but load-bearing since task 22: it seals the session cookie the
   // sign-in journey sets and the pass-through unseals (OQ-33).
-  SESSION_SECRET: 'e2e-only-0000000000000000000000000000000000',
+  SESSION_SECRET: WEB_SESSION_SECRET,
   /**
    * **`0.0.0.0`, matching `apps/web/Dockerfile` — and never `127.0.0.1`, which breaks the app.**
    *
@@ -124,6 +127,12 @@ const webEnv = {
   HOSTNAME: '0.0.0.0',
 };
 
+assertListComplete();
+const currentPass = pass();
+/** What the pass leaves out: the alone set in the together pass, everything else in the alone pass, nothing with none. */
+const outOfPass: RegExp[] =
+  currentPass === PASS.TOGETHER ? [RUNS_ALONE] : currentPass === PASS.ALONE ? [RUNS_TOGETHER] : [];
+
 export default defineConfig({
   // `.` rather than `./web` since task 23: the suite covers both browser apps, and each
   // project below scopes itself to its directory.
@@ -131,19 +140,36 @@ export default defineConfig({
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  // One worker: the journey spec registers and then re-registers the same address to see the
-  // 409 — ordering is part of the test.
-  workers: 1,
-  reporter: process.env.CI ? 'line' : [['line'], ['html', { open: 'never' }]],
+  // **Two workers in the together pass, one otherwise** (task 268; `runs-alone.ts`). A file's tests stay in one worker
+  // in order — `fullyParallel` is off — so the journey that registers and then re-registers the same address to see the
+  // 409 keeps its order at two; what one worker was protecting, unsaid, was every spec from another's global state, and
+  // that is now the alone pass's. A direct `playwright test` sets no pass and runs everything at one, as before.
+  workers: currentPass === PASS.TOGETHER ? 2 : 1,
+  // **A folder per pass** (task 268): each pass is its own `playwright test`, which empties its output folder on start, so
+  // one shared folder kept only the alone pass's traces and a together-pass failure lost its own. CI uploads
+  // `test-results/` whole, both folders with it.
+  outputDir: `../test-results/${currentPass ?? 'all'}`,
+  reporter: process.env.CI
+    ? 'line'
+    : [['line'], ['html', { open: 'never', outputFolder: `../playwright-report/${currentPass ?? 'all'}` }]],
   use: {
     ...devices['Desktop Chrome'],
     locale: 'ro',
+    // **A failed test keeps a screenshot in CI** (9 Dec 2026): the workflow uploads `test-results/`, and until now
+    // nothing wrote to it but the error context, so a failure only CI could see left no record of what the page showed.
+    // **Not a trace**: tracing injects its DOM-snapshot script into every frame, and the preview's sandboxed frame
+    // blocks it with a console error the suite fails on — the very error `preview.spec.ts` exists to catch, so it
+    // cannot be allowed (measured: three preview tests red under `--trace retain-on-failure`, green without).
+    screenshot: process.env.CI ? 'only-on-failure' : 'off',
+    // **And its trace without DOM snapshots** — the actions with Playwright's own log of each (where a click landed),
+    // the console and a filmstrip of the screen, none of which reaches into a frame, so the preview stays green.
+    trace: process.env.CI ? { mode: 'retain-on-failure', snapshots: false, screenshots: true, sources: false } : 'off',
   },
   projects: [
     {
       name: 'identity',
       testMatch: /web\/.*\.spec\.ts/,
-      testIgnore: /expansion/,
+      testIgnore: [/expansion/, ...outOfPass],
       use: { baseURL: STACK_ORIGIN.WEB },
     },
     {
@@ -155,11 +181,13 @@ export default defineConfig({
       // claim and cannot fail on the thing it names. `identity`'s `testIgnore: /expansion/`
       // already keeps these files out of it, so the two sets stay disjoint by construction.
       testMatch: /web\/.*expansion.*\.spec\.ts/,
+      testIgnore: outOfPass,
       use: { baseURL: STACK_ORIGIN.EXPANSION },
     },
     {
       name: 'admin',
       testMatch: /admin\/.*\.spec\.ts/,
+      testIgnore: outOfPass,
       use: { baseURL: STACK_ORIGIN.CONSOLE },
     },
   ],

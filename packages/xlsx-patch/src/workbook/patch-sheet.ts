@@ -41,7 +41,7 @@ export function patchSheet(command: { readonly sheet: string; readonly xml: stri
   const dataEnd = xml.indexOf('</sheetData>', dataStart);
 
   const merges = startTags(xml, 'mergeCell')
-    .map(({ tag }) => parseRange(attributeOf(tag, 'ref') ?? ''))
+    .map(({ tag }) => parseRange(attributeOf({ tag, name: 'ref' }) ?? ''))
     .filter((range): range is CellRange => range !== null);
   for (const { cell } of writes) {
     const merge = merges.find((range) => rangeContains(range, cell));
@@ -59,7 +59,7 @@ export function patchSheet(command: { readonly sheet: string; readonly xml: stri
   cellStart.lastIndex = dataStart;
   for (let match = cellStart.exec(xml); match !== null && match.index < dataEnd; match = cellStart.exec(xml)) {
     const startTag = match[0];
-    const reference = attributeOf(startTag, 'r');
+    const reference = attributeOf({ tag: startTag, name: 'r' });
     if (reference === null) continue;
     const write = wanted.get(reference);
     if (write === undefined) continue;

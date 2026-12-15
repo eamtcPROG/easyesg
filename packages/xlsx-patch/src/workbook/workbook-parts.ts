@@ -32,7 +32,7 @@ const refuse = (message: string): never => {
  */
 export function locateWorkbookParts(read: (part: string) => string | null): WorkbookParts {
   const rootRelationships = read(ROOT_RELATIONSHIPS) ?? refuse('the package has no root relationships');
-  const workbook = targetOf(rootRelationships, RELATIONSHIP_TYPE.OFFICE_DOCUMENT, '') ?? refuse('no office document');
+  const workbook = targetOf({ relationshipsXml: rootRelationships, type: RELATIONSHIP_TYPE.OFFICE_DOCUMENT, base: '' }) ?? refuse('no office document');
   const relationships = relationshipsPartOf(workbook);
 
   const workbookXml = read(workbook) ?? refuse(`the workbook part ${workbook} is missing`);
@@ -45,14 +45,14 @@ export function locateWorkbookParts(read: (part: string) => string | null): Work
 
   const worksheetTargets = new Map(
     startTags(relationshipsXml, 'Relationship')
-      .filter(({ tag }) => attributeOf(tag, 'Type') === RELATIONSHIP_TYPE.WORKSHEET)
-      .map(({ tag }) => [attributeOf(tag, 'Id') ?? '', resolveTarget(posix.dirname(workbook), attributeOf(tag, 'Target') ?? '')]),
+      .filter(({ tag }) => attributeOf({ tag, name: 'Type' }) === RELATIONSHIP_TYPE.WORKSHEET)
+      .map(({ tag }) => [attributeOf({ tag, name: 'Id' }) ?? '', resolveTarget({ base: posix.dirname(workbook), target: attributeOf({ tag, name: 'Target' }) ?? '' })]),
   );
 
   const sheets = new Map<string, string>();
   for (const { tag } of startTags(workbookXml, 'sheet')) {
-    const name = attributeOf(tag, 'name') ?? refuse('a sheet has no name');
-    const part = worksheetTargets.get(attributeOf(tag, `${prefix}:id`) ?? '');
+    const name = attributeOf({ tag, name: 'name' }) ?? refuse('a sheet has no name');
+    const part = worksheetTargets.get(attributeOf({ tag, name: `${prefix}:id` }) ?? '');
     if (part !== undefined) sheets.set(name, part);
   }
   return { workbook, relationships, sheets };
@@ -64,13 +64,15 @@ export function relationshipsPartOf(part: string): string {
 }
 
 /** The target of the first relationship of a type, resolved against the source part's directory. */
-export function targetOf(relationshipsXml: string, type: string, base: string): string | null {
-  const tag = startTags(relationshipsXml, 'Relationship').find(({ tag: candidate }) => attributeOf(candidate, 'Type') === type)?.tag;
-  const target = tag === undefined ? null : attributeOf(tag, 'Target');
-  return target === null ? null : resolveTarget(base, target);
+export function targetOf(input: { readonly relationshipsXml: string; readonly type: string; readonly base: string }): string | null {
+  const { relationshipsXml, type, base } = input;
+  const tag = startTags(relationshipsXml, 'Relationship').find(({ tag: candidate }) => attributeOf({ tag: candidate, name: 'Type' }) === type)?.tag;
+  const target = tag === undefined ? null : attributeOf({ tag, name: 'Target' });
+  return target === null ? null : resolveTarget({ base, target });
 }
 
 /** A relationship target as a part name: relative to the source's directory, or rooted where it starts with `/`. */
-export function resolveTarget(base: string, target: string): string {
+export function resolveTarget(input: { readonly base: string; readonly target: string }): string {
+  const { base, target } = input;
   return target.startsWith('/') ? posix.normalize(target).slice(1) : posix.normalize(posix.join(base, target));
 }

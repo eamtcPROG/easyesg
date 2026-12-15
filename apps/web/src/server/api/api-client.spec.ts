@@ -26,10 +26,14 @@ const redirectToSignIn = vi.hoisted(() =>
   vi.fn(() => Promise.reject(new Error('NEXT_REDIRECT sign-in'))),
 );
 vi.mock('../session/sign-in-redirect', () => ({ redirectToSignIn }));
+const redirectToClientRefusal = vi.hoisted(() =>
+  vi.fn<(refusal: unknown) => Promise<never>>(() => Promise.reject(new Error('NEXT_REDIRECT choose-organization'))),
+);
+vi.mock('../session/client-refusal-redirect', () => ({ redirectToClientRefusal }));
 
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { REFRESH_COOKIE } from '@/lib/session-cookie';
-import { api, observingApi } from './api-client';
+import { api, detachedApi, observingApi, switchingApi } from './api-client';
 import { sealSession, type SessionPayload } from '../session/session-codec';
 
 const fetchMock = vi.fn();
@@ -52,6 +56,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   fetchMock.mockReset();
   redirectToSignIn.mockClear();
+  redirectToClientRefusal.mockClear();
 });
 
 const lastCall = () => {
@@ -98,6 +103,29 @@ describe('the api client (§6.8 wire conventions, in one place)', () => {
       'http://api.test/api/v1/things?filters=status,active&order=name,asc&page=2',
     );
     expect(lastCall().init.method).toBe('GET');
+  });
+
+  it('unwraps a write answered by a list, sending the body by POST with no list grammar (task 247)', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ htmlcode: 201, objects: [{ id: 'a' }, { id: 'b' }], total: 2, totalpages: 1, messages: [] }),
+    );
+
+    const outcome = await api.postList<{ ids: string[] }, { id: string }>('/things', { ids: ['x', 'y'] });
+
+    expect(outcome).toEqual({
+      status: API_OUTCOME.Ok,
+      value: { items: [{ id: 'a' }, { id: 'b' }], total: 2, totalpages: 1 },
+      messages: [],
+    });
+    expect(lastCall().url).toBe('http://api.test/api/v1/things');
+    expect(lastCall().init.method).toBe('POST');
+    expect(lastCall().init.body).toBe(JSON.stringify({ ids: ['x', 'y'] }));
+  });
+
+  it('reads a write answered by a single object as unusable where a list was expected', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ htmlcode: 201, object: { id: 'a' }, messages: [] }));
+
+    expect(await api.postList('/things', {})).toEqual({ status: API_OUTCOME.Unreachable });
   });
 
   it('assembles ambient context at the seam: Accept-Language on every call', async () => {
@@ -285,6 +313,27 @@ describe('what reaches the log when a call fails (NFR-30)', () => {
     expect(logged).toHaveLength(1);
     expect(logged[0]?.[1]).toEqual({ method: 'POST', path: '/auth/register', reason: 'TimeoutError' });
   });
+
+  /** Task 274: the one read on every page request's path, cut off at its caller's limit rather than at ten seconds. */
+  it('gives a detached read the limit its caller set, the wait for a body included', async () => {
+    // A server that answers the headers and never the body: the limit must outlive the first byte.
+    fetchMock.mockImplementation((_url: string, { signal }: RequestInit) =>
+      Promise.resolve(
+        new Response(
+          new ReadableStream({
+            start: (body) => signal?.addEventListener('abort', () => body.error(signal.reason)),
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+      ),
+    );
+
+    await expect(detachedApi.get('/locales', { timeoutMs: 20 })).resolves.toEqual({
+      status: API_OUTCOME.Unreachable,
+    });
+    expect(logged[0]?.[1]).toMatchObject({ path: '/locales' });
+    // Bounded here, or the general ten seconds would end the request inside the suite's own limit and prove nothing.
+  }, 2_000);
 
   it('names a network failure by its own class', async () => {
     fetchMock.mockRejectedValue(new TypeError('fetch failed'));
@@ -511,5 +560,101 @@ describe('a request the api refuses because the session has ended (task 161)', (
     expect(list.status).toBe(API_OUTCOME.Problem);
     expect(lastCall().init.headers).toMatchObject({ authorization: 'Bearer revoked-elsewhere' });
     expect(redirectToSignIn).not.toHaveBeenCalled();
+  });
+});
+
+describe('a request the api refuses because the session may no longer enter its client (task 267)', () => {
+  const SECRET = 'spec-secret-0000000000000000000000000000';
+
+  const holdSession = () =>
+    cookieJar.set(
+      REFRESH_COOKIE,
+      sealSession(
+        {
+          accessToken: 'inside-a-client',
+          accessTokenExpiresAt: Date.now() + 10 * 60 * 1000,
+          refreshToken: 'refresh-token-1',
+          refreshTokenExpiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000,
+          remembered: false,
+          account: { id: 'a', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active' },
+        },
+        SECRET,
+      ),
+    );
+
+  const refuse = (extensions: Record<string, unknown>, type = 'https://easyesg.md/problems/advisor-access-refused') =>
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        jsonResponse(
+          { type, status: 403, title: 't', ...extensions },
+          { status: 403, contentType: 'application/problem+json' },
+        ),
+      ),
+    );
+
+  it.each([
+    ['a read', () => api.get('/reports')],
+    ['a list read', () => api.getList('/reports')],
+    ['a write', () => api.patch('/reports/r-1', {})],
+    ["§4.3's branch", () => observingApi.getList('/memberships')],
+  ])('sends %s to S-37 with the standing and the client’s name', async (_label, call) => {
+    holdSession();
+    refuse({ standing: 'revoked', organizationName: 'Brutăria Lina' });
+
+    await expect(call()).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirectToClientRefusal).toHaveBeenCalledExactlyOnceWith({
+      via: 'advisor',
+      standing: 'revoked',
+      clientName: 'Brutăria Lina',
+    });
+  });
+
+  // Task 248.2: a monitor's officer taken out of a client lands on S-37 the same way, told it was a monitor's read.
+  it('sends a monitor’s refused read to S-37 as a monitor’s', async () => {
+    holdSession();
+    refuse(
+      { standing: 'no_report_named', organizationName: 'Grădina Sudului SRL' },
+      'https://easyesg.md/problems/monitoring-access-refused',
+    );
+
+    await expect(api.get('/reports')).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirectToClientRefusal).toHaveBeenCalledExactlyOnceWith({
+      via: 'monitor',
+      standing: 'no_report_named',
+      clientName: 'Grădina Sudului SRL',
+    });
+  });
+
+  it('still goes to S-37 where the standing cannot be read, with no reason rather than a wrong one', async () => {
+    holdSession();
+    refuse({ standing: 'withdrawn-by-a-later-release' });
+
+    await expect(api.get('/reports')).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirectToClientRefusal).toHaveBeenCalledExactlyOnceWith(null);
+  });
+
+  it('hands the switch its own refusal, which moved nothing', async () => {
+    holdSession();
+    refuse({ standing: 'outside_staff_scope', organizationName: 'Brutăria Lina' });
+
+    const outcome = await switchingApi.put('/session/organization', { organizationId: 'client-1' });
+
+    expect(outcome.status).toBe(API_OUTCOME.Problem);
+    expect(redirectToClientRefusal).not.toHaveBeenCalled();
+  });
+
+  it('still sends the switch to sign in when the session has ended', async () => {
+    holdSession();
+    fetchMock.mockImplementation(() =>
+      Promise.resolve(
+        jsonResponse(
+          { type: 'https://easyesg.md/problems/session-expired', status: 401, title: 't' },
+          { status: 401, contentType: 'application/problem+json' },
+        ),
+      ),
+    );
+
+    await expect(switchingApi.put('/session/organization', {})).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirectToSignIn).toHaveBeenCalledOnce();
   });
 });

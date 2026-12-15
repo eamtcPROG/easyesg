@@ -1,0 +1,43 @@
+{
+  "title": "Factori și reguli",
+  "lede": "Factorii de emisie, pragurile care decid ce secțiuni se aplică și regulile de verificare sunt configurare: se publică de aici, fără o versiune nouă a platformei. Fiecare se publică pentru perioada citită și față de revizia citită.",
+  "loading": "Se încarcă factorii și regulile",
+  "forbidden": {
+    "title": "Rolurile dumneavoastră nu includ factorii și regulile",
+    "body": "Factorii, pragurile și regulile de verificare le publică un operator cu rolul de operațiuni. Cereți unui administrator al conturilor să vă atribuie rolul, dacă aveți nevoie de el."
+  },
+  "unavailable": {
+    "title": "Nu am putut citi factorii și regulile",
+    "body": "Serviciul nu a răspuns, deci nu știm ce este în vigoare. Încercați din nou peste câteva momente.",
+    "action": "Încercați din nou"
+  },
+  "families": {
+    "factor_set": {
+      "title": "Factori de emisie",
+      "consequence": "Calculele făcute deja păstrează factorii după care au fost făcute, așa că niciun raport depus nu se schimbă. Organizațiile cu un raport deschis calculat după setul înlocuit sunt anunțate să recalculeze."
+    },
+    "applicability": {
+      "title": "Praguri de aplicabilitate",
+      "consequence": "Un prag schimbat se aplică la următoarea citire a fiecărui raport deschis. Organizațiile ale căror rapoarte deschise cer de acum alte secțiuni sunt anunțate."
+    },
+    "validation_rules": {
+      "title": "Reguli de verificare",
+      "consequence": "Regulile se aplică la următoarea verificare a fiecărui raport. O perioadă blocată păstrează regulile după care a fost blocată. O regulă al cărei mesaj nu e scris în toate limbile este refuzată."
+    }
+  },
+  "slot": {
+    "label": "{scope}, revizia {revision}",
+    "undated": "În vigoare fără limită de timp.",
+    "window": "Pentru perioadele de la {from} până la {to}.",
+    "always": "început",
+    "open": "în continuare",
+    "faults": {
+      "unparsable": "Textul nu este un JSON valid, așa că nu poate fi publicat. Corectați acoladele, ghilimelele sau virgulele.",
+      "not-an-object": "Conținutul trebuie să fie un obiect JSON, între acolade, așa că nu poate fi publicat. Reveniți la forma citită și schimbați doar valorile."
+    },
+    "publish": "Publicați",
+    "problemTitle": "Nu a fost publicat",
+    "problemBody": "Platforma a refuzat publicarea. Reîncărcați consola și încercați din nou.",
+    "summaryTitle": "Textul nu poate fi publicat așa cum este"
+  }
+}

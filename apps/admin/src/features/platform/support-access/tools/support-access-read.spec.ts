@@ -5,12 +5,14 @@ import {
   type SupportAccessLogEntry,
 } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
-import { grantReadFailureOf, inProgressOf, logIsMoving, readLogOutcome } from './support-access-read';
+import { anyRunning, grantReadFailureOf, inProgressOf, logIsMoving, mayReadUnder, readLogOutcome } from './support-access-read';
 
 const entry = (id: string, state: SupportAccessLogEntry['state']): SupportAccessLogEntry => ({
   id,
   organizationId: 'organization-1',
   requesterEmail: 'ana@easyesg.md',
+  origin: 'operator_request',
+  report: null,
   ticketReference: 'SUP-4417',
   reason: 'Scope 2 lipsește din export.',
   state,
@@ -46,6 +48,27 @@ describe('A-07’s reads (task 67.9)', () => {
   it('separates what waits from what runs, and leaves what is over out of both', () => {
     const entries = [entry('a', 'awaiting'), entry('b', 'active'), entry('c', 'expired'), entry('d', 'lapsed')];
     expect(inProgressOf(entries)).toEqual({ awaiting: [entries[0]], active: [entries[1]] });
+  });
+
+  it('leaves a grant given with a request to its own region (task 238)', () => {
+    const given = { ...entry('g', 'active'), origin: 'support_request' as const };
+    expect(inProgressOf([given, entry('b', 'active')])).toEqual({ awaiting: [], active: [entry('b', 'active')] });
+    expect(logIsMoving(ok([entry('a', 'ended'), given]))).toBe(true);
+    expect(anyRunning(ok([given]))).toBe(true);
+    expect(anyRunning(ok([entry('a', 'ended')]))).toBe(false);
+    expect(anyRunning(undefined)).toBe(false);
+  });
+
+  it('lets any operator read under a grant given with a request, and only the asker under one asked for', () => {
+    expect(mayReadUnder({ entry: { origin: 'support_request', requesterId: 'member-1' }, operatorId: 'operator-2' })).toBe(
+      true,
+    );
+    expect(mayReadUnder({ entry: { origin: 'operator_request', requesterId: 'operator-1' }, operatorId: 'operator-1' })).toBe(
+      true,
+    );
+    expect(mayReadUnder({ entry: { origin: 'operator_request', requesterId: 'operator-1' }, operatorId: 'operator-2' })).toBe(
+      false,
+    );
   });
 
   it('polls only while something can change without this operator — every read of the log is logged', () => {

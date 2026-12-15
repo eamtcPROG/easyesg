@@ -1,5 +1,5 @@
 import type { FieldValue, Finding } from '@easyesg/validation';
-import { COMPLETION_STATUS, completionStatus } from '../models/roll-up.model';
+import { COMPLETION_STATUS, completionPercent, completionStatus } from '../models/roll-up.model';
 import { rollUp } from './roll-up';
 
 const missing = (elementKey: string): Finding => ({
@@ -91,5 +91,17 @@ describe('completionStatus (182/18, 182/19)', () => {
   it('reads in progress while something is outstanding, and complete once nothing is', () => {
     expect(completionStatus({ resolved: 2, reasoned: 0, outstanding: 1 })).toBe(COMPLETION_STATUS.IN_PROGRESS);
     expect(completionStatus({ resolved: 0, reasoned: 1, outstanding: 0 })).toBe(COMPLETION_STATUS.COMPLETE);
+  });
+});
+
+describe('completionPercent (OQ-26 (8); tasks 118.3, 249)', () => {
+  it('counts resolved and reasoned over all, rounded down, so nothing outstanding is ever shown as 100', () => {
+    expect(completionPercent({ resolved: 199, reasoned: 0, outstanding: 1 })).toBe(99);
+    expect(completionPercent({ resolved: 1, reasoned: 1, outstanding: 1 })).toBe(66);
+    expect(completionPercent({ resolved: 3, reasoned: 1, outstanding: 0 })).toBe(100);
+  });
+
+  it('reads a roll-up that counted nothing as 0, not as a division by zero', () => {
+    expect(completionPercent({ resolved: 0, reasoned: 0, outstanding: 0 })).toBe(0);
   });
 });

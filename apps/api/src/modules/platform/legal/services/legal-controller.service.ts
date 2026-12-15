@@ -8,7 +8,7 @@ import { LegalControllerUnavailableError } from '../errors/legal.errors';
  * The controller in force, as the legal documents name it (task 75; FR-205). Read from the store's cache — a
  * public page reads it on every request, and an A-21 save is on every replica within the store's poll (AD-4).
  *
- * **Validated, never cast**, and **fails closed** — `SeatAllowanceService`'s shape: a missing or malformed
+ * **Validated, never cast**, and **fails closed**: a missing or malformed
  * controller is refused rather than half-shown, because a document naming half an operator is what the task-75 row
  * (7) keeps from going live. Logged at `error` on every read, so an operator correcting it sees the line stop.
  */

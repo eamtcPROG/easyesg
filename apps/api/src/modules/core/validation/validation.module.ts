@@ -1,3 +1,7 @@
+import { RULE_DESCRIPTIONS } from '@api/contracts/rule-descriptions.port';
+import { RuleDescriptionsService } from './services/rule-descriptions.service';
+import { METERING_STREAM, type MeteringStream } from '@api/contracts/metering.port';
+import { MeteringModule } from '@api/modules/platform/metering/metering.module';
 import { Module, type Provider } from '@nestjs/common';
 import configuration, { APP_MODE } from '@api/config/configuration';
 import { CLOCK, type Clock } from '@api/contracts/clock.port';
@@ -101,6 +105,7 @@ const runProviders: Provider[] = [
       VALIDATION_RULE_SETS,
       VALIDATION_STORE,
       CLOCK,
+      METERING_STREAM,
     ],
     useFactory: (
       reports: ValidationReports,
@@ -110,7 +115,8 @@ const runProviders: Provider[] = [
       ruleSets: ValidationRuleSets,
       store: ValidationStore,
       now: Clock,
-    ) => new RunValidation(reports, scopes, priors, entities, ruleSets, store, now),
+      metering: MeteringStream,
+    ) => new RunValidation(reports, scopes, priors, entities, ruleSets, store, now, metering),
   },
 ];
 
@@ -168,15 +174,21 @@ const workerProviders: Provider[] = [
   // `NotificationModule` for the cadence the notices keep and the port they raise through (task 51.2).
   // `LocalizationModule` for the labels a finding's field is named by (task 42.2), and since task 210 the names of the
   // fields the entity's record answers.
-  imports: [DisclosureModule, ComparativesModule, NotificationModule, LocalizationModule],
+  imports: [DisclosureModule, ComparativesModule, NotificationModule, LocalizationModule, MeteringModule],
   controllers: mode === APP_MODE.WORKER ? [] : [ValidationController, StepPageController],
   providers: [
     { provide: VALIDATION_RULE_SETS, useClass: ValidationRuleSetCatalog },
     ...(mode === APP_MODE.WORKER ? workerProviders : httpProviders),
+    // A-06's rule firings name a rule by what it checks (task 69.4), read by `platform/metering` through the port.
+    ...(mode === APP_MODE.WORKER ? [] : [{ provide: RULE_DESCRIPTIONS, useClass: RuleDescriptionsService }]),
   ],
   // Since task 43.1 the run's read too: the preview prints the last run's unresolved findings (UX-119), and task 44's
   // export on the worker will — `RunValidation` is registered in both modes. Since task 47.4 the HTTP side's service as
   // well: an export request runs validation and refuses with the findings named as S-08 names them (182/20).
-  exports: [VALIDATION_RULE_SETS, RunValidation, ...(mode === APP_MODE.WORKER ? [] : [ValidationService])],
+  exports: [
+    VALIDATION_RULE_SETS,
+    RunValidation,
+    ...(mode === APP_MODE.WORKER ? [] : [ValidationService, RULE_DESCRIPTIONS]),
+  ],
 })
 export class ValidationModule {}

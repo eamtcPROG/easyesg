@@ -32,6 +32,37 @@ export class CountryNotSupportedError extends DomainError {
 }
 
 /**
+ * `POST /organizations` named a type the `organization_relationship_type` vocabulary does not register (task 116.4;
+ * 182/8). A `validation-failed` rather than a slug of its own, unlike the country: no screen offers an unregistered
+ * type, so the reader of this refusal is a developer integrating against the API, and nothing about it is a state a
+ * person must be told how to leave.
+ */
+export class OrganizationTypeNotRegisteredError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.ValidationFailed;
+  readonly status = 400;
+
+  constructor() {
+    super('core.organization.type_not_registered');
+  }
+}
+
+/**
+ * FR-190 behaviour 4 (task 116.1; §12.5.6's task-182 advisor row, 182/147): the bound organization is of a type that
+ * holds no reports — an advisor firm, whose reporting happens inside each client's organization (FR-199) — so it takes
+ * no reporting entity and no reporting period. A refusal about the organization's state, never about the values sent,
+ * which is why it is a 409 like `entity-archived` and not a validation failure. Raised by the entity and the period
+ * use cases alike, so it lives with the organization whose type it reads.
+ */
+export class OrganizationHoldsNoReportsError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.OrganizationHoldsNoReports;
+  readonly status = 409;
+
+  constructor() {
+    super('core.organization.holds_no_reports');
+  }
+}
+
+/**
  * The bound organization's row is not readable.
  *
  * In practice unreachable: `@RequiresRole` has already refused a caller with no membership in an

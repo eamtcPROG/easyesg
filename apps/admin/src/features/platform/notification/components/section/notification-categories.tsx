@@ -1,3 +1,4 @@
+import type { SearchChange } from '~/shared/search-change';
 import type { NotificationCategoriesSearch } from '../../tools/notification-categories-search';
 import { CategoriesSection } from '../categories/section/categories-section';
 
@@ -11,7 +12,7 @@ export function NotificationCategories({
   onSearchChange,
 }: {
   readonly search: NotificationCategoriesSearch;
-  readonly onSearchChange: (next: NotificationCategoriesSearch) => void;
+  readonly onSearchChange: SearchChange<NotificationCategoriesSearch>;
 }) {
   return (
     <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">

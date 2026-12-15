@@ -6,7 +6,7 @@ import {
   InsufficientRoleError,
   MembershipRequiredError,
 } from '../errors/membership.errors';
-import type { MembershipRole } from '../models/membership.model';
+import type { ActingRole } from '../models/membership.model';
 import { REQUIRED_ROLES } from '../constants/membership.constants';
 
 /**
@@ -36,7 +36,7 @@ export class RequiresRoleGuard implements CanActivate {
   constructor(private readonly reflector: Reflector) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const required = this.reflector.getAllAndOverride<MembershipRole[] | undefined>(REQUIRED_ROLES, [
+    const required = this.reflector.getAllAndOverride<ActingRole[] | undefined>(REQUIRED_ROLES, [
       context.getHandler(),
       context.getClass(),
     ]);

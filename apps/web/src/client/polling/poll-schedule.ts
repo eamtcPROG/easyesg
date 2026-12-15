@@ -54,3 +54,17 @@ export const nextPollDelay = (input: {
   const ceiling = Math.min(POLL_BACKOFF_CAP, input.interval * 2 ** input.failures);
   return Math.floor((input.random ?? Math.random)() * ceiling);
 };
+
+/** The least a poll waits, however overdue it is — a floor under the arithmetic, never an interval anybody chose. */
+const LEAST_POLL_WAIT = 1_000;
+
+/**
+ * What is left of a poll's wait, counted from the last read rather than from now (task 276.4; `architecture.md`
+ * §12.5.6's task-276 row (8)). A poll's schedule is set again whenever what draws it mounts, and a wait counted from the
+ * mount would start over with it: a reader crossing between the workspace and the help every fifty seconds would never
+ * have the minute-old count read, and NFR-110 makes that minute the ceiling.
+ *
+ * `readAt` is the last answer's instant, `0` where there has been none.
+ */
+export const untilNextPoll = (input: { readonly wait: number; readonly readAt: number; readonly now: number }): number =>
+  input.readAt === 0 ? input.wait : Math.max(LEAST_POLL_WAIT, input.readAt + input.wait - input.now);

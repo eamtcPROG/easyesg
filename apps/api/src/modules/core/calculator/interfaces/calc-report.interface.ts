@@ -6,8 +6,8 @@ import type { LegalDate } from '@api/contracts/types/time';
  * **Its own read, not `core/disclosure`'s `ReportStore`.** The calculator asks four things the disclosure store has no
  * reason to answer together — the period's start, which picks the factor set (§9.9), and its end, which with the start
  * says whether the monthly form applies (task 39.1); the organization's country, which scopes the set (task 37.1);
- * and how many sites the period's snapshot holds — and one joined statement answers
- * them. A port borrowed from another module would make that module's every change this one's.
+ * how many sites the period's snapshot holds; and, since task 236, the entity's name and the fiscal year a support
+ * request names the report by — and one joined statement answers them. A port borrowed from another module would make that module's every change this one's.
  */
 export interface CalcReport {
   readonly reportId: string;
@@ -21,6 +21,9 @@ export interface CalcReport {
   readonly countryCode: string;
   /** How many sites the period's FR-18 snapshot holds — B1's rows before anyone answers them. */
   readonly snapshotSites: number;
+  /** The reporting entity's name and the period's fiscal year — how a support request names the report (task 236). */
+  readonly entityName: string;
+  readonly fiscalYear: number;
 }
 
 export interface CalcReports {

@@ -202,6 +202,27 @@ describe('the organization register (A-02, UC-69; task 67.3)', () => {
       .set(administrator.authorization)
       .send({ reportingPeriodId: (period.body as { object: { id: string } }).object.id })
       .expect(201);
+    // And a second report, deleted, which must not count either: the register reads as `esg_admin_ro`, which bypasses
+    // the policy hiding a deleted report, so its own `deleted_at IS NULL` is all that leaves it out (Stage 3's close review).
+    const deletedPeriod = await http()
+      .post('/api/v1/periods')
+      .set(administrator.authorization)
+      .send({
+        reportingEntityId: kept,
+        fiscalYear: 2024,
+        periodStart: { date: '2024-01-01', timezone: CHISINAU },
+        periodEnd: { date: '2024-12-31', timezone: CHISINAU },
+      })
+      .expect(201);
+    const deletedReport = await http()
+      .post('/api/v1/reports')
+      .set(administrator.authorization)
+      .send({ reportingPeriodId: (deletedPeriod.body as { object: { id: string } }).object.id })
+      .expect(201);
+    await http()
+      .delete(`/api/v1/reports/${(deletedReport.body as { object: { id: string } }).object.id}`)
+      .set(administrator.authorization)
+      .expect(204);
 
     platform = await signInOperator({
       server,
@@ -222,6 +243,8 @@ describe('the organization register (A-02, UC-69; task 67.3)', () => {
     await cleanupSignedInAccounts({ owner });
     // The AD-15 hint its member removal committed (task 148); no worker drains it here.
     await deleteHintsOf({ owner, organizationIds: [alfaId, betaId].filter(Boolean) });
+    // The deleted report's notice withdrawals, which `core.delete_report` queues; no worker drains them here.
+    await owner.query(`DELETE FROM audit.outbox_event WHERE organization_id = ANY($1::uuid[])`, [[alfaId, betaId].filter(Boolean)]);
     // Entities, periods, reports and memberships cascade from the organization.
     for (const id of [alfaId, betaId].filter(Boolean)) {
       await asOrganization(owner, id, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [id]));

@@ -6,9 +6,8 @@ import { AlreadyMemberError, InvitationAlreadyPendingError } from '../errors/inv
 import { INVITATION_STATUS, INVITED_ROLE } from '../models/invitation.model';
 import {
   SeatAllowanceReachedError,
-  SeatAllowanceUnavailableError,
 } from '@api/modules/identity/access/errors/seat.errors';
-import { FakeSeatAllowance } from '@api/modules/identity/access/testing/seat-allowance.fake';
+import { FakeEntitlement } from '@api/testing/fake-entitlement';
 import { FakeInvitationStore, invitation } from '../testing/invitation-store.fake';
 import { ResendInvitation } from './resend-invitation.use-case';
 import { IssueInvitation } from './issue-invitation.use-case';
@@ -35,7 +34,7 @@ describe('IssueInvitation (UC-60, FR-57)', () => {
   const NOW = new Date('2026-08-25T09:00:00Z');
 
   const issueWith = (store: FakeInvitationStore) =>
-    new IssueInvitation(store, new FakeSeatAllowance(ROOMY), () => NOW);
+    new IssueInvitation(store, new FakeEntitlement(ROOMY), () => NOW);
 
   it('issues a pending invitation at the requested role and emails it', async () => {
     const store = new FakeInvitationStore();
@@ -206,7 +205,7 @@ describe('IssueInvitation · the mail-amplifier window (task 141)', () => {
   const NOW = new Date('2026-08-25T09:00:00Z');
 
   const issueWith = (store: FakeInvitationStore) =>
-    new IssueInvitation(store, new FakeSeatAllowance(ROOMY), () => NOW);
+    new IssueInvitation(store, new FakeEntitlement(ROOMY), () => NOW);
 
   const issueTo = (
     store: FakeInvitationStore,
@@ -299,22 +298,24 @@ describe('IssueInvitation · the mail-amplifier window (task 141)', () => {
 });
 
 /**
- * UC-60's seat precondition, as task 142's interim ceiling (`architecture.md` §12.5.6's task-142 row).
+ * UC-60's seat precondition: the plan's `org.seats.max` asked with the seats counted here (task 54.2;
+ * `architecture.md` §12.5.6's task-54.2 row (2)). `FakeEntitlement` compares as the billing
+ * implementation will, so the edges task 142 pinned still hold, across the port.
  *
- * The fake counts what the SQL counts — its `members` plus every pending row, lapsed included — so
+ * The store fake counts what the SQL counts — its `members` plus every pending row, lapsed included — so
  * these fill the organization the way production does. What it cannot model is the request's
  * rollback or the seat lock; `test/seats.e2e-spec.ts` owns both.
  */
-describe('IssueInvitation · the interim seat ceiling (task 142)', () => {
+describe('IssueInvitation · the seat entitlement (tasks 142, 54.2)', () => {
   const NOW = new Date('2026-08-25T09:00:00Z');
   const CEILING = 10;
 
   const issue = (input: {
     store: FakeInvitationStore;
-    seats?: FakeSeatAllowance;
+    seats?: FakeEntitlement;
     email?: string;
   }) =>
-    new IssueInvitation(input.store, input.seats ?? new FakeSeatAllowance(CEILING), () => NOW).execute({
+    new IssueInvitation(input.store, input.seats ?? new FakeEntitlement(CEILING), () => NOW).execute({
       email: input.email ?? 'newcomer@example.md',
       role: INVITED_ROLE.EDITOR,
       inviterLocale: SOURCE_LOCALE,
@@ -374,22 +375,21 @@ describe('IssueInvitation · the interim seat ceiling (task 142)', () => {
     await expect(issue({ store })).rejects.toBeInstanceOf(InvitationAlreadyPendingError);
   });
 
-  /** Fail closed (§12.5.6): an unreadable ceiling refuses, and refuses before anything is written. */
-  it('refuses when the ceiling cannot be read, writing and sending nothing', async () => {
-    const store = new FakeInvitationStore();
+  /** The null implementation's answer with billing off: no ceiling, so nothing a plan sets refuses. */
+  it('admits every invitation where the plan sets no ceiling', async () => {
+    const store = new FakeInvitationStore([], {}, members(CEILING * 3));
 
-    await expect(issue({ store, seats: new FakeSeatAllowance(null) })).rejects.toBeInstanceOf(
-      SeatAllowanceUnavailableError,
-    );
-    expect(store.all).toHaveLength(0);
-    expect(store.emitted).toHaveLength(0);
+    await expect(issue({ store, seats: new FakeEntitlement(null) })).resolves.toMatchObject({
+      status: INVITATION_STATUS.PENDING,
+    });
+    expect(store.emitted).toHaveLength(1);
   });
 
-  it('asks for the ceiling of the organization it is issuing in', async () => {
-    const seats = new FakeSeatAllowance(CEILING);
+  it('asks about the organization it is issuing in, with the seats its insert leaves held', async () => {
+    const seats = new FakeEntitlement(CEILING);
 
-    await issue({ store: new FakeInvitationStore(), seats });
+    await issue({ store: new FakeInvitationStore([], {}, members(3)), seats });
 
-    expect(seats.asked).toEqual([{ organizationId: ORGANIZATION }]);
+    expect(seats.asked).toEqual([{ organizationId: ORGANIZATION, key: 'org.seats.max', held: 4 }]);
   });
 });

@@ -67,6 +67,11 @@ export type SignInRequest = components['schemas']['SignInRequestDto'];
 export type RefreshSessionRequest = components['schemas']['RefreshSessionRequestDto'];
 export type SignOutRequest = components['schemas']['SignOutRequestDto'];
 export type SessionResponse = components['schemas']['SessionResponseDto'];
+// What a refresh answers since task 281: the rotated session, or — for a token another request spent a moment ago — an
+// access token alone, discriminated by `kind` (`REFRESH_ANSWER`).
+export type RenewedElsewhereResponse = components['schemas']['RenewedElsewhereResponseDto'];
+export type RefreshSessionResponse = SessionResponse | RenewedElsewhereResponse;
+export { REFRESH_ANSWER, type RefreshAnswerKind } from './session-renewal';
 export type SessionAccount = components['schemas']['SessionAccountDto'];
 export type RequestPasswordResetRequest =
   components['schemas']['RequestPasswordResetRequestDto'];
@@ -96,9 +101,14 @@ export type PasswordState = components['schemas']['PasswordStateResponseDto'];
 // one: `Member` is a person in THIS organization, read with a tenant bound; `AccountMembership` is
 // an organization the CALLER belongs to, read before any tenant exists. They never appear together.
 export {
+  ACTING_ROLE,
+  ACTING_ROLE_MIRRORS_WIRE,
   INVITED_ROLE,
   MEMBERSHIP_ROLE,
   MEMBERSHIP_STATUS,
+  administersOrganization,
+  isMembershipRole,
+  type ActingRole,
   type InvitedRole,
   type MembershipRole,
   type MembershipStatus,
@@ -162,6 +172,28 @@ export type HelpArticleSummary = components['schemas']['HelpArticleSummaryRespon
 export type HelpArticle = components['schemas']['HelpArticleResponseDto'];
 export type HelpArticleSection = components['schemas']['HelpArticleSectionDto'];
 export type HelpArticleLink = components['schemas']['HelpArticleLinkDto'];
+/** A taxonomy field an article is about, labelled in its text's language — S-33's *Applies to* (task 229). */
+export type HelpArticleField = components['schemas']['HelpArticleFieldDto'];
+/** S-33's *Did this answer your question?* — the answer given, and the month's counts, `null` until 20 (task 231). */
+export type VoteHelpArticleRequest = components['schemas']['VoteHelpArticleDto'];
+export type HelpArticleVotes = components['schemas']['HelpArticleVotesResponseDto'];
+/**
+ * S-32's search, posted once its results loaded, and *Nothing here answered it?* — neither names the reader; and a search
+ * an operator chose for *Others searched for*, as its chip reads (task 232).
+ */
+export type RecordHelpSearchRequest = components['schemas']['RecordHelpSearchDto'];
+export type ReportUnansweredSearchRequest = components['schemas']['ReportUnansweredSearchDto'];
+export type ChosenHelpSearch = components['schemas']['ChosenHelpSearchResponseDto'];
+/**
+ * A file S-32 offers to save, in the help's language — its title, its format and a PDF's pages; the file itself is
+ * `GET /content/help/downloads/{key}/file`, answered as itself (task 234).
+ */
+export type HelpDownload = components['schemas']['HelpDownloadResponseDto'];
+/**
+ * A help article the session's account saved, and when — S-32's *Saved*, newest first; S-33 saves and unsaves it with
+ * `PUT` and `DELETE /account/saved-articles/{key}` (task 235).
+ */
+export type SavedHelpArticle = components['schemas']['SavedHelpArticleDto'];
 /** No price: the billing catalogue's, versioned on purpose (182/118). */
 export type PlanCopy = components['schemas']['PlanCopyResponseDto'];
 
@@ -171,6 +203,75 @@ export type SubmitSupportRequest = components['schemas']['SubmitSupportRequestDt
 export type SupportRequestReceipt = components['schemas']['SupportRequestReceiptDto'];
 /** Support's mailbox as `GET /support/channel` names it to the help centre, with no session (task 227). */
 export type SupportChannel = components['schemas']['SupportChannelResponseDto'];
+/**
+ * The factor set a report's figures use — its latest run's, else the set in force for its period's start — by its label,
+ * `null` where none is readable: what S-34 shows will travel with a request naming the report (task 236).
+ */
+export type ReportFactorSet = components['schemas']['ReportFactorSetDto'];
+
+// platform — where a request to support stands (task 239; S-34, A-22): an operator's mark, the sender's earlier requests,
+// and A-22's list.
+export {
+  SUPPORT_REQUEST_STATUS,
+  SUPPORT_REQUEST_STATUS_MIRRORS_MARK,
+  SUPPORT_REQUEST_STATUS_MIRRORS_WIRE,
+  isSupportRequestStatus,
+  marksFrom,
+  type SupportRequestStatus,
+} from './support';
+/** One of a member's earlier requests, as `GET /account/support-requests` lists it on S-34. */
+export type SupportRequestStanding = components['schemas']['SupportRequestStandingDto'];
+/** A member's earlier requests — the latest fifty and how many there are. */
+export type AccountSupportRequests = components['schemas']['AccountSupportRequestsResponseDto'];
+/** A request as A-22 lists it. */
+export type ConsoleSupportRequest = components['schemas']['ConsoleSupportRequestDto'];
+export type MarkSupportRequest = components['schemas']['MarkSupportRequestDto'];
+
+// platform — the record of a data-subject request (task 196; FR-207, NFR-28; A-22's *Data requests*): what it was about,
+// what it was carried out on and what was kept.
+export {
+  DATA_SUBJECT_REQUEST_KIND,
+  DATA_SUBJECT_REQUEST_KIND_MIRRORS_BODY,
+  DATA_SUBJECT_REQUEST_KIND_MIRRORS_WIRE,
+  PERSONAL_DATA_CATEGORY,
+  PERSONAL_DATA_CATEGORY_MIRRORS_BODY,
+  PERSONAL_DATA_CATEGORY_MIRRORS_ERASURE,
+  PERSONAL_DATA_CATEGORY_MIRRORS_WIRE,
+  isDataSubjectRequestKind,
+  type DataSubjectRequestKind,
+  type PersonalDataCategory,
+} from './data-subject-request';
+/** A record as `GET /admin/data-subject-requests` lists it and the write answers it. It names no person. */
+export type DataSubjectRequestRecord = components['schemas']['DataSubjectRequestDto'];
+/** A request recorded once carried out, or — with `corrects` — a record corrected by a new one. */
+export type RecordDataSubjectRequest = components['schemas']['RecordDataSubjectRequestDto'];
+/** What erasing a ticket's sender would do, and the erasure, named by the ticket alone (task 197). */
+export type RequesterErasurePreview = components['schemas']['RequesterErasurePreviewDto'];
+export type EraseRequester = components['schemas']['EraseRequesterDto'];
+/** The file a portability request is answered with, its record's id beside it, and the export, named by the ticket alone (task 198). */
+export type MemberExport = components['schemas']['MemberExportDto'];
+export type ExportMemberData = components['schemas']['ExportMemberDataDto'];
+
+// platform — the platform's status (task 233; S-32, A-24): what an operator published, read with no session, and A-24's
+// reading and publication, which publishes a new revision.
+export {
+  PLATFORM_STATE,
+  PLATFORM_STATE_MIRRORS_PUBLICATION,
+  PLATFORM_STATE_MIRRORS_WIRE,
+  isPlatformState,
+  type PlatformState,
+} from './platform-status';
+/** The status as `GET /platform-status` reports it to the help centre — the message in the language asked. */
+export type PlatformStatus = components['schemas']['PlatformStatusResponseDto'];
+/** The status as A-24 shows it — every language's message, the revision a change is made against, who published it. */
+export type PlatformStatusRecord = components['schemas']['PlatformStatusRecordResponseDto'];
+export type PublishPlatformStatusRequest = components['schemas']['PublishPlatformStatusRequestDto'];
+/** The configuration revision a publication just put in force. */
+export type PlatformStatusPublication = components['schemas']['PlatformStatusPublicationResponseDto'];
+
+// platform — the locales offered (task 252; FR-63): built and registered, read with no session by the web's proxy and
+// its language choices.
+export type OfferedLocales = components['schemas']['OfferedLocalesResponseDto'];
 
 // core — the organization (FR-13 … FR-16; task 29). `Organization` is the whole profile; S-04
 // creates it with four of those fields and S-15 fills in the rest, so the create request is its
@@ -189,6 +290,98 @@ export type SwitchActiveOrganizationRequest =
 export type UpdateOrganizationRequest =
   components['schemas']['UpdateOrganizationProfileRequestDto'];
 export type CountryLegalForms = components['schemas']['CountryLegalFormsResponseDto'];
+
+// core — the advisor firm and its clients (tasks 116, 119; FR-190 … FR-198, FR-203): the relationship's six states and the
+// organization types a screen gives a behaviour of its own, the request by address or code, the client's answer, the staff
+// member's client scope; since task 267 why entry into a client was refused.
+export {
+  ADVISOR_ACCESS_STANDING,
+  BOARD_CLIENT_OUTCOME,
+  BOARD_CLIENT_OUTCOME_MIRRORS_WIRE,
+  ORGANIZATION_TYPE,
+  RELATIONSHIP_STATE,
+  RELATIONSHIP_STATE_MIRRORS_WIRE,
+  isAdvisorAccessStanding,
+  isOrganizationType,
+  type AdvisorAccessStanding,
+  type BoardClientOutcome,
+  type OrganizationType,
+  type RelationshipState,
+} from './advisor';
+/** One relationship as either side reads it — the firm's list, and each answer the client gives. */
+export type AdvisorRelationship = components['schemas']['AdvisorRelationshipResponseDto'];
+export type RequestAdvisorAccessRequest = components['schemas']['RequestAdvisorAccessRequestDto'];
+export type GrantAdvisorAccessRequest = components['schemas']['GrantAdvisorAccessRequestDto'];
+export type DeclineAdvisorRequestRequest = components['schemas']['DeclineAdvisorRequestRequestDto'];
+// The client's half on S-16 (task 119; FR-192, FR-195 … FR-198): the firms that asked or hold access, with who asked
+// and who may enter, read inside each firm's own query; and the access code, shown once.
+export type ClientAccessEntry = components['schemas']['ClientAccessEntryDto'];
+export type FirmPerson = components['schemas']['FirmPersonDto'];
+export type AccessCode = components['schemas']['AccessCodeResponseDto'];
+// The firm's workspace (task 118; FR-193, FR-199 … FR-201): S-40's roster and its entries, S-42's board a client at a
+// time, and the firms a client entered through a firm is reached through on `GET /memberships`.
+export type AdvisorRoster = components['schemas']['RosterResponseDto'];
+export type AdvisorRosterEntry = components['schemas']['RosterEntryDto'];
+export type ClientQuota = components['schemas']['ClientQuotaDto'];
+export type BoardClient = components['schemas']['BoardClientDto'];
+export type BoardRow = components['schemas']['BoardRowDto'];
+export type MembershipFirm = components['schemas']['AccountMembershipFirmDto'];
+/** The clients a staff member of the firm may reach — empty for none. */
+export type StaffScope = components['schemas']['StaffScopeResponseDto'];
+export type StaffScopeRequest = components['schemas']['StaffScopeRequestDto'];
+
+// core — the monitoring organization and its clients (task 245; FR-213 … FR-217): what adding a client did, the
+// roster's entries S-44 reads, and an officer's limit, null for none.
+export {
+  MONITOR_ACCESS_STANDING,
+  MONITOR_REQUEST_OUTCOME,
+  MONITOR_REQUEST_OUTCOME_MIRRORS_WIRE,
+  PROGRESS_STATE,
+  PROGRESS_STATE_MIRRORS_WIRE,
+  SHARED_REPORT_STATE,
+  SHARED_REPORT_STATE_MIRRORS_WIRE,
+  isMonitorAccessStanding,
+  isSharedReportState,
+  type MonitorAccessStanding,
+  type MonitorRequestOutcome,
+  type ProgressState,
+  type SharedReportState,
+} from './monitor';
+export type MonitorRelationship = components['schemas']['MonitorRelationshipResponseDto'];
+export type RequestMonitorAccessRequest = components['schemas']['RequestMonitorAccessRequestDto'];
+export type MonitorRequestAnswer = components['schemas']['MonitorRequestResponseDto'];
+export type OfficerLimit = components['schemas']['OfficerLimitResponseDto'];
+export type OfficerLimitRequest = components['schemas']['OfficerLimitRequestDto'];
+// The client's half (task 246; FR-218 … FR-220): S-16's *Monitoring access* entries with the monitor's side, the answer
+// a grant, decline or revocation returns, the grant's last day and the decline's reason, and who opened the report.
+export type MonitoringAccessEntry = components['schemas']['MonitoringAccessEntryDto'];
+export type MonitoringAccess = components['schemas']['MonitoringAccessResponseDto'];
+export type MonitorPerson = components['schemas']['MonitorPersonDto'];
+export type GrantMonitoringAccessRequest = components['schemas']['GrantMonitoringAccessRequestDto'];
+export type DeclineMonitoringRequestRequest = components['schemas']['DeclineMonitoringRequestRequestDto'];
+export type ReportOpening = components['schemas']['ReportOpeningDto'];
+// Report requests (task 247; FR-221, FR-222): S-46's request and the ask and change it sends, the client's request with
+// the reports that answer it and the naming it sends, and the organizations S-07 says can see a report.
+export type ReportRequest = components['schemas']['ReportRequestResponseDto'];
+export type AskForReportRequest = components['schemas']['AskForReportRequestDto'];
+export type ReportTermsRequest = components['schemas']['ReportTermsRequestDto'];
+export type ClientReportRequest = components['schemas']['ClientReportRequestDto'];
+export type ClientReport = components['schemas']['ClientReportDto'];
+export type ReportRequestNaming = components['schemas']['ReportRequestNamingDto'];
+export type NameReportRequest = components['schemas']['NameReportRequestDto'];
+export type ReportWatcher = components['schemas']['ReportWatcherDto'];
+// The workspace (task 250; FR-223, FR-224): S-47's board with its rows and counts, and S-48's table — its columns, rows,
+// figures and totals.
+export type ProgressBoard = components['schemas']['ProgressBoardResponseDto'];
+export type ProgressEntry = components['schemas']['ProgressEntryDto'];
+export type ProgressCounts = components['schemas']['ProgressCountsDto'];
+// The reminder to late clients S-47 sends (task 251.2; FR-228).
+export type RemindLateClientsRequest = components['schemas']['RemindLateClientsRequestDto'];
+export type CombinedFigures = components['schemas']['CombinedFiguresResponseDto'];
+export type FigureColumn = components['schemas']['FigureColumnDto'];
+export type FigureRow = components['schemas']['FigureRowDto'];
+export type RowFigure = components['schemas']['RowFigureDto'];
+export type FigureTotal = components['schemas']['FigureTotalDto'];
 /** One activity code the S-13 picker offers — the key stored and the words it was chosen by
  *  (FR-17, task 30.4.1). Searched server-side: the classifier is 996 entries in three languages. */
 export type NaceCodeMatch = components['schemas']['NaceCodeResponseDto'];
@@ -253,6 +446,8 @@ export {
 } from './disclosure';
 /** The report record (task 31.3) — its status is what tells S-07 a locked period has made it read-only (UX-13). */
 export type Report = components['schemas']['ReportResponseDto'];
+/** A report as the list names it: with the module it opens at, so a link to it is the step rather than a redirect (task 275.4). */
+export type ListedReport = components['schemas']['ListedReportDto'];
 /** Creating one (UC-18; task 32.3). Carries the period and an optional scope — the two version pins
  *  are copied from the period and are deliberately not fields (FR-66, DR-4). */
 export type CreateReportRequest = components['schemas']['CreateReportRequestDto'];
@@ -368,6 +563,11 @@ export type ValidationRules = components['schemas']['ValidationRulesDto'];
  * elements, the last run and the rules — each the object its own route answers, `rules` null where none can be read.
  */
 export type StepPage = components['schemas']['StepPageDto'];
+/**
+ * Where one of an article's fields stands in a report — the step presenting it, the row S-07 draws first and whether it
+ * is answered; S-33's *Apply this to your report* (task 235).
+ */
+export type FieldStanding = components['schemas']['FieldStandingDto'];
 // Export — S-11's request, history, watch and languages, and the filed mark (task 47; FR-41, FR-44, FR-49 … FR-53).
 export {
   EXPORT_FORMAT,
@@ -401,6 +601,8 @@ export type FieldChange = components['schemas']['FieldChangeDto'];
 export type PriorPeriodComparatives = components['schemas']['PriorPeriodResponseDto'];
 
 export type ReportingPeriod = components['schemas']['ReportingPeriodResponseDto'];
+/** A period as the list names it: with the module its report opens at, `null` where none is opened (task 275.4). */
+export type ListedReportingPeriod = components['schemas']['ListedReportingPeriodDto'];
 /**
  * The report opened against a period, or `null` where none has been (task 32.4).
  *
@@ -436,6 +638,7 @@ export {
   CONSOLE_ROLE,
   IDENTITY_PROVIDER_ENABLEMENT_BLOCKER,
   SYSTEM_AUDIT_ACTION,
+  isSystemAuditAction,
   type AdminPermission,
   type AdminRole,
   type ConsoleRole,
@@ -463,8 +666,11 @@ export type InviteAdministratorRequest = components['schemas']['InviteAdministra
 export {
   CONTENT_DRAFT_STATE,
   CONTENT_KIND,
+  HELP_VOTE_ANSWER,
+  isContentKind,
   type ContentDraftState,
   type ContentKind,
+  type HelpVoteAnswer,
 } from './content';
 export type ContentConsole = components['schemas']['ContentConsoleResponseDto'];
 export type ContentItem = components['schemas']['ContentItemResponseDto'];
@@ -477,6 +683,13 @@ export type SaveContentDraftRequest = components['schemas']['SaveContentDraftReq
 export type ContentItemsRequest = components['schemas']['ContentItemsRequestDto'];
 export type PublishContentRequest = components['schemas']['PublishContentRequestDto'];
 export type LocaleRegistrationRequest = components['schemas']['LocaleRegistrationRequestDto'];
+// platform — A-23, what readers of the help centre search for (task 232): one language's frequent and unanswered
+// searches over thirty days, and the chips chosen from them.
+export type HelpSearchConsole = components['schemas']['HelpSearchConsoleResponseDto'];
+export type FrequentSearch = components['schemas']['FrequentSearchDto'];
+export type UnansweredSearch = components['schemas']['UnansweredSearchDto'];
+export type HelpSearchChip = components['schemas']['HelpSearchChipDto'];
+export type ChooseHelpSearchChipRequest = components['schemas']['ChooseHelpSearchChipRequestDto'];
 /** Task 67.13 — the whole set of console roles an account holds after a change on A-08. */
 export type ChangeConsoleRolesRequest = components['schemas']['ChangeConsoleRolesRequestDto'];
 /** An invitation just sent — never its link, which exists only in the email. */
@@ -508,10 +721,12 @@ export type AdminRecoveredSession = components['schemas']['AdminRecoveredSession
 export {
   SUPPORT_ACCESS_ACTOR_REALM,
   SUPPORT_ACCESS_DECISION,
+  SUPPORT_ACCESS_ORIGIN,
   SUPPORT_ACCESS_READ_PURPOSE,
   SUPPORT_ACCESS_STATE,
   type SupportAccessActorRealm,
   type SupportAccessDecisionKind,
+  type SupportAccessOrigin,
   type SupportAccessReadPurpose,
   type SupportAccessState,
 } from './support-access';
@@ -526,6 +741,10 @@ export type SupportAccessRaised = components['schemas']['SupportAccessRaisedResp
 export type SupportAccessLogEntry = components['schemas']['SupportAccessLogEntryResponseDto'];
 export type SupportAccessDecision = components['schemas']['SupportAccessDecisionResponseDto'];
 export type SupportAccessAccess = components['schemas']['SupportAccessAccessResponseDto'];
+/** The one report a grant given with a request to support opens (task 238). */
+export type SupportAccessReport = components['schemas']['SupportAccessReportResponseDto'];
+/** A request or grant as S-16's *Support access* lists it, with every read made under it (task 238). */
+export type OrganizationSupportAccessEntry = components['schemas']['OrganizationSupportAccessEntryResponseDto'];
 
 // platform — A-18's social identity providers: the configuration in force, and the three writes that each publish a
 // new revision of it (FR-82, UC-70; task 67.11).
@@ -628,6 +847,8 @@ export {
   TAXONOMY_COMPATIBILITY_MIRRORS_WIRE,
   TAXONOMY_FIELD_CHANGE,
   TAXONOMY_FIELD_CHANGE_MIRRORS_WIRE,
+  isTaxonomyCompatibility,
+  isTaxonomyFieldChange,
   type LabelChange,
   type ReportMigrationStatus,
   type TaxonomyCompatibility,
@@ -667,3 +888,11 @@ export type RulesConsole = components['schemas']['RulesConsoleResponseDto'];
 export type RulesSlot = components['schemas']['RulesSlotResponseDto'];
 export type PublishRulesRequest = components['schemas']['PublishRulesRequestDto'];
 export type PublishedRules = components['schemas']['PublishedRulesResponseDto'];
+
+// platform — A-06's adoption metrics (task 69; UC-83, UC-84; FR-83): the four figures, the module funnel and the top
+// rule firings, each with its confidence mark, and what each segment filter may be narrowed to.
+export type AdoptionMetrics = components['schemas']['AdoptionMetricsResponseDto'];
+export type MetricFigure = components['schemas']['MetricFigureResponseDto'];
+export type FunnelRow = components['schemas']['FunnelRowResponseDto'];
+export type RuleFiring = components['schemas']['RuleFiringResponseDto'];
+export type SegmentOption = components['schemas']['SegmentOptionResponseDto'];

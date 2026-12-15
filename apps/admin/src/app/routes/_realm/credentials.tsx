@@ -11,7 +11,9 @@
  * api (task 144's `/admin/credentials` names both roles).
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { CredentialsScreen } from '~/realm/components/credentials/section/credentials-screen';
+import { adminCredentialsQuery } from '~/realm/queries/credentials';
 import { readCredentialsArrival, type CredentialsArrival } from '~/realm/tools/credentials-arrival';
 import { safeRealmPath } from '~/realm/tools/safe-realm-path';
 
@@ -22,6 +24,7 @@ export const Route = createFileRoute('/_realm/credentials')({
     // is consumed, as sign-in's `?redirect=` is.
     from: safeRealmPath(typeof search.from === 'string' ? search.from : undefined) ?? undefined,
   }),
+  staticData: { reads: () => [openingRead(adminCredentialsQuery())] },
   component: CredentialsRoute,
 });
 

@@ -3,7 +3,7 @@
 import { StatusChip, TextLink } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
-import { PERIODS_MESSAGES } from '@/features/periods/components/periods-messages';
+import { PERIODS_MESSAGES } from '@/features/periods/components/shared/periods-messages';
 import { PERIOD_STANDING_TONE } from '@/features/periods/tools/periods';
 import { PERIODS_FROM } from '@/lib/periods-from';
 import { entityPeriodsRoute, periodRoute } from '@/lib/routes';

@@ -31,6 +31,15 @@ vi.mock('next/headers', () => ({
   cookies: () => Promise.reject(new Error('the proxy has no request scope — that is the point')),
 }));
 
+/**
+ * The offer is its own module's read, held per process (task 252) — mocked here so `fetchMock` stays the rotation's alone,
+ * and so a case can withdraw a locale. Every built locale unless a case says otherwise: what the proxy did before.
+ */
+const offered = vi.fn<() => Promise<readonly string[]>>();
+vi.mock('@/server/data/locale-offer', () => ({ offeredLocales: () => offered() }));
+
+import { LOCALES } from '@easyesg/i18n';
+import { OFFERED_LOCALES_HEADER } from '@/lib/offered-locales-header';
 import { REQUESTED_PATH_HEADER } from '@/lib/requested-path';
 import { REFRESH_COOKIE } from '@/lib/session-cookie';
 import { sealSession, unsealSession, type SessionPayload } from '@/server/session/session-codec';
@@ -67,6 +76,7 @@ const refreshAnswers = (session: SessionPayload) => {
     new Response(
       JSON.stringify({
         object: {
+          kind: 'signed_in',
           accessToken: session.accessToken,
           accessTokenExpiresAt: session.accessTokenExpiresAt,
           refreshToken: session.refreshToken,
@@ -77,6 +87,27 @@ const refreshAnswers = (session: SessionPayload) => {
           // A fixture supplying it would be indistinguishable from code that reads it off the
           // response — the one mistake this arrangement exists to prevent.
           account: session.account,
+        },
+        messages: [],
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    ),
+  );
+};
+
+/**
+ * What the api answers a request that crossed another's renewal (task 281): an access token for the session, and no
+ * refresh token — the request that renewed holds the only live one.
+ */
+const crossingAnswers = (accessToken: string) => {
+  fetchMock.mockResolvedValue(
+    new Response(
+      JSON.stringify({
+        object: {
+          kind: 'renewed_elsewhere',
+          accessToken,
+          accessTokenExpiresAt: Date.now() + 15 * 60 * 1000,
+          account: sessionWith().account,
         },
         messages: [],
       }),
@@ -99,6 +130,7 @@ beforeEach(() => {
   vi.stubEnv('API_BASE_URL', 'http://api.test/api/v1');
   vi.stubEnv('SESSION_SECRET', SECRET);
   fetchMock.mockReset();
+  offered.mockResolvedValue(LOCALES);
 });
 
 afterEach(() => {
@@ -205,6 +237,55 @@ describe('proxy · page-load rotation', () => {
     expect(header).toContain(REFRESH_COOKIE);
     expect(header.toLowerCase()).toContain('httponly');
     expect(header.toLowerCase()).toContain('samesite=lax');
+  });
+
+  /**
+   * **A request that crossed another's renewal renders with the token it was lent, and the browser is given nothing**
+   * (task 281; §12.5.6's task-281 row (2)). The renewal it crossed writes the successor on its own response; a cookie
+   * written here would carry the spent refresh token, and clearing it would sign the reader out — the defect.
+   */
+  it('lends a crossing’s access token to the render and writes no cookie to the browser', async () => {
+    crossingAnswers('lent-access-token');
+
+    const response = await proxy(requestFor('/en/organization/users', staleSession()));
+
+    expect(response.headers.get('location')).toBeNull();
+    const forwarded = forwardedCookie(response);
+    const sealed = forwarded?.split(`${REFRESH_COOKIE}=`)[1]?.split(';')[0] ?? '';
+    expect(unsealSession({ sealed, secret: SECRET })?.accessToken).toBe('lent-access-token');
+    expect(setCookie(response)).not.toContain(REFRESH_COOKIE);
+  });
+
+  /**
+   * **Two requests sharing one exchange each carry its answer** (§12.5.6's task-281 row (3)). The exchange is
+   * single-flighted per refresh token; the jar is each request's own. While the flight wrote only its first caller's
+   * jar, the second page rendered with the stale token and was given no successor.
+   */
+  it('gives both of two requests that share an exchange the successor, asking the api once', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockImplementation(() => new Promise<Response>((resolve) => { answer = resolve; }));
+    const stale = staleSession();
+
+    const first = proxy(requestFor('/en/organization/users', stale));
+    const second = proxy(requestFor('/en/reports', stale));
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    answer(
+      new Response(
+        JSON.stringify({
+          object: { kind: 'signed_in', ...sessionWith({ accessToken: 'rotated-access-token', refreshToken: 'refresh-token-2' }) },
+          messages: [],
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      ),
+    );
+    const responses = await Promise.all([first, second]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    for (const response of responses) {
+      const sealed = forwardedCookie(response)?.split(`${REFRESH_COOKIE}=`)[1]?.split(';')[0] ?? '';
+      expect(unsealSession({ sealed, secret: SECRET })?.accessToken).toBe('rotated-access-token');
+      expect(setCookie(response)).toContain(REFRESH_COOKIE);
+    }
   });
 
   /** The API judged the session dead — the cookie is worthless and the gate must take over. */
@@ -395,5 +476,64 @@ describe('proxy · an account completing its setup', () => {
     );
 
     expect(response.headers.get('location')).toBeNull();
+  });
+});
+
+/**
+ * Task 252 (§12.5.6's task-252 row (2)): the proxy keeps every address inside the platform's offer. With Russian
+ * withdrawn, its addresses are the source locale's, a cookie or a browser preference naming it is not negotiated to, and
+ * the alternates stop naming it — each case beside its control, the same request with every locale offered.
+ */
+describe('proxy · the locales offered', () => {
+  const withoutRussian = () => offered.mockResolvedValue(['ro', 'en']);
+  const withCookie = (pathname: string, cookie: string) =>
+    new NextRequest(`http://web.test${pathname}`, { headers: { cookie } });
+
+  it('sends a withdrawn locale’s address to the source locale’s, its query kept, spending no rotation', async () => {
+    withoutRussian();
+
+    const response = await proxy(requestFor('/ru/organization/users?page=2', staleSession()));
+
+    expect(response.headers.get('location')).toBe('http://web.test/organization/users?page=2');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('serves an offered locale’s address as before', async () => {
+    withoutRussian();
+
+    const response = await proxy(requestFor('/en/legal/terms', null));
+
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('does not follow a cookie naming a withdrawn locale', async () => {
+    const control = await proxy(withCookie('/legal/terms', 'NEXT_LOCALE=ru'));
+    expect(control.headers.get('location')).toBe('http://web.test/ru/legal/terms');
+
+    withoutRussian();
+    const response = await proxy(withCookie('/legal/terms', 'NEXT_LOCALE=ru'));
+
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('names only the offered locales among the alternates', async () => {
+    const alternates = async () => (await proxy(requestFor('/legal/terms', null))).headers.get('link') ?? '';
+    expect(await alternates()).toContain('hreflang="ru"');
+
+    withoutRussian();
+
+    const link = await alternates();
+    expect(link).toContain('hreflang="en"');
+    expect(link).not.toContain('hreflang="ru"');
+  });
+
+  /** Task 274: the layouts' language choices read this rather than ask the api again (§12.5.6's task-274 row (4)). */
+  it('hands the render the offer it routed by, replacing a header of that name the browser sent', async () => {
+    withoutRussian();
+
+    const request = new NextRequest('http://web.test/en/help', { headers: { [OFFERED_LOCALES_HEADER]: 'ro,ru' } });
+    const response = await proxy(request);
+
+    expect(response.headers.get(`x-middleware-request-${OFFERED_LOCALES_HEADER}`)).toBe('ro,en');
   });
 });

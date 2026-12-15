@@ -1,3 +1,4 @@
+import type { SearchChange } from '~/shared/search-change';
 import type { IdentityProvidersSearch } from '../../tools/identity-providers-search';
 import { ProvidersSection } from '../providers/section/providers-section';
 
@@ -11,7 +12,7 @@ export function IdentityProviders({
   onSearchChange,
 }: {
   readonly search: IdentityProvidersSearch;
-  readonly onSearchChange: (next: IdentityProvidersSearch) => void;
+  readonly onSearchChange: SearchChange<IdentityProvidersSearch>;
 }) {
   return (
     <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">

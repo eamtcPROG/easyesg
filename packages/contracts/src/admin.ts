@@ -118,6 +118,20 @@ export const SYSTEM_AUDIT_ACTION = {
   ADMIN_TAXONOMY_MIGRATION_RUN_REVERTED: 'admin.taxonomy.migration_run_reverted',
   /** Task 67.8 — a factor set, the thresholds or the validation rule set published on A-05. */
   ADMIN_RULES_PUBLISHED: 'admin.rules.published',
+  ADMIN_METRICS_EXPORTED: 'admin.metrics.exported',
+  /** Task 232 — a search chosen for S-32's *Others searched for* on A-23, and one taken off. */
+  ADMIN_HELP_SEARCH_CHIP_CHOSEN: 'admin.help_search.chip_chosen',
+  ADMIN_HELP_SEARCH_CHIP_REMOVED: 'admin.help_search.chip_removed',
+  /** Task 233 — the platform's status published on A-24. */
+  ADMIN_PLATFORM_STATUS_PUBLISHED: 'admin.platform_status.published',
+  /** Task 239 — a request to support marked open, answered or closed on A-22. */
+  ADMIN_SUPPORT_REQUEST_MARKED: 'admin.support_request.marked',
+  /** Task 196 — a data-subject request recorded, or a record corrected, on A-22. */
+  ADMIN_DATA_SUBJECT_REQUEST_RECORDED: 'admin.data_subject_request.recorded',
+  /** Task 197 — the account data of a ticket's sender erased on A-22, and the request recorded. */
+  ADMIN_ACCOUNT_DATA_ERASED: 'admin.account_data.erased',
+  /** Task 198 — the data of a ticket's sender exported on A-22, and the request recorded. */
+  ADMIN_MEMBER_DATA_EXPORTED: 'admin.member_data.exported',
 } as const;
 
 export type SystemAuditAction = (typeof SYSTEM_AUDIT_ACTION)[keyof typeof SYSTEM_AUDIT_ACTION];
@@ -126,6 +140,10 @@ export const SYSTEM_AUDIT_ACTION_MIRRORS_WIRE: SameSet<
   SystemAuditAction,
   components['schemas']['SystemAuditLogEntryResponseDto']['action']
 > = true;
+
+/** Is this unvalidated value one of the log's actions? Beside the set — A-08's address and filter form answer strings. */
+export const isSystemAuditAction = (value: unknown): value is SystemAuditAction =>
+  (Object.values(SYSTEM_AUDIT_ACTION) as readonly unknown[]).includes(value);
 
 /**
  * Why A-18 could not enable a provider now (task 67.11) — the api's `IDENTITY_PROVIDER_ENABLEMENT_BLOCKER`,
@@ -169,6 +187,10 @@ export const ADMIN_PERMISSION = {
   TAXONOMY_MANAGE: 'taxonomy.manage',
   MIGRATION_RUNS_MANAGE: 'taxonomy.migration_runs.manage',
   RULES_MANAGE: 'rules.manage',
+  METRICS_READ: 'metrics.read',
+  PLATFORM_STATUS_PUBLISH: 'platform_status.publish',
+  SUPPORT_REQUESTS_MANAGE: 'support_requests.manage',
+  DATA_SUBJECT_REQUESTS_MANAGE: 'data_subject_requests.manage',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSION)[keyof typeof ADMIN_PERMISSION];

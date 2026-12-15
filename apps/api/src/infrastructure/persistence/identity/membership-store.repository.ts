@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import { Injectable } from '@nestjs/common';
 import type {
   MembershipStore,
@@ -78,29 +79,41 @@ export class MembershipStoreRepository extends TenantRepository<never> implement
    * any organization does. It is safe precisely because the driving side is scoped: the policy
    * decides which memberships are visible, and the join can only reach the accounts those name.
    */
-  async listActiveMembers(): Promise<OrganizationMember[]> {
-    const rows = await this.manager.query<MemberRow[]>(
-      `SELECT m.id, m.account_id, m.organization_id, m.role, m.status,
-              m.removed_at, m.last_active_at, m.created_at, a.email,
-              a.given_name, a.family_name
-         FROM identity.membership m
-         JOIN identity.account a ON a.id = m.account_id
-        WHERE m.status = $1
-        ORDER BY m.created_at, m.id`,
-      [MEMBERSHIP_STATUS.ACTIVE],
-    );
+  async listActiveMembers(window: ListWindow): Promise<ListPage<OrganizationMember>> {
+    // Paged since task 54.2 (§12.5.6's task-54.2 row (1)): joining order with `id` breaking the tie, so a page
+    // boundary never shows a member twice, and the count beside the window so a page past the end still says how many.
+    const [rows, counts] = await Promise.all([
+      this.manager.query<MemberRow[]>(
+        `SELECT m.id, m.account_id, m.organization_id, m.role, m.status,
+                m.removed_at, m.last_active_at, m.created_at, a.email,
+                a.given_name, a.family_name
+           FROM identity.membership m
+           JOIN identity.account a ON a.id = m.account_id
+          WHERE m.status = $1
+          ORDER BY m.created_at, m.id
+          LIMIT $2 OFFSET $3`,
+        [MEMBERSHIP_STATUS.ACTIVE, window.take, window.skip],
+      ),
+      this.manager.query<{ total: number }[]>(
+        `SELECT count(*)::int AS total FROM identity.membership WHERE status = $1`,
+        [MEMBERSHIP_STATUS.ACTIVE],
+      ),
+    ]);
 
-    return rows.map((row) => ({
-      membershipId: row.id,
-      accountId: row.account_id,
-      email: row.email,
-      givenName: row.given_name,
-      familyName: row.family_name,
-      role: row.role,
-      status: row.status,
-      lastActiveAt: row.last_active_at,
-      joinedAt: row.created_at,
-    }));
+    return {
+      rows: rows.map((row) => ({
+        membershipId: row.id,
+        accountId: row.account_id,
+        email: row.email,
+        givenName: row.given_name,
+        familyName: row.family_name,
+        role: row.role,
+        status: row.status,
+        lastActiveAt: row.last_active_at,
+        joinedAt: row.created_at,
+      })),
+      total: counts[0].total,
+    };
   }
 
   async findMembership(membershipId: string): Promise<Membership | null> {

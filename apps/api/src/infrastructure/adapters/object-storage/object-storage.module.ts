@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { AppConfig } from '@api/config/configuration';
-import { OBJECT_READER, OBJECT_STORAGE } from '@api/contracts/object-storage.port';
+import { OBJECT_PRESENCE, OBJECT_READER, OBJECT_REMOVAL, OBJECT_STORAGE } from '@api/contracts/object-storage.port';
 import { S3ObjectStorage } from './s3-object-storage';
 
 /**
@@ -30,7 +30,11 @@ import { S3ObjectStorage } from './s3-object-storage';
     },
     // One client for both faces: the re-download reads through the same adapter the job stores through.
     { provide: OBJECT_READER, useExisting: OBJECT_STORAGE },
+    // A support request's files are deleted at a refusal, a failed recording and the purge (task 237).
+    { provide: OBJECT_REMOVAL, useExisting: OBJECT_STORAGE },
+    // The energy worksheet's files are stored under their digest once, a write the HEAD spares (task 266).
+    { provide: OBJECT_PRESENCE, useExisting: OBJECT_STORAGE },
   ],
-  exports: [OBJECT_STORAGE, OBJECT_READER],
+  exports: [OBJECT_STORAGE, OBJECT_READER, OBJECT_REMOVAL, OBJECT_PRESENCE],
 })
 export class ObjectStorageModule {}
