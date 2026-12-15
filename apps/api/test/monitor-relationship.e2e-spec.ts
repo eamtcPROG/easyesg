@@ -8,7 +8,15 @@ import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteMonitorEventsOf, refusedByPolicy, rolledBack } from './support/database';
+import {
+  asOrganization,
+  connectAs,
+  deleteMonitorEventsOf,
+  ENDING,
+  MOVED_NOW,
+  refusedByPolicy,
+  rolledBack,
+} from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
@@ -316,7 +324,7 @@ describe('the monitoring organization and its relationships (task 245)', () => {
             await bind({ organizationId: monitorId });
             // What the monitor holds open with a company would refuse a second by its key, not by the guard or the policy.
             await run(
-              `UPDATE core.org_relationship SET state = 'ended'
+              `UPDATE core.org_relationship SET ${ENDING}
                 WHERE related_organization_id IS NOT NULL AND state IN ('pending', 'active')`,
             );
             await bind({ organizationId: bakeryId });
@@ -363,7 +371,7 @@ describe('the monitoring organization and its relationships (task 245)', () => {
           rolledBack(application, async ({ bind, run }) => {
             await bind({ organizationId: monitorId });
             // What it already holds with a company would refuse a second by its key, not by the guard.
-            await run(`UPDATE core.org_relationship SET state = 'ended' WHERE related_organization_id = $1 AND state IN ('pending', 'active')`, [
+            await run(`UPDATE core.org_relationship SET ${ENDING} WHERE related_organization_id = $1 AND state IN ('pending', 'active')`, [
               clientId,
             ]);
             return run(
@@ -373,14 +381,18 @@ describe('the monitoring organization and its relationships (task 245)', () => {
           });
 
         it('admits its withdrawal', async () => {
+          await expect(change(ENDING)).resolves.toEqual([[], 1]);
+        });
+
+        it('refuses its withdrawal dated another day (task 284)', async () => {
           await expect(
-            change(`state = 'ended', state_changed_at = now(), updated_at = now()`),
-          ).resolves.toEqual([[], 1]);
+            change(`state = 'ended', state_changed_at = now() - interval '2 days', updated_at = now()`),
+          ).rejects.toMatchObject({ code: '42501', message: 'the state of a relationship is dated when it moves, and only then' });
         });
 
         it.each<[string, () => string]>([
           ['naming the company itself', () => `related_organization_id = '${clientId}', client_name = 'Brutăria de Aur'`],
-          ['granting it', () => `state = 'active'`],
+          ['granting it', () => `state = 'active', ${MOVED_NOW}`],
           ['sending it to another address', () => `invited_email = 'nimeni@monitor-relationship.test'`],
           ['waiting for another name', () => `invited_name_key = 'nimeni'`],
         ])('refuses the monitor %s', async (_what, assignment) => {

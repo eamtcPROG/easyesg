@@ -15,6 +15,8 @@ import {
   asOrganization,
   connectAs,
   deleteRelationshipChangesOf,
+  ENDING,
+  MOVED_NOW,
   refusedByPolicy,
   rolledBack,
   type SeveralSides,
@@ -295,6 +297,22 @@ describe('the advisor relationship (task 116)', () => {
         return run(`UPDATE core.org_relationship SET ${assignment} WHERE id = $1`, [relationshipId]);
       });
 
+    /** The firm asks the client again, its engagement ended first so the open-relationship key has nothing to say. */
+    const askAgain = async (
+      { bind, run }: SeveralSides,
+      written: Record<string, string> = {},
+    ): Promise<string> => {
+      await bind({ organizationId: firmId });
+      await run(`UPDATE core.org_relationship SET ${ENDING} WHERE id = $1`, [relationshipId]);
+      const columns = ['organization_id', 'related_organization_id', 'kind', 'organization_type', ...Object.keys(written)];
+      const values = ['$1', '$2', `'peer'`, `'advisor'`, ...Object.values(written)];
+      const [asked] = (await run(
+        `INSERT INTO core.org_relationship (${columns.join(', ')}) VALUES (${values.join(', ')}) RETURNING id`,
+        [firmId, clientId],
+      )) as { id: string }[];
+      return asked.id;
+    };
+
     describe('what the database lets the client’s side change (task 282)', () => {
       it('admits every column its grant, its change of one, its decline and its revocation write', async () => {
         await expect(
@@ -324,26 +342,9 @@ describe('the advisor relationship (task 116)', () => {
     });
 
     describe('what the database lets the firm’s side write (task 283)', () => {
-      const ENDING = `state = 'ended', state_changed_at = now(), updated_at = now()`;
       const refusedByGuard = {
         code: '42501',
         message: 'the owner of a relationship ends it and changes nothing else of it',
-      };
-
-      /** The firm asks the client again, its engagement ended first so the open-relationship key has nothing to say. */
-      const askAgain = async (
-        { bind, run }: SeveralSides,
-        written: Record<string, string> = {},
-      ): Promise<string> => {
-        await bind({ organizationId: firmId });
-        await run(`UPDATE core.org_relationship SET ${ENDING} WHERE id = $1`, [relationshipId]);
-        const columns = ['organization_id', 'related_organization_id', 'kind', 'organization_type', ...Object.keys(written)];
-        const values = ['$1', '$2', `'peer'`, `'advisor'`, ...Object.values(written)];
-        const [asked] = (await run(
-          `INSERT INTO core.org_relationship (${columns.join(', ')}) VALUES (${values.join(', ')}) RETURNING id`,
-          [firmId, clientId],
-        )) as { id: string }[];
-        return asked.id;
       };
 
       it('admits its ending of an active engagement', async () => {
@@ -360,9 +361,14 @@ describe('the advisor relationship (task 116)', () => {
         ['who asked', `requested_by = NULL`],
         ['its kind', `kind = 'parent'`],
         ['the type it is of', `organization_type = 'monitor'`],
-        ['a revocation, which is the client’s', `state = 'revoked'`],
-        ['an expiry, which is the night’s', `state = 'expired'`],
-        ['a wider grant as it ends', `${ENDING}, entity_scope = entity_scope || gen_random_uuid()`],
+      ])('refuses the firm writing %s, alone and as it ends', async (_what, assignment) => {
+        await expect(move(firmId, assignment)).rejects.toMatchObject(refusedByGuard);
+        await expect(move(firmId, `${ENDING}, ${assignment}`)).rejects.toMatchObject(refusedByGuard);
+      });
+
+      it.each([
+        ['a revocation, which is the client’s', `state = 'revoked', ${MOVED_NOW}`],
+        ['an expiry, which is the night’s', `state = 'expired', ${MOVED_NOW}`],
       ])('refuses the firm writing %s', async (_what, assignment) => {
         await expect(move(firmId, assignment)).rejects.toMatchObject(refusedByGuard);
       });
@@ -394,8 +400,8 @@ describe('the advisor relationship (task 116)', () => {
       });
 
       it.each([
-        ['granting its own request', `state = 'active'`],
-        ['declining its own request', `state = 'declined', decline_reason = 'Nu.'`],
+        ['granting its own request', `state = 'active', ${MOVED_NOW}`],
+        ['declining its own request', `state = 'declined', ${MOVED_NOW}`],
         ['choosing entities before the client answers', `entity_scope = ARRAY[gen_random_uuid()]`],
       ])('refuses the firm %s', async (_what, assignment) => {
         await expect(
@@ -411,7 +417,7 @@ describe('the advisor relationship (task 116)', () => {
           rolledBack(application, async (sides) => {
             const asked = await askAgain(sides);
             await sides.bind({ organizationId: clientId });
-            await sides.run(`UPDATE core.org_relationship SET state = 'declined' WHERE id = $1`, [asked]);
+            await sides.run(`UPDATE core.org_relationship SET state = 'declined', ${MOVED_NOW} WHERE id = $1`, [asked]);
             await sides.bind({ organizationId: firmId });
             return sides.run(`UPDATE core.org_relationship SET ${ENDING} WHERE id = $1`, [asked]);
           }),
@@ -428,6 +434,51 @@ describe('the advisor relationship (task 116)', () => {
         await expect(rolledBack(application, (sides) => askAgain(sides, written))).rejects.toMatchObject(
           refusedByPolicy('org_relationship'),
         );
+      });
+    });
+
+    describe('when the database lets either side say a state moved (task 284)', () => {
+      const refusedByDate = {
+        code: '42501',
+        message: 'the state of a relationship is dated when it moves, and only then',
+      };
+      const ANOTHER_DAY = `state_changed_at = now() - interval '2 days', updated_at = now()`;
+      /** The client's answer to the firm's request, asked in the same transaction. */
+      const answer = (assignment: string) =>
+        rolledBack(application, async (sides) => {
+          const asked = await askAgain(sides);
+          await sides.bind({ organizationId: clientId });
+          return sides.run(`UPDATE core.org_relationship SET ${assignment} WHERE id = $1`, [asked]);
+        });
+
+      it('admits the client’s change of its grant, which keeps the date it was granted', async () => {
+        await expect(move(clientId, `entity_scope = '{}', updated_at = now()`)).resolves.toEqual([[], 1]);
+      });
+
+      it.each([
+        ['grant', `state = 'active', ${MOVED_NOW}`],
+        ['decline', `state = 'declined', ${MOVED_NOW}`],
+      ])('admits the client’s %s, dated as it is made', async (_what, assignment) => {
+        await expect(answer(assignment)).resolves.toEqual([[], 1]);
+      });
+
+      // What each side may write, but for the date.
+      it.each<[string, () => string, string]>([
+        ['an ending that keeps the date of the grant', () => firmId, `state = 'ended', updated_at = now()`],
+        ['an ending dated another day', () => firmId, `state = 'ended', ${ANOTHER_DAY}`],
+        ['a revocation that keeps the date of the grant', () => clientId, `state = 'revoked', updated_at = now()`],
+        ['a revocation dated another day', () => clientId, `state = 'revoked', ${ANOTHER_DAY}`],
+        ['a change of the grant that dates it again', () => clientId, `entity_scope = '{}', ${MOVED_NOW}`],
+        ['a change of the grant that dates it another day', () => clientId, `entity_scope = '{}', ${ANOTHER_DAY}`],
+      ])('refuses %s', async (_what, side, assignment) => {
+        await expect(move(side(), assignment)).rejects.toMatchObject(refusedByDate);
+      });
+
+      it.each([
+        ['a grant', `state = 'active', ${ANOTHER_DAY}`],
+        ['a decline', `state = 'declined', ${ANOTHER_DAY}`],
+      ])('refuses %s dated another day', async (_what, assignment) => {
+        await expect(answer(assignment)).rejects.toMatchObject(refusedByDate);
       });
     });
   });
@@ -517,10 +568,11 @@ describe('the advisor relationship (task 116)', () => {
   describe('the night’s expiry, on the worker (116.3)', () => {
     it('expires an active grant past its last day, unbound, and nothing else', async () => {
       const [revoked, ended] = await relationshipsOf(firmId);
-      // Backdated as each client, whose the state and the last day are: a grant long past its day, and one closed already.
+      // Backdated as each client, since the state and the last day are the client's to write: a grant long past its day,
+      // and one closed already.
       await asOrganization(owner, clientId, (run) =>
         run(
-          `UPDATE core.org_relationship SET state = 'active', expires_on = '2020-01-01', expires_on_tz = 'Europe/Chisinau'
+          `UPDATE core.org_relationship SET state = 'active', ${MOVED_NOW}, expires_on = '2020-01-01', expires_on_tz = 'Europe/Chisinau'
             WHERE id = $1`,
           [revoked.id],
         ),

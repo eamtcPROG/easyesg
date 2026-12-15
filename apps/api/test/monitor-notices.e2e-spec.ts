@@ -33,6 +33,7 @@ import {
   deleteMonitorEventsOf,
   deleteNoticeWithdrawalsOf,
   grantedRelationship,
+  MOVED_NOW,
   refusedByGrant,
   refusedByPolicy,
   rolledBack,
@@ -493,7 +494,7 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
       [
         'none whose access the company revoked',
         0,
-        ({ run }) => run(`UPDATE core.org_relationship SET state = 'revoked' WHERE id = $1`, [relationshipId]),
+        ({ run }) => run(`UPDATE core.org_relationship SET state = 'revoked', ${MOVED_NOW} WHERE id = $1`, [relationshipId]),
       ],
       [
         'none whose last day has passed, before the night expires it',

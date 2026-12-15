@@ -302,22 +302,25 @@ describe('entering a client through a relationship (task 117)', () => {
   describe('a relationship closing under a session inside the client (117.1; FR-197, 182/143)', () => {
     it('refuses every request once the last day has passed, the session still naming the client', async () => {
       await enter(staff, clientId).expect(204);
-      // As the client, whose the last day is (task 283).
+      // Written as the client, since the firm's side may not move a last day (task 283).
       await asOrganization(owner, clientId, (run) =>
         run(`UPDATE core.org_relationship SET expires_on = '2020-01-01', expires_on_tz = $2 WHERE id = $1`, [
           relationshipId,
           CHISINAU,
         ]),
       );
-      const response = await http().get('/api/v1/reports').set(staff.authorization).expect(403);
-      refused(response.body, 'expired');
-      const again = await http().get('/api/v1/reports').set(staff.authorization).expect(403);
-      refused(again.body, 'expired');
-      expect(await activeOrganizationOf(staff)).toBe(clientId);
-
-      await asOrganization(owner, clientId, (run) =>
-        run(`UPDATE core.org_relationship SET expires_on = NULL, expires_on_tz = NULL WHERE id = $1`, [relationshipId]),
-      );
+      // Put back whatever the assertions say: the cases after this one enter the same client.
+      try {
+        const response = await http().get('/api/v1/reports').set(staff.authorization).expect(403);
+        refused(response.body, 'expired');
+        const again = await http().get('/api/v1/reports').set(staff.authorization).expect(403);
+        refused(again.body, 'expired');
+        expect(await activeOrganizationOf(staff)).toBe(clientId);
+      } finally {
+        await asOrganization(owner, clientId, (run) =>
+          run(`UPDATE core.org_relationship SET expires_on = NULL, expires_on_tz = NULL WHERE id = $1`, [relationshipId]),
+        );
+      }
     });
 
     it('refuses the firm’s requests after the client revokes, naming the client, until the firm chooses again', async () => {

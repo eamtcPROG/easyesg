@@ -13,6 +13,7 @@ import {
   connectAs,
   deleteMonitorEventsOf,
   deleteNoticeWithdrawalsOf,
+  ENDING,
   grantedRelationship,
   refusedByPolicy,
   rolledBack,
@@ -455,7 +456,7 @@ describe('report requests and the report named in answer (task 247.1)', () => {
           'an ask over a relationship that has ended',
           async ({ bind, run }) => {
             await bind({ organizationId: monitorId });
-            await run(`UPDATE core.org_relationship SET state = 'ended' WHERE id = $1`, [relationshipId]);
+            await run(`UPDATE core.org_relationship SET ${ENDING} WHERE id = $1`, [relationshipId]);
             return ask(run, mine());
           },
         ],
@@ -463,7 +464,7 @@ describe('report requests and the report named in answer (task 247.1)', () => {
           'an ask over the ended relationship while a later one with the company is active',
           async (sides) => {
             await sides.bind({ organizationId: monitorId });
-            await sides.run(`UPDATE core.org_relationship SET state = 'ended' WHERE id = $1`, [relationshipId]);
+            await sides.run(`UPDATE core.org_relationship SET ${ENDING} WHERE id = $1`, [relationshipId]);
             await grantedRelationship(sides, { ownerId: monitorId, clientId, organizationType: 'monitor' });
             return ask(sides.run, mine());
           },

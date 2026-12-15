@@ -10,7 +10,7 @@ import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosure-value.model';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteRelationshipChangesOf } from './support/database';
+import { asOrganization, connectAs, deleteRelationshipChangesOf, MOVED_NOW } from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
@@ -229,9 +229,9 @@ describe('the advisor workspace (task 118)', () => {
       const relationship = (await asOrganization(owner, firmId, (run) =>
         run(`SELECT id FROM core.org_relationship WHERE related_organization_id = $1`, [quietId]),
       )) as { id: string }[];
-      // As the client, whose the revocation is (task 283).
+      // Written as the client: a revocation is the client's, and the firm's side is refused one (task 283).
       await asOrganization(owner, quietId, (run) =>
-        run(`UPDATE core.org_relationship SET state = 'revoked' WHERE id = $1`, [relationship[0].id]),
+        run(`UPDATE core.org_relationship SET state = 'revoked', ${MOVED_NOW} WHERE id = $1`, [relationship[0].id]),
       );
       try {
         const roster = objectOf<{ entries: RosterEntry[] }>(
@@ -243,7 +243,7 @@ describe('the advisor workspace (task 118)', () => {
         });
       } finally {
         await asOrganization(owner, quietId, (run) =>
-          run(`UPDATE core.org_relationship SET state = 'active' WHERE id = $1`, [relationship[0].id]),
+          run(`UPDATE core.org_relationship SET state = 'active', ${MOVED_NOW} WHERE id = $1`, [relationship[0].id]),
         );
       }
     });
