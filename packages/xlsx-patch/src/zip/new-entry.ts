@@ -11,6 +11,17 @@ const FLAG_UTF8_NAME = 0x0800;
 const ENCODER = new TextEncoder();
 
 /**
+ * The fields of a new entry that describe its writer rather than its content: the zip versions and the DOS
+ * modification time and date.
+ */
+export interface EntryStamp {
+  readonly versionMadeBy: number;
+  readonly versionNeeded: number;
+  readonly time: number;
+  readonly date: number;
+}
+
+/**
  * A part the template does not have, as a new entry laid out after every entry read (task 46.5's cell notes).
  *
  * **Its version fields and its timestamp are another entry's** (`like`) — the workbook part's, by the caller — so an
@@ -19,19 +30,42 @@ const ENCODER = new TextEncoder();
  * no comment, no external attributes: nothing Excel writes for a part needs them.
  */
 export function newEntry(input: { readonly name: string; readonly content: Uint8Array; readonly like: ZipEntry; readonly after: number }): ZipEntry {
+  const like = new DataView(input.like.centralRecord.buffer, input.like.centralRecord.byteOffset, input.like.centralRecord.byteLength);
+  return stampedEntry({
+    name: input.name,
+    content: input.content,
+    after: input.after,
+    stamp: {
+      versionMadeBy: like.getUint16(4, true),
+      versionNeeded: like.getUint16(6, true),
+      time: like.getUint16(12, true),
+      date: like.getUint16(14, true),
+    },
+  });
+}
+
+/**
+ * An entry with the writer's fields given rather than borrowed — what a workbook written from nothing (task 118's
+ * board) lays out, having no entry to borrow them from. A fixed stamp, never the clock, for `newEntry`'s reason.
+ */
+export function stampedEntry(input: {
+  readonly name: string;
+  readonly content: Uint8Array;
+  readonly stamp: EntryStamp;
+  readonly after: number;
+}): ZipEntry {
   const name = ENCODER.encode(input.name);
   const compressed = deflateRawSync(input.content);
   const checksum = crc32(input.content);
-  const like = new DataView(input.like.centralRecord.buffer, input.like.centralRecord.byteOffset, input.like.centralRecord.byteLength);
 
   const localRecord = new Uint8Array(LOCAL_HEADER_LENGTH + name.byteLength + compressed.byteLength);
   const local = new DataView(localRecord.buffer);
   local.setUint32(0, LOCAL_SIGNATURE, true);
-  local.setUint16(4, like.getUint16(6, true), true); // version needed to extract
+  local.setUint16(4, input.stamp.versionNeeded, true);
   local.setUint16(6, FLAG_UTF8_NAME, true);
   local.setUint16(8, DEFLATED, true);
-  local.setUint16(10, like.getUint16(12, true), true); // modification time
-  local.setUint16(12, like.getUint16(14, true), true); // modification date
+  local.setUint16(10, input.stamp.time, true);
+  local.setUint16(12, input.stamp.date, true);
   local.setUint32(14, checksum, true);
   local.setUint32(18, compressed.byteLength, true);
   local.setUint32(22, input.content.byteLength, true);
@@ -43,12 +77,12 @@ export function newEntry(input: { readonly name: string; readonly content: Uint8
   const centralRecord = new Uint8Array(CENTRAL_HEADER_LENGTH + name.byteLength);
   const central = new DataView(centralRecord.buffer);
   central.setUint32(0, CENTRAL_SIGNATURE, true);
-  central.setUint16(4, like.getUint16(4, true), true); // version made by
-  central.setUint16(6, like.getUint16(6, true), true);
+  central.setUint16(4, input.stamp.versionMadeBy, true);
+  central.setUint16(6, input.stamp.versionNeeded, true);
   central.setUint16(8, FLAG_UTF8_NAME, true);
   central.setUint16(10, DEFLATED, true);
-  central.setUint16(12, like.getUint16(12, true), true);
-  central.setUint16(14, like.getUint16(14, true), true);
+  central.setUint16(12, input.stamp.time, true);
+  central.setUint16(14, input.stamp.date, true);
   central.setUint32(16, checksum, true);
   central.setUint32(20, compressed.byteLength, true);
   central.setUint32(24, input.content.byteLength, true);

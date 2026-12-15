@@ -69,7 +69,11 @@ test('a new help topic is drafted in two languages, reviewed, signed off and pub
   await expectNoAxeViolations(page);
   await item.getByRole('button', { name: 'Trimiteți spre revizuire' }).click();
   await expect(item.getByRole('status')).toContainText('trimisă spre revizuire');
-  await item.getByRole('button', { name: 'Închideți', exact: true }).first().click();
+  // The footer's dismissal is named for what it closes, apart from the dialogue's × ('Închideți'), so each is one control.
+  const closeEditor = item.getByRole('button', { name: 'Închideți editorul', exact: true });
+  await expect(closeEditor).toHaveCount(1);
+  await expect(item.getByRole('button', { name: 'Închideți', exact: true })).toHaveCount(1);
+  await closeEditor.click();
 
   await page.getByRole('button', { name: 'Publicați setul revizuit' }).click();
   const publication = page.getByRole('dialog', { name: 'Publicați un set revizuit' });

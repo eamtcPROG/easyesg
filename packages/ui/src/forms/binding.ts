@@ -127,8 +127,22 @@ export function useBoundField<TValues extends FieldValues, TName extends FieldPa
     error: fieldState.error?.message,
     /** A native input: `value` plus an event-shaped `onChange`. */
     input: { ...rest, onChange, value },
-    /** A control that reports its own value — Radix `Select`, and its successors. */
-    choice: { ...rest, onValueChange: onChange, value },
+    /**
+     * A control that reports its own value — Radix `Select`, and its successors. **A choice also touches the field**
+     * (10 Dec 2026): chosen by pointer, Radix's trigger takes no focus before its menu opens, so it never blurs, and
+     * under `mode: 'onTouched'` an error raised before the choice — by a `deps` rule — outlived a valid value until a
+     * later blur. On A-04 that blur was the press on the submit button: the error left, the button moved up from under
+     * the pointer, and the click landed beside it, sending nothing. A choice is the end of a select's use, so it is
+     * judged there.
+     */
+    choice: {
+      ...rest,
+      onValueChange: (chosen: string) => {
+        onChange(chosen);
+        rest.onBlur();
+      },
+      value,
+    },
     /**
      * A native checkbox or switch: `checked` plus an event-shaped `onChange` that reports the
      * boolean rather than the event, so the stored value is what the control means.

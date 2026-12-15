@@ -1,4 +1,7 @@
+import { ADOPTION_METRIC_THRESHOLDS_KIND } from '@api/modules/platform/metering/constants/adoption-metrics.constants';
+import { metricThresholdsRefusal } from '@api/modules/platform/metering/domain/metric-thresholds';
 import { EMISSION_FACTOR_SET_CONFIG_KIND, FACTOR_SET_REPLACED } from '@api/modules/core/calculator/constants/calculator.constants';
+import { FACTOR_SET_CHANGED } from '@api/contracts/latest-factor-set.port';
 import { factorSetRefusal } from '@api/modules/core/calculator/domain/factor-set-publication';
 import {
   APPLICABILITY_REPLACED,
@@ -24,8 +27,16 @@ import { CONTENT_KIND } from '@api/modules/platform/content/constants/content.co
 import { helpArticleRefusal } from '@api/modules/platform/content/domain/help-article';
 import { helpTopicRefusal } from '@api/modules/platform/content/domain/help-topic';
 import { planCopyRefusal } from '@api/modules/platform/content/domain/plan-copy';
+import { HELP_DOWNLOAD_KIND } from '@api/modules/platform/content/constants/help-download.constants';
+import { helpDownloadRefusal } from '@api/modules/platform/content/domain/help-download';
+import {
+  committedDownloadDigest,
+  downloadsDirectory,
+} from '@api/modules/platform/content/services/committed-download';
 import { SUPPORT_CHANNEL_CONFIG_KIND } from '@api/modules/platform/support/constants/support.constants';
 import { supportChannelRefusal } from '@api/modules/platform/support/domain/support-channel';
+import { PLATFORM_STATUS_CONFIG_KIND } from '@api/modules/platform/support/constants/platform-status.constants';
+import { platformStatusRefusal } from '@api/modules/platform/support/domain/platform-status';
 import { LOCALE_REGISTRATION_CONFIG_KIND } from '@api/contracts/locale-offer.port';
 import { versionMappingRefusal } from '@api/modules/platform/taxonomy/domain/version-mapping';
 import { readLocaleRegistration } from '@easyesg/i18n';
@@ -43,19 +54,26 @@ import { readLocaleRegistration } from '@easyesg/i18n';
  * - **`replaced`** names the outbox event written, on the publication's own transaction (P-8), when the revision in
  *   force for a slot changes — a publication over an occupied window, or a revert. A publication into an empty window
  *   replaces nothing and announces nothing.
+ * - **`changed`** names the outbox event written, on the same transaction, whenever a slot's schedule changes at all —
+ *   a publication into an empty window or over an occupied one, a reviewed set, a window opened, a revert (task 266;
+ *   §12.5.6's task-266 row (a)). Its payload is the scope alone: what follows the kind reads the schedule again.
  */
 export interface ConfigurationKindRule {
   readonly refusal?: (payload: unknown) => string | null;
   readonly replaced?: string;
+  readonly changed?: string;
 }
 
 const RULES: Readonly<Record<string, ConfigurationKindRule>> = {
-  [EMISSION_FACTOR_SET_CONFIG_KIND]: { refusal: factorSetRefusal, replaced: FACTOR_SET_REPLACED },
+  // A set that moves the latest window moves the energy worksheet S-32 offers, which the worker writes again (task 266).
+  [EMISSION_FACTOR_SET_CONFIG_KIND]: { refusal: factorSetRefusal, replaced: FACTOR_SET_REPLACED, changed: FACTOR_SET_CHANGED },
   // A rule the wizard would drop is refused where the operator publishing it can correct it, and a change in force is
   // announced, so the worker can tell the organizations whose open reports it obliges (task 67.8; FR-166).
   [DISCLOSURE_APPLICABILITY_CONFIG_KIND]: { refusal: applicabilityRefusal, replaced: APPLICABILITY_REPLACED },
   // A precision the reader would not read is refused where someone can correct it (task 39.2).
   [PRESENTATION_PRECISION_CONFIG_KIND]: { refusal: presentationPrecisionRefusal },
+  // A threshold the dashboard would not read is refused where the operator publishing it can correct it (task 69; 182/55).
+  [ADOPTION_METRIC_THRESHOLDS_KIND]: { refusal: metricThresholdsRefusal },
   // A rule set the interpreter cannot read, or whose message is not worded in its three parts in every locale, is
   // refused before it is written — the seed included, which is why the wording is the committed catalogues' rather than
   // the engine's (tasks 41.1, 42).
@@ -80,8 +98,19 @@ const RULES: Readonly<Record<string, ConfigurationKindRule>> = {
   [CONTENT_KIND.HELP_TOPIC]: { refusal: helpTopicRefusal },
   [CONTENT_KIND.HELP_ARTICLE]: { refusal: helpArticleRefusal },
   [CONTENT_KIND.PLAN_COPY]: { refusal: planCopyRefusal },
+  // Task 234: a download the read would leave out, or naming a committed file that has not its digest (§12.5.6's
+  // task-234 row (1)) — so a file replaced in `config/downloads/` without its artefact written again fails the seed.
+  [HELP_DOWNLOAD_KIND]: {
+    refusal: (payload) =>
+      helpDownloadRefusal({
+        payload,
+        digestOf: ({ file }) => committedDownloadDigest({ directory: downloadsDirectory(), file }),
+      }),
+  },
   // A support address that is not one is refused where it can be corrected, not found by a request refused (task 77).
   [SUPPORT_CHANNEL_CONFIG_KIND]: { refusal: supportChannelRefusal },
+  // Task 233: the platform's status A-24 publishes, read whole or not at all (§12.5.6's task-233 row (2)).
+  [PLATFORM_STATUS_CONFIG_KIND]: { refusal: platformStatusRefusal },
   // A registration the offer could not read — a malformed or repeated code, or no Romanian as its one source — is
   // refused before every reader is offered Romanian alone (task 67.16).
   // A mapping the registry would not read, or one that calls a pair compatible while it removes or alters a field, is

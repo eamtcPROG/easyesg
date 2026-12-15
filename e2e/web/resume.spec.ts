@@ -145,6 +145,18 @@ test('a draft answered on one device is what a second device sees, at the step w
   await other.waitForURL(`**/reports/${reportId}/B3`);
   // Values: the server's, with nothing carried over from the first device — in the reader's format (task 220).
   await expect(input(other, B3_ENERGY.label)).toHaveValue('1.240');
+
+  // **The lists name the step the entry redirected to**, so opening the report from either is one render (task 275.4):
+  // the api's rule, on the link, and the web's, at the report's own address, held to one answer.
+  const entered = new URL(other.url()).pathname;
+  for (const list of ['/reports', '/home']) {
+    await other.goto(list);
+    const links = other.getByRole('main').locator(`a[href*="${reportId}"]`);
+    await expect(links.first()).toBeVisible();
+    expect(new Set(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href'))))).toEqual(
+      new Set([entered]),
+    );
+  }
   await other.context().close();
 });
 
@@ -155,6 +167,10 @@ test('opening a report nobody has answered still lands on the first incomplete s
   await signIn(page, email);
   await page.goto(`/reports/${reportId}`);
   await page.waitForURL(`**/reports/${reportId}/B1`);
+
+  // And S-06 names it before it is opened (task 275.4).
+  await page.goto('/reports');
+  await expect(page.getByRole('main').locator(`a[href*="${reportId}"]`)).toHaveAttribute('href', `/reports/${reportId}/B1`);
 });
 
 test('a change queued while the session is gone is submitted after confirming it is you, over the step (UX-38, UC-07)', async ({

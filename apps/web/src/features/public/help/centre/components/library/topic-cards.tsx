@@ -2,13 +2,10 @@ import type { Locale } from '@easyesg/i18n';
 import { getTranslations } from 'next-intl/server';
 import type { TopicCard as TopicCardData } from '../../tools/help-library';
 import pageStyles from '../../../shared/help-page.module.css';
+import { CARDS_FOR, type CardsFor } from '../shared/cards-for';
 import { HELP_CENTRE_MESSAGES } from '../shared/help-centre-messages';
 import styles from './library.module.css';
 import { TopicCard } from './topic-card';
-
-/** Which of the two artboards the cards are drawn for — the visitor's names no articles on a card (artboard 02). */
-export const CARDS_FOR = { MEMBER: 'member', VISITOR: 'visitor' } as const;
-type CardsFor = (typeof CARDS_FOR)[keyof typeof CARDS_FOR];
 
 /**
  * S-32's library as topic cards (task 227; artboards 01 and 02) — *Browse by what you are doing* for a signed-in reader

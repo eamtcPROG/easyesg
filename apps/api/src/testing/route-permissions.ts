@@ -2,12 +2,13 @@ import 'reflect-metadata';
 import { RequestMethod } from '@nestjs/common';
 import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
 import { AppModule } from '@api/app.module';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import {
   REQUIRED_ROLES,
   REQUIRES_ACCOUNT,
 } from '@api/modules/identity/membership/constants/membership.constants';
 import { IS_PUBLIC } from '@api/app/decorators/public.decorator';
+import { REQUIRED_ENTITLEMENT, type RequiredEntitlement } from '@api/app/constants/entitlement.constants';
 import { ADMITS_ACCOUNT_IN_SETUP } from '@api/modules/identity/session/constants/account-setup-gate.constants';
 import { ADMITS_PENDING_LEGAL_ACCEPTANCE } from '@api/modules/identity/session/constants/legal-acceptance-gate.constants';
 import { ADMITS_VISITOR } from '@api/modules/identity/session/constants/visitor-gate.constants';
@@ -47,11 +48,11 @@ import { ADMIN_ROLE } from '@api/modules/platform/admin/models/admin-session.mod
  * application; this needs even less, since it never builds the graph at all. Eight of the ten gates
  * run with no Docker and this one keeps that true.
  *
- * **What it deliberately does not check** is the *entitlement* axis (`@RequiresEntitlement`, task
- * 54's guard). Decided 27 Aug 2026 with the project owner: requiring an annotation before the guard
- * that reads it exists would put thirty-one assertions on the surface that nothing can verify, most
- * of them exemptions, and unverifiable annotations decay before their reader arrives. Authorization
- * and entitlement are two questions with two guards and two tasks.
+ * **What it deliberately does not check** is the *entitlement* axis — a second question with its own
+ * guard and its own table: `testing/entitlement-seams.ts` enumerates the routes that consume an
+ * entitlement (task 54.2), and `computeEntitlements` below is the walk its spec reads. Decided 27 Aug
+ * 2026 with the project owner, and still the shape: a key, or an exemption, on every row here would put
+ * assertions on the surface that say nothing, most of them exemptions.
  *
  * **This module is the table and the walk; the two gates over it live elsewhere.**
  * `route-permissions.spec.ts` is the hermetic one — it asserts that the surface *declares* what this
@@ -154,7 +155,7 @@ const OPERATORS: Permission = `${PERMISSION.ADMIN}:${[
   .sort()
   .join('+')}`;
 
-const ALL_MEMBERS: Permission = `${PERMISSION.ROLE}:${[
+export const ALL_MEMBERS: Permission = `${PERMISSION.ROLE}:${[
   MEMBERSHIP_ROLE.EDITOR,
   MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
   MEMBERSHIP_ROLE.VIEWER,
@@ -171,6 +172,28 @@ const ALL_MEMBERS: Permission = `${PERMISSION.ROLE}:${[
 const WRITING_MEMBERS: Permission = `${PERMISSION.ROLE}:${[
   MEMBERSHIP_ROLE.EDITOR,
   MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
+]
+  .sort()
+  .join('+')}`;
+
+/**
+ * Every member, and an officer of a monitoring organization inside the client (task 248.1; §12.5.6's task-248 row (a)):
+ * every route that serves a viewer a read of the report. The request's report set bounds what the officer reaches.
+ */
+const READERS_AND_MONITORS: Permission = `${PERMISSION.ROLE}:${[
+  MEMBERSHIP_ROLE.EDITOR,
+  MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
+  MEMBERSHIP_ROLE.VIEWER,
+  ACTING_ROLE.MONITOR,
+]
+  .sort()
+  .join('+')}`;
+
+/** The writing members' reads an officer has too: the export history, its file and the two trail reads (row (a)). */
+const WRITERS_AND_MONITORS: Permission = `${PERMISSION.ROLE}:${[
+  MEMBERSHIP_ROLE.EDITOR,
+  MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
+  ACTING_ROLE.MONITOR,
 ]
   .sort()
   .join('+')}`;
@@ -211,11 +234,33 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'GET /content/help/articles': PERMISSION.PUBLIC,
   'GET /content/help/articles/:key': PERMISSION.PUBLIC,
   'GET /content/plans': PERMISSION.PUBLIC,
+  // Task 230: a reading names no reader, so its post reads no session either; the most-read set is the library's.
+  'POST /content/help/articles/:key/readings': PERMISSION.PUBLIC,
+  'GET /content/help/most-read': PERMISSION.PUBLIC,
+  // Task 231: a vote names no reader either, and its counts are the article's.
+  'POST /content/help/articles/:key/votes': PERMISSION.PUBLIC,
+  'GET /content/help/articles/:key/votes': PERMISSION.PUBLIC,
+  // Task 232: a search and *Nothing here answered it?* name no reader either; the chosen searches are the operators'.
+  'POST /content/help/searches': PERMISSION.PUBLIC,
+  'POST /content/help/unanswered': PERMISSION.PUBLIC,
+  'GET /content/help/searches/chosen': PERMISSION.PUBLIC,
+  // Task 234: the downloads and their files, the library's — the same fourth kind.
+  'GET /content/help/downloads': PERMISSION.PUBLIC,
+  'GET /content/help/downloads/:key/file': PERMISSION.PUBLIC,
+  // Task 252: the locales offered — a visitor chooses a language too, so the same fourth kind.
+  'GET /locales': PERMISSION.PUBLIC,
   // Task 223: the cookie banner's answer — a visitor's with no session, a member's with theirs.
   'POST /legal/cookie-choices': PERMISSION.VISITOR,
   // Task 77: a request to support — a visitor's with no session, a member's naming their account and organization.
   'GET /support/channel': PERMISSION.PUBLIC,
   'POST /support/requests': PERMISSION.VISITOR,
+  // Task 239: a member's earlier requests, the account's whatever organization each was sent for.
+  'GET /account/support-requests': PERMISSION.ACCOUNT,
+  // Task 237: support opens a request's file from its mail — public, because the signed token in the path names the
+  // one file and seven days, and nothing else is reachable from it.
+  'GET /support/attachments/:token': PERMISSION.PUBLIC,
+  // Task 233: the platform's status S-32 reports — the help centre reads no session.
+  'GET /platform-status': PERMISSION.PUBLIC,
   'POST /auth/social/:provider/challenge': PERMISSION.PUBLIC,
   'POST /auth/social/:provider/session': PERMISSION.PUBLIC,
   // The confirmation link's first password (task 155). Public for the funnel's reason: the account
@@ -259,6 +304,7 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // tenant surface below, and a grant-scoped read admits only the operator the grant was given to.
   'GET /admin/support-access': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_READ),
   'POST /admin/support-access': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST),
+  'GET /admin/support-access/with-requests': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST),
   'POST /admin/organizations/:organizationId/support-access/:requestId/end': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST),
   'GET /admin/organizations/:organizationId/support-access/:requestId/reports': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST),
   'GET /admin/organizations/:organizationId/support-access/:requestId/reports/:reportId/modules':
@@ -277,6 +323,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /admin/invitations/:invitationId/email': platformAdministratorsWith(ADMIN_PERMISSION.ACCOUNTS_MANAGE),
   'DELETE /admin/invitations/:invitationId': platformAdministratorsWith(ADMIN_PERMISSION.ACCOUNTS_MANAGE),
   'GET /admin/audit-log': platformAdministratorsWith(ADMIN_PERMISSION.AUDIT_LOG_READ),
+  // A-06 (task 69): the read and its CSV, under the Operations role's permission.
+  'GET /admin/metrics': platformAdministratorsWith(ADMIN_PERMISSION.METRICS_READ),
+  'GET /admin/metrics/export': platformAdministratorsWith(ADMIN_PERMISSION.METRICS_READ),
   // ── A-18 (task 67.11): the social providers — their reading, and three writes that each publish a
   // configuration revision and declare an audit action naming it. actors.md §5 gives the row PA `Y`, BO `—`.
   'GET /admin/identity-providers': platformAdministratorsWith(ADMIN_PERMISSION.IDENTITY_PROVIDERS_MANAGE),
@@ -293,6 +342,9 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // configuration revision and declares an audit action naming it. A Platform Administrator's, as A-18's are.
   'GET /admin/legal-controller': platformAdministratorsWith(ADMIN_PERMISSION.LEGAL_CONTROLLER_MANAGE),
   'POST /admin/legal-controller/publication': platformAdministratorsWith(ADMIN_PERMISSION.LEGAL_CONTROLLER_MANAGE),
+  // ── A-24 (task 233): the platform's status, Operations' to publish.
+  'GET /admin/platform-status': platformAdministratorsWith(ADMIN_PERMISSION.PLATFORM_STATUS_PUBLISH),
+  'POST /admin/platform-status/publication': platformAdministratorsWith(ADMIN_PERMISSION.PLATFORM_STATUS_PUBLISH),
   // ── A-19 (task 144): the operator's own credentials — both roles, because every operator holds a
   // password and a second factor, and each write declares an action naming the operator's own account.
   // ── A-03 (task 67.5): FR-61's content — drafts, review, publication with sign-off, revert — and the registration.
@@ -304,6 +356,21 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /admin/content/publication': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   'POST /admin/content/:kind/:key/reversion': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   'PUT /admin/content/locale-registration': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
+  // Task 232: A-23 — read by the content roles, its chips chosen and removed by a publisher.
+  'GET /admin/help-searches': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_EDIT),
+  // Task 239: A-22, support's.
+  'GET /admin/support-requests': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE),
+  'POST /admin/support-requests/:requestId/status': platformAdministratorsWith(ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE),
+  // Task 196 — A-22's record of data-subject requests, support's as the channel they arrive by is.
+  'GET /admin/data-subject-requests': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
+  'POST /admin/data-subject-requests': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
+  // Task 197 — the erasure such a request asks for, and what it would do.
+  'GET /admin/data-subject-requests/erasures/:reference': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
+  'POST /admin/data-subject-requests/erasures': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
+  // Task 198 — the copy of their data one asks for.
+  'POST /admin/data-subject-requests/exports': platformAdministratorsWith(ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE),
+  'POST /admin/help-searches/chips': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
+  'DELETE /admin/help-searches/chips/:chipId': platformAdministratorsWith(ADMIN_PERMISSION.CONTENT_PUBLISH),
   // ── A-04 (tasks 67.21, 67.22, 67.6): versions, mappings, adoption, exposure and EFRAG's label diff.
   'GET /admin/taxonomy': platformAdministratorsWith(ADMIN_PERMISSION.TAXONOMY_MANAGE),
   'POST /admin/taxonomy/versions': platformAdministratorsWith(ADMIN_PERMISSION.TAXONOMY_MANAGE),
@@ -334,6 +401,10 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // belong to a person rather than to an organization and are reachable before one is bound.
   'GET /account/notification-preferences': PERMISSION.ACCOUNT,
   'PUT /account/notification-preferences': PERMISSION.ACCOUNT,
+  // Task 235: the help articles a person saved — the account's, whichever organization it acts for, or none.
+  'GET /account/saved-articles': PERMISSION.ACCOUNT,
+  'PUT /account/saved-articles/:key': PERMISSION.ACCOUNT,
+  'DELETE /account/saved-articles/:key': PERMISSION.ACCOUNT,
   // FR-169's one-click unsubscribe (task 52.2.2): public, because the signed token in the body is the whole of who
   // and what — an optional email's reader is usually signed out, and one click is the requirement's word.
   'POST /account/notification-preferences/unsubscribe': PERMISSION.PUBLIC,
@@ -411,9 +482,66 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // EasyESG holds access right now — the banner is everyone's — and only an Organization Administrator
   // answers a request or ends running access, because consent is the organization's to give.
   'GET /support-access': ALL_MEMBERS,
+  'GET /support-access/history': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /support-access/:requestId/grant': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /support-access/:requestId/decline': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /support-access/:requestId/end': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+
+  // ── The advisor relationship (task 116; FR-191 … FR-197). The Organization Administrator's on both sides: the
+  // Advisor Administrator is an advisor organization's (D-1, 182/2), and a client's grant, decline and revocation are its
+  // administrator's (UC-201 … UC-203). Which side may act is the use case's — a client acting for the firm, or a firm
+  // that is not an advisor, is refused `insufficient-role` inside the route, past this gate.
+  'GET /advisor/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor/clients/:relationshipId/end': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  // The firm's workspace (task 118; FR-193, FR-200, FR-201): the Advisor Administrator's alone (182/144).
+  'GET /advisor/roster': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /advisor/board': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /advisor/board/export': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /advisor/staff': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /advisor/staff/:accountId/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'PUT /advisor/staff/:accountId/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor-access/:relationshipId/grant': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor-access/:relationshipId/decline': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor-access/:relationshipId/revoke': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  // S-16's region, the change and the code (task 119): the same administrator's.
+  'GET /advisor-access': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor-access/codes': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /advisor-access/:relationshipId/change': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+
+  // ── The monitoring organization (task 245; FR-213 … FR-217). Adding and ending a client and limiting an officer are
+  // its administrator's; every member reads the roster, an officer as their limit has it (§12.5.6's task-245 row (7),
+  // (12)). An organization that is not a monitor is refused `insufficient-role` inside the route, past this gate.
+  'GET /monitor/clients': ALL_MEMBERS,
+  'POST /monitor/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /monitor/clients/:relationshipId/end': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /monitor/officers': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'PUT /monitor/officers/:accountId/clients': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  // Report requests (task 247.1; FR-221): every member of the monitor's — an officer within their assigned clients, which
+  // the use case judges past this gate (§12.5.6's task-247 row (d)).
+  'GET /monitor/requests': ALL_MEMBERS,
+  'POST /monitor/requests': ALL_MEMBERS,
+  'POST /monitor/requests/:requestId/change': ALL_MEMBERS,
+  'POST /monitor/requests/:requestId/withdraw': ALL_MEMBERS,
+  // FR-228's reminder to late companies (task 251.2): every member's, an officer within their assigned clients (OQ-17).
+  'POST /monitor/requests/reminders': ALL_MEMBERS,
+  // The workspace (task 250; FR-223, FR-224, FR-227): every member's, an officer's cut to their clients by the requests'
+  // own read past this gate (§12.5.6's task-250 row (2), (3)), and each read's workbook beside it.
+  'GET /monitor/progress': ALL_MEMBERS,
+  'GET /monitor/progress/export': ALL_MEMBERS,
+  'GET /monitor/figures': ALL_MEMBERS,
+  'GET /monitor/figures/export': ALL_MEMBERS,
+  // ── The client's half (task 246.1; FR-218 … FR-220): its Organization Administrator reads, grants, declines and
+  // revokes, and reads who opened its report (§12.5.6's task-246 row (3)).
+  'GET /monitoring-access': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /monitoring-access/openings': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /monitoring-access/:relationshipId/grant': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /monitoring-access/:relationshipId/decline': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'POST /monitoring-access/:relationshipId/revoke': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  // The client's answer to a report request, and who can see a report as it is filled in (task 247.1; FR-222).
+  'PUT /monitoring-access/requests/:requestId/named-report': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'DELETE /monitoring-access/requests/:requestId/named-report': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
+  'GET /reports/:id/monitoring': ALL_MEMBERS,
 
   // ── Founding an organization, and the vocabulary the founding form is built from (UC-49).
   // `account`, not `role`, for `GET /memberships`' reason exactly: S-04's caller is a verified
@@ -436,14 +564,15 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // master data OA-*owned*, which is about who maintains it, and UC-19 has the Contributor
   // completing B1 from values that pre-populate from this record. Refusing an RC the read would put
   // the wizard's own source out of reach of the person filling it in. Writes stay OA.
-  'GET /entities': ALL_MEMBERS,
+  'GET /entities': READERS_AND_MONITORS,
   // The activity picker (task 30.4.1). Every member, like the entity reads beside it and for the
   // controller's stated reason: an RC completing B1 sees the entity, so refusing them the
   // vocabulary it is classified by would make the wizard's own source unreadable to its author.
-  'GET /entities/nace-codes': ALL_MEMBERS,
-  'GET /entities/:entityId': ALL_MEMBERS,
-  // An entity's change history (task 84; UC-47) — an editor's or the OA's, refused to a view-only member (182/22).
-  'GET /entities/:id/history': WRITING_MEMBERS,
+  'GET /entities/nace-codes': READERS_AND_MONITORS,
+  'GET /entities/:entityId': READERS_AND_MONITORS,
+  // An entity's change history (task 84; UC-47) — an editor's or the OA's, refused to a view-only member (182/22), and
+  // since task 248.1 a monitoring officer's, whose report set bounds the entity.
+  'GET /entities/:id/history': WRITERS_AND_MONITORS,
   'POST /entities': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'PATCH /entities/:entityId': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /entities/:entityId/archive': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
@@ -452,14 +581,14 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // UC-56 names the OA as the actor who *opens* a period, and a Contributor works inside one — the
   // wizard has to name which period it is filling in, so refusing them the read would put their own
   // workspace out of reach.
-  'GET /periods': ALL_MEMBERS,
-  'GET /periods/:id': ALL_MEMBERS,
+  'GET /periods': READERS_AND_MONITORS,
+  'GET /periods/:id': READERS_AND_MONITORS,
   'POST /periods': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'PATCH /periods/:id': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   // UX-72: an amendment must look like an amendment, and to the person working inside the period as
   // much as to the administrator who made it — so the reopening history is a read every member has,
   // while the two actions that write it stay OA.
-  'GET /periods/:id/reopenings': ALL_MEMBERS,
+  'GET /periods/:id/reopenings': READERS_AND_MONITORS,
   'POST /periods/:id/lock': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
   'POST /periods/:id/reopening': `${PERMISSION.ROLE}:${MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR}`,
 
@@ -470,8 +599,8 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // editable session on *edit rights*, not on a role. A create route the Contributor could not
   // reach would mean the person who authors the report cannot start it. The reads stay open to
   // every member because FR-25 requires a view-only member to see the same entries.
-  'GET /reports': ALL_MEMBERS,
-  'GET /reports/:id': ALL_MEMBERS,
+  'GET /reports': READERS_AND_MONITORS,
+  'GET /reports/:id': READERS_AND_MONITORS,
   'POST /reports': WRITING_MEMBERS,
   'PATCH /reports/:id': WRITING_MEMBERS,
   // UC-213's deletion (task 192; FR-210; 182/23): the administrator's alone — an editor and an advisor acting as one are
@@ -483,33 +612,36 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // The prior period's answers for this report (task 34.3; UC-45, FR-45, FR-46). A read, so
   // every member, on FR-25's argument: a view-only member sees the same entries, and what last
   // year said is one of them.
-  'GET /reports/:id/prior-period': ALL_MEMBERS,
+  'GET /reports/:id/prior-period': READERS_AND_MONITORS,
   // The wizard's own surface (task 89; S-07, FR-24 … FR-32). Reads are every member's on FR-25's
   // argument; the write follows edit rights rather than a role, exactly as `PATCH /reports/:id` does.
-  'GET /reports/:id/modules': ALL_MEMBERS,
-  'GET /reports/:id/modules/:module': ALL_MEMBERS,
+  'GET /reports/:id/modules': READERS_AND_MONITORS,
+  'GET /reports/:id/modules/:module': READERS_AND_MONITORS,
+  // Task 235: where S-33's *Apply this to your report* leads — a read, so every member's, as the step's is.
+  'GET /reports/:id/field-standings': READERS_AND_MONITORS,
   'PUT /reports/:id/derivation-inputs': WRITING_MEMBERS,
   'PUT /reports/:id/values': WRITING_MEMBERS,
   // S-09's invoice lines and the runs that retain them (task 38.1; UC-32, UC-33). The wizard's split, for its reason:
   // the lines are read by every member (FR-25) and written on edit rights (FR-26), and recording a run is the same
   // authoring act as entering the figure it computes.
   // S-09 as it opens (task 39.1): what a line may say, beside the lines — a read like the lines', so every member's.
-  'GET /reports/:id/calculator': ALL_MEMBERS,
-  'GET /reports/:id/calculator/sources': ALL_MEMBERS,
+  'GET /reports/:id/calculator': READERS_AND_MONITORS,
+  'GET /reports/:id/calculator/sources': READERS_AND_MONITORS,
   'PUT /reports/:id/calculator/sources/:sourceId': WRITING_MEMBERS,
   'DELETE /reports/:id/calculator/sources/:sourceId': WRITING_MEMBERS,
   'POST /reports/:id/calculator/runs': WRITING_MEMBERS,
   // Task 41.2: every member reads what the last run found, and an editor or the OA runs one (182/22) — and since task
   // 42.1 every member reads the rules a run would read, which is how the browser evaluates inline.
-  'GET /reports/:id/validation': ALL_MEMBERS,
-  'GET /reports/:id/validation/rules': ALL_MEMBERS,
+  'GET /reports/:id/validation': READERS_AND_MONITORS,
+  'GET /reports/:id/validation/rules': READERS_AND_MONITORS,
   'POST /reports/:id/validation/runs': WRITING_MEMBERS,
   // S-07's step in one read (task 244): the reads above it composes, each every member's, so it is too.
-  'GET /reports/:id/steps/:module': ALL_MEMBERS,
+  'GET /reports/:id/steps/:module': READERS_AND_MONITORS,
   // A recorded run computed again against its own factor set (task 38.4; UX-42, NFR-19) — a read, so every member's.
-  'GET /reports/:id/calculator/runs/:runId': ALL_MEMBERS,
+  'GET /reports/:id/calculator/runs/:runId': READERS_AND_MONITORS,
   // The figures B3 took from the calculator (task 39.3; UX-43): the latest run, read — every member's.
-  'GET /reports/:id/calculator/figures': ALL_MEMBERS,
+  'GET /reports/:id/calculator/figures': READERS_AND_MONITORS,
+  'GET /reports/:id/factor-set': READERS_AND_MONITORS,
   // UC-34 over a computed B3 figure (task 38.4; FR-36): replacing, restoring or explaining it is authoring the figure.
   'PUT /reports/:id/calculator/figures/:elementKey/override': WRITING_MEMBERS,
   'DELETE /reports/:id/calculator/figures/:elementKey/override': WRITING_MEMBERS,
@@ -518,14 +650,15 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   // view-only member, who reads findings and the roll-up only (182/22).
   'GET /reports/:id/preview': WRITING_MEMBERS,
   // One disclosure field's change history (task 84; UC-47), reached from S-07's field — an editor's or the OA's (182/22).
-  'GET /reports/:id/values/:elementKey/history': WRITING_MEMBERS,
+  'GET /reports/:id/values/:elementKey/history': WRITERS_AND_MONITORS,
   // S-11's api (tasks 47.1, 47.4; FR-44, FR-49 … FR-53): asking for an export, the history, watching one and its file —
-  // an editor's or the OA's, and refused to a view-only member, for the history and the re-download too (182/22).
+  // an editor's or the OA's, and refused to a view-only member, for the history and the re-download too (182/22); the
+  // reads a monitoring officer's too since task 248.1, who asks for none.
   'POST /reports/:id/exports': WRITING_MEMBERS,
-  'GET /reports/:id/exports': WRITING_MEMBERS,
-  'GET /reports/:id/exports/languages': WRITING_MEMBERS,
-  'GET /exports/:id': WRITING_MEMBERS,
-  'GET /exports/:id/file': WRITING_MEMBERS,
+  'GET /reports/:id/exports': WRITERS_AND_MONITORS,
+  'GET /reports/:id/exports/languages': WRITERS_AND_MONITORS,
+  'GET /exports/:id': WRITERS_AND_MONITORS,
+  'GET /exports/:id/file': WRITERS_AND_MONITORS,
   // FR-41's filed mark on S-11 (task 47.5; 182/19): made and withdrawn by whoever may export.
   'PUT /reports/:id/filing': WRITING_MEMBERS,
   'DELETE /reports/:id/filing': WRITING_MEMBERS,
@@ -672,6 +805,18 @@ export function computeAuditActions(): Record<string, string | null> {
       | AuditDeclaration
       | undefined;
     return declaration?.action ?? null;
+  });
+}
+
+/**
+ * `method path` for every handler, mapped to the entitlement it declares with `@RequiresEntitlement`, or null (task
+ * 54.2; FR-100). Method-level only, as the guard reads it: a key names one action's consumption, and a class-level key
+ * would put it on a controller's reads too. `entitlement-seams.spec.ts` holds this equal to `ENTITLEMENT_SEAMS`.
+ */
+export function computeEntitlements(): Record<string, RequiredEntitlement | null> {
+  return mapSurface(({ handler }) => {
+    const required = Reflect.getMetadata(REQUIRED_ENTITLEMENT, handler) as RequiredEntitlement | undefined;
+    return required ?? null;
   });
 }
 

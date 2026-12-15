@@ -72,3 +72,19 @@ export const SUPPORT_ACCESS_READ_PURPOSE_MIRRORS_WIRE: SameSet<
   SupportAccessReadPurpose,
   Schemas['SupportAccessAccessResponseDto']['purpose']
 > = true;
+
+/**
+ * Where a grant came from (task 238): a Platform Administrator's request the organization answered, or a grant an
+ * Organization Administrator gave with a request to support — read-only, to the one report it names, for 24 hours.
+ */
+export const SUPPORT_ACCESS_ORIGIN = {
+  OPERATOR_REQUEST: 'operator_request',
+  SUPPORT_REQUEST: 'support_request',
+} as const;
+
+export type SupportAccessOrigin = (typeof SUPPORT_ACCESS_ORIGIN)[keyof typeof SUPPORT_ACCESS_ORIGIN];
+
+export const SUPPORT_ACCESS_ORIGIN_MIRRORS_WIRE: SameSet<
+  SupportAccessOrigin,
+  Schemas['SupportAccessRequestResponseDto']['origin']
+> = true;

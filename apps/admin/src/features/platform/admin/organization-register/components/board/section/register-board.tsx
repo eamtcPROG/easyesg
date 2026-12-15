@@ -1,8 +1,9 @@
 import type { OrganizationRegisterRow } from '@easyesg/contracts';
-import type { IndexPage } from '@easyesg/ui';
+import type { IndexPage, SortDirection } from '@easyesg/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
 import { useTranslations } from 'use-intl';
+import type { SearchChange } from '~/shared/search-change';
 import {
   withPage,
   withPageSize,
@@ -10,6 +11,7 @@ import {
   withSelected,
   withSort,
   type RegisterSearch,
+  type RegisterSort,
   type RegisterView,
 } from '../../../tools/register-search';
 import { RegisterList } from '../list/register-list';
@@ -28,18 +30,16 @@ import { RegisterSearchForm } from '../search/register-search-form';
  * over the previous page `keepPreviousData` keeps on screen.
  */
 export function RegisterBoard({
-  search,
   view,
   page,
   refreshing,
   onSearchChange,
   onReload,
 }: {
-  readonly search: RegisterSearch;
   readonly view: RegisterView;
   readonly page: IndexPage<OrganizationRegisterRow>;
   readonly refreshing: boolean;
-  readonly onSearchChange: (next: RegisterSearch) => void;
+  readonly onSearchChange: SearchChange<RegisterSearch>;
   readonly onReload: () => void;
 }) {
   const t = useTranslations('platform.organizations');
@@ -47,18 +47,28 @@ export function RegisterBoard({
   const selected =
     view.selected === null ? null : (page.rows.find((row) => row.id === view.selected) ?? null);
 
-  // Stable, because the columns memoise on them — and `reactCompiler` is off (AD-9).
+  // Stable, every one of them, because the list is memoized on all of them — and `reactCompiler` is off (AD-9).
   const onOpen = useCallback(
-    (id: string) => onSearchChange(withSelected(search, id)),
-    [onSearchChange, search],
+    (id: string) => onSearchChange((current) => withSelected(current, id)),
+    [onSearchChange],
   );
   const onRequestAccess = useCallback(
     (id: string) => void navigate({ to: '/support-access', search: { organization: id } }),
     [navigate],
   );
+  const onSortChange = useCallback(
+    (sort: { readonly column: RegisterSort; readonly direction: SortDirection }) =>
+      onSearchChange((current) => withSort(current, sort)),
+    [onSearchChange],
+  );
+  const onPageChange = useCallback(
+    (next: number) => onSearchChange((current) => withPage(current, next)),
+    [onSearchChange],
+  );
+  const onClearSearch = useCallback(() => onSearchChange((current) => withSearch(current, '')), [onSearchChange]);
   const onPageSizeChange = useCallback(
-    (size: number) => onSearchChange(withPageSize(search, size)),
-    [onSearchChange, search],
+    (size: number) => onSearchChange((current) => withPageSize(current, size)),
+    [onSearchChange],
   );
 
   return (
@@ -71,23 +81,25 @@ export function RegisterBoard({
 
       <RegisterSearchForm
         value={view.search}
-        onSubmit={(q) => onSearchChange(withSearch(search, q))}
+        onSubmit={(q) => onSearchChange((current) => withSearch(current, q))}
       />
 
       <RegisterList
         page={page}
-        view={view}
+        search={view.search}
+        sort={view.sort}
+        direction={view.direction}
         onOpen={onOpen}
         onRequestAccess={onRequestAccess}
-        onSortChange={(sort) => onSearchChange(withSort(search, sort))}
-        onPageChange={(next) => onSearchChange(withPage(search, next))}
+        onSortChange={onSortChange}
+        onPageChange={onPageChange}
         onPageSizeChange={onPageSizeChange}
-        onClearSearch={() => onSearchChange(withSearch(search, ''))}
+        onClearSearch={onClearSearch}
         onReload={onReload}
       />
 
       {selected === null ? null : (
-        <OrganizationRecord row={selected} onClose={() => onSearchChange(withSelected(search, null))} />
+        <OrganizationRecord row={selected} onClose={() => onSearchChange((current) => withSelected(current, null))} />
       )}
     </div>
   );

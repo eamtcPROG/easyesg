@@ -1,7 +1,6 @@
 import { EmptyState } from '@easyesg/ui';
 import type { AccountMembership, Invitation } from '@easyesg/contracts';
 import { getTranslations } from 'next-intl/server';
-import { mayWrite } from '@/server/data/memberships';
 import { ATTENTION_ITEM_KIND, attentionItems } from '../../../tools/attention';
 import type { OverviewRow } from '../../../tools/overview';
 import { OverviewRegion } from '../shared/overview-region';
@@ -38,11 +37,10 @@ export async function AttentionRegion({
   readonly invitations: readonly Invitation[] | null;
   /** Epoch-ms — the instant the rows were dated at. */
   readonly now: number;
-  /** What the section read. `canWrite` is derived here, through FR-25's one predicate. */
+  /** What the section read, for the action a filing's item ends in. */
   readonly membership: AccountMembership | null;
 }) {
   const t = await getTranslations(OVERVIEW_MESSAGES);
-  const canWrite = mayWrite(membership);
   const items = attentionItems({ rows, invitations: invitations ?? [], now });
 
   return (
@@ -62,7 +60,7 @@ export async function AttentionRegion({
           <ul className={styles.items}>
             {items.map((item) =>
               item.kind === ATTENTION_ITEM_KIND.FILING ? (
-                <AttentionFiling key={`filing:${item.row.periodId}`} concern={item.concern} row={item.row} canWrite={canWrite} />
+                <AttentionFiling key={`filing:${item.row.periodId}`} concern={item.concern} row={item.row} membership={membership} />
               ) : (
                 <AttentionInvitation key={`invitation:${item.invitation.id}`} concern={item.concern} invitation={item.invitation} />
               ),

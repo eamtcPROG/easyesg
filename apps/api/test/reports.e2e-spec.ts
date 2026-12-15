@@ -74,6 +74,8 @@ describe('reports (UC-17, UC-18)', () => {
     createdAt: number;
     updatedAt: number;
     lastActivityAt: number;
+    /** The list's alone (task 275.4). */
+    resumeModule?: string | null;
     subject: {
       reportingEntityId: string;
       entityName: string;
@@ -577,6 +579,96 @@ describe('reports (UC-17, UC-18)', () => {
       expect(report?.lastActivityAt).toBe(record.lastActivityAt);
       // The period read carries the activity in place of the row's time, which had no other reader there.
       expect(report).not.toHaveProperty('updatedAt');
+    });
+  });
+
+  /**
+   * Task 275.4: a list names the step each report opens at — task 35.3's rule, one read of every listed report's
+   * answers — so a link in it is one render. `resume-module.spec.ts` holds the rule's arms; what is held here is that
+   * each report is judged by its own answers, under its own scope and pin, and that the two lists agree.
+   */
+  describe('the lists name the step each report opens at (task 275.4)', () => {
+    const answer = (reportId: string, value: Record<string, unknown>) =>
+      http()
+        .put(`/api/v1/reports/${reportId}/values`)
+        .set(editor.authorization)
+        .send({ values: [{ state: DISCLOSURE_STATE.OK, ...value }] })
+        .expect(200);
+    /** B4's alone. */
+    const AIR = { elementKey: 'AmountOfEmissionToAir', dimensionKey: 'AmmoniaNH3Member', ordinal: 0, valueNumeric: '12' };
+    /** C1's alone. */
+    const C1_ANSWER = {
+      elementKey: 'DescriptionOfSignificantGroupsOfProductsAndOrServicesOffered',
+      valueText: 'Pâine și patiserie',
+    };
+
+    /** What each list says, by report — and, on the periods', by period where no report is opened. */
+    const opensAt = async (): Promise<{ reports: Map<string, unknown>; periods: Map<string, unknown> }> => {
+      const reports = objectsOf((await http().get('/api/v1/reports').set(editor.authorization).expect(200)).body);
+      const periods = (
+        (await http().get('/api/v1/periods').set(editor.authorization).expect(200)).body as {
+          objects: { id: string; report: { id: string } | null; resumeModule: string | null }[];
+        }
+      ).objects.map(({ id, report, resumeModule }) => ({ id: report?.id ?? id, resumeModule }));
+      const byId = (rows: { id: string; resumeModule?: string | null }[]) =>
+        new Map(rows.map((row) => [row.id, row.resumeModule]));
+      return { reports: byId(reports), periods: byId(periods) };
+    };
+
+    it('by each report’s own answers, and the first step of one holding none', async () => {
+      const unstarted = await openPeriod(2023);
+      const untouched = objectOf((await createReport(await openPeriod(2024)).expect(201)).body).id;
+      const answered = objectOf((await createReport(await openPeriod(2025)).expect(201)).body).id;
+      await answer(answered, { elementKey: 'Turnover', valueNumeric: '1250000' });
+      await answer(answered, AIR);
+
+      const { reports, periods } = await opensAt();
+      expect(reports).toEqual(
+        new Map([
+          [answered, 'B4'],
+          [untouched, 'B1'],
+        ]),
+      );
+      // A period nobody has started a report against has no step to name.
+      expect(periods).toEqual(new Map([...reports, [unstarted, null]]));
+    });
+
+    it('never a module the report’s scope no longer asks', async () => {
+      const id = objectOf(
+        (await createReport(await openPeriod(2026), REPORT_SCOPE.BASIC_AND_COMPREHENSIVE).expect(201)).body,
+      ).id;
+      await answer(id, AIR);
+      await answer(id, C1_ANSWER);
+      expect((await opensAt()).reports.get(id)).toBe('C1');
+
+      await http()
+        .patch(`/api/v1/reports/${id}`)
+        .set(editor.authorization)
+        .send({ scope: REPORT_SCOPE.BASIC })
+        .expect(200);
+
+      const lowered = await opensAt();
+      expect(lowered.reports.get(id)).toBe('B4');
+      expect(lowered.periods.get(id)).toBe('B4');
+    });
+
+    it('names none for a report pinned to a version no longer registered, and lists it all the same', async () => {
+      const id = objectOf((await createReport(await openPeriod(2026)).expect(201)).body).id;
+      await asOrganization(owner, ORG, (run) =>
+        run(`UPDATE core.report SET taxonomy_version = $2 WHERE id = $1`, [id, SUPERSEDED_VERSION]),
+      );
+
+      const { reports, periods } = await opensAt();
+      expect(reports).toEqual(new Map([[id, null]]));
+      expect(periods).toEqual(reports);
+    });
+
+    it('on the lists alone: a report read by itself is opened by the screen holding its modules', async () => {
+      const id = objectOf((await createReport(await openPeriod(2026)).expect(201)).body).id;
+
+      const record = objectOf((await http().get(`/api/v1/reports/${id}`).set(editor.authorization).expect(200)).body);
+
+      expect(record).not.toHaveProperty('resumeModule');
     });
   });
 });

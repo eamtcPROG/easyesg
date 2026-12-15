@@ -10,3 +10,24 @@ const MINUTE_MS = 60 * 1000;
 
 export const minutesLeft = (input: { readonly expiresAt: number; readonly now: number }): number =>
   Math.max(0, Math.ceil((input.expiresAt - input.now) / MINUTE_MS));
+
+/**
+ * The countdown's unit (task 238): a grant given with a request to support runs 24 hours, which read as minutes is a
+ * four-digit number nobody can take in — so past two hours it counts whole hours, rounded up like the minutes.
+ */
+export const COUNTDOWN_UNIT = { MINUTES: 'minutes', HOURS: 'hours' } as const;
+
+export type CountdownUnit = (typeof COUNTDOWN_UNIT)[keyof typeof COUNTDOWN_UNIT];
+
+const HOURS_FROM_MINUTES = 120;
+const MINUTES_IN_HOUR = 60;
+
+export const countdownOf = (input: {
+  readonly expiresAt: number;
+  readonly now: number;
+}): { readonly unit: CountdownUnit; readonly value: number } => {
+  const minutes = minutesLeft(input);
+  return minutes > HOURS_FROM_MINUTES
+    ? { unit: COUNTDOWN_UNIT.HOURS, value: Math.ceil(minutes / MINUTES_IN_HOUR) }
+    : { unit: COUNTDOWN_UNIT.MINUTES, value: minutes };
+};

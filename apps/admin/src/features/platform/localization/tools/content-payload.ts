@@ -24,6 +24,9 @@ export const CONTENT_FIELD = {
   ORDER: 'order',
   TOPIC: 'topic',
   RELATED: 'related',
+  MODULES: 'modules',
+  TAXONOMY_VERSION: 'taxonomyVersion',
+  FIELDS: 'fields',
   TITLE: 'title',
   SUMMARY: 'summary',
   MODULE: 'module',
@@ -49,6 +52,11 @@ export const SHARED_FIELDS: Readonly<Record<ContentKind, readonly ContentField[]
     { name: CONTENT_FIELD.TOPIC, shape: FIELD_SHAPE.LINE },
     { name: CONTENT_FIELD.ORDER, shape: FIELD_SHAPE.NUMBER },
     { name: CONTENT_FIELD.RELATED, shape: FIELD_SHAPE.LINES, optional: true },
+    // Where the article sits in the report (task 229): the standard's modules by code, the taxonomy version it was
+    // written for and that version's fields by key — each optional, and judged against the release at publication.
+    { name: CONTENT_FIELD.MODULES, shape: FIELD_SHAPE.LINES, optional: true },
+    { name: CONTENT_FIELD.TAXONOMY_VERSION, shape: FIELD_SHAPE.LINE, optional: true },
+    { name: CONTENT_FIELD.FIELDS, shape: FIELD_SHAPE.LINES, optional: true },
   ],
   [CONTENT_KIND.PLAN_COPY]: [{ name: CONTENT_FIELD.ORDER, shape: FIELD_SHAPE.NUMBER }],
 };
@@ -76,9 +84,11 @@ export interface ContentSection {
   readonly heading: string;
   readonly body: string;
   readonly disclosed: boolean;
+  /** A disclosed section's one line on its row (task 229); `''` for none, and never kept on a section shown. */
+  readonly summary: string;
 }
 
-const EMPTY_SECTION: ContentSection = { heading: '', body: '', disclosed: false };
+const EMPTY_SECTION: ContentSection = { heading: '', body: '', disclosed: false, summary: '' };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -178,9 +188,20 @@ export const sectionsOf = (payload: ContentPayload, locale: Locale): readonly Co
           heading: typeof section.heading === 'string' ? section.heading : '',
           body: typeof section.body === 'string' ? section.body : '',
           disclosed: section.disclosed === true,
+          summary: typeof section.summary === 'string' ? section.summary : '',
         }
       : EMPTY_SECTION,
   );
+};
+
+/**
+ * A section as the store holds it: its summary kept only on a disclosed section, and only where it says something — the
+ * reader refuses one on a section shown (task 229), so unticking *disclosed* drops it rather than leaving the draft
+ * unpublishable for a line nobody can see.
+ */
+const storedSection = (section: ContentSection): Record<string, unknown> => {
+  const { summary, ...rest } = section;
+  return section.disclosed && summary.trim() !== '' ? { ...rest, summary } : rest;
 };
 
 /** An article's sections replaced in a locale — an edit, an addition or a removal composed by the caller. */
@@ -192,7 +213,7 @@ export const withSections = (input: {
   const block = blockOf(input.payload, input.locale) ?? emptyBlock(CONTENT_KIND.HELP_ARTICLE);
   return {
     ...input.payload,
-    locales: { ...localesOf(input.payload), [input.locale]: { ...block, sections: input.sections } },
+    locales: { ...localesOf(input.payload), [input.locale]: { ...block, sections: input.sections.map(storedSection) } },
   };
 };
 

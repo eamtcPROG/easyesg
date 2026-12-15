@@ -61,11 +61,15 @@ export interface TrailRow {
 /**
  * Who made a change, as an entry states it (row (c)): UX-137's name, `null` once the account is erased (FR-55 — the row
  * keeps the id and loses the name), and `removed` where they no longer hold an active membership of the organization.
+ * **A change made through an advisor firm names the firm and is never removed** (task 271; §12.5.6's task-271 row
+ * (b)): a firm's person holds no membership of the client, and their standing there is the relationship's.
  */
 export interface ChangeActor {
   readonly accountId: string;
   readonly name: string | null;
   readonly removed: boolean;
+  /** The advisor firms the change came through, by the names recorded with it; empty for every other change. */
+  readonly through: readonly string[];
 }
 
 /**

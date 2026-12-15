@@ -4,70 +4,99 @@
   "related": [
     "exporting-pdf-and-excel"
   ],
+  "modules": [
+    "B3"
+  ],
+  "taxonomyVersion": "2026-05-01",
+  "fields": [
+    "GrossScope1GreenhouseGasEmissions",
+    "GrossLocationBasedScope2GreenhouseGasEmissions"
+  ],
   "locales": {
     "ro": {
       "title": "Cum devin facturile de energie emisiile din B3",
-      "summary": "Introduceți facturile, iar calculatorul obține emisiile directe și pe cele din energia electrică pe care o cumpărați.",
+      "summary": "Introduceți în calculator fiecare factură de energie — sursa, cantitatea și unitatea de măsură de pe ea —, iar calculatorul obține emisiile directe din B3, din combustibilul ars de companie, și emisiile din energia electrică pe care o cumpărați, după mixul energetic național.",
       "module": "B3 · Energie și emisii",
       "sections": [
         {
-          "heading": "Pe scurt",
-          "body": "Introduceți în calculator fiecare factură de energie: sursa (de exemplu energie electrică, gaz natural sau motorină), cantitatea și unitatea de măsură de pe factură. Pentru o perioadă de douăsprezece luni puteți introduce cantitățile și lună de lună.\n\nCalculatorul transformă fiecare rând în MWh și în tone de CO₂ echivalent și completează în B3 emisiile directe, din combustibilul ars de companie, și emisiile din energia electrică cumpărată, calculate după mixul energetic național.",
+          "heading": "Ce introduceți de pe fiecare factură",
+          "body": "Calculatorul cere câte un rând pentru fiecare factură sau, dacă preferați să adunați mai întâi facturile, câte unul pentru fiecare sursă și locație.\n\n| Ce cere | Unde îl găsiți |\n| --- | --- |\n| **Sursa** — energie electrică, gaz natural, motorină și altele | Ce anume se facturează |\n| **Cantitatea** | Cât s-a consumat, nu cât s-a plătit |\n| **Unitatea de măsură** | Cea de lângă cantitate; calculatorul vă oferă unitățile în care se poate introduce fiecare sursă |\n| **Locația** | Adresa pentru care este emisă factura, dintre cele introduse în B1 |\n\nPentru o perioadă de douăsprezece luni întregi puteți introduce cantitățile și lună de lună, iar calculatorul le adună.\n\n> [!WARNING]\n> Introduceți cantitatea de pe factură, niciodată suma de plată. Calculatorul transformă ce introduceți din unitatea aleasă, așa că o sumă de bani citită drept kilowați-oră dă o cifră care pare plauzibilă și este greșită.",
+          "disclosed": false
+        },
+        {
+          "heading": "Ce vă dă calculatorul",
+          "body": "Fiecare rând este transformat în MWh și în tone de CO₂ echivalent. Rândurile pentru combustibilul ars de companie se adună în emisiile directe; rândurile pentru energia electrică cumpărată se adună în emisiile acestei energii, calculate după mixul energetic național.\n\nCând cifrele vă convin, alegeți **Folosiți aceste cifre în B3**, iar ele sunt scrise în B3.",
           "disclosed": false
         },
         {
           "heading": "Factorii folosiți",
           "body": "Se folosesc factorii de conversie și de emisie în vigoare la începutul perioadei de raportare, iar fiecare cifră își arată sursa. Un calcul păstrează factorii cu care a fost făcut; dacă acești factori sunt corectați ulterior, primiți o notificare că raportul ar putea avea nevoie de un calcul nou.",
-          "disclosed": false
+          "disclosed": true,
+          "summary": "Cei în vigoare la începutul perioadei, păstrați cu fiecare calcul"
         },
         {
           "heading": "Când cifra calculată nu este cea corectă",
           "body": "Puteți înlocui o cifră calculată cu propria cifră, indicând motivul. Pe ecranul raportului apar cifra calculată, cifra dumneavoastră și motivul, astfel încât cine citește vede de ce diferă.",
-          "disclosed": true
+          "disclosed": true,
+          "summary": "Înlocuiți-o cu propria cifră și spuneți de ce"
         }
       ]
     },
     "en": {
       "title": "How energy invoices become B3's emissions",
-      "summary": "Enter your invoices and the calculator works out your direct emissions and those of the electricity you buy.",
+      "summary": "Enter each energy invoice in the calculator — the source, the quantity and the unit printed on it — and it works out B3's direct emissions, from the fuel your company burns, and the emissions of the electricity you buy, from the national grid mix.",
       "module": "B3 · Energy and emissions",
       "sections": [
         {
-          "heading": "In short",
-          "body": "Enter each energy invoice in the calculator: the source (electricity, natural gas or diesel, for example), the quantity and the unit printed on the invoice. Over a twelve-month period you can enter the quantities month by month instead.\n\nThe calculator converts each line into MWh and tonnes of CO₂ equivalent, and fills in B3's direct emissions, from the fuel your company burns, and the emissions of the electricity you buy, worked out from the national grid mix.",
+          "heading": "What to enter from each invoice",
+          "body": "The calculator asks for one line per invoice or, if you would rather add your invoices up first, one per source and site.\n\n| What it asks | Where to find it |\n| --- | --- |\n| **The source** — electricity, natural gas, diesel and the like | What the invoice is for |\n| **The quantity** | How much was used, not how much was paid |\n| **The unit** | The one beside the quantity; the calculator offers the units each source can be entered in |\n| **The site** | The address the invoice is for, from those entered in B1 |\n\nOver a period of twelve whole months you can enter the quantities month by month instead, and the calculator adds them up.\n\n> [!WARNING]\n> Enter the quantity on the invoice, never the amount to pay. The calculator converts what you enter from the unit you chose, so a sum of money read as kilowatt-hours gives a figure that looks plausible and is wrong.",
+          "disclosed": false
+        },
+        {
+          "heading": "What the calculator gives back",
+          "body": "Each line is converted into MWh and into tonnes of CO₂ equivalent. The lines for the fuel your company burns add up to its direct emissions; the lines for the electricity you buy add up to that electricity's emissions, worked out from the national grid mix.\n\nWhen the figures look right, choose **Use these figures in B3** and they are written into B3.",
           "disclosed": false
         },
         {
           "heading": "The factors it uses",
           "body": "The conversion and emission factors are the ones in force at the start of your reporting period, and each figure names its source. A calculation keeps the factors it was made with; if those factors are later corrected, you are notified that your report may need a fresh calculation.",
-          "disclosed": false
+          "disclosed": true,
+          "summary": "Those in force when your period starts, kept with each calculation"
         },
         {
           "heading": "When the calculated figure is not the right one",
           "body": "You can replace a calculated figure with your own, giving your reason. The report screen shows the calculated figure beside yours, with the reason, so a reader can see why they differ.",
-          "disclosed": true
+          "disclosed": true,
+          "summary": "Replace it with your own and say why"
         }
       ]
     },
     "ru": {
       "title": "Как счета за энергию превращаются в выбросы раздела B3",
-      "summary": "Внесите счета, и калькулятор рассчитает прямые выбросы и выбросы от электроэнергии, которую вы покупаете.",
+      "summary": "Внесите в калькулятор каждый счёт за энергию — источник, количество и единицу измерения, указанные в нём, — и он рассчитает прямые выбросы для раздела B3, от топлива, которое сжигает компания, и выбросы от покупаемой электроэнергии по национальному энергобалансу.",
       "module": "B3 · Энергия и выбросы",
       "sections": [
         {
-          "heading": "Коротко",
-          "body": "Внесите в калькулятор каждый счёт за энергию: источник (например, электроэнергия, природный газ или дизельное топливо), количество и единицу измерения, указанные в счёте. Если отчётный период длится двенадцать месяцев, количество можно вносить помесячно.\n\nКалькулятор переводит каждую строку в МВт·ч и в тонны CO₂-эквивалента и заполняет в B3 прямые выбросы — от топлива, которое сжигает компания, — и выбросы от покупаемой электроэнергии, рассчитанные по национальному энергобалансу.",
+          "heading": "Что вносить из каждого счёта",
+          "body": "Калькулятор просит по строке на каждый счёт — или на каждый источник и площадку, если вы предпочитаете сначала сложить счета.\n\n| Что нужно | Где это найти |\n| --- | --- |\n| **Источник** — электроэнергия, природный газ, дизельное топливо и другие | За что выставлен счёт |\n| **Количество** | Сколько израсходовано, а не сколько заплачено |\n| **Единица измерения** | Та, что стоит рядом с количеством; калькулятор предлагает единицы, в которых можно вносить каждый источник |\n| **Площадка** | Адрес, к которому относится счёт, из внесённых в B1 |\n\nЕсли отчётный период длится двенадцать полных месяцев, количество можно вносить помесячно — калькулятор сложит его сам.\n\n> [!WARNING]\n> Вносите количество из счёта, а не сумму к оплате. Калькулятор пересчитывает введённое из выбранной единицы, поэтому денежная сумма, принятая за киловатт-часы, даёт правдоподобную, но неверную цифру.",
+          "disclosed": false
+        },
+        {
+          "heading": "Что выдаёт калькулятор",
+          "body": "Каждая строка переводится в МВт·ч и в тонны CO₂-эквивалента. Строки по топливу, которое сжигает компания, складываются в её прямые выбросы, а строки по покупаемой электроэнергии — в выбросы от этой электроэнергии, рассчитанные по национальному энергобалансу.\n\nКогда цифры вас устраивают, выберите **Использовать эти цифры в B3**, и они будут внесены в B3.",
           "disclosed": false
         },
         {
           "heading": "Какие коэффициенты используются",
           "body": "Используются коэффициенты пересчёта и выбросов, действующие на начало отчётного периода, и у каждой цифры указан источник. Выполненный расчёт сохраняет коэффициенты, по которым он сделан; если их позже исправят, вы получите уведомление о том, что отчёт, возможно, стоит пересчитать.",
-          "disclosed": false
+          "disclosed": true,
+          "summary": "Действующие на начало периода и сохранённые с каждым расчётом"
         },
         {
           "heading": "Если рассчитанная цифра неверна",
           "body": "Рассчитанную цифру можно заменить своей, указав причину. На экране отчёта рядом с вашей цифрой видны рассчитанная цифра и причина замены, так что читателю понятно, откуда расхождение.",
-          "disclosed": true
+          "disclosed": true,
+          "summary": "Замените её своей и укажите причину"
         }
       ]
     }

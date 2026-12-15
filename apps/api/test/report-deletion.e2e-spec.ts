@@ -11,7 +11,14 @@ import { asOrganization, connectAs, deleteNoticeWithdrawalsOf } from './support/
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 const ORG = '01930000-0000-7000-8000-0000000000d2';
-const EMAILS = { admin: 'oa@report-deletion.test', editor: 'rc@report-deletion.test', viewer: 'viewer@report-deletion.test' };
+/** Another organization, whose administrator must not reach this one's reports (Stage 3's close review). */
+const OTHER_ORG = '01930000-0000-7000-8000-0000000000d3';
+const EMAILS = {
+  admin: 'oa@report-deletion.test',
+  editor: 'rc@report-deletion.test',
+  viewer: 'viewer@report-deletion.test',
+  otherAdmin: 'other-oa@report-deletion.test',
+};
 const CHISINAU = 'Europe/Chisinau';
 const PROBLEM_BASE = 'https://easyesg.md/problems/';
 
@@ -32,6 +39,7 @@ describe('deleting a report (task 192)', () => {
   let admin: SignedInAccount;
   let editor: SignedInAccount;
   let viewer: SignedInAccount;
+  let otherAdmin: SignedInAccount;
   let entityId: string;
 
   const http = () => request(app.getHttpServer());
@@ -41,7 +49,9 @@ describe('deleting a report (task 192)', () => {
 
   const removeFixtures = async (): Promise<void> => {
     await owner.query(`DELETE FROM audit.outbox_event WHERE organization_id = $1`, [ORG]);
-    await asOrganization(owner, ORG, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [ORG]));
+    for (const organization of [ORG, OTHER_ORG]) {
+      await asOrganization(owner, organization, (run) => run(`DELETE FROM core.organization WHERE id = $1`, [organization]));
+    }
     await owner.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [Object.values(EMAILS)]);
   };
 
@@ -78,11 +88,18 @@ describe('deleting a report (task 192)', () => {
     worker = await connectAs('DB_WORKER_USER', 'DB_WORKER_PASSWORD', 'easyesg-report-deletion-worker');
     await removeFixtures();
     await asOrganization(owner, null, (run) =>
-      run(`INSERT INTO core.organization (id, name, country_code) VALUES ($1, 'Vinăria Ștearsă SRL', 'MD')`, [ORG]));
+      run(`INSERT INTO core.organization (id, name, country_code) VALUES ($1, 'Vinăria Ștearsă SRL', 'MD'), ($2, 'Altă Vinărie SRL', 'MD')`, [ORG, OTHER_ORG]));
     const server = app.getHttpServer();
     admin = await signInFreshAccount({ server, worker, email: EMAILS.admin });
     editor = await signInFreshAccount({ server, worker, email: EMAILS.editor });
     viewer = await signInFreshAccount({ server, worker, email: EMAILS.viewer });
+    otherAdmin = await signInFreshAccount({ server, worker, email: EMAILS.otherAdmin });
+    await asOrganization(owner, OTHER_ORG, (run) =>
+      run(`INSERT INTO identity.membership (account_id, organization_id, role) VALUES ($1,$2,$3)`, [
+        otherAdmin.accountId,
+        OTHER_ORG,
+        MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR,
+      ]));
     for (const [account, role] of [
       [admin, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR],
       [editor, MEMBERSHIP_ROLE.EDITOR],
@@ -195,5 +212,44 @@ describe('deleting a report (task 192)', () => {
     const after = await http().get(`/api/v1/reports/${reportId}`).set(admin.authorization).expect(200);
     expect(objectOf<{ exported: boolean }>(after.body).exported).toBe(false);
     await http().delete(`/api/v1/reports/${reportId}`).set(admin.authorization).expect(204);
+  });
+
+  /**
+   * The refusal FR-210 exists for (row (1)): a report a file of which was issued cannot be deleted. The case above
+   * proves the export in flight; this one the completed export the function's `IN ('requested', 'completed')` names —
+   * narrowed to `'requested'`, a report whose PDF a bank already holds would be deletable (Stage 3's close review).
+   */
+  it('refuses a report an export of which completed (AC-4; row (1))', async () => {
+    const reportId = await openReport(await openPeriod(2029));
+    const queued = await http().post(`/api/v1/reports/${reportId}/exports`).set(editor.authorization)
+      .send({ format: 'pdf', locale: 'en', acknowledgeUnresolvedFindings: true }).expect(202);
+    const exportId = objectOf<{ id: string }>(queued.body).id;
+    await asOrganization(owner, ORG, (run) =>
+      run(
+        `UPDATE core.export_artifact
+            SET status = 'completed', generated_at = now(), completed_at = now(), object_key = 'suite/' || id,
+                byte_size = 1, sha256 = repeat('0', 64)
+          WHERE id = $1`,
+        [exportId],
+      ));
+
+    const refused = await http().delete(`/api/v1/reports/${reportId}`).set(admin.authorization).expect(409);
+    expect(problemType(refused)).toBe(`${PROBLEM_BASE}report-exported`);
+    const [row] = await storedRow(reportId);
+    expect(row?.deleted_at).toBeNull();
+  });
+
+  /**
+   * `core.delete_report` is `SECURITY DEFINER`, so it runs as the owner — and forced row security, binding the caller's
+   * organization, is what keeps another tenant's administrator from marking this report. Answered as a report that does
+   * not exist, and the row untouched (Stage 3's close review).
+   */
+  it('does not let another organization’s administrator delete the report', async () => {
+    const reportId = await openReport(await openPeriod(2030));
+
+    const refused = await http().delete(`/api/v1/reports/${reportId}`).set(otherAdmin.authorization).expect(404);
+    expect(problemType(refused)).toBe(`${PROBLEM_BASE}not-found`);
+    const [row] = await storedRow(reportId);
+    expect(row?.deleted_at).toBeNull();
   });
 });

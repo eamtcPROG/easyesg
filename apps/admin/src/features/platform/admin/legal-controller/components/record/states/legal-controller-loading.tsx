@@ -1,12 +1,13 @@
 import { SKELETON_SHAPE, Skeleton } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
+import { LEGAL_CONTROLLER_MESSAGES } from '../shared/legal-controller-messages';
 
 /** One placeholder per fact the record holds — the registered name, the IDNO, the address and the contact. */
 const PLACEHOLDER_FIELDS = 4;
 
 /** A-21's *loading — initial* (task 75), announced once. */
 export function LegalControllerLoading() {
-  const t = useTranslations('platform.legalController');
+  const t = useTranslations(LEGAL_CONTROLLER_MESSAGES);
 
   return (
     <div className="flex flex-col gap-[var(--space-5)]" aria-busy="true">

@@ -1,3 +1,4 @@
+import type { SearchChange } from '~/shared/search-change';
 import type { AccountsSearch } from '../../tools/accounts-search';
 import { LogSection } from '../log/section/log-section';
 import { RosterSection } from '../roster/section/roster-section';
@@ -16,7 +17,7 @@ export function AdminAccounts({
   readonly search: AccountsSearch;
   /** The signed-in operator — whose own account the record offers no suspension or removal. */
   readonly operatorId: string;
-  readonly onSearchChange: (next: AccountsSearch) => void;
+  readonly onSearchChange: SearchChange<AccountsSearch>;
 }) {
   return (
     <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">

@@ -4,6 +4,7 @@ import { ACCOUNT_STATUS } from '@easyesg/contracts';
 import { Button, Callout, CALLOUT_INTENT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
+import { useHydrated } from '@/client/hydration/use-hydrated';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Link, useRouter } from '@/i18n/navigation';
 import { verifyEmailAction } from '../actions/actions';
@@ -19,6 +20,8 @@ import { ROUTES, signInRoute } from '@/lib/routes';
  * The token is consumed by an explicit button, never on page load: the API sends it in a POST
  * body precisely so a mail scanner prefetching the URL cannot burn the single use (task 19's
  * controller states this), and a GET that mutated on render would re-introduce exactly that.
+ * **It is disabled until hydrated**, as a credential form's submit is (task 153; §12.5.6): a press before the handler
+ * exists would be heard by nobody and say nothing.
  *
  * **`returnTo` is the invitation detour** (26 Aug 2026 review): S-03 → registration with a stale
  * token → an ordinary challenge → here. Carrying it means the success state offers sign-in *back to
@@ -45,6 +48,7 @@ export function ConfirmEmail({ token, returnTo }: { token: string; returnTo?: st
   const tCommon = useTranslations('identity');
   const tForms = useTranslations('forms');
   const router = useRouter();
+  const hydrated = useHydrated();
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<VerifyResult | null>(null);
   // A refusal leaves after a while, or when closed (design_spec.md §8.1, 28 Sep 2026); the next attempt's is a new
@@ -129,7 +133,7 @@ export function ConfirmEmail({ token, returnTo }: { token: string; returnTo?: st
 
       <Panel className={styles.formPanel}>
         <p className={styles.bodyText}>{t('confirmIntro')}</p>
-        <Button busy={pending} onClick={confirm}>
+        <Button busy={pending} disabled={!hydrated} onClick={confirm}>
           {t('confirm')}
         </Button>
       </Panel>

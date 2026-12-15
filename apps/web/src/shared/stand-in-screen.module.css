@@ -1,0 +1,11 @@
+/* The screen's name over its one message, at the gap the workspace screens keep between their heading and a state. */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.title {
+  margin: 0;
+  color: var(--text-default);
+}

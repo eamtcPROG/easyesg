@@ -12,10 +12,21 @@ import styles from '../styles/calculator.module.css';
  * **The calculator's own block rather than `EmptyState`**, which takes its body as one paragraph: the artboard draws a
  * numbered list of bills, a different anatomy, and a component only this screen needs is this app's (UX-89 as amended
  * 14 Sep 2026). `role="status"` for `EmptyState`'s reason — a resolved state, never an interruption.
+ *
+ * **Read-only, it teaches nothing to enter** (10 Dec 2026; `calculator-entry.tsx` says who reads it so): it says no
+ * bill is entered yet and that the calculation appears once one is.
  */
 export function NoLines({ readOnly, onStart }: { readonly readOnly: boolean; readonly onStart: () => void }) {
   const t = useTranslations(`${CALCULATOR_MESSAGES}.empty`);
   const tAdd = useTranslations(`${CALCULATOR_MESSAGES}.add`);
+  if (readOnly) {
+    return (
+      <div className={styles.empty} role="status">
+        <p className={`t-heading-3 ${styles.emptyTitle}`}>{t('reading.title')}</p>
+        <p className="t-body">{t('reading.body')}</p>
+      </div>
+    );
+  }
   return (
     <div className={styles.empty} role="status">
       <p className={`t-heading-3 ${styles.emptyTitle}`}>{t('title')}</p>
@@ -26,13 +37,11 @@ export function NoLines({ readOnly, onStart }: { readonly readOnly: boolean; rea
         <li>{t('fuel')}</li>
       </ol>
       <p className="t-body">{t('note')}</p>
-      {readOnly ? null : (
-        <div>
-          <Button variant={BUTTON_VARIANT.PRIMARY} onClick={onStart}>
-            {tAdd('open')}
-          </Button>
-        </div>
-      )}
+      <div>
+        <Button variant={BUTTON_VARIANT.PRIMARY} onClick={onStart}>
+          {tAdd('open')}
+        </Button>
+      </div>
     </div>
   );
 }

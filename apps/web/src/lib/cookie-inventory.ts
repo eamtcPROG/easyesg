@@ -170,6 +170,8 @@ export const STORAGE_PURPOSE = {
   AUTOSAVE: 'autosave',
   /** The operator console's sidebar, folded or full, as its operator left it — on the console's own origin. */
   CONSOLE_SIDEBAR: 'consoleSidebar',
+  /** A request to support as it is being written, until it is sent (task 236) — one per account, one for a visitor. */
+  SUPPORT_DRAFT: 'supportDraft',
 } as const;
 
 export type StoragePurpose = (typeof STORAGE_PURPOSE)[keyof typeof STORAGE_PURPOSE];
@@ -206,5 +208,10 @@ export const BROWSER_STORAGE: readonly InventoriedStore[] = [
     kind: STORAGE_KIND.LOCAL_STORAGE,
     purpose: STORAGE_PURPOSE.CONSOLE_SIDEBAR,
     module: 'apps/admin/src/realm/components/chrome/use-sidebar-collapsed.ts',
+  },
+  {
+    kind: STORAGE_KIND.LOCAL_STORAGE,
+    purpose: STORAGE_PURPOSE.SUPPORT_DRAFT,
+    module: 'apps/web/src/client/support-draft/support-draft-store.ts',
   },
 ];

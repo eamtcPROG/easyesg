@@ -1,0 +1,25 @@
+{
+  "printedAt": "2026-12-02T00:00:00Z",
+  "downloads": [
+    {
+      "key": "data-checklist",
+      "order": 1,
+      "format": "pdf",
+      "titles": {
+        "ro": "Lista datelor de strâns",
+        "en": "Data collection checklist",
+        "ru": "Список данных для сбора"
+      }
+    },
+    {
+      "key": "vsme-one-page",
+      "order": 2,
+      "format": "pdf",
+      "titles": {
+        "ro": "Ce cere VSME, pe o singură pagină",
+        "en": "What VSME asks, in one page",
+        "ru": "Что требует VSME — на одной странице"
+      }
+    }
+  ]
+}

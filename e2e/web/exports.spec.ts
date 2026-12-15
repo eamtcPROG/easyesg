@@ -32,7 +32,10 @@ test.afterAll(async () => {
   await cleanupAccounts(RUN_PREFIX);
 });
 
-async function signedInWithReport(page: Page, input: { readonly label: string; readonly role?: 'editor' | 'viewer' }) {
+async function signedInWithReport(
+  page: Page,
+  input: { readonly label: string; readonly role?: 'editor' | 'viewer'; readonly archived?: boolean },
+) {
   const email = `${RUN_PREFIX}-${input.label}@example.md`;
   await page.goto('/register');
   await page.getByLabel('Prenume').fill('Ana');
@@ -47,7 +50,7 @@ async function signedInWithReport(page: Page, input: { readonly label: string; r
 
   const organizationId = await grantMembership({ email, organizationName: `${RUN_PREFIX}-${input.label}`, role: input.role });
   organizations.push(organizationId);
-  const reportId = await seedReport({ organizationId, name: `${RUN_PREFIX}-${input.label} SRL` });
+  const reportId = await seedReport({ organizationId, name: `${RUN_PREFIX}-${input.label} SRL`, archived: input.archived });
 
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);
@@ -98,6 +101,9 @@ test('exports with the findings acknowledged, watches the file until it is ready
     'href',
     /\/entities\/[0-9a-f-]+#entity-idno$/u,
   );
+  // An editor may fix them first, and is told to answer each (task 272's contrast below).
+  await expect(warning.getByRole('link', { name: 'Rezolvați-le mai întâi' })).toHaveCount(1);
+  await expect(listed.filter({ has: page.getByText('Cifra de afaceri', { exact: true }) })).toContainText('Răspundeți la ea');
   await warning.getByRole('button', { name: /^Exportați cu/u }).click();
 
   // Queued: the request answered at once, the panel watches the file, and the history lists it while it is made.
@@ -151,6 +157,27 @@ test('exports with the findings acknowledged, watches the file until it is ready
   // The one file the history serves, through the same pass-through address.
   expect(new URL(saved.url()).pathname).toBe(fileAddress);
   expect(saved.suggestedFilename()).toMatch(/\.pdf$/u);
+});
+
+test('an archived entity’s report exports with its findings, none of them asked to be fixed first (task 272)', async ({
+  page,
+}) => {
+  const { reportId } = await signedInWithReport(page, { label: 'archived', archived: true });
+  await page.goto(`/reports/${reportId}/export`);
+  const pdf = page.getByRole('radio', { name: /^PDF/u });
+  await untilHydrated(pdf);
+  await page.getByRole('button', { name: 'Exportați', exact: true }).click();
+
+  const warning = page.getByRole('alert').filter({ hasText: /^Raportul are .*nerezolvat/u });
+  await expect(warning).toContainText('Raportul nu poate fi modificat acum, așa că se exportă cu ele.');
+  await expect(warning.getByRole('link', { name: 'Rezolvați-le mai întâi' })).toHaveCount(0);
+  const turnover = warning
+    .getByRole('list', { name: 'Ce este nerezolvat' })
+    .getByRole('listitem')
+    .filter({ has: page.getByText('Cifra de afaceri', { exact: true }) });
+  await expect(turnover).toContainText('Nu se mai poate rezolva, pentru că entitatea a fost arhivată.');
+  await expect(turnover).not.toContainText('Răspundeți la ea');
+  await expect(warning.getByRole('button', { name: /^Exportați cu/u })).toHaveCount(1);
 });
 
 test('tells a view-only member why there is no export, and leads back to the report', async ({ page }) => {

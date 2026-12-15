@@ -108,5 +108,59 @@ counsel approves it (row (11)), as version 1.0 was until task 226. **This item b
    counsel sets. Every account that accepted 1.0 is sent to S-43 to accept 1.1 (task 195).
 3. **The data-subject request check is in the runbook** (73.3): a request is acted on only once it is confirmed from the
    address registered on the account it concerns (FR-207 behaviour 2).
+4. **The promise S-32 and S-34 make is one support keeps** (task 228; §12.5.6's task-227 row (5)): the `support_channel`
+   artefact's working days, office hours and reply within 9 working hours are what the people answering work to, and
+   its holidays — seeded for 2026 and 2027, **provisional** — are checked against the Labour Code's article 111 on
+   legis.md and the government's decisions moving days off, with Chișinău's city day (14 October) kept or dropped as
+   support's own office observes it. A correction, and each next year's days before that year begins, are published to
+   the artefact, not edited in the seed; past the last listed year every weekday counts as working.
 
-Record the mailbox checked, the reference of the test request, and counsel's approval of 1.1, in the release's notes.
+Record the mailbox checked, the reference of the test request, counsel's approval of 1.1, and who checked the holidays
+against which text, in the release's notes.
+
+## Monitoring access and the privacy notice's version 1.2, before the pilot (FR-218 … FR-220, FR-205; task 246)
+
+**Why by hand.** A client's Organization Administrator may let a monitoring organization — a bank following its
+borrowers — read a report as it is filled in, drafts included (`architecture.md` §12.5.6's task-246 row (1);
+`design_spec.md` OQ-29). The privacy notice says so as version **1.2, provisional**, drafted by the people who built the
+product; whether that wording is right in law is counsel's to say, and no gate can. **Monitoring access is built, tested
+and live wherever the build is deployed, with no flag** (row (1)), so this item is the hold: **it binds the release that
+opens the pilot (task 48)**, and no real client grants a monitor access before it is done.
+
+**Before that release:**
+
+1. **Counsel has approved version 1.2 of the privacy notice** in Romanian, English and Russian — that an organization the
+   client's administrator approves reads the report it is shown as it is filled in, unfinished answers included, and
+   cannot change it; the record of who opened it; and the basis given — and `packages/i18n/src/legal-standing.ts` gives
+   it `provisional: false` and the date counsel sets. Every account that accepted an earlier version is sent to S-43 to
+   accept 1.2 (task 195). 1.2 carries 1.1's support requests, so this item and the support item's second point are
+   approved together.
+2. **Counsel accepts or sets how long the record of openings is kept.** The draft says *without a time limit*, which is
+   what the build does — `audit.monitor_report_opening` is append-only and nothing purges it (row (2)). A period counsel
+   sets is a migration and a job, not a change of wording alone.
+3. **Counsel says whether the notice must also name advisory firms.** A client's Organization Administrator has been
+   able to let an advisory firm work in its reports since tasks 116 … 121, and no version of the notice names a firm
+   among the recipients. Found while drafting 1.2 and not widened there (task 246's build-log entry); if counsel says
+   it must, the wording joins 1.2 before approval rather than becoming 1.3 after it.
+
+Record counsel's approval of 1.2, the retention decided and the answer on advisory firms, in the release's notes.
+
+## The help centre's downloads, before the pilot (FR-61, NFR-23; task 234)
+
+**Why by hand.** The nine files S-32 offers to save — the data checklist, VSME in one page and the energy worksheet, each
+in Romanian, English and Russian — were drafted by the people who built the product, like the starter library above
+(`architecture.md` §12.5.6's task-234 row): the two PDFs in `config/downloads/`, written by
+`tools/write-help-downloads.mjs`, and the worksheet written by the platform from the factor set in the store, its words
+in `packages/i18n` (task 266). The store refuses a file whose digest differs from its artefact, and the worksheet follows
+every factor set published; neither can say whether a checklist asks for the right documents or whether a page reads as
+written in its language. **This item binds the release that opens the pilot (task 48).**
+
+**Before that release:**
+
+1. **Each file says only what the platform does in that release** — the sections the one-page summary names, the
+   documents the checklist asks for, the sources and units the worksheet lists — read against the product.
+2. **The content team has reviewed each of the nine files in its language** (NFR-23) — the worksheet as S-32 serves it
+   on the release candidate — and any change is made in the generator's sources and the files written again, or for
+   the worksheet in its catalogue words, never in a file by hand: the digest in the artefact must move with the file.
+
+Record the reviewers and the files each signed off in the release's notes.

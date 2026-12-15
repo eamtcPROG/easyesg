@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import type { InvitationStore } from '../interfaces/invitation-store.interface';
 import type { PendingInvitation } from '../models/invitation.model';
 
@@ -22,7 +23,7 @@ import type { PendingInvitation } from '../models/invitation.model';
 export class ListInvitations {
   constructor(private readonly store: InvitationStore) {}
 
-  execute(): Promise<PendingInvitation[]> {
-    return this.store.listPending();
+  execute(window: ListWindow): Promise<ListPage<PendingInvitation>> {
+    return this.store.listPending(window);
   }
 }

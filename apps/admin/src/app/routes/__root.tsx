@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { Outlet, createRootRouteWithContext } from '@tanstack/react-router';
+import type { OpeningMatch } from '~/app/opening/screen-opening';
 import { ConsoleSkipLink } from '~/realm/components/chrome/console-skip-link';
 
 /**
@@ -15,9 +16,13 @@ import { ConsoleSkipLink } from '~/realm/components/chrome/console-skip-link';
  * this route tree. Recorded in architecture.md §18.
  *
  * The router context carries the query client so a route loader reaches it without importing it,
- * which is what keeps `app/` from becoming a second composition root.
+ * which is what keeps `app/` from becoming a second composition root — and, since task 277, `openScreen`,
+ * which `_realm`'s guard calls before it waits: starting a route's code takes the router, which no guard is handed.
  */
-export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+export const Route = createRootRouteWithContext<{
+  queryClient: QueryClient;
+  openScreen: (matches: readonly OpeningMatch[]) => void;
+}>()({
   component: RootRoute,
 });
 

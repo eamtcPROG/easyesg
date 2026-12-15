@@ -1,19 +1,32 @@
 'use server';
 
 import type {
+  AccessCode,
+  AdvisorRelationship,
   ChangeMemberRoleRequest,
+  DeclineAdvisorRequestRequest,
+  DeclineMonitoringRequestRequest,
+  GrantAdvisorAccessRequest,
+  GrantMonitoringAccessRequest,
   Invitation,
   IssueInvitationRequest,
   Member,
+  MonitoringAccess,
+  NameReportRequest,
+  ReportRequestNaming,
   SendReportReminderRequest,
+  OfficerLimit,
+  OfficerLimitRequest,
+  StaffScope,
+  StaffScopeRequest,
 } from '@easyesg/contracts';
 import { revalidatePath } from 'next/cache';
-import { mapOutcome } from '@/lib/api-outcome';
+import { mapOutcome, type ApiOutcome } from '@/lib/api-outcome';
 import { api } from '@/server/api/api-client';
 import type { AccessActionResult } from './action-results';
 
 /**
- * S-16's five writes (UC-60 … UC-64), as Server Actions.
+ * S-16's writes (UC-60 … UC-64, and the advisor's and monitor's since tasks 119 and 246), as Server Actions.
  *
  * **In `actions/`, which is the decision task 126 deferred** (task 127). That task put S-05 under
  * *a directory holds files or folders, never both* and left these three screens alone with a stated
@@ -40,7 +53,7 @@ import type { AccessActionResult } from './action-results';
  *
  * An action is a projection and nothing more. Every rule stays on the API: FR-60's lockout, both
  * invitation collisions, the seat ceiling (task 142). The screen mirrors the lockout and the ceiling
- * only to avoid *offering* an action that will be refused (`isLastAdministrator`, `seatRegion`), and
+ * only to avoid *offering* an action that will be refused (`isLastAdministrator`, `usageRegion`), and
  * the refusal remains authoritative — between a render and a click, someone else may have been
  * demoted, or invited.
  *
@@ -127,4 +140,162 @@ export async function sendReminderAction(input: {
     note: input.note,
   });
   return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-197 — the clients an advisory firm's colleague may enter (task 116.6; FR-191), replaced with exactly these. The
+ * screen's *Clients* column reads them, so the screen is revalidated; entry is 117.1's, and reads the scope itself.
+ */
+export async function setStaffClientsAction(input: {
+  readonly accountId: string;
+  readonly clientOrganizationIds: readonly string[];
+}): Promise<AccessActionResult> {
+  const outcome = await api.put<StaffScopeRequest, StaffScope>(`/advisor/staff/${input.accountId}/clients`, {
+    clientOrganizationIds: [...input.clientOrganizationIds],
+  });
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-217 step 2 — a monitoring organization's officer limited to these clients, or the limit lifted with `null`, and the
+ * officer follows every client again (task 245.3; FR-214). The *Clients* column reads it, so the screen is revalidated.
+ */
+export async function setOfficerClientsAction(input: {
+  readonly accountId: string;
+  readonly clientOrganizationIds: readonly string[] | null;
+}): Promise<AccessActionResult> {
+  const outcome = await api.put<OfficerLimitRequest, OfficerLimit>(`/monitor/officers/${input.accountId}/clients`, {
+    clientOrganizationIds: input.clientOrganizationIds === null ? null : [...input.clientOrganizationIds],
+  });
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-201 — a firm's waiting request granted over the entities chosen, none included, until the last day given or with
+ * no end (task 119.1; FR-195). The *Advisor access* region reads it, so the screen is revalidated.
+ */
+export async function grantAdvisorAccessAction(input: {
+  readonly relationshipId: string;
+  readonly grant: GrantAdvisorAccessRequest;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<GrantAdvisorAccessRequest, AdvisorRelationship>(
+    `/advisor-access/${input.relationshipId}/grant`,
+    input.grant,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-202 — a firm's waiting request declined, with its reason where one was given (task 119.1; FR-196). */
+export async function declineAdvisorRequestAction(input: {
+  readonly relationshipId: string;
+  readonly reason: string | null;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<DeclineAdvisorRequestRequest, AdvisorRelationship>(
+    `/advisor-access/${input.relationshipId}/decline`,
+    input.reason === null ? {} : { reason: input.reason },
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** FR-195 behaviour 7 — a granted firm's entities and last day replaced, from its next request (task 119.4). */
+export async function changeAdvisorGrantAction(input: {
+  readonly relationshipId: string;
+  readonly grant: GrantAdvisorAccessRequest;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<GrantAdvisorAccessRequest, AdvisorRelationship>(
+    `/advisor-access/${input.relationshipId}/change`,
+    input.grant,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-203 — a granted firm's access revoked, refused from its next request (task 119.3; FR-197). */
+export async function revokeAdvisorAccessAction(input: {
+  readonly relationshipId: string;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<undefined, AdvisorRelationship>(
+    `/advisor-access/${input.relationshipId}/revoke`,
+    undefined,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-221 — a monitoring organization's waiting request granted read-only, until the last day given or with no end (task
+ * 246; FR-218). It opens the relationship, not a report: the client names one when the monitor asks for it.
+ */
+export async function grantMonitoringAccessAction(input: {
+  readonly relationshipId: string;
+  readonly grant: GrantMonitoringAccessRequest;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<GrantMonitoringAccessRequest, MonitoringAccess>(
+    `/monitoring-access/${input.relationshipId}/grant`,
+    input.grant,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-222 — a monitoring organization's waiting request declined, with its reason where one was given (task 246). */
+export async function declineMonitoringRequestAction(input: {
+  readonly relationshipId: string;
+  readonly reason: string | null;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<DeclineMonitoringRequestRequest, MonitoringAccess>(
+    `/monitoring-access/${input.relationshipId}/decline`,
+    input.reason === null ? {} : { reason: input.reason },
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-223 — a monitoring organization's access revoked, refused from its next request (task 246; FR-219). */
+export async function revokeMonitoringAccessAction(input: {
+  readonly relationshipId: string;
+}): Promise<AccessActionResult> {
+  const outcome = await api.post<undefined, MonitoringAccess>(
+    `/monitoring-access/${input.relationshipId}/revoke`,
+    undefined,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-227 — the report that answers a monitoring organization's request named (task 247; FR-222): the organization may
+ * follow it as it is filled in while its access lasts. Whether the report answers — its year, its scope — is the api's.
+ */
+export async function nameReportAction(input: {
+  readonly requestId: string;
+  readonly reportId: string;
+}): Promise<AccessActionResult> {
+  const outcome = await api.put<NameReportRequest, ReportRequestNaming>(
+    `/monitoring-access/requests/${encodeURIComponent(input.requestId)}/named-report`,
+    { reportId: input.reportId },
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/** UC-227's other half — the report named in answer no longer shared; the request stays open (task 247; FR-222). */
+export async function unnameReportAction(input: { readonly requestId: string }): Promise<AccessActionResult> {
+  const outcome = await api.delete<undefined, ReportRequestNaming>(
+    `/monitoring-access/requests/${encodeURIComponent(input.requestId)}/named-report`,
+  );
+  revalidateAccess();
+  return mapOutcome(outcome, () => null);
+}
+
+/**
+ * UC-198's code (task 119.5; FR-192) — answered once, with when it stops working. **Nothing on S-16 changes**, so
+ * nothing is revalidated: the code is stored only as its hash, and the dialogue shows it from this answer alone.
+ */
+export async function generateAccessCodeAction(): Promise<ApiOutcome<AccessCode>> {
+  return api.post<undefined, AccessCode>('/advisor-access/codes', undefined);
 }

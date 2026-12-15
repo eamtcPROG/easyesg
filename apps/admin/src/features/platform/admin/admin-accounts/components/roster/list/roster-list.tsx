@@ -1,5 +1,6 @@
 import type { AdminRosterRow } from '@easyesg/contracts';
 import { DataTable } from '@easyesg/ui';
+import { memo } from 'react';
 import { useTranslations } from 'use-intl';
 import type { AccountAction } from '../../../tools/account-action-state';
 import type { RosterTally } from '../../../tools/roster-tally';
@@ -15,8 +16,10 @@ const rowKey = (row: AdminRosterRow): string => row.id;
  *
  * **It says how many rows it holds beneath itself** (task 170; §5.2's preamble), where a paged list's
  * pager would stand — the tally the board counted once, so it agrees with the header's summary.
+ *
+ * **Memoized** (task 278.4): a record opened over it, or the log below it paged, redraws no row.
  */
-export function RosterList({
+export const RosterList = memo(function RosterList({
   rows,
   tally,
   operatorId,
@@ -40,4 +43,4 @@ export function RosterList({
       <p className="t-caption text-[var(--text-muted)]">{t('count', { accounts: tally.accounts, invitations: tally.invitations })}</p>
     </div>
   );
-}
+});

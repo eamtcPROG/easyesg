@@ -136,11 +136,11 @@
     "report-not-editable": {
       "title": "Raport blocat"
     },
+    "entitlement-not-granted": {
+      "title": "Nu este inclus în planul dumneavoastră"
+    },
     "entitlement-quota-exceeded": {
       "title": "Limită atinsă"
-    },
-    "seat-allowance-unavailable": {
-      "title": "Locurile nu pot fi verificate acum"
     },
     "validation-rules-unavailable": {
       "title": "Regulile de validare nu pot fi citite acum"
@@ -186,6 +186,15 @@
     },
     "ticket-reference-unknown": {
       "title": "Referință necunoscută"
+    },
+    "organization-holds-no-reports": {
+      "title": "Organizația nu ține rapoarte"
+    },
+    "advisor-requests-unavailable": {
+      "title": "Cererile firmelor de consultanță sunt indisponibile"
+    },
+    "monitor-requests-unavailable": {
+      "title": "Cererile către companii nu sunt disponibile"
     }
   },
   "validation": {
@@ -299,8 +308,7 @@
     },
     "seats": {
       "allowance_reached": "{limit, plural, =1 {Singurul loc al organizației este ocupat} one {Toate cele # locuri ale organizației sunt ocupate} few {Toate cele # locuri ale organizației sunt ocupate} other {Toate cele # de locuri ale organizației sunt ocupate}}, așa că invitația nu a fost trimisă. O invitație în așteptare ocupă un loc până este acceptată sau anulată, chiar dacă linkul ei a expirat — anulați o invitație sau retrageți accesul cuiva, apoi trimiteți din nou invitația.",
-      "acceptance_refused": "Organizația nu mai are locuri libere, așa că nu ați fost adăugat, iar invitația dumneavoastră rămâne valabilă. Cereți administratorului organizației să elibereze un loc, apoi deschideți din nou linkul din e-mail.",
-      "unavailable": "Nu am putut verifica acum câte locuri sunt ocupate în organizație, așa că nimic nu a fost trimis sau schimbat. Încercați din nou peste câteva minute."
+      "acceptance_refused": "Organizația nu mai are locuri libere, așa că nu ați fost adăugat, iar invitația dumneavoastră rămâne valabilă. Cereți administratorului organizației să elibereze un loc, apoi deschideți din nou linkul din e-mail."
     },
     "totp": {
       "reauthentication_failed": "Parola actuală nu este corectă, așa că schimbarea nu a fost făcută. Introduceți parola cu care vă autentificați acum și încercați din nou.",
@@ -340,7 +348,9 @@
   "core": {
     "organization": {
       "country_not_supported": "Platforma nu funcționează încă în țara pe care ați ales-o, așa că organizația nu a fost creată. Alegeți una dintre țările propuse în listă sau scrieți-ne dacă aveți nevoie de alta.",
-      "not_found": "Organizația activă nu a putut fi găsită, așa că datele ei nu au fost afișate. Reîmprospătați pagina, iar dacă situația se repetă alegeți altă organizație din comutator."
+      "not_found": "Organizația activă nu a putut fi găsită, așa că datele ei nu au fost afișate. Reîmprospătați pagina, iar dacă situația se repetă alegeți altă organizație din comutator.",
+      "type_not_registered": "Tipul de organizație ales nu este oferit de platformă, așa că organizația nu a fost creată. Alegeți unul dintre tipurile propuse în formular, apoi încercați din nou.",
+      "holds_no_reports": "Această organizație este o firmă de consultanță, care raportează în organizațiile clienților săi, așa că nu poate avea entități raportoare sau perioade proprii. Intrați în organizația clientului din comutator și lucrați acolo."
     },
     "entity": {
       "not_found": "Entitatea indicată nu există în această organizație, așa că nu a putut fi afișată. Reîmprospătați lista pentru a vedea entitățile curente.",
@@ -410,7 +420,36 @@
       "no_sources": "Nu există linii de factură din care să se calculeze, așa că nu s-a calculat nimic. Adăugați mai întâi cel puțin o linie de pe facturile dvs.",
       "run_not_found": "Calculul indicat nu există în acest raport, așa că nu a putut fi afișat. Reîmprospătați pagina pentru a încărca cel mai recent calcul al raportului.",
       "override_invalid": "O cifră de înlocuire are nevoie de tonele de CO₂e scrise ca număr și de motivul pentru care înlocuiți cifra calculată, așa că nu a putut fi salvată. Introduceți-le pe amândouă sau păstrați cifra calculată.",
-      "unknown_figure": "Cifra indicată nu este una pe care o produce calculatorul de carbon, așa că nu poate fi explicată sau înlocuită aici. Reîmprospătați pagina și alegeți domeniul de aplicare 1 sau 2."
+      "unknown_figure": "Cifra indicată nu este una pe care o produce calculatorul de carbon, așa că nu poate fi explicată sau înlocuită aici. Reîmprospătați pagina și alegeți domeniul de aplicare 1 sau 2.",
+      "words": {
+        "sources": {
+          "natural_gas": "Gaze naturale",
+          "diesel": "Motorină pentru încălzire sau generatoare",
+          "heating_oil": "Combustibil lichid de încălzire",
+          "residual_fuel_oil": "Păcură",
+          "lpg": "Gaz lichefiat (GPL), în butelii sau rezervor",
+          "coal": "Cărbune",
+          "wood": "Lemne de foc",
+          "diesel_road": "Motorină pentru vehicule",
+          "petrol_road": "Benzină pentru vehicule",
+          "lpg_road": "Gaz lichefiat (GPL) pentru vehicule",
+          "electricity_grid": "Electricitate din rețea"
+        },
+        "units": {
+          "m3": "m³",
+          "l": "litri",
+          "t": "tone",
+          "kg": "kg",
+          "kWh": "kWh",
+          "MWh": "MWh",
+          "tCO2e": "t CO₂e"
+        },
+        "scopes": {
+          "scope_1": "Domeniul 1 · combustibil ars",
+          "scope_2_location_based": "Domeniul 2 · electricitate cumpărată"
+        },
+        "other_source": "Altă sursă de energie"
+      }
     },
     "validation": {
       "rules_unavailable": "Regulile după care este verificat raportul nu pot fi citite în acest moment, așa că raportul nu a fost verificat și nimic nu s-a modificat. Problema se rezolvă de partea noastră; încercați din nou peste puțin timp și contactați echipa de asistență dacă persistă.",
@@ -637,6 +676,121 @@
         }
       },
       "activity": "{code} · {label}"
+    },
+    "advisor": {
+      "relationship_not_found": "Organizația dvs. nu face parte din această relație cu o firmă de consultanță, așa că nu s-a schimbat nimic. Deschideți din nou lista firmelor de consultanță și alegeți din ea.",
+      "state_conflict": "Această relație cu firma de consultanță a avansat deja — a primit un răspuns, s-a încheiat sau a expirat — așa că nu s-a schimbat nimic. Reîncărcați pagina pentru a vedea situația actuală.",
+      "expiry_before_today": "Ultima zi aleasă a trecut deja, așa că accesul nu a fost acordat. Alegeți ziua de azi sau o zi ulterioară ori lăsați data de încheiere goală.",
+      "grant_invalid": "Una dintre entitățile raportoare alese nu aparține organizației dvs. sau data de încheiere nu este o zi reală, așa că accesul nu a fost acordat. Alegeți din nou dintre entitățile proprii și verificați data.",
+      "relationship_open": "Firma dvs. are deja o cerere în așteptare sau acceptată la această organizație, așa că nu s-a trimis una nouă. Așteptați răspunsul sau consultați-o în lista de clienți.",
+      "request_throttled": "Firma dvs. a contactat această organizație foarte recent, așa că cererea nu a fost trimisă. Încercați din nou după ce trece o zi.",
+      "requests_unavailable": "Cererile către clienți noi nu pot fi verificate acum, așa că nu s-a trimis nimic. Încercați mai târziu; dacă problema persistă, contactați asistența.",
+      "codes_unavailable": "Codurile de acces nu pot fi generate acum, așa că nu s-a creat niciun cod. Încercați mai târziu; dacă problema persistă, contactați asistența.",
+      "code_for_firm": "O firmă de consultanță nu poate genera coduri de acces, deoarece nu are rapoarte la care să dea acces. Codurile le generează organizațiile care raportează, din pagina Utilizatori și acces.",
+      "staff_scope_administrator": "Această persoană administrează firma dvs. și poate lucra deja pentru toți clienții, așa că nu s-a stabilit nicio listă de clienți. Alegeți un coleg fără rolul de administrator.",
+      "staff_scope_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu firma dvs., așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali.",
+      "access_refused": {
+        "pending": "Organizația nu a răspuns încă cererii firmei dvs., așa că nu puteți lucra în contul ei. Așteptați să acorde accesul; veți putea intra după aceea.",
+        "declined": "Organizația a refuzat cererea firmei dvs., așa că nu puteți lucra în contul ei. Dacă este nevoie, contactați-o și trimiteți o cerere nouă.",
+        "revoked": "Organizația a retras accesul firmei dvs., așa că nu mai puteți lucra în contul ei iar sesiunea dvs. în el s-a încheiat. Alegeți altă organizație; pentru acces nou, contactați organizația.",
+        "expired": "Accesul acordat firmei dvs. de această organizație a expirat, așa că nu mai puteți lucra în contul ei. Alegeți altă organizație; pentru acces nou, contactați organizația.",
+        "ended": "Firma dvs. a încheiat colaborarea cu această organizație, așa că nu mai puteți lucra în contul ei. Alegeți altă organizație; pentru o colaborare nouă, trimiteți o cerere nouă.",
+        "outside_staff_scope": "Administratorul firmei dvs. nu v-a dat acces la această organizație, așa că nu puteți lucra în contul ei. Cereți administratorului să o adauge în lista dvs. de clienți."
+      },
+      "board": {
+        "sheet": "Situația clienților",
+        "column": {
+          "client": "Client",
+          "entity": "Entitate raportoare",
+          "period": "Perioada de raportare",
+          "due_date": "Termen de depunere",
+          "days_remaining": "Zile rămase",
+          "completion": "Completare (%)",
+          "validation": "Starea validării"
+        },
+        "validation": {
+          "not_started": "Neînceput",
+          "in_progress": "În lucru",
+          "complete": "Gata"
+        }
+      }
+    },
+    "monitor": {
+      "relationship_not_found": "Organizația dumneavoastră nu are o relație cu această companie, așa că nimic nu s-a schimbat. Deschideți din nou lista de clienți și alegeți din ea.",
+      "state_conflict": "Relația cu această companie s-a încheiat deja — a fost refuzată, încheiată sau a expirat — așa că nimic nu s-a schimbat. Reîncărcați pagina pentru a vedea situația actuală.",
+      "relationship_open": "Aveți deja o cerere în așteptare sau acceptată pentru această companie, așa că nu s-a trimis una nouă. Așteptați răspunsul sau vedeți-o în lista de clienți.",
+      "request_throttled": "Ați trimis foarte recent o cerere acestei companii, așa că aceasta nu a fost trimisă. Încercați din nou după ce trece o zi.",
+      "invitation_cap": "Organizația dumneavoastră a trimis astăzi numărul maxim de invitații, așa că nu s-a trimis una nouă. Încercați din nou mâine.",
+      "requests_unavailable": "Cererile către companii nu pot fi verificate acum, așa că nu s-a trimis nimic. Încercați mai târziu; dacă problema persistă, contactați asistența.",
+      "limit_administrator": "Această persoană administrează organizația și vede deja toți clienții, așa că nu s-a stabilit nicio limită. Alegeți un coleg fără rolul de administrator.",
+      "limit_invalid": "Unul dintre clienții aleși nu are o cerere în așteptare sau acceptată cu organizația dumneavoastră, așa că lista nu a fost salvată. Alegeți doar dintre clienții actuali.",
+      "expiry_before_today": "Ultima zi aleasă a trecut deja, așa că accesul nu a fost acordat. Alegeți ziua de azi sau o zi ulterioară ori lăsați data de încheiere goală.",
+      "grant_invalid": "Data de încheiere aleasă nu este o zi reală, așa că accesul nu a fost acordat. Alegeți din nou data sau lăsați-o goală.",
+      "report_request_not_found": "Această solicitare de raport nu mai este deschisă — a fost retrasă sau accesul în baza căruia a fost făcută s-a încheiat —, așa că nu s-a schimbat nimic. Reîncărcați pagina pentru a vedea solicitările deschise.",
+      "report_request_open": "Una dintre companiile alese are deja o solicitare deschisă pentru acel an, așa că nu a fost trimisă nicio solicitare. Modificați solicitarea existentă sau scoateți compania din listă.",
+      "due_before_today": "Termenul ales a trecut deja, așa că solicitarea nu a fost salvată. Alegeți ziua de azi sau o zi ulterioară.",
+      "due_invalid": "Termenul ales nu este o zi reală, așa că solicitarea nu a fost salvată. Alegeți data din nou.",
+      "named_report_not_found": "Acest raport nu aparține organizației dvs. sau a fost șters, așa că nu s-a partajat nimic. Alegeți din nou un raport din listă.",
+      "report_not_answering": "Acest raport este pentru alt an sau cuprinde mai puțin decât s-a cerut, așa că nu a fost partajat. Alegeți un raport pentru anul cerut, cu modulul cerut sau mai larg.",
+      "access_refused": {
+        "pending": "Organizația nu a acordat încă acces organizației dvs., așa că nu puteți citi raportul ei. Veți putea intra după ce administratorul ei acordă accesul.",
+        "declined": "Organizația a refuzat cererea organizației dvs., așa că nu puteți citi raportul ei. Dacă este nevoie, contactați-o și trimiteți o cerere nouă.",
+        "revoked": "Organizația a retras accesul organizației dvs., așa că nu mai puteți citi raportul ei iar sesiunea dvs. în el s-a încheiat. Alegeți altă organizație; pentru acces nou, contactați organizația.",
+        "expired": "Accesul acordat organizației dvs. a expirat, așa că nu mai puteți citi raportul acestei organizații. Alegeți altă organizație; pentru acces nou, contactați organizația.",
+        "ended": "Organizația dvs. a încheiat urmărirea acestei organizații, așa că nu mai puteți citi raportul ei. Alegeți altă organizație; pentru a o urmări din nou, trimiteți o cerere nouă.",
+        "outside_assignment": "Administratorul organizației dvs. nu v-a atribuit această organizație, așa că nu puteți citi raportul ei. Cereți administratorului să o adauge printre clienții dvs.",
+        "no_report_named": "Organizația nu a indicat încă un raport pentru cererile organizației dvs., așa că nu aveți ce citi. Veți putea intra după ce indică raportul."
+      },
+      "portfolio": {
+        "board": {
+          "sheet": "Progresul portofoliului",
+          "column": {
+            "client": "Client",
+            "year": "Anul",
+            "scope": "Domeniul",
+            "due_date": "Termen",
+            "state": "Starea",
+            "completion": "Completare (%)",
+            "figures_from": "Completare din"
+          },
+          "state": {
+            "awaiting_answer": "Așteaptă răspuns",
+            "not_started": "Neînceput",
+            "in_progress": "În lucru",
+            "filed": "Depus",
+            "overdue": "Întârziat"
+          },
+          "scope": {
+            "basic": "Modulul de bază",
+            "basic_and_comprehensive": "Modulul de bază și cel cuprinzător"
+          }
+        },
+        "figures": {
+          "sheet": "Cifre cumulate",
+          "column": {
+            "client": "Client",
+            "year": "Anul",
+            "figures_from": "Cifre din"
+          },
+          "unit_of": "{figure} — unitatea",
+          "total": {
+            "figure": "Indicator",
+            "unit": "Unitatea",
+            "total": "Total",
+            "rows": "Clienți cuprinși",
+            "draft_rows": "Dintre care ciorne",
+            "from_drafts": "Valoare din ciorne",
+            "not_added": "Nu se însumează"
+          }
+        },
+        "from": {
+          "draft": "Ciornă",
+          "filed": "Raport depus"
+        }
+      },
+      "reminder_not_overdue": "Una dintre solicitările alese nu este întârziată — termenul nu a trecut sau raportul a fost depus —, așa că nu a fost trimis niciun memento. Reîncărcați pagina și alegeți doar solicitările întârziate.",
+      "reminder_throttled": "Una dintre companiile alese a primit un memento pentru această solicitare în ultimele 24 de ore, așa că nu a fost trimis niciun memento. Încercați din nou mâine sau scoateți-o din selecție.",
+      "reminder_invalid": "Nota mementoului poate avea cel mult 500 de caractere, așa că nu a fost trimis niciun memento. Scurtați nota și trimiteți din nou."
     }
   },
   "notification": {
@@ -754,13 +908,58 @@
           "facts": {
             "reference": "Referința {reference}",
             "topic": "Subiectul: {topic, select, reporting {o cifră sau un modul} findings {o constatare care nu dispare} exports {exporturi} access {utilizatori și acces} billing {facturi și plan} other {altceva}}",
+            "module": "{module, select, none {} other {Modulul: {module}}}",
+            "report": "{reportNamed, select, yes {Raportul: {reportEntity} · {reportYear}} other {}}",
+            "access": "{supportAccess, select, granted {Acces pentru suport: {senderName} v-a permis să citiți acest raport, doar pentru citire, timp de 24 de ore de la trimitere — deschideți-l din Acces pentru suport, în consola de administrare} other {}}",
+            "versions": "{reportNamed, select, yes {Taxonomia {taxonomyVersion}{factorSet, select, none {} other { · setul de factori {factorSet}}}} other {}}",
+            "role": "{role, select, administrator {Rolul: Administrator al organizației} editor {Rolul: Editare} viewer {Rolul: Doar vizualizare} other {}}",
+            "interface": "{interfaceLocale, select, ro {Interfața în limba română} en {Interfața în limba engleză} ru {Interfața în limba rusă} other {}}",
+            "browser": "{browser, select, none {} other {Browserul: {browser}}}",
             "language": "Răspundeți în {replyLocale, select, ro {limba română} en {limba engleză} ru {limba rusă} other {{replyLocale}}}"
           },
           "note": {
             "lead": "Pentru a răspunde",
             "body": "Răspundeți direct la acest mesaj: răspunsul ajunge la {senderEmail}. Păstrați referința {reference} în subiect."
           },
-          "reason": "Primiți acest mesaj pentru că această adresă primește cererile trimise asistenței easyesg din centrul de ajutor."
+          "reason": "Primiți acest mesaj pentru că această adresă primește cererile trimise asistenței easyesg din centrul de ajutor.",
+          "files": {
+            "title": "Fișierele atașate — fiecare link se deschide timp de 7 zile",
+            "clean": "{name} · {amount, number} {unit, select, kb {KB} other {MB}}",
+            "infected": "{name} · refuzat: verificarea a găsit un program periculos, iar fișierul a fost șters",
+            "unchecked": "{name} · nu a putut fi verificat, așa că a fost șters fără să fie trimis"
+          }
+        }
+      },
+      "support_request_copy": {
+        "name": "Copiile cererilor dumneavoastră de asistență",
+        "email": {
+          "subject": "Cererea dumneavoastră de asistență {reference}",
+          "preheader": "Am primit întrebarea dumneavoastră. Răspundeți la acest mesaj pentru a o completa.",
+          "heading": "Am primit întrebarea dumneavoastră",
+          "intro": "Aceasta este o copie a ceea ce ați trimis asistenței easyesg. Un om vă va răspunde la {senderEmail}, {replyLocale, select, ro {în limba română} en {în limba engleză} ru {în limba rusă} other {}}.\n\n{question}",
+          "action": "Deschideți centrul de ajutor",
+          "facts": {
+            "reference": "Referința {reference}",
+            "topic": "Subiectul: {topic, select, reporting {o cifră sau un modul} findings {o constatare care nu dispare} exports {exporturi} access {utilizatori și acces} billing {facturi și plan} other {altceva}}",
+            "module": "{module, select, none {} other {Modulul: {module}}}",
+            "report": "{reportNamed, select, yes {Raportul: {reportEntity} · {reportYear}} other {}}",
+            "access": "{supportAccess, select, granted {Ați permis echipei de suport să citească acest raport, doar pentru citire, timp de 24 de ore de la trimitere. Îl puteți opri mai devreme din Utilizatori și acces} other {}}",
+            "versions": "{reportNamed, select, yes {Taxonomia {taxonomyVersion}{factorSet, select, none {} other { · setul de factori {factorSet}}}} other {}}",
+            "role": "{role, select, administrator {Rolul: Administrator al organizației} editor {Rolul: Editare} viewer {Rolul: Doar vizualizare} other {}}",
+            "interface": "{interfaceLocale, select, ro {Interfața în limba română} en {Interfața în limba engleză} ru {Interfața în limba rusă} other {}}",
+            "browser": "{browser, select, none {} other {Browserul: {browser}}}"
+          },
+          "note": {
+            "lead": "Pentru a o completa",
+            "body": "Răspundeți la acest mesaj: răspunsul ajunge la asistență cu referința {reference}. Păstrați referința în subiect."
+          },
+          "reason": "Primiți acest mesaj pentru că de la această adresă a fost trimisă o cerere asistenței easyesg din centrul de ajutor.",
+          "files": {
+            "title": "Fișierele dumneavoastră",
+            "clean": "{name} · {amount, number} {unit, select, kb {KB} other {MB}} · verificat și trimis asistenței",
+            "infected": "{name} · nu a fost trimis: verificarea a găsit în el un program periculos",
+            "unchecked": "{name} · nu a fost trimis, pentru că nu a putut fi verificat. Atașați-l la o cerere nouă dacă asistența are nevoie de el."
+          }
         }
       }
     },
@@ -835,22 +1034,22 @@
       "report_deadline": {
         "name": "Termene de depunere",
         "email": {
-          "subject": "{daysRemaining, plural, one {Mai este o zi} few {Mai sunt # zile} other {Mai sunt # de zile}} până la termenul raportului {entityName} pentru {fiscalYear}",
-          "preheader": "Raportul {entityName} pentru {fiscalYear} trebuie depus până la {dueDate}.",
-          "heading": "{daysRemaining, plural, one {Mai este o zi până la termen} few {Mai sunt # zile până la termen} other {Mai sunt # de zile până la termen}}",
+          "subject": "{source, select, monitor {{daysRemaining, plural, one {Mai este o zi} few {Mai sunt # zile} other {Mai sunt # de zile}} până la termenul cerut de {monitorName} pentru raportul pentru {fiscalYear}} other {{daysRemaining, plural, one {Mai este o zi} few {Mai sunt # zile} other {Mai sunt # de zile}} până la termenul raportului {entityName} pentru {fiscalYear}}}",
+          "preheader": "{source, select, monitor {{monitorName} a solicitat raportul pentru {fiscalYear} până la {dueDate}.} other {Raportul {entityName} pentru {fiscalYear} trebuie depus până la {dueDate}.}}",
+          "heading": "{source, select, monitor {{daysRemaining, plural, one {Mai este o zi până la termen} few {Mai sunt # zile până la termen} other {Mai sunt # de zile până la termen}}} other {{daysRemaining, plural, one {Mai este o zi până la termen} few {Mai sunt # zile până la termen} other {Mai sunt # de zile până la termen}}}}",
           "card": {
             "title": "{entityName}",
-            "caption": "Raport de durabilitate · {fiscalYear}",
+            "caption": "{source, select, monitor {Solicitat de {monitorName} · {fiscalYear}} other {Raport de durabilitate · {fiscalYear}}}",
             "status": "Termen: {dueDate}"
           },
-          "intro": "Raportul de durabilitate al {entityName} pentru {fiscalYear} trebuie depus până la {dueDate} — {daysRemaining, plural, one {mai este o zi} few {mai sunt # zile} other {mai sunt # de zile}}.",
-          "outro": "{started, select, no {Raportul nu a fost început încă.} other {Mai {outstanding, plural, one {este un câmp} few {sunt # câmpuri} other {sunt # de câmpuri}} de completat sau de corectat.}}",
+          "intro": "{source, select, monitor {{monitorName} a solicitat raportul de durabilitate pentru {fiscalYear} până la {dueDate} — {daysRemaining, plural, one {mai este o zi} few {mai sunt # zile} other {mai sunt # de zile}}.} other {Raportul de durabilitate al {entityName} pentru {fiscalYear} trebuie depus până la {dueDate} — {daysRemaining, plural, one {mai este o zi} few {mai sunt # zile} other {mai sunt # de zile}}.}}",
+          "outro": "{source, select, monitor {{started, select, no {Nu a fost indicat încă niciun raport ca răspuns: un administrator îl indică din Utilizatori și acces.} other {Raportul indicat ca răspuns nu a fost depus încă.}}} other {{started, select, no {Raportul nu a fost început încă.} other {Mai {outstanding, plural, one {este un câmp} few {sunt # câmpuri} other {sunt # de câmpuri}} de completat sau de corectat.}}}}",
           "action": "Deschideți raportul",
-          "reason": "Primiți acest mesaj pentru că puteți edita rapoartele organizației."
+          "reason": "{source, select, monitor {Primiți acest mesaj pentru că {monitorName} a solicitat organizației dumneavoastră acest raport și puteți acționa asupra lui.} other {Primiți acest mesaj pentru că puteți edita rapoartele organizației.}}"
         },
         "in_app": {
-          "title": "{daysRemaining, plural, one {Mai este o zi} few {Mai sunt # zile} other {Mai sunt # de zile}} până la termenul raportului {entityName} pentru {fiscalYear}",
-          "body": "Termenul este {dueDate}. {started, select, no {Raportul nu a fost început încă.} other {Mai {outstanding, plural, one {este un câmp} few {sunt # câmpuri} other {sunt # de câmpuri}} de completat sau de corectat.}}",
+          "title": "{source, select, monitor {{daysRemaining, plural, one {Mai este o zi} few {Mai sunt # zile} other {Mai sunt # de zile}} până la termenul cerut de {monitorName} pentru raportul pentru {fiscalYear}} other {{daysRemaining, plural, one {Mai este o zi} few {Mai sunt # zile} other {Mai sunt # de zile}} până la termenul raportului {entityName} pentru {fiscalYear}}}",
+          "body": "{source, select, monitor {{monitorName} l-a solicitat până la {dueDate}. {started, select, no {Nu a fost indicat încă niciun raport ca răspuns.} other {Raportul indicat ca răspuns nu a fost depus încă.}}} other {Termenul este {dueDate}. {started, select, no {Raportul nu a fost început încă.} other {Mai {outstanding, plural, one {este un câmp} few {sunt # câmpuri} other {sunt # de câmpuri}} de completat sau de corectat.}}}}",
           "action": "Deschideți raportul"
         }
       },
@@ -877,6 +1076,29 @@
         }
       }
     },
+    "advisor": {
+      "relationship": {
+        "name": "Accesul firmelor de consultanță",
+        "email": {
+          "subject": "{notice, select, requested {{firmName} solicită acces la rapoartele organizației {clientName}} granted {{clientName} v-a acordat acces la rapoartele sale} changed {{clientName} a modificat accesul dumneavoastră la rapoartele sale} declined {{clientName} a refuzat cererea dumneavoastră de acces} revoked {{clientName} v-a retras accesul la rapoartele sale} ended {{firmName} și-a încheiat accesul la rapoartele organizației {clientName}} expiring {{side, select, client {Accesul firmei {firmName} la rapoartele dumneavoastră se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}} other {Accesul dumneavoastră la {clientName} se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}}}} other {{side, select, client {Accesul firmei {firmName} la rapoartele dumneavoastră s-a încheiat} other {Accesul dumneavoastră la {clientName} s-a încheiat}}}}",
+          "preheader": "{notice, select, requested {Nimic nu este partajat până nu acordați accesul, iar dumneavoastră alegeți la ce poate ajunge firma.} granted {{hasLastDay, select, yes {Accesul este valabil până la {lastDay}, inclusiv.} other {Accesul nu are o dată de încheiere.}}} changed {S-au schimbat entitățile la care pot lucra persoanele din firma dumneavoastră sau ultima zi de acces.} declined {Nu a fost creat niciun acces.} revoked {Persoanele din firma dumneavoastră nu mai pot deschide rapoartele organizației.} ended {Firma nu mai poate deschide rapoartele dumneavoastră.} expiring {Ultima zi de acces este {lastDay}.} other {Ultima zi de acces a fost {lastDay}.}}",
+          "heading": "{notice, select, requested {O firmă de consultanță solicită acces} granted {Acces acordat} changed {Acces modificat} declined {Cerere refuzată} revoked {Acces retras} ended {O firmă de consultanță și-a încheiat accesul} expiring {Accesul se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}} other {Accesul s-a încheiat}}",
+          "card": {
+            "title": "{side, select, client {{firmName}} other {{clientName}}}",
+            "caption": "{side, select, client {Firmă de consultanță} other {Organizație clientă}}"
+          },
+          "intro": "{notice, select, requested {{firmName}, o firmă de consultanță, a cerut să lucreze la rapoartele de durabilitate ale organizației {clientName} pe easyesg. Nimic nu este partajat până când un administrator nu acordă accesul: alegeți la care dintre entitățile dumneavoastră raportoare poate ajunge firma și, dacă doriți, ultima zi de acces.} granted {{clientName} a acordat firmei {firmName} acces la rapoartele sale de durabilitate{hasLastDay, select, yes { până la {lastDay}, inclusiv} other {, fără o dată de încheiere}}. Persoanele cărora le permiteți pot intra acum în organizație din lista dumneavoastră de clienți.} changed {{clientName} a modificat accesul acordat firmei {firmName}: s-au schimbat entitățile raportoare la care pot lucra persoanele din firma dumneavoastră sau ultima zi de acces. {hasLastDay, select, yes {Accesul este valabil până la {lastDay}, inclusiv.} other {Accesul nu are o dată de încheiere.}}} declined {{clientName} a refuzat cererea firmei {firmName} de acces la rapoartele sale de durabilitate. Nu a fost creat niciun acces.} revoked {{clientName} a retras accesul acordat firmei {firmName}. Persoanele din firma dumneavoastră nu mai pot deschide rapoartele organizației; nimic din ce au introdus nu se pierde.} ended {{firmName} și-a încheiat accesul la rapoartele de durabilitate ale organizației {clientName}, iar orice cerere făcută de firmă este retrasă. Persoanele din firmă nu mai pot deschide rapoartele dumneavoastră; nimic din ce au introdus nu se pierde.} expiring {{side, select, client {Accesul firmei {firmName} la rapoartele de durabilitate ale organizației {clientName} se încheie după {lastDay}.} other {Accesul dumneavoastră la rapoartele de durabilitate ale organizației {clientName} se încheie după {lastDay}.}}} other {{side, select, client {Accesul firmei {firmName} la rapoartele de durabilitate ale organizației {clientName} s-a încheiat după {lastDay}. Persoanele din firmă nu mai pot deschide rapoartele dumneavoastră.} other {Accesul dumneavoastră la rapoartele de durabilitate ale organizației {clientName} s-a încheiat după {lastDay}. Persoanele din firma dumneavoastră nu mai pot deschide rapoartele organizației.}}}}",
+          "outro": "{notice, select, requested {Dacă nu recunoașteți această firmă, refuzați cererea.} expiring {{side, select, client {Pentru a continua colaborarea, modificați ultima zi a accesului; altfel nu trebuie să faceți nimic.} other {Dacă lucrați în continuare împreună, rugați organizația {clientName} să modifice ultima zi.}}} other {}}",
+          "action": "{notice, select, requested {Examinați cererea} other {{side, select, client {Deschideți Utilizatori și acces} other {Deschideți lista de clienți}}}}",
+          "reason": "{side, select, client {Primiți acest mesaj pentru că administrați organizația {clientName} pe easyesg.} other {Primiți acest mesaj pentru că administrați firma {firmName} pe easyesg.}}"
+        },
+        "in_app": {
+          "title": "{notice, select, requested {{firmName} solicită acces la rapoartele organizației {clientName}} granted {{clientName} v-a acordat acces la rapoartele sale} changed {{clientName} a modificat accesul dumneavoastră la rapoartele sale} declined {{clientName} a refuzat cererea dumneavoastră de acces} revoked {{clientName} v-a retras accesul la rapoartele sale} ended {{firmName} și-a încheiat accesul la rapoartele organizației {clientName}} expiring {{side, select, client {Accesul firmei {firmName} la rapoartele dumneavoastră se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}} other {Accesul dumneavoastră la {clientName} se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}}}} other {{side, select, client {Accesul firmei {firmName} la rapoartele dumneavoastră s-a încheiat} other {Accesul dumneavoastră la {clientName} s-a încheiat}}}}",
+          "body": "{notice, select, requested {Nimic nu este partajat până nu acordați accesul, iar dumneavoastră alegeți la ce poate ajunge firma.} granted {{hasLastDay, select, yes {Accesul este valabil până la {lastDay}, inclusiv.} other {Accesul nu are o dată de încheiere.}}} changed {S-au schimbat entitățile la care pot lucra persoanele din firma dumneavoastră sau ultima zi de acces.} declined {Nu a fost creat niciun acces.} revoked {Persoanele din firma dumneavoastră nu mai pot deschide rapoartele organizației.} ended {Firma nu mai poate deschide rapoartele dumneavoastră.} expiring {Ultima zi de acces este {lastDay}.} other {Ultima zi de acces a fost {lastDay}.}}",
+          "action": "{notice, select, requested {Examinați cererea} other {{side, select, client {Deschideți Utilizatori și acces} other {Deschideți lista de clienți}}}}"
+        }
+      }
+    },
     "unsubscribe": {
       "footer": "Pentru a nu mai primi astfel de mesaje prin e-mail, deschideți acest link:\n\n{link}"
     },
@@ -886,6 +1108,53 @@
       "unsubscribe": "Opriți astfel de mesaje",
       "product": "easyesg, platforma de raportare privind durabilitatea",
       "operator": "{name} · {address}"
+    },
+    "monitoring": {
+      "client_invitation": {
+        "name": "Invitații de la organizații de monitorizare",
+        "email": {
+          "subject": "{monitorName} vă invită pe easyesg",
+          "preheader": "{monitorName} dorește să urmărească raportarea de durabilitate a companiei {clientName}. Înregistrați-vă pentru a răspunde.",
+          "heading": "{monitorName} dorește să urmărească raportarea companiei {clientName}",
+          "card": {
+            "title": "{monitorName}",
+            "caption": "vă invită să vă înregistrați pe easyesg"
+          },
+          "intro": "{monitorName} a adăugat compania {clientName} printre cele pe care le urmărește pe easyesg, platforma de raportare privind durabilitatea. Pentru a răspunde, înregistrați-vă și creați organizația companiei cu exact acest nume, folosind această adresă. Cererea vă va aștepta acolo, iar dumneavoastră decideți dacă o acceptați.",
+          "action": "Înregistrați-vă",
+          "facts": {
+            "name": "Numele organizației: {clientName}",
+            "address": "Numai pentru această adresă de e-mail",
+            "access": "Nimic nu este partajat până nu acceptați"
+          },
+          "note": {
+            "lead": "Nu cunoașteți această organizație?",
+            "body": "Ignorați acest mesaj: fără înregistrare și acceptare nu se creează niciun acces."
+          },
+          "reason": "Primiți acest mesaj pentru că un administrator al {monitorName} a introdus această adresă pentru compania {clientName}."
+        }
+      },
+      "relationship": {
+        "name": "Organizații de monitorizare",
+        "email": {
+          "subject": "{notice, select, access {{monitorName} solicită să urmărească raportarea organizației {clientName}} granted {{clientName} v-a acordat acces la rapoartele sale} declined {{clientName} a refuzat cererea dumneavoastră de acces} revoked {{clientName} v-a retras accesul la rapoartele sale} ended {{side, select, client {{monitorName} și-a încheiat accesul la rapoartele dumneavoastră} other {Organizația dumneavoastră și-a încheiat accesul la {clientName}}}} expiring {{side, select, client {Accesul organizației {monitorName} la rapoartele dumneavoastră se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}} other {Accesul dumneavoastră la {clientName} se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}}}} expired {{side, select, client {Accesul organizației {monitorName} la rapoartele dumneavoastră s-a încheiat} other {Accesul dumneavoastră la {clientName} s-a încheiat}}} requested {{monitorName} vă solicită raportul de durabilitate pentru {fiscalYear}} changed {{monitorName} și-a modificat solicitarea raportului pentru {fiscalYear}} withdrawn {{monitorName} și-a retras solicitarea raportului pentru {fiscalYear}} named {{clientName} și-a indicat raportul pentru {fiscalYear}} filed {{clientName} și-a depus raportul pentru {fiscalYear}} other {{monitorName} vă reamintește solicitarea raportului pentru {fiscalYear}}}",
+          "preheader": "{notice, select, access {Nimic nu este partajat până nu acordați accesul, iar apoi doar rapoartele pe care le indicați.} granted {Nimic nu poate fi citit până când compania nu indică un raport ca răspuns la o solicitare.} declined {Nu a fost creat niciun acces.} revoked {Persoanele din organizația dumneavoastră nu mai pot deschide rapoartele companiei, iar cifrele partajate sunt eliminate.} ended {{side, select, client {Organizația nu mai poate deschide rapoartele dumneavoastră și nimic nu mai este partajat cu ea.} other {Cifrele companiei nu mai sunt partajate cu organizația dumneavoastră.}}} expiring {{side, select, client {Până atunci poate citi rapoartele pe care le-ați indicat; nu trebuie să faceți nimic.} other {După încheiere, persoanele din organizația dumneavoastră nu vor mai putea deschide rapoartele companiei, iar cifrele partajate vor fi eliminate.}}} expired {{side, select, client {Organizația nu mai poate deschide rapoartele dumneavoastră și nimic nu mai este partajat cu ea.} other {Ultima zi de acces a trecut, iar cifrele partajate de companie sunt eliminate.}}} requested {Cuprinde {scope, select, comprehensive {modulul de bază și modulul cuprinzător} other {modulul de bază}} și trebuie prezentat până la {dueDate}.} changed {Acum cuprinde {scope, select, comprehensive {modulul de bază și modulul cuprinzător} other {modulul de bază}} și trebuie prezentat până la {dueDate}.} withdrawn {Nimic nu mai este partajat pentru această solicitare.} named {Îl puteți urmări în tabloul de progres și îl puteți deschide doar pentru citire.} filed {Cifrele sale apar acum ca ale unui raport depus.} other {Termenul a fost {dueDate}. {hasNote, select, yes {Nota lor: {note}} other {Deschideți-o pentru a vedea ce mai lipsește.}}}}",
+          "heading": "{notice, select, access {{monitorName} solicită să urmărească raportarea organizației {clientName}} granted {{clientName} v-a acordat acces la rapoartele sale} declined {{clientName} a refuzat cererea dumneavoastră de acces} revoked {{clientName} v-a retras accesul la rapoartele sale} ended {{side, select, client {{monitorName} și-a încheiat accesul la rapoartele dumneavoastră} other {Organizația dumneavoastră și-a încheiat accesul la {clientName}}}} expiring {{side, select, client {Accesul organizației {monitorName} la rapoartele dumneavoastră se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}} other {Accesul dumneavoastră la {clientName} se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}}}} expired {{side, select, client {Accesul organizației {monitorName} la rapoartele dumneavoastră s-a încheiat} other {Accesul dumneavoastră la {clientName} s-a încheiat}}} requested {{monitorName} vă solicită raportul de durabilitate pentru {fiscalYear}} changed {{monitorName} și-a modificat solicitarea raportului pentru {fiscalYear}} withdrawn {{monitorName} și-a retras solicitarea raportului pentru {fiscalYear}} named {{clientName} și-a indicat raportul pentru {fiscalYear}} filed {{clientName} și-a depus raportul pentru {fiscalYear}} other {{monitorName} vă reamintește solicitarea raportului pentru {fiscalYear}}}",
+          "card": {
+            "title": "{side, select, client {{monitorName}} other {{clientName}}}",
+            "caption": "{side, select, client {Organizație de monitorizare} other {Companie client}}"
+          },
+          "intro": "{notice, select, access {{monitorName} a solicitat să urmărească raportarea de durabilitate a organizației {clientName} pe easyesg. Nimic nu este partajat până când un administrator nu acordă accesul și, chiar și atunci, organizația poate citi doar rapoartele pe care le indicați ca răspuns la solicitările sale, niciodată alte date ale dumneavoastră.} granted {{clientName} a acordat organizației dumneavoastră acces doar pentru citire la raportarea sa. Nimic nu poate fi citit până când compania nu indică un raport ca răspuns la una dintre solicitările dumneavoastră.} declined {{clientName} a refuzat cererea organizației dumneavoastră de a-i urmări raportarea. Nu a fost creat niciun acces.} revoked {{clientName} a retras accesul acordat organizației dumneavoastră. Persoanele din organizație nu mai pot deschide rapoartele sale, iar cifrele partajate sunt eliminate din tabloul dumneavoastră.} ended {{side, select, client {{monitorName} și-a încheiat accesul la raportarea de durabilitate a organizației {clientName} sau și-a retras cererea. Nu mai poate deschide rapoartele dumneavoastră și nimic nu mai este partajat cu ea.} other {Un administrator al organizației dumneavoastră a încheiat accesul la raportarea organizației {clientName} sau și-a retras cererea. Cifrele companiei nu mai sunt partajate cu dumneavoastră.}}} expiring {{side, select, client {Accesul doar pentru citire al organizației {monitorName} la raportarea de durabilitate a organizației {clientName} se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}. Până atunci poate citi rapoartele pe care le-ați indicat ca răspuns la solicitările sale.} other {Accesul doar pentru citire al organizației dumneavoastră la raportarea organizației {clientName} se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}. După încheiere, persoanele din organizație nu vor mai putea deschide rapoartele sale, iar cifrele partajate vor fi eliminate din tabloul dumneavoastră.}}} expired {{side, select, client {Accesul doar pentru citire al organizației {monitorName} la raportarea de durabilitate a organizației {clientName} s-a încheiat după ultima sa zi. Nu mai poate deschide rapoartele dumneavoastră și nimic nu mai este partajat cu ea.} other {Accesul acordat de {clientName} organizației dumneavoastră s-a încheiat după ultima sa zi. Persoanele din organizație nu mai pot deschide rapoartele sale, iar cifrele partajate sunt eliminate din tabloul dumneavoastră.}}} requested {{monitorName} solicită organizației {clientName} raportul de durabilitate pentru {fiscalYear}, care cuprinde {scope, select, comprehensive {modulul de bază și modulul cuprinzător} other {modulul de bază}}, până la {dueDate}. Pentru a răspunde, indicați raportul care corespunde solicitării; organizația îl poate citi apoi pe măsură ce este completat.} changed {{monitorName} și-a modificat solicitarea raportului de durabilitate al organizației {clientName} pentru {fiscalYear}. Acum cuprinde {scope, select, comprehensive {modulul de bază și modulul cuprinzător} other {modulul de bază}} și trebuie prezentat până la {dueDate}. Un raport indicat anterior care nu mai corespunde nu mai este partajat.} withdrawn {{monitorName} și-a retras solicitarea raportului de durabilitate al organizației {clientName} pentru {fiscalYear}. Nimic nu mai este partajat pentru această solicitare.} named {{clientName} și-a indicat raportul de durabilitate pentru {fiscalYear} ca răspuns la solicitarea dumneavoastră. Îi puteți urmări progresul în tablou și îl puteți deschide doar pentru citire.} filed {{clientName} a marcat ca depus raportul de durabilitate pentru {fiscalYear}, indicat ca răspuns la solicitarea dumneavoastră. Cifrele sale din tablou apar acum ca ale unui raport depus.} other {{monitorName} reamintește organizației {clientName} solicitarea raportului de durabilitate pentru {fiscalYear}, al cărui termen a fost {dueDate}.}}",
+          "outro": "{notice, select, access {Dacă nu recunoașteți această organizație, refuzați cererea.} reminder {{hasNote, select, yes {Nota lor: {note}} other {}}} other {}}",
+          "action": "{notice, select, access {Examinați cererea} other {{side, select, client {Deschideți Utilizatori și acces} other {{notice, select, named {Deschideți tabloul de progres} filed {Deschideți tabloul de progres} other {Deschideți lista de clienți}}}}}}",
+          "reason": "{side, select, client {Primiți acest mesaj pentru că administrați {clientName} pe easyesg{notice, select, reminder { sau puteți edita raportul solicitat} other {}}.} other {Primiți acest mesaj pentru că lucrați cu {clientName} în cadrul {monitorName} pe easyesg.}}"
+        },
+        "in_app": {
+          "title": "{notice, select, access {{monitorName} solicită să urmărească raportarea organizației {clientName}} granted {{clientName} v-a acordat acces la rapoartele sale} declined {{clientName} a refuzat cererea dumneavoastră de acces} revoked {{clientName} v-a retras accesul la rapoartele sale} ended {{side, select, client {{monitorName} și-a încheiat accesul la rapoartele dumneavoastră} other {Organizația dumneavoastră și-a încheiat accesul la {clientName}}}} expiring {{side, select, client {Accesul organizației {monitorName} la rapoartele dumneavoastră se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}} other {Accesul dumneavoastră la {clientName} se încheie {daysRemaining, plural, one {peste o zi} few {peste # zile} other {peste # de zile}}}}} expired {{side, select, client {Accesul organizației {monitorName} la rapoartele dumneavoastră s-a încheiat} other {Accesul dumneavoastră la {clientName} s-a încheiat}}} requested {{monitorName} vă solicită raportul de durabilitate pentru {fiscalYear}} changed {{monitorName} și-a modificat solicitarea raportului pentru {fiscalYear}} withdrawn {{monitorName} și-a retras solicitarea raportului pentru {fiscalYear}} named {{clientName} și-a indicat raportul pentru {fiscalYear}} filed {{clientName} și-a depus raportul pentru {fiscalYear}} other {{monitorName} vă reamintește solicitarea raportului pentru {fiscalYear}}}",
+          "body": "{notice, select, access {Nimic nu este partajat până nu acordați accesul, iar apoi doar rapoartele pe care le indicați.} granted {Nimic nu poate fi citit până când compania nu indică un raport ca răspuns la o solicitare.} declined {Nu a fost creat niciun acces.} revoked {Persoanele din organizația dumneavoastră nu mai pot deschide rapoartele companiei, iar cifrele partajate sunt eliminate.} ended {{side, select, client {Organizația nu mai poate deschide rapoartele dumneavoastră și nimic nu mai este partajat cu ea.} other {Cifrele companiei nu mai sunt partajate cu organizația dumneavoastră.}}} expiring {{side, select, client {Până atunci poate citi rapoartele pe care le-ați indicat; nu trebuie să faceți nimic.} other {După încheiere, persoanele din organizația dumneavoastră nu vor mai putea deschide rapoartele companiei, iar cifrele partajate vor fi eliminate.}}} expired {{side, select, client {Organizația nu mai poate deschide rapoartele dumneavoastră și nimic nu mai este partajat cu ea.} other {Ultima zi de acces a trecut, iar cifrele partajate de companie sunt eliminate.}}} requested {Cuprinde {scope, select, comprehensive {modulul de bază și modulul cuprinzător} other {modulul de bază}} și trebuie prezentat până la {dueDate}.} changed {Acum cuprinde {scope, select, comprehensive {modulul de bază și modulul cuprinzător} other {modulul de bază}} și trebuie prezentat până la {dueDate}.} withdrawn {Nimic nu mai este partajat pentru această solicitare.} named {Îl puteți urmări în tabloul de progres și îl puteți deschide doar pentru citire.} filed {Cifrele sale apar acum ca ale unui raport depus.} other {Termenul a fost {dueDate}. {hasNote, select, yes {Nota lor: {note}} other {Deschideți-o pentru a vedea ce mai lipsește.}}}}",
+          "action": "{notice, select, access {Examinați cererea} other {{side, select, client {{notice, select, ended {Deschideți Utilizatori și acces} expiring {Deschideți Utilizatori și acces} expired {Deschideți Utilizatori și acces} other {Deschideți solicitarea}}} other {{notice, select, named {Deschideți tabloul de progres} filed {Deschideți tabloul de progres} other {Deschideți lista de clienți}}}}}}"
+        }
+      }
     }
   },
   "platform": {
@@ -951,6 +1220,15 @@
         "address_missing": "Adresa juridică lipsește, așa că documentele juridice nu ar putea spune unde este înregistrat operatorul. Introduceți adresa așa cum apare în registrul de stat.",
         "email_missing": "Adresa de contact pentru protecția datelor lipsește, așa că nimeni nu ar ști unde să trimită o întrebare despre datele sale. Introduceți o adresă de e-mail.",
         "email_malformed": "Contactul pentru protecția datelor nu are forma unei adrese de e-mail, așa că întrebările nu ar ajunge nicăieri. Verificați adresa și corectați-o."
+      },
+      "platform_status_changed": "Alt administrator a publicat starea platformei după ce ați deschis-o, așa că modificarea dvs. nu a fost aplicată. Verificați starea în vigoare și publicați din nou dacă mai este necesar.",
+      "platform_status_unchanged": "Ați trimis chiar starea în vigoare, așa că nu s-a publicat nimic nou. Schimbați starea, un mesaj sau mentenanța înainte de a publica.",
+      "platform_status_invalid": {
+        "state_unknown": "Starea aleasă nu este una pe care platforma o raportează, așa că nu s-a publicat nimic. Alegeți funcționare normală, funcționare afectată sau întrerupere.",
+        "message_source_missing": "Un mesaj a fost scris fără textul în română, așa că cititorii în română nu ar avea niciunul. Scrieți mesajul în română sau ștergeți-le pe celelalte.",
+        "message_too_long": "Un mesaj depășește 500 de caractere, așa că nu încape în cardul pe care îl văd cititorii. Scurtați-l la una-două propoziții.",
+        "maintenance_order": "Mentenanța se încheie înainte să înceapă, așa că intervalul nu poate fi anunțat. Alegeți un sfârșit după început.",
+        "maintenance_over": "Mentenanța s-a încheiat deja, așa că cititorii ar fi anunțați despre ceva trecut. Alegeți un interval care urmează sau eliminați-l."
       }
     },
     "support_access": {
@@ -965,7 +1243,64 @@
     "support": {
       "channel_unavailable": "Cererea nu poate fi trimisă acum, pentru că adresa asistenței nu este disponibilă, așa că nu a fost înregistrată. Încercați din nou puțin mai târziu.",
       "throttled": "Ați trimis deja mai multe cereri în ultimele 15 minute, așa că aceasta nu a fost trimisă. Așteptați puțin și trimiteți-o din nou.",
-      "sender_required": "Cererea nu are numele sau adresa de e-mail la care să vă răspundem, așa că nu a fost trimisă. Completați-le și trimiteți din nou."
+      "sender_required": "Cererea nu are numele sau adresa de e-mail la care să vă răspundem, așa că nu a fost trimisă. Completați-le și trimiteți din nou.",
+      "module_unknown": "Modulul ales nu face parte din standard, așa că cererea nu a fost trimisă. Alegeți un modul din listă sau lăsați câmpul gol.",
+      "access_without_report": "Accesul pentru echipa de suport privește un singur raport, iar cererea nu numea niciunul, așa că nu a fost trimisă. Alegeți raportul sau opriți accesul.",
+      "access_not_administrator": "Doar un administrator al organizației poate permite echipei de suport să citească un raport, așa că cererea nu a fost trimisă. Trimiteți-o fără acces sau rugați un administrator.",
+      "report_unknown": "Raportul ales nu aparține organizației dumneavoastră, așa că cererea nu a fost trimisă. Alegeți un raport din listă sau indicați că întrebarea nu privește un anumit raport.",
+      "status_unavailable": "Starea platformei nu poate fi citită acum, așa că centrul de ajutor nu o afișează. Verificați din nou puțin mai târziu.",
+      "attachments_not_admitted": "Fișierele pot fi atașate numai după conectare, așa că cererea nu a fost trimisă. Conectați-vă sau trimiteți cererea fără fișiere.",
+      "attachments_too_many": "Cererea are mai mult de cinci fișiere, așa că nu a fost trimisă. Eliminați câteva și trimiteți-o din nou.",
+      "attachments_too_large": "Fișierele depășesc împreună 20 MB, așa că cererea nu a fost trimisă. Eliminați un fișier sau micșorați-l și trimiteți-o din nou.",
+      "attachment_refused": "Fișierul {fileName} nu este un PDF, o imagine sau un tabel acceptat, așa că cererea nu a fost trimisă. Eliminați-l sau salvați-l ca PDF și trimiteți-o din nou.",
+      "attachment_unavailable": "Fișierul nu mai poate fi deschis: linkul a expirat sau fișierul nu mai este păstrat. Cereți expeditorului să-l trimită din nou.",
+      "request_not_found": "Nu mai există nicio solicitare către suport cu această referință — a fost trimisă acum mai bine de 24 de luni sau niciodată. Reîncărcați lista și alegeți alta.",
+      "status_unchanged": "Solicitarea are deja această stare, deci nu s-a schimbat nimic. Alegeți o altă stare sau lăsați-o așa cum este.",
+      "data_request": {
+        "ticket_unknown": "Nicio solicitare către suport nu poartă această referință, așa că nu s-a înregistrat nimic. Verificați referința — începe cu SR- — și încercați din nou.",
+        "fulfilment_invalid": "Ziua indicată nu există sau nu a venit încă, așa că nu s-a înregistrat nimic. Alegeți ziua în care solicitarea a fost îndeplinită, cel târziu astăzi.",
+        "fulfilled_before_received": "Ziua îndeplinirii este înaintea zilei în care a sosit solicitarea, așa că nu s-a înregistrat nimic. Verificați ziua și referința, apoi încercați din nou.",
+        "categories_unfit": "Categoriile alese nu se potrivesc cu tipul solicitării, așa că nu s-a înregistrat nimic. Alegeți cel puțin o categorie, iar la o ștergere indicați ce s-a păstrat, fără ca o categorie să apară de două ori.",
+        "already_recorded": "Pentru această referință există deja o înregistrare de același tip, așa că nu s-a adăugat alta. Dacă cea existentă conține o greșeală, corectați-o din listă.",
+        "not_found": "Înregistrarea de corectat nu mai este păstrată, așa că nu s-a schimbat nimic. Reîncărcați lista și alegeți alta.",
+        "already_replaced": "Înregistrarea a fost deja corectată, așa că nu s-a schimbat nimic. Reîncărcați lista și corectați înregistrarea care a înlocuit-o.",
+        "correction_unchanged": "Corectura spune același lucru ca înregistrarea existentă, așa că nu s-a schimbat nimic. Modificați ce este greșit sau închideți formularul."
+      },
+      "erasure": {
+        "last_administrator": "Persoana este singurul administrator al unei organizații cu alți membri, așa că nu s-a șters nimic. Cereți-i să promoveze întâi un coleg ca administrator, apoi reluați ștergerea.",
+        "already_recorded": "Pentru această referință există deja înregistrarea unei ștergeri, așa că nu s-a șters nimic acum. Găsiți-o în lista solicitărilor privind datele."
+      },
+      "member_export": {
+        "no_account": "Pe platformă nu mai există un cont pentru expeditorul acestei solicitări, așa că nu s-a făcut niciun fișier și nu s-a înregistrat nimic. Cereți-i persoanei să scrie de la adresa cu care s-a înregistrat, apoi încercați din nou.",
+        "roles": {
+          "organization_administrator": "Administrator al organizației",
+          "editor": "Editare",
+          "viewer": "Doar vizualizare"
+        },
+        "records": {
+          "organization": "Profilul organizației",
+          "membership": "Accesul unui membru",
+          "invitation": "Invitație",
+          "relationship": "Relație cu altă organizație",
+          "entity": "Entitate raportoare",
+          "site": "Amplasament",
+          "subsidiary": "Filială",
+          "period": "Perioadă de raportare",
+          "report": "Raport",
+          "report_answer": "Răspuns în raport",
+          "derivation_input": "Valoare folosită la un calcul din raport",
+          "calculator_line": "Linie în calculatorul de carbon",
+          "colleague_clients": "Clienții accesibili unui coleg",
+          "access_code": "Cod de acces pentru un consultant",
+          "report_request": "Cerere de raport",
+          "other": "Altă înregistrare"
+        },
+        "actions": {
+          "added": "Adăugat",
+          "changed": "Modificat",
+          "removed": "Eliminat"
+        }
+      }
     },
     "notification": {
       "not_found": "Această notificare nu se află printre notificările dumneavoastră, așa că nu a fost modificat nimic. Reîncărcați pagina pentru a vedea notificările actuale.",
@@ -990,6 +1325,7 @@
     },
     "content": {
       "article_not_found": "Acest articol de ajutor nu este publicat, așa că nu poate fi afișat. Deschideți centrul de ajutor pentru a găsi articolele disponibile.",
+      "download_not_found": "Acest fișier nu este publicat, așa că nu poate fi descărcat. Deschideți centrul de ajutor pentru a găsi fișierele disponibile.",
       "key_invalid": "Cheia elementului nu este scrisă cu litere mici și cratime, așa că ciorna nu a fost salvată. Folosiți doar litere mici, cifre și cratime între cuvinte, de cel mult 80 de caractere.",
       "payload_refused": "Un element al setului nu ar putea fi citit întreg în centrul de ajutor — lipsește textul în română sau un câmp obligatoriu —, așa că nimic nu a fost publicat. Completați ciorna și trimiteți-o din nou spre revizuire.",
       "draft_missing": "Elementul nu are o ciornă în starea necesară pentru acest pas, așa că nimic nu s-a schimbat. Reîncărcați consola pentru a vedea starea actuală a ciornei.",
@@ -997,7 +1333,43 @@
       "nothing_to_revert": "Elementul nu are o versiune anterioară la care să revină, așa că nimic nu s-a schimbat. Pentru a-l modifica, salvați o ciornă nouă.",
       "locale_registration_invalid": "Lista de limbi nu conține româna sau numește o limbă fără traducerea interfeței în această versiune, așa că nu a fost salvată. Păstrați româna și alegeți doar dintre limbile disponibile.",
       "locale_registration_changed": "Un coleg a schimbat limbile oferite după ce le-ați deschis, așa că modificarea dumneavoastră nu a fost salvată. Reîncărcați consola și refaceți alegerea.",
-      "kind_unknown": "Nu există un asemenea fel de conținut, așa că nimic nu s-a schimbat. Reîncărcați consola și alegeți un element din listă."
+      "kind_unknown": "Nu există un asemenea fel de conținut, așa că nimic nu s-a schimbat. Reîncărcați consola și alegeți un element din listă.",
+      "search_words_blank": "După ce spațiile și diacriticele sunt lăsate deoparte, nu rămâne nimic de căutat, așa că nu s-a înregistrat nimic. Scrieți cel puțin un cuvânt.",
+      "search_not_listed": "Nimeni nu a căutat aceste cuvinte în această limbă în ultimele 30 de zile, așa că nu pot fi arătate cititorilor. Alegeți o căutare din listele de pe această pagină.",
+      "search_chips_full": "Cititorilor acestei limbi li se arată deja cinci căutări, așa că aceasta nu a fost adăugată. Eliminați una înainte de a alege alta.",
+      "search_chip_taken": "O căutare cu aceste cuvinte este deja arătată cititorilor acestei limbi, așa că nu a fost adăugată din nou. Dacă formularea trebuie schimbată, eliminați-o pe cea arătată și alegeți-o din nou.",
+      "search_chip_not_found": "Această căutare nu mai este arătată cititorilor — a fost deja eliminată. Reîncărcați pagina ca să vedeți ce se arată acum.",
+      "worksheet": {
+        "title": "Foaia de lucru pentru consumul de energie",
+        "figures_sheet": "Consum",
+        "factors_sheet": "Factori",
+        "guide": "Introduceți cantitatea din fiecare lună, așa cum apare pe factură, pe rândul sursei și al unității de pe factură — un singur rând pentru fiecare sursă. Faceți o copie pentru fiecare locație sau una pentru întreaga companie. Totalul anului, energia în MWh și emisiile se calculează singure.",
+        "factor_set": "Factori de emisie: setul {label}, cel pe care îl aplică și calculatorul platformei.",
+        "source": "Sursa",
+        "unit": "Unitatea",
+        "months": {
+          "jan": "Ian",
+          "feb": "Feb",
+          "mar": "Mar",
+          "apr": "Apr",
+          "may": "Mai",
+          "jun": "Iun",
+          "jul": "Iul",
+          "aug": "Aug",
+          "sep": "Sep",
+          "oct": "Oct",
+          "nov": "Noi",
+          "dec": "Dec"
+        },
+        "total": "Total an",
+        "energy": "Energie, MWh",
+        "emissions": "Emisii, t CO₂e",
+        "total_energy": "Energie consumată în total, MWh",
+        "per_unit": "MWh pe unitate",
+        "per_mwh": "t CO₂e pe MWh",
+        "scope": "Domeniul",
+        "reference": "Sursa factorului"
+      }
     },
     "taxonomy": {
       "candidate_not_found": "Versiunea aceasta nu se află printre cele livrate și neînregistrate, așa că nu a fost înregistrată. Reîncărcați consola pentru lista versiunilor disponibile.",
@@ -1015,6 +1387,85 @@
       "payload_refused": "Conținutul nu poate fi citit de platformă — o regulă sau un factor are o formă pe care calculul ori verificarea n-ar înțelege-o —, așa că nimic nu a fost publicat. Corectați conținutul și publicați din nou.",
       "changed": "Un coleg a publicat o schimbare după ce ați deschis-o, așa că a dumneavoastră nu a fost salvată. Reîncărcați consola și refaceți schimbarea.",
       "family_unknown": "Nu există o asemenea familie de reguli, așa că nimic nu a fost publicat. Reîncărcați consola și alegeți una dintre familiile afișate."
+    },
+    "entitlement": {
+      "quota_exceeded": "Organizația a atins limita planului său, de {limit}, așa că nu s-a creat nimic. Eliminați ceva de care nu mai aveți nevoie sau întrebați administratorul organizației despre plan.",
+      "not_granted": "Planul organizației nu include această funcție, așa că acțiunea nu a fost efectuată. Întrebați administratorul organizației despre plan."
+    },
+    "metrics": {
+      "period_invalid": "Perioada aleasă nu este una validă, așa că indicatorii nu au fost citiți. Alegeți o dată de început și una de sfârșit, începutul nu după sfârșit.",
+      "segment": {
+        "noPlan": "Fără plan",
+        "all": "Toate",
+        "locales": {
+          "ro": "Română",
+          "en": "Engleză",
+          "ru": "Rusă"
+        }
+      },
+      "rules": {
+        "name": "{field} — {check}",
+        "withdrawn": "O regulă care nu mai este în vigoare",
+        "kinds": {
+          "required": "fără răspuns",
+          "required_any": "niciunul dintre câmpuri completat",
+          "row_complete": "rând început, dar necompletat",
+          "sum": "părțile nu dau totalul",
+          "range": "în afara intervalului permis",
+          "url": "adresă web invalidă",
+          "exclusive": "completat deși era publicat în altă parte",
+          "year_over_year": "schimbare mare față de anul trecut"
+        }
+      },
+      "csv": {
+        "columns": {
+          "from": "De la",
+          "to": "Până la",
+          "plan": "Plan",
+          "locale": "Limba interfeței",
+          "legalForm": "Forma juridică",
+          "metric": "Indicator",
+          "breakdown": "Detaliu",
+          "value": "Valoare",
+          "unit": "Unitate",
+          "contributing": "Organizații incluse",
+          "confidence": "Încredere"
+        },
+        "metrics": {
+          "completing_organizations": "IMM-uri care au finalizat un raport complet",
+          "exports_by_format": "Exporturi după format",
+          "average_completion_time": "Timpul mediu de finalizare",
+          "export_usage_rate": "Rata de utilizare a exportului Excel",
+          "module_funnel": "Parcursul pe module",
+          "rule_firings": "Reguli declanșate cel mai des"
+        },
+        "formats": {
+          "pdf": "PDF",
+          "xlsx": "Excel"
+        },
+        "review": "Verificare → depus",
+        "funnelMeasure": "{step} · {measure}",
+        "measures": {
+          "reached": "ajuns",
+          "completed": "finalizat",
+          "stalled": "oprit aici",
+          "median": "timp median",
+          "tickets": "cereri de asistență"
+        },
+        "units": {
+          "organizations": "organizații",
+          "exports": "exporturi",
+          "hours": "ore",
+          "percent": "%",
+          "reports": "rapoarte",
+          "requests": "cereri",
+          "findings": "constatări"
+        },
+        "confidence": {
+          "reliable": "suficient de multe organizații",
+          "low": "încredere scăzută"
+        }
+      }
     }
   },
   "vocabulary": {

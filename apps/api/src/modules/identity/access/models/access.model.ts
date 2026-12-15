@@ -1,4 +1,4 @@
-import { MEMBERSHIP_ROLE, type MembershipRole } from '@api/modules/identity/membership/models/membership.model';
+import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
 
 /**
  * S-16's read model — *"who can see our ESG data"*, as **one list over two tables** (FR-56, UC-59).
@@ -154,10 +154,6 @@ export interface AccessPage {
   readonly matched: number;
   readonly total: number;
 }
-
-/** Membership decided from the object, so a role added there is accepted here by construction. */
-export const isMembershipRole = (value: string): value is MembershipRole =>
-  (Object.values(MEMBERSHIP_ROLE) as string[]).includes(value);
 
 export const isAccessStanding = (value: string): value is AccessStanding =>
   (Object.values(ACCESS_STANDING) as string[]).includes(value);

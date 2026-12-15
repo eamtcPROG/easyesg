@@ -1,5 +1,6 @@
 'use client';
 
+import { MEMBERSHIP_ROLE } from '@easyesg/contracts';
 import { OverflowMenu } from '@easyesg/ui';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
 import { useTranslations } from 'next-intl';
@@ -8,6 +9,7 @@ import { useAccess, useRowBusy } from '../../shared/access-context';
 import { CONFIRMATION } from '../../../tools/access-state';
 import { resendInvitationAction } from '../../../actions/actions';
 import { ACCESS_ROW_KIND, isLastAdministrator, type AccessRow } from '../../../tools/access';
+import { FIRM_ARM, mayChooseClients } from '../../../tools/firm-staff';
 import { isRemindable } from '../../../tools/reminder';
 
 /**
@@ -22,11 +24,15 @@ import { isRemindable } from '../../../tools/reminder';
  * **A member may be reminded from their row** (28 Sep 2026, project owner): *remind* opens the
  * reminder's dialogue with them chosen. It is on every row `isRemindable` admits — an active member who
  * is not the reader — whether or not a report is open, and the dialogue says when none is.
+ *
+ * **An advisory firm's colleague's row chooses their clients instead** (task 116.6; `design_spec.md` S-16's firm half):
+ * *choose clients* opens the dialogue with them chosen, on every member but an administrator, whom no scope binds, and
+ * the reminder is offered on no row of a firm, which holds no report.
  */
 export function RowActions({ row }: { readonly row: AccessRow }) {
   const t = useTranslations(`${ACCESS_MESSAGES}.actions`);
   const tAccess = useTranslations(ACCESS_MESSAGES);
-  const { page, ask, perform, openReminder, selfAccountId } = useAccess();
+  const { page, ask, perform, openReminder, openClients, firm, selfAccountId } = useAccess();
   const busy = useRowBusy(row);
 
   const resend = useCallback(
@@ -68,8 +74,11 @@ export function RowActions({ row }: { readonly row: AccessRow }) {
     <OverflowMenu
       label={label}
       items={[
-        ...(isRemindable({ row, selfAccountId })
+        ...(firm.arm === FIRM_ARM.NOT_FIRM && isRemindable({ row, selfAccountId })
           ? [{ key: 'remind', label: t('remind'), onSelect: () => openReminder(row.id), disabled: busy }]
+          : []),
+        ...(mayChooseClients({ region: firm, administrator: row.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR })
+          ? [{ key: 'clients', label: t('clients'), onSelect: () => openClients(row.accountId), disabled: busy }]
           : []),
         {
           key: 'remove',

@@ -47,6 +47,14 @@ export const ADMIN_PERMISSION = {
   MIGRATION_RUNS_MANAGE: 'taxonomy.migration_runs.manage',
   /** A-05's factor sets, thresholds and validation rules (task 67.8). */
   RULES_MANAGE: 'rules.manage',
+  /** A-06's adoption metrics and their CSV export (task 69; §12.5.6's task-69 row (6)). */
+  METRICS_READ: 'metrics.read',
+  /** A-24's platform status, which S-32 reports (task 233; §12.5.6's task-233 row (6)). */
+  PLATFORM_STATUS_PUBLISH: 'platform_status.publish',
+  /** A-22's requests to support and their marks (task 239). */
+  SUPPORT_REQUESTS_MANAGE: 'support_requests.manage',
+  /** A-22's record of data-subject requests, written and read (task 196; §12.5.6's task-196 row (1)). */
+  DATA_SUBJECT_REQUESTS_MANAGE: 'data_subject_requests.manage',
 } as const;
 
 export type AdminPermission = (typeof ADMIN_PERMISSION)[keyof typeof ADMIN_PERMISSION];
@@ -87,6 +95,10 @@ export const CONSOLE_ROLE_PERMISSIONS: Readonly<Record<ConsoleRole, readonly Adm
     ADMIN_PERMISSION.MEMBER_LOCKOUT_RELEASE,
     ADMIN_PERMISSION.SUPPORT_ACCESS_READ,
     ADMIN_PERMISSION.SUPPORT_ACCESS_REQUEST,
+    // Task 239: support answers the requests it is sent, so it marks them on A-22 (§12.5.6's task-239 row (5)).
+    ADMIN_PERMISSION.SUPPORT_REQUESTS_MANAGE,
+    // Task 196: a data subject's request arrives by support's channel, and support records it once carried out.
+    ADMIN_PERMISSION.DATA_SUBJECT_REQUESTS_MANAGE,
   ],
   [CONSOLE_ROLE.OPERATIONS]: [
     ADMIN_PERMISSION.IDENTITY_PROVIDERS_MANAGE,
@@ -95,6 +107,8 @@ export const CONSOLE_ROLE_PERMISSIONS: Readonly<Record<ConsoleRole, readonly Adm
     ADMIN_PERMISSION.TAXONOMY_MANAGE,
     ADMIN_PERMISSION.MIGRATION_RUNS_MANAGE,
     ADMIN_PERMISSION.RULES_MANAGE,
+    ADMIN_PERMISSION.METRICS_READ,
+    ADMIN_PERMISSION.PLATFORM_STATUS_PUBLISH,
   ],
   [CONSOLE_ROLE.CONTENT_AUTHOR]: [ADMIN_PERMISSION.CONTENT_EDIT],
   [CONSOLE_ROLE.CONTENT_PUBLISHER]: [ADMIN_PERMISSION.CONTENT_EDIT, ADMIN_PERMISSION.CONTENT_PUBLISH],

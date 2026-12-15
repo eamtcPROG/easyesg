@@ -21,7 +21,7 @@ describe('RemoveMember (UC-63)', () => {
     // them" would pass identically against a delete, and would therefore prove the wrong thing.
     expect(store.all).toHaveLength(2);
     expect(store.all[1]).toMatchObject({ status: MEMBERSHIP_STATUS.REMOVED, removedAt: NOW });
-    expect(await store.listActiveMembers()).toHaveLength(1);
+    expect((await store.listActiveMembers({ skip: 0, take: 25 })).rows).toHaveLength(1);
   });
 
   it('refuses to remove the last administrator (FR-60)', async () => {

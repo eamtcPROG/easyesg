@@ -1,4 +1,5 @@
-import { DataSource } from 'typeorm';
+import { DataSource, type QueryRunner } from 'typeorm';
+import { FACTOR_SET_CHANGED } from '@api/contracts/latest-factor-set.port';
 import { FACTOR_SET_REPLACED } from '@api/modules/core/calculator/constants/calculator.constants';
 
 /**
@@ -71,6 +72,58 @@ export const asOrganization = async <T>(
   }
 };
 
+/** One transaction a case drives as whichever side it needs, and the runner it is on for code that takes one. */
+export interface SeveralSides {
+  /** Binds the organization the statements after it act for, and the person where a policy reads one. */
+  readonly bind: (side: { readonly organizationId: string; readonly accountId?: string }) => Promise<void>;
+  readonly run: (sql: string, parameters?: unknown[]) => Promise<unknown>;
+  readonly runner: QueryRunner;
+}
+
+/**
+ * Runs work in one transaction that is **always rolled back**, binding each side as it goes (task 270).
+ *
+ * For a case that proves a policy or a trigger below the use case: the state the guarantee is about is set up as one
+ * side — a request withdrawn, a relationship ended — and the statement it must refuse is tried as the other, over rows
+ * a suite's other cases still need as they are. `asOrganization` commits, so each such case would otherwise seed an
+ * organization of its own.
+ */
+export const rolledBack = async <T>(dataSource: DataSource, work: (sides: SeveralSides) => Promise<T>): Promise<T> => {
+  const runner = dataSource.createQueryRunner();
+  await runner.connect();
+  await runner.startTransaction();
+  try {
+    return await work({
+      bind: async ({ organizationId, accountId }) => {
+        await runner.query(`SELECT set_config('app.current_org', $1, true), set_config('app.current_user', $2, true)`, [
+          organizationId,
+          accountId ?? '',
+        ]);
+      },
+      run: (sql, parameters) => runner.query(sql, parameters),
+      runner,
+    });
+  } finally {
+    await runner.rollbackTransaction();
+    await runner.release();
+  }
+};
+
+/**
+ * A statement row security refuses on its row — the policy's own words, because the same SQLSTATE answers a missing
+ * grant and a guard trigger's refusal, and a case that cannot tell them apart passes on the wrong one.
+ */
+export const refusedByPolicy = (table: string) => ({
+  code: '42501',
+  message: `new row violates row-level security policy for table "${table}"`,
+});
+
+/** A statement refused before any row is judged, the role holding no grant for it. */
+export const refusedByGrant = (kind: 'table' | 'function', name: string) => ({
+  code: '42501',
+  message: `permission denied for ${kind} ${name}`,
+});
+
 /**
  * The **database's** clock, for a lower bound on a column the database wrote.
  *
@@ -96,12 +149,6 @@ export const databaseNow = async (connection: DataSource): Promise<Date> => {
 };
 
 /**
- * Removes the factor-set replacements a suite's publications announced (task 37.3). A publication over an occupied
- * window, or a revert, now writes a platform `calculator.factor_set_replaced` row on its own transaction, and no worker
- * drains it in an api e2e run — so a suite publishing a factor set owes this in its `afterAll`, or `outbox.e2e-spec.ts`
- * names its rows as strays. **Scoped by the suite's own scope and start**, never a sweep, for `deleteHintsOf`'s reason.
- */
-/**
  * Removes the applicability replacements a suite's publications announced (task 67.8): since a rule set replaced in
  * force writes `disclosure.applicability_replaced`, a suite that publishes one and puts it back leaves two rows no
  * worker drains in an api e2e run. Scoped by the time the suite began, on the database's clock, as the factor set's are.
@@ -116,6 +163,13 @@ export const deleteApplicabilityReplacements = async (input: {
   );
 };
 
+/**
+ * Removes the factor-set events a suite's publications announced (task 37.3, task 266). A publication over an occupied
+ * window, or a revert, writes a platform `calculator.factor_set_replaced` row on its own transaction, and since task 266
+ * every publication, window opened and revert writes `calculator.factor_set_changed` too — and no worker drains either in
+ * an api e2e run, so a suite publishing a factor set owes this in its `afterAll`, or `outbox.e2e-spec.ts` names its rows
+ * as strays. **Scoped by the suite's own scope and start**, never a sweep, for `deleteHintsOf`'s reason.
+ */
 export const deleteFactorSetReplacements = async (input: {
   readonly owner: DataSource;
   readonly scope: string;
@@ -124,8 +178,8 @@ export const deleteFactorSetReplacements = async (input: {
 }): Promise<void> => {
   await input.owner.query(
     `DELETE FROM audit.outbox_event
-      WHERE event_type = $1 AND organization_id IS NULL AND payload->>'scope' = $2 AND occurred_at >= $3`,
-    [FACTOR_SET_REPLACED, input.scope, input.since],
+      WHERE event_type = ANY($1::text[]) AND organization_id IS NULL AND payload->>'scope' = $2 AND occurred_at >= $3`,
+    [[FACTOR_SET_REPLACED, FACTOR_SET_CHANGED], input.scope, input.since],
   );
 };
 
@@ -181,4 +235,43 @@ export const deleteHintsOf = async (input: {
   await input.owner.query(`DELETE FROM audit.outbox_event WHERE event_type = 'push.hint' AND organization_id = ANY($1::uuid[])`, [
     [...input.organizationIds],
   ]);
+};
+
+/**
+ * Deletes the changes of advisor relationships a suite's acts announced (task 121.1), for the reason `deleteHintsOf`
+ * gives: an api e2e run has no worker, so every `advisor.relationship_changed` row a request, a grant, a change, a
+ * decline, a revocation, an ending or the night's expiry commits stays pending, and `outbox.e2e-spec.ts` names it as a
+ * stray. Each row is filed under its client; the firm is matched from the payload, so a suite passes every organization
+ * it founded on either side.
+ */
+export const deleteRelationshipChangesOf = async (input: {
+  /** A connection as `esg_migrator` — the only role holding DELETE on `audit.outbox_event`. */
+  readonly owner: DataSource;
+  readonly organizationIds: readonly string[];
+}): Promise<void> => {
+  await input.owner.query(
+    `DELETE FROM audit.outbox_event
+      WHERE event_type = 'advisor.relationship_changed'
+        AND (organization_id = ANY($1::uuid[]) OR payload->>'firmOrganizationId' = ANY($1::text[]))`,
+    [[...input.organizationIds]],
+  );
+};
+
+/**
+ * Deletes the events a suite's monitors' relationships left in the outbox, for `deleteRelationshipChangesOf`'s reason:
+ * an api e2e run has no worker, so every row stays pending and `outbox.e2e-spec.ts` names it. Two kinds, each filed
+ * under its monitor: the invitation to register (task 245.1), and the shared-figures copy gone stale (task 249.1) —
+ * written by the database on a grant, a naming, a withdrawal, a revocation and a save or run of a named report.
+ */
+export const deleteMonitorEventsOf = async (input: {
+  /** A connection as `esg_migrator` — the only role holding DELETE on `audit.outbox_event`. */
+  readonly owner: DataSource;
+  readonly organizationIds: readonly string[];
+}): Promise<void> => {
+  await input.owner.query(
+    `DELETE FROM audit.outbox_event
+      WHERE event_type IN ('monitor.client_invited', 'monitor.shared_copy_stale', 'monitor.monitoring_changed')
+        AND organization_id = ANY($1::uuid[])`,
+    [[...input.organizationIds]],
+  );
 };

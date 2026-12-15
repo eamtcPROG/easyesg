@@ -3,6 +3,7 @@ import {
   cleanupAccounts,
   cleanupOrganizations,
   grantMembership,
+  seedReport,
   verificationTokenFor,
 } from './support/db';
 import { accountTrigger } from './support/session';
@@ -49,11 +50,15 @@ async function registerAndVerify(page: Page, email: string): Promise<void> {
   await expect(page.getByText('Adresa este confirmată')).toBeVisible();
 }
 
-async function signIn(page: Page, email: string): Promise<void> {
+async function submitSignIn(page: Page, email: string): Promise<void> {
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);
   await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Intrați în cont' }).click();
+}
+
+async function signIn(page: Page, email: string): Promise<void> {
+  await submitSignIn(page, email);
   await page.waitForURL('**/home');
 }
 
@@ -253,21 +258,91 @@ test('the user menu carries S-28 and the language choice, and signs out (§4.2, 
  * Task 203.3 (UX-99): the first thing a keyboard reaches on every page is the skip link, and following it puts focus
  * in `<main>` — on a signed-out Focus screen, a workspace screen and the account rail's.
  */
-test('every page opens on a skip link that moves focus to the main content (UX-99)', async ({ page }) => {
-  const skipToMain = async (address: string) => {
-    await page.goto(address);
-    await page.keyboard.press('Tab');
-    const link = page.getByRole('link', { name: 'Treceți la conținutul principal' });
-    await expect(link).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('main#main-content')).toBeFocused();
-  };
+const skipToMain = async (page: Page, address: string): Promise<void> => {
+  await page.goto(address);
+  await page.keyboard.press('Tab');
+  const link = page.getByRole('link', { name: 'Treceți la conținutul principal' });
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main#main-content')).toBeFocused();
+};
 
-  await skipToMain('/sign-in');
+test('every page opens on a skip link that moves focus to the main content (UX-99)', async ({ page }) => {
+  await skipToMain(page, '/sign-in');
   const email = addressFor('skip');
   await registerAndVerify(page, email);
   organizations.push(await grantMembership({ email, organizationName: `${RUN_PREFIX}-skip` }));
   await signIn(page, email);
-  await skipToMain('/home');
-  await skipToMain('/account/credentials');
+  await skipToMain(page, '/home');
+  await skipToMain(page, '/account/credentials');
+});
+
+/** A state that is the whole screen: the skip link reaches it, and it stands under the page's one heading. */
+const reachesAnswer = async (
+  page: Page,
+  at: { readonly address: string; readonly heading: string; readonly says: string },
+): Promise<void> => {
+  await skipToMain(page, at.address);
+  await expect(page.getByRole('main')).toContainText(at.says);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText([at.heading]);
+};
+
+/**
+ * The same where a screen has only an answer to draw, in place of the shell or the form that otherwise brings its
+ * heading — and, on the five inside a report, its `<main>`, the `(wizard)` routes having no layout that would. An
+ * account in no organization is refused every record; the failed reads, which no journey here can cause, are
+ * `apps/web`'s `stand-in-screens.spec.tsx`.
+ */
+test('a refused screen opens on a skip link that reaches its answer, under one heading (UX-99)', async ({ page }) => {
+  const email = addressFor('refused');
+  await registerAndVerify(page, email);
+  await submitSignIn(page, email);
+  await page.waitForURL('**/create-organization');
+
+  const none = '00000000-0000-7000-8000-000000000000';
+  const inside = `/reports/${none}`;
+  const report = 'Nu aveți acces la acest raport';
+  const periods = { heading: 'Perioade de raportare', says: 'Nu aveți acces la perioade' };
+  for (const at of [
+    { address: `${inside}/B1`, heading: 'Raport', says: report },
+    { address: `${inside}/calculator`, heading: 'Calculator de carbon', says: 'Acest calculator nu vă este deschis' },
+    { address: `${inside}/preview`, heading: 'Previzualizarea raportului', says: report },
+    { address: `${inside}/export`, heading: 'Exportul raportului', says: report },
+    {
+      address: `${inside}/migration`,
+      heading: 'Noua versiune a standardului',
+      says: 'Doar administratorul organizației decide',
+    },
+    { address: `/entities/${none}`, heading: 'Entități raportoare', says: 'Nu aveți acces la entități' },
+    { address: `/entities/${none}/periods/new`, ...periods },
+    { address: `/entities/${none}/periods/${none}`, ...periods },
+    { address: '/organization', heading: 'Profilul organizației', says: 'Nu aveți acces la profilul organizației' },
+  ]) {
+    await reachesAnswer(page, at);
+  }
+});
+
+/** And where the record is not there, or there is nothing to decide about it — an administrator's, so no refusal. */
+test('a screen with no record to show says so under one heading (UX-99)', async ({ page }) => {
+  const email = addressFor('absent');
+  await registerAndVerify(page, email);
+  const organizationId = await grantMembership({ email, organizationName: `${RUN_PREFIX}-absent` });
+  organizations.push(organizationId);
+  const reportId = await seedReport({ organizationId, name: `${RUN_PREFIX}-absent` });
+  await signIn(page, email);
+
+  const none = '00000000-0000-7000-8000-000000000000';
+  const periods = { heading: 'Perioade de raportare', says: 'Perioadele nu au putut fi încărcate' };
+  for (const at of [
+    { address: `/entities/${none}`, heading: 'Entități raportoare', says: 'Entitatea nu a fost găsită' },
+    { address: `/entities/${none}/periods/new`, ...periods },
+    { address: `/entities/${none}/periods/${none}`, ...periods },
+    {
+      address: `/reports/${reportId}/migration`,
+      heading: 'Noua versiune a standardului',
+      says: 'Nu este nimic de decis',
+    },
+  ]) {
+    await reachesAnswer(page, at);
+  }
 });

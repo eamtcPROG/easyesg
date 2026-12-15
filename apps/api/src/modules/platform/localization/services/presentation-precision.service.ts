@@ -11,7 +11,7 @@ import { readElementPrecision, readPresentationPrecision } from '../domain/prese
  * `PresentationPrecision` over the configuration store (task 39.2). Validated, never cast — configuration is data
  * someone edits — and **failing open, toward the exact figure**: no artefact in force, or one that will not read, answers
  * no places, so every figure is shown unrounded rather than not at all. Said at `error` per read, naming the revision to
- * replace, as `SeatAllowanceService` does, because an operator fixing it needs to see it stop.
+ * replace, because an operator fixing it needs to see it stop.
  */
 @Injectable()
 export class PresentationPrecisionService implements PresentationPrecision, ElementPrecision {

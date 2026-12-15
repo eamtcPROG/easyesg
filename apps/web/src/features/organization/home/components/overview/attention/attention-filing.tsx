@@ -1,3 +1,4 @@
+import type { AccountMembership } from '@easyesg/contracts';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { calendarDayOf } from '@/lib/legal-date';
 import { ATTENTION_CONCERN, ATTENTION_TONE_OF, type FilingConcern } from '../../../tools/attention';
@@ -19,11 +20,11 @@ import { AttentionItem } from './attention-item';
 export async function AttentionFiling({
   concern,
   row,
-  canWrite,
+  membership,
 }: {
   readonly concern: FilingConcern;
   readonly row: OverviewRow;
-  readonly canWrite: boolean;
+  readonly membership: AccountMembership | null;
 }) {
   const [t, format] = await Promise.all([getTranslations(`${OVERVIEW_MESSAGES}.attention.filing`), getFormatter()]);
 
@@ -63,7 +64,7 @@ export async function AttentionFiling({
     <AttentionItem
       tone={ATTENTION_TONE_OF[concern]}
       title={words.title}
-      action={<FilingAction row={row} canWrite={canWrite} />}
+      action={<FilingAction row={row} membership={membership} />}
     >
       {words.body}
     </AttentionItem>

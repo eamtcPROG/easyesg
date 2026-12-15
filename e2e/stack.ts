@@ -45,3 +45,10 @@ export const STACK_API_BASE = `${STACK_ORIGIN.API}/api/v1`;
  * api reachable by one of them and not the others.
  */
 export const STACK_EXPANSION_API_BASE = `${STACK_ORIGIN.EXPANSION_API}/api/v1`;
+
+/**
+ * What the web app under test seals its session cookie with (OQ-33) — synthetic and the suite's alone. Here rather than
+ * in the config's environment because the journey that ages a session's access token seals the cookie again
+ * (`web/support/session.ts`, task 281), and two spellings of one key would read as no session at all.
+ */
+export const WEB_SESSION_SECRET = 'e2e-only-0000000000000000000000000000000000';

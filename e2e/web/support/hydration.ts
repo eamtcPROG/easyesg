@@ -12,6 +12,10 @@ import { expect, type Locator } from '@playwright/test';
  * **What it reads.** React attaches its props to a DOM node under a `__reactProps$…` key when it hydrates the node —
  * the one fact that distinguishes *rendered* from *handled*. The credential forms need no such probe, since their
  * submit is disabled until hydration (task 153) and a journey waits on that.
+ *
+ * **It can answer a moment early on a slow machine**: the key is attached while React renders the hydration, before it
+ * commits it. Typing then still reaches React, which finishes hydrating first; a focus is queued and dispatched again
+ * once it has, which `packages/ui`'s `combobox.spec.tsx` holds the list open through.
  */
 export async function untilHydrated(element: Locator): Promise<void> {
   await expect

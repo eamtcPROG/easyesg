@@ -62,7 +62,8 @@ export function FactorUpdateNotice({
       }
     >
       <p>
-        {t('body', {
+        {/* Read-only, the offer to recalculate is gone, so is the sentence that answers to it (10 Dec 2026). */}
+        {t(readOnly ? 'reading.body' : 'body', {
           pinned: change.pinned === null ? t('unknownPinned') : t('pinnedSet', { label: change.pinned }),
           current: change.current,
         })}

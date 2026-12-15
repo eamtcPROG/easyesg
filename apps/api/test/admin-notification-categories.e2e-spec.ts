@@ -161,6 +161,14 @@ describe('notification categories from the console (A-17; task 67.10)', () => {
       'reporting.export_finished',
       // A request to support, mailed to the support address (task 77).
       'platform.support_request',
+      // The sender's copy of it (task 236).
+      'platform.support_request_copy',
+      // FR-203's notices of an advisor relationship (task 121.1).
+      'advisor.relationship',
+      // A monitor's invitation to register (task 245.1).
+      'monitoring.client_invitation',
+      // FR-228's notices of a monitoring relationship and its report requests (task 251.1).
+      'monitoring.relationship',
     ]);
     // Which cadence each keeps is code's, said to the console so it offers the right field (task 51.2).
     expect(read.map((category) => [category.categoryKey, category.cadence])).toEqual(
@@ -168,6 +176,7 @@ describe('notification categories from the console (A-17; task 67.10)', () => {
         [REMINDER, null],
         [OUTSTANDING, 'repeat_interval'],
         ['reporting.report_deadline', 'lead_times'],
+        ['advisor.relationship', 'lead_times'],
       ]),
     );
     expect(read.find((category) => category.categoryKey === 'reporting.report_deadline')?.inForce).toMatchObject({

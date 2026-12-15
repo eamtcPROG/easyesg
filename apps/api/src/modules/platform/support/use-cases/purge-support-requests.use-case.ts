@@ -1,4 +1,6 @@
+import type { ObjectRemoval } from '@api/contracts/object-storage.port';
 import { SUPPORT_REQUEST_KEPT_MONTHS } from '../constants/support.constants';
+import { supportAttachmentKey } from '../domain/support-attachment-key';
 import type { SupportRequestStore } from '../interfaces/support-request-store.interface';
 
 /**
@@ -6,11 +8,21 @@ import type { SupportRequestStore } from '../interfaces/support-request-store.in
  * calendar months before the moment the night's slot opened, deleted. **Counted from that moment**, which the handler
  * reads from the job's row, so a purge retried hours later deletes what that night's would have and no more —
  * `PurgeCookieChoices`' shape.
+ *
+ * **Its files go with it** (task 237; §12.5.6's task-237 row (7)): the objects first, then the rows, whose cascade
+ * takes the files' — so a removal that fails leaves every row in place for the retry, and never an object no row names.
  */
 export class PurgeSupportRequests {
-  constructor(private readonly store: Pick<SupportRequestStore, 'purgeOlderThan'>) {}
+  constructor(
+    private readonly store: Pick<SupportRequestStore, 'purgeOlderThan' | 'storedAttachmentsOlderThan'>,
+    private readonly files: ObjectRemoval,
+  ) {}
 
-  execute(command: { readonly asOf: Date }): Promise<number> {
-    return this.store.purgeOlderThan({ asOf: command.asOf, months: SUPPORT_REQUEST_KEPT_MONTHS });
+  async execute(command: { readonly asOf: Date }): Promise<number> {
+    const window = { asOf: command.asOf, months: SUPPORT_REQUEST_KEPT_MONTHS };
+    for (const attachmentId of await this.store.storedAttachmentsOlderThan(window)) {
+      await this.files.remove({ key: supportAttachmentKey(attachmentId) });
+    }
+    return this.store.purgeOlderThan(window);
   }
 }

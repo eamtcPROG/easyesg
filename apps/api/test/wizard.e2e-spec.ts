@@ -86,6 +86,8 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
     help: string | null;
     helpStanding: string | null;
     options: { value: string; label: string | null; code: string | null }[] | null;
+    /** What the answer names that options does not offer (task 260). */
+    held: { value: string; label: string | null; code: string | null }[] | null;
     defaultValue: {
       valueText: string | null;
       valueNumeric: string | null;
@@ -403,10 +405,12 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
     expect(cereals?.label).toBe(caem.codes['01.11']?.ro);
     expect(cereals?.label).not.toBe(caem.codes['01.11']?.en);
 
-    // ISO 3166 is referenced and not shipped: the countries the platform registers, unnamed here.
+    // ISO 3166 is referenced and not shipped: the countries the platform registers, named by the shared catalogue in the
+    // negotiated locale since task 260 — so the PDF, which reads this step, prints the country as S-07 shows it.
     const country = step.fields.find((f) => f.elementKey === 'CountryOfPrimaryOperationsAndLocationOfSignificantAssets');
     expect(country?.options?.map((o) => o.value)).toEqual(['country:MD']);
-    expect(country?.options?.[0]?.label).toBeNull();
+    expect(country?.options?.[0]?.label).toBe('Republica Moldova');
+    expect(country?.held).toEqual([]);
 
     // A field that is not a choice offers nothing.
     const employees = step.fields.find((f) => f.elementKey === 'NumberOfEmployees');
@@ -626,6 +630,19 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
     }).expect(201)).body as { object: { id: string } };
     return { entityId, periodId: period.object.id, reportId: await createReport(period.object.id) };
   };
+
+  it('serves a site’s pre-filled country the picker does not offer beside the options, named by its code (task 260)', async () => {
+    const { entityId, reportId } = await ownReport('Moara de Peste Prut');
+    await http().patch(`/api/v1/entities/${entityId}`).set(admin.authorization).send({
+      sites: [{ name: 'Moara', locality: 'Iași', countryCode: 'RO' }],
+    }).expect(200);
+
+    const site = rowsOf(await readStep(reportId), 'CountryOfSite')[0];
+    expect(site?.defaultValue?.valueText).toBe('country:RO');
+    // Offered: the registered countries, unchanged. Held: Romania, which the catalogue does not word, so by its code.
+    expect(site?.options?.map((o) => o.value)).toEqual(['country:MD']);
+    expect(site?.held).toEqual([{ value: 'country:RO', label: null, code: 'RO', hazardous: null }]);
+  });
 
   it('follows the entity into B1 until B1 is opened — the company filled in after the period opened (FR-27 as amended, task 180.2)', async () => {
     const { entityId, reportId } = await ownReport('Moara Nouă');

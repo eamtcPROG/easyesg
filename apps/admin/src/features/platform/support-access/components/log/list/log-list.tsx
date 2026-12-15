@@ -1,5 +1,6 @@
 import type { SupportAccessLogEntry } from '@easyesg/contracts';
 import { EmptyState, SORT_DIRECTION, type IndexPage } from '@easyesg/ui';
+import { memo } from 'react';
 import { useTranslations } from 'use-intl';
 import { IndexView } from '~/shared/index-view';
 import { LOG_COLUMN, useLogColumns } from './log-columns';
@@ -16,8 +17,10 @@ const entryKey = (entry: SupportAccessLogEntry): string => entry.id;
  * A-07's log table on the Index archetype (task 67.9), with the console's page sizes since task 170 (§5.2's
  * preamble). **One empty state, not two**: the log has no filter, so *nothing matched* cannot happen and *nothing
  * yet* is the only way it is empty.
+ *
+ * **Memoized** (task 278.4): an entry opened over it redraws no row.
  */
-export function LogList({
+export const LogList = memo(function LogList({
   page,
   onOpen,
   onPageChange,
@@ -49,4 +52,4 @@ export function LogList({
       empty={{ firstUse: empty, filtered: empty }}
     />
   );
-}
+});

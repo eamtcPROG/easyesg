@@ -3,6 +3,8 @@ import type { DomainError } from '@api/app/filters/domain.error';
 import type { Clock } from '@api/contracts/clock.port';
 import type { OrganizationVocabulary } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
 import type { OrganizationStore } from '@api/modules/core/organization/interfaces/organization-store.interface';
+import { holdsReports } from '@api/modules/core/organization/domain/organization-type';
+import { OrganizationHoldsNoReportsError } from '@api/modules/core/organization/errors/organization.errors';
 import {
   CONSOLIDATION_BASIS,
   ENTITY_STATUS,
@@ -69,6 +71,11 @@ export class ManageReportingEntity {
   ) {}
 
   async create(command: CreateEntityCommand): Promise<ReportingEntity> {
+    // FR-190 behaviour 4 (task 116.1): an advisor organization holds no entities. First, because nothing about the
+    // values sent can change the answer.
+    const organization = await this.organizations.findBoundOrganization();
+    if (organization !== null && !holdsReports(organization.type)) throw new OrganizationHoldsNoReportsError();
+
     admitIdentifiers({ identifiers: command.entity, refusals: ENTITY_REFUSALS });
     admitMemberIdentifiers(command.entity.consolidationMembers);
     // FR-19 on a new entity, which has no stored state for the rule to read: what it states is what it results in.

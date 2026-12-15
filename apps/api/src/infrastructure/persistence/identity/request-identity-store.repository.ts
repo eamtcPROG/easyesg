@@ -12,7 +12,10 @@ import {
   type AccountMembership,
   type MembershipRole,
 } from '@api/modules/identity/membership/models/membership.model';
+import { collated } from '../collation';
 import { CORE_DATA_SOURCE } from '../data-source';
+import { readAdvisorEntryPaths } from './advisor-entry-paths.queries';
+import { readMonitorEntryPaths } from './monitor-entry-paths.queries';
 import { acceptedLegalVersionsColumn, toAcceptedLegalVersions } from './legal-acceptance.queries';
 
 interface SessionRow {
@@ -31,6 +34,7 @@ interface MembershipRow {
   id: string;
   organization_id: string;
   organization_name: string;
+  organization_type: string;
   role: MembershipRole;
   created_at: Date;
 }
@@ -88,6 +92,14 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
         session.account_id,
       ]);
       const memberships = await this.readDirectory(queryRunner);
+      // Task 117.1: a fourth statement, only for a session that names an organization it holds no membership in — a
+      // client entered through a firm, or a choice gone stale. Same binding, so the firm's rows read as its member's.
+      const preferred = session.active_organization_id;
+      const outsider = preferred !== null && !memberships.some((membership) => membership.organizationId === preferred);
+      const run = (sql: string, parameters: unknown[]) => queryRunner.query(sql, parameters);
+      const entryPaths = outsider ? await readAdvisorEntryPaths(run, { clientOrganizationId: preferred }) : [];
+      // Task 248.1: a fifth, beside it — the same organization reached through a monitor.
+      const monitorPaths = outsider ? await readMonitorEntryPaths(run, { clientOrganizationId: preferred }) : [];
       await queryRunner.commitTransaction();
 
       return {
@@ -112,6 +124,8 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
         revokedAt: session.revoked_at,
         preferredOrganizationId: session.active_organization_id,
         memberships,
+        entryPaths,
+        monitorPaths,
       };
     } catch (error) {
       if (queryRunner.isTransactionActive) await queryRunner.rollbackTransaction();
@@ -149,11 +163,11 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
   /** Identical in shape to `AccountMembershipStoreRepository`'s read, and scoped the same way. */
   private async readDirectory(runner: QueryRunner): Promise<AccountMembership[]> {
     const rows = (await runner.query(
-      `SELECT m.id, m.organization_id, o.name AS organization_name, m.role, m.created_at
+      `SELECT m.id, m.organization_id, o.name AS organization_name, o.type AS organization_type, m.role, m.created_at
          FROM identity.membership m
          JOIN core.organization o ON o.id = m.organization_id
         WHERE m.status = $1
-        ORDER BY o.name, m.id`,
+        ORDER BY ${collated('o.name')}, m.id`,
       [MEMBERSHIP_STATUS.ACTIVE],
     )) as MembershipRow[];
 
@@ -161,6 +175,7 @@ export class RequestIdentityStoreRepository implements RequestIdentityStore {
       membershipId: row.id,
       organizationId: row.organization_id,
       organizationName: row.organization_name,
+      organizationType: row.organization_type,
       role: row.role,
       joinedAt: row.created_at,
     }));

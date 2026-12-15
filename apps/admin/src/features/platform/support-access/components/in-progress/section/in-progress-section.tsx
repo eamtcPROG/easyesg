@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'use-intl';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import type { SearchChange } from '~/shared/search-change';
 import { supportAccessLogQuery } from '../../../queries/support-access';
 import { inProgressOf, readLogOutcome } from '../../../tools/support-access-read';
 import { firstLogPageOf, withGrant, type SupportAccessSearch } from '../../../tools/support-access-search';
@@ -30,7 +31,7 @@ export function InProgressSection({
 }: {
   readonly search: SupportAccessSearch;
   readonly operatorId: string;
-  readonly onSearchChange: (next: SupportAccessSearch) => void;
+  readonly onSearchChange: SearchChange<SupportAccessSearch>;
 }) {
   const t = useTranslations('platform.supportAccess.inProgress');
   const view = firstLogPageOf(search);
@@ -66,7 +67,7 @@ export function InProgressSection({
                   <InProgressItem
                     entry={entry}
                     mayRead={entry.requesterId === operatorId}
-                    onRead={() => onSearchChange(withGrant(search, entry.id))}
+                    onRead={() => onSearchChange((current) => withGrant(current, entry.id))}
                   />
                 </li>
               ))}

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import type { SearchChange } from '~/shared/search-change';
 import { identityProvidersQuery } from '../../../queries/identity-providers';
 import type { IdentityProvidersSearch } from '../../../tools/identity-providers-search';
 import { readProvidersOutcome } from '../../../tools/providers-read';
@@ -18,7 +19,7 @@ export function ProvidersSection({
   onSearchChange,
 }: {
   readonly search: IdentityProvidersSearch;
-  readonly onSearchChange: (next: IdentityProvidersSearch) => void;
+  readonly onSearchChange: SearchChange<IdentityProvidersSearch>;
 }) {
   const query = useQuery(identityProvidersQuery());
 

@@ -1,4 +1,5 @@
 import type {
+  SupportAccessAccessRecord,
   SupportAccessDecisionKind,
   SupportAccessHistory,
   SupportAccessRequestRecord,
@@ -21,6 +22,14 @@ export interface OrganizationSupportAccessStore {
    * such request.
    */
   lock(query: { readonly requestId: string }): Promise<SupportAccessHistory | null>;
+
+  /**
+   * One page of every request and grant the organization has, newest first, with the rows answering them and every
+   * read made under them (task 238; S-16's *Support access*), and how many there are in all.
+   */
+  page(query: { readonly take: number; readonly skip: number }): Promise<
+    SupportAccessHistory & { readonly accesses: readonly SupportAccessAccessRecord[]; readonly total: number }
+  >;
 
   /** A grant, decline or end by the bound member. */
   record(decision: {

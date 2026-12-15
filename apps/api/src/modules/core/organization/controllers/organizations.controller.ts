@@ -62,12 +62,14 @@ export class OrganizationsController {
     description:
       'The country registers no legal-form vocabulary, so the platform does not operate there yet ' +
       '(problem type country-not-supported). No edit to the request will change the answer — GET ' +
-      '/organizations/legal-forms lists the countries this route accepts.',
+      '/organizations/legal-forms lists the countries this route accepts. Or a type the organization-type vocabulary ' +
+      'does not register (problem type validation-failed).',
     content: { 'application/problem+json': {} },
   })
   async create(@Body() body: CreateOrganizationRequestDto): Promise<OrganizationResponseDto> {
     const organization = await this.organizationService.create({
       name: body.name,
+      type: body.type ?? null,
       countryCode: body.countryCode,
       contactEmail: body.contactEmail ?? null,
       contactPhone: body.contactPhone ?? null,

@@ -1,5 +1,5 @@
-import { MIGRATION_MESSAGES } from '@/features/report-migration/components/migration-messages';
-import { MigrationSection } from '@/features/report-migration/components/migration-section';
+import { MIGRATION_MESSAGES } from '@/features/report-migration/components/shared/migration-messages';
+import { MigrationSection } from '@/features/report-migration/components/section/migration-section';
 import { activateRequestLocale, localizedPageTitle, type LocaleParams } from '@/i18n/page';
 
 /**

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import {
   REPORT_MIGRATION_STATUS,
-  RESTORE_ANSWER,
+  restoreAnswerOf,
   RESTORE_OUTCOME,
   type RestoreAnswer,
 } from '@api/contracts/report-migration';
@@ -55,9 +55,7 @@ export class ReportMigrationDecisionStoreRepository extends TenantRepository<nev
       command.accountId,
       RESTORE_OUTCOME.DECLINED,
     ]);
-    const answer = Object.values(RESTORE_ANSWER).find((known) => known === row?.answer);
-    if (answer === undefined) throw new Error(`core.restore_report_migration answered ${String(row?.answer)}.`);
-    return answer;
+    return restoreAnswerOf(row?.answer);
   }
 
   async stillAwaiting(query: { readonly runId: string }): Promise<number> {

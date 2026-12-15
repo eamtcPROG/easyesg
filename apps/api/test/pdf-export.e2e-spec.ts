@@ -12,6 +12,7 @@ import { REPORT_DOCUMENT_RENDERER, type ReportDocumentRenderer } from '../src/co
 import { S3ObjectStorage } from '../src/infrastructure/adapters/object-storage/s3-object-storage';
 import { HttpPdfRenderer } from '../src/infrastructure/adapters/renderer/http-pdf-renderer';
 import { ExportArtifactStoreRepository } from '../src/infrastructure/persistence/core/export-artifact-store.repository';
+import { MeteringStreamRepository } from '../src/infrastructure/persistence/platform/metering-stream.repository';
 import { WorkerTenantWork } from '../src/infrastructure/persistence/worker-tenant-work';
 import { configureHttpApp } from '../src/main.http';
 import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosure-value.model';
@@ -99,6 +100,7 @@ describe('the PDF export (task 44)', () => {
           secretAccessKey: required('OBJECT_STORAGE_SECRET_ACCESS_KEY'),
         }),
         inertNotifications(),
+        new MeteringStreamRepository(),
         () => new Date(),
       ),
     );

@@ -10,6 +10,7 @@ import {
   periodStanding,
   periodViewQuery,
   readPeriodView,
+  takesNewPeriod,
   toPeriodRows,
 } from './periods';
 
@@ -40,6 +41,13 @@ const aPeriod = (over: Partial<ReportingPeriod> = {}): ReportingPeriod => ({
   createdAt: 0,
   updatedAt: 0,
   ...over,
+});
+
+describe('takesNewPeriod', () => {
+  it('is the active entity’s alone (FR-20)', () => {
+    expect(takesNewPeriod({ status: ENTITY_STATUS.ACTIVE })).toBe(true);
+    expect(takesNewPeriod({ status: ENTITY_STATUS.ARCHIVED })).toBe(false);
+  });
 });
 
 describe('toPeriodRows', () => {

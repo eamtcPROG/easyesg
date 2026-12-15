@@ -1,0 +1,31 @@
+/* S-46 (task 247.2), S-44's rhythm: the same Index skeleton (`design_spec.md` S-46) — anything with its own anatomy is
+   an inventory component in `@easyesg/ui` (UX-89). */
+
+.screen { display: flex; flex-direction: column; gap: var(--space-6); }
+
+.title { margin: 0; }
+.lede { margin: var(--space-2) 0 0; color: var(--text-body); max-width: var(--measure-text); }
+
+/* The filter row: the answer facet at the start; *ask for a report* at the end, on its baseline. One column below
+   `wide`, as S-44's. */
+.toolbar { display: flex; flex-direction: column; gap: var(--space-5); }
+.filters { display: grid; gap: var(--space-5); }
+.toolbarEnd { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.toolbar .toolbarButton { min-block-size: var(--field-block-size); }
+
+@media (min-width: 64rem) {
+  .toolbar { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .filters { flex: 0 1 17rem; }
+  .toolbarEnd { flex-direction: row; align-items: center; }
+  .toolbar .toolbarButton { flex-shrink: 0; }
+}
+
+/* The ⋯ at the row's end. */
+.actions { display: flex; gap: var(--space-3); align-items: center; justify-content: flex-end; }
+
+/* The answer cell: *awaiting an answer* muted, a named report's day beneath its words. */
+.awaiting { color: var(--text-muted); }
+
+/* A dialogue's form, its fields one beneath another. */
+.dialogForm { display: flex; flex-direction: column; gap: var(--space-5); }

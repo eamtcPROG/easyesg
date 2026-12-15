@@ -2,8 +2,8 @@ import { CHANGE_SOURCE, HISTORY_SUBJECT, type ChangeActor, type TrailRow } from 
 import { HISTORY_SUBJECTS } from './history-subjects';
 import { entriesOf, entryCountsOf } from './trail-entries';
 
-const ANA: ChangeActor = { accountId: 'a-1', name: 'Ana Rusu', removed: false };
-const MIHAI: ChangeActor = { accountId: 'a-2', name: 'Mihai Ceban', removed: true };
+const ANA: ChangeActor = { accountId: 'a-1', name: 'Ana Rusu', removed: false, through: [] };
+const MIHAI: ChangeActor = { accountId: 'a-2', name: 'Mihai Ceban', removed: true, through: [] };
 const VALUE = HISTORY_SUBJECTS[HISTORY_SUBJECT.VALUE];
 const ENTITY = HISTORY_SUBJECTS[HISTORY_SUBJECT.ENTITY];
 

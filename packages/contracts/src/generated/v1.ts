@@ -351,7 +351,7 @@ export interface paths {
         put?: never;
         /**
          * Exchange a refresh token for a fresh token pair
-         * @description Rotates the session: the presented refresh token is consumed and a successor pair issued. Presenting an already-consumed token is refused; the session stays bounded by its idle and absolute lifetimes.
+         * @description Rotates the session: the presented refresh token is consumed and a successor pair issued. A token another request spent within the last 30 seconds is answered with an access token alone; one spent longer ago is refused and ends the session. The session stays bounded by its idle and absolute lifetimes.
          */
         post: operations["SessionController_refresh"];
         delete?: never;
@@ -569,7 +569,7 @@ export interface paths {
         };
         /**
          * List everyone with access to the active organization
-         * @description Answers "who can see our ESG data": every active member with their role, status and last activity. Unpaginated by design — the collection is bounded by the organization’s seat ceiling, which counts every member listed here. Pending invitations are a separate resource and do not appear here.
+         * @description Answers "who can see our ESG data": every active member with their role, status and last activity, in the order they joined, one page at a time (task 54.2: no plan need bound the collection). Pending invitations are a separate resource and do not appear here.
          */
         get: operations["MembersController_list"];
         put?: never;
@@ -634,7 +634,7 @@ export interface paths {
         get?: never;
         /**
          * Choose the organization this session acts for
-         * @description From the next request on, every organization-scoped read and write, and the role they are judged against, are those of the organization chosen. Only this session changes: another device signed in to the same account keeps its own choice. Nothing is reissued, because the organization is read from the session on every request and never carried in a token.
+         * @description From the next request on, every organization-scoped read and write, and the role they are judged against, are those of the organization chosen. Only this session changes: another device signed in to the same account keeps its own choice. Nothing is reissued, because the organization is read from the session on every request and never carried in a token. Entering a client through a monitoring organization records one opening per report the client names to the monitor, before the session moves, and the session then reads those reports alone and writes nothing.
          */
         put: operations["SessionOrganizationController_choose"];
         post?: never;
@@ -653,7 +653,7 @@ export interface paths {
         };
         /**
          * List the active organization’s outstanding invitations
-         * @description The other half of "who can see our ESG data": people invited but not yet joined. Unpaginated by design — the collection is bounded by the organization’s seat ceiling, which counts every invitation listed here. An invitation whose link has lapsed still appears, because it is what holds the invited address; resending it restores a working link.
+         * @description The other half of "who can see our ESG data": people invited but not yet joined, in the order they were invited, one page at a time (task 54.2: no plan need bound the collection). An invitation whose link has lapsed still appears, because it is what holds the invited address; resending it restores a working link.
          */
         get: operations["InvitationsController_list"];
         put?: never;
@@ -777,7 +777,7 @@ export interface paths {
         };
         /**
          * How many people the organization may have, and how many seats are taken
-         * @description The seat ceiling in force and the seats held against it: every active member and every pending invitation, including invitations whose link has lapsed, which hold their seat until revoked. Inviting beyond the ceiling is refused, so this is what tells an administrator whether an invitation can be sent before they write one. When the ceiling cannot be read, allowance is null and the count is still answered.
+         * @description The ceiling the organization’s plan sets on seats, and the seats held against it: every active member and every pending invitation, including invitations whose link has lapsed, which hold their seat until revoked. Inviting beyond the ceiling is refused, so this is what tells an administrator whether an invitation can be sent before they write one. Where the plan sets no ceiling — billing disabled — allowance is absent and the count is the answer.
          */
         get: operations["AccessController_seats"];
         put?: never;
@@ -946,7 +946,7 @@ export interface paths {
         };
         /**
          * List reporting periods, newest first — the organization’s, or one entity’s
-         * @description Organization-wide by default, which is what FR-23’s overview reads: it lists every entity AND period, including the periods no report has been opened against. Narrowed to one entity by query parameter, which is S-14’s question. The active organization comes from the session, never from a parameter.
+         * @description Organization-wide by default, which is what FR-23’s overview reads: it lists every entity AND period, including the periods no report has been opened against. Narrowed to one entity by query parameter, which is S-14’s question. The active organization comes from the session, never from a parameter. Each row names the module its report opens at.
          */
         get: operations["PeriodsController_list"];
         put?: never;
@@ -1131,7 +1131,7 @@ export interface paths {
         };
         /**
          * List the reports in the active organization, newest reporting period first (UC-17)
-         * @description Organization-wide by default, which is what FR-23’s overview reads. Narrowed to one entity by query parameter — the active organization comes from the session, never from a parameter.
+         * @description Organization-wide by default, which is what FR-23’s overview reads. Narrowed to one entity by query parameter — the active organization comes from the session, never from a parameter. Each row names the module its report opens at.
          */
         get: operations["ReportsController_list"];
         put?: never;
@@ -1227,6 +1227,26 @@ export interface paths {
          * @description S-07's persistent module list (UX-5). Resolved from the report's OWN pinned taxonomy version, never the newest registered (DR-4).
          */
         get: operations["WizardController_modules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{id}/field-standings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where some fields stand in the report
+         * @description Task 235: for each element asked that the report presents, the module whose wizard step presents it, the first row the step draws for it and whether it is answered — read from the steps as S-07 reads them, in the report's own pinned taxonomy version (DR-4). An element that version lacks, the report's scope does not ask or FR-28 rules out is not answered at all.
+         */
+        get: operations["WizardController_fieldStandings"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1349,6 +1369,26 @@ export interface paths {
          * @description Task 67.20 (UC-79; FR-69; 182/41). Its answers, inputs and version restored; anything written since the move goes with it.
          */
         post: operations["ReportMigrationController_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the offered locales
+         * @description FR-63. The locales whose catalogue is built and whose registration is published, in the build’s order. Changed without a deploy; a change is served within seconds. Where no registration is readable, the source locale alone.
+         */
+        get: operations["LocalesController_read"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1723,6 +1763,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/{id}/factor-set": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The factor set the report’s figures use
+         * @description The set the latest calculator run is pinned to, and with no run yet the set in force for the period’s start — what travels with a support request that names the report (FR-212, S-34).
+         */
+        get: operations["CalculatorController_factorSet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reports/{id}/calculator/figures/{elementKey}/override": {
         parameters: {
             query?: never;
@@ -1871,6 +1931,663 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/advisor-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the advisor firms that asked for access or hold it
+         * @description Waiting requests, then granted access, then declined requests — newest first within each — with the firm’s name, who asked, and for granted access the entities it covers and the people able to enter.
+         */
+        get: operations["AdvisorAccessController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor-access/codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate an access code for an advisor firm
+         * @description A single-use code a firm may identify the organization by instead of an administrator’s address. It replaces the organization’s unused code, works until the time answered, and is shown this once.
+         */
+        post: operations["AdvisorAccessController_generateCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor-access/{relationshipId}/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grant an advisor firm’s request
+         * @description Lets the firm work in the chosen reporting entities — none, if none is chosen — until the last day given, included, or with no end.
+         */
+        post: operations["AdvisorAccessController_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor-access/{relationshipId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline an advisor firm’s request
+         * @description Recorded with its reason, if one is given; the firm may ask again later.
+         */
+        post: operations["AdvisorAccessController_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor-access/{relationshipId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke an advisor firm’s access
+         * @description The firm is refused from its next request.
+         */
+        post: operations["AdvisorAccessController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor-access/{relationshipId}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change an advisor firm’s granted access
+         * @description Replaces the entities the firm may work in and its last day; the access stays granted and applies from the firm’s next request.
+         */
+        post: operations["AdvisorAccessController_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The firm’s open clients
+         * @description Every client whose request waits or whose access is granted, oldest first — what a staff scope may name.
+         */
+        get: operations["AdvisorClientsController_list"];
+        put?: never;
+        /**
+         * Ask an organization to let the firm work for it
+         * @description Asks every organization the address’s account administers, or the one organization an access code names — the code is used up by the request it creates. The answer is the same whether or not either matched anything, so it cannot be used to learn which organizations exist; the organization answers the request.
+         */
+        post: operations["AdvisorClientsController_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/clients/{relationshipId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End an engagement, or withdraw a waiting request
+         * @description The firm stops working for the organization; what its people changed there stays in its history.
+         */
+        post: operations["AdvisorClientsController_end"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every staff member’s clients
+         * @description One entry per member whose clients name any; a member not listed may enter no client.
+         */
+        get: operations["AdvisorStaffController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/staff/{accountId}/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The clients a member of the firm may enter */
+        get: operations["AdvisorStaffController_read"];
+        /**
+         * Set the clients a member of the firm may enter
+         * @description Replaces the member’s clients with exactly these. Each must have a waiting or granted relationship.
+         */
+        put: operations["AdvisorStaffController_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/roster": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The firm’s clients in every state
+         * @description Every relationship the firm has asked for, its state as read today, with the entities and the plan of each granted client read inside that client, and the plan’s client quota.
+         */
+        get: operations["AdvisorWorkspaceController_roster"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The open reporting periods across the firm’s clients
+         * @description Per client the firm may enter today, each open period of each entity its grant covers: the due date, the days remaining, the completion and the validation state. A client whose read fails is listed as unavailable.
+         */
+        get: operations["AdvisorWorkspaceController_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/advisor/board/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The board as a workbook
+         * @description The board’s seven columns in the reader’s language, soonest due first — no disclosure value, count or finding. Written in the request and not kept. Answered as itself, not inside the response envelope.
+         */
+        get: operations["AdvisorWorkspaceController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The monitor’s clients
+         * @description Every relationship the monitor created, in any state, by client name. An officer limited to assigned clients reads only those; a request waiting for a company to register names no organization.
+         */
+        get: operations["MonitorClientsController_roster"];
+        put?: never;
+        /**
+         * Add a client
+         * @description Asks the company whose organization name and administrator’s address both match. Where none matches, the request waits for the company to register, and the address is invited to. The answer says which happened.
+         */
+        post: operations["MonitorClientsController_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/clients/{relationshipId}/end": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * End a relationship, or withdraw a request
+         * @description The monitor stops following the company; no action by the company is needed.
+         */
+        post: operations["MonitorClientsController_end"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/officers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every officer’s limit
+         * @description One entry per limited officer; an officer not listed follows every client.
+         */
+        get: operations["MonitorOfficersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/officers/{accountId}/clients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Limit an officer to assigned clients, or lift the limit
+         * @description Replaces the officer’s clients with exactly these; null lifts the limit. Each must be an open client.
+         */
+        put: operations["MonitorOfficersController_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where each requested report stands
+         * @description Each open request, soonest due first, in exactly one place — awaiting an answer, not started, in progress, filed or overdue — with the completion its named report shares and whether that is read from a draft or a filed report, and how many requests are in each place.
+         */
+        get: operations["MonitorPortfolioController_progress"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/progress/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The board as a workbook
+         * @description Every row of the board in the reader’s language, with its place, its completion and its source. Written in the request and not kept. Answered as itself, not inside the response envelope.
+         */
+        get: operations["MonitorPortfolioController_progressExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/figures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The clients’ figures side by side
+         * @description For one year, a row per client whose named report is shared, its figure per column chosen and whether it comes from a draft or a filed report; per column, the total in each unit, how many rows it covers, how many are drafts and how much comes from them. A figure that does not add up is counted, not summed.
+         */
+        get: operations["MonitorPortfolioController_figures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/figures/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The table as a workbook
+         * @description The table as the same address shows it — the year, the columns and the filters — with each column’s unit and the totals beneath. Written in the request and not kept. Answered as itself, not inside the response envelope.
+         */
+        get: operations["MonitorPortfolioController_figuresExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The organization’s open report requests
+         * @description Each request not withdrawn, of a company whose access is active today, soonest due first — an officer reads those of their assigned companies. Whether the company has named a report in answer, and when; nothing of the report.
+         */
+        get: operations["MonitorRequestsController_list"];
+        put?: never;
+        /**
+         * Ask companies for their report
+         * @description One request per company named, each for the year, the scope and the due date given, all recorded or none. A company is asked only while its access is active.
+         */
+        post: operations["MonitorRequestsController_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/requests/{requestId}/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change what a request asks
+         * @description Replaces the year, the scope and the due date. A report named in answer that no longer answers — another year, or a narrower scope — stops being named; a new due date alone never does.
+         */
+        post: operations["MonitorRequestsController_change"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/requests/{requestId}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Withdraw a request
+         * @description The request closes, and a report named in answer stops being named. The company may be asked again.
+         */
+        post: operations["MonitorRequestsController_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitor/requests/reminders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remind late companies
+         * @description Each company whose request is selected is told its report is late, with the note if one is given. Only a request past its due date with no report filed, and not reminded in the last 24 hours, may be reminded — all of those selected, or none.
+         */
+        post: operations["MonitorRequestsController_remind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the monitoring organizations that asked to follow the reporting or may follow it
+         * @description Waiting requests, then granted access, then declined requests — newest first within each — with the monitoring organization’s name, who asked, and for granted access the people able to open the report.
+         */
+        get: operations["MonitoringAccessController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/openings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who opened the organization’s report
+         * @description Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay.
+         */
+        get: operations["MonitoringAccessController_openings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/{relationshipId}/grant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Grant a monitoring organization’s request
+         * @description Lets the organization follow the report the company names, read-only, until the last day given, included, or with no end. No report is readable until one is named.
+         */
+        post: operations["MonitoringAccessController_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/{relationshipId}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline a monitoring organization’s request
+         * @description Recorded with its reason, if one is given; the organization may ask again later.
+         */
+        post: operations["MonitoringAccessController_decline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/{relationshipId}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke a monitoring organization’s access
+         * @description The organization is refused from its next request.
+         */
+        post: operations["MonitoringAccessController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/monitoring-access/requests/{requestId}/named-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Name the report that answers a request
+         * @description One of the company’s reports, of the year asked and the scope asked or wider, replacing any named before. The organization that asked may follow it as it is filled in, while its access lasts.
+         */
+        put: operations["MonitoringAccessController_name"];
+        post?: never;
+        /**
+         * Stop sharing the report named in answer
+         * @description The request stays open, awaiting an answer; the organization that asked no longer follows the report.
+         */
+        delete: operations["MonitoringAccessController_unname"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/{id}/monitoring": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The organizations able to see the report as it is filled in
+         * @description Each monitoring organization whose open request the company answered with this report, while its access is active, A to Z. None, for a report named in answer to no request.
+         */
+        get: operations["ReportWatchersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/support-access": {
         parameters: {
             query?: never;
@@ -1889,6 +2606,26 @@ export interface paths {
          * @description UC-85. Raises a request with a ticket reference and a reason, which the organization’s administrators see and answer in their own application. Nothing is granted here: a grant lasts 60 minutes from when the organization gives it, and a request nobody answers lapses after 24 hours. Recorded in the system audit log.
          */
         post: operations["AdminSupportAccessController_raise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support-access/with-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Running support access an organization gave with a request to support
+         * @description Task 238. Every grant an Organization Administrator gave as they wrote to support that is running now, newest first, across organizations — each opens the one report it names, read-only, to any operator who may read under a grant. Read through the cross-tenant role, which is itself recorded in the support access log.
+         */
+        get: operations["AdminSupportAccessController_grantsWithRequests"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1995,6 +2732,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/support-access/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Every support-access request and grant, with every read made under it
+         * @description S-16’s Support access (task 238). Newest first: a Platform Administrator’s requests and the grants an Organization Administrator gave with a request to support, each with its state, how it ended, and every read support made under it — the operator, what was opened and when.
+         */
+        get: operations["OrganizationSupportAccessController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support-access/{requestId}/grant": {
         parameters: {
             query?: never;
@@ -2046,7 +2803,7 @@ export interface paths {
         put?: never;
         /**
          * End running support access
-         * @description The grant stops at once, before its 60 minutes; the operator can read nothing more under it.
+         * @description The grant stops at once, before its 60 minutes — or its 24 hours, for one given with a request to support — and support can read nothing more under it.
          */
         post: operations["OrganizationSupportAccessController_end"];
         delete?: never;
@@ -2503,6 +3260,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The adoption metrics for a period and segment
+         * @description UC-83 (FR-83). SMEs completing a full report, exports by format, average completion time, export-usage rate, the module funnel and the top rule firings, each with its confidence mark. The rolling 90 days ending today by default.
+         */
+        get: operations["AdoptionMetricsController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/metrics/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The adoption metrics as a CSV
+         * @description UC-84 (182/56). The same figures as the read, filtered alike, each row carrying its period, segment and confidence mark, worded in the reader’s language. Recorded in the system audit log.
+         */
+        get: operations["AdoptionMetricsController_export"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/credentials": {
         parameters: {
             query?: never;
@@ -2803,6 +3600,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/platform-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the platform’s status
+         * @description The state, the message per language and the maintenance window in force, the revision a change is made against, and who published them.
+         */
+        get: operations["AdminPlatformStatusController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/platform-status/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Publish the platform’s status
+         * @description Publishes a new revision, which the help centre reports within seconds and with no release. Recorded in the system audit log.
+         */
+        post: operations["AdminPlatformStatusController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/content": {
         parameters: {
             query?: never;
@@ -2941,6 +3778,190 @@ export interface paths {
          */
         put: operations["AdminContentController_publishRegistration"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help-searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What readers of the help centre searched for
+         * @description The last 30 days in Chișinău, for one help language: the searches made most often, those that kept no article together with what readers sent as not answered, each grouped by its words, and the searches chosen for *Others searched for*. No reader is named: nothing recorded names one.
+         */
+        get: operations["AdminHelpSearchesController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help-searches/chips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Show a search as one of *Others searched for*
+         * @description A search readers made in that language in the last 30 days, shown to signed-in readers of the help centre beneath its search as the operator writes it — at once, with no review. At most five a language. Recorded in the system audit log.
+         */
+        post: operations["AdminHelpSearchesController_choose"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/help-searches/chips/{chipId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Stop showing a search as one of *Others searched for*
+         * @description Readers stop seeing it at once. Recorded in the system audit log.
+         */
+        delete: operations["AdminHelpSearchesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The requests readers sent to support
+         * @description Every request kept — 24 months — newest sent first: its reference, the first line of its question, its topic, who sent it and for which organization, when, and where it stands. The question itself is in support’s mailbox.
+         */
+        get: operations["AdminSupportRequestsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support-requests/{requestId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a request to support open, answered or closed
+         * @description Any status but the one it has. The sender sees it on their next visit to *Write to support*; the first time a request is marked answered is kept, and is what the median reply time is measured to. Recorded in the system audit log.
+         */
+        post: operations["AdminSupportRequestsController_mark"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-subject-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The record of data-subject requests
+         * @description Every record kept — six years — newest written first: the ticket it came in, what was asked for, when it arrived, when it was carried out and whether that was late, what it was carried out on and what was kept. A corrected record stays, marked by when it was replaced. No person is named.
+         */
+        get: operations["AdminDataSubjectRequestsController_list"];
+        put?: never;
+        /**
+         * Record a data-subject request once carried out, or correct a record
+         * @description One record stands per ticket and kind. The day the request arrived is read from its ticket, or, on a correction that keeps its ticket, from the record it corrects. Nothing recorded is ever changed or deleted before its six years: a correction is a new record. Recorded in the system audit log.
+         */
+        post: operations["AdminDataSubjectRequestsController_record"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-subject-requests/erasures/{reference}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What erasing a ticket’s sender would do
+         * @description Whose data is meant is the ticket’s to say: the account that sent it, or the one registered at its address, or, with no account there, the address alone. Answers the categories that would go, the ones kept, and the organizations that hold the erasure back or would be left with nobody. Changes nothing; the read is logged.
+         */
+        get: operations["AdminDataSubjectRequestsController_previewErasure"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-subject-requests/erasures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Erase the account data of a ticket’s sender
+         * @description Erases the account with its memberships, sessions, preferences, notifications and accepted documents, and what names its address, and writes the request’s record with what was erased and what was kept, both or neither. The changes the person made stay attributed to an account that no longer exists. It cannot be undone. Recorded in the system audit log.
+         */
+        post: operations["AdminDataSubjectRequestsController_erase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/data-subject-requests/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export the account data of a ticket’s sender
+         * @description Answers a portability request: the sender’s profile, memberships and the changes attributed to them, as a file for support to send to the account’s address. A change says when, in which organization, what kind of thing and whether it was added, changed or removed; what was typed is the organization’s and is not in it. Records the request as carried out today. Asked again, it makes the file again and records nothing new. The file is not kept; the read is logged, and each export is recorded in the system audit log.
+         */
+        post: operations["AdminDataSubjectRequestsController_export"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3291,6 +4312,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/content/help/articles/{key}/readings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count a reading of a help article
+         * @description UC-181. The article was opened in a browser — posted once the page has loaded, so a prefetch or a crawler counts nothing. The reading names no reader: it adds one to the article’s count for the day, which ranks the articles asked most. Counted within seconds rather than in the request.
+         */
+        post: operations["ContentController_countReading"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/articles/{key}/votes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A help article’s votes this month
+         * @description UC-181. How many said the article answered their question this calendar month in Chișinău, of how many voted — both `null` until the month has 20 votes.
+         */
+        get: operations["ContentController_articleVotes"];
+        put?: never;
+        /**
+         * Answer whether a help article answered the question
+         * @description UC-181. One vote, *yes* or *no*, added to the article’s count for this calendar month in Chișinău, naming no reader. Answered with the month’s counts after it — both `null` until the month has 20 votes.
+         */
+        post: operations["ContentController_vote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/most-read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The help articles read most this month
+         * @description UC-180. Up to five articles in force, read most over the last 30 days in Chișinău, most first — ties in the library’s order — each as the library lists it. An article nobody read in that time is not listed, so the list may be shorter, or empty.
+         */
+        get: operations["ContentController_mostRead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a search of the help centre
+         * @description UC-180. The reader’s words, the language the help was read in and how many articles the search kept — posted once the results have loaded in a browser, so a prefetch or a crawler records nothing. Naming no reader; the words are kept folded for twelve months, for operators to see what readers look for.
+         */
+        post: operations["ContentController_recordSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/unanswered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Say what the help centre did not answer
+         * @description UC-180. What a reader was looking for and did not find, sent from *Nothing here answered it?*. Naming no reader; kept, folded, with the searches that kept nothing, for twelve months.
+         */
+        post: operations["ContentController_reportUnanswered"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/searches/chosen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The searches shown as *Others searched for*
+         * @description UC-180. Up to five searches an operator chose for this language, as they wrote them, in the order chosen — each what its chip reads and searches for. None chosen answers an empty list.
+         */
+        get: operations["ContentController_chosenSearches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content/plans": {
         parameters: {
             query?: never;
@@ -3311,6 +4456,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/content/help/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The help centre’s downloads
+         * @description Task 234. What S-32 offers to take away — each download in force, in order, with its title, format and pages in the language asked. Every download has a file in every language.
+         */
+        get: operations["ContentController_helpDownloads"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/content/help/downloads/{key}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One download’s file
+         * @description Task 234. The file in the language asked, exactly as it was published, saved under its title — answered as itself, not inside the response envelope. The same bytes for every reader, so a cache may keep them a while.
+         */
+        get: operations["ContentController_downloadFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/saved-articles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The help articles the signed-in person saved
+         * @description Newest saved first, and only the articles in force — one withdrawn is kept, and listed again if republished.
+         */
+        get: operations["SavedHelpArticlesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/saved-articles/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save a help article for the signed-in person
+         * @description Idempotent: an article already saved keeps the time it was first saved.
+         */
+        put: operations["SavedHelpArticlesController_save"];
+        post?: never;
+        /**
+         * Unsave a help article for the signed-in person
+         * @description Idempotent: an article not saved is left as it is.
+         */
+        delete: operations["SavedHelpArticlesController_unsave"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/support/channel": {
         parameters: {
             query?: never;
@@ -3320,7 +4549,7 @@ export interface paths {
         };
         /**
          * Read the support channel
-         * @description UC-180, UC-182. The support mailbox a request to support is delivered to. Changed without a deploy; a change is served within seconds.
+         * @description UC-180, UC-182. The support mailbox a request to support is delivered to, the hours and days support works, and when a request sent now can expect its reply, and the median working time to a first answer over the last 30 days. Changed without a deploy; a change is served within seconds.
          */
         get: operations["SupportChannelController_read"];
         put?: never;
@@ -3342,9 +4571,69 @@ export interface paths {
         put?: never;
         /**
          * Write to support
-         * @description UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference. A signed-in reader is not asked their name or address — the account’s, and the active organization’s name, travel with the request. A visitor gives both.
+         * @description UC-182. The question is recorded with a reference the reader quotes, and delivered to the support address; support replies by email, quoting the reference, and the sender is mailed a copy. A signed-in reader is not asked their name or address — the account’s, the active organization’s name and their role there travel with the request, with the report a member names, its taxonomy version and factor set. A visitor gives both. Every request carries the interface’s language and the browser. A member may attach up to five files, 20 MB together — PDFs, images and spreadsheets — sent as multipart; they are scanned for malware before support is mailed, and support’s mail links each clean one.
          */
         post: operations["SupportRequestsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/account/support-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The signed-in person’s earlier requests to support
+         * @description Every request the account sent that is still kept — 24 months — newest first, at most 50, each with its reference, the first line of its question, the status support set and when that last changed; and how many there are.
+         */
+        get: operations["AccountSupportRequestsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/support/attachments/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A file a request to support carried
+         * @description Task 237. The file a member attached, as the link in support’s mail names it — answered as itself, not inside the response envelope, saved under the name the member gave it. The link works for seven days, and only for a file the malware scan found clean.
+         */
+        get: operations["SupportAttachmentsController_file"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the platform’s status
+         * @description UC-180. What an operator published about the platform — its state, a message and planned maintenance — and when. Changed without a deploy; a change is served within seconds.
+         */
+        get: operations["PlatformStatusController_read"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3791,8 +5080,23 @@ export interface components {
              */
             code: string;
         };
+        RenewedElsewhereResponseDto: {
+            /**
+             * @description The discriminator. `signed_in` is the rotated session; this one means another request renewed the session with the same refresh token a moment ago, and carries an access token for this request alone. (enum property replaced by openapi-typescript)
+             * @enum {string}
+             */
+            kind: "renewed_elsewhere";
+            /** @description Bearer token for the Authorization header, for the same session. Signed, short-lived; carries the session identity and no authorization data. Use it for the request at hand and keep nothing: the renewal this one crossed holds the session’s refresh token. */
+            accessToken: string;
+            /**
+             * @description Unix epoch milliseconds, UTC. At most 15 minutes after issuance.
+             * @example 1787444100000
+             */
+            accessTokenExpiresAt: number;
+            account: components["schemas"]["SessionAccountDto"];
+        };
         RefreshSessionRequestDto: {
-            /** @description The refresh token exactly as issued. Single-use: a successful refresh replaces it, and the replaced value is rejected from then on. */
+            /** @description The refresh token exactly as issued. Single-use: a successful refresh replaces it. Presented again within 30 seconds, it is answered with an access token alone; after that it is refused and ends the session. */
             refreshToken: string;
         };
         SignOutRequestDto: {
@@ -3987,6 +5291,11 @@ export interface components {
              */
             role: "editor" | "viewer" | "organization_administrator";
         };
+        AccountMembershipFirmDto: {
+            /** Format: uuid */
+            organizationId: string;
+            organizationName: string;
+        };
         AccountMembershipResponseDto: {
             /**
              * Format: uuid
@@ -4001,19 +5310,26 @@ export interface components {
             /** @description Shown in the organization switcher and on the home screen. */
             organizationName: string;
             /**
-             * @description The role held in THIS organization. It may differ in each of them.
+             * @description The organization’s type, a key of the registered organization-type vocabulary: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own. Null on a client entered through a firm, whose type is not the firm’s to read — a client always holds reports.
+             * @example direct_sme
+             */
+            organizationType: string | null;
+            /**
+             * @description The role held in THIS organization. It may differ in each of them. monitor is never held: it is the role of a client read through a monitoring organization, which reads the reports the client names to it and writes nothing.
              * @enum {string}
              */
-            role: "editor" | "viewer" | "organization_administrator";
+            role: "editor" | "viewer" | "organization_administrator" | "monitor";
             /** @description Unix epoch milliseconds when access was granted. */
             joinedAt: number;
             /** @description Whether this request is acting for this organization. Exactly one membership carries it once a preference is settled; **none does** while the caller holds several and has stated no preference, which is a normal state and the one the organization switcher resolves. It is resolved per request from the session and is never a property of the membership row. */
             active: boolean;
+            /** @description The advisor firms the caller reaches this organization through — empty for a membership held directly; for a client, every firm whose access admits the caller today. The id is then the firm’s latest grant, the role the one carried into the client and joinedAt the moment that grant was given. For a client read through a monitoring organization, role monitor, the monitoring organizations instead, named alike. */
+            firms: components["schemas"]["AccountMembershipFirmDto"][];
         };
         SwitchActiveOrganizationRequestDto: {
             /**
              * Format: uuid
-             * @description The organization this session acts for from its next request on — one the signed-in account is an active member of, as `GET /memberships` lists them. Choosing the organization already active is permitted and changes nothing.
+             * @description The organization this session acts for from its next request on — one the signed-in account is an active member of, as `GET /memberships` lists them, or a client an advisor firm it belongs to may enter on its behalf. Choosing the organization already active is permitted and changes nothing.
              */
             organizationId: string;
         };
@@ -4135,10 +5451,10 @@ export interface components {
         };
         SeatConsumptionResponseDto: {
             /**
-             * @description How many people the organization may have — active members and pending invitations together. Null when the ceiling cannot be read right now; inviting and accepting are refused while it is, and the count below is still true.
+             * @description How many people the organization may have — active members and pending invitations together — as its plan sets it. Absent when the plan sets no ceiling, as with billing disabled: every invitation is then admitted, and the count below is the whole answer.
              * @example 10
              */
-            allowance: number | null;
+            allowance?: number;
             /**
              * @description Seats held now: every active member plus every pending invitation, including invitations whose link has lapsed — they hold their seat until revoked. Equals the unfiltered total of GET /access, because it counts the same rows.
              * @example 4
@@ -4165,6 +5481,11 @@ export interface components {
             /** @description The organization’s name — the account’s, shown to its members. */
             name: string;
             /**
+             * @description The organization’s type, a key of the registered organization-type vocabulary, set at creation and never changed: direct_sme, or advisor for a firm that reports on its clients’ behalf and holds no reports of its own.
+             * @example direct_sme
+             */
+            type: string;
+            /**
              * @description ISO 3166-1 alpha-2, upper case.
              * @example MD
              */
@@ -4190,6 +5511,11 @@ export interface components {
              * @example MD
              */
             countryCode: string;
+            /**
+             * @description The organization’s type, a key of the registered organization-type vocabulary — direct_sme for a company that reports, advisor for a firm that reports on its clients’ behalf and holds no reports of its own. Omitted means direct_sme. A type the vocabulary does not register is refused with validation-failed. Only a direct SME is founded with its first reporting entity; the creator is the organization’s administrator whatever its type.
+             * @example advisor
+             */
+            type?: string;
             /**
              * Format: email
              * @description Where the platform writes to about this organization. Distinct from the billing contact (FR-106).
@@ -4454,6 +5780,62 @@ export interface components {
             validation: components["schemas"]["ReportValidationSummaryDto"] | null;
             /** @description Unix epoch milliseconds, UTC. When the report was last worked on — the latest of its own change and its answers', derivation inputs' and invoice lines' — which is how UX-6 picks the one to resume. */
             lastActivityAt: number;
+        };
+        ListedReportingPeriodDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            reportingEntityId: string;
+            /** @example 2026 */
+            fiscalYear: number;
+            periodStart: components["schemas"]["LegalDateDto"];
+            periodEnd: components["schemas"]["LegalDateDto"];
+            dueDate: components["schemas"]["LegalDateDto"] | null;
+            /**
+             * @description The EFRAG Digital Template release this period is pinned to (DR-4, FR-66).
+             * @example 2026-05-01
+             */
+            templateVersion: string;
+            /**
+             * @description The VSME taxonomy release this period is pinned to (DR-4, FR-66).
+             * @example 2026-05-01
+             */
+            taxonomyVersion: string;
+            /**
+             * Format: uuid
+             * @description The immediately preceding period for the same entity, from which comparatives resolve (FR-45). Null for an entity’s first period.
+             */
+            priorPeriodId: string | null;
+            /**
+             * Format: uuid
+             * @description The entity master data as it stood when this period was opened (FR-18).
+             */
+            entitySnapshotId: string | null;
+            /** @description Unix epoch milliseconds, UTC. Non-null means the period is locked and takes no writes from anyone, including an administrator — reopening is the only route through it (FR-22). */
+            lockedAt: number | null;
+            /**
+             * Format: uuid
+             * @description The account that locked it. Retained after that account loses access or is removed (FR-55).
+             */
+            lockedBy: string | null;
+            /** @description Unix epoch milliseconds, UTC. */
+            createdAt: number;
+            /** @description Unix epoch milliseconds, UTC. */
+            updatedAt: number;
+            /** @description The entity this period belongs to, named. Resolved by join so a list spanning entities can say whose year each row is (FR-23). */
+            entityName: string;
+            /**
+             * @description The status of the entity this period belongs to (task 187). An archived entity’s period stays listed and asks for no attention (FR-23), and a report cannot be started on it (FR-20).
+             * @enum {string}
+             */
+            entityStatus: "active" | "archived";
+            /** @description The report opened against this period, or null where none has been. Null is a real state and the one UC-67 asks about: a period holds at most one report and may hold none (§7.2). */
+            report: components["schemas"]["PeriodReportDto"] | null;
+            /**
+             * @description The module this period’s report opens at: the one answered last, or the first with anything left to answer, among those its scope asks. Null where no report is opened against the period, or where the taxonomy version the report is pinned to is no longer registered.
+             * @example B3
+             */
+            resumeModule: string | null;
         };
         ReportingPeriodResponseDto: {
             /** Format: uuid */
@@ -4843,7 +6225,7 @@ export interface components {
              * @example vsme:IndividualMember
              */
             value: string;
-            /** @description The member's wording in the request's locale; null where the platform holds none — ISO 3166 members, whose names the client resolves from its own catalogue. */
+            /** @description The member's wording in the request's locale; null where the platform holds none — a country the shared catalogue does not word, which a reader names by its code. */
             label: string | null;
             /**
              * @description The classification's own code, where it has one.
@@ -4915,6 +6297,8 @@ export interface components {
             helpStanding: "official" | "platform_authored" | null;
             /** @description The answers a choice field offers; null for every kind that is not an enumeration. */
             options: components["schemas"]["DisclosureOptionDto"][] | null;
+            /** @description The members this field's answer — stored, or the default it shows — names that options does not offer, each as an option is: a site's country pre-filled from the entity, outside the countries the picker offers. Named by a reader, never offered. Null where options is; empty where the answer names nothing else. */
+            held: components["schemas"]["DisclosureOptionDto"][] | null;
             /** @description What the field would hold if the reporter accepted what the platform already knows — the entity record, or the report’s own scope. Null once any row is stored for this key, and null for every field the platform cannot answer. Committed by the client on blur or step change; never stored by the read. */
             defaultValue: components["schemas"]["DisclosureDefaultDto"] | null;
             /** @description Decimal as a string, never a float (NFR-58). */
@@ -5114,6 +6498,57 @@ export interface components {
             /** @description The rules the report is checked against, as `GET /reports/{id}/validation/rules` answers them — null where no rule set can be read, which the step renders without (validation is an aid, never a precondition). */
             rules: components["schemas"]["ValidationRulesDto"] | null;
         };
+        ListedReportDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            reportingPeriodId: string;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+            /** @description When the Comprehensive Module was last added to the report after it was created (UC-192) — Unix epoch milliseconds, UTC. Read from the report’s change trail. Null on a Basic report, on one created with the module, and on one whose trail no longer holds the change. */
+            comprehensiveAddedAt: number | null;
+            /**
+             * @description Where the report stands. Open and locked follow the reporting period’s lock, which is their only writer (FR-22). An open report whose latest validation run left nothing outstanding reads ready to file (FR-41, 182/19) — read, never written. A report its reporter marked filed reads filed, whether its period is open or locked (task 47.5).
+             * @enum {string}
+             */
+            status: "open" | "locked" | "ready_to_file" | "filed";
+            /** @description Whether the report’s period is locked (FR-22), so it takes no writes from anyone — whatever its status reads: a filed report in a locked period reads filed (task 47.5). */
+            locked: boolean;
+            /** @description Whether a file of it was exported or is being made — an export requested or completed, never one that failed. Such a report is distribution evidence, and the Organization Administrator cannot delete it (FR-210). */
+            exported: boolean;
+            /** @description Whether a taxonomy migration moved it to a new version of the standard under a change that alters or removes fields, and it awaits the Organization Administrator’s decision to keep it or put it back (task 67.20; 182/43). */
+            migrationAwaiting: boolean;
+            /** @description Its finished files — how many completed, and the latest, which S-06’s filed row downloads (FR-53). */
+            files: components["schemas"]["ReportFilesDto"];
+            /** @description What its latest validation run came to (FR-41), or null where it was never checked. */
+            validation: components["schemas"]["ReportValidationSummaryDto"] | null;
+            /** @description The reporter’s filed mark (FR-41), or null where it was never marked or the mark was withdrawn. */
+            filing: components["schemas"]["ReportFilingDto"] | null;
+            /** @description The versions a new report would pin today, where they differ from this report’s pin (FR-51) — or null where its pin is current. An export always uses the report’s own pin. */
+            supersededBy: components["schemas"]["SupersedingPinDto"] | null;
+            /**
+             * @description The EFRAG Digital Template release this report is pinned to (DR-4, FR-66). Copied from the reporting period at creation and moved only by an explicit migration run (FR-69).
+             * @example 1.3.0
+             */
+            templateVersion: string;
+            /**
+             * @description The VSME taxonomy release this report is pinned to (DR-4, FR-66).
+             * @example 2026-05-01
+             */
+            taxonomyVersion: string;
+            /** @description Unix epoch milliseconds, UTC. */
+            createdAt: number;
+            /** @description Unix epoch milliseconds, UTC. The record's own last change — its scope or its status. No answer moves it. */
+            updatedAt: number;
+            /** @description Unix epoch milliseconds, UTC. When the report was last worked on — the latest of its own change and its answers', derivation inputs' and invoice lines'. */
+            lastActivityAt: number;
+            subject: components["schemas"]["ReportSubjectDto"];
+            /**
+             * @description The module this report opens at: the one answered last, or the first with anything left to answer, among those its scope asks. Null where the taxonomy version it is pinned to is no longer registered.
+             * @example B3
+             */
+            resumeModule: string | null;
+        };
         CreateReportRequestDto: {
             /**
              * Format: uuid
@@ -5151,6 +6586,21 @@ export interface components {
              * @example 2026-10-09
              */
             filedOn: string;
+        };
+        FieldStandingDto: {
+            /** @example GrossLocationBasedScope2GreenhouseGasEmissions */
+            elementKey: string;
+            /**
+             * @description The module whose wizard step presents the field.
+             * @example B3
+             */
+            module: string;
+            /** @description The axis member of the first row the step draws for it — empty for an undimensioned field. */
+            dimensionKey: string;
+            /** @description The position of that row among its repeats, from 0. */
+            ordinal: number;
+            /** @description Whether any of its rows on that step holds an answer — a value, a nil return or a reason it is not available. */
+            answered: boolean;
         };
         DisclosureValueResponseDto: {
             /** Format: uuid */
@@ -5284,6 +6734,17 @@ export interface components {
             /** @description The fields the version change touches, by label. */
             fields: components["schemas"]["ReviewedFieldResponseDto"][];
         };
+        OfferedLocalesResponseDto: {
+            /**
+             * @description Every offered locale, the source locale always among them.
+             * @example [
+             *       "ro",
+             *       "en",
+             *       "ru"
+             *     ]
+             */
+            locales: ("ro" | "en" | "ru")[];
+        };
         NotificationItemResponseDto: {
             /**
              * Format: uuid
@@ -5294,7 +6755,7 @@ export interface components {
              * @description What kind of notice this is — a key for the client to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /** @description The category’s name in the negotiated language, to show beside the notice. Absent when none is written. */
             categoryName?: string;
             /** @description The notice’s title in the negotiated language. Absent when the category has no in-app wording. */
@@ -5337,7 +6798,7 @@ export interface components {
              * @description The category — a key for the client to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /** @description The category’s name in the negotiated language. Absent when none is written. */
             categoryName?: string;
             /** @description Whether the category may not be switched off — security, account, invoice delivery, payment failure and service restriction notices. A mandatory category is listed on every channel it travels on, switched on. */
@@ -5354,7 +6815,7 @@ export interface components {
              * @description The category — a key for the client to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /**
              * @description The channel it is switched off on.
              * @enum {string}
@@ -5375,7 +6836,7 @@ export interface components {
              * @description The category the link is about — a key to act on, never text to show. Absent when unusable.
              * @enum {string}
              */
-            categoryKey?: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey?: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /** @description The category’s name in the negotiated language. Absent when unusable, or when none is written. */
             categoryName?: string;
             /**
@@ -5393,8 +6854,10 @@ export interface components {
             accountId: string;
             /** @description The person’s name as the platform shows it (UX-137); null once their account is erased (FR-55). */
             name: string | null;
-            /** @description Whether they no longer hold access to the organization (UX-69): marked, never hidden. */
+            /** @description Whether they no longer hold access to the organization (UX-69): marked, never hidden. False for a change made through an advisor firm, whose person holds no membership of the client. */
             removed: boolean;
+            /** @description The advisor firms the change was made through, by the names recorded with it, sorted; empty for every other change and for a change recorded before firms were. */
+            through: string[];
         };
         FieldChangeDto: {
             /** @description The field’s name; null where the change is the subject itself — a disclosure field’s answer, which the panel is titled with. */
@@ -5726,6 +7189,13 @@ export interface components {
             /** @description The latest run: what it stored for each scope — the computed figure an override supersedes — or null. */
             latestRun: components["schemas"]["CalcLatestRunDto"] | null;
         };
+        ReportFactorSetDto: {
+            /**
+             * @description The set’s label, as S-09 names it — the latest calculator run’s, else the set in force for the period’s start; null where neither is readable.
+             * @example 2026.1
+             */
+            label: string | null;
+        };
         OverrideFigureRequestDto: {
             /**
              * @description Tonnes of CO₂e in place of the computed figure, as a decimal string.
@@ -5820,6 +7290,585 @@ export interface components {
         ExportLanguagesResponseDto: {
             languages: components["schemas"]["ExportLanguageDto"][];
         };
+        FirmPersonDto: {
+            /** @description The person’s name, or their address where they gave none. */
+            displayName: string;
+            /** Format: email */
+            email: string;
+        };
+        RosterEntityDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        ClientAccessEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The advisor firm.
+             */
+            firmOrganizationId: string;
+            /**
+             * Format: uuid
+             * @description The client organization.
+             */
+            clientOrganizationId: string;
+            /** @description The client’s name as copied when the firm asked and again at each grant. */
+            clientName: string | null;
+            /**
+             * @description Waiting, granted or declined — a grant past its last day is no longer listed.
+             * @enum {string}
+             */
+            state: "pending" | "active" | "declined";
+            /** @description The client’s reporting entities the grant covers. */
+            entityScope: string[];
+            /** @description The grant’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the client declined, where it said. */
+            declineReason: string | null;
+            /** @description When the firm asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+            /** @description The firm’s name as its record reads now. */
+            firmName: string;
+            /** @description Who at the firm asked — null where that account no longer exists. */
+            requester: components["schemas"]["FirmPersonDto"] | null;
+            /** @description The people able to enter the organization today — the firm’s administrators and the staff whose client scope names it — A to Z. Empty unless the access is granted. */
+            enterers: components["schemas"]["FirmPersonDto"][];
+            /** @description The entities the grant covers, by name. Empty unless granted. */
+            entities: components["schemas"]["RosterEntityDto"][];
+        };
+        AccessCodeResponseDto: {
+            /**
+             * @description The code, in three groups of four. Shown this once: it is stored only as a hash.
+             * @example K7MD-2QXP-9F3A
+             */
+            code: string;
+            /** @description When the code stops working — epoch milliseconds. */
+            expiresAt: number;
+        };
+        AdvisorRelationshipResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The advisor firm.
+             */
+            firmOrganizationId: string;
+            /**
+             * Format: uuid
+             * @description The client organization.
+             */
+            clientOrganizationId: string;
+            /** @description The client’s name as copied when the firm asked and again at each grant. */
+            clientName: string | null;
+            /** @enum {string} */
+            state: "pending" | "active" | "revoked" | "expired" | "declined" | "ended";
+            /** @description The client’s reporting entities the grant covers. */
+            entityScope: string[];
+            /** @description The grant’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the client declined, where it said. */
+            declineReason: string | null;
+            /** @description When the firm asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+        };
+        GrantAdvisorAccessRequestDto: {
+            /** @description The organization’s reporting entities the firm may work in. Empty grants access to none. */
+            entityIds: string[];
+            /** @description The last day the firm may work in the organization, included; null for no end. Not before today. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+        };
+        DeclineAdvisorRequestRequestDto: {
+            reason?: string | null;
+        };
+        RequestAdvisorAccessRequestDto: {
+            /**
+             * Format: email
+             * @description The account address of an administrator of the organization the firm asks to work for. Required unless a code is given, and refused beside one.
+             */
+            email?: string;
+            /**
+             * @description The access code the organization generated — twelve characters, in any case, grouped or not. Single-use; refused beside an address.
+             * @example K7MD-2QXP-9F3A
+             */
+            code?: string;
+        };
+        StaffScopeResponseDto: {
+            /** Format: uuid */
+            accountId: string;
+            clientOrganizationIds: string[];
+        };
+        StaffScopeRequestDto: {
+            clientOrganizationIds: string[];
+        };
+        RosterEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The advisor firm.
+             */
+            firmOrganizationId: string;
+            /**
+             * Format: uuid
+             * @description The client organization.
+             */
+            clientOrganizationId: string;
+            /** @description The client’s name as copied when the firm asked and again at each grant. */
+            clientName: string | null;
+            /**
+             * @description The state as read today: an active grant past its last day reads expired.
+             * @enum {string}
+             */
+            state: "pending" | "active" | "revoked" | "expired" | "declined" | "ended";
+            /** @description The client’s reporting entities the grant covers. */
+            entityScope: string[];
+            /** @description The grant’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the client declined, where it said. */
+            declineReason: string | null;
+            /** @description When the firm asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+            /** @description The entities the grant opens, by name — for an active entry alone; null for every other state, and for an active one whose names could not be read. */
+            entities: components["schemas"]["RosterEntityDto"][] | null;
+            /** @description How many entities the grant covered — what a closed entry says of it. */
+            entityCount: number;
+            /** @description The client’s plan, as a label key — for an active entry alone; null otherwise and where none is held. */
+            plan: string | null;
+        };
+        ClientQuotaDto: {
+            /** @description How many clients the plan admits at once, waiting and granted together. Absent where it sets no ceiling. */
+            allowance?: number;
+            /** @description The firm’s waiting and granted relationships now. */
+            used: number;
+        };
+        RosterResponseDto: {
+            /** @description Every relationship, by client name, newest first within one. */
+            entries: components["schemas"]["RosterEntryDto"][];
+            quota: components["schemas"]["ClientQuotaDto"];
+        };
+        BoardRowDto: {
+            /** Format: uuid */
+            entityId: string;
+            entityName: string;
+            /** Format: uuid */
+            periodId: string;
+            fiscalYear: number;
+            periodStart: components["schemas"]["LegalDateDto"];
+            periodEnd: components["schemas"]["LegalDateDto"];
+            /** @description The period’s due date; null where none is set. */
+            dueDate: components["schemas"]["LegalDateDto"] | null;
+            /** @description Whole days to the due date in its own zone — 0 on the day, negative once overdue; null with no due date. */
+            daysRemaining: number | null;
+            /** @description Resolved and reasoned fields over all fields of the last validation, rounded down to a whole percent; null where the period has no report or it was never validated. */
+            completionPercent: number | null;
+            /**
+             * @description The last validation’s state.
+             * @enum {string}
+             */
+            validation: "not_started" | "in_progress" | "complete";
+        };
+        BoardClientDto: {
+            /** Format: uuid */
+            relationshipId: string;
+            /** Format: uuid */
+            clientOrganizationId: string;
+            /** @description The client’s name as the relationship copies it. */
+            clientName: string | null;
+            /**
+             * @description Whether the client’s rows were read; unavailable names the client and nothing else.
+             * @enum {string}
+             */
+            outcome: "read" | "unavailable";
+            /** @description Its open periods — empty for a grant covering no entity, and for an unavailable read. */
+            rows: components["schemas"]["BoardRowDto"][];
+        };
+        MonitorRelationshipResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The client organization; null while the request waits for the company to register.
+             */
+            clientOrganizationId: string | null;
+            /** @description The client’s name — as the monitor typed it while the request waits, the organization’s own once bound. */
+            clientName: string;
+            /** @description The address invited to register, while the request waits; null otherwise. */
+            invitedEmail: string | null;
+            /** @enum {string} */
+            state: "pending" | "active" | "revoked" | "expired" | "declined" | "ended";
+            /** @description The grant’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description When the monitor asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+        };
+        MonitorRequestResponseDto: {
+            /**
+             * @description requested — the request reached the company; invited — it waits, and the address was invited to register.
+             * @enum {string}
+             */
+            outcome: "requested" | "invited";
+        };
+        RequestMonitorAccessRequestDto: {
+            /** @description The company’s organization name as easyESG holds it. Case, marks and runs of space are ignored. */
+            name: string;
+            /**
+             * Format: email
+             * @description The address of one of the company’s administrators.
+             */
+            email: string;
+        };
+        OfficerLimitResponseDto: {
+            /** Format: uuid */
+            accountId: string;
+            /** @description The clients the officer follows; null for no limit, which is every client. */
+            clientOrganizationIds: string[] | null;
+        };
+        OfficerLimitRequestDto: {
+            /** @description Exactly the clients the officer follows; an empty list is none, and null lifts the limit — every client. */
+            clientOrganizationIds: string[] | null;
+        };
+        FigureTotalDto: {
+            unit: string | null;
+            /** @description A decimal, as a string — never a float, these are summed. Null for a column that does not add up. */
+            value: string | null;
+            /** @description How many rows hold the figure in this unit. */
+            rows: number;
+            /** @description How many of those rows are drafts. */
+            draftRows: number;
+            /** @description How much of the sum comes from drafts; null beside no sum. */
+            fromDrafts: string | null;
+        };
+        AmountDto: {
+            /**
+             * @description A decimal, as a string — never a float, these are summed.
+             * @example 12.75
+             */
+            value: string;
+            /**
+             * @description The unit or currency code, or null where the figure has none.
+             * @example tCO2e
+             */
+            unit: string | null;
+        };
+        RowFigureDto: {
+            /**
+             * @description A decimal, as a string — never a float, these are summed.
+             * @example 12.75
+             */
+            value: string;
+            /**
+             * @description The unit or currency code, or null where the figure has none.
+             * @example tCO2e
+             */
+            unit: string | null;
+            /** @description What the client reported, where it was converted; otherwise null. */
+            reported: components["schemas"]["AmountDto"] | null;
+        };
+        ReportRequestResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The relationship the request was asked under.
+             */
+            relationshipId: string;
+            /**
+             * Format: uuid
+             * @description The company asked.
+             */
+            clientOrganizationId: string;
+            /** @description The company’s name as the relationship holds it. */
+            clientName: string;
+            fiscalYear: number;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+            /** @description The day the report is due, in Chișinău. */
+            dueDate: components["schemas"]["LegalDateDto"];
+            /** @description When it was asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the company named a report in answer — epoch milliseconds; null while it awaits an answer. */
+            namedAt: number | null;
+        };
+        ProgressEntryDto: {
+            request: components["schemas"]["ReportRequestResponseDto"];
+            /**
+             * @description Exactly one place on the board.
+             * @enum {string}
+             */
+            state: "awaiting_answer" | "not_started" | "in_progress" | "filed" | "overdue";
+            /** @description The whole percent complete; null where nothing is shared or never validated. */
+            completionPercent: number | null;
+            /**
+             * @description Whether the percent is read from a draft or a filed report; null beside no percent.
+             * @enum {string|null}
+             */
+            figuresFrom: "draft" | "filed" | null;
+            /** @description The day the report was marked filed, or null. */
+            filedOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description When the company was last reminded about this request — epoch milliseconds — or null where it never was. */
+            remindedAt: number | null;
+            /** @description Whether a reminder may be sent now: the request is overdue and was not reminded in the last 24 hours. */
+            remindable: boolean;
+        };
+        ProgressCountsDto: {
+            awaiting_answer: number;
+            not_started: number;
+            in_progress: number;
+            filed: number;
+            overdue: number;
+        };
+        ProgressBoardResponseDto: {
+            entries: components["schemas"]["ProgressEntryDto"][];
+            counts: components["schemas"]["ProgressCountsDto"];
+        };
+        FigureColumnDto: {
+            /** @description The column as `columns` spells it: the element, or the element and its member joined by `~`. */
+            key: string;
+            /** @description The figure’s name in the reader’s language. */
+            label: string;
+            /** @description The member’s name, or null for the figure as a whole. */
+            memberLabel: string | null;
+            /** @description Whether the column’s figures add up across clients; a percentage, an average or a ratio does not. */
+            additive: boolean;
+        };
+        FigureRowDto: {
+            /** Format: uuid */
+            requestId: string;
+            /** Format: uuid */
+            relationshipId: string;
+            /** Format: uuid */
+            clientOrganizationId: string;
+            clientName: string;
+            fiscalYear: number;
+            /**
+             * @description Whether the figures come from a draft or a filed report.
+             * @enum {string}
+             */
+            figuresFrom: "draft" | "filed";
+            /** @description Per column, in the order of `columns`: the figure, or null where the report holds none. */
+            figures: (components["schemas"]["RowFigureDto"] | null)[];
+        };
+        CombinedFiguresResponseDto: {
+            /** @description The years a report is shared for, newest first. */
+            years: number[];
+            /** @description The year shown; null where nothing is shared. */
+            year: number | null;
+            /** @description The columns shown, in order. */
+            columns: components["schemas"]["FigureColumnDto"][];
+            /** @description Every column the reader may show, in the standard’s order. */
+            offered: components["schemas"]["FigureColumnDto"][];
+            /** @description The rows, by client name. */
+            rows: components["schemas"]["FigureRowDto"][];
+            /** @description Per column, in the order of `columns`: one total per unit, the unit most rows hold first. */
+            totals: components["schemas"]["FigureTotalDto"][][];
+        };
+        AskForReportRequestDto: {
+            /**
+             * @description The fiscal year asked for.
+             * @example 2026
+             */
+            fiscalYear: number;
+            /**
+             * @description Basic, or Basic with the Comprehensive Module.
+             * @enum {string}
+             */
+            scope: "basic" | "basic_and_comprehensive";
+            /**
+             * @description The day the report is due, in Chișinău (ISO 8601 calendar date). Not before today there.
+             * @example 2027-04-30
+             */
+            dueDate: string;
+            /** @description The monitor’s relationships with the companies asked — one request is recorded for each. */
+            relationshipIds: string[];
+        };
+        ReportTermsRequestDto: {
+            /**
+             * @description The fiscal year asked for.
+             * @example 2026
+             */
+            fiscalYear: number;
+            /**
+             * @description Basic, or Basic with the Comprehensive Module.
+             * @enum {string}
+             */
+            scope: "basic" | "basic_and_comprehensive";
+            /**
+             * @description The day the report is due, in Chișinău (ISO 8601 calendar date). Not before today there.
+             * @example 2027-04-30
+             */
+            dueDate: string;
+        };
+        RemindLateClientsRequestDto: {
+            /** @description The overdue requests whose companies are reminded — all of them, or none where one cannot be. */
+            requestIds: string[];
+            /** @description A note every company reminded reads with the reminder; empty or absent for none. */
+            note?: string | null;
+        };
+        MonitorPersonDto: {
+            /** @description The person’s name, or their address where they gave none. */
+            displayName: string;
+            /** Format: email */
+            email: string;
+        };
+        ClientReportDto: {
+            /** Format: uuid */
+            reportId: string;
+            /** @description The company the report is of. */
+            entityName: string;
+            fiscalYear: number;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+        };
+        ClientReportRequestDto: {
+            /** Format: uuid */
+            id: string;
+            fiscalYear: number;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+            /** @description The day the report is due, in Chișinău. */
+            dueDate: components["schemas"]["LegalDateDto"];
+            /** @description When the organization asked — epoch milliseconds. */
+            requestedAt: number;
+            /**
+             * Format: uuid
+             * @description The report named in answer; null for none.
+             */
+            namedReportId: string | null;
+            /** @description When it was named — epoch milliseconds; null for none. */
+            namedAt: number | null;
+            /** @description The report named in answer; null while none is. */
+            namedReport: components["schemas"]["ClientReportDto"] | null;
+            /** @description The company’s reports that answer the request — of its year, at its scope or wider — latest first. */
+            answering: components["schemas"]["ClientReportDto"][];
+        };
+        MonitoringAccessEntryDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The monitoring organization.
+             */
+            monitorOrganizationId: string;
+            /**
+             * @description Waiting, granted or declined — access past its last day is no longer listed.
+             * @enum {string}
+             */
+            state: "pending" | "active" | "declined";
+            /** @description The access’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the organization declined, where it said. */
+            declineReason: string | null;
+            /** @description When the monitoring organization asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+            /** @description The monitoring organization’s name as its record reads now. */
+            monitorName: string;
+            /** @description Who at the monitoring organization asked — null where that account no longer exists. */
+            requester: components["schemas"]["MonitorPersonDto"] | null;
+            /** @description The people able to open the organization’s report today — the monitoring organization’s administrators and each officer it has not limited to other clients — A to Z. Empty unless access is granted. */
+            openers: components["schemas"]["MonitorPersonDto"][];
+            /** @description The organization’s open report requests, soonest due first. Empty unless access is granted. */
+            requests: components["schemas"]["ClientReportRequestDto"][];
+        };
+        OpenedReportDto: {
+            /** @description The reporting entity the report is for. */
+            entityName: string;
+            /** @example 2026 */
+            fiscalYear: number;
+        };
+        ReportOpeningDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description When the report was opened — epoch milliseconds. */
+            openedAt: number;
+            /** Format: uuid */
+            monitorOrganizationId: string;
+            /** @description The monitoring organization’s name as it read when the report was opened. */
+            monitorName: string;
+            /** @description The officer who opened it — null where that account no longer exists. */
+            officer: components["schemas"]["MonitorPersonDto"] | null;
+            /** Format: uuid */
+            reportId: string;
+            /** @description The report — null where it has since been deleted. */
+            report: components["schemas"]["OpenedReportDto"] | null;
+        };
+        MonitoringAccessResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description The monitoring organization.
+             */
+            monitorOrganizationId: string;
+            /** @enum {string} */
+            state: "pending" | "active" | "revoked" | "expired" | "declined" | "ended";
+            /** @description The access’s last day, included; null for none. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+            /** @description Why the organization declined, where it said. */
+            declineReason: string | null;
+            /** @description When the monitoring organization asked — epoch milliseconds. */
+            requestedAt: number;
+            /** @description When the state last moved — epoch milliseconds. */
+            stateChangedAt: number;
+        };
+        GrantMonitoringAccessRequestDto: {
+            /** @description The last day the organization may follow the report, included; null for no end. Not before today. */
+            expiresOn: components["schemas"]["LegalDateDto"] | null;
+        };
+        DeclineMonitoringRequestRequestDto: {
+            reason?: string | null;
+        };
+        ReportRequestNamingDto: {
+            /** Format: uuid */
+            id: string;
+            fiscalYear: number;
+            /** @enum {string} */
+            scope: "basic" | "basic_and_comprehensive";
+            /** @description The day the report is due, in Chișinău. */
+            dueDate: components["schemas"]["LegalDateDto"];
+            /** @description When the organization asked — epoch milliseconds. */
+            requestedAt: number;
+            /**
+             * Format: uuid
+             * @description The report named in answer; null for none.
+             */
+            namedReportId: string | null;
+            /** @description When it was named — epoch milliseconds; null for none. */
+            namedAt: number | null;
+        };
+        NameReportRequestDto: {
+            /**
+             * Format: uuid
+             * @description One of the company’s reports, of the year asked and the scope asked or wider.
+             */
+            reportId: string;
+        };
+        ReportWatcherDto: {
+            /** @description The monitoring organization’s name as its record reads now. */
+            name: string;
+        };
+        SupportAccessReportResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @description The entity the request named, as it was when sent; null where the reader cannot see the request. */
+            entityName: string | null;
+            /**
+             * @description The fiscal year the request named.
+             * @example 2026
+             */
+            fiscalYear: number | null;
+        };
         SupportAccessDecisionResponseDto: {
             /** @enum {string} */
             kind: "grant" | "decline" | "end";
@@ -5844,25 +7893,37 @@ export interface components {
             purpose: "reports" | "report_modules" | "report_module";
             /** @description The report read, or the report and module as `<report id>/<module>`. Null for the list. */
             subject: string | null;
+            /**
+             * Format: email
+             * @description The Platform Administrator who read (task 238); null for an operator account since removed.
+             */
+            operatorEmail: string | null;
             /** @description Unix epoch milliseconds. */
             occurredAt: number;
         };
         SupportAccessLogEntryResponseDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description operator_request — a Platform Administrator asked and the organization answered: 60 minutes, every report; support_request — an Organization Administrator gave it with a request to support: 24 hours, one report (task 238).
+             * @enum {string}
+             */
+            origin: "operator_request" | "support_request";
             /** Format: uuid */
             organizationId: string;
             /**
              * Format: email
-             * @description The Platform Administrator who asked — the address the organization is shown. Null for an operator account since removed.
+             * @description The Platform Administrator who asked — the address the organization is shown — or, for a grant given with a request, the Organization Administrator who gave it. Null for an account since removed.
              */
             requesterEmail: string | null;
             /** @example SR-000042 */
             ticketReference: string;
-            /** @description Why access is asked for, as the operator wrote it for the organization. */
-            reason: string;
+            /** @description Why access is asked for, as the operator wrote it for the organization; null for a grant given with a request. */
+            reason: string | null;
+            /** @description The one report a grant given with a request opens; null for an operator’s, which opens every report. */
+            report: components["schemas"]["SupportAccessReportResponseDto"] | null;
             /**
-             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its 60 minutes; declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its 60 minutes ran out.
+             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its time (60 minutes, or 24 hours for a grant given with a request); declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its time ran out.
              * @enum {string}
              */
             state: "awaiting" | "active" | "declined" | "lapsed" | "ended" | "expired";
@@ -5872,11 +7933,11 @@ export interface components {
             lapsesAt: number;
             /** @description Unix epoch milliseconds when the organization granted it; null for a request never granted. */
             grantedAt: number | null;
-            /** @description Unix epoch milliseconds when the grant’s 60 minutes run out; null for a request never granted. */
+            /** @description Unix epoch milliseconds when the grant runs out — 60 minutes, or 24 hours for one given with a request; null for a request never granted. */
             expiresAt: number | null;
             /**
              * Format: uuid
-             * @description The Platform Administrator who asked.
+             * @description The Platform Administrator who asked, or the Organization Administrator who gave a grant with a request.
              */
             requesterId: string;
             /** @example Lactate Nord SA */
@@ -5918,19 +7979,26 @@ export interface components {
         SupportAccessRequestResponseDto: {
             /** Format: uuid */
             id: string;
+            /**
+             * @description operator_request — a Platform Administrator asked and the organization answered: 60 minutes, every report; support_request — an Organization Administrator gave it with a request to support: 24 hours, one report (task 238).
+             * @enum {string}
+             */
+            origin: "operator_request" | "support_request";
             /** Format: uuid */
             organizationId: string;
             /**
              * Format: email
-             * @description The Platform Administrator who asked — the address the organization is shown. Null for an operator account since removed.
+             * @description The Platform Administrator who asked — the address the organization is shown — or, for a grant given with a request, the Organization Administrator who gave it. Null for an account since removed.
              */
             requesterEmail: string | null;
             /** @example SR-000042 */
             ticketReference: string;
-            /** @description Why access is asked for, as the operator wrote it for the organization. */
-            reason: string;
+            /** @description Why access is asked for, as the operator wrote it for the organization; null for a grant given with a request. */
+            reason: string | null;
+            /** @description The one report a grant given with a request opens; null for an operator’s, which opens every report. */
+            report: components["schemas"]["SupportAccessReportResponseDto"] | null;
             /**
-             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its 60 minutes; declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its 60 minutes ran out.
+             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its time (60 minutes, or 24 hours for a grant given with a request); declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its time ran out.
              * @enum {string}
              */
             state: "awaiting" | "active" | "declined" | "lapsed" | "ended" | "expired";
@@ -5940,14 +8008,55 @@ export interface components {
             lapsesAt: number;
             /** @description Unix epoch milliseconds when the organization granted it; null for a request never granted. */
             grantedAt: number | null;
-            /** @description Unix epoch milliseconds when the grant’s 60 minutes run out; null for a request never granted. */
+            /** @description Unix epoch milliseconds when the grant runs out — 60 minutes, or 24 hours for one given with a request; null for a request never granted. */
             expiresAt: number | null;
         };
         OrganizationSupportAccessResponseDto: {
             /** @description Requests waiting for an answer, newest first — for an Organization Administrator, who answers them; empty for any other member. */
             awaiting: components["schemas"]["SupportAccessRequestResponseDto"][];
-            /** @description Access running now, which every member is shown; null when none is. */
-            active: components["schemas"]["SupportAccessRequestResponseDto"] | null;
+            /** @description Every grant running now, which every member is shown, newest first — an operator’s, and since task 238 those given with a request to support. Empty when none is. */
+            active: components["schemas"]["SupportAccessRequestResponseDto"][];
+        };
+        OrganizationSupportAccessEntryResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description operator_request — a Platform Administrator asked and the organization answered: 60 minutes, every report; support_request — an Organization Administrator gave it with a request to support: 24 hours, one report (task 238).
+             * @enum {string}
+             */
+            origin: "operator_request" | "support_request";
+            /** Format: uuid */
+            organizationId: string;
+            /**
+             * Format: email
+             * @description The Platform Administrator who asked — the address the organization is shown — or, for a grant given with a request, the Organization Administrator who gave it. Null for an account since removed.
+             */
+            requesterEmail: string | null;
+            /** @example SR-000042 */
+            ticketReference: string;
+            /** @description Why access is asked for, as the operator wrote it for the organization; null for a grant given with a request. */
+            reason: string | null;
+            /** @description The one report a grant given with a request opens; null for an operator’s, which opens every report. */
+            report: components["schemas"]["SupportAccessReportResponseDto"] | null;
+            /**
+             * @description awaiting — nobody has answered, for up to 24 hours; active — granted and within its time (60 minutes, or 24 hours for a grant given with a request); declined; lapsed — nobody answered in time; ended — granted, then ended early; expired — its time ran out.
+             * @enum {string}
+             */
+            state: "awaiting" | "active" | "declined" | "lapsed" | "ended" | "expired";
+            /** @description Unix epoch milliseconds when the request was raised. */
+            requestedAt: number;
+            /** @description Unix epoch milliseconds when an unanswered request stops waiting — 24 hours after it was raised. */
+            lapsesAt: number;
+            /** @description Unix epoch milliseconds when the organization granted it; null for a request never granted. */
+            grantedAt: number | null;
+            /** @description Unix epoch milliseconds when the grant runs out — 60 minutes, or 24 hours for one given with a request; null for a request never granted. */
+            expiresAt: number | null;
+            /** @description The organization’s answer, where one came before the request lapsed; a grant given with a request is its own. */
+            decision: components["schemas"]["SupportAccessDecisionResponseDto"] | null;
+            /** @description The end that came while the grant was running, from either realm. */
+            ended: components["schemas"]["SupportAccessDecisionResponseDto"] | null;
+            /** @description Every read made under the grant, oldest first: the operator, what was opened and when. */
+            accesses: components["schemas"]["SupportAccessAccessResponseDto"][];
         };
         AdminChallengeResponseDto: {
             /**
@@ -5997,7 +8106,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish" | "support_requests.manage" | "data_subject_requests.manage")[];
         };
         AdminFactorRequestDto: {
             /**
@@ -6016,7 +8125,7 @@ export interface components {
             /** @description The console roles the operator holds (task 67.13), read as they stand on this request. Empty for a Billing Operator, whose authority is the realm’s. */
             consoleRoles: ("account_administration" | "support" | "operations" | "content_author" | "content_publisher")[];
             /** @description What those roles hold together — the console shows only what an operator may open. Presentation only: every route judges its own permission. */
-            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage")[];
+            permissions: ("organizations.read" | "organizations.member_phone.disclose" | "organizations.member_lockout.release" | "support_access.read" | "support_access.request" | "accounts.read" | "accounts.manage" | "accounts.roles.assign" | "audit_log.read" | "identity_providers.manage" | "notification_categories.manage" | "legal_controller.manage" | "content.edit" | "content.publish" | "taxonomy.manage" | "taxonomy.migration_runs.manage" | "rules.manage" | "metrics.read" | "platform_status.publish" | "support_requests.manage" | "data_subject_requests.manage")[];
             /** @description Unspent recovery codes left after the one this sign-in used. Zero is a real answer: the operator should issue a new set before they need one. */
             recoveryCodesRemaining: number;
         };
@@ -6223,7 +8332,7 @@ export interface components {
              * @description What happened.
              * @enum {string}
              */
-            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published";
+            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
             /**
              * Format: uuid
              * @description The operator who acted. Null for the provisioning command, and for a sign-in attempt against an address that matches no account.
@@ -6253,7 +8362,7 @@ export interface components {
              * @description The notification category, where the target is a category’s configuration version (task 67.10).
              * @enum {string|null}
              */
-            targetCategory: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | null;
+            targetCategory: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship" | null;
             /**
              * @description The help-centre or plan item, where the target is one of its versions (task 67.5).
              * @example help_article/locking-a-period
@@ -6261,6 +8370,100 @@ export interface components {
             targetContent: string | null;
             /** @description Why the operator acted, as they wrote it, for an action that asks for a reason — a locked member’s release (task 67.12). Null for every other action. */
             reason: string | null;
+        };
+        MetricsPeriodResponseDto: {
+            /**
+             * @description The first day, `YYYY-MM-DD`, in Chișinău.
+             * @example 2026-09-02
+             */
+            from: string;
+            /**
+             * @description The last day, included.
+             * @example 2026-11-30
+             */
+            to: string;
+        };
+        SegmentOptionResponseDto: {
+            /**
+             * @description What the filter is narrowed by — the query parameter’s value.
+             * @example srl
+             */
+            key: string;
+            /** @description Its name in the reader’s language. */
+            label: string;
+        };
+        SegmentOptionsResponseDto: {
+            /** @description The plans the period’s organizations are on — `none` alone while billing answers none. */
+            plans: components["schemas"]["SegmentOptionResponseDto"][];
+            /** @description The interface languages the period’s events were made in. */
+            locales: components["schemas"]["SegmentOptionResponseDto"][];
+            /** @description The legal forms the period’s events record. */
+            legalForms: components["schemas"]["SegmentOptionResponseDto"][];
+        };
+        MetricFigureResponseDto: {
+            /** @description How many organizations the figure rests on. */
+            contributing: number;
+            /** @description Below its metric’s threshold, or its metric has none set: not to be presented as reliable. */
+            lowConfidence: boolean;
+            /** @description The figure; `null` where nothing in the period gives it one. */
+            value: number | null;
+        };
+        ExportsByFormatResponseDto: {
+            /** @description How many organizations the figure rests on. */
+            contributing: number;
+            /** @description Below its metric’s threshold, or its metric has none set: not to be presented as reliable. */
+            lowConfidence: boolean;
+            /** @description Successful PDF exports in the period. */
+            pdf: number;
+            /** @description Successful Excel exports in the period. */
+            xlsx: number;
+        };
+        FunnelRowResponseDto: {
+            /** @description How many organizations the figure rests on. */
+            contributing: number;
+            /** @description Below its metric’s threshold, or its metric has none set: not to be presented as reliable. */
+            lowConfidence: boolean;
+            /**
+             * @description A Basic module, `B1` … `B11`, or `review` — ready to file, then the first export.
+             * @example B3
+             */
+            step: string;
+            /** @description Reports whose first answer in the module — or, for review, first readiness — fell in the period. */
+            reached: number;
+            /** @description Of those, the reports completed by the period’s end. */
+            completed: number;
+            /** @description Of those, the reports not completed: reached less completed. */
+            stalled: number;
+            /** @description Median from reached to completed, in milliseconds; `null` where none completed. */
+            medianMs: number | null;
+            /** @description Support requests naming the module in the period; `null` for review. */
+            supportTickets: number | null;
+        };
+        RuleFiringResponseDto: {
+            /** @description How many organizations the figure rests on. */
+            contributing: number;
+            /** @description Below its metric’s threshold, or its metric has none set: not to be presented as reliable. */
+            lowConfidence: boolean;
+            /** @description The rule, named by the field it sits on and the kind of check, in the reader’s language. */
+            name: string;
+            /** @description Its findings in checks a person asked for in the period. */
+            firings: number;
+        };
+        AdoptionMetricsResponseDto: {
+            period: components["schemas"]["MetricsPeriodResponseDto"];
+            /** @description What each filter may be narrowed to, from the period’s events. */
+            options: components["schemas"]["SegmentOptionsResponseDto"];
+            /** @description Organizations whose report had its first successful export in the period. */
+            completingOrganizations: components["schemas"]["MetricFigureResponseDto"];
+            exportsByFormat: components["schemas"]["ExportsByFormatResponseDto"];
+            /** @description From a report’s first value saved to its first successful export, averaged, in milliseconds. */
+            averageCompletionMs: components["schemas"]["MetricFigureResponseDto"];
+            /** @description Excel exports as a share of all successful exports, 0 … 1. */
+            exportUsageRate: components["schemas"]["MetricFigureResponseDto"];
+            /** @description B1 … B11 in the standard’s order, then review. */
+            funnel: components["schemas"]["FunnelRowResponseDto"][];
+            /** @description The rules raised most in the period, most first. */
+            ruleFirings: components["schemas"]["RuleFiringResponseDto"][];
         };
         AdminCredentialsResponseDto: {
             /**
@@ -6448,7 +8651,7 @@ export interface components {
              * @description A key for the console to act on, never text to show.
              * @enum {string}
              */
-            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+            categoryKey: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             /** @description Code declares it mandatory: its classification is fixed and it travels by email. */
             mandatory: boolean;
             /** @description A notice sent to an address with a token in its link: it never travels in-app. */
@@ -6568,6 +8771,62 @@ export interface components {
             /** @description The revision this change was made against — the one the reading answered. A newer one in force refuses the change (problem type legal-controller-changed). */
             revision: number;
         };
+        PlatformStatusMessagesDto: {
+            /** @description The message in Romanian. */
+            ro?: string;
+            /** @description The message in English. */
+            en?: string;
+            /** @description The message in Russian. */
+            ru?: string;
+        };
+        PlatformMaintenanceDto: {
+            /** @description Unix epoch milliseconds when the maintenance starts. */
+            startsAt: number;
+            /** @description Unix epoch milliseconds when it ends — after it starts. */
+            endsAt: number;
+        };
+        PlatformStatusRecordResponseDto: {
+            /**
+             * @description The state in force; null where no readable status is, which a publication replaces.
+             * @enum {string|null}
+             */
+            state: "operational" | "degraded" | "outage" | null;
+            /** @description The message per language written; empty for none. */
+            messages: components["schemas"]["PlatformStatusMessagesDto"];
+            /** @description The window published, or null for none. */
+            maintenance: components["schemas"]["PlatformMaintenanceDto"] | null;
+            /** @description The configuration revision in force, sent back with a change. 0 before anything was published. */
+            revision: number;
+            /**
+             * Format: email
+             * @description The operator who published the status in force. Null for the platform’s starting status.
+             */
+            changedByEmail: string | null;
+            /** @description Unix epoch milliseconds when it was published. */
+            changedAt: number | null;
+        };
+        PlatformStatusPublicationResponseDto: {
+            /**
+             * Format: uuid
+             * @description The configuration version now in force.
+             */
+            id: string;
+            /** @description Its revision — what the next change is made against. */
+            revision: number;
+        };
+        PublishPlatformStatusRequestDto: {
+            /**
+             * @description What the platform is doing.
+             * @enum {string}
+             */
+            state: "operational" | "degraded" | "outage";
+            /** @description The message readers see beneath the state, per language; an empty object for none. */
+            messages: components["schemas"]["PlatformStatusMessagesDto"];
+            /** @description Planned maintenance, or null for none. */
+            maintenance: components["schemas"]["PlatformMaintenanceDto"] | null;
+            /** @description The revision this change was made against — the one the reading answered. A newer one in force refuses the change (problem type platform-status-changed). */
+            revision: number;
+        };
         ContentVersionInForceResponseDto: {
             revision: number;
             /** @description The item as the help centre or the plans read it. */
@@ -6653,7 +8912,7 @@ export interface components {
             registration: components["schemas"]["LocaleRegistrationResponseDto"];
         };
         SaveContentDraftRequestDto: {
-            /** @description The whole item, every locale it carries. */
+            /** @description The whole item, every locale it carries. The request carrying it is at most 100 KiB of JSON; a larger one is refused as too large (problem type payload-too-large) and nothing in it is saved. */
             payload: {
                 [key: string]: unknown;
             };
@@ -6724,6 +8983,314 @@ export interface components {
             codes: ("ro" | "en" | "ru")[];
             /** @description The revision in force when the operator read it. */
             expectedRevision: number;
+        };
+        FrequentSearchDto: {
+            /** @description The words, folded — marks stripped, lower-cased, spaces made one. */
+            words: string;
+            /** @description How many times the words were searched in the window. */
+            searches: number;
+            /** @description How many articles the latest of those searches kept. */
+            latestMatched: number;
+            /** @description Unix epoch milliseconds of the latest of those searches. */
+            lastSearchedAt: number;
+        };
+        UnansweredSearchDto: {
+            /** @description The words, folded — marks stripped, lower-cased, spaces made one. */
+            words: string;
+            /** @description How many times in the window the words were searched and kept nothing, or sent as not answered. */
+            times: number;
+            /** @description How many of those a reader sent from *Nothing here answered it?*. */
+            reports: number;
+            /** @description Unix epoch milliseconds of the latest of them. */
+            lastSearchedAt: number;
+        };
+        HelpSearchChipDto: {
+            /**
+             * Format: uuid
+             * @description The chip’s id, which removing it names.
+             */
+            id: string;
+            /**
+             * @description The help language whose readers see it.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /** @description The recorded words it was chosen from, folded. */
+            words: string;
+            /** @description What the chip reads, as the operator wrote it, and what it searches for. */
+            label: string;
+            /** @description Unix epoch milliseconds when it was chosen. */
+            chosenAt: number;
+        };
+        HelpSearchConsoleResponseDto: {
+            /**
+             * @description The help language read.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /**
+             * Format: date
+             * @description The window’s first day, in Chișinău — the 29th before today.
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description The window’s last day, in Chișinău — today.
+             */
+            to: string;
+            /** @description Searches grouped by their words, most first, at most 50. */
+            frequent: components["schemas"]["FrequentSearchDto"][];
+            /** @description Searches that kept nothing, and what readers sent as not answered, grouped by words, most first, at most 50. */
+            unanswered: components["schemas"]["UnansweredSearchDto"][];
+            /** @description The chips S-32 shows in this language, in the order chosen. */
+            chips: components["schemas"]["HelpSearchChipDto"][];
+        };
+        ChooseHelpSearchChipRequestDto: {
+            /**
+             * @description The help language whose readers will see it.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /** @description The recorded words it is chosen from, as A-23 lists them — searched in that language in the last 30 days. */
+            words: string;
+            /** @description What the chip reads, and what pressing it searches for. */
+            label: string;
+        };
+        ConsoleSupportRequestDto: {
+            /**
+             * @description The reference the request was sent under, which a reply quotes.
+             * @example SR-000042
+             */
+            reference: string;
+            /** @description The question’s first line, cut at 80 characters with an ellipsis. */
+            title: string;
+            /**
+             * @description Where it stands: open (with support), answered or closed — set by support.
+             * @enum {string}
+             */
+            status: "open" | "answered" | "closed";
+            /** @description Unix epoch milliseconds when support last changed its status, or when it was sent where support has not. */
+            changedAt: number;
+            /**
+             * Format: uuid
+             * @description The request’s id, which a mark names.
+             */
+            id: string;
+            /**
+             * @description What the sender said it is about.
+             * @enum {string}
+             */
+            topic: "reporting" | "findings" | "exports" | "access" | "billing" | "other";
+            /** @description The sender’s name as the request carried it. */
+            senderName: string;
+            /** @description The organization it was sent for, as then named; null for a visitor. */
+            organizationName: string | null;
+            /** @description Unix epoch milliseconds when it was sent. */
+            sentAt: number;
+            /** @description Whether an account sent it. Where none did, whoever wrote only typed the address, so a request about the account’s data is confirmed by writing to it first. */
+            sentSignedIn: boolean;
+        };
+        MarkSupportRequestDto: {
+            /**
+             * @description The status to set — any but the one it has.
+             * @enum {string}
+             */
+            status: "open" | "answered" | "closed";
+        };
+        CorrectedDataSubjectRequestDto: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * @description The ticket that record names.
+             * @example SR-000196
+             */
+            reference: string;
+            /** @description Unix epoch milliseconds when that record was written. */
+            recordedAt: number;
+        };
+        DataSubjectRequestDto: {
+            /**
+             * Format: uuid
+             * @description The record’s id, which a correction names.
+             */
+            id: string;
+            /**
+             * @description The ticket the request came in.
+             * @example SR-000196
+             */
+            reference: string;
+            /**
+             * @description What was asked for.
+             * @enum {string}
+             */
+            kind: "access" | "rectification" | "erasure" | "portability";
+            /** @description The day the ticket was sent, copied from it. */
+            receivedOn: components["schemas"]["LegalDateDto"];
+            /** @description The last day to carry it out in time: the thirtieth after it arrived. */
+            dueOn: components["schemas"]["LegalDateDto"];
+            /** @description The day it was carried out. */
+            fulfilledOn: components["schemas"]["LegalDateDto"];
+            /** @description Whether it was carried out after `dueOn`. */
+            late: boolean;
+            /** @description The categories disclosed, rectified, erased or exported, as the kind says. */
+            categories: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /** @description The categories an erasure kept; empty for any other kind. */
+            retained: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /** @description Unix epoch milliseconds when the record was written. */
+            recordedAt: number;
+            /** @description The record this one corrects; null for none, and for one no longer kept. */
+            corrects: components["schemas"]["CorrectedDataSubjectRequestDto"] | null;
+            /** @description Unix epoch milliseconds when a later record corrected this one; null while it stands. */
+            replacedAt: number | null;
+        };
+        RecordDataSubjectRequestDto: {
+            /**
+             * @description The ticket the request came in. Letters in either case.
+             * @example SR-000196
+             */
+            reference: string;
+            /**
+             * @description What was asked for.
+             * @enum {string}
+             */
+            kind: "access" | "rectification" | "erasure" | "portability";
+            /**
+             * @description The day it was carried out, in Chișinău (ISO 8601 calendar date): not after today there, nor before the ticket was sent.
+             * @example 2026-12-14
+             */
+            fulfilledOn: string;
+            /** @description The categories disclosed, rectified, erased or exported — at least one, except on an erasure. */
+            categories: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /** @description The categories an erasure kept — at least one, since its own ticket is always kept — and empty for any other kind. */
+            retained: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /**
+             * Format: uuid
+             * @description The record this one corrects; null to record a request for the first time.
+             */
+            corrects: string | null;
+        };
+        RequesterErasurePreviewDto: {
+            /**
+             * @description The ticket whose sender is meant.
+             * @example SR-000197
+             */
+            reference: string;
+            /** @description Whether the ticket was sent signed in. Where it was not, whoever wrote only typed the address, and the request is confirmed by writing to it before anything is erased. */
+            sentSignedIn: boolean;
+            /** @description Whether an account sent the ticket, or is registered at its address. Without one, only what names the address goes. */
+            hasAccount: boolean;
+            /** @description The categories erased; empty where nothing is held to erase. */
+            erases: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /** @description The categories kept to the end of their periods that still name the person — the ticket itself always. */
+            keeps: ("profile" | "memberships" | "sessions" | "preferences" | "notifications" | "consents" | "support_requests" | "report_content" | "calculator_inputs" | "exports" | "change_history" | "access_records" | "system_audit" | "fiscal_records")[];
+            /** @description The organizations, by name, whose only administrator the person is while others are members. While there is one, the erasure is refused. */
+            heldBackBy: string[];
+            /** @description The organizations, by name, whose only member the person is, which stay with nobody in them. */
+            leavesEmpty: string[];
+            /** @description Whether an erasure is already on record for this ticket, which refuses another. */
+            recorded: boolean;
+        };
+        EraseRequesterDto: {
+            /**
+             * @description The ticket the request came in. Letters in either case.
+             * @example SR-000196
+             */
+            reference: string;
+        };
+        MemberExportProfileDto: {
+            /** Format: email */
+            email: string;
+            givenName: string | null;
+            familyName: string | null;
+            jobTitle: string | null;
+            phone: string | null;
+            /** @enum {string} */
+            interfaceLanguage: "ro" | "en" | "ru";
+            /** @enum {string} */
+            messageLanguage: "ro" | "en" | "ru";
+            /** @enum {string} */
+            exportLanguage: "ro" | "en" | "ru";
+            /**
+             * Format: date-time
+             * @description When the account was registered, UTC.
+             */
+            registeredAt: string;
+            /**
+             * Format: date-time
+             * @description When the address was confirmed, UTC.
+             */
+            emailConfirmedAt: string | null;
+        };
+        MemberExportMembershipDto: {
+            /** @description The organization, by name. */
+            organization: string;
+            /** @description The role held, worded in the file’s language. */
+            role: string;
+            /**
+             * Format: date-time
+             * @description When the membership began, UTC.
+             */
+            from: string;
+            /**
+             * Format: date-time
+             * @description When it ended, UTC; null while it stands.
+             */
+            until: string | null;
+        };
+        MemberExportChangeDto: {
+            /**
+             * Format: date-time
+             * @description When the change was made, UTC.
+             */
+            at: string;
+            /** @description The organization it was made in, by name; null where it is no longer on the platform. */
+            organization: string | null;
+            /** @description The kind of thing changed, worded in the file’s language. Never which one, nor what was typed. */
+            record: string;
+            /** @description Whether it was added, changed or removed, worded in the file’s language. */
+            action: string;
+        };
+        MemberExportFileDto: {
+            /**
+             * Format: date-time
+             * @description When the file was made, UTC.
+             */
+            generatedAt: string;
+            /**
+             * @description The language its worded values are in: the one the person’s mail is written in.
+             * @enum {string}
+             */
+            language: "ro" | "en" | "ru";
+            profile: components["schemas"]["MemberExportProfileDto"];
+            /** @description Every membership held, ended ones included, oldest first. */
+            memberships: components["schemas"]["MemberExportMembershipDto"][];
+            /** @description Every change attributed to the person, oldest first. */
+            changes: components["schemas"]["MemberExportChangeDto"][];
+        };
+        MemberExportDto: {
+            /**
+             * Format: uuid
+             * @description The request’s record: the one this export wrote, or the one an earlier export did.
+             */
+            id: string;
+            /**
+             * @description The ticket whose sender’s data this is.
+             * @example SR-000198
+             */
+            reference: string;
+            /**
+             * @description What to name the file; it names no person.
+             * @example easyesg-SR-000198.json
+             */
+            fileName: string;
+            file: components["schemas"]["MemberExportFileDto"];
+        };
+        ExportMemberDataDto: {
+            /**
+             * @description The ticket the request came in. Letters in either case.
+             * @example SR-000196
+             */
+            reference: string;
         };
         RegisteredVersionResponseDto: {
             /** @example 2026-05-01 */
@@ -7011,6 +9578,12 @@ export interface components {
             title: string;
             summary: string;
         };
+        HelpArticleVotesResponseDto: {
+            /** @description How many said it answered their question this calendar month in Chișinău; `null` until the month has 20 votes. */
+            yes: number | null;
+            /** @description How many voted this calendar month in Chișinău, yes and no; `null` until there are 20. */
+            votes: number | null;
+        };
         HelpArticleSummaryResponseDto: {
             /**
              * @description The article’s key — its address under `/content/help/articles`.
@@ -7031,22 +9604,47 @@ export interface components {
             summary: string;
             /** @description The module the article belongs to, as the reader is told it. */
             module: string;
+            /**
+             * @description The standard’s modules it is about, as their codes — B1 … B11, C1 … C9; none for a general article.
+             * @example [
+             *       "B3"
+             *     ]
+             */
+            modules: string[];
+            /** @description Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one. */
+            readingMinutes: number;
+            /** @description When the revision served was published, in epoch milliseconds; `null` where the store kept no time. */
+            publishedAt: number | null;
+            /** @description Its votes this calendar month in Chișinău, as S-33 shows them — both counts `null` until the month has 20 (task 236). */
+            votes: components["schemas"]["HelpArticleVotesResponseDto"];
+        };
+        HelpArticleFieldDto: {
+            /** @description The element’s key in the article’s taxonomy version — an address, never shown. */
+            key: string;
+            /** @description The field’s label, in the language the article’s text is in. */
+            label: string;
         };
         HelpArticleSectionDto: {
             heading: string;
-            /** @description A small Markdown subset — paragraphs, lists, emphasis and links. Never HTML: render it with raw HTML off. */
+            /** @description A small Markdown subset — paragraphs, lists, emphasis, links, a table in pipe form, a quotation (`> `) and a warning (a quotation whose first line is `[!WARNING]`). Never HTML: render it with raw HTML off. */
             body: string;
             /** @description Whether the section is disclosed for the reader to open rather than shown (UX-17). */
             disclosed: boolean;
+            /** @description A disclosed section’s one line, drawn on its row beneath the heading; `null` for a section shown. */
+            summary: string | null;
         };
         HelpArticleLinkDto: {
             key: string;
             /**
-             * @description The language its title is in.
+             * @description The language its title and module are in.
              * @enum {string}
              */
             locale: "ro" | "en" | "ru";
             title: string;
+            /** @description The module it belongs to, as the reader is told it. */
+            module: string;
+            /** @description Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one. */
+            readingMinutes: number;
         };
         HelpArticleResponseDto: {
             /** @example what-vsme-asks */
@@ -7062,10 +9660,59 @@ export interface components {
             summary: string;
             /** @description The module the article belongs to, as the reader is told it. */
             module: string;
+            /**
+             * @description The standard’s modules it is about, as their codes — B1 … B11, C1 … C9 — in its order; none for a general article.
+             * @example [
+             *       "B3"
+             *     ]
+             */
+            modules: string[];
+            /**
+             * @description The taxonomy version it was written for, or `null`.
+             * @example 2026-05-01
+             */
+            taxonomyVersion: string | null;
+            /** @description That version’s fields it is about, in its order. */
+            fields: components["schemas"]["HelpArticleFieldDto"][];
+            /** @description Its reading time in whole minutes: its words at 200 a minute, rounded up, at least one. */
+            readingMinutes: number;
+            /** @description When the revision served was published, in epoch milliseconds; `null` where the store kept no time. */
+            publishedAt: number | null;
             /** @description In order; at least one. */
             sections: components["schemas"]["HelpArticleSectionDto"][];
             /** @description The articles it names to read next, in order — each in force; one that is not is left out. */
             related: components["schemas"]["HelpArticleLinkDto"][];
+        };
+        VoteHelpArticleDto: {
+            /**
+             * @description Whether the article answered the reader’s question.
+             * @enum {string}
+             */
+            answer: "yes" | "no";
+        };
+        RecordHelpSearchDto: {
+            /** @description What the reader searched for, as typed. */
+            words: string;
+            /**
+             * @description The language the help was read in when the reader searched.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /** @description How many articles the search kept. */
+            matched: number;
+        };
+        ReportUnansweredSearchDto: {
+            /** @description What the reader was looking for, in their own words. */
+            words: string;
+            /**
+             * @description The language the help was read in.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+        };
+        ChosenHelpSearchResponseDto: {
+            /** @description What the chip reads, and what pressing it searches for. */
+            label: string;
         };
         PlanCopyResponseDto: {
             /**
@@ -7085,6 +9732,41 @@ export interface components {
             /** @description A word set beside the name, or null. */
             badge: string | null;
         };
+        HelpDownloadResponseDto: {
+            /**
+             * @description The download’s key, which its file’s address names.
+             * @example data-checklist
+             */
+            key: string;
+            /**
+             * @description The language its title and its file are in — the one asked for, since every download has each.
+             * @enum {string}
+             */
+            locale: "ro" | "en" | "ru";
+            /** @example Data collection checklist */
+            title: string;
+            /** @enum {string} */
+            format: "pdf" | "xlsx";
+            /**
+             * @description A PDF’s pages; null for a spreadsheet.
+             * @example 2
+             */
+            pages: number | null;
+            /**
+             * @description The file’s size, in bytes.
+             * @example 48211
+             */
+            bytes: number;
+        };
+        SavedHelpArticleDto: {
+            /**
+             * @description The article’s key, as the library lists it.
+             * @example electricity-and-fuel
+             */
+            key: string;
+            /** @description Unix epoch milliseconds, UTC — when it was saved. */
+            savedAt: number;
+        };
         SupportChannelResponseDto: {
             /**
              * Format: email
@@ -7092,6 +9774,42 @@ export interface components {
              * @example ajutor@easyesg.md
              */
             address: string;
+            /**
+             * @description The weekdays support works, as ISO weekdays — Monday 1 to Sunday 7 — ascending.
+             * @example [
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5
+             *     ]
+             */
+            workingDays: number[];
+            /**
+             * @description When support opens on a working day, as a 24-hour wall-clock time in Chișinău.
+             * @example 09:00
+             */
+            opensAt: string;
+            /**
+             * @description When support closes on a working day, as a 24-hour wall-clock time in Chișinău.
+             * @example 18:00
+             */
+            closesAt: string;
+            /**
+             * @description How many working hours a reply takes at most — hours support is open, on its working days.
+             * @example 9
+             */
+            replyWithinHours: number;
+            /**
+             * @description When a request sent at this read can expect its reply, as epoch milliseconds: the working hours counted from now in Chișinău, holidays skipped, rounded up to the hour.
+             * @example 1784552400000
+             */
+            replyExpectedBy: number;
+            /**
+             * @description The median time to a first answer over the requests first answered in the last 30 days, in support’s working minutes — counted on the hours, days and holidays above — rounded to the minute; null while fewer than five were answered.
+             * @example 260
+             */
+            medianReplyWorkingMinutes: number | null;
         };
         SupportRequestReceiptDto: {
             /**
@@ -7120,6 +9838,71 @@ export interface components {
              * @description Where a visitor wants the reply — required with no session; ignored with one.
              */
             email?: string;
+            /**
+             * @description The module of the standard the question is about, `B1` … `C9` — a signed-in member’s, and optional; ignored with no session.
+             * @example B3
+             */
+            module?: string;
+            /**
+             * Format: uuid
+             * @description The report a signed-in member’s question is about (task 236) — optional; it must be one the active organization holds. Ignored with no session.
+             */
+            reportId?: string;
+            /** @description Let support read the named report, read-only, for 24 hours from sending (task 238) — an Organization Administrator’s alone, and only with `reportId`. As a multipart part, `true` or `false`. Ignored with no session. */
+            grantSupportAccess?: boolean;
+            /**
+             * @description The browser the request was written in, as its name, major version and operating system (task 236) — a summary the web makes of the User-Agent, which itself is kept nowhere.
+             * @example Chrome 141 · Windows
+             */
+            browser?: string;
+            /** @description A member’s files, sent as multipart — up to five, 20 MB together: PDF, PNG, JPEG, WebP, XLSX, XLS, ODS or CSV, judged by their contents. Refused from a visitor. */
+            attachments?: string[];
+        };
+        SupportRequestStandingDto: {
+            /**
+             * @description The reference the request was sent under, which a reply quotes.
+             * @example SR-000042
+             */
+            reference: string;
+            /** @description The question’s first line, cut at 80 characters with an ellipsis. */
+            title: string;
+            /**
+             * @description Where it stands: open (with support), answered or closed — set by support.
+             * @enum {string}
+             */
+            status: "open" | "answered" | "closed";
+            /** @description Unix epoch milliseconds when support last changed its status, or when it was sent where support has not. */
+            changedAt: number;
+        };
+        AccountSupportRequestsResponseDto: {
+            /** @description How many requests the account has on record. */
+            total: number;
+            /** @description The latest, newest sent first, at most 50. */
+            requests: components["schemas"]["SupportRequestStandingDto"][];
+        };
+        MaintenanceWindowDto: {
+            /** @description Unix epoch milliseconds when the maintenance starts. */
+            startsAt: number;
+            /** @description Unix epoch milliseconds when the maintenance ends — after it starts. */
+            endsAt: number;
+        };
+        PlatformStatusResponseDto: {
+            /**
+             * @description What the platform is doing, as an operator stated it.
+             * @enum {string}
+             */
+            state: "operational" | "degraded" | "outage";
+            /** @description The operator’s message in the language asked, or in Romanian where none was written in it; null for none. */
+            message: string | null;
+            /**
+             * @description The language `message` is in — Romanian where the one asked was not written; null with no message.
+             * @enum {string|null}
+             */
+            messageLocale: "ro" | "en" | "ru" | null;
+            /** @description Planned maintenance, until its end passes; null for none. */
+            maintenance: components["schemas"]["MaintenanceWindowDto"] | null;
+            /** @description Unix epoch milliseconds when the status in force was published. */
+            publishedAt: number;
         };
         SocketTicketResponseDto: {
             /** @description Single-use and opaque; carries no personal data. Present it as the `ticket` query parameter of the socket upgrade within thirty seconds. */
@@ -7889,14 +10672,14 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The rotated session. */
+            /** @description Two shapes, discriminated by `kind`. `signed_in` is the rotated session, its successor pair replacing the one presented. `renewed_elsewhere` means another request renewed the session with the same token a moment ago: it carries an access token for this request and no refresh token, so keep what the other renewal answered and nothing from this one. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
-                        object?: components["schemas"]["SessionResponseDto"];
+                        object?: components["schemas"]["SessionResponseDto"] | components["schemas"]["RenewedElsewhereResponseDto"];
                     };
                 };
             };
@@ -8341,14 +11124,19 @@ export interface operations {
     };
     MembersController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Rows per page, 25 unless given, at most 100. `-1` (all rows) is refused on this route. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The organization’s members. */
+            /** @description One page of the organization’s members; `total` counts them all. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8510,7 +11298,16 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description The signed-in account is not an active member of that organization — it never was, its access was removed, or no organization has that id; one answer for all three (problem type not-found). The session keeps the organization it had. */
+            /** @description The organization is a client the account reaches through an advisor firm, and entry is refused — the relationship is pending, declined, revoked, expired or ended, or the firm has not given this person the client (problem type advisor-access-refused, its standing member saying which, and its organizationName member naming the client where a relationship copies a name). Or it is a client the account reaches through a monitoring organization, and entry is refused — the relationship is pending, declined, revoked, expired or ended, the client is outside this officer’s assignment, or the client names no report to the monitor (problem type monitoring-access-refused, with the same two members). The session keeps the organization it had. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The signed-in account is not an active member of that organization and no firm or monitoring organization it belongs to has a relationship with it — it never was, its access was removed, or no organization has that id; one answer for all three (problem type not-found). The session keeps the organization it had. */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -8523,14 +11320,19 @@ export interface operations {
     };
     InvitationsController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Rows per page, 25 unless given, at most 100. `-1` (all rows) is refused on this route. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description The outstanding invitations. */
+            /** @description One page of the outstanding invitations; `total` counts them all. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8585,7 +11387,16 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description The address already belongs to a member of this organization (problem type already-member), or an invitation to it is already outstanding (problem type invitation-outstanding) — resend or revoke that one instead. Two problem types rather than one, because the two have different resolutions and a client should not have to read the wording to tell them apart. Or every seat is taken (problem type entitlement-quota-exceeded, with limit and used members): active members and pending invitations together, lapsed invitations included, have reached the organization’s ceiling — withdraw an invitation or remove someone’s access first. An address already outstanding is still reported as outstanding, even at the ceiling. */
+            /** @description The organization’s plan holds no seats to invite into (problem type entitlement-not-granted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The address already belongs to a member of this organization (problem type already-member), or an invitation to it is already outstanding (problem type invitation-outstanding) — resend or revoke that one instead. Two problem types rather than one, because the two have different resolutions and a client should not have to read the wording to tell them apart. Or every seat the organization’s plan allows is taken (problem type entitlement-quota-exceeded, with limit and used members): active members and pending invitations together, lapsed invitations included, have reached the plan’s ceiling — withdraw an invitation or remove someone’s access first. An address already outstanding is still reported as outstanding, even at the ceiling. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8596,15 +11407,6 @@ export interface operations {
             };
             /** @description Too much invitation mail to this address from this organization in the window (task 141). The budget is per (organization, address) rather than per caller, because what it rations is mail to one mailbox — so another organization inviting the same person is unaffected, and so is this organization inviting somebody else. **It is shared with the resend route**: issuing and resending to one address draw on one allowance, so a revoke-and-reinvite cycle buys no fresh budget. Only delivered mail spends it; a refusal costs nothing. */
             429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description The seat ceiling cannot be read right now (problem type seat-allowance-unavailable), so no invitation is sent until it can. Nothing was created; try again shortly. */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8740,7 +11542,7 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description The organization already has more people than its seat ceiling allows, so no one more can join (problem type entitlement-quota-exceeded). The invitation is not used up: the same link works once an administrator frees a seat. An ordinary invitation never meets this — it held its seat from the moment it was sent. */
+            /** @description The organization already has more people than its plan’s seat ceiling allows, so no one more can join (problem type entitlement-quota-exceeded). The invitation is not used up: the same link works once an administrator frees a seat. An ordinary invitation never meets this — it held its seat from the moment it was sent. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -8760,15 +11562,6 @@ export interface operations {
             };
             /** @description Too many acceptance attempts for this account in the window (problem type rate-limited, task 26.2). Try again later. */
             429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": unknown;
-                };
-            };
-            /** @description The seat ceiling cannot be read right now (problem type seat-allowance-unavailable), so nobody is added until it can. Nothing changed; try again shortly. */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8829,7 +11622,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The ceiling, or null where it cannot be read, and the seats held. */
+            /** @description The ceiling, absent where the plan sets none, and the seats held. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8875,7 +11668,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description The country registers no legal-form vocabulary, so the platform does not operate there yet (problem type country-not-supported). No edit to the request will change the answer — GET /organizations/legal-forms lists the countries this route accepts. */
+            /** @description The country registers no legal-form vocabulary, so the platform does not operate there yet (problem type country-not-supported). No edit to the request will change the answer — GET /organizations/legal-forms lists the countries this route accepts. Or a type the organization-type vocabulary does not register (problem type validation-failed). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -9022,6 +11815,24 @@ export interface operations {
             };
             /** @description An activity code the organization’s country does not register (problem type nace-code-unknown) — the classifier is CAEM Rev.2 for Moldova, 1:1 with NACE Rev.2 — a legal form it does not register (legal-form-unknown), a consolidated basis with nothing inside the boundary (consolidation-boundary-empty), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization’s plan does not include another entity (problem type entitlement-not-granted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization’s plan allows no more entities (problem type entitlement-quota-exceeded, with limit and used members). */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9186,7 +11997,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultListDto"] & {
-                        objects?: components["schemas"]["ReportingPeriodResponseDto"][];
+                        objects?: components["schemas"]["ListedReportingPeriodDto"][];
                     };
                 };
             };
@@ -9601,7 +12412,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultListDto"] & {
-                        objects?: components["schemas"]["ReportResponseDto"][];
+                        objects?: components["schemas"]["ListedReportDto"][];
                     };
                 };
             };
@@ -9631,6 +12442,15 @@ export interface operations {
                     };
                 };
             };
+            /** @description The organization’s plan does not include reports (problem type entitlement-not-granted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
             /** @description No such reporting period in the active organization. */
             404: {
                 headers: {
@@ -9638,7 +12458,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The period already has a report, its entity is archived, or the period is locked. */
+            /** @description The period already has a report, its entity is archived, or the period is locked. Or the organization’s plan allows no more (problem type entitlement-quota-exceeded, with limit and used members). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9903,6 +12723,40 @@ export interface operations {
             };
         };
     };
+    WizardController_fieldStandings: {
+        parameters: {
+            query: {
+                /** @description Comma-separated element keys, answered in the order given; at most 20, the rest ignored. */
+                elements: unknown;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The fields the report presents, in the order asked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["FieldStandingDto"][];
+                    };
+                };
+            };
+            /** @description No such report in the active organization. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     WizardController_step: {
         parameters: {
             query?: never;
@@ -10132,6 +12986,28 @@ export interface operations {
             };
         };
     };
+    LocalesController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The offered locales. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["OfferedLocalesResponseDto"];
+                    };
+                };
+            };
+        };
+    };
     NotificationCentreController_list: {
         parameters: {
             query?: {
@@ -10141,7 +13017,7 @@ export interface operations {
                 page?: number;
                 /** @description One ordering, `received,<asc|desc>`. Defaults to `received,desc` — newest first. */
                 order?: unknown;
-                /** @description Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request. A value outside these, or a field this route does not define, is ignored rather than refused. */
+                /** @description Compact facets, pipe-separated: `read,<unread|read>` and `category,<key>[,<key>…]` over identity.email_verification, identity.password_reset, identity.invitation, platform.admin_invitation, reporting.manual_reminder, reporting.report_update, reporting.outstanding_report, reporting.report_deadline, reporting.export_finished, platform.support_request, platform.support_request_copy, advisor.relationship, monitoring.client_invitation, monitoring.relationship. A value outside these, or a field this route does not define, is ignored rather than refused. */
                 filters?: unknown;
             };
             header?: never;
@@ -10775,6 +13651,37 @@ export interface operations {
             };
         };
     };
+    CalculatorController_factorSet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The set’s label, or null where none is readable. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportFactorSetDto"];
+                    };
+                };
+            };
+            /** @description No such report in the active organization. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CalculatorController_override: {
         parameters: {
             query?: never;
@@ -11016,6 +13923,15 @@ export interface operations {
                     };
                 };
             };
+            /** @description The organization’s plan does not include exports in this format (problem type entitlement-not-granted). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
             /** @description No such report in the active organization. */
             404: {
                 headers: {
@@ -11149,6 +14065,1700 @@ export interface operations {
             };
         };
     };
+    AdvisorAccessController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization’s advisor access. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ClientAccessEntryDto"][];
+                    };
+                };
+            };
+        };
+    };
+    AdvisorAccessController_generateCode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Generated. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AccessCodeResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is an advisor firm, which is nobody’s client (problem type organization-holds-no-reports). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Codes cannot be generated right now (problem type advisor-codes-unavailable). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorAccessController_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantAdvisorAccessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Granted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description An entity the organization does not hold, or a last day before today in its zone (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is the firm in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request is no longer pending (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorAccessController_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineAdvisorRequestRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Declined. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the firm in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request is no longer pending (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorAccessController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the firm in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The access is not active (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorAccessController_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantAdvisorAccessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Changed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description An entity the organization does not hold, or a last day before today in its zone (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is the firm in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The access is not active (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorClientsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The firm’s open clients. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["AdvisorRelationshipResponseDto"][];
+                    };
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorClientsController_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestAdvisorAccessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Accepted. Empty by design. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The address or the code is malformed, or both or neither came (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The firm already has a waiting or granted relationship with that organization (problem type conflict), or the plan’s client limit is reached (problem type entitlement-quota-exceeded, with limit and used). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The firm asked that organization too recently (problem type rate-limited). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Requests cannot be judged right now (problem type advisor-requests-unavailable). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorClientsController_end: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ended. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdvisorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the client in this relationship, not its firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The relationship has already closed (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorStaffController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The firm’s staff scopes. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["StaffScopeResponseDto"][];
+                    };
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorStaffController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The member’s clients — none until set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["StaffScopeResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No active member of the firm has that account (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorStaffController_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffScopeRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The member’s clients as now set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["StaffScopeResponseDto"];
+                    };
+                };
+            };
+            /** @description A client the firm has no waiting or granted relationship with (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No active member of the firm has that account (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The member is the firm’s administrator, whom no client list limits (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorWorkspaceController_roster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The roster. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RosterResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is not an advisor firm (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorWorkspaceController_board: {
+        parameters: {
+            query?: {
+                /** @description One client organization alone. */
+                client?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The board, a client at a time. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["BoardClientDto"][];
+                    };
+                };
+            };
+            /** @description The client is not an id (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /**
+             * @description The firm’s plan does not include it (problem type entitlement-not-granted).
+             *
+             *     The organization is not an advisor firm (problem type insufficient-role).
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdvisorWorkspaceController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The workbook, as an attachment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /**
+             * @description The firm’s plan does not include it (problem type entitlement-not-granted).
+             *
+             *     The organization is not an advisor firm (problem type insufficient-role).
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A client could not be read, so nothing was written. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorClientsController_roster: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The roster. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["MonitorRelationshipResponseDto"][];
+                    };
+                };
+            };
+            /** @description The organization is not a monitoring organization, or the member is not its administrator (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorClientsController_request: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestMonitorAccessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Requested, or waiting and invited. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MonitorRequestResponseDto"];
+                    };
+                };
+            };
+            /** @description The name or the address is malformed (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization, or the member is not its administrator (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The monitor already has a waiting or granted relationship with that company, or a request to that address waits (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The monitor asked that company too recently, or has sent the day’s invitations (problem type rate-limited). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Requests cannot be judged right now (problem type monitor-requests-unavailable). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorClientsController_end: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Ended. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MonitorRelationshipResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is not a monitoring organization, or the member is not its administrator (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No relationship of the monitor’s by that id (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The relationship has already closed (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorOfficersController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The monitor’s officer limits. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["OfficerLimitResponseDto"][];
+                    };
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorOfficersController_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                accountId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfficerLimitRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The officer’s limit as now set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["OfficerLimitResponseDto"];
+                    };
+                };
+            };
+            /** @description A client the monitor has no waiting or granted relationship with (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No active member has that account (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The member is the monitor’s administrator, whom no limit binds (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorPortfolioController_progress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The board. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ProgressBoardResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorPortfolioController_progressExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The workbook, as an attachment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorPortfolioController_figures: {
+        parameters: {
+            query?: {
+                /** @description The fiscal year shown; the newest year a report is shared for by default. */
+                year?: string;
+                /** @description The columns, comma-separated and in the order shown: an element, or an element and one of its members joined by `~`. Unknown ones are dropped; none means the seven defaults. */
+                columns?: string;
+                /** @description Only rows whose figures come from a draft, or a filed report. */
+                from?: "draft" | "filed";
+                /** @description Only clients whose name holds these words, matched as every search is. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The table. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["CombinedFiguresResponseDto"];
+                    };
+                };
+            };
+            /** @description A year that is not four digits, or an unknown filter (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorPortfolioController_figuresExport: {
+        parameters: {
+            query?: {
+                /** @description The fiscal year shown; the newest year a report is shared for by default. */
+                year?: string;
+                /** @description The columns, comma-separated and in the order shown: an element, or an element and one of its members joined by `~`. Unknown ones are dropped; none means the seven defaults. */
+                columns?: string;
+                /** @description Only rows whose figures come from a draft, or a filed report. */
+                from?: "draft" | "filed";
+                /** @description Only clients whose name holds these words, matched as every search is. */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The workbook, as an attachment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
+                };
+            };
+            /** @description A year that is not four digits, or an unknown filter (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorRequestsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The open requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ReportRequestResponseDto"][];
+                    };
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorRequestsController_ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskForReportRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The requests recorded, soonest due first. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ReportRequestResponseDto"][];
+                    };
+                };
+            };
+            /** @description A due date that is not a real day, or before today in Chișinău (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A company the organization follows under no such relationship, or one the officer is not assigned (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A company’s access is not active, or it already has an open request for that year (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorRequestsController_change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportTermsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The request as now set. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportRequestResponseDto"];
+                    };
+                };
+            };
+            /** @description A due date that is not a real day, or before today in Chișinău (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No open request of the organization’s has that id, or the officer is not assigned its company (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The company already has an open request for the new year (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorRequestsController_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Withdrawn. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportRequestResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No open request of the organization’s has that id, or the officer is not assigned its company (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitorRequestsController_remind: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemindLateClientsRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Each company was reminded. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A note past 500 characters, or a request id that is not one (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is not a monitoring organization (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No open request of the organization’s has that id, or the officer is not assigned its company (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A request selected is not overdue — its due date is ahead, or the report is filed (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A request selected was reminded in the last 24 hours (problem type rate-limited). */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organization’s monitoring access. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["MonitoringAccessEntryDto"][];
+                    };
+                };
+            };
+        };
+    };
+    MonitoringAccessController_openings: {
+        parameters: {
+            query?: {
+                /** @description Openings per page, 25 unless given. `-1` (every opening) is refused. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of openings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ReportOpeningDto"][];
+                    };
+                };
+            };
+        };
+    };
+    MonitoringAccessController_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GrantMonitoringAccessRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Granted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MonitoringAccessResponseDto"];
+                    };
+                };
+            };
+            /** @description A last day that is not a real day, or before today in its zone (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is the monitoring organization in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a monitoring relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request is no longer pending (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_decline: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineMonitoringRequestRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Declined. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MonitoringAccessResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the monitoring organization in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a monitoring relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request is no longer pending (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                relationshipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Revoked. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MonitoringAccessResponseDto"];
+                    };
+                };
+            };
+            /** @description The organization is the monitoring organization in this relationship, not its client (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The organization is no side of such a monitoring relationship (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The access is not active (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_name: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NameReportRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Named. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportRequestNamingDto"];
+                    };
+                };
+            };
+            /** @description No open request to the company has that id, or it holds no such report (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The report is of another year, or narrower than the scope asked (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    MonitoringAccessController_unname: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No report is named. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["ReportRequestNamingDto"];
+                    };
+                };
+            };
+            /** @description No open request to the company has that id (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ReportWatchersController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The organizations, by name. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ReportWatcherDto"][];
+                    };
+                };
+            };
+        };
+    };
     AdminSupportAccessController_list: {
         parameters: {
             query?: {
@@ -11274,6 +15884,46 @@ export interface operations {
             };
         };
     };
+    AdminSupportAccessController_grantsWithRequests: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The running grants given with a request. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["SupportAccessLogEntryResponseDto"][];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required), or its lifetimes ran out (problem type session-expired). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator’s role is not platform_administrator (problem type insufficient-role), or a write came from an origin other than the console’s. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     SupportAccessGrantController_end: {
         parameters: {
             query?: never;
@@ -11350,7 +16000,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ResultListDto"] & {
-                        objects?: components["schemas"]["ReportResponseDto"][];
+                        objects?: components["schemas"]["ListedReportDto"][];
                     };
                 };
             };
@@ -11510,6 +16160,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
                         object?: components["schemas"]["OrganizationSupportAccessResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    OrganizationSupportAccessController_history: {
+        parameters: {
+            query?: {
+                /** @description Rows per page, default 25. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page of the organization’s support access. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["OrganizationSupportAccessEntryResponseDto"][];
                     };
                 };
             };
@@ -12828,7 +17505,7 @@ export interface operations {
                 /** @description Unix epoch milliseconds; only events at or after it. */
                 from?: number;
                 /** @description Only this kind of event. */
-                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published";
+                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
                 /** @description Only what this operator account did (uuid). */
                 operator?: unknown;
             };
@@ -12859,6 +17536,124 @@ export interface operations {
                 };
             };
             /** @description The operator’s role is not platform_administrator (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdoptionMetricsController_read: {
+        parameters: {
+            query?: {
+                /** @description The first day, `YYYY-MM-DD`, in Chișinău. With `to`, or neither. */
+                from?: string;
+                /** @description The last day, included. With `from`, or neither. */
+                to?: string;
+                /** @description Only organizations on this plan — `none` while billing answers none. */
+                plan?: string;
+                /** @description Only events made in this interface language. */
+                locale?: "ro" | "en" | "ru";
+                /** @description Only events recording this legal form. */
+                legalForm?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A-06’s read. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AdoptionMetricsResponseDto"];
+                    };
+                };
+            };
+            /** @description A filter is malformed, one end of the period came without the other, or it starts after it ends (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold metrics.read (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdoptionMetricsController_export: {
+        parameters: {
+            query?: {
+                /** @description The first day, `YYYY-MM-DD`, in Chișinău. With `to`, or neither. */
+                from?: string;
+                /** @description The last day, included. With `from`, or neither. */
+                to?: string;
+                /** @description Only organizations on this plan — `none` while billing answers none. */
+                plan?: string;
+                /** @description Only events made in this interface language. */
+                locale?: "ro" | "en" | "ru";
+                /** @description Only events recording this legal form. */
+                legalForm?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The CSV, as an attachment. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description A filter is malformed, one end of the period came without the other, or it starts after it ends (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold metrics.read (problem type insufficient-role). */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -13416,7 +18211,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The category. */
-                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             };
             cookie?: never;
         };
@@ -13481,7 +18276,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The category. */
-                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             };
             cookie?: never;
         };
@@ -13555,7 +18350,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description The category. */
-                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request";
+                category: "identity.email_verification" | "identity.password_reset" | "identity.invitation" | "platform.admin_invitation" | "reporting.manual_reminder" | "reporting.report_update" | "reporting.outstanding_report" | "reporting.report_deadline" | "reporting.export_finished" | "platform.support_request" | "platform.support_request_copy" | "advisor.relationship" | "monitoring.client_invitation" | "monitoring.relationship";
             };
             cookie?: never;
         };
@@ -13715,6 +18510,108 @@ export interface operations {
                 };
             };
             /** @description A newer revision is in force (problem type legal-controller-changed), or the values are those in force (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminPlatformStatusController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The status in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["PlatformStatusRecordResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required), or its lifetimes ran out (problem type session-expired). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a platform_administrator or holds no role granting platform_status.publish (problem type insufficient-role), or the request came from an origin other than the console’s. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminPlatformStatusController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishPlatformStatusRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The configuration revision now in force. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["PlatformStatusPublicationResponseDto"];
+                    };
+                };
+            };
+            /** @description The state is not one reported, a message has no Romanian text or runs past 500 characters, or the window ends before it starts or has ended (problem type validation-failed, with the fault as `fault`). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required), or its lifetimes ran out (problem type session-expired). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a platform_administrator or holds no role granting platform_status.publish (problem type insufficient-role), or the request came from an origin other than the console’s. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A newer revision is in force (problem type platform-status-changed), or the status is the one in force (problem type conflict). */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -14162,6 +19059,602 @@ export interface operations {
             };
             /** @description A colleague changed the registration since it was read (problem type conflict). */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminHelpSearchesController_read: {
+        parameters: {
+            query: {
+                /** @description The help language to read. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A-23’s read. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["HelpSearchConsoleResponseDto"];
+                    };
+                };
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminHelpSearchesController_choose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChooseHelpSearchChipRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The chip, now shown. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["HelpSearchChipDto"];
+                    };
+                };
+            };
+            /** @description The words or the label are blank or longer than 200 characters, or the language is not one published in (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Nobody searched those words in that language in the last 30 days, the language shows five already, or a chip shows those words already (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminHelpSearchesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The chip. */
+                chipId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No chip has that id — removed already (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminSupportRequestsController_list: {
+        parameters: {
+            query?: {
+                /** @description Requests per page, 25 unless given, at most 200. `-1` is refused. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+                /** @description Only requests with this status. */
+                status?: "open" | "answered" | "closed";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page. `total` counts the requests the filter admitted and is what pages are counted from; `unfiltered` counts every request kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ConsoleSupportRequestDto"][];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminSupportRequestsController_mark: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The request. */
+                requestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkSupportRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Marked. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The status is not one of open, answered and closed (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No request kept has that id (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The request already has that status; nothing changed (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminDataSubjectRequestsController_list: {
+        parameters: {
+            query?: {
+                /** @description Records per page, 25 unless given, at most 200. `-1` is refused. */
+                onpage?: number;
+                /** @description 1-based. */
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One page, and `total`, every record kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["DataSubjectRequestDto"][];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminDataSubjectRequestsController_record: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordDataSubjectRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The record as written. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["DataSubjectRequestDto"];
+                    };
+                };
+            };
+            /** @description A field is missing or unknown; the day carried out is before the ticket was sent or after today in Chișinău; or the categories do not fit the kind — none acted on, one kept where nothing is erased, none kept on an erasure, or one in both lists (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No record kept has the id `corrects` names (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A record of this kind already stands for the ticket; the record to correct was already corrected; or the correction changes nothing (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The reference names no support request on record (problem type ticket-reference-unknown). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminDataSubjectRequestsController_previewErasure: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The ticket the request came in. */
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What an erasure would do now. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RequesterErasurePreviewDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No support request on record has this reference (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminDataSubjectRequestsController_erase: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EraseRequesterDto"];
+            };
+        };
+        responses: {
+            /** @description The record of the erasure, as written. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["DataSubjectRequestDto"];
+                    };
+                };
+            };
+            /** @description The reference is missing or is not a ticket’s (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The person is the only administrator of an organization with other members (problem type last-administrator), or an erasure is already on record for the ticket (problem type conflict). Nothing was erased. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The reference names no support request on record (problem type ticket-reference-unknown). */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminDataSubjectRequestsController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportMemberDataDto"];
+            };
+        };
+        responses: {
+            /** @description The file, and the record standing for the request. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MemberExportDto"];
+                    };
+                };
+            };
+            /** @description The reference is missing or is not a ticket’s (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No account sent the ticket and none is registered at its address, or the account is gone (problem type conflict). Nothing was recorded. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The reference names no support request on record (problem type ticket-reference-unknown). */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15127,6 +20620,241 @@ export interface operations {
             };
         };
     };
+    ContentController_countReading: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article’s key, as the library lists it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The reading will be counted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No article is in force under that key; nothing is counted (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ContentController_articleVotes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article’s key, as the library lists it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The month’s counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["HelpArticleVotesResponseDto"];
+                    };
+                };
+            };
+            /** @description No article is in force under that key (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ContentController_vote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article’s key, as the library lists it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoteHelpArticleDto"];
+            };
+        };
+        responses: {
+            /** @description The vote is counted; the month’s counts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["HelpArticleVotesResponseDto"];
+                    };
+                };
+            };
+            /** @description The answer is neither yes nor no (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No article is in force under that key; nothing is counted (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ContentController_mostRead: {
+        parameters: {
+            query: {
+                /** @description The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The articles, most read first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["HelpArticleSummaryResponseDto"][];
+                    };
+                };
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_recordSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordHelpSearchDto"];
+            };
+        };
+        responses: {
+            /** @description The search is recorded. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The words are blank or longer than 200 characters, the language is not one published in, or the count is not a whole number (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ContentController_reportUnanswered: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportUnansweredSearchDto"];
+            };
+        };
+        responses: {
+            /** @description It is recorded. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The words are blank or longer than 200 characters, or the language is not one published in (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    ContentController_chosenSearches: {
+        parameters: {
+            query: {
+                /** @description The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The chosen searches, in order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["ChosenHelpSearchResponseDto"][];
+                    };
+                };
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ContentController_planCopy: {
         parameters: {
             query: {
@@ -15152,6 +20880,149 @@ export interface operations {
             };
             /** @description No language, or one the platform does not publish in, was asked for. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_helpDownloads: {
+        parameters: {
+            query: {
+                /** @description The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every download in force, in order. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["HelpDownloadResponseDto"][];
+                    };
+                };
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ContentController_downloadFile: {
+        parameters: {
+            query: {
+                /** @description The language to read in. Content is authored in Romanian first; an item with no text in the language asked for is served in Romanian, and says so in its own `locale`. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path: {
+                /** @description The download’s key, as the list names it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No download is published under that key (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SavedHelpArticlesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The saved articles. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["SavedHelpArticleDto"][];
+                    };
+                };
+            };
+        };
+    };
+    SavedHelpArticlesController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article’s key, as the library lists it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The article is saved. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No article is in force under that key; nothing is saved (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    SavedHelpArticlesController_unsave: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The article’s key, as the library lists it. */
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The article is not saved. */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15200,6 +21071,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["SubmitSupportRequestDto"];
+                "multipart/form-data": components["schemas"]["SubmitSupportRequestDto"];
             };
         };
         responses: {
@@ -15214,8 +21086,26 @@ export interface operations {
                     };
                 };
             };
-            /** @description A field missing or over its length, or a visitor who gave no name or address (validation-failed). */
+            /** @description A field missing or over its length, a visitor who gave no name or address or attached a file, more than five files, or a file that is not a PDF, an image or a spreadsheet (validation-failed). */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A report the active organization does not hold (not-found); nothing was recorded. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Files past 20 MB together (payload-too-large); nothing was recorded. */
+            413: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15233,6 +21123,99 @@ export interface operations {
                 };
             };
             /** @description No support address is in force (support-channel-unavailable); nothing was recorded. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AccountSupportRequestsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The account’s requests. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AccountSupportRequestsResponseDto"];
+                    };
+                };
+            };
+        };
+    };
+    SupportAttachmentsController_file: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The signed token from the link in support’s mail. */
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The link was not issued by this platform, has expired, or names a file that was refused, not checked or is no longer kept (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    PlatformStatusController_read: {
+        parameters: {
+            query: {
+                /** @description The language to read the message in. One not written is served in Romanian, and says so. */
+                locale: "ro" | "en" | "ru";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The platform status in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["PlatformStatusResponseDto"];
+                    };
+                };
+            };
+            /** @description No language, or one the platform does not publish in, was asked for. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No readable platform status is in force (problem type platform-status-unavailable). */
             503: {
                 headers: {
                     [name: string]: unknown;

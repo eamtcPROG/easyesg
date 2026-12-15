@@ -4,7 +4,12 @@ import { BUTTON_VARIANT, Button, DataTable, useDismissible } from '@easyesg/ui';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
-import { TAXONOMY_QUERY_SCOPE, registerTaxonomyVersion } from '../../queries/taxonomy-console';
+import {
+  MAPPING_PROPOSAL_SCOPE,
+  registerTaxonomyVersion,
+  taxonomyConsoleQuery,
+  taxonomyExposureQuery,
+} from '../../queries/taxonomy-console';
 import { TaxonomyRegion } from '../shared/taxonomy-region';
 
 /**
@@ -25,7 +30,11 @@ export function VersionsRegion({ console }: { readonly console: TaxonomyConsole 
         setFailure(outcome);
         return;
       }
-      await queryClient.invalidateQueries({ queryKey: TAXONOMY_QUERY_SCOPE });
+      // Read behind the button where they are on screen: the exposure counts against the newest version, which this may
+      // now be, and an open pair that names it had no proposal until it was registered.
+      void queryClient.invalidateQueries({ queryKey: taxonomyExposureQuery().queryKey });
+      void queryClient.invalidateQueries({ queryKey: MAPPING_PROPOSAL_SCOPE });
+      await queryClient.invalidateQueries({ queryKey: taxonomyConsoleQuery().queryKey });
     },
   });
 

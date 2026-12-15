@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import type { LegalDate } from '@api/contracts/types/time';
 import {
   REPORT_STATUS,
+  type ReportScope,
   type ReportStatus,
 } from '@api/modules/core/disclosure/models/report.model';
 import { RECORD_ANSWERED_ELEMENTS } from '@api/modules/core/disclosure/models/b1-element.model';
@@ -52,6 +53,8 @@ interface PeriodRow {
   entity_status: EntityStatus;
   report_id: string | null;
   report_status: ReportStatus | null;
+  report_scope: ReportScope | null;
+  report_taxonomy_version: string | null;
   report_last_activity_at: Date | null;
   report_ready_to_file: boolean;
   report_filed: boolean;
@@ -95,6 +98,7 @@ const PERIOD_COLUMNS = `p.id, p.reporting_entity_id, p.fiscal_year,
         p.template_version, p.taxonomy_version, p.prior_period_id, p.entity_snapshot_id,
         p.locked_at, p.locked_by, p.locked_rule_set_revision, p.created_at, p.updated_at,
         e.name AS entity_name, e.status AS entity_status, r.id AS report_id, r.status AS report_status,
+        r.scope AS report_scope, r.taxonomy_version AS report_taxonomy_version,
         (r.id IS NOT NULL AND ${readyToFileOf('r')}) AS report_ready_to_file,
         (r.filed_on IS NOT NULL) AS report_filed,
         ${validationSummaryOf('r')} AS report_validation_summary,
@@ -138,13 +142,19 @@ const toPeriod = (row: PeriodRow): ReportingPeriod => ({
   updatedAt: row.updated_at,
   entityName: row.entity_name,
   entityStatus: row.entity_status,
-  // Both halves or neither — the LEFT JOIN answers two nulls together, and reading `id` alone would
+  // Every column or none — the LEFT JOIN answers its nulls together, and reading `id` alone would
   // make a half-joined report representable in the one place the model says it is not.
   report:
-    row.report_id !== null && row.report_status !== null && row.report_last_activity_at !== null
+    row.report_id !== null &&
+    row.report_status !== null &&
+    row.report_scope !== null &&
+    row.report_taxonomy_version !== null &&
+    row.report_last_activity_at !== null
       ? {
           id: row.report_id,
           status: row.report_status,
+          scope: row.report_scope,
+          taxonomyVersion: row.report_taxonomy_version,
           readyToFile: row.report_ready_to_file,
           filed: row.report_filed,
           validation: row.report_validation_summary,

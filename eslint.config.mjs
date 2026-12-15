@@ -582,7 +582,9 @@ export default tseslint.config(
   // Task 243. `e2e/support/test.ts`'s `test` fails a journey whose browser reported an error — a page that failed
   // to hydrate above all, which every journey passed through for S-09 from task 39 on. The fixture is automatic only
   // for a spec that imports that `test`, so a spec importing Playwright's own would run with nothing listening and
-  // nothing saying so. Helpers may still take `expect` and the types from Playwright; only `test` is refused.
+  // nothing saying so. Helpers may still take `expect` and the types from Playwright; only `test` is refused —
+  // under both of its names: Playwright's DEFAULT export is the same `test`, so `import test from '@playwright/test'`
+  // walked past a rule naming `test` alone (Stage 3's review). `tools/prove-eslint.mjs` holds a fixture for each.
   {
     files: ['e2e/**/*.ts'],
     ignores: ['e2e/support/test.ts'],
@@ -593,7 +595,7 @@ export default tseslint.config(
           paths: [
             {
               name: '@playwright/test',
-              importNames: ['test'],
+              importNames: ['test', 'default'],
               message:
                 "Import `test` from e2e/support/test.ts — Playwright's own runs the journey with nothing reading " +
                 'the browser console, so a page that fails to hydrate passes.',
@@ -803,9 +805,10 @@ export default tseslint.config(
    * Widen a block's `files` if these should apply here; do not re-assert that they already do.
    */
   // `apps/api/test/support/*.mjs` since task 44 for the same reason: PDF.js's reader, plain ES modules run in a child
-  // process because the api's suites load CommonJS, so no tsconfig of the api's holds it.
+  // process because the api's suites load CommonJS, so no tsconfig of the api's holds it. `apps/api/test/*.mjs` since
+  // task 268, for the same: the e2e suite's two-pass runner and its list, which start jest rather than run under it.
   {
-    files: ['tools/*.mjs', 'apps/api/test/support/*.mjs'],
+    files: ['tools/*.mjs', 'apps/api/test/*.mjs', 'apps/api/test/support/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
   },
 );

@@ -110,20 +110,35 @@ export const ProblemType = {
   /** FR-20/UC-55: the entity is archived, so its master data is read-only. Its reports and exports
    *  stay retrievable, which is why this is a state refusal (409) and not a 404. */
   EntityArchived: 'entity-archived',
+  /** FR-190 behaviour 4 / task 116.1: a reporting entity or period created against an organization whose type holds
+   *  no reports — the advisor type. A state refusal (409), as `entity-archived` is, with a slug of its own because its
+   *  way out — report from the client's organization, not the firm's — is one no generic slug names (182/147). */
+  OrganizationHoldsNoReports: 'organization-holds-no-reports',
+  /** The advisor request throttle cannot be read (task 116.7; §12.5.6's task-116 row (4)). */
+  AdvisorRequestsUnavailable: 'advisor-requests-unavailable',
+  /** The monitor's request throttle or invitation cap cannot be read (task 245.1; §12.5.6's task-245 row (3), (4)). */
+  MonitorRequestsUnavailable: 'monitor-requests-unavailable',
+  /** The access code's lifetime cannot be read, so no code can be given an end (task 119.5; §12.5.6's task-119 row (2)). */
+  AdvisorCodesUnavailable: 'advisor-codes-unavailable',
+  /** FR-199, FR-191, FR-197 / task 117.1: entry into a client refused — the relationship is not enterable, or the
+   *  person's staff scope does not name the client. 403 with a `standing` member, the shape `invitation-not-acceptable`
+   *  has, so a front end branches on the member and not on wording (182/147; §12.5.6's task-117 row). */
+  AdvisorAccessRefused: 'advisor-access-refused',
+  /** FR-225, FR-219 / task 248.1: entry into a client through a monitoring organization refused — the relationship is
+   *  not enterable, the officer's limit does not name the client, or the client names no report. 403 with a `standing`
+   *  member and the client's `organizationName`, `advisor-access-refused`'s shape (§12.5.6's task-248 row (c)). */
+  MonitoringAccessRefused: 'monitoring-access-refused',
   /** FR-19/UC-54: `consolidated` with nothing inside the boundary. Its own slug because S-13 must
    *  name the way out — list the subsidiaries, or report on an individual basis. */
   ConsolidationBoundaryEmpty: 'consolidation-boundary-empty',
-  EntitlementDenied: 'entitlement-denied',
-  /** UC-150 / FR-102: a quota block — the limit reached, carried as `limit` and `used` extension
-   *  members. **First raised by task 142's interim seat ceiling, not by the entitlement service**,
-   *  and deliberately: the slug is what a client branches on, so the ceiling speaks the vocabulary
-   *  task 54.2 will raise and the swap changes no client (`architecture.md` §12.5.6). */
+  /** Task 54.2: a switch entitlement the organization's plan does not hold — the capability, not an amount of it
+   *  (§12.5.6's task-54.2 row (4)). 403, its own slug because the way out differs from a ceiling's: there is nothing
+   *  to remove, only a plan to change. Replaced `entitlement-denied`, which was declared and never raised. */
+  EntitlementNotGranted: 'entitlement-not-granted',
+  /** UC-150 / FR-102: a ceiling reached — the limit and the consumption carried as `limit` and `used` extension
+   *  members. First raised by task 142's interim seat ceiling, which spoke this slug so that task 54.2's swap to the
+   *  entitlement service changed no client; raised since by every ceiling key (§12.5.6's task-54.2 row (4)). */
   EntitlementQuotaExceeded: 'entitlement-quota-exceeded',
-  /** Task 142: the seat ceiling could not be read — its artefact absent or malformed — so inviting
-   *  and accepting are refused rather than admitted past a ceiling nobody can see (fail closed,
-   *  §12.5.6). Its own slug because it is the one refusal here whose way out is to wait, not to act,
-   *  and it disappears when task 54.2 replaces the artefact. */
-  SeatAllowanceUnavailable: 'seat-allowance-unavailable',
   /** Task 41.1: no validation rule set can be read, so a run or a lock — which pins one — is refused rather than
    *  evaluated against nothing, which would read ready to file. A configuration fault the platform corrects. */
   ValidationRulesUnavailable: 'validation-rules-unavailable',
@@ -150,11 +165,17 @@ export const ProblemType = {
    *  Its own slug for `IdentityProviderChanged`'s reason: the console redraws what is in force. */
   LegalControllerChanged: 'legal-controller-changed',
   /** Task 75: no readable operator is in force, so the documents naming it are not served (§12.5.6's task-75 row
-   *  (7)). A configuration fault the platform corrects — its way out is to wait, as `seat-allowance-unavailable`'s is. */
+   *  (7)). A configuration fault the platform corrects — its way out is to wait. */
   LegalControllerUnavailable: 'legal-controller-unavailable',
   /** Task 77: no readable support address is in force, so a request to support is refused and nothing recorded
    *  (§12.5.6's task-77 row (5)) — a configuration fault the platform corrects, and the reader's way out is to wait. */
   SupportChannelUnavailable: 'support-channel-unavailable',
+  /** Task 233: no readable platform status is in force (§12.5.6's task-233 row (5)) — S-32 leaves its card out rather
+   *  than guess one, and the way out is the operator's: publish a status on A-24. */
+  PlatformStatusUnavailable: 'platform-status-unavailable',
+  /** Task 233: A-24 published the platform's status against a revision no longer in force — another operator saved
+   *  first. Its own slug for `IdentityProviderChanged`'s reason: the console redraws what is in force. */
+  PlatformStatusChanged: 'platform-status-changed',
   /** Task 77: A-07's ticket reference names no support request on record (§12.5.6's task-77 row (9), revisiting 182/7).
    *  Its own slug so A-07 can say it at the field, beside the reference typed. */
   TicketReferenceUnknown: 'ticket-reference-unknown',

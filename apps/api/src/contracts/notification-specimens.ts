@@ -1,8 +1,38 @@
+import { RELATIONSHIP_LAST_DAY, RELATIONSHIP_NOTICE, RELATIONSHIP_NOTICE_SIDE } from './advisor-relationship-notice';
+import { MONITORING_NOTE, MONITORING_NOTICE, MONITORING_NOTICE_SIDE, MONITORING_SCOPE_WORD } from './monitoring-notice';
 import type { NoticeParam } from './notice-params';
+import { REPORT_DEADLINE_SOURCE } from './report-notices';
 import { NOTIFICATION_CATEGORY, type NotificationCategoryKey } from './notification.port';
 
 /** The organization and entity every specimen names, so the console's examples read as one business. */
 const SPECIMEN_ENTITY = 'Brutăria Lina SRL';
+const SPECIMEN_TAXONOMY = '2026-05-01';
+
+/**
+ * One request's facts, every one present (task 236) — what support's mail and the sender's copy both print, read by both
+ * specimens, so the two render the same request.
+ */
+const SPECIMEN_SUPPORT_REQUEST = {
+  reference: 'SR-000042',
+  senderName: 'Ana Ceban',
+  senderEmail: 'ana@exemplu.md',
+  senderOrigin: 'organization',
+  organizationName: SPECIMEN_ENTITY,
+  topic: 'reporting',
+  replyLocale: 'ro',
+  question: 'Chiria include energia electrică, iar factura este pe numele proprietarului. Ce cifră introduc în B3?',
+  module: 'B3',
+  reportNamed: 'yes',
+  reportEntity: SPECIMEN_ENTITY,
+  reportYear: '2026',
+  taxonomyVersion: SPECIMEN_TAXONOMY,
+  factorSet: 'MD 2026 · revision 2',
+  role: 'editor',
+  interfaceLocale: 'ro',
+  browser: 'Chrome 141 · Windows',
+  // Task 238: the sender let support read the report for 24 hours.
+  supportAccess: 'granted',
+};
 
 /**
  * One set of example values per notification category — what A-17 renders each category's wording with, so an operator
@@ -48,7 +78,7 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
     intervalDays: 7,
     fields: {
       fieldList: {
-        taxonomyVersion: '2026-05-01',
+        taxonomyVersion: SPECIMEN_TAXONOMY,
         modules: [
           { module: 'B1', elementKeys: ['Turnover', 'NumberOfEmployees'] },
           { module: 'B3', elementKeys: ['TotalEnergyConsumption'] },
@@ -65,6 +95,8 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
     daysRemaining: 7,
     started: 'yes',
     outstanding: 4,
+    source: REPORT_DEADLINE_SOURCE.OWN,
+    monitorName: '',
   },
   // A finished PDF — the wording's commoner arm; the failed arm reads the same four values.
   [NOTIFICATION_CATEGORY.EXPORT_FINISHED]: {
@@ -77,14 +109,44 @@ export const NOTIFICATION_SPECIMEN: Readonly<Record<NotificationCategoryKey, Rea
   // A member writing for their organization — the wording's fullest arm; a visitor's leaves the organization out.
   [NOTIFICATION_CATEGORY.SUPPORT_REQUEST]: {
     link: 'https://console.easyesg.md/',
-    reference: 'SR-000042',
-    senderName: 'Ana Ceban',
-    senderEmail: 'ana@exemplu.md',
-    senderOrigin: 'organization',
-    organizationName: SPECIMEN_ENTITY,
-    topic: 'reporting',
-    replyLocale: 'ro',
-    question: 'Chiria include energia electrică, iar factura este pe numele proprietarului. Ce cifră introduc în B3?',
+    ...SPECIMEN_SUPPORT_REQUEST,
+  },
+  // The sender's copy of the same request, every fact present (task 236); it opens the help centre.
+  [NOTIFICATION_CATEGORY.SUPPORT_REQUEST_COPY]: {
+    link: specimenLink('help'),
+    ...SPECIMEN_SUPPORT_REQUEST,
+  },
+  // The firm told two weeks ahead that its grant runs out (task 121.1) — the arm that reads every value: both names,
+  // the last day and the days left. The other seven notices read a subset of the same.
+  [NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP]: {
+    link: specimenLink('clients'),
+    notice: RELATIONSHIP_NOTICE.EXPIRING,
+    side: RELATIONSHIP_NOTICE_SIDE.FIRM,
+    firmName: 'Contabil Expert SRL',
+    clientName: SPECIMEN_ENTITY,
+    hasLastDay: RELATIONSHIP_LAST_DAY.YES,
+    lastDay: { calendarDate: '2027-05-31' },
+    daysRemaining: 14,
+  },
+  // A monitor's invitation to register (task 245.1): both names, the address's company as the monitor typed it.
+  [NOTIFICATION_CATEGORY.MONITORING_CLIENT_INVITATION]: {
+    link: specimenLink('register'),
+    monitorName: 'Banca Verde SA',
+    clientName: SPECIMEN_ENTITY,
+  },
+  // FR-228's notices (task 251.1): a report the monitor asked for, told to the client, with its year and due date.
+  [NOTIFICATION_CATEGORY.MONITORING_RELATIONSHIP]: {
+    link: specimenLink('organization/users'),
+    notice: MONITORING_NOTICE.REPORT_REQUESTED,
+    side: MONITORING_NOTICE_SIDE.CLIENT,
+    monitorName: 'Banca Verde SA',
+    clientName: SPECIMEN_ENTITY,
+    fiscalYear: '2026',
+    scope: MONITORING_SCOPE_WORD.BASIC,
+    dueDate: { calendarDate: '2027-05-31' },
+    hasNote: MONITORING_NOTE.NO,
+    note: '',
+    daysRemaining: 0,
   },
 };
 

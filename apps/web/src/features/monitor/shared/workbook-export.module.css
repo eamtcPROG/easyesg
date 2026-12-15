@@ -1,0 +1,8 @@
+/* *Export to Excel* on S-47 and S-48 (task 250.3), S-42's: the button, and what came of it beneath. */
+
+.export { display: flex; flex-direction: column; gap: var(--space-3); align-items: flex-start; }
+.export .button { min-block-size: var(--field-block-size); }
+
+@media (min-width: 64rem) {
+  .export { align-items: flex-end; max-inline-size: 28rem; }
+}

@@ -1,4 +1,5 @@
 import { STATUS_TONE, StatusChip, type StatusTone } from '@easyesg/ui';
+import type { AccountMembership } from '@easyesg/contracts';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { calendarDayOf } from '@/lib/legal-date';
 import { ReportCompletion } from '@/shared/report-completion';
@@ -35,7 +36,13 @@ const STANDING_TONE: Record<OverviewStanding, StatusTone> = {
  * **Overdue is a second chip rather than a tone on the first**, because it is a different fact: *what state is this
  * filing in* and *has its deadline passed* are independent, and folding them would lose one of the two.
  */
-export async function FilingRow({ row, canWrite }: { readonly row: OverviewRow; readonly canWrite: boolean }) {
+export async function FilingRow({
+  row,
+  membership,
+}: {
+  readonly row: OverviewRow;
+  readonly membership: AccountMembership | null;
+}) {
   const [t, tStanding, tColumns, format] = await Promise.all([
     getTranslations(OVERVIEW_MESSAGES),
     // Narrow namespaces, so a template-literal key is a union of a few leaves rather than every leaf of the overview.
@@ -70,7 +77,7 @@ export async function FilingRow({ row, canWrite }: { readonly row: OverviewRow; 
       </span>
 
       <span className={styles.cellAction}>
-        <FilingAction row={row} canWrite={canWrite} />
+        <FilingAction row={row} membership={membership} />
       </span>
     </li>
   );

@@ -3,6 +3,7 @@ import { CountryNotSupportedError, OrganizationNotFoundError } from '../errors/o
 import {
   FakeOrganizationStore,
   FakeOrganizationVocabulary,
+  FakeWaitingRequestBinding,
   anOrganization,
 } from '../testing/organization.fakes';
 
@@ -15,7 +16,8 @@ describe('UpdateOrganizationProfile (UC-50)', () => {
     vocabulary = new FakeOrganizationVocabulary({ md: ['srl', 'sa', 'ii'], ro: ['sa', 'pfa'] }),
   ) => {
     const store = new FakeOrganizationStore(organization);
-    return { store, useCase: new UpdateOrganizationProfile(store, vocabulary, () => at) };
+    const waiting = new FakeWaitingRequestBinding();
+    return { store, waiting, useCase: new UpdateOrganizationProfile(store, vocabulary, () => at, waiting) };
   };
 
   it('applies the fields the patch names and leaves the rest alone', async () => {
@@ -68,5 +70,31 @@ describe('UpdateOrganizationProfile (UC-50)', () => {
     await expect(useCase.execute({ patch: { name: 'Cașcaval SRL' } })).rejects.toBeInstanceOf(
       OrganizationNotFoundError,
     );
+  });
+
+  describe('a rename binds what a monitor waits for (task 245.1)', () => {
+    it('asks for the new name folded when the name moved', async () => {
+      const { useCase, waiting } = build();
+
+      await useCase.execute({ patch: { name: 'Lactate  Ștefănești SRL' } });
+
+      expect(waiting.asked).toEqual(['lactate stefanesti srl']);
+    });
+
+    it('binds nothing when the name did not move', async () => {
+      const { useCase, waiting } = build();
+
+      await useCase.execute({ patch: { contactEmail: 'contact@cascaval.md' } });
+
+      expect(waiting.asked).toEqual([]);
+    });
+
+    it('binds nothing for an organization that holds no reports', async () => {
+      const { useCase, waiting } = build(anOrganization({ type: 'monitor' }));
+
+      await useCase.execute({ patch: { name: 'Lactate Ștefănești SRL' } });
+
+      expect(waiting.asked).toEqual([]);
+    });
   });
 });

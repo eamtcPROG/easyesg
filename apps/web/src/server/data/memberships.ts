@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { MEMBERSHIP_ROLE, type AccountMembership } from '@easyesg/contracts';
+import type { AccountMembership } from '@easyesg/contracts';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { api } from '../api/api-client';
 
@@ -23,6 +23,9 @@ import { api } from '../api/api-client';
  * **A session the api has ended is neither** (tasks 160, 161): the api client sends the reader to sign in
  * from inside this read. The global tier awaits it outside every boundary in the `(app)` layout, so on
  * every authenticated screen that redirect is answered before anything is sent.
+ *
+ * **The reads alone are here** (task 269): what a membership means — may it write, administer, is it a firm's — is
+ * `lib/membership.ts`'s, pure, so a Client Component handed the membership reads the same predicates.
  */
 export const readMemberships = cache(async (): Promise<AccountMembership[] | null> => {
   const outcome = await readMembershipsOutcome();
@@ -47,35 +50,3 @@ export const readMembershipsOutcome = cache(() => api.getList<AccountMembership>
  */
 export const readActiveMembership = async (): Promise<AccountMembership | null> =>
   (await readMemberships())?.find((membership) => membership.active) ?? null;
-
-/**
- * Whether this membership may write in the organization it names — FR-25's *"a view-only member
- * sees the same entries and no edit affordances"*, as one predicate (extracted 7 Sep 2026, task
- * 32.4's review).
- *
- * **Beside the read rather than at each screen**, which is the root file's rule that an operation
- * over a vocabulary belongs with the vocabulary: `MEMBERSHIP_ROLE` is `@easyesg/contracts`' and the
- * narrowing *is this membership one of the writing roles* is derived from it. It had been written
- * twice in two different orders — `membership?.role !== VIEWER && membership !== null` on S-06 and
- * `membership !== null && membership.role !== VIEWER` on S-05 — which are equivalent only because
- * of the null conjunct, so a reader cannot see that they are one rule and nothing fails if one
- * drifts.
- *
- * **`null` reads as view-only, and that is the safe direction**: the affordance disappears and the
- * screen still renders, where guessing *editor* would offer a write the API refuses. A caller
- * holding several memberships with no active one resolves nothing, which is task 83's to end.
- *
- * It takes the membership rather than the role so a caller cannot reach for `.role` on a `null`
- * and get the answer by accident.
- */
-export const mayWrite = (membership: AccountMembership | null): boolean =>
-  membership !== null && membership.role !== MEMBERSHIP_ROLE.VIEWER;
-
-/**
- * Whether this membership is an Organization Administrator's — the one role that answers a support-access request
- * or ends running access (task 67.9; FR-78 as amended 14 Sep 2026). Beside `mayWrite` for its reason, and like it
- * **presentation only**: it decides whether the banner offers *End access*, and the route refuses anyone else.
- * `null` reads as not, the safe direction.
- */
-export const mayAdminister = (membership: AccountMembership | null): boolean =>
-  membership?.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR;

@@ -29,11 +29,11 @@ import { InvitationService } from '../services/invitation.service';
  * someone who belongs to no organization yet, which every acceptor does by definition (25.3 built
  * it for `/memberships` and this is its second consumer).
  *
- * **Task 142's seat ceiling is checked here too, and it does not punish the invitee for the
- * inviter's organization.** An invitation takes its seat when it is issued (UC-60), so accepting it
+ * **The seat entitlement is checked here too, about the invitation's organization, and it does not
+ * punish the invitee for the inviter's organization.** An invitation takes its seat when it is issued (UC-60), so accepting it
  * moves no count and an ordinary acceptance at a full organization is admitted. The refusal is
- * reachable only where the organization has gone over its ceiling since — one that lowered the value
- * after inviting — and it leaves the link usable once a seat is freed (§12.5.6's task-142 row).
+ * reachable only where the organization has gone over its plan's ceiling since — a smaller plan
+ * after inviting — and it leaves the link usable once a seat is freed (§12.5.6's task-54.2 row (2)).
  */
 @ApiTags('identity')
 @Controller('invitations')
@@ -101,17 +101,10 @@ export class InvitationAcceptanceController {
   @ApiResponse({
     status: 409,
     description:
-      'The organization already has more people than its seat ceiling allows, so no one more can ' +
+      'The organization already has more people than its plan’s seat ceiling allows, so no one more can ' +
       'join (problem type entitlement-quota-exceeded). The invitation is not used up: the same ' +
       'link works once an administrator frees a seat. An ordinary invitation never meets this — it ' +
       'held its seat from the moment it was sent.',
-    content: { 'application/problem+json': {} },
-  })
-  @ApiResponse({
-    status: 503,
-    description:
-      'The seat ceiling cannot be read right now (problem type seat-allowance-unavailable), so ' +
-      'nobody is added until it can. Nothing changed; try again shortly.',
     content: { 'application/problem+json': {} },
   })
   @ApiResponse({

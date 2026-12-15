@@ -57,7 +57,7 @@ export class ConfigurationDrafts {
   async save(request: SaveDraftRequest): Promise<OpenDraft> {
     return this.inTransaction(async (runner) => {
       await lockSlot(runner, request);
-      const validity = windowLiteral(request.validFrom, request.validTo);
+      const validity = windowLiteral({ from: request.validFrom, to: request.validTo });
       const existing = await openDraftOf(runner, request);
       if (existing !== null) {
         await runner.query(

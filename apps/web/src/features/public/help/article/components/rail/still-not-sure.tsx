@@ -1,6 +1,7 @@
 import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { helpOriginQuery } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
 import pageStyles from '../../../shared/help-page.module.css';
 import { HELP_ARTICLE_MESSAGES } from '../shared/help-article-messages';
@@ -10,7 +11,7 @@ import { HELP_ARTICLE_MESSAGES } from '../shared/help-article-messages';
  * action, on the page's own ground, at the right-hand column's foot. The artboard's title names its one article; this
  * one is every article's.
  */
-export async function StillNotSure() {
+export async function StillNotSure({ origin }: { readonly origin: string | null }) {
   const t = await getTranslations(HELP_ARTICLE_MESSAGES);
 
   return (
@@ -22,7 +23,7 @@ export async function StillNotSure() {
         <p className={`t-caption ${pageStyles.body}`}>{t('still.body')}</p>
         <div>
           <Button asChild variant={BUTTON_VARIANT.SECONDARY}>
-            <Link href={ROUTES.HELP_CONTACT}>{t('still.action')}</Link>
+            <Link href={{ pathname: ROUTES.HELP_CONTACT, query: helpOriginQuery(origin) }}>{t('still.action')}</Link>
           </Button>
         </div>
       </div>

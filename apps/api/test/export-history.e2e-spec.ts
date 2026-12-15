@@ -8,6 +8,7 @@ import { AppModule } from '../src/app.module';
 import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { NOTIFICATION_PORT, type NotificationPort } from '../src/contracts/notification.port';
 import { ExportArtifactStoreRepository } from '../src/infrastructure/persistence/core/export-artifact-store.repository';
+import { MeteringStreamRepository } from '../src/infrastructure/persistence/platform/metering-stream.repository';
 import { WorkerTenantWork } from '../src/infrastructure/persistence/worker-tenant-work';
 import { configureHttpApp } from '../src/main.http';
 import { EXPORT_FORMAT } from '../src/modules/core/export/constants/export.constants';
@@ -75,6 +76,7 @@ describe('the export request, its history and the filed mark (task 47)', () => {
       store: new ExportArtifactStoreRepository(),
       storage: exportStorage(),
       notifications: app.get<NotificationPort>(NOTIFICATION_PORT, { strict: false }),
+      metering: new MeteringStreamRepository(),
       now: () => new Date(),
       compose: () => Promise.resolve(null),
       produce: () => Promise.resolve(new Uint8Array(FILE)),
@@ -296,7 +298,7 @@ describe('the export request, its history and the filed mark (task 47)', () => {
     ]);
   });
 
-  it('offers only the locales the published registration names (task 67.16; FR-63 AC-6)', async () => {
+  it('offers only the locales the published registration names (tasks 67.16, 252; FR-63 AC-6)', async () => {
     const slot = { kind: 'locale_registration', scope: 'global' };
     const before = await snapshotSlot(app, slot);
     try {
@@ -308,6 +310,10 @@ describe('the export request, its history and the filed mark (task 47)', () => {
 
       const read = await http().get(`/api/v1/reports/${reportId}/exports/languages`).set(editor.authorization).expect(200);
       expect(objectOf<{ languages: { locale: string }[] }>(read.body).languages.map((l) => l.locale)).toEqual(['ro', 'en']);
+
+      // Task 252: the same offer, read with no session — what `apps/web`'s proxy and its language choices list.
+      const offered = await http().get('/api/v1/locales').expect(200);
+      expect(objectOf<{ locales: string[] }>(offered.body).locales).toEqual(['ro', 'en']);
     } finally {
       await restoreSlot(app, before, { locales: [{ code: 'ro', source: true }, { code: 'en', source: false }, { code: 'ru', source: false }] });
     }
@@ -339,6 +345,7 @@ describe('the export request, its history and the filed mark (task 47)', () => {
       store: new ExportArtifactStoreRepository(),
       storage: exportStorage(),
       notifications: app.get<NotificationPort>(NOTIFICATION_PORT, { strict: false }),
+      metering: new MeteringStreamRepository(),
       now: () => new Date(),
       compose: () => Promise.resolve(null),
       produce: () => Promise.reject(new Error('the renderer did not answer')),

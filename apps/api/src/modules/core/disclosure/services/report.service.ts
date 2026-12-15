@@ -11,7 +11,14 @@ import { ChangeReportScope, type ChangeReportScopeCommand } from '../use-cases/c
 import { MarkReportFiled, type MarkReportFiledCommand } from '../use-cases/mark-report-filed.use-case';
 import { SendReportReminder, type SendReportReminderCommand } from '../use-cases/send-report-reminder.use-case';
 import { WithdrawReportFiling } from '../use-cases/withdraw-report-filing.use-case';
+import { ReadWizardStep } from '../use-cases/read-wizard-step.use-case';
 import { DeleteReport } from '../use-cases/delete-report.use-case';
+
+/** A report as a list names it, with the module it opens at — `null` where none can be said (task 275.4). */
+export interface ListedReport {
+  readonly report: Report;
+  readonly resumeModule: string | null;
+}
 
 /**
  * The Nest-aware seam between `ReportsController` and the use case (house rule: controllers call
@@ -40,6 +47,7 @@ export class ReportService {
     private readonly deleting: DeleteReport,
     @Inject(TAXONOMY_REGISTRY) private readonly registry: TaxonomyRegistry,
     private readonly scoping: ChangeReportScope,
+    private readonly wizard: ReadWizardStep,
   ) {}
 
   /** What a new report would pin today — the adoption a report's own pin is compared with (FR-51). */
@@ -55,8 +63,14 @@ export class ReportService {
     return this.withdrawing.execute(command);
   }
 
-  list(input: { readonly reportingEntityId?: string }): Promise<Report[]> {
-    return this.store.listReports(input);
+  /**
+   * The reports, each with the module it opens at (task 275.4) — S-06's list, whose rows are links to that step, and the
+   * same list as a Platform Administrator reads it under a support-access grant.
+   */
+  async listed(input: { readonly reportingEntityId?: string }): Promise<readonly ListedReport[]> {
+    const reports = await this.store.listReports(input);
+    const modules = await this.wizard.resumeModules({ reports });
+    return reports.map((report) => ({ report, resumeModule: modules.get(report.id) ?? null }));
   }
 
   async view(reportId: string): Promise<Report> {

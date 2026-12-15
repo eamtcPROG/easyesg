@@ -2,7 +2,7 @@
 
 import { TextLink } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import { PERIODS_MESSAGES } from '@/features/periods/components/periods-messages';
+import { PERIODS_MESSAGES } from '@/features/periods/components/shared/periods-messages';
 import { Link } from '@/i18n/navigation';
 import { PERIODS_FROM } from '@/lib/periods-from';
 import { entityPeriodsRoute } from '@/lib/routes';

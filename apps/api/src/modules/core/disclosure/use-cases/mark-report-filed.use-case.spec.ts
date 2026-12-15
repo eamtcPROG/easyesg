@@ -1,8 +1,9 @@
 import { ReportFilingDateInvalidError, ReportNotExportedError, ReportNotFoundError } from '../errors/report.errors';
 import { REPORT_STATUS, statusAsRead } from '../models/report.model';
 import { aReport, aReportSubject } from '../testing/report.fakes';
-import { FakeReportFiling } from '../testing/report-filing.fakes';
+import { FakeReportFiling, RecordingFilings } from '../testing/report-filing.fakes';
 import { MarkReportFiled } from './mark-report-filed.use-case';
+
 
 const EXPORTED = '00000000-0000-0000-0000-0000000000f1';
 const NEVER_EXPORTED = '00000000-0000-0000-0000-0000000000f2';
@@ -18,7 +19,8 @@ describe('MarkReportFiled', () => {
       ]),
       new Set([EXPORTED]),
     );
-    return { store, mark: new MarkReportFiled(store, store) };
+    const announcements = new RecordingFilings();
+    return { store, announcements, mark: new MarkReportFiled(store, store, announcements) };
   };
 
   it('marks a report with a completed export filed on the day stated, in its period’s zone, locked or not', async () => {
@@ -42,5 +44,18 @@ describe('MarkReportFiled', () => {
     await expect(mark.execute({ reportId: '00000000-0000-0000-0000-0000000000ff', filedOn: '2026-10-09' })).rejects.toBeInstanceOf(
       ReportNotFoundError,
     );
+  });
+
+  it('tells whoever follows the report of its first mark, and of a restated day nothing again (task 251.1; FR-228 AC-4)', async () => {
+    const { mark, announcements } = setup();
+    await mark.execute({ reportId: EXPORTED, filedOn: '2026-10-09' });
+    await mark.execute({ reportId: EXPORTED, filedOn: '2026-10-10' });
+    expect(announcements.reportIds).toEqual([EXPORTED]);
+  });
+
+  it('tells nobody of a refused mark', async () => {
+    const { mark, announcements } = setup();
+    await expect(mark.execute({ reportId: NEVER_EXPORTED, filedOn: '2026-10-09' })).rejects.toBeInstanceOf(ReportNotExportedError);
+    expect(announcements.reportIds).toEqual([]);
   });
 });

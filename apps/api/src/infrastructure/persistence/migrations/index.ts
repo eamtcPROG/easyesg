@@ -86,6 +86,36 @@ import { MigrationRun1794096000000 } from './1794096000000-migration-run';
 import { ReportUpdateCause1794182400000 } from './1794182400000-report-update-cause';
 import { NotificationRetention1794268800000 } from './1794268800000-notification-retention';
 import { LapsedAccountSweep1794355200000 } from './1794355200000-lapsed-account-sweep';
+import { MeteringEvent1794441600000 } from './1794441600000-metering-event';
+import { MeteringProgress1794528000000 } from './1794528000000-metering-progress';
+import { SupportRequestModule1794614400000 } from './1794614400000-support-request-module';
+import { HelpReading1794700800000 } from './1794700800000-help-reading';
+import { HelpVote1794787200000 } from './1794787200000-help-vote';
+import { HelpSearch1794873600000 } from './1794873600000-help-search';
+import { SavedHelpArticle1794960000000 } from './1794960000000-saved-help-article';
+import { SupportRequestContext1795046400000 } from './1795046400000-support-request-context';
+import { SupportAttachment1795132800000 } from './1795132800000-support-attachment';
+import { SupportAccessWithRequest1795219200000 } from './1795219200000-support-access-with-request';
+import { SupportRequestStatus1795305600000 } from './1795305600000-support-request-status';
+import { OrganizationType1795392000000 } from './1795392000000-organization-type';
+import { AdvisorRelationship1795478400000 } from './1795478400000-advisor-relationship';
+import { AdvisorStaffScope1795564800000 } from './1795564800000-advisor-staff-scope';
+import { EntityDimension1795651200000 } from './1795651200000-entity-dimension';
+import { AdvisorEntry1795737600000 } from './1795737600000-advisor-entry';
+import { AdvisorAccessCode1795824000000 } from './1795824000000-advisor-access-code';
+import { AdvisorNoticeAudience1795910400000 } from './1795910400000-advisor-notice-audience';
+import { MonitorRelationship1795996800000 } from './1795996800000-monitor-relationship';
+import { MonitorReportOpening1796083200000 } from './1796083200000-monitor-report-opening';
+import { MonitorReportRequest1796169600000 } from './1796169600000-monitor-report-request';
+import { MonitorReportEntry1796256000000 } from './1796256000000-monitor-report-entry';
+import { MonitorSharedCopy1796342400000 } from './1796342400000-monitor-shared-copy';
+import { MonitorNotices1796428800000 } from './1796428800000-monitor-notices';
+import { ChangeActingFirm1796515200000 } from './1796515200000-change-acting-firm';
+import { PartitionUpkeep1796601600000 } from './1796601600000-partition-upkeep';
+import { WorkerPublishesDownloads1796688000000 } from './1796688000000-worker-publishes-downloads';
+import { DataSubjectRequest1796774400000 } from './1796774400000-data-subject-request';
+import { RequesterErasure1796860800000 } from './1796860800000-requester-erasure';
+import { OutboxPrune1796947200000 } from './1796947200000-outbox-prune';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -192,4 +222,34 @@ export const migrations = [
   ReportUpdateCause1794182400000,
   NotificationRetention1794268800000,
   LapsedAccountSweep1794355200000,
+  MeteringEvent1794441600000,
+  MeteringProgress1794528000000,
+  SupportRequestModule1794614400000,
+  HelpReading1794700800000,
+  HelpVote1794787200000,
+  HelpSearch1794873600000,
+  SavedHelpArticle1794960000000,
+  SupportRequestContext1795046400000,
+  SupportAttachment1795132800000,
+  SupportAccessWithRequest1795219200000,
+  SupportRequestStatus1795305600000,
+  OrganizationType1795392000000,
+  AdvisorRelationship1795478400000,
+  AdvisorStaffScope1795564800000,
+  EntityDimension1795651200000,
+  AdvisorEntry1795737600000,
+  AdvisorAccessCode1795824000000,
+  AdvisorNoticeAudience1795910400000,
+  MonitorRelationship1795996800000,
+  MonitorReportOpening1796083200000,
+  MonitorReportRequest1796169600000,
+  MonitorReportEntry1796256000000,
+  MonitorSharedCopy1796342400000,
+  MonitorNotices1796428800000,
+  ChangeActingFirm1796515200000,
+  PartitionUpkeep1796601600000,
+  WorkerPublishesDownloads1796688000000,
+  DataSubjectRequest1796774400000,
+  RequesterErasure1796860800000,
+  OutboxPrune1796947200000,
 ];

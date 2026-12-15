@@ -1,7 +1,7 @@
 import type { ContentFallback } from '@easyesg/contracts';
 import { isLocale } from '@easyesg/i18n';
 import { COLUMN_ALIGN, DataTable, type DataTableColumn } from '@easyesg/ui';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 
 const QUEUE_COLUMN = { ITEM: 'item', LOCALE: 'locale', COUNT: 'count', LAST: 'last' } as const;
@@ -13,10 +13,12 @@ const rowKey = (entry: ContentFallback): string => `${entry.contentKey}/${entry.
  * FR-64's queue on A-03 (task 67.5; UC-74; 182/38): each item read in a locale it lacks, how often and when last — the
  * reader was served Romanian. Most-read first, the order the api answers, so a translator starts where it matters most.
  * A row leaves on its own once a published translation exists.
+ *
+ * **Memoized** (task 278.4): an item opened over the board redraws no row of it.
  */
-export function FallbackQueue({ entries }: { readonly entries: readonly ContentFallback[] }) {
+export const FallbackQueue = memo(function FallbackQueue({ entries }: { readonly entries: readonly ContentFallback[] }) {
   const t = useTranslations('platform.content.queue');
-  const tLocales = useTranslations('platform.content.locales');
+  const tLocales = useTranslations('platform.names.locales');
   const format = useFormatter();
 
   const columns = useMemo<readonly DataTableColumn<ContentFallback, QueueColumn>[]>(
@@ -46,4 +48,4 @@ export function FallbackQueue({ entries }: { readonly entries: readonly ContentF
       )}
     </section>
   );
-}
+});

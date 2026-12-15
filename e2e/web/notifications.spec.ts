@@ -343,7 +343,7 @@ test.describe('S-26 — the notification centre', () => {
     await page.goto('/notifications');
     const categories = page.getByRole('list', { name: 'Categoria' });
     // Every category that travels in-app, read from the reader's preferences — FR-164's and FR-165's since task 51.2,
-    // the finished export's since task 47.3.
+    // the finished export's since task 47.3, the advisor relationship's since task 121, the monitoring one's since 251.
     await expect(categories.getByRole('link')).toHaveText([
       'Toate categoriile',
       'Mementouri',
@@ -351,6 +351,8 @@ test.describe('S-26 — the notification centre', () => {
       'Câmpuri de completat',
       'Termene de depunere',
       'Exporturi încheiate',
+      'Accesul firmelor de consultanță',
+      'Organizații de monitorizare',
     ]);
     await expect(categories.getByRole('link', { name: 'Toate categoriile' })).toHaveAttribute('aria-current', 'page');
 
@@ -388,8 +390,8 @@ test.describe('S-26 — the notification centre', () => {
     await bell(page, 'Notificări, 2 necitite').click();
     await expect(bell(page, 'Notificări, 2 necitite')).toHaveAttribute('aria-expanded', 'true');
     await expect(latest.getByRole('listitem')).toHaveCount(2);
-    await expect(panel(page).getByRole('button', { name: 'Necitite · 2' })).toHaveAttribute('aria-pressed', 'true');
-    await panel(page).getByRole('button', { name: 'Toate', exact: true }).click();
+    await expect(panel(page).getByRole('radio', { name: 'Necitite · 2' })).toBeChecked();
+    await panel(page).getByRole('radio', { name: 'Toate', exact: true }).check();
     await expect(latest.getByRole('listitem')).toHaveCount(3);
 
     // Opening one leaves for what raised it, closes the panel, and marks it — the bell follows once it lands.

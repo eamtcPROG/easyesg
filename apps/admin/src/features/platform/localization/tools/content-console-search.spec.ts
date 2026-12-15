@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { itemAddress, itemRefOf, readContentConsoleSearch } from './content-console-search';
+import { itemAddress, itemRefOf, readContentConsoleSearch, sameItem } from './content-console-search';
 
 describe('A-03’s address (task 67.5)', () => {
   it('keeps an item, a new item’s kind and the publication panel it understands', () => {
@@ -20,5 +20,12 @@ describe('A-03’s address (task 67.5)', () => {
       key: 'locking-a-period',
     });
     expect(itemRefOf('plan_copy')).toBeNull();
+  });
+
+  it('names the same item only when its kind and its key both match', () => {
+    const item = { kind: 'help_topic', key: 'first-report' } as const;
+    expect(sameItem({ item, candidate: { kind: 'help_topic', key: 'first-report' } })).toBe(true);
+    expect(sameItem({ item, candidate: { kind: 'help_article', key: 'first-report' } })).toBe(false);
+    expect(sameItem({ item, candidate: { kind: 'help_topic', key: 'second-report' } })).toBe(false);
   });
 });

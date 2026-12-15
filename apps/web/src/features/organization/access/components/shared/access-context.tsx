@@ -35,10 +35,14 @@ import {
   ACCESS_PANEL,
   accessPanelHref,
   readAccessPanel,
+  readRelationship,
+  readRequest,
+  readClientsPerson,
   readRemindPerson,
   type AccessPanel,
 } from '../../tools/access-panel';
-import type { SeatRegion } from '../../tools/seats';
+import type { FirmRegion } from '../../tools/firm-staff';
+import type { UsageRegion } from '@/lib/usage-region';
 import type { AccessActionResult } from '../../actions/action-results';
 
 /**
@@ -93,7 +97,7 @@ interface AccessContextValue extends AccessState {
    * the invite dialogue's arm read one value. Server state like `page`, and held here for `page`'s
    * reason — the dialogue is reached through the provider, not handed props by the section.
    */
-  readonly seats: SeatRegion;
+  readonly seats: UsageRegion;
   /**
    * The reader's own account — the sender a reminder is from, so the list offers no *remind* on their own
    * row (§12.5.6's task-50.3 row (4)). `null` where no session could be read, which offers it on no row
@@ -102,6 +106,21 @@ interface AccessContextValue extends AccessState {
   readonly selfAccountId: string | null;
   /** The membership a reminder opened with, from its row's action — `null` when opened any other way. */
   readonly remindPerson: string | null;
+  /**
+   * An advisory firm's clients and its people's scopes (task 116.6), read by the section like `seats` and held here for
+   * the same reason: the column, the row's action and the dialogue are each reached through the provider. Its
+   * `not_firm` arm is every organization that reports for itself, for which none of the three draws anything.
+   */
+  readonly firm: FirmRegion;
+  /** The account whose clients are being chosen, from its row's action — `null` unless that dialogue is open. */
+  readonly clientsPerson: string | null;
+  /**
+   * The relationship a dialogue is about — an advisory firm's review, change or revocation (task 119), a monitoring
+   * organization's review or revocation (task 246) — from its entry's control; `null` unless one of those is open.
+   */
+  readonly relationship: string | null;
+  /** The report request a naming dialogue is about (task 247); `null` unless one of those is open. */
+  readonly request: string | null;
   /** True while a navigation this screen started is in flight. */
   readonly navigating: boolean;
   readonly setView: (next: Partial<AccessView>) => void;
@@ -132,8 +151,32 @@ interface AccessContextValue extends AccessState {
    */
   readonly openInvite: () => void;
   readonly openReminder: (person?: string) => void;
+  /** A colleague's row opens their client choice (task 116.6), the address carrying their account. */
+  readonly openClients: (accountId: string) => void;
+  /**
+   * An advisor entry's control opens its review, change or revocation with the relationship, and the region opens the
+   * access code with none (task 119).
+   */
+  readonly openAdvisor: (input: { readonly panel: AdvisorPanel; readonly relationship?: string }) => void;
+  /** A monitoring organization's entry opens its review or revocation with the relationship (task 246). */
+  readonly openMonitor: (input: { readonly panel: MonitorPanel; readonly relationship: string }) => void;
+  /** One of its open report requests opens the naming, or the end of a naming, with the request (task 247). */
+  readonly openNaming: (input: { readonly panel: NamingPanel; readonly request: string }) => void;
   readonly closePanel: () => void;
 }
+
+/** The dialogues the *Advisor access* region opens (task 119). */
+type AdvisorPanel =
+  | typeof ACCESS_PANEL.REVIEW
+  | typeof ACCESS_PANEL.CHANGE
+  | typeof ACCESS_PANEL.REVOKE
+  | typeof ACCESS_PANEL.CODE;
+
+/** The dialogues the *Monitoring access* region opens (task 246). */
+type MonitorPanel = typeof ACCESS_PANEL.MONITOR_REVIEW | typeof ACCESS_PANEL.MONITOR_REVOKE;
+
+/** The dialogues a monitor's report request opens (task 247). */
+type NamingPanel = typeof ACCESS_PANEL.MONITOR_NAME | typeof ACCESS_PANEL.MONITOR_UNNAME;
 
 const AccessContext = createContext<AccessContextValue | null>(null);
 
@@ -156,12 +199,14 @@ export function AccessProvider({
   page,
   view,
   seats,
+  firm,
   selfAccountId,
   children,
 }: {
   readonly page: AccessPage;
   readonly view: AccessView;
-  readonly seats: SeatRegion;
+  readonly seats: UsageRegion;
+  readonly firm: FirmRegion;
   readonly selfAccountId: string | null;
   readonly children: ReactNode;
 }) {
@@ -173,6 +218,9 @@ export function AccessProvider({
   const address = useSearchParams();
   const panel = readAccessPanel(address);
   const remindPerson = readRemindPerson(address);
+  const clientsPerson = readClientsPerson(address);
+  const relationship = readRelationship(address);
+  const request = readRequest(address);
   const [state, dispatch] = useReducer(accessReducer, panel, (open) => ({
     ...INITIAL_ACCESS_STATE,
     panel: open,
@@ -257,6 +305,22 @@ export function AccessProvider({
     (person?: string) => showPanel({ panel: ACCESS_PANEL.REMIND, person: person ?? null }),
     [],
   );
+  const openClients = useCallback(
+    (accountId: string) => showPanel({ panel: ACCESS_PANEL.CLIENTS, person: accountId }),
+    [],
+  );
+  const openAdvisor = useCallback<AccessContextValue['openAdvisor']>(
+    ({ panel: advisorPanel, relationship }) => showPanel({ panel: advisorPanel, relationship: relationship ?? null }),
+    [],
+  );
+  const openMonitor = useCallback<AccessContextValue['openMonitor']>(
+    ({ panel: monitorPanel, relationship: id }) => showPanel({ panel: monitorPanel, relationship: id }),
+    [],
+  );
+  const openNaming = useCallback<AccessContextValue['openNaming']>(
+    ({ panel: namingPanel, request: id }) => showPanel({ panel: namingPanel, request: id }),
+    [],
+  );
   const closePanel = useCallback(() => showPanel({ panel: null }), []);
 
   const value = useMemo<AccessContextValue>(
@@ -265,8 +329,12 @@ export function AccessProvider({
       page,
       view,
       seats,
+      firm,
       selfAccountId,
       remindPerson,
+      clientsPerson,
+      relationship,
+      request,
       navigating,
       setView,
       perform,
@@ -276,6 +344,10 @@ export function AccessProvider({
       report,
       openInvite,
       openReminder,
+      openClients,
+      openAdvisor,
+      openMonitor,
+      openNaming,
       closePanel,
     }),
     [
@@ -283,8 +355,12 @@ export function AccessProvider({
       page,
       view,
       seats,
+      firm,
       selfAccountId,
       remindPerson,
+      clientsPerson,
+      relationship,
+      request,
       navigating,
       setView,
       perform,
@@ -294,6 +370,10 @@ export function AccessProvider({
       report,
       openInvite,
       openReminder,
+      openClients,
+      openAdvisor,
+      openMonitor,
+      openNaming,
       closePanel,
     ],
   );
@@ -306,7 +386,12 @@ export function AccessProvider({
  * `history.pushState` and `useSearchParams` with it, and the server is not asked — nothing it reads
  * changed (`access-panel.ts`).
  */
-function showPanel(input: { readonly panel: AccessPanel | null; readonly person?: string | null }): void {
+function showPanel(input: {
+  readonly panel: AccessPanel | null;
+  readonly person?: string | null;
+  readonly relationship?: string | null;
+  readonly request?: string | null;
+}): void {
   const { pathname, search } = window.location;
   const next = accessPanelHref({ pathname, search, ...input });
   // A sent form closes its dialogue, and the reader may have closed it while the send was in flight —

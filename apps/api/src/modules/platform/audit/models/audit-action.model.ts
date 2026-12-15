@@ -148,6 +148,38 @@ export const AUDIT_ACTION = {
   ADMIN_TAXONOMY_MIGRATION_RUN_REVERTED: 'admin.taxonomy.migration_run_reverted',
   /** A factor set, the applicability thresholds or the validation rule set published on A-05 (task 67.8). The target is the version. */
   ADMIN_RULES_PUBLISHED: 'admin.rules.published',
+  /** A-06's metrics exported as a CSV (task 69; FR-81 behaviour 3; 182/56) — a read, recorded by its service. No target. */
+  ADMIN_METRICS_EXPORTED: 'admin.metrics.exported',
+  /** A search chosen for S-32's *Others searched for* on A-23 (task 232). The target is the chip. */
+  ADMIN_HELP_SEARCH_CHIP_CHOSEN: 'admin.help_search.chip_chosen',
+  /** A chip taken off S-32 on A-23 (task 232). The target is the chip. */
+  ADMIN_HELP_SEARCH_CHIP_REMOVED: 'admin.help_search.chip_removed',
+  /**
+   * A Platform Administrator published the platform's status on A-24 — its state, message and maintenance window, which
+   * S-32 reports (task 233; §12.5.6's task-233 row (6)). The target is the configuration version put in force.
+   */
+  ADMIN_PLATFORM_STATUS_PUBLISHED: 'admin.platform_status.published',
+  /**
+   * A Platform Administrator set a request to support open, answered or closed on A-22, which the sender's S-34 shows
+   * and S-34's median reply time is measured to (task 239; §12.5.6's task-239 row (1)). The target is the request.
+   */
+  ADMIN_SUPPORT_REQUEST_MARKED: 'admin.support_request.marked',
+
+  /**
+   * A-22's record of a data-subject request, written or corrected (task 196). The target is the record's id — who wrote
+   * it is this row's to say, and the record itself names no one.
+   */
+  ADMIN_DATA_SUBJECT_REQUEST_RECORDED: 'admin.data_subject_request.recorded',
+  /**
+   * The account data of a ticket's sender erased from A-22, and the request recorded (task 197). The target is the
+   * record's id: the account is gone, and a row naming it would be the one new trace an erasure left.
+   */
+  ADMIN_ACCOUNT_DATA_ERASED: 'admin.account_data.erased',
+  /**
+   * The data of a ticket's sender exported from A-22, and the request recorded (task 198). The target is the record's id,
+   * for the erasure's reason: the record names the ticket, and neither row names the person.
+   */
+  ADMIN_MEMBER_DATA_EXPORTED: 'admin.member_data.exported',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];

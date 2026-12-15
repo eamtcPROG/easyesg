@@ -1,6 +1,7 @@
 import { ENTITY_STATUS, MEMBERSHIP_ROLE } from '@easyesg/contracts';
 import { describe, expect, it, vi } from 'vitest';
-import { READ_ONLY_CAUSE, readOnlyCauseOf, resumeModule } from './wizard';
+import { READ_ONLY_CAUSE } from '@/lib/read-only-cause';
+import { readOnlyCauseOf, resumeModule } from './wizard';
 
 // Throws outside a React Server environment by design; `api-client.spec.ts` records the same.
 vi.mock('server-only', () => ({}));

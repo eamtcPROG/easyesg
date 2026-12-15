@@ -2,7 +2,7 @@ import type { DisclosureLabel } from '@easyesg/i18n';
 import { isAnswered } from '@easyesg/validation';
 import type { TaxonomyElement } from '@api/contracts/taxonomy-registry.port';
 import type { EvaluatedApplicability } from '../models/applicability.model';
-import type { DisclosureValue } from '../models/disclosure-value.model';
+import type { StoredAnswer } from '../models/disclosure-value.model';
 import type { TargetAxis } from '../models/target-axis';
 import type { DisclosureModuleSummary } from '../models/wizard-step.model';
 import { REPORT_SCOPE, scopeAsks } from '../models/report.model';
@@ -25,7 +25,7 @@ export function moduleSummaries(input: {
   readonly moduleOrder: readonly string[];
   /** FR-28's verdicts, for the elements a rule governs and no others. */
   readonly applicability: ReadonlyMap<string, EvaluatedApplicability>;
-  readonly byElement: ReadonlyMap<string, readonly DisclosureValue[]>;
+  readonly byElement: ReadonlyMap<string, readonly StoredAnswer[]>;
   /** For the applicability cause's wording, in the reader's locale. */
   readonly catalogue: Readonly<Record<string, DisclosureLabel>> | null;
   /** The modules B1 declares omitted. */
@@ -44,11 +44,11 @@ export function moduleSummaries(input: {
     // An element counts as answered when ANY of its rows is (task 91.2): a repeating group's
     // second site is as much an answer as its first, and `total` counts elements, not rows.
     const stored = (input.byElement.get(element.key) ?? []).filter(isAnswered);
-    const asking = (value: DisclosureValue) =>
+    const asking = (value: StoredAnswer) =>
       modulesAskingRow({ element, dimensionKey: value.dimensionKey, targets: input.targets });
     // A row only the Comprehensive scope asks — none of whose modules a Basic report asks, the task-78 row's C element
     // narrowed to the row by task 79.3 — is what a lowered scope hides, so its answer is counted apart as well (task 79.1).
-    const comprehensiveOnly = (value: DisclosureValue) =>
+    const comprehensiveOnly = (value: StoredAnswer) =>
       !asking(value).some((module) => scopeAsks({ scope: REPORT_SCOPE.BASIC, module }));
 
     // **Counted into every module that presents it, over the rows that module asks** (task 36.4, narrowed by 79.3). The

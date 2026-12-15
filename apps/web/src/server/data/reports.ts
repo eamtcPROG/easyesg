@@ -1,8 +1,8 @@
 import 'server-only';
-import type { Report, ReportingEntity, ReportingPeriod } from '@easyesg/contracts';
+import type { ListedReport, Report, ReportingEntity, ReportingPeriod } from '@easyesg/contracts';
 import { API_OUTCOME } from '@/lib/api-outcome';
-import { creationEntities, type OfferedEntity } from '@/features/reports/tools/report-creation';
-import { toReportRows, type ReportRow } from '@/features/reports/tools/reports';
+import { creationEntities, type OfferedEntity } from '@/features/reports/creation/tools/report-creation';
+import { toReportRows, type ReportRow } from '@/features/reports/index/tools/reports';
 import { api } from '../api/api-client';
 import { TENANT_READ, isPermissionRefusal, type TenantReadRefusal } from './tenant-read';
 
@@ -23,7 +23,7 @@ export type ReportListRead =
   | TenantReadRefusal;
 
 export async function readReportList(): Promise<ReportListRead> {
-  const reports = await api.getList<Report>('/reports');
+  const reports = await api.getList<ListedReport>('/reports');
 
   if (isPermissionRefusal(reports)) return { status: TENANT_READ.FORBIDDEN };
   if (reports.status !== API_OUTCOME.Ok) return { status: TENANT_READ.UNREACHABLE };
@@ -34,10 +34,10 @@ export async function readReportList(): Promise<ReportListRead> {
 /**
  * What the creation flow can offer (task 32.3).
  *
- * **Two reads and not one, because `GET /periods` is scoped to an entity by design** — *"a period
- * only means anything against one"* (FR-21), and the parameter is required. So the flow asks for an
- * entity first and the periods follow from that choice; the entity rides the address rather than
- * component state, which is UX-4 and is what makes a half-made choice a link.
+ * **The periods are an entity's, so the flow asks for the entity first** — *"a period only means
+ * anything against one"* (FR-21). The choice rides the address rather than component state, which is
+ * UX-4 and is what makes a half-made choice a link — and, once made, what lets the entity's periods
+ * and reports be asked for beside the entities rather than after them (task 275.5).
  *
  * **Two refusal causes are filtered here rather than met on submit**, and the second was missed on
  * the first pass. A period holds at most one report (the API's own rule), *and* `CreateReport`
@@ -59,27 +59,26 @@ export type ReportCreationRead =
   | TenantReadRefusal;
 
 export async function readReportCreation(requested?: string): Promise<ReportCreationRead> {
-  const entities = await api.getList<ReportingEntity>('/entities');
+  // **Started together where the address names an entity** (task 275.5): which periods to read is the reader's choice, and
+  // the address already says it. Whether that entity is offered is the entities' to answer, so it decides what is kept of
+  // the other two, never whether they are asked.
+  const [entities, ofEntity] = await Promise.all([
+    api.getList<ReportingEntity>('/entities'),
+    requested === undefined ? null : readPeriodsAndReportsOf(requested),
+  ]);
 
   if (isPermissionRefusal(entities)) return { status: TENANT_READ.FORBIDDEN };
   if (entities.status !== API_OUTCOME.Ok) return { status: TENANT_READ.UNREACHABLE };
 
-  const offered = creationEntities({ entities: entities.value.items, entityId: requested });
-  const named = offered.entities;
-  const entityId = offered.entityId;
+  const { entities: named, entityId } = creationEntities({ entities: entities.value.items, entityId: requested });
 
-  // No entity chosen yet, or one this screen does not offer: it renders its first decision and asks for nothing else.
-  if (entityId === undefined) {
+  // No entity chosen yet, or one this screen does not offer — archived, or not the organization's: it renders its first
+  // decision, and what was read of that entity is put down, a failure of it included.
+  if (entityId === undefined || ofEntity === null) {
     return { status: TENANT_READ.READY, entities: named, periods: [] };
   }
 
-  // Sequential after the entities, and a data dependency rather than a waterfall to fix: which
-  // periods to read is what the caller's choice decides.
-  const [periods, existing] = await Promise.all([
-    api.getList<ReportingPeriod>(`/periods?reportingEntityId=${encodeURIComponent(entityId)}`),
-    api.getList<Report>(`/reports?reportingEntityId=${encodeURIComponent(entityId)}`),
-  ]);
-
+  const { periods, existing } = ofEntity;
   if (periods.status !== API_OUTCOME.Ok || existing.status !== API_OUTCOME.Ok) {
     // The entities arrived; the periods did not. Reported as unreachable rather than as an empty
     // period list, because "this entity has no open period" and "we could not ask" are different
@@ -97,4 +96,14 @@ export async function readReportCreation(requested?: string): Promise<ReportCrea
       (period) => !taken.has(period.id) && period.lockedAt === null,
     ),
   };
+}
+
+/** One entity's periods, and the reports already opened against them, which the flow withholds. */
+async function readPeriodsAndReportsOf(entityId: string) {
+  const ofEntity = `reportingEntityId=${encodeURIComponent(entityId)}`;
+  const [periods, existing] = await Promise.all([
+    api.getList<ReportingPeriod>(`/periods?${ofEntity}`),
+    api.getList<Report>(`/reports?${ofEntity}`),
+  ]);
+  return { periods, existing };
 }

@@ -60,7 +60,7 @@ Business rules held here: BR-ACC-5 (§4). Entities held here: none (§5).
 
 ### FR-154 — The compliance core does not depend on plan, price or tenant type
 
-**Status.** Partial — delivered 2, 10, 17, 18 · remaining 54.1, 54.3 (the null entitlement implementation; the billing-off job green across the whole core suite)
+**Status.** Built — delivered 2, 10, 17, 18, 54.1 (the null entitlement implementation), 54.3 (the billing-off job green across the whole core suite, the worker's boot included)
 
 **Obligation.** The system shall keep the compliance core free of any dependency on plan, price or tenant type, such that disabling billing entirely leaves every reporting use case UC-17 … UC-48 functioning.
 
@@ -80,11 +80,11 @@ Business rules held here: BR-ACC-5 (§4). Entities held here: none (§5).
 **Boundaries.** The entitlement service and its seams are FR-99 … FR-105's. This requirement is only that the core does not need them.
 
 **Acceptance criteria.**
-- **AC-1** Given billing is disabled, when the suite for UC-17 … UC-48 runs, then every use case completes. *(source: FR text; NFR-1)* The job exists and the suite grows as the use cases land. Unmet in full until 54.3.
+- **AC-1** Given billing is disabled, when the suite for UC-17 … UC-48 runs, then every use case completes. *(source: FR text; NFR-1)* The job runs every unit suite, the whole api e2e suite and, since task 54.3, the worker's boot proof (`architecture.md` §12.5.6's task-54.3 row (1)).
 - **AC-2** Given a file under `modules/core/**` that imports from `modules/billing/**`, or the converse, other than through `contracts/`, then the boundary gate fails. *(source: AD-1; task 2 row)*
 - **AC-3** Given `BILLING_ENABLED=false`, then no billing connection exists in the process. Given `true`, one does. *(source: task 18 row)*
 - **AC-4** Given a foreign key from `billing` to `core` or the converse, then the migration check fails. *(source: DR-1; NFR-15; task 10 row)*
-- **AC-5** Given billing is disabled, when the core asks whether a capability is granted, then the answer is yes. *(source: AD-1; AD-5)* Unmet until 54.1.
+- **AC-5** Given billing is disabled, when the core asks whether a capability is granted, then the answer is yes. *(source: AD-1; AD-5)* `billing-disabled.e2e-spec.ts` holds it in each mode (task 54.1).
 
 ### FR-155 — Internal names and structure mirror the VSME taxonomy
 
@@ -391,7 +391,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 ### FR-212 — Write to support
 
-**Status.** Partial — delivered 77, 227 (the channel read with no session) · remaining 228 (the channel's promise), 236 (the request's context and the sender's copy), 237 (attachments), 238 (support access granted with the request), 239 (each request's status)
+**Status.** Built — delivered 77, 227 (the channel read with no session), 69.5 (the module a member's request names), 228 (the channel's promise), 236 (the request's context and the sender's copy), 237 (attachments, scanned), 238 (support access granted with the request), 239 (each request's status, and the median reply time)
 
 **Obligation.** The system shall let a reader, signed in or not, send a question to support from the help centre and show them a reference to quote, recording the request and delivering it to the platform's support address, without asking a signed-in reader for anything the platform already holds.
 
@@ -399,28 +399,36 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 |---|---|
 | **Actors** | VI and every signed-in reader send. The platform's support team reads the mail and replies from its own mailbox. |
 | **Traces** | UC-182 · UC-85 · FR-207 · FR-78 · UX-109 · NFR-28, NFR-30 · `architecture.md` §12.5.6's task-77 row, §12.5.7 |
-| **Surfaces** | S-34 · `POST /support/requests` · the mail to the `support_channel` address |
+| **Surfaces** | S-34 · A-22 · `POST /support/requests` · `GET /account/support-requests` · `GET`, `POST /admin/support-requests` · the mail to the `support_channel` address |
 
-**Inputs.** A topic — one of six: a figure or a module, a finding, exports, users and access, invoices and plan, something else — a question of at most 5,000 characters, and the language to reply in. A visitor also gives a name of at most 200 characters and an email address (§12.5.6's task-77 row (3)). **From tasks 236 … 238** a member also names a report and, if they know it, a section, may attach files, and an Organization Administrator may let support read that report (§12.5.6's task-227 row (13) … (15)).
+**Inputs.** A topic — one of six: a figure or a module, a finding, exports, users and access, invoices and plan, something else — a question of at most 5,000 characters, and the language to reply in. A visitor also gives a name of at most 200 characters and an email address (§12.5.6's task-77 row (3)). **Since task 69.5** a member may also name the module the question is about, B1 … B11 or C1 … C9 — the first part of task 236's *section*, at the module's grain — and the request is metered with it for A-06's support tickets per module (§12.5.6's task-69 row (3)). **Since task 236** a member may also name a report — optional, preselected with the one the help was opened from or the open report changed last — and the module is offered once a report is chosen, narrowed to those its scope asks; every sender's request carries the browser as its name, major version and operating system (§12.5.6's task-236 row (1), (2)). **Since task 237** a member may attach up to five files, 20 MB together — PDF, PNG, JPEG, WebP, XLSX, XLS, ODS or CSV, each judged by its bytes; a visitor may not (§12.5.6's task-237 row (2), (4)). **Since task 238** an Organization Administrator may let support read that report, read-only, for 24 hours (§12.5.6's task-227 row (15), task-238 row).
 
 **Behaviour.**
 1. The request is recorded and given a reference — `SR-` and six digits — which S-34 shows once it is sent. It is a reference a person quotes, which the user-facing-text rule permits (S-34).
 2. **A signed-in reader is not asked for their name, their address or their organization**: the account's, and the active organization's name, travel with the request and are shown before sending (UX-109's Redundant Entry).
-3. The request is delivered by the worker, through the outbox, to the address the `support_channel` artefact holds, as a platform notice in Romanian, with the reader's address as its Reply-To. **The sender is mailed their question and its reference** (from task 236), Reply-To support's mailbox and the reference in its subject, so a reply continues the thread — which reverses the task-77 row (1)'s *the reader is not mailed* (§12.5.6's task-227 row (13)).
+3. The request is delivered by the worker, through the outbox, to the address the `support_channel` artefact holds, as a platform notice in Romanian, with the reader's address as its Reply-To. **The sender is mailed their question and its reference** (since task 236), as `platform.support_request_copy` — mandatory, email alone — in the reply language they chose, Reply-To support's mailbox and the reference in its subject, so a reply continues the thread — which reverses the task-77 row (1)'s *the reader is not mailed* (§12.5.6's task-227 row (13), task-236 row (6)).
 4. A sender may send five requests in fifteen minutes — the account for a signed-in reader, the address for a visitor (row (6)).
 5. With no readable support address, nothing is recorded (row (5)).
 6. A request is kept 24 months and then deleted (§12.5.7).
 7. A data-subject request arrives this way. Its 30 days run from its reference, and it is acted on only once confirmed from the address registered on the account it concerns (FR-207 behaviour 2; row (7)).
 8. The reference is what a support-access request cites (FR-78).
-9. **Support's address is readable with no session** (`GET /support/channel`), and from task 228 its office hours and its reply promise, from which S-34 computes the reply to expect (§12.5.6's task-227 row (4), (5)).
-10. **A request has a status an operator sets**, *answered* or *closed*, which S-34 shows the sender beside their earlier requests (task 239; §12.5.6's task-227 row (16)).
+9. **Support's address is readable with no session** (`GET /support/channel`), and since task 228 its working days, its office hours and its reply promise in working hours, with the reply a request sent now can expect — computed by the api at the read, in Chișinău time, from those and Moldova's public holidays, and rounded up to the hour — which S-32 and S-34 word (§12.5.6's task-227 row (4), (5), and its task-228 row). The promise is the `support_channel` artefact's, changed without a deploy, and the store refuses one that is not whole.
+10. **A request has a status an operator sets** on A-22 — *open*, *answered* or *closed*, any to any, each mark on the system audit log — which S-34 shows a signed-in sender beside their earlier requests, newest first, fifty with the total, each titled by its question's first line cut at 80 characters (task 239; §12.5.6's task-227 row (16), task-239 row (1), (4), (5)). **The first *answered* mark is kept as it was made**, and from it S-34's median reply time is counted: each request's working minutes from sending to that mark on the channel's calendar in force, over Chișinău's today and the 29 days before, shown from five requests (task-239 row (2), (3)).
+11. **What travels with a request is recorded as it was when sent, shown before sending and printed in both mails** (task 236; §12.5.6's task-236 row (2), (3)): for a member, their role in the active organization, and with a report its entity, fiscal year, the taxonomy version it pins and the factor set its figures use — the latest calculator run's, else the set in force for the period's start, which `GET /reports/{id}/factor-set` answers any member; for every sender, the interface's language — the request's negotiated locale — and the browser as its name, major version and operating system, the User-Agent itself kept nowhere.
+12. **The question is kept in the browser as it is written** (task 236; row (4)) — in `localStorage`, a slot per account or one for a visitor, written as the fields change and by *Save as draft*, cleared once sent — and *While you write* offers at most two articles sharing the most words of four letters or more with the question, narrowed to the chosen module, once it holds ten words (row (5)).
+13. **Attachments are scanned before support is mailed** (task 237; §12.5.6's task-237 row): a request carrying files is recorded with them stored, and the worker scans each for malware in the stack's own scanner before either mail is sent. Support's mail links each clean file by an address good for seven days; a file found infected, or one the scanner could not reach by the job's last attempt, is deleted, never linked, and named as such in both mails. The sender's copy names their files and links none. The files are deleted with the request (behaviour 6).
+14. **Support access granted with the request** (task 238; §12.5.6's task-238 row): an Organization Administrator who names a report may give support read-only access to it for 24 hours, written as the request is sent and citing its reference (FR-78 behaviour 10); both the request and support's mail say so, the mail with when it ends.
 
 **Refusals.**
 - A field missing or over its length, a topic outside the six, a language the platform does not publish in, or a visitor's address that is not one → 400 `validation-failed`
+- A member's report the bound organization does not hold → 404 `not-found`, nothing recorded (task 236)
+- A visitor's file, a sixth file, or a file of none of the eight kinds → 400 `validation-failed`; files of more than 20 MB together → 413 `payload-too-large`; nothing recorded (task 237)
+- An attachment's link expired, forged, or naming a file refused or purged → 404 `not-found` (task 237)
 - A sixth request from one sender within fifteen minutes → 429 `rate-limited`, nothing recorded
 - No readable support address → 503 `support-channel-unavailable`, nothing recorded
+- Access given with no report named → 400 `validation-failed`; given by a member who is not an Organization Administrator → 403 `insufficient-role`; nothing recorded (task 238)
 
-**Effects.** A support request with its reference; an outbox event; a platform notice and its email delivery to the support address.
+**Effects.** A support request with its reference and what travelled with it, and since task 237 its files in object storage; two outbox events — or, with files, one that scans them and then writes the two; a platform notice and its email delivery to the support address, and since task 236 the sender's copy to theirs.
 
 **Boundaries.** Support's replies are its mailbox's, not the platform's. How a data-subject request is fulfilled is FR-207's. Support access is FR-77 … FR-79. The help centre the reader writes from is FR-61's.
 
@@ -431,14 +439,26 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 - **AC-4** Given no readable support address, then the request is refused with 503 and nothing is recorded. *(source: §12.5.6's task-77 row (5))*
 - **AC-5** Given a request older than 24 months, then the nightly purge deletes it. *(source: §12.5.7; §12.5.6's task-77 row (4))*
 - **AC-6** Given the mail to support, then its Reply-To is the reader's address; and the sender's copy carries the reference, with Reply-To support's address. *(source: §12.5.6's task-77 row (8); task-227 row (13))*
+- **AC-7** Given the channel's working days, office hours, holidays and reply-within, then the reply a request sent now can expect skips the hours support is closed, the days it does not work and the holidays, and a publication of the artefact moves it at the next read; a promise that is not whole is refused at publication. *(source: §12.5.6's task-227 row (5); task-228 row)*
+- **AC-8** Given a member who names a report, then the request records and both mails carry its entity and year, the taxonomy version it pins and the factor set — the latest run's, else the set in force for its period's start — with the member's role, the interface's language and the browser; and a report of another organization is refused with 404 and nothing recorded. *(source: §12.5.6's task-236 row (1) … (3))*
+- **AC-9** Given a question being written on S-34, then it is kept in the browser for that reader until it is sent, and once it holds ten words at most two articles sharing its words are offered beside it. *(source: §12.5.6's task-236 row (4), (5))*
+- **AC-10** Given a member's request with a clean file and an infected one, then the infected file is refused and never linked, support's mail links the clean one by an address that answers for seven days and not after, both mails name the refused one, and neither mail is sent before both files are judged; a visitor's file is refused with 400 and nothing recorded. *(source: §12.5.6's task-227 row (14), task-237 row)*
+- **AC-11** Given an Organization Administrator's request naming a report with access given, then any support operator reads that report and no other for 24 hours, support's mail says until when, and the organization lists every read on S-16; given by an editor, it is refused with 403 and nothing recorded. *(source: §12.5.6's task-227 row (15), task-238 row)*
+- **AC-12** Given an operator's marks on A-22, then each is on the system audit log and reaches the sender's S-34 with when it was made; a request marked answered, reopened and answered again keeps its first answer's time; and S-34's median counts the working minutes to each first answer over Chișinău's last 30 days, shown from five requests. *(source: §12.5.6's task-239 row (1) … (5))*
 
 **History.**
 - 30 Oct 2026 · project owner (task 77) · written to close G-9 once the support channel was decided: a form the api records and mails, with a reference · §12.5.6's task-77 row
 - 31 Oct 2026 · project owner (tasks 227 … 239) · the help centre built to its artboards: the channel readable, its promise, the request's context and the sender's copy, attachments, a grant with the request, a status · §12.5.6's task-227 row
+- 30 Nov 2026 · project owner (task 69) · a member may name the module a request is about, metered for A-06's funnel · §12.5.6's task-69 row (3)
+- 1 Dec 2026 · project owner (task 228) · the channel's promise: nine working hours, Monday to Friday 09:00–18:00, Moldova's holidays seeded provisional; the expected reply computed by the api and rounded up to the hour · §12.5.6's task-228 row
+- 2 Dec 2026 · project owner (task 236) · a member's report optional and preselected, the section a module of its scope; the factor set the latest run's, else in force; the question kept in `localStorage` with the cookie policy at 1.1; *While you write* by shared words; the sender's copy a category of its own · §12.5.6's task-236 row
+- 2 Dec 2026 · project owner (task 237) · attachments: a member's, five of eight kinds and 20 MB together, scanned on the worker before both mails, support's link good for seven days · §12.5.6's task-237 row
+- 2 Dec 2026 · project owner (task 238) · support access with the request: an Organization Administrator's, one report, 24 hours, any support operator, every read listed to the organization on S-16 · §12.5.6's task-238 row
+- 2 Dec 2026 · project owner (task 239) · a status per request, set on A-22 and shown on S-34 with the request's first line; the first answer kept, and the median reply time in working minutes over the last 30 days, from five requests · §12.5.6's task-239 row
 
 ### FR-207 — Data-subject requests: access, rectification, erasure and portability
 
-**Status.** Partial — delivered 77 (the support channel a request arrives by, and how its sender is checked), 163 (retention of one category) · remaining 73.3 (the runbook), 196 (the record of a request), 197 (erasure of account data), 198 (the member's data export)
+**Status.** Partial — delivered 77 (the support channel a request arrives by, and how its sender is checked), 163 (retention of one category), 196 (the record of a request), 197 (erasure of account data), 198 (the member's data export) · remaining 73.3 (the runbook)
 
 **Obligation.** The system shall permit a data subject's request for access, rectification, erasure or portability of their personal data to be fulfilled within 30 calendar days, retaining a record of what was disclosed. On an erasure request it shall retain what statute requires (issued fiscal documents and their transmission receipts for six years, and the disclosure audit trail for the life of the report) and report the retained categories to the requester.
 
@@ -446,16 +466,18 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 |---|---|
 | **Actors** | The data subject makes the request, through support (UC-182). The platform carries it out for the data of the requester's account (a Platform Administrator, by runbook), and the organization for report content (its Organization Administrator, through the product) (§12.5.6 task-182 data-subject requests row, 182/123, 182/124). |
 | **Traces** | NFR-5 · NFR-27 … NFR-32 · NFR scenario 5.3 · UC-182, FR-81 · FR-130, BR-INV-7, UC-135 · FR-54, FR-55, FR-59, BR-ACC-4 · D-13 · P-12 · `architecture.md` §12.5.7, OQ-20 · index §9.4 G-4, §10 OQ-5 |
-| **Surfaces** | A request arrives through S-34, the support channel (UC-182, FR-212; task 77). The runbook (task 73.3) and the three tasks it rests on are the artefacts the plan names: the record of a request (196), the erasure of account data (197) and the member's data export (198). |
+| **Surfaces** | A request arrives through S-34, the support channel (UC-182, FR-212; task 77). The record of a request is A-22's second view, `GET` and `POST /admin/data-subject-requests` (task 196). The erasure of account data is run from the request's row on A-22, `GET /admin/data-subject-requests/erasures/{reference}` for what it would do and `POST /admin/data-subject-requests/erasures` to do it (task 197); the export of a member's own data is run from the same row, `POST /admin/data-subject-requests/exports` (task 198). The runbook (task 73.3) is the artefact the plan still names. |
 
 **Behaviour.**
 1. The four kinds of request are access, rectification, erasure and portability (NFR-28; task 73.3 row). Export is NFR-28's portability. Rectifying a member's own account data is the profile edit (S-27, task 52.3), with no request; anything else is a request to the Organization Administrator or to support (§12.5.6 task-182 data-subject requests row, 182/129).
 2. A request is fulfillable within 30 calendar days, and a record of what was disclosed is retained (NFR-28):
    - a request reaches the platform through support (UC-182), and the 30 days run from its ticket reference (§12.5.6 task-182 data-subject requests row, 182/123);
-   - a request is acted on only once it is confirmed from the email address registered on the account it concerns. A signed-in reader's request already is; a visitor's is answered by writing to that address and acted on from the reply (§12.5.6's task-77 row (7); the runbook of 73.3 repeats it);
-   - the record of what was disclosed is one new append-only row in the platform audit log per request. It names the request by its ticket reference, its kind, the date it was fulfilled and the categories disclosed or retained, and holds no personal data itself, as the `subject` hash of task 28.4 holds none;
-   - a Platform Administrator reads it on A-08 with the rest of the log (FR-81);
-   - it is kept for **6 years**, the fiscal floor (BR-INV-7), longer than the 24 months of the system audit it sits in, so an erasure dispute stays answerable while the fiscal records the erasure spared exist (`architecture.md` §12.5.7; §12.5.6 task-182 starting-values row, 182/127).
+   - a request is acted on only once it is confirmed from the email address registered on the account it concerns. A signed-in reader's request already is; a visitor's is answered by writing to that address and acted on from the reply (§12.5.6's task-77 row (7); the runbook of 73.3 repeats it). A-22 asks the operator for that confirmation before an erasure or an export for a request sent signed out (§12.5.6's task-197 row (2), task-198 row (2));
+   - the record of what was disclosed is one new append-only row per request, in a store of its own kept six years — not the platform audit log, whose partitions are cut at 24 months (`architecture.md` §12.5.6's task-262 row (2), amended 10 Dec 2026). It names the request by its ticket reference, its kind, the day it arrived and the day it was fulfilled, the categories it was carried out on (disclosed, rectified or erased, as the kind says) and those kept, each category one of a closed set, and holds no personal data itself (`architecture.md` §12.5.6's task-196 row (3), (5); amended 14 Dec 2026);
+   - the day it arrived is copied from the ticket and never asked, so the row shows on its own whether the 30 days were met after the ticket is purged (§12.5.6's task-196 row (4));
+   - one record stands per ticket and kind. A mistake is corrected by a new row naming the one it replaces, and both stay readable (§12.5.6's task-196 row (2));
+   - a Platform Administrator whose roles hold `data_subject_requests.manage`, the support role's, writes and reads it on A-22 (§12.5.6's task-196 row (1));
+   - it is kept for **6 years**, the fiscal floor (BR-INV-7), longer than the system audit's 24 months, which is why it does not sit there, so an erasure dispute stays answerable while the fiscal records the erasure spared exist (`architecture.md` §12.5.7; §12.5.6 task-182 starting-values row, 182/127).
 3. **What fiscal retention keeps.** Issued fiscal documents and their transmission receipts are retained in immutable storage for the statutory period, at least six years for Moldovan VAT records, and this takes precedence over a customer's erasure request (FR-130; BR-INV-7; UC-135; NFR-29).
 4. **What the audit trail keeps.** The disclosure audit trail is retained for the life of the report (NFR-29). It cannot be mutated to effect an erasure, because append-only is enforced at database privilege level (NFR-33; scenario 5.3). Historical attribution survives the removal of a user's access (FR-55; FR-59).
 5. **How an attribution outlives a person.** `core.field_change.actor_id` carries no foreign key, by design, so an attribution outlives the account it names (task 14; NFR-28 cited). The read then shows the attribution with a nullable address (build-log, task 30.3 entry). A membership row leaves only on the cascade from its account or its organization, and no runtime role may delete it otherwise (`architecture.md` §6.5, citing NFR-28's erasure). **The trail lives and dies with its report**, and a report with its organization: it is kept for the organization's life plus one year (`architecture.md` §12.5.7). The bare actor id stays for as long as the trail does, and a person's erasure does not overwrite it, because overwriting would be an exception to append-only (NFR-33) (§12.5.6 task-182 data-subject requests row, 182/126).
@@ -475,15 +497,42 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 Notifications are purged nightly since task 163, and support requests since task 77. Nothing here claims enforcement of the other categories.
 
-**An erasure request removes the requester's account data now: the profile, the memberships, the sessions, the preferences and the notification deliveries. Everything else stays until its retention period ends**, which leaves report content to the organization's own lifecycle (§12.5.6 task-182 data-subject requests row, 182/125). The requester's own delivery rows are therefore the one place where erasure shortens a retention period (FR-170; NFR-109). This is the owner's reading of NFR-29, taken as an assumption pending legal advice: if legal requires more to go, behaviour 7 and 197 widen.
+**An erasure request removes the requester's account data now: the profile, the memberships, the sessions, the preferences and the notification deliveries. Everything else stays until its retention period ends**, which leaves report content to the organization's own lifecycle (§12.5.6 task-182 data-subject requests row, 182/125). The requester's own delivery rows are therefore the one place where erasure shortens a retention period (FR-170; NFR-109). This is the owner's reading of NFR-29, taken as an assumption pending legal advice: if legal requires more to go, behaviour 7 and the erasure widen.
+
+**How an erasure is carried out** (task 197; `architecture.md` §12.5.6's task-197 row):
+   - *whose data*: the account that sent the request, else the one registered at the address it was sent from, else what is recorded under that address alone. Nobody types an address, so it cannot be aimed at anyone else; a person writing from another address is asked to write from the registered one;
+   - *what goes beside the five*: the legal documents the account accepted, whose period is the account's life; and the address's own traces — the invitations sent to it, the outgoing queue's rows and finished jobs, and its place on the list of undeliverable addresses (FR-171);
+   - *who holds it back*: an organization the person is the only administrator of, while somebody else is a member. Someone is promoted there first (FR-60). An organization the person is alone in does not hold it back, and stays with nobody in it, its reports kept to the end of their period;
+   - *what is kept* is looked for across every organization the person was in and named in the record: the request itself always, and each other category where something of the person's is in it. What people typed into a report is not searched, being the organization's (182/124), and the reply says so;
+   - *the record* of behaviour 2 is written by the erasure, in the same transaction, so neither exists without the other. One erasure stands per request.
 8. **Erasure of an organization.** The runtime role holds `DELETE` on the tenant root for NFR-28's thirty-day erasure, and the foreign keys of organization-to-organization edges cascade on both sides, so no third organization's data can block it (task 12; build-log, task 12 entry).
 9. Personal data is excluded from application logs, error traces, metering events and analytics, and those streams carry pseudonymous identifiers (NFR-30). A dataset copied downward is anonymised (NFR-32). Hosting and sub-processors are inside the EU/EEA (NFR-27).
-10. Portability is "full customer data export in an open format, irrespective of subscription state" (NFR-31; D-13). A data subject's portability is **the data about that member (the profile, the memberships and the changes attributed to them) in JSON**. NFR-31's organization-wide export stays the organization's exit (§12.5.6 task-182 data-subject requests row, 182/128).
+10. Portability is "full customer data export in an open format, irrespective of subscription state" (NFR-31; D-13). A data subject's portability is **the data about that member (the profile, the memberships and the changes attributed to them) in JSON**. NFR-31's organization-wide export stays the organization's exit (§12.5.6 task-182 data-subject requests row, 182/128). **How it is carried out** (task 198; `architecture.md` §12.5.6's task-198 row):
+   - *whose data*: the account that sent the request, else the one registered at the address it was sent from, as for an erasure (behaviour 7);
+   - *what a change says*: when it was made, in which organization, the kind of thing it was made to, and whether that was added, changed or removed. What was typed is the organization's (182/124) and is not in the file, and the reply says so;
+   - *the file*: one JSON object, its field names English and the same for everyone, its roles, kinds and actions worded in the language the person is written to in, its times ISO 8601 in UTC, with no internal code, table name or identifier;
+   - *how it reaches them*: support downloads it on A-22 and attaches it to its reply to the account's address. The platform keeps no copy, and a file lost is made again;
+   - *the record* of behaviour 2 is written when the file is first made, dated that day and naming the categories it holds; making it again writes none.
 11. **Evidence.** The runbook is rehearsed annually against a seeded tenant, with NFR-29 rehearsed alongside (NFR-28 and NFR-29 verification, class D; task 73.3).
 
-**Refusals.** A request is not refused as a whole. The data the statute requires is refused erasure and reported (behaviours 3, 4 and 6). No wire outcome exists yet.
+**Refusals.** A request is not refused as a whole. The data the statute requires is refused erasure and reported (behaviours 3, 4 and 6). Recording one is refused, with nothing written:
+- A ticket reference naming no request on record → 422 `ticket-reference-unknown`
+- A fulfilment day before the request arrived or after today in Chișinău; no category named; a category kept on a request that erases nothing, or none kept on one that does; a category named as both → 400 `validation-failed`
+- A second record for a ticket and kind already recorded; a correction of a record already replaced, or one that changes nothing → 409 `conflict`
+- A correction of a record that does not exist → 404 `not-found`
 
-**Effects.** A record of what was disclosed (NFR-28). The retained categories reported to the requester (NFR-29).
+An erasure is refused, with nothing removed and nothing recorded:
+- The person is the only administrator of an organization somebody else is a member of → 409 `last-administrator`; A-22 names the organization
+- An erasure already on record for the request → 409 `conflict`
+- A reference naming no request on record → 404 `not-found` when asked what it would do, 422 `ticket-reference-unknown` when asked to do it
+- An operator without `data_subject_requests.manage` → 403
+
+An export is refused, with nothing recorded:
+- No account sent the request and none is registered at its address, or the account has been erased → 409 `conflict`
+- A reference naming no request on record → 422 `ticket-reference-unknown`
+- An operator without `data_subject_requests.manage` → 403
+
+**Effects.** A record of what was disclosed (NFR-28). The retained categories reported to the requester (NFR-29). An erasure removes the account and the address's traces, writes the record with them, and is a row in the system audit log naming the record and no person (FR-81). An export writes the record when the file is first made, and each making is a row in that log of the same kind.
 
 **Boundaries.** The organization-wide exit export is NFR-31's and task 73.4's. Fiscal archiving is FR-130's. Hosting is NFR-27's. The anonymisation job is `architecture.md` §10.5's. The route a request reaches support by is FR-212's (UC-182).
 
@@ -491,17 +540,26 @@ Notifications are purged nightly since task 163, and support requests since task
 
 **Acceptance criteria.**
 - **AC-1** Given an organization that holds issued fiscal documents, when a data subject's erasure request is fulfilled, then the documents and their transmission receipts remain, and the requester is told they were retained. *(source: NFR-29; FR-130; scenario 5.3)*
-- **AC-2** Given a completed report with a disclosure audit trail, when an erasure request is fulfilled, then the trail's rows are not mutated and remain attributed. *(source: NFR-29; NFR-33; FR-55)*
-- **AC-3** Given a request is fulfilled, then a record of what was disclosed has been retained as a row in the audit log that holds no personal data. *(source: NFR-28; §12.5.6 task-182 data-subject requests row, 182/127)* Unmet until 196.
+- **AC-2** Given a completed report with a disclosure audit trail, when an erasure request is fulfilled, then the trail's rows are not mutated and remain attributed. *(source: NFR-29; NFR-33; FR-55)* Met by 197.
+- **AC-3** Given a request is fulfilled, then a record of what was disclosed has been retained as an append-only row, kept six years, that holds no personal data. *(source: NFR-28; §12.5.6 task-182 data-subject requests row, 182/127)* Met by 196.
 - **AC-4** Given a request is made, then it is fulfilled within 30 calendar days. *(source: NFR-28; §12.5.6 task-182 data-subject requests row, 182/123)* Unmet until 73.3.
 - **AC-5** Given an erasure request, then the categories that were retained are reported to the requester. *(source: NFR-29)* Unmet until 73.3.
 - **AC-6** Given the annual rehearsal against a seeded tenant, then access, rectification, erasure and portability are each carried out and NFR-29 is rehearsed with it. *(source: NFR-28 and NFR-29 verification; task 73.3 row)* Unmet until 73.3.
-- **AC-7** Given a removed member or an erased account, then the account's attributed history persists as an attribution without the person. *(source: FR-55; FR-59; task 14 row)*
-- **AC-8** Given an erasure request, when it is fulfilled, then the requester's profile, memberships, sessions, preferences and notification deliveries are removed and every other category is kept to the end of its retention period. *(source: §12.5.6 task-182 data-subject requests row, 182/125)* Unmet until 197.
+- **AC-7** Given a removed member or an erased account, then the account's attributed history persists as an attribution without the person. *(source: FR-55; FR-59; task 14 row)* Met by 197.
+- **AC-8** Given an erasure request, when it is fulfilled, then the requester's profile, memberships, sessions, preferences and notification deliveries are removed and every other category is kept to the end of its retention period. *(source: §12.5.6 task-182 data-subject requests row, 182/125)* Met by 197.
 - **AC-9** Given a request made through support, then its 30 days run from its ticket reference. *(source: §12.5.6 task-182 data-subject requests row, 182/123)* Unmet until 73.3; the reference is S-34's since task 77.
-- **AC-10** Given a portability request, then the member receives their profile, memberships and attributed changes as a JSON file. *(source: §12.5.6 task-182 data-subject requests row, 182/128)* Unmet until 198.
+- **AC-10** Given a portability request, then the member receives their profile, memberships and attributed changes as a JSON file. *(source: §12.5.6 task-182 data-subject requests row, 182/128)* Met by 198; the reply that carries it is the runbook's (73.3).
 - **AC-11** Given a member who corrects their own name, job title or phone on the profile screen, then that is the rectification of their account data and no request is raised. *(source: §12.5.6 task-182 data-subject requests row, 182/129; task 52.3)*
-- **AC-12** Given the disclosure audit trail, when its person's account is erased, then the rows are unaltered and keep their actor id for as long as the trail is kept, which is the organization's life plus one year. *(source: §12.5.6 task-182 data-subject requests row, 182/126; NFR-33)*
+- **AC-12** Given the disclosure audit trail, when its person's account is erased, then the rows are unaltered and keep their actor id for as long as the trail is kept, which is the organization's life plus one year. *(source: §12.5.6 task-182 data-subject requests row, 182/126; NFR-33)* Met by 197.
+- **AC-13** Given a record with a mistake, when it is corrected, then a new row names it, both are listed, and the corrected one is marked replaced. *(source: §12.5.6 task-196 row (2))* Met by 196.
+- **AC-14** Given a request recorded, then its record carries the day its ticket was sent in Chișinău, the thirtieth day after it and whether the request was fulfilled later than that, with no one having typed the first. *(source: §12.5.6 task-196 row (4); NFR-28)* Met by 196.
+- **AC-15** Given a person who is the only administrator of an organization with another active member, when their erasure is asked for, then it is refused naming the organization and nothing is removed; given one whose only member they are, then it goes ahead. *(source: §12.5.6 task-197 row (1))* Met by 197.
+- **AC-16** Given a request sent from an address with no account, when its erasure is carried out, then what is recorded under that address is removed and nobody else's data is. *(source: §12.5.6 task-197 row (2), (3))* Met by 197.
+- **AC-17** Given an erasure carried out, then its record is written with it and names the categories erased and those kept. *(source: §12.5.6 task-197 row (4))* Met by 197.
+- **AC-18** Given a member who changed an answer in a report, when their data is exported, then the file says when, in which organization and that it was a report's answer, and holds neither the answer nor the field's name. *(source: §12.5.6 task-198 row (1); D-5)* Met by 198.
+- **AC-19** Given a member whose messages are in Romanian, then the file's roles, kinds and actions are in Romanian, its field names are English, and no internal code, table name or identifier is in it. *(source: §12.5.6 task-198 row (3))* Met by 198.
+- **AC-20** Given a portability request, when its file is made, then the request is recorded as carried out that day on the categories the file holds; made again, the file is whole and the record is still one. *(source: §12.5.6 task-198 row (4))* Met by 198.
+- **AC-21** Given a request whose sender has no account, when an export is asked for, then it is refused and nothing is recorded. *(source: §12.5.6 task-198 row (2))* Met by 198.
 
 **History.**
 - 5 Oct 2026 · project owner · written to close OQ-5 and G-4, from NFR-5, NFR-27 … NFR-32 and `architecture.md` §12.5.7 · index §10 OQ-5
@@ -514,6 +572,9 @@ Notifications are purged nightly since task 163, and support requests since task
 - 5 Oct 2026 · project owner · rectifying one's own account data is the profile edit · §12.5.6 task-182 data-subject requests row (182/129)
 - 5 Oct 2026 · project owner · the request record is kept 6 years (182/127) · §12.5.6 task-182 starting-values row
 - 30 Oct 2026 · project owner (task 77) · a request arrives through S-34 and is acted on once confirmed from the account's registered address · §12.5.6's task-77 row (7)
+- 14 Dec 2026 · project owner (task 196) · the record is written and read on A-22, in a store of its own; a mistake is corrected by a new row; it lists the categories acted on and those kept; and it carries the day the request arrived, copied from the ticket · §12.5.6's task-196 row
+- 14 Dec 2026 · project owner (task 197) · an erasure is run on A-22 from the request, for whoever sent it and nobody else; it takes the address's traces with the account, is held back while the person is the only administrator of an organization with another member, and writes the request's record itself · §12.5.6's task-197 row
+- 14 Dec 2026 · project owner (task 198) · a member's export is made on A-22 for support to send, names each change without what was typed, is worded in the person's language under English field names, and records the request when it is made · §12.5.6's task-198 row
 
 ## 4. Business rules held in this part
 

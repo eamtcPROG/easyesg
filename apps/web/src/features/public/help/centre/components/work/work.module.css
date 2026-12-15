@@ -1,0 +1,65 @@
+/* S-32's *Because you have a draft open* (task 235; artboard 01's contextual card): the draft named over its way back,
+   then the module's articles side by side, ruled between — stacked, ruled above, below the `medium` frame. Values
+   through the token cascade (UX-127). */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+}
+
+.head + .articles {
+  border-block-start: 1px solid var(--border-default);
+}
+
+.named {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text-default);
+}
+
+/* The parts of the draft's name, parted by a dot the stylesheet draws, so the separator is no word of any language. */
+.title > * + *::before {
+  content: '·';
+  margin-inline: var(--space-2);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.articles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.articles > li + li {
+  border-block-start: 1px solid var(--border-default);
+}
+
+@media (min-width: 48rem) {
+  .articles {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .articles > li + li {
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--border-default);
+  }
+}
+
+.meta > * + *::before {
+  content: '·';
+  margin-inline: var(--space-2);
+}

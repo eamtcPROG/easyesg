@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { DEFAULT_ON_PAGE } from '@api/app/constants/pagination.constants';
 import type { RequestListDto } from '@api/app/dto/request-list.dto';
 import { requestOperatorId } from '@api/modules/platform/admin/services/request-operator';
-import type { SupportAccessLogPage } from '../models/support-access-request.model';
+import type { SupportAccessLogEntry, SupportAccessLogPage } from '../models/support-access-request.model';
 import {
   EndSupportAccessAsOperator,
   type EndSupportAccessAsOperatorCommand,
 } from '../use-cases/end-support-access-as-operator.use-case';
+import { ListGrantsWithRequests } from '../use-cases/list-grants-with-requests.use-case';
 import { ListSupportAccessLog } from '../use-cases/list-support-access-log.use-case';
 import {
   RaiseSupportAccessRequest,
@@ -31,6 +32,7 @@ export class AdminSupportAccessService {
     private readonly raiseUseCase: RaiseSupportAccessRequest,
     private readonly endUseCase: EndSupportAccessAsOperator,
     private readonly listUseCase: ListSupportAccessLog,
+    private readonly grantsWithRequestsUseCase: ListGrantsWithRequests,
   ) {}
 
   /** The compact list query, narrowed to a page: `onpage=-1` is refused upstream, so `take` is always a size. */
@@ -40,6 +42,11 @@ export class AdminSupportAccessService {
 
   list(window: SupportAccessLogWindow): Promise<SupportAccessLogPage> {
     return this.listUseCase.execute({ ...window, requesterId: requestOperatorId() });
+  }
+
+  /** A-07's *Granted with a request* (task 238): every one running now, any operator's to open. */
+  grantsWithRequests(): Promise<readonly SupportAccessLogEntry[]> {
+    return this.grantsWithRequestsUseCase.execute({ operatorId: requestOperatorId() });
   }
 
   raise(input: Omit<RaiseSupportAccessRequestCommand, 'operatorId'>): Promise<RaisedSupportAccessRequest> {

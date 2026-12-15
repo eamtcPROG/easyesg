@@ -1,11 +1,16 @@
 'use client';
 
-import { Button, CALLOUT_INTENT, ExpiringCallout, Panel, useDismissible } from '@easyesg/ui';
+import { Button, CALLOUT_INTENT, ExpiringCallout, Panel, RadioGroup, useDismissible } from '@easyesg/ui';
 import { FormSelect, FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
-import type { CreateOrganizationRequest } from '@easyesg/contracts';
+import {
+  ORGANIZATION_TYPE,
+  isOrganizationType,
+  type CreateOrganizationRequest,
+  type OrganizationType,
+} from '@easyesg/contracts';
 import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
 import { useRouter } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
@@ -33,6 +38,16 @@ import { EMAIL_SHAPE } from '@/lib/email-shape';
  * refuses a request without, and it prints on the report — so hiding it while there is one would
  * make the form silently grow a required field the day a second country registers.
  *
+ * **Since task 116.5 it asks what is being set up first** — a company that reports, or an advisory firm that reports
+ * for its clients (FR-190; `architecture.md` §12.5.6's task-116 row (8)). The answer is the request's `type`; a firm is
+ * founded with no reporting entity and its creator is its Administrator, and its exit is its *Clients* entry, S-41,
+ * rather than S-05's overview of periods it does not hold. **Held beside the form rather than in it**, S-39's scope
+ * reading: one value with a default and nothing to validate, which the option cards cannot leave unchosen. Only the
+ * types this app gives a behaviour of their own are offered — a type the platform registers later arrives as data and
+ * as an option here when a screen behaves for it. **Since task 245.3 the third is a monitoring organization** — one that
+ * follows its clients' reporting, a lender or a buyer (FR-213; `architecture.md` §12.5.6's task-245 row (6), (9)) —
+ * founded as the firm is, with no reporting entity, its exit S-44.
+ *
  * States (§5's list for this screen, from §8.1): **loading — initial** is the country read, which
  * is the page's and resolves before this renders · **submitting** (busy button) · **invalid**
  * (inline errors plus the UX-111 summary) · **error — recoverable** (the problem document as
@@ -40,6 +55,20 @@ import { EMAIL_SHAPE } from '@/lib/email-shape';
  * a message — the next screen states the organization by name, and a toast before a navigation is
  * a message nobody reads (UX-67).
  */
+/** What each type's name field and closing note say, and where its founding exits (tasks 116.5, 245.3). */
+const TYPE_WORDS = {
+  [ORGANIZATION_TYPE.DIRECT_SME]: { nameLabel: 'nameLabel', nameHelp: 'nameHelp', note: 'oneIsEnough' },
+  [ORGANIZATION_TYPE.ADVISOR]: { nameLabel: 'firmNameLabel', nameHelp: 'firmNameHelp', note: 'firmNote' },
+  [ORGANIZATION_TYPE.MONITOR]: { nameLabel: 'monitorNameLabel', nameHelp: 'monitorNameHelp', note: 'monitorNote' },
+} as const satisfies Record<OrganizationType, Record<'nameLabel' | 'nameHelp' | 'note', string>>;
+
+/** A firm's landing is S-40 and a monitor's S-44 (tasks 118.1, 245.3); `/home` would send either there, a redirect later. */
+const TYPE_EXIT = {
+  [ORGANIZATION_TYPE.DIRECT_SME]: ROUTES.HOME,
+  [ORGANIZATION_TYPE.ADVISOR]: ROUTES.CLIENTS,
+  [ORGANIZATION_TYPE.MONITOR]: ROUTES.MONITOR_CLIENTS,
+} as const satisfies Record<OrganizationType, string>;
+
 export interface CountryOption {
   /** ISO 3166-1 alpha-2, as the API answers it. */
   readonly code: string;
@@ -70,6 +99,8 @@ export function CreateOrganizationForm({ countries }: CreateOrganizationFormProp
   const tForms = useTranslations('forms');
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  // A company, until the reader chooses the firm (task 116.5): the type an omitted one means on the api too.
+  const [type, setType] = useState<OrganizationType>(ORGANIZATION_TYPE.DIRECT_SME);
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   // A refusal leaves after a while, or when closed (design_spec.md §8.1, 28 Sep 2026); the next attempt's is a new
   // object and shows again.
@@ -98,6 +129,7 @@ export function CreateOrganizationForm({ countries }: CreateOrganizationFormProp
       const request: CreateOrganizationRequest = {
         name: fields.name.trim(),
         countryCode: fields.countryCode,
+        type,
         ...(fields.contactEmail.trim() ? { contactEmail: fields.contactEmail.trim() } : {}),
         ...(fields.contactPhone.trim() ? { contactPhone: fields.contactPhone.trim() } : {}),
       };
@@ -109,7 +141,7 @@ export function CreateOrganizationForm({ countries }: CreateOrganizationFormProp
         // revalidated the `(app)` layout — see `createOrganizationAction`, and note that a
         // `router.refresh()` here would refresh the screen being left rather than the layout
         // above the one being entered.
-        router.push(ROUTES.HOME);
+        router.push(TYPE_EXIT[type]);
         return;
       }
       setFailure(result);
@@ -148,12 +180,37 @@ export function CreateOrganizationForm({ countries }: CreateOrganizationFormProp
       ) : null}
 
       <Panel className={styles.panel}>
+        {/* What is being set up — §11.5's option cards, as S-39 draws its scope. */}
+        <RadioGroup
+          label={t('typeLabel')}
+          value={type}
+          onValueChange={(value) => {
+            if (isOrganizationType(value)) setType(value);
+          }}
+          options={[
+            {
+              value: ORGANIZATION_TYPE.DIRECT_SME,
+              label: t('typeCompany'),
+              description: t('typeCompanyDescription'),
+            },
+            {
+              value: ORGANIZATION_TYPE.ADVISOR,
+              label: t('typeFirm'),
+              description: t('typeFirmDescription'),
+            },
+            {
+              value: ORGANIZATION_TYPE.MONITOR,
+              label: t('typeMonitor'),
+              description: t('typeMonitorDescription'),
+            },
+          ]}
+        />
         <div className={styles.fields}>
           <FormTextField
             control={control}
             name="name"
-            label={t('nameLabel')}
-            help={t('nameHelp')}
+            label={t(TYPE_WORDS[type].nameLabel)}
+            help={t(TYPE_WORDS[type].nameHelp)}
             autoComplete="organization"
             rules={{
               required: t('nameRequired'),
@@ -191,7 +248,9 @@ export function CreateOrganizationForm({ countries }: CreateOrganizationFormProp
           />
         </div>
 
-        <p className={`t-caption ${styles.reassurance}`}>{t('oneIsEnough')}</p>
+        <p className={`t-caption ${styles.reassurance}`}>
+          {t(TYPE_WORDS[type].note)}
+        </p>
 
         <Button type="submit" busy={pending}>
           {t('submit')}

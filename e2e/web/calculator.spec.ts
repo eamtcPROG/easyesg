@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '../support/test';
 import {
+  addMember,
   calcLinesOf,
   cleanupAccounts,
   cleanupOrganizations,
@@ -34,8 +35,8 @@ test.afterAll(async () => {
   await cleanupAccounts(RUN_PREFIX);
 });
 
-async function signedInWithReport(page: Page, label: string): Promise<{ reportId: string; organizationId: string }> {
-  const email = addressFor(label);
+/** An account, registered and confirmed through the shipped screens. */
+async function register(page: Page, email: string): Promise<void> {
   await page.goto('/register');
   await page.getByLabel('Prenume').fill('Ana');
   await page.getByLabel('Nume de familie').fill('Popescu');
@@ -46,16 +47,28 @@ async function signedInWithReport(page: Page, label: string): Promise<{ reportId
   await page.waitForURL('**/verify');
   await page.goto(`/verify?token=${await verificationTokenFor(email)}`);
   await page.getByRole('button', { name: 'Confirmați adresa' }).click();
+}
 
-  const organizationId = await grantMembership({ email, organizationName: `${RUN_PREFIX}-${label}` });
-  organizations.push(organizationId);
-  const reportId = await seedReport({ organizationId, name: `${RUN_PREFIX}-entity`, sites: SITES });
-
+async function signIn(page: Page, email: string): Promise<void> {
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);
   await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Intrați în cont' }).click();
   await page.waitForURL('**/home');
+}
+
+async function signedInWithReport(
+  page: Page,
+  label: string,
+  /** A view-only member, and a report whose B1 lists no site — the read-only journey's two (10 Dec 2026). */
+  options: { readonly role?: 'viewer'; readonly sites?: typeof SITES | [] } = {},
+): Promise<{ reportId: string; organizationId: string }> {
+  const email = addressFor(label);
+  await register(page, email);
+  const organizationId = await grantMembership({ email, organizationName: `${RUN_PREFIX}-${label}`, role: options.role });
+  organizations.push(organizationId);
+  const reportId = await seedReport({ organizationId, name: `${RUN_PREFIX}-entity`, sites: options.sites ?? SITES });
+  await signIn(page, email);
   return { reportId, organizationId };
 }
 
@@ -239,6 +252,65 @@ test('B3 opens the calculator, for both of its scopes at once (S-09’s entry po
   await page.getByRole('link', { name: 'Calculați din facturile mele' }).click();
   await expect(page).toHaveURL(new RegExp(`/reports/${reportId}/calculator$`, 'u'));
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Energia dumneavoastră, în unitățile de pe facturi');
+});
+
+/**
+ * A reader who cannot write (10 Dec 2026) — a viewer here, as a monitor's officer reads S-07 and S-09 (task 248): B3's
+ * way in, S-09's heading and both empty states say what there is to read, and nothing asks for a bill or a site.
+ */
+test('a reader who cannot write is told what the calculator shows, never asked to enter a bill or a site', async ({
+  page,
+  browser,
+}) => {
+  const { reportId } = await signedInWithReport(page, 'reader', { role: 'viewer' });
+  await page.goto(`/reports/${reportId}/B3`);
+  const entry = page.getByRole('main').getByRole('link', { name: 'Vedeți calculul' });
+  await expect(entry).toHaveCount(1);
+  await expect(page.getByRole('link', { name: 'Calculați din facturile mele' })).toHaveCount(0);
+  await expect(page.getByText('Dacă contabilul a calculat deja tonele', { exact: false })).toHaveCount(0);
+  await entry.click();
+  await expect(page).toHaveURL(new RegExp(`/reports/${reportId}/calculator$`, 'u'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Energia din facturi, în unitățile lor');
+  await expect(page.getByText('Introduceți fiecare factură', { exact: false })).toHaveCount(0);
+  // Sites listed, no bill yet: the reader's empty state, with nothing to start and no bill to have to hand.
+  const empty = page.getByRole('status').filter({ hasText: 'Nicio factură introdusă încă' });
+  await expect(empty).toHaveCount(1);
+  await expect(page.getByText('Pregătiți facturile de energie')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Adăugați o sursă', exact: true })).toHaveCount(0);
+
+  // A report whose B1 lists no site: no calculation to read, and no way to B1's sites offered.
+  const context = await browser.newContext();
+  const bare = await context.newPage();
+  const { reportId: bareId } = await signedInWithReport(bare, 'reader-bare', { role: 'viewer', sites: [] });
+  await bare.goto(`/reports/${bareId}/calculator`);
+  await expect(bare.getByText('Raportul nu enumeră încă nicio locație')).toBeVisible();
+  await expect(bare.getByText('Adăugați mai întâi locațiile în B1')).toHaveCount(0);
+  await expect(bare.getByRole('link', { name: 'Mergeți la locații' })).toHaveCount(0);
+  await context.close();
+
+  // B3's figures from an earlier set, read by a viewer of the writer's organization: the newer set is named with what
+  // would change, and neither the offer to recalculate nor the sentence answering to it is there.
+  const writer = await browser.newContext();
+  const writing = await writer.newPage();
+  const { reportId: usedId, organizationId } = await signedInWithReport(writing, 'reader-newer');
+  await openCalculator(writing, usedId);
+  await addLine(writing, { source: 'Gaze naturale', site: 'Brutăria', figure: '500' });
+  await expect(site(writing, 'Brutăria').getByText('0,97 t CO₂e', { exact: true })).toBeVisible();
+  await seedCalcRun({ organizationId, reportId: usedId, revision: 999_999, results: [{ elementKey: SCOPE_1, tonnesCo2e: '0.95' }] });
+  await writer.close();
+
+  const viewer = await browser.newContext();
+  const viewing = await viewer.newPage();
+  const viewerEmail = addressFor('reader-newer-viewer');
+  await register(viewing, viewerEmail);
+  await addMember({ email: viewerEmail, organizationId, role: 'viewer' });
+  await signIn(viewing, viewerEmail);
+  await viewing.goto(`/reports/${usedId}/calculator`);
+  const notice = viewing.getByRole('alert').filter({ hasText: 'Sunt în vigoare factori de emisie mai noi' });
+  await expect(notice.getByText(/^Cifrele din B3 au fost calculate cu un set de factori anterior\. Recalcularea cu 2026\.1 le-ar schimba ca mai jos\.$/u)).toBeVisible();
+  await expect(notice.getByText('Nimic nu se schimbă dacă nu cereți', { exact: false })).toHaveCount(0);
+  await expect(notice.getByRole('button', { name: 'Recalculați cu 2026.1' })).toHaveCount(0);
+  await viewer.close();
 });
 
 test('the figures wait while a line is unsent, and say why, rather than leaving the line out (task 39.2)', async ({ page, context }) => {

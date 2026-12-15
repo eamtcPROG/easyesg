@@ -1,4 +1,4 @@
-import { queryOptions } from '@tanstack/react-query';
+import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import {
   API_OUTCOME,
   type AdminChallengeRequest,
@@ -55,6 +55,23 @@ export const adminSessionQuery = queryOptions({
   staleTime: 60 * 1000,
   retry: false,
 });
+
+/**
+ * A-01's exit: the operator the api has just signed in, and nothing read before them (task 277.1). **What the cache
+ * holds is dropped first** — a cold address starts its screen's reads beside the probe, so an arrival with no session
+ * leaves their refusals behind, and a screen drawing one sends the operator back here. The same goes for an answer read
+ * by whoever was signed in on this tab before.
+ */
+export function holdSession({
+  queryClient,
+  operator,
+}: {
+  readonly queryClient: QueryClient;
+  readonly operator: ConsoleOperator;
+}): void {
+  queryClient.removeQueries();
+  queryClient.setQueryData(adminSessionQuery.queryKey, operator);
+}
 
 /** UC-68 step one: the credential. The sealed five-minute challenge rides an httpOnly cookie
  *  the api set; what returns is only whose factor is awaited, and until when. */

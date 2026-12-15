@@ -11,14 +11,18 @@
  * The sizes are arithmetic, not the standard: a tonne is a thousand kilogrammes whatever EFRAG publishes next.
  */
 
+/** The kinds of quantity a unit cell governs; two units convert only within one kind. */
+const UNIT_KIND = { MASS: 'mass', AREA: 'area', VOLUME: 'volume' } as const;
+type UnitKind = (typeof UNIT_KIND)[keyof typeof UNIT_KIND];
+
 /** Each unit's size in its kind's smallest unit, as a power of ten — kg and t are 10⁰ and 10³ of a kilogramme. */
-const UNIT_SIZE: Readonly<Record<string, { readonly kind: string; readonly power: number }>> = {
-  kg: { kind: 'mass', power: 0 },
-  t: { kind: 'mass', power: 3 },
-  m2: { kind: 'area', power: 0 },
-  ha: { kind: 'area', power: 4 },
-  sqkm: { kind: 'area', power: 6 },
-  m3: { kind: 'volume', power: 0 },
+const UNIT_SIZE: Readonly<Record<string, { readonly kind: UnitKind; readonly power: number }>> = {
+  kg: { kind: UNIT_KIND.MASS, power: 0 },
+  t: { kind: UNIT_KIND.MASS, power: 3 },
+  m2: { kind: UNIT_KIND.AREA, power: 0 },
+  ha: { kind: UNIT_KIND.AREA, power: 4 },
+  sqkm: { kind: UNIT_KIND.AREA, power: 6 },
+  m3: { kind: UNIT_KIND.VOLUME, power: 0 },
 };
 
 /**

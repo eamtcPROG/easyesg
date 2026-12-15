@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { activateRequestLocale, type LocaleParams } from '@/i18n/page';
 import { readSession } from '@/server/session/session';
 import { AppFrame } from '@/shared/app-frame';
+import { OfferedLocalesScope } from '@/shared/offered-locales-scope';
 import { PublicFrame } from '@/shared/public-frame';
 
 /**
@@ -21,5 +22,11 @@ export const dynamic = 'force-dynamic';
 export default async function HelpLayout({ children, params }: { children: ReactNode; params: LocaleParams }) {
   await activateRequestLocale(params);
   const session = await readSession();
-  return session === null ? <PublicFrame>{children}</PublicFrame> : <AppFrame>{children}</AppFrame>;
+  // Either chrome's language choices list the platform's offer (task 252), the visitor's public band included: this group
+  // is rendered per request, unlike the public zone whose frame it borrows.
+  return (
+    <OfferedLocalesScope>
+      {session === null ? <PublicFrame>{children}</PublicFrame> : <AppFrame>{children}</AppFrame>}
+    </OfferedLocalesScope>
+  );
 }

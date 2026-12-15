@@ -2,8 +2,9 @@ import 'server-only';
 import type { AccountProfile, DisclosureModuleSummary, Report } from '@easyesg/contracts';
 import { isLocale, type Locale } from '@easyesg/i18n';
 import { API_OUTCOME } from '@/lib/api-outcome';
+import { mayWrite } from '@/lib/membership';
 import { api } from '../api/api-client';
-import { mayWrite, readActiveMembership } from './memberships';
+import { readActiveMembership } from './memberships';
 import {
   TENANT_READ,
   isNotFound,

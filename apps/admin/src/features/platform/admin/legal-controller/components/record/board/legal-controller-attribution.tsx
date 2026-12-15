@@ -1,5 +1,6 @@
 import type { LegalControllerRecord } from '@easyesg/contracts';
 import { useFormatter, useTranslations } from 'use-intl';
+import { LEGAL_CONTROLLER_MESSAGES } from '../shared/legal-controller-messages';
 
 /**
  * A-21's change attribution (task 75) — §4.6's Record element: who last changed the operator's details, and when; or
@@ -7,7 +8,7 @@ import { useFormatter, useTranslations } from 'use-intl';
  * in which case the documents naming the operator are not served (§12.5.6's task-75 row (7)).
  */
 export function LegalControllerAttribution({ record }: { readonly record: LegalControllerRecord }) {
-  const t = useTranslations('platform.legalController.attribution');
+  const t = useTranslations(`${LEGAL_CONTROLLER_MESSAGES}.attribution`);
   const format = useFormatter();
 
   return (

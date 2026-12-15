@@ -12,6 +12,21 @@ const REQUEST: SupportRequest = {
   topic: SUPPORT_TOPIC.REPORTING,
   question: 'Ce cifră introduc în B3?',
   replyLocale: 'ru',
+  moduleKey: 'B3',
+  attachments: [],
+  context: {
+    report: {
+      reportId: '0192f000-0000-7000-8000-0000000000aa',
+      entityName: 'Brutăria Lina SRL',
+      fiscalYear: 2026,
+      taxonomyVersion: '2026-05-01',
+      factorSet: 'MD 2026 · revision 2',
+    },
+    role: 'editor',
+    interfaceLocale: 'en',
+    browser: 'Chrome 141 · Windows',
+    grantsSupportAccess: false,
+  },
 };
 
 const JOB = { jobId: 'support-request/0192f000', jobName: 'support.request_received' };
@@ -27,7 +42,10 @@ const handlerOver = (input: { readonly request: SupportRequest | null; readonly 
       return Promise.resolve();
     },
   };
-  return { handler: new SupportRequestEmailHandler(store, channel, delivery), delivered };
+  const links = { sign: ({ attachmentId, expiresAt }: { attachmentId: string; expiresAt: number }) => `${attachmentId}.${expiresAt}`, read: () => null };
+  const config = { get: () => ({ publicUrl: 'https://app.easyesg.md' }) } as never;
+  const now = () => new Date(1_793_577_600_000);
+  return { handler: new SupportRequestEmailHandler(store, channel, delivery, links, now, config), delivered };
 };
 
 describe('SupportRequestEmailHandler (FR-212 behaviour 3; task 77)', () => {
@@ -50,9 +68,50 @@ describe('SupportRequestEmailHandler (FR-212 behaviour 3; task 77)', () => {
           topic: 'reporting',
           replyLocale: 'ru',
           question: 'Ce cifră introduc în B3?',
+          module: 'B3',
+          reportNamed: 'yes',
+          reportEntity: 'Brutăria Lina SRL',
+          reportYear: '2026',
+          taxonomyVersion: '2026-05-01',
+          factorSet: 'MD 2026 · revision 2',
+          role: 'editor',
+          interfaceLocale: 'en',
+          browser: 'Chrome 141 · Windows',
+          supportAccess: 'none',
         },
+        secretParams: { files: [] },
       }),
     ]);
+  });
+
+  // Task 237: a clean file is linked by an address signed for it and seven days; a refused one is named, unlinked.
+  it('links each clean file for seven days, and names a refused one without a link', async () => {
+    const { handler, delivered } = handlerOver({
+      request: {
+        ...REQUEST,
+        attachments: [
+          { id: 'file-1', name: 'factura.pdf', kind: 'pdf', byteSize: 2048, verdict: 'clean' },
+          { id: 'file-2', name: 'macro.xls', kind: 'xls', byteSize: 3 * 1024 * 1024, verdict: 'infected' },
+        ],
+      },
+      address: 'ajutor@easyesg.md',
+    });
+    await handler.handle(PAYLOAD, JOB as never);
+
+    const sevenDaysLater = 1_793_577_600_000 + 7 * 24 * 60 * 60 * 1000;
+    expect(delivered[0].secretParams).toEqual({
+      files: [
+        {
+          state: 'clean',
+          name: 'factura.pdf',
+          amount: 2,
+          unit: 'kb',
+          link: `https://app.easyesg.md/mail/attachment/file-1.${sevenDaysLater}`,
+        },
+        { state: 'infected', name: 'macro.xls', amount: 3, unit: 'mb' },
+      ],
+    });
+    expect(JSON.stringify(delivered[0].params)).not.toContain('mail/attachment');
   });
 
   it('fails the job, to be retried, while no support address is readable', async () => {

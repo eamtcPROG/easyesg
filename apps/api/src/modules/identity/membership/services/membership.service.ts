@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import { Inject, Injectable } from '@nestjs/common';
 import { PUSH_EVENT, PUSH_HINTS, type PushHints } from '@api/contracts/push.port';
 import { ChangeMemberRole, type ChangeMemberRoleCommand } from '../use-cases/change-member-role.use-case';
@@ -52,8 +53,8 @@ export class MembershipService {
     await this.hints.hint({ event: PUSH_EVENT.ACCESS_CHANGED, organizationId });
   }
 
-  list(): Promise<OrganizationMember[]> {
-    return this.listMembers.execute();
+  list(window: ListWindow): Promise<ListPage<OrganizationMember>> {
+    return this.listMembers.execute(window);
   }
 
   /**

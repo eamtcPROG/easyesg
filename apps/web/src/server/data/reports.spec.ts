@@ -189,22 +189,53 @@ describe('readReportCreation', () => {
   });
 
   /**
-   * FR-20 and §12.5.6's task-187 row: an archived entity is not offered, and an address naming one reads as no choice
-   * made — so its periods are never asked for, which is what keeps them off the screen rather than a filter after.
+   * Task 275.5: the address names the entity, so nothing about its periods waits to be asked. The entities never answer
+   * here, and the other two have been asked anyway.
    */
-  it('offers no archived entity, and asks for no periods under an address naming one', async () => {
-    getList.mockResolvedValueOnce(
-      ok([
-        { id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE },
-        { id: 'e3', name: 'Veche SRL', status: ENTITY_STATUS.ARCHIVED },
-      ]),
-    );
+  it('starts the periods and the reports of the entity the address names beside the entities', () => {
+    getList.mockReturnValue(new Promise(() => undefined));
+
+    void readReportCreation('e1');
+
+    expect(getList.mock.calls.map(([path]) => path)).toEqual([
+      '/entities',
+      '/periods?reportingEntityId=e1',
+      '/reports?reportingEntityId=e1',
+    ]);
+  });
+
+  /**
+   * FR-20 and §12.5.6's task-187 row: an archived entity is not offered, and an address naming one reads as no choice
+   * made — so what was read of its periods is put down, and none of it reaches the screen.
+   */
+  it('offers no archived entity, and none of its periods under an address naming one', async () => {
+    getList
+      .mockResolvedValueOnce(
+        ok([
+          { id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE },
+          { id: 'e3', name: 'Veche SRL', status: ENTITY_STATUS.ARCHIVED },
+        ]),
+      )
+      .mockResolvedValueOnce(ok([period({ id: 'free' })]))
+      .mockResolvedValueOnce(ok([]));
 
     const read = await readReportCreation('e3');
 
     expect(read.status === TENANT_READ.READY && read.entities.map((e) => e.name)).toEqual(['Aurora SRL']);
     expect(read.status === TENANT_READ.READY && read.entityId).toBeUndefined();
-    expect(getList).toHaveBeenCalledTimes(1);
+    expect(read.status === TENANT_READ.READY && read.periods).toEqual([]);
+  });
+
+  it('asks the reader to choose, whatever the reads it puts down answered', async () => {
+    getList
+      .mockResolvedValueOnce(ok([{ id: 'e1', name: 'Aurora SRL', status: ENTITY_STATUS.ACTIVE }]))
+      .mockResolvedValueOnce(unreachable)
+      .mockResolvedValueOnce(refusal(PROBLEM_TYPE.InsufficientRole));
+
+    const read = await readReportCreation('gone');
+
+    expect(read.status).toBe(TENANT_READ.READY);
+    expect(read.status === TENANT_READ.READY && read.entityId).toBeUndefined();
   });
 
   it('reports a permission refusal from the entities read', async () => {

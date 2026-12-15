@@ -7,6 +7,8 @@ import {
   EntityArchivedError,
   EntityNotFoundError,
 } from '@api/modules/core/entity/errors/entity.errors';
+import { OrganizationHoldsNoReportsError } from '@api/modules/core/organization/errors/organization.errors';
+import { FakeOrganizationStore, anOrganization } from '@api/modules/core/organization/testing/organization.fakes';
 import { OpenReportingPeriod } from './open-reporting-period.use-case';
 import {
   FakeReportingPeriodStore,
@@ -48,6 +50,7 @@ describe('OpenReportingPeriod (UC-56)', () => {
       entity?: ReturnType<typeof anEntity>;
       registry?: FakeTaxonomyRegistry;
       periods?: ReportingPeriod[];
+      organizationType?: string;
     } = {},
   ) => {
     const store = new FakeReportingPeriodStore(options.periods);
@@ -56,9 +59,24 @@ describe('OpenReportingPeriod (UC-56)', () => {
     return {
       store,
       registry,
-      useCase: new OpenReportingPeriod(store, entities, registry, () => NOW),
+      useCase: new OpenReportingPeriod(
+        store,
+        entities,
+        registry,
+        () => NOW,
+        new FakeOrganizationStore(anOrganization({ type: options.organizationType ?? 'direct_sme' })),
+      ),
     };
   };
+
+  describe('the organization’s type (task 116.1, FR-190)', () => {
+    it('refuses a period to an advisor organization, storing nothing', async () => {
+      const { useCase, store } = build({ organizationType: 'advisor' });
+
+      await expect(useCase.open({ period: aRequest() })).rejects.toBeInstanceOf(OrganizationHoldsNoReportsError);
+      expect(store.opened).toEqual([]);
+    });
+  });
 
   describe('the version pin (FR-66, DR-4)', () => {
     it('is taken from the registry and never from the request', async () => {
@@ -264,6 +282,7 @@ describe('OpenReportingPeriod (UC-56)', () => {
         new FakeReportingEntityStore(),
         new FakeTaxonomyRegistry(),
         () => NOW,
+        new FakeOrganizationStore(),
       );
 
       await expect(
@@ -288,6 +307,7 @@ describe('OpenReportingPeriod (UC-56)', () => {
         new FakeReportingEntityStore(),
         new FakeTaxonomyRegistry(),
         () => NOW,
+        new FakeOrganizationStore(),
       );
 
       const updated = await useCase.update({

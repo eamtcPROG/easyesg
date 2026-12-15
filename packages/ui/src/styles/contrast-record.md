@@ -7,7 +7,7 @@ both; UX-101 sets the floors. This table is the record that deliverable asks for
 spec that generates it is the gate — so a token change that breaks a floor fails the build
 rather than silently making this file wrong.
 
-77 pairings, each measured in both schemes.
+81 pairings, each measured in both schemes.
 
 | Pairing | Tokens | Light | Dark | Floor | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -82,6 +82,10 @@ rather than silently making this file wrong.
 | dropzone boundary at rest | `--dropzone-border-rest` on `--dropzone-surface` | 3.11:1 | 4.52:1 | 3:1 | pass |
 | dropzone boundary, file held over it | `--dropzone-border-active` on `--dropzone-surface-active` | 5.75:1 | 7.4:1 | 3:1 | pass |
 | a unit’s box edge on the unit surface | `--field-unit-border` on `--field-unit-surface` | 3.11:1 | 4.52:1 | 3:1 | pass |
+| segment words at rest | `--segment-text` on `--segment-track` | 9.29:1 | 13.11:1 | 4.5:1 | pass |
+| segment words under the pointer | `--segment-text-chosen` on `--segment-surface-hover` | 17.33:1 | 14.94:1 | 4.5:1 | pass |
+| chosen segment words | `--segment-text-chosen` on `--segment-surface-chosen` | 17.33:1 | 11.94:1 | 4.5:1 | pass |
+| chosen segment edge on the track | `--segment-border-chosen` on `--segment-track` | 3.11:1 | 4.52:1 | 3:1 | pass |
 | accent as an active marker | `--accent` on `--surface-default` | 6.38:1 | 6.08:1 | 3:1 | pass |
 | accent on its own tint | `--accent` on `--accent-tint` | 5.75:1 | 5.64:1 | 3:1 | pass |
 | enrolment code modules on their plate | `--enrolment-code-module` on `--enrolment-code-ground` | 17.33:1 | 17.33:1 | 4.5:1 | pass |

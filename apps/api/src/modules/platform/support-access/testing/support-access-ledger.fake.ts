@@ -2,6 +2,7 @@ import type { SupportAccessLedger } from '../interfaces/support-access-ledger.in
 import { SUPPORT_ACCESS_ENTRY_KIND } from '../models/support-access-log.model';
 import {
   SUPPORT_ACCESS_ACTOR_REALM,
+  SUPPORT_ACCESS_ORIGIN,
   type SupportAccessDecisionRecord,
   type SupportAccessHistory,
   type SupportAccessRequestRecord,
@@ -57,6 +58,8 @@ export class FakeSupportAccessLedger implements SupportAccessLedger {
       organizationId: command.organizationId,
       requesterId: command.requesterId,
       requesterEmail: null,
+      origin: SUPPORT_ACCESS_ORIGIN.OPERATOR_REQUEST,
+      report: null,
       ticketReference: command.ticketReference,
       reason: command.reason,
       requestedAt: command.at,

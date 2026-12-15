@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
+import type { SearchChange } from '~/shared/search-change';
 import { organizationRegisterQuery } from '../../queries/organization-register';
 import { REGISTER_READ, readRegisterOutcome } from '../../tools/register-read';
 import { registerViewOf, type RegisterSearch } from '../../tools/register-search';
@@ -17,42 +19,49 @@ import { RegisterUnavailable } from '../states/register-unavailable';
  * this address, because a session that ended between the realm guard's probe and this read (task
  * 145) wants a sign-in, not an explanation. **Forbidden** is the permission state §5.2 asks for — a
  * Billing Operator who followed a link here. **Unavailable** is recoverable, with a retry.
+ *
+ * **The page is the same object until something is read or asked for** (task 278.4), and so is the reload: the list is
+ * memoized on both, and opening a record changes neither.
  */
 export function OrganizationRegister({
   search,
   onSearchChange,
 }: {
   readonly search: RegisterSearch;
-  readonly onSearchChange: (next: RegisterSearch) => void;
+  readonly onSearchChange: SearchChange<RegisterSearch>;
 }) {
   const view = registerViewOf(search);
   const query = useQuery(organizationRegisterQuery(view));
+  const { data, refetch } = query;
+  const read = useMemo(
+    () => (data === undefined ? null : readRegisterOutcome({ outcome: data, page: view.page, pageSize: view.pageSize })),
+    [data, view.page, view.pageSize],
+  );
+  const onReload = useCallback(() => void refetch(), [refetch]);
 
-  if (query.data === undefined) {
+  if (read === null) {
     return query.isError ? (
-      <RegisterUnavailable onRetry={() => void query.refetch()} />
+      <RegisterUnavailable onRetry={onReload} />
     ) : (
       <RegisterLoading />
     );
   }
 
-  const read = readRegisterOutcome({ outcome: query.data, page: view.page, pageSize: view.pageSize });
   switch (read.kind) {
     case REGISTER_READ.SIGNED_OUT:
       return <SessionEnded />;
     case REGISTER_READ.FORBIDDEN:
       return <RegisterForbidden />;
     case REGISTER_READ.UNAVAILABLE:
-      return <RegisterUnavailable onRetry={() => void query.refetch()} />;
+      return <RegisterUnavailable onRetry={onReload} />;
     case REGISTER_READ.READY:
       return (
         <RegisterBoard
-          search={search}
           view={view}
           page={read.page}
           refreshing={query.isPlaceholderData}
           onSearchChange={onSearchChange}
-          onReload={() => void query.refetch()}
+          onReload={onReload}
         />
       );
   }

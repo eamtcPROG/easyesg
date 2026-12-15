@@ -1,8 +1,9 @@
 import type { OrganizationRegisterRow } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button, EmptyState, type IndexPage, type SortDirection } from '@easyesg/ui';
+import { memo } from 'react';
 import { useTranslations } from 'use-intl';
 import { IndexView } from '~/shared/index-view';
-import { isRegisterSort, type RegisterSort, type RegisterView } from '../../../tools/register-search';
+import { isRegisterSort, type RegisterSort } from '../../../tools/register-search';
 import { useRegisterColumns } from './register-columns';
 
 /**
@@ -11,10 +12,15 @@ import { useRegisterColumns } from './register-columns';
  * **Both empty states, and they teach opposite things** (§4.6, `IndexShell`'s rule): *first use* —
  * no organization has registered, and the console does not create one, so its action reloads — and
  * *filtered*, where the search matched nothing and the action clears it.
+ *
+ * **Memoized, and handed only what it draws** (task 278.4): the search in force and the order as values, never the view,
+ * which also holds the open record — so opening one redraws the record and not every row behind it.
  */
-export function RegisterList({
+export const RegisterList = memo(function RegisterList({
   page,
-  view,
+  search,
+  sort,
+  direction,
   onOpen,
   onRequestAccess,
   onSortChange,
@@ -24,7 +30,9 @@ export function RegisterList({
   onReload,
 }: {
   readonly page: IndexPage<OrganizationRegisterRow>;
-  readonly view: RegisterView;
+  readonly search: string;
+  readonly sort: RegisterSort;
+  readonly direction: SortDirection;
   readonly onOpen: (id: string) => void;
   readonly onRequestAccess: (id: string) => void;
   readonly onSortChange: (sort: { readonly column: RegisterSort; readonly direction: SortDirection }) => void;
@@ -42,10 +50,10 @@ export function RegisterList({
       caption={t('table.caption')}
       columns={columns}
       rowKey={(row) => row.id}
-      sort={{ column: view.sort, direction: view.direction }}
-      onSortChange={(sort) => {
+      sort={{ column: sort, direction }}
+      onSortChange={(next) => {
         // Only an ordering column emits a sort; IDNO has no control, and this is where that is true.
-        if (isRegisterSort(sort.column)) onSortChange({ column: sort.column, direction: sort.direction });
+        if (isRegisterSort(next.column)) onSortChange({ column: next.column, direction: next.direction });
       }}
       onPageChange={onPageChange}
       onPageSizeChange={onPageSizeChange}
@@ -71,10 +79,10 @@ export function RegisterList({
               </Button>
             }
           >
-            {t('empty.filtered.body', { search: view.search })}
+            {t('empty.filtered.body', { search })}
           </EmptyState>
         ),
       }}
     />
   );
-}
+});

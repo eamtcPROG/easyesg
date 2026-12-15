@@ -1,5 +1,6 @@
 import { Logger } from '@nestjs/common';
 import {
+  ADDRESS_NOTICE_CATEGORIES,
   MANDATORY_NOTIFICATION_CATEGORIES,
   NOTIFICATION_CATEGORY,
   isNotificationCategoryKey,
@@ -14,7 +15,7 @@ import { NotificationCategoryCatalog } from './notification-category-catalog.ser
 /**
  * The category catalogue, read from configuration and failing closed (task 49.1; §12.5.6's task-49.1 row).
  *
- * Two halves, on `SeatAllowanceService`'s spec's reasoning: what the reader does with a payload an operator
+ * Two halves: what the reader does with a payload an operator
  * can publish by mistake, and whether the **shipped** catalogue reads at all — and says what the owner
  * decided it says.
  */
@@ -104,12 +105,27 @@ describe('NotificationCategoryCatalog (task 49.1)', () => {
      * address, each by email alone and none of them a recipient's to turn off. Changing a seed without changing
      * §12.5.6's row fails here.
      */
-    it.each([...MANDATORY_NOTIFICATION_CATEGORIES])('reads %s as email-only and transactional', (categoryKey) => {
+    it.each([...MANDATORY_NOTIFICATION_CATEGORIES].filter((key) => ADDRESS_NOTICE_CATEGORIES.has(key)))(
+      'reads %s as email-only and transactional',
+      (categoryKey) => {
       const catalog = new NotificationCategoryCatalog(seedConfigurationStore(readSeedEntries()));
 
-      expect(catalog.behaviourOf({ categoryKey })).toEqual({
-        channels: ['email'],
+        expect(catalog.behaviourOf({ categoryKey })).toEqual({
+          channels: ['email'],
+          classification: 'transactional',
+        });
+        expect(logged).toEqual([]);
+      },
+    );
+
+    // FR-203 behaviour 4 (task 121.1): transactional, in-app and by email, expiring at 14 days and 1 (182/154).
+    it('reads the advisor relationship as transactional, in-app and by email, at its two lead times', () => {
+      const catalog = new NotificationCategoryCatalog(seedConfigurationStore(readSeedEntries()));
+
+      expect(catalog.behaviourOf({ categoryKey: NOTIFICATION_CATEGORY.ADVISOR_RELATIONSHIP })).toEqual({
+        channels: ['in_app', 'email'],
         classification: 'transactional',
+        leadTimesDays: [14, 1],
       });
       expect(logged).toEqual([]);
     });

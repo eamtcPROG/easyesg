@@ -49,6 +49,7 @@ const EMAILS = {
 
 /** Never registered until the test that registers them from an invitation. */
 const NEWCOMER = 'newcomer@accept.test';
+// Every address here is `@accept.test`, which is how its outbox cleanup leaves `invitations.e2e-spec.ts`'s rows alone (task 268).
 
 describe('invitation acceptance (UC-15)', () => {
   let app: NestExpressApplication;
@@ -124,9 +125,10 @@ describe('invitation acceptance (UC-15)', () => {
     await owner.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [
       [...Object.values(EMAILS), NEWCOMER],
     ]);
-    await owner.query(`DELETE FROM audit.outbox_event WHERE event_type = ANY($1)`, [
-      [INVITATION_ISSUED, EMAIL_VERIFICATION_REQUESTED],
-    ]);
+    await owner.query(
+      `DELETE FROM audit.outbox_event WHERE event_type = ANY($1) AND payload->>'email' LIKE '%@accept.test'`,
+      [[INVITATION_ISSUED, EMAIL_VERIFICATION_REQUESTED]],
+    );
   };
 
   /**
@@ -152,9 +154,10 @@ describe('invitation acceptance (UC-15)', () => {
         ),
       );
     }
-    await owner.query(`DELETE FROM audit.outbox_event WHERE event_type = ANY($1)`, [
-      [INVITATION_ISSUED, EMAIL_VERIFICATION_REQUESTED],
-    ]);
+    await owner.query(
+      `DELETE FROM audit.outbox_event WHERE event_type = ANY($1) AND payload->>'email' LIKE '%@accept.test'`,
+      [[INVITATION_ISSUED, EMAIL_VERIFICATION_REQUESTED]],
+    );
     await owner.query(`DELETE FROM identity.account WHERE email = $1`, [NEWCOMER]);
 
     // §12.5.6's window is 5 attempts per 15 minutes, and this suite spends far more than five —

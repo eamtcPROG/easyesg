@@ -1,5 +1,12 @@
 import { cache } from 'react';
-import type { HelpArticle, HelpArticleSummary, HelpTopic } from '@easyesg/contracts';
+import type {
+  ChosenHelpSearch,
+  HelpArticle,
+  HelpArticleSummary,
+  HelpArticleVotes,
+  HelpDownload,
+  HelpTopic,
+} from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { api } from '@/server/api/api-client';
 
@@ -20,4 +27,27 @@ export const readHelpArticles = cache((locale: Locale) =>
 
 export const readHelpArticle = cache((key: string, locale: Locale) =>
   api.get<HelpArticle>(`/content/help/articles/${encodeURIComponent(key)}?locale=${locale}`),
+);
+
+/** S-32's *Asked most this month* (task 230): up to five articles, most read over the last thirty days first. */
+export const readMostReadArticles = cache((locale: Locale) =>
+  api.getList<HelpArticleSummary>(`/content/help/most-read?locale=${locale}`),
+);
+
+/** S-33's *Did this answer your question?* (task 231): the article's counts this month, both `null` until 20 votes. */
+export const readHelpArticleVotes = cache((key: string) =>
+  api.get<HelpArticleVotes>(`/content/help/articles/${encodeURIComponent(key)}/votes`),
+);
+
+/** S-32's *Others searched for* (task 232): up to five searches an operator chose for this language, in the order chosen. */
+export const readChosenSearches = cache((locale: Locale) =>
+  api.getList<ChosenHelpSearch>(`/content/help/searches/chosen?locale=${locale}`),
+);
+
+/**
+ * S-32's *Take away with you* and *Free to download* (task 234): each download in force, in order, its title and its
+ * file in the help's language — every download has each, so none falls back.
+ */
+export const readHelpDownloads = cache((locale: Locale) =>
+  api.getList<HelpDownload>(`/content/help/downloads?locale=${locale}`),
 );

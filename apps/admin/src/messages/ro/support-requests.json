@@ -1,0 +1,82 @@
+{
+  "title": "Cereri de suport",
+  "lede": "Cererile trimise echipei de suport, cele mai noi primele. Marcați fiecare cerere când îi răspundeți sau când o închideți: expeditorul vede starea în centrul de ajutor, iar timpul median de răspuns se calculează din aceste marcaje. Întrebarea însăși se află în căsuța de e-mail a suportului; referința o găsește acolo.",
+  "views": {
+    "label": "Alegeți lista",
+    "requests": "Cereri de suport",
+    "data": "Cereri privind datele"
+  },
+  "loading": "Se încarcă cererile de suport",
+  "caption": "Cererile de suport, cele mai noi primele",
+  "filter": "Arătați cererile după stare",
+  "filters": {
+    "every": "Toate"
+  },
+  "statuses": {
+    "open": "La suport",
+    "answered": "Cu răspuns",
+    "closed": "Închisă"
+  },
+  "changed": "Din {time}",
+  "columns": {
+    "reference": "Referință",
+    "request": "Cererea",
+    "topic": "Subiect",
+    "sent": "Trimisă",
+    "status": "Stare",
+    "action": "Acțiuni"
+  },
+  "sender": {
+    "member": "{name} · {organization}",
+    "visitor": "{name} · vizitator"
+  },
+  "topics": {
+    "reporting": "O cifră sau o întrebare dintr-un modul",
+    "findings": "O constatare care nu dispare",
+    "exports": "Exporturi și transmiterea raportului",
+    "access": "Utilizatori și acces",
+    "billing": "Facturi și plan",
+    "other": "Altceva"
+  },
+  "marks": {
+    "open": {
+      "action": "Redeschideți",
+      "label": "Redeschideți cererea {reference}"
+    },
+    "answered": {
+      "action": "Cu răspuns",
+      "label": "Marcați cererea {reference} ca având răspuns"
+    },
+    "closed": {
+      "action": "Închideți",
+      "label": "Închideți cererea {reference}"
+    }
+  },
+  "markProblem": {
+    "title": "Starea nu s-a schimbat",
+    "body": "Serverul a refuzat marcajul, așa că cererea a rămas în starea de mai înainte. Reîncărcați lista și încercați din nou."
+  },
+  "empty": {
+    "firstUse": {
+      "title": "Nicio cerere încă",
+      "body": "Nimeni nu a scris încă echipei de suport. Prima cerere trimisă din centrul de ajutor apare aici."
+    },
+    "filtered": {
+      "title": "Nicio cerere în această stare",
+      "body": "Nicio cerere nu se află în starea aleasă, așa că lista e goală.",
+      "action": "Arătați toate cererile"
+    }
+  },
+  "forbidden": {
+    "title": "Nu aveți acces la cererile de suport",
+    "body": "Rolurile contului dumneavoastră nu includ cererile de suport, așa că lista nu poate fi citită. Cereți unui administrator al platformei rolul de suport."
+  },
+  "unavailable": {
+    "title": "Cererile de suport nu au putut fi citite",
+    "body": "Serverul nu a răspuns, așa că lista nu se poate afișa. Nimic nu s-a schimbat.",
+    "action": "Încercați din nou"
+  },
+  "recordData": "Înregistrați cererea privind datele…",
+  "exportData": "Exportați datele contului…",
+  "eraseData": "Ștergeți datele contului…"
+}

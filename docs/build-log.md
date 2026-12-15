@@ -36118,3 +36118,5389 @@ back afterwards:
 
 Not run: `pnpm e2e:worker`, as no consumer changed. `gates:clean` and the three review agents run at Stage 3's end,
 whose diff this commit falls in.
+
+## Task 260 — A country the picker does not offer is named · 2026-11-30
+
+Task 258 raised it and left it: its row (2) admits ISO 3166's 256 codes at the write while the step's picker offers the
+countries the platform registers, so a B1 site the step pre-fills from an entity's site in Romania holds `country:RO`.
+S-07 read that as no choice — `enumerationWord`'s neutral word read-only, an empty select to edit — and the PDF printed
+`country:RO`, its fallback being the stored value. Appended to Stage 3 and closed in the same commit; four rows remain
+in the Stage. The decisions are `architecture.md` §12.5.6's task-260 row, which amends the task-91.1 row. Worked on the
+second Mac (the 2017 MacBook Pro), whose toolchain is on the PATH only through `~/.zprofile`.
+
+### Found before asking
+
+- **How the browser names a country**: from the shared catalogue's `vocabulary.countries` by ISO code
+  (`labelledOptions`, on the server), and that catalogue words **one** country, Moldova, in each locale. So option (a)
+  — the picker offering every country the write admits — was 255 names × three locales of authored content before it
+  read as anything but codes.
+- **The PDF never named a country at all.** The api served country options with `label: null` and only the browser
+  worded them, so the PDF's fallback reached the code: Moldova printed as `MD`. That made the second question.
+
+### Decided (project owner, one batch of two, each the recommended option)
+
+- **(b): a stored country outside the options is named by the catalogue's word, else its ISO code** (row (1)); the
+  picker still offers the registered countries. Declined: (a), for the content above and because it would part the
+  step from S-13's site picker (task 180.1).
+- **The api names every country from the same catalogue** (row (2)), so the PDF prints *Republica Moldova*.
+
+### Settled from the sources, without a question
+
+- **`held` beside `options`, not among them.** The task-179.2 row draws a single choice of two to four answers as
+  cards, so appending Romania to a one-country domain would turn the one row that holds it into two cards while the
+  other site rows stay selects. A field now carries the members its answer — stored, or the default it shows — names
+  that `options` does not offer; readers that *name* look in both (S-07's read-only word and select, `ChoiceSet`'s
+  chosen list, the kept answer, the PDF), readers that *offer* or *count* read `options` alone. A reader that forgets
+  `held` fails to today's behaviour rather than offering a member nobody may choose.
+- **Only an admitted member is held** (the task-258 row's `admittedMembers`, built lazily per step read, only when a
+  field holds a country the picker does not offer), or one the domain offers before C7's narrowing. An answer stored
+  before task 258 — `country:ADRefused` — is not held, still reads unnamed on S-07 and still prints as stored: the cost
+  task 258's row already names, now said in this row too.
+- **`COUNTRY_NAMES`, a port of its own** in `contracts/`, answered by `platform/localization` beside
+  `ENTITY_FIELD_NAMES` — not a method on `DisclosureLabelResolver`, whose every method is version-scoped and whose
+  subject is a taxonomy's wording; a country's name is neither.
+- **`labelledOptions` went** (`step-words.ts` and its spec), with the step section's `getMessages()` read: every option
+  now arrives named, from the same catalogue in the same locale, so it could no longer change a label.
+- **The kept answer names a choice by its code where it has no words** (`label ?? code`), as the option cards and the
+  PDF already did; it used to drop such a member, which would have dropped Romania.
+
+### What it leaves
+
+- **`NameFindings` still leaves a country member to the browser** (`apps/api/CLAUDE.md`'s validation bullet): a
+  finding's member label comes from the disclosure catalogue, not the option resolver. No finding names a country
+  member today; not changed here.
+
+### Searched for the shape
+
+- Every reader of `field.options` in `apps/web/src` and of `options` on a disclosure field in `apps/api/src`: the option
+  cards, `enumerationWord`, `ChoiceSet`, the kept answer, `labelledOptions` (removed), the PDF's choice, and the Excel
+  export's `optionLabel` — which needs nothing, writing the template's own list by member.
+- Every statement that the api leaves countries unnamed: the task-91.1 row (amended), the DTO's and the model's
+  `label` docs, the option resolver's header, the step read's e2e (`wizard.e2e-spec.ts`, now asserting the name), and
+  the task-158 row's and `apps/web/CLAUDE.md`'s mentions of `labelledOptions`.
+
+### Verified
+
+The close's rows for `apps/api`, `apps/web` and `packages/contracts` — which reaches the admin row too — one at a time:
+`pnpm lint`; `typecheck` in api, web, admin and contracts; `pnpm docs:check`; `pnpm openapi:check`, the contract
+changed by `held` and the option label's description; the api unit suite (2,906 of 2,906), the web's (2,305) and the
+admin's (393); `pnpm routes:check`; `pnpm e2e` (2,347 of 2,347; NFR-39's p95 219 ms, NFR-40's 230 ms); and `pnpm
+e2e:web --project identity --project expansion --project admin`, 431 of 432. The one failure was
+`notifications.expansion.spec.ts`'s teardown, `deadlock detected` on `cleanupNotifications`' `ALTER TABLE … NO FORCE
+ROW LEVEL SECURITY` — a helper this task does not touch, on tables it does not touch — and the spec passed alone
+against the same bundle, 6 of 6. Recorded, not fixed: an `ACCESS EXCLUSIVE` lock taken in a teardown while the bundle
+still serves the band's unread-count poll is the shape that can deadlock, and this is its first appearance in this
+log. The server printed 30 *destination stream closed early* lines, all one digest, and nothing else under `⨯`.
+`pnpm e2e:worker` was not run: no consumer changed.
+
+Each new case was run with its fix taken out: the option cards' held answer, and S-07's read-only word and select
+(three failures on the web), and on the api the PDF's lookup, the resolver's held country, its country name and the
+default `toField` asks about (four failures), each file restored afterwards.
+
+## Task 261 — Each write's request-body limit, sized from its own bounds · 2026-11-30
+
+Task 259 proposed it: beside the disclosure write, three writes admit bodies past Express's 100 KiB at their DTO's
+bounds and have answered 413 there since — 500 before. The owner chose per-route limits over one global limit when the
+task was written. Appended to Stage 3 and closed in the same commit; the Stage keeps its four open rows. The decisions
+are `architecture.md` §12.5.6's task-261 row, which marks the task-259 row's follow-up taken. Worked on the second Mac,
+its toolchain on the PATH only through `~/.zprofile`, which a fresh shell here does not read.
+
+### Found before asking
+
+- **A-04's mapping had no finite size either.** `MappedFieldDto.element` carries `^[A-Za-z][A-Za-z0-9_]*$` and no
+  length, so 1,000 fields bound nothing; the longest key either registered version holds is 173 characters. That made
+  the second question.
+- **No kind's reader bounds anything.** `help-topic.ts`, `help-article.ts` and `plan-copy.ts` judge blank text, internal
+  identifiers and HTML tags, never a length or a count, so A-03's draft had no bound to derive a limit from. The six
+  seeded articles are 4.6 to 6.3 KB each, three locales included.
+
+### Decided (project owner, one batch of two, each the recommended option)
+
+- **A-03's draft is bounded by the default limit** (row (3)), which its contract now says; no parser of its own.
+  Declined: a size validator on the payload with its own parser, and bounds per field in the readers.
+- **The mapping's key is bounded at 255 characters** (row (2)), the disclosure write's `elementKey` bound for the same
+  key. Declined: 173, the longest registered.
+
+### Settled from the sources, without a question
+
+- **The entity's bounds became named constants** read by the validators and the limit alike, so neither can move alone;
+  the mapping's two did too. Literals in `@Length` and a second copy in the arithmetic were the drift the shape exists to
+  prevent.
+- **Shaped members count as ASCII, inside the envelope.** A pattern that admits ASCII alone — a uuid, a country, a
+  coordinate, an activity code, the mapping's key — is one byte a character; every member bounded only by `@Length` is
+  three, the identifiers included, since they are judged for their shape only after they are read.
+- **Task 261's parsers are bound to their method as well as their path**, on the Express instance (`post`, `patch`,
+  `put`), so the entity's archive and history and A-04's proposal, which share a prefix, keep 100 KiB; a case holds the
+  archive to it. Nest's adapter takes its own `RequestHandler` type, which `json()`'s does not satisfy, hence the
+  instance. The disclosure write's `use` was left as task 259 built it.
+- **The default-limit case moved** from `POST /entities`, which now reads 839 KiB, to `POST /periods`.
+
+### What it leaves
+
+- **A-05's rule publication has the same unbounded payload** (`PublishRulesRequestDto.payload`, `@IsObject()` alone),
+  which task 259's survey did not name. Its largest seeded artefact, the validation rule set, is 20,422 bytes, a fifth
+  of the default, so nothing fails today. Not decided here: it was outside the question the owner answered, and the rule
+  set grows with each rule.
+
+### Searched for the shape
+
+- Every request DTO under `apps/api/src/**/dto/` for a list with no `@ArrayMaxSize`, a string with no length or bounded
+  pattern, and an `@IsObject()`: past the three this task sized and A-05's above, what remains is bounded by a custom
+  validator (the passwords, the legal versions), a bounded pattern, or is a single short token.
+- Every statement of which routes keep the default: `request-body.constants.ts`, `wizard-step.dto.ts`'s limit
+  docblock, `configureHttpApp`'s comment and `apps/api/CLAUDE.md`'s pipeline note, each now naming the four.
+
+### Verified
+
+The close's rows for `apps/api` and `packages/contracts` — which reaches the web's and the admin's rows — one at a
+time: `pnpm lint`; `typecheck` in api, contracts, web and admin; `pnpm docs:check`; `pnpm openapi:check`, the contract
+changed by the key's `maxLength` and the draft payload's description (red until staged, since it diffs against the
+index, then green); the api unit suite (2,906 of 2,906), the web's (2,305) and the admin's (393); `pnpm routes:check`;
+`pnpm e2e` (2,357 of 2,357, the 2,347 before and this task's ten); and `pnpm e2e:web --project identity --project
+expansion --project admin`, 432 of 432. The browser run's server printed 27 *destination stream closed early* lines and
+nothing else under `⨯`; the api run's one `ERROR` is `schedule-ticker.service.spec.ts`'s own *connection lost* case.
+`pnpm e2e:worker` was not run: no consumer changed.
+
+Each guard was taken out in turn and the suite run without it, each file restored afterwards: the entity's `post`
+parser, its `patch` parser and the mapping's `put` parser (one failure each, the write at its bounds answering 413); the
+key's `@MaxLength` (one, the key past its bound reaching the use case); both limits doubled (three, each body past its
+limit read); the entity's parser on its prefix rather than its method (one, the archive reading past 100 KiB); a parser
+of its own for the draft (one); and the default one byte short, in the constant and in the parser apart (one each, once
+the draft case pinned the constant's value — before the pin, shortening the constant moved the case with it and nothing
+failed).
+
+## Task 54.1 — The null entitlement implementation, bound in both billing modes · 2026-11-30
+
+`ENTITLEMENT_PORT` has a provider for the first time: `NullEntitlement` in `billing/entitlement`, answering
+`{ kind: 'allow' }` to every query. One question was put before any code and answered with the recommended option; the
+decision is `architecture.md` §12.5.6's task-54.1 row.
+
+### Decided (project owner)
+
+- **The null implementation is bound with billing on as well as off, until task 54.5.** On 30 Oct 2026 the owner
+  declined this binding as a pull-forward for task 81; since the 17 Nov re-cut 54.1 … 54.3 come before billing, and
+  54.2's seams will inject the port in both modes — the dev `.env` and CI's main gate jobs run with billing on, staging
+  with it off. Declined: leaving the port unprovided with billing on (that mode would stop booting at 54.2's first
+  seam), and making billing off the default for development and CI. Task 54.5's line now says it replaces the
+  billing-on binding.
+
+### Taken as routine, and why
+
+- **`EntitlementModule` is `@Global`.** `core-not-to-billing` refuses the import a consumer in `core/**` would need, so
+  the token is the only way the core reaches the port; the first `@Global` under `modules/`.
+- **The answer carries the kind alone.** A `limit` would have to be a sentinel for *unbounded*; how an unbounded answer
+  is represented is task 54.2's recorded question (the task-142 row's point (c)), left to it.
+- **`ENTITLEMENT_KEYS` deleted** (182/68); `EntitlementQuery.key` stays a `string`, its docblock saying why. No reader
+  of the list existed. AD-5's sentence naming the five keys in the sources is the sources' list, and stays.
+
+### Verified
+
+The close's rows for `apps/api`: `pnpm lint`; the api's `typecheck`; `pnpm docs:check`; `pnpm boundaries`; the api unit
+suite; `pnpm e2e`; `pnpm e2e:worker`, since the module is instantiated on the worker too; and
+`test/billing-disabled.e2e-spec.ts` with `test/entrypoint-boot.e2e-spec.ts` once more under `BILLING_ENABLED=false`,
+the arm CI's billing-off job runs. `openapi:check` was not run: no controller or DTO changed. No commit: a sub-step's
+close lands in task 54's.
+
+Unit suite 2,911 of 2,911; `pnpm e2e` 2,358 of 2,358; the worker's 25; the billing-off pair's 7. The api's printed
+`ERROR` lines are the specs' own provoked cases and task 79.1's *Message catalogue used before initialiseCatalogue()*,
+nothing new; no dependency warning. **The new case was proven to bite**: with `EntitlementModule`'s provider and export
+removed, `billing-disabled.e2e-spec.ts` failed its port case alone (1 failed, 3 passed), the file restored afterwards.
+
+## Task 54.2 — The entitlement checks at the seams, and the interim seat ceiling deleted · 2026-11-30
+
+Every action that consumes an entitlement now asks `ENTITLEMENT_PORT`, and the seat ceiling task 142 stood up as
+configuration is gone. One batch of four questions was put before any code, three answered with the recommended option
+and the first with another; the decisions are `architecture.md` §12.5.6's task-54.2 row (1) … (5).
+
+### Decided (project owner)
+
+- **The interim ceiling is deleted, and `GET /members` and `GET /invitations` are paginated** (row (1)) — chosen over
+  *no ceiling is no ceiling* and over a platform cap beside the entitlement. Fail closed went with the artefact: the
+  503, its message, S-16's *invitations paused* arm and `allowance: null`.
+- **A seat keeps S-16's definition and the core counts it** (row (2)): the gates pass the count as a new
+  `EntitlementQuery.held`, and S-17 adopts the definition.
+- **Five routes and two gates under four keys** (row (3)): `org.reports.max` and `report.export.xlsx` named here for
+  53.2 to adopt; founding and the manual reminder are not seams.
+- **A switch denied is 403 `entitlement-not-granted`** (row (4)).
+
+### Taken as routine, and why
+
+- **The guard is applied by `@RequiresEntitlement`, not registered globally** — row (5) was first written as an
+  `APP_GUARD` and corrected once the order was read: a method guard runs after the class's role gate, and below an
+  `@RequiresRole` on the same method only when the decorator sits above it. A global guard would have told a viewer
+  about the plan before their role.
+- **The key may be chosen by a body field** (`{ byBody, keys }`) for the export, read before validation; a value the
+  map does not hold is left to the DTO to refuse.
+- **`entitlement-denied` replaced**, declared and never raised, by the owner's `entitlement-not-granted`.
+- **Two pure readings of a decision**: `refusalOf` for the general path, `issueRefusal` / `acceptanceRefusal` for the
+  seats, each held by `fast-check` properties over every decision (NFR-88; the task-212 row (5)).
+- **`allow_with_warning` reaches the envelope** through `RequestContext.entitlementWarnings`, worded by its reason key
+  without parameters; a key that needs one travels as its key alone.
+- **S-05's attention list reads the first 100 invitations**, the api's largest page — recorded in row (1) as assumed.
+- **The browser suite's last-seat journey became a no-ceiling one**: the build it drives binds the null
+  implementation, which never denies, so the gate and the warning are only reachable in the unit specs and in the api
+  e2e suites that override the port (`test/seats.e2e-spec.ts` with `FakeEntitlement`'s ceiling,
+  `test/entitlement-seams.e2e-spec.ts` with a scripted port) — testing the build that ships, not one made for a test.
+
+### Searched for the shape
+
+- Every reader of `SEAT_ALLOWANCE`, `SeatAllowanceService`, `seat_allowance`, `readSeatAllowance`,
+  `withinSeatAllowance` and `seat-allowance-unavailable` across `apps/`, `packages/`, `e2e/` and the docs: the code is
+  rewritten or deleted, and five docblocks that cited the ceiling as a precedent (`LegalControllerService`,
+  `PresentationPrecisionService`, two error files, a notification spec) now stand on their own.
+- Every claim that the two collections are unpaginated or bounded by the ceiling: both controllers, `AccessController`,
+  `server/data/invitations.ts`, FR-56, FR-57, S-16.
+- Every route that creates something a plan could count: the five listed are the ones the sources name; the reads,
+  the prior period (182/67) and the reminder take no key.
+
+### Verified
+
+The close's rows for `apps/api`, `apps/web` and the two packages the change reaches (`packages/contracts`,
+`packages/i18n`), so the admin's row too, one at a time: `pnpm lint`; `pnpm typecheck`; `pnpm docs:check`;
+`pnpm boundaries`; the i18n suite (178), the contracts suite, the api unit suite (2,909), the admin's (393) and the
+web's (2,305); `pnpm openapi:check`, the contract changed by the two paged lists, the seat read's optional `allowance`
+and the seams' 403 and 409 (green once staged); `pnpm routes:check`; `pnpm e2e` (2,365 of 2,365 on the rerun);
+`pnpm e2e:worker` (25); and `pnpm e2e:web --project identity --project expansion --project admin` (432 of 432).
+
+**Two failures on the first run, both this task's, both fixed before the rerun.** `docs:check` caught `apps/web`'s
+client-module count one high, the paused arm being deleted. And the new warning case caught a real defect: the envelope
+worded a warning without the decision's figures, and ICU answered the pattern itself, so a reader would have been shown
+a literal `{limit}`. The warning now carries `limit` and `used` beside its key, and the case asserts the number is in
+the words and no brace is. The same run's chain did not stop at the first failure — the subshell's `set -e` did not
+hold — so its closing line read *all green* over two red gates; read the summary lines, not the last one.
+
+**Each new check was proven to fail on its subject**: `entitlement-seams.spec.ts` with `POST /entities`'s decorator
+removed (1 failed of 2, the file restored); the warning case on the defect above; the seat gates' edges across the
+port, unchanged from task 142, in `test/seats.e2e-spec.ts` against `FakeEntitlement`'s ceiling. What the runs printed
+at `error` was the specs' own provoked cases and task 79.1's *Message catalogue used before initialiseCatalogue()*,
+nothing new. No commit: a sub-step's close lands in task 54's, with 54.3 still open.
+
+## Task 54.3 — The billing-off job runs the whole core suite, the worker's boot included · 2026-11-30
+
+The `BILLING_ENABLED=false` job already ran every unit suite and the whole api e2e suite, green on the last pushed
+`dev` run; what the sub-step had to settle was what *the whole core suite* means. One question, answered with the
+recommended option: `architecture.md` §12.5.6's task-54.3 row.
+
+### Decided (project owner)
+
+- **The core suite with billing off is the unit suites, `pnpm e2e` and `pnpm e2e:worker`** (row (1)). The worker
+  chooses its data sources and binds the entitlement port when its modules are defined, so a boot in that mode is the
+  only proof it starts without billing. Declined: the browser suite as well (about fourteen minutes on a job near its
+  budget), and leaving the job as it was. The new step is skipped on a confined push, as `pnpm e2e` is (§12.5.4).
+
+### Taken as routine, and why
+
+- **The entitlement service's coverage floor is measured over `apps/api/src/modules/billing/entitlement/`** (row
+  (2)), owed at task 54's close by task 205's gate and filled in now: it is where task 54.5's billing implementation
+  will land, so the floor binds that code the day it arrives. `entitlement.module.spec.ts` loads the module and resolves
+  the port — under the floor, an unloaded module file would read as uncovered lines.
+- **Task 54 stays `IN PROGRESS`, and this commit carries 54.1 … 54.3**: 54.4 … 54.6 are scheduled in Stage 9, so the
+  task cannot close until then — task 202.1's precedent, a Stage-straddling task's first half committed on its own.
+
+### Verified
+
+`pnpm docs:check`, `pnpm lint` and `pnpm test:coverage` with billing on — the entitlement service measured for the
+first time, 100% of 59 lines and its one branch against 90/85 — then, with `BILLING_ENABLED=false` exported as the job
+sets it, the unit suites (2,910), `pnpm e2e` (2,365 of 2,365) and `pnpm e2e:worker` (25). That the flag held was
+checked rather than assumed: a process launched through the test-stack wrapper with `.env` and `.env.test` reads
+`false` with the export and `true` without it, since Node's `--env-file` never overrides a variable already set. The
+workflow change is CI's to prove, on the push. No browser run: nothing here reaches a page.
+
+## Tasks 62.1 and 62.4 — The metering stream, and the two events FR-83's metrics read · 2026-11-30
+
+`audit.metering_event` on task 13's substrate, and its first two writers: a report's first value saved and a completed
+export. One batch of four questions before any code, each answered with the recommended option — `architecture.md`
+§12.5.6's task-62 row, where the decisions live; FR-105's and FR-83's blocks gained a behaviour item and a history line.
+
+### Decided (project owner)
+
+- **The first value saved is a write through S-07** (row (1)): the disclosure write or the derivation inputs, whichever
+  stores something first. A calculator line or run does not start FR-83's completion clock.
+- **The segment is recorded on the event as it stood** (row (2)): beside 182/54's interface locale, the report's
+  entity's legal form and the report's scope, so the stream answers FR-83 alone and 69.1 joins no tenant table. The plan
+  is no column: it is the organization's current plan, read through 54.4's port.
+- **Monthly partitions** (row (3)), November 2026 through December 2028 plus a default, so 24 months is cut to the
+  month. Nothing makes later partitions or drops expired ones for either partitioned store; **task 262 is appended**
+  for that job, in Stage 7.
+- **An event is written on the action's own transaction** (row (4)), appended only where no event carries its key,
+  under a transaction-scoped advisory lock on the key — a unique index cannot de-duplicate, since one on a partitioned
+  table must include `occurred_at`.
+
+### Taken as routine, and why
+
+- **The writer reads the segment in its insert**, from the report, its period's entity and the actor's account, so a
+  caller passes ids and the five attributes have one spelling. A report the transaction cannot see — another
+  organization's, or deleted — appends nothing.
+- **The actions are `report.first_value_saved` and `report.export_completed`, keyed `<action>/<subject id>`**:
+  the report for the first value, the export for a completion. `METERED_ACTION` is the vocabulary; the table's `CHECK`s
+  are its frozen copy, and an export's event must carry its report, scope and format.
+- **The first value is recorded on every write that stores one**, and the key keeps the first — so no write asks
+  whether it was first. `MeterFirstValueSaved` is a use case of one call, `ClearOutstandingNotice`'s shape, composed in
+  `WizardService` beside it.
+- **The completion is recorded in the unit that settles the record**, after the slow-export notice, and only when the
+  attempt read a requested export; a failure records nothing. `runExportAttempt` takes the stream as one more input, so
+  the five e2e suites that build it by hand pass the real writer.
+- **Deferred to 62.2**, recorded in the row: whether a billed export is metered at its request, where 54.2's seam
+  checks it, or by this success event.
+
+### Searched for the shape
+
+- Every construction of `runExportAttempt`, `ProducePdfExport` and `ProduceXlsxExport` (two unit specs, five e2e
+  suites, the module) and every caller of `WizardService`'s writes (its controller; support access only reads).
+- The migration registry: the new file was first missing from `migrations/index.ts` — the run said *No migrations are
+  pending*, which is what `index.spec.ts` exists to catch; the unit suite would have failed on it.
+- The append-only lists in `schema-invariants.e2e-spec.ts`: the table is classified append-only and exempt from
+  per-field capture, with its reason, or `unclassifiedAuditTables` refuses it.
+
+### Verified
+
+The `apps/api` row, one suite at a time: `pnpm --filter @easyesg/api typecheck`; the api unit suite (2,914, 364
+suites); `pnpm migrations:check` (apply, revert, apply and 67 invariants on the test stack, then apply and the
+invariants on the dev stack); `pnpm e2e` (2,382 of 2,382, 92 suites, the new one among them); `pnpm e2e:worker` (25) — the export's job is a consumer;
+`pnpm lint`; `pnpm boundaries`; `pnpm docs:check`. No `openapi:check`: no controller or DTO changed. No browser run:
+nothing here reaches a page.
+
+**Each new check was proven to fail on its subject.** `test/metering.e2e-spec.ts`'s two-transaction case with the
+advisory lock removed received a second event and failed (the file restored); the first-value and completion cases
+assert exact rows, so a dropped call fails them; the privilege and trigger cases are task 13's, run against this table
+and its partitions by name. Task 62 stays `IN PROGRESS`: 62.2 and 62.3 are Stage 9's, and this commit carries 62.1 and
+62.4 — task 54's precedent.
+
+## Task 69 and sub-step 62.5 — A-06, the adoption metrics, built to the artboard · 2026-11-30
+
+FR-83's dashboard over task 62's stream: the four figures, and — the owner's choice — the artboard's module funnel and
+top rule firings, with S-34 asking a member which module a question is about so the funnel can count tickets. Two
+batches of four questions before any code; the decisions are `architecture.md` §12.5.6's task-69 row, and FR-83, FR-105,
+FR-212, A-06 and S-34 were amended in the same change.
+
+### Decided (project owner)
+
+- **A-06 shows FR-83's four figures and the artboard's funnel and rule firings** (row (1); declined: the four alone).
+  FR-83 now names six metrics; 182/54's *no segment from report content* stands, since a module or a rule is the
+  standard's or the platform's. The artboard's headline tiles, language panel and small-cohort suppression are not
+  built.
+- **Reached is a module's first answer, Completed its first complete run** (row (2)); *Review → filed* runs from the first
+  run reading the report ready to the first export.
+- **A support request may name a module** (row (3); declined: dropping the tickets column) — the first part of task
+  236's *a section*, a member's only.
+- **A rule fires in a check a person asked for** (row (4)); the worker's sweep records none.
+- **The period is two dates in Chișinău, 90 days by default** (row (5)); **`metrics.read` in the Operations role** (row
+  (6)); **the plan filter is shown, answering none** (row (7); declined: leaving it out until 54.4) — `ORGANIZATION_PLANS`
+  with one implementation, `NullOrganizationPlans`, bound beside the null entitlement.
+- **All in this task** (declined: the four first, the rest as later sub-steps) — so 62.5, 69.3, 69.4 and 69.5 were
+  appended and closed together.
+
+### Taken as routine, and why
+
+- **A rule is named by its field and its kind of check**, amending row (4)'s *by its message* in the same change: the
+  seeded rule set shares twelve messages among all its rules, so a message would name several rules alike — found while
+  building, recorded in the row, FR-83, A-06 and task 69.4's line.
+- **The events are written where their facts are decided**: `MeterSavedAnswers` (renamed from `MeterFirstValueSaved`,
+  task 62.4's, which now meters each module reached too) from both wizard writes, `runEvents` — pure, specced — from
+  `RunValidation` on either tier, `evaluatedBy` telling a person's run from the sweep, so no caller changed; and the
+  support request's from its use case. **The support request's event commits after the request**: the store keeps its own
+  transaction for the throttle's reason, so a request whose response then failed is recorded and not counted — stated in
+  the use case.
+- **An event with no report records the legal form of the organization's first entity**, the one A-02 lists; a module
+  is checked against the registered taxonomy by the use case and by shape in the table.
+- **The read is one acquisition of `esg_admin_ro`** (`ACQUISITION_PURPOSE.ADOPTION_METRICS`), the plan filter applied
+  inside it through a function the use case hands the store; the period becomes instants in SQL (`AT TIME ZONE`), so no
+  JavaScript reckons Chișinău's offset. Each figure's segment is that of the event that defines it.
+- **The CSV is worded whole by the api**, each row carrying its period and segment, a leading formula character
+  neutralised (NFR-70); the console's screen words its own titles, the api only what is data — options and rule names.
+- **A-06 lives in `features/platform/metering/`**, where the scaffold's barrel was, deleted now it is built; its figure
+  tile is the console's own until A-16 needs it.
+
+### Searched for the shape
+
+- Every caller of `RunValidation.run` (the person's check, the export request, the sweep) — none changed, since the run
+  carries who asked. Every construction of the support use case and its spec; every reader of the log-action vocabulary
+  (A-08's labels gained `metricsExported`).
+- **Found and not fixed**: `apps/admin`'s `category-wording.tsx` uses `--border-subtle`, a token the cascade does not
+  define, so its divider draws no colour. A-06 uses `--border-default`.
+
+### Verified
+
+The change reaches every row of the close table — `apps/api` (a migration pair, two controllers' worth of contract, a consumer's job), `apps/web`, `apps/admin`, `packages/contracts` and `packages/i18n` — so one chain ran them all, one at a time: `pnpm lint`; `typecheck` in contracts, web, admin and api; `pnpm boundaries`; `pnpm docs:check`; the i18n suite (178); the api unit suite (2,962, 374 suites); `pnpm openapi:check` (two paths added, 168 now — red against the unstaged contract and green once it was staged, as task 54.2 recorded); `pnpm routes:check`; `pnpm migrations:check` (three migrations applied, reverted and reapplied, the invariants on both stacks); `pnpm e2e` (2,402 of 2,402, 93 suites, `adoption-metrics.e2e-spec.ts` new and `metering.e2e-spec.ts` grown); `pnpm e2e:worker` (25); the web unit suite (2,306) and the console's (414); and `pnpm e2e:web --project identity --project expansion --project admin` (433, `e2e/admin/adoption-metrics.spec.ts` new, its axe scan clean). No log printed an unhandled rejection or a dependency error. Not run: `gates:clean` and the review agents, the Stage's to run when its last row leaves `task.md`.
+
+**Each new check was proven to fail on its subject.** The metrics suite with the locale filter made a no-op failed its
+segment case alone (the file restored); `adoption-metrics.e2e-spec.ts` first failed four cases on its second run because
+the stream cannot be deleted and a fixed March accumulated every run's events — it now takes a year of its own past the
+partitions, held by the default. The section spec's Romanian plural expectation was wrong (12 is CLDR's *few*, no
+« de »), not the screen.
+
+## The console's category wording draws its divider again · 2026-11-30
+
+Task 69's entry recorded it found and not fixed; the project owner asked for the fix. `category-wording.tsx` drew each
+locale's block under `border-[var(--border-subtle)]`, a custom property nothing defines, so the declaration resolved to
+nothing and the divider had no colour. It now reads `--border-default`, which the other two `border-t` dividers in the
+two front ends read.
+
+**Searched for the shape**: every `var(--…)` read in `packages/ui/src`, `apps/admin/src` and `apps/web/src` against
+every custom property declared there — 185 names read, six undefined: three Radix sets at runtime
+(`--radix-popover-trigger-width`, `--radix-select-trigger-width`, `--radix-select-content-available-height`), two
+carry a fallback on purpose as a caller's hook (`--brand-ring-well`, `--consolenav-heading-font-size`), and `--a` is
+inside a comment in `tokens.css`. None is a defect of this kind. No gate holds it: a stylesheet reading a name nothing
+defines compiles, lints and renders; a check would read the same pair of sets the search did.
+
+**Verified**: `pnpm lint`, the console's typecheck and unit suite, `pnpm routes:check` and `pnpm e2e:web --project
+admin` — all green: the unit suite 414, the browser project 32.
+
+## Task 252 — The interface's language choices and addresses read the platform's offer · 2026-11-30
+
+Task 67.16 made a locale offered only when it is built **and** registered, and its one reader was the export dialogue;
+the tenant interface still listed every built locale, because the root layout its choices share is the one the
+marketing home is prerendered under. The four questions went to the owner in one batch and each took the recommended
+option (`architecture.md` §12.5.6's task-252 row): a public `GET /locales`; the redirect in the proxy, which alone can
+keep a cookie from bouncing a reader between two addresses; the prerendered home keeping every built locale; S-27's
+three selects listing the offer while the profile write still admits any built locale.
+
+### What landed
+
+- **`GET /locales`** — `platform/localization`'s first route, HTTP only, `@Public()`'s fourth kind, answering
+  `LOCALE_OFFER`, so it fails to the source locale alone exactly as the port does. The contract gains
+  `OfferedLocales` (169 paths).
+- **The proxy reads the offer first** (`server/data/locale-offer.ts`, held five seconds — the store's replica poll —
+  one read in flight at a time, a failure offering every built locale and not held). An address in a
+  built locale not offered is redirected to the source locale's, its query kept, before any session is read, so no
+  single-use refresh token is spent on a request that is only turned around. next-intl now routes over the offer
+  alone (one middleware per distinct offer, memoized), so a `NEXT_LOCALE` cookie or an `Accept-Language` naming a
+  withdrawn locale is never negotiated to — next-intl's own `getLocaleFromCookie` ignores a value outside its list and
+  `syncCookie` rewrites it on the next document request, read from its source — and the hreflang alternates stop
+  naming it. `detachedApi` gained `get` for this one public read.
+- **The dynamic groups carry it down**: `OfferedLocalesScope` in `(app)`, `(help)` and `(identity)` reads the offer and
+  provides it through `shared/offered-locales.tsx`'s context, which `useLocaleNames` reads; its default is every built
+  locale, which is what the public zone gets. S-27's three selects list the offer plus the value each has stored
+  (`languageChoices`).
+
+### Considered and declined
+
+- **`server-parallel-fetching`**: the scope awaits the offer before the chrome renders, a waterfall in the rule's
+  terms. Declined: the proxy and the app routes are separate bundles, so the hold is not shared between them, but a
+  layout's read is at most one call per five seconds per process to an answer the api serves from its in-memory store;
+  making it parallel would mean passing a promise to the client and suspending every language choice behind a boundary.
+- **`server-no-shared-module-state`**: the hold is module state, on purpose — the offer is the same for every request,
+  which is the rule's own `server-cache-lru` case, not request state leaking between readers.
+
+### Searched for the shape
+
+Every reader of `LOCALES` in `apps/web/src` that draws a choice: the four chrome controls already went through
+`useLocaleNames`, and S-27's section was the fifth. `generateStaticParams` and `routing.locales` keep the build's
+registry on purpose — what is prerendered and what `[locale]` admits are the build's, and the proxy decides what is
+offered. `apps/admin` ships Romanian only (OQ-42), so it has no choice to narrow.
+
+### Verified
+
+The change reaches `apps/api` (a controller and its DTO), `apps/web`, `packages/contracts` and, through the contract,
+`apps/admin`, so the close ran those rows in one chain, one suite at a time: `pnpm lint`, `pnpm typecheck`, the
+contracts, api (2,962), web (2,326) and console (414) unit suites, `pnpm openapi:check` — red until the regenerated
+contract was staged, since it diffs against the index, as at task 69 — `pnpm routes:check`, `pnpm docs:check`,
+`pnpm e2e` (2,409 in 93 suites) and `pnpm e2e:web` across all three projects. The api run printed only the three known
+*Message catalogue used before initialiseCatalogue()* errors (task 79.1).
+
+**The browser suite's first run failed two of 434, and the first failure was a claim of mine, not a defect.**
+`locale-offer.spec.ts` found the signed-in submenu still listing Russian after the proxy had begun redirecting it: the
+proxy and the pages are separate bundles, each holding the offer five seconds, so the legal page's footer prefetches
+had refreshed the pages' hold out of phase with the proxy's. The row, the read's docblock and `apps/web/CLAUDE.md` had
+said a publication reached a reader *no later than* the api; they now say *within five seconds*, and that the two
+holds may disagree for that long, a choice made in the window landing on the source locale's address. The spec waits
+for the chrome in its own right. The second failure, `/ru` on the marketing home served in Romanian, followed from the
+first: the spec's wait for Russian to be served again sat after its `finally`, so a failure left the withdrawal in
+force for the next suite; it is inside the `finally` now. The two specs and `static-rendering.spec.ts` then passed
+(20), the home still prerendered.
+
+**Each new check fails on its subject.** The proxy spec's cookie and alternates cases failed with next-intl routed over
+every built locale (the file restored), each beside a control that shows the same request negotiated to Russian when
+it is offered; the redirect case fails without the redirect by construction; the browser journey's first run is the
+proof its submenu assertion reads the offer.
+
+## Stage 3 closes · 2026-11-30
+
+**Stage 3 — Operations and the console, without billing — is empty, and closes with task 252.** Its last rows were
+tasks 54 and 62, each of whose Stage-3 sub-steps had closed (54.1 … 54.3; 62.1, 62.4, 62.5): their earliest open
+sub-step was Stage 9's, so both moved there (project owner, at task 252's close), a group sitting in the Stage of its
+earliest open sub-step.
+
+**The Stage diff** runs from `0da895ed`, the commit that carried task 189 and ended Stage 2, to `9c256ef4`, the
+commit that carries this entry; the next Stage's diff starts there. 120 commits before it, about 2,085 files — the export (43 … 47), the
+legal set and the public tier (74 … 77, 195, 223, 226, 227), staging (71.3, 72.2, 72.3), the Comprehensive Module
+(78 … 80), the console's platform half (67), the documents condensed, tasks 192 and 210 … 261, the entitlement seams
+(54.1 … 54.3), the metering stream and A-06 (62, 69) and task 252.
+
+**The order was Stage 2's**: the three reviews first, their fixes, then one `pnpm gates:clean` over the final tree.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+The diff was too large to read hunk by hunk; each agent skipped the generated and extracted artefacts and searched for
+its rules' shapes across the hand-written source.
+
+- **`spec-review` — 11 findings.** No open question closed in passing. The deferral of S-49's, A-04's and A-05's browser
+  journeys lived in one build-log sentence; the task-69 row named the export's audit action `metrics.exported` where
+  the code writes `admin.metrics.exported`; FR-69 AC-5 and A-04's states asked a retry per failed report where one
+  retry per run was built; 41 acceptance criteria still read *Unmet until* a closed task, with FR-81's, FR-51's,
+  FR-65's, FR-69's, FR-83's and FR-105's status and surfaces lines stale; the Stage 1 tail in `task.md` named 54.2 and
+  163 as open; AD-4's artefact table lacked four kinds this Stage added; and two rows' Scope understated where the work
+  landed.
+- **`gate-integrity-review` — 8 checks that would not fail on their subject, and 3 lesser.** No cross-tenant probe of
+  `core.export_artifact`, `core.report_migration` or `audit.metering_event`; `core.delete_report`'s refusal of a
+  completed export untested, and no cross-tenant deletion; `core.guard_report_migration` untested; the withheld-columns
+  invariant opt-in, so `core.report_migration`, `config.migration_run` and — older — `core.report_derivation_input`
+  escaped it; the e2e import rule blind to `import test from '@playwright/test'`; `tools/ci-scope.sh` untested; the
+  support-request purge untested; *every binary `config/efrag/` holds* a hand-written list in two specs; three
+  `esg_admin_ro` readers' `deleted_at IS NULL` never met a deleted report; the golden PDF's figures bare substrings;
+  two `.first()` locators.
+- **`convention-review` — 14 findings.** A visitor's `null` name or address passed `@IsOptional()` to a 500 on
+  `POST /support/requests`; `prove-boundaries.sh`'s `admin-realm-is-a-leaf` fixture importing the barrel task 69
+  deleted, its proof inert; an organization-name sort without `collated()`; same-typed adjacent parameters in seven
+  helpers; console and web forms holding fields in `useState`; vocabulary guards beside their callers; workbook unit
+  kinds as bare strings; A-04's four regions reading and rendering in one file; a `shared/` file with one reader; two
+  components in one file; a module header with no FR range; namespaces repeated as literals; two pure helpers inside
+  components.
+
+### What was done with them
+
+**All fixed now** (project owner: *everything now*), with four decisions taken in one batch: **the migration retry is
+the run's** — FR-69 AC-5 and A-04's partial state amended to one retry that re-runs the reports that failed, recorded on
+§12.5.6's task-67.23 row; **A-06 names ten rule firings**, the artboard's five rows notwithstanding, recorded on the
+task-69 row; **the missing journeys are task 263**, appended to Stage 4 with the registration of a candidate version
+over HTTP; and the rest of the findings fixed before the Stage closed.
+
+- **The safety tests, each proven to fail on its subject** by breaking the guard in the test database and restoring it:
+  `tenant-isolation.e2e-spec.ts` probes the three tables as `esg_app`, `esg_worker` and the owner (the export's policy
+  opened to `USING (true)` failed six cases); `report-deletion.e2e-spec.ts` refuses a completed export and another
+  organization's administrator (the function narrowed to `'requested'` failed the case); a new
+  `report-migration-guard.e2e-spec.ts` tries every forbidden rewrite and move with the allowed ones as controls (the
+  trigger dropped failed 13); `schema-invariants` derives the partially writable tables from the catalogue, with a case
+  proving an undeclared column grant is caught; the purge is tested either side of its 24 months; and the exposure, the
+  register and a run's selection each meet a deleted report.
+- **The tooling**: the boundary fixture repointed (25 proofs pass); the e2e import rule refuses the default import, with
+  `prove-eslint` fixtures; `tools/ci-scope.test.sh` drives the script through 24 cases in a throwaway repository, run by
+  `boundaries:prove`, four mutations of the script each turning it red, and `gates-scoped.sh` now reruns it when the
+  script changes; both template lists derived from the repository; the golden PDF's figures anchored to their labels,
+  a bare figure refused.
+- **The conventions**: the support DTO's three optional fields validate `null` (`ValidateIf`), with a case; the seven
+  helpers take one named object; the console's rules slot, adoption form, roles editor, run start and content key, and
+  web's filing date, bound through `@easyesg/ui/forms`; the vocabulary guards moved to their vocabularies
+  (`isContentKind`, `isTaxonomyFieldChange`, `isTaxonomyCompatibility`, `isSystemAuditAction` in `packages/contracts`,
+  `restoreAnswerOf` in the api's port); A-04's regions split into section, parts, states and shared; the namespaces
+  declared once; the two locators exact, the content editor's footer close renamed *Închideți editorul* where it shared
+  the dialog's × name; the invite form's summary link lands on the roles choice, with a spec that fails without it.
+- **The documents**: the 41 criteria and the status lines brought to what closed, FR-104 AC-6 repointed at 54.6 where
+  54.2 was wrong; AD-4's table gained the four kinds; the Stage 1 tail and the two Scope cells corrected; FR-63
+  behaviour 7 states the web's fallback to every built locale as the deliberate departure it is.
+
+**Considered and kept, with the reason in the file**: the mapping editor's reducer and the content editor's payload
+fields stay unbound — neither has a field-level rule to bind, and their real logic is a rule across fields that a form
+library would split between its store and setters beside it; the filing date keeps its native `required` with no
+summary, since a bound rule needs new wording in three locales; `isRecord`, declared about 25 times, is a general guard
+no written rule covers.
+
+### Verified
+
+**The fixes' own files first, one suite at a time**: the eight api suites they touched with the golden reports, 220
+tests, before any cold run; each new database check broken in the test stack and restored, as above. **Then
+`pnpm gates:clean`, three times, the last green whole**:
+
+- **The first stopped at `docs:check`**: the fixes had moved two counted numbers, `@easyesg/ui/forms`' import sites
+  (51 → 56) and §7's invariant cases (57 → 59); the invariants stay seventeen, the two cases sitting in the
+  withheld-columns block.
+- **The second stopped at `pnpm e2e`, on `outbox.e2e-spec.ts`**, which found four `platform.notification.cancelled`
+  rows no suite owned: `core.delete_report` withdraws a report's notices through the outbox, and the deleted reports
+  this close seeded into the exposure and register suites left theirs — the suites now delete their organizations'
+  outbox rows, as `report-deletion.e2e-spec.ts` always had, and the strays from the two runs were removed from the test
+  stack. That is the outbox suite doing what it is for, and the reason a close's targeted run is not the Stage's.
+- **The third passed whole**: lint, the two proofs, typecheck, `image:check`, `docs:check` (48 claims), the unit suites
+  (api 2,969; web 2,333; console and packages beside them), `boundaries` and its 25 proofs with the CI-scope test,
+  `build`, `openapi:check`, `events:check`, `facade:check`, `routes:check`, `migrations:check`, `pnpm e2e` (2,459 in
+  94 suites), `pnpm e2e:worker` (25) and `pnpm e2e:web` (434 across the three projects).
+
+**Read, not only counted**: the api runs printed only task 79.1's *Message catalogue used before
+initialiseCatalogue()* lines; the browser run printed 23 *The destination stream closed early* lines, every one with
+one digest, `3090537951` — the abandoned-stream case `apps/web/CLAUDE.md` describes, its number differing from the one
+recorded there because the digest hashes the stack, which a build changes.
+
+## Task 228 — The support channel's promise · 2026-12-01
+
+The task-227 row (5) had decided that the reply promise is the channel's; what it left open were the values and the
+words. Three questions went to the owner in one batch before anything was built, and each took the recommended option
+(`architecture.md` §12.5.6's task-228 row): nine working hours, Monday to Friday 09:00–18:00, which is one working day
+of those hours and the artboard's *within one working day*; Moldova's public holidays seeded for 2026 and 2027,
+**provisional** because the sources read for them disagreed — Chișinău's city day included — with the check on the
+release checklist; and the expected reply given as a day and an hour rounded up, never to the minute.
+
+### What landed
+
+- **The artefact's promise** — `support_channel` gains `workingDays` (ISO weekdays), one `opensAt`–`closesAt` pair,
+  `holidays` (calendar days in Chișinău) and `replyWithinHours` (1 … 400), read whole or not at all
+  (`domain/support-channel.ts`), the refusal naming the first malformed field, which the store asks before it writes —
+  the seed included.
+- **`domain/expected-reply.ts`** — working hours counted forward on Chișinău's wall clock, skipping closed hours, days
+  off and holidays, rounded up to the hour, and converted back to an instant through the offset `Intl` reads for that
+  day. `SupportChannelService.published()` takes the module's clock (now registered in both modes) and the read serves
+  `replyExpectedBy` beside the five fields; the holidays are not served. `SUPPORT_CHANNEL_READER` narrows to
+  `SupportMailbox` — the request and its mail read no hours, and widening their doubles would have been the wrong fix.
+- **The words** — `help/shared/support-promise.ts` (pure: weekday runs, days or hours for the reply-within, which day
+  the reply falls on in Chișinău through `lib/legal-date.ts`'s `todayIn`, the one module allowed an `Intl` formatter)
+  and `support-words.ts` (the server's wording, read by three cards). Five named formats in `i18n/formats.ts`, beside
+  `SUPPORT_TIME_ZONE`. S-32's *Ask a person* gives the promise and the hours, *Ask us directly* the hours, and S-34's
+  *When you will hear back* leads its column; each is left out where the channel cannot be read. Russian picks its
+  weekday by key (*в среду*), which `Intl`'s nominative cannot give.
+- **FR-212** behaviour 9 amended (it said S-34 computes the reply), AC-7 added; the seed README, the release checklist's
+  fourth support item and the three `CLAUDE.md` notes updated.
+
+### Considered and declined
+
+- **Computing the reply in `apps/web`**, as FR-212 behaviour 9 had it: two implementations of working-hours arithmetic
+  once task 236's copy to the sender wants the same sentence, and the web's lint rightly refuses an `Intl` formatter
+  outside `lib/legal-date.ts`.
+- **The artboard's *EET***: wrong from March to October. The cards say *Chișinău time*.
+- **Holidays as rules** (Easter's computus, fixed dates): the government moves days off by decision, which no rule
+  carries; a list an operator extends is the honest shape, and its expiry is said where an operator reads it.
+- **Hours per weekday**: nothing drawn needs them.
+
+### Searched for the shape
+
+Every reader of the channel: the request's use case, the worker's mail handler, the read, S-32 and S-34. The first two
+use the address alone, hence the narrowed port; the help centre's section now reads the channel for both readers,
+`cache()`d, in parallel with the library. `'Europe/Chisinau'` in `support.constants.ts` became `SUPPORT_TIMEZONE`, which
+the purge slot now reads.
+
+### Verified
+
+The change reaches `apps/api` (a DTO, a service, a module's wiring), `apps/web`, `config/seed` and, through the
+regenerated contract, `packages/contracts` and so `apps/admin`, so the close ran those rows in one chain, one suite at a
+time, dev servers stopped: `pnpm lint`, `pnpm docs:check`, `typecheck` in api, web, admin and contracts, the api unit
+suite (3,001), `pnpm openapi:check` — red until the regenerated contract was staged, since it diffs against the index,
+as at tasks 69 and 252 — the contracts, web (2,349) and console (450) unit suites, `pnpm routes:check`, `pnpm e2e`
+(2,461 in 94 suites), `pnpm e2e:worker` (25) — no consumer changed, but the channel's service now takes the clock
+in both modes, which only the worker's boot proves — and `pnpm e2e:web` across `identity`, `expansion` and `admin`.
+Skipped: `migrations:check`, since there is no migration.
+
+**The browser suite failed one of 434, on my assertion and not the screen**: S-34 read *primește răspuns mâine, până la
+ora 12:00* — Tuesday 11:2x plus nine working hours, correctly — and the pattern wanted a space after *mâine* where the
+wording has a comma. The pattern takes either now; `help.spec.ts` then passed whole (7).
+
+**Each new check fails on its subject**, measured by breaking the line it guards once: the expected reply's specs fail
+with holidays ignored (2), with no rounding (4) and with the offset ignored (12); the channel's with weekdays out of
+order admitted (2) and a repeated holiday admitted (1); the web tool's with the day counted in UTC (2), days used where
+the hours are not a whole number of them (2) and the week's edge moved (1). The api e2e's publication case cannot pass
+on the seed — its bound, two hours and a minute after the read, is one nine working hours never meet — and its refusal
+case fails if the kind's rule stops refusing, since the publication would then resolve.
+
+## Task 229 — Articles that name their place · 2026-12-01
+
+The task-227 row (6) had settled the shape: modules as codes, the taxonomy fields an article is about, the version it was
+written for, a disclosed section's one line, a table, a warning and a quotation, a reading time at 200 words a minute and
+the day a revision was published, *Save as PDF* through the browser's print. Two things it left were the owner's, asked
+in one batch before anything was built, each answered with the recommended option (`architecture.md` §12.5.6's task-229
+row): **A-03 edits the new fields in this task** — its section editor would otherwise have dropped a disclosed section's
+summary on every save — and **a warning is GitHub's alert form**, `> [!WARNING]`, read elsewhere as a plain quotation.
+
+### What landed
+
+- **The article's reader, which is its publication rule** (`domain/help-article.ts`): `modules` (the standard's twenty
+  codes, each once), `taxonomyVersion` (one the release labels), `fields` (element keys that version's catalogue names,
+  so a field requires a version), and on a disclosed section a one-line `summary`, refused on a section shown. All four
+  optional — a required field would leave every revision published before it unreadable. The catalogues are read
+  directly (`domain/release-labelling.ts`), as the validation rule set's rule reads its wording, because the seed loader
+  starts no container; A-03's preview, the kind rule and the read stay one function.
+- **The read** — each field labelled through `DISCLOSURE_LABELS` in the language the article is served in (the browser
+  carries no taxonomy labels), `readingMinutes` on the article, the library and *Read next* (`domain/reading-minutes.ts`:
+  summary and every section's heading, body and summary, disclosed included, the Markdown's marks not words, at least
+  one), and `publishedAt` — the store's cache now carries each version's `published_at`, threaded through `ConfigEntry`,
+  `StoredItem` and `ServedItem`.
+- **The Markdown** (`tools/article-markdown.ts`): a table in pipe form — its delimiter row setting each column's
+  alignment, figures to the end in the mono face — a quotation, and a warning; anything malformed still reads as the
+  characters it is. The warning is the body's own block, not `Callout`, which announces as an alert and needs a title;
+  it carries its word, so colour is never its only sign (UX-102).
+- **S-33** — *Applies to* (each module by its code and the name the exported report gives it, `reportModules`; the
+  fields; the version; the article's own module line where it names no code), the meta line (minutes, and the day in
+  Chișinău through the request's formatter), a disclosed row's one line beneath its heading (a grid of `<summary>`'s own
+  children, since it admits no wrapper around a heading), *Read next* with module and minutes, and *Save as PDF* — a
+  client button calling `window.print()`, opening every closed disclosed section on `beforeprint` and closing them on
+  `afterprint`, over a print stylesheet that hides everything beside the path to the article and releases the frame's
+  scroll regions. **S-32's result rows** carry the day and the minutes, as artboard 01's rows draw them.
+- **A-03** — three shared fields (modules and fields one per line, the version a line, each optional) and, on a
+  disclosed section, its summary; `withSections` drops a summary on a section shown, so unticking *disclosed* cannot
+  leave an unpublishable draft.
+- **The starter library rewritten** in each language on its own: *In short* folded into the summary, which is now the
+  short answer; tables in four articles, a warning in three, a quotation in one; modules and fields on the two articles
+  about parts of the report, a version on three; every disclosed section given its line. Titles kept, since the
+  library's search and the browser suite read them.
+- `FR-61`'s status and behaviours 7 and 8, `design_spec.md` S-33 and the three `CLAUDE.md` notes amended.
+
+### Considered and declined
+
+- **The codes replacing the module text**: the row says the article *gains* codes, and artboard 01's rows draw lines no
+  code yields (*Validation · applies to every module*).
+- **Labelling fields in the browser**: the web carries no taxonomy catalogue and the api already resolves every label.
+- **Reading time on S-32's topic cards**: artboard 01 draws none there; its rows carry it, and so do ours.
+- **A scroll wrapper for a wide table**: it would need a focusable region; the cells wrap instead.
+
+### Searched for the shape
+
+Every constructor of `ConfigEntry`, `StoredItem` and `HelpArticleSection` across the api and both front ends (two
+specs and the seeded store's double took the new members); every reader of an article's `module` (S-32's search, its
+rows, the card, *Applies to*); every place an article's Markdown is written (the seed and A-03); and the browser suite's
+assertions on seeded words, which moved only where the factors section moved from second to third.
+
+### Verified
+
+The change reaches `apps/api` (DTOs, a service, the store's cache), `apps/web`, `apps/admin`, `config/seed` and, through
+the regenerated contract, `packages/contracts`, so the close ran those rows in one chain, one suite at a time, dev
+servers stopped: `pnpm lint`, `pnpm docs:check` (the client modules 265 → 266, the plan files' counts), `pnpm typecheck`
+across the workspace, `pnpm boundaries`, `pnpm openapi:check` — red until the regenerated contract was staged, since it
+diffs against the index, as at tasks 69, 228 and 252 — the contracts, api (3,019), web (2,364) and console (453) unit
+suites, `pnpm routes:check`, `pnpm e2e`, `pnpm e2e:worker` (25; the store's cache, which the worker reads too, gained
+a column) and `pnpm e2e:web` across `identity`, `expansion` and `admin` (436). Skipped: `migrations:check` — no
+migration; `published_at` was already a column.
+
+**`pnpm e2e` failed one of 2,463, on my assertion and not the read**: the new case computed the expected instant as
+`(extract(epoch …) * 1000)::bigint`, which *rounds* the column's microseconds, while the api serves the `Date` the driver
+built, which *cuts* them — one millisecond apart. The read is the convention (an epoch-millisecond integer from the
+instant); the case now takes `floor`, and `content.e2e-spec.ts` passed whole (12). The other 93 suites had passed.
+
+The browser log's 29 `⨯` lines are all *The destination stream closed early* under one digest, the abandoned stream
+this app's notes document. **Each new check fails on its subject**: the starter library's Markdown guard failed with one
+cell dropped from a seeded table (then restored); the article reader's cases each name the refusal they expect; the
+print journey fails if the button does not open every disclosed section or the stylesheet leaves the chrome or the
+contents in print; the api e2e's read case cannot pass on a seed without the article's fields, and its refusal case
+fails if the kind's rule stops refusing a field its version does not label, since the publication would then resolve.
+
+**Read against the diff**: this app's and the console's traps and "Before you call it done" lists, `one-idea-per-file`
+and `one-kind-per-folder` by their rules (each new file one idea; `bar/`, `rail/`, the help's `shared/` stay files only,
+and `folder-shape.spec.ts` passes in both apps). `vercel-react-best-practices` was not loaded for this close: the client
+code added is one button with one effect over `window` events, with nothing memoized for a child to observe.
+
+## Task 230 — Readings, and what is asked most · 2026-12-01
+
+The task-227 row (7) had settled the mechanism in a sentence: a reading counted per article per day, naming no reader,
+posted by S-33 once it has loaded in a browser, and *Asked most this month* the five read most in the last 30 days. Two
+things it left were the owner's, asked in one batch before anything was built (`architecture.md` §12.5.6's task-230
+row): **how long the daily counts are kept — with no limit**, the owner choosing it over the recommended thirty days,
+since the rows hold nothing personal and grow by the library's size a day at most; and **whether a reload counts — it
+does**, the recommended option, since nothing is kept in the browser, as row (8)'s votes keep nothing.
+
+### What landed
+
+- **`config.help_reading`** (`1794700800000-help-reading.ts`): one row per article key and Chișinău day with a count,
+  beside `config.content_fallback` and in its shape — no organization, no row security, no account. `esg_app` holds
+  `SELECT`, `INSERT` and `UPDATE` and no `DELETE`, which is what *kept with no limit* means in a grant; an index on `day`
+  serves the thirty days' sum.
+- **`HelpReadings`** (`platform/content`): the fallback queue's shape — `count` gathers under today's day in Chișinău,
+  read from an injected clock, and a timer writes the gathered rows every five seconds as one `unnest` upsert; a failed
+  write is logged and dropped, and the process writes once more before it stops. `ReadingGathering` and `mostRead` are
+  pure, each with its spec: the ranking keeps only articles in the library it is given, breaks a tie by the library's
+  order, lists nothing with no reading and stops at five.
+- **Two routes**, `@Public()`'s fourth kind: `POST /content/help/articles/{key}/readings`, 204, or 404 for an article
+  not in force so a caller with no session cannot add a row for a key nobody publishes; and `GET
+  /content/help/most-read?locale=`, the library's own summaries, so each row carries its module, its day and its
+  reading time, and an article served in Romanian is reported to the translation queue as any library item shown is.
+- **`calendarDaysBefore`** moved into `contracts/types/time.ts`, where A-06's period had kept a private copy; both now
+  count back with it.
+- **S-33** mounts `ArticleReading`, a client island that calls a Server Action from its effect — a prefetch renders the
+  article on the server and mounts nothing, and a crawler runs no script. A ref keeps one article to one reading per
+  mount, strict mode's second effect included, while *Read next* to another article counts that one. Neither the
+  not-found nor the unavailable arm renders it.
+- **S-32** reads the ranking beside its other three reads, for a member only, and draws *Asked most this month* beneath
+  the topic cards on the whole library, as artboard 01 draws it: an ordered list of ranked rows — the rank in the mono
+  face and hidden from a screen reader, which announces the list's numbering already; title; module and day; minutes —
+  with no summary, which the artboard's rows do not draw. The row's module-and-day line became `shared/article-place.tsx`,
+  read by the library's rows too. A read that fails, or answers nothing, leaves the block out.
+- **The line beside the heading reads *Ranked by readings, not chosen by us***, where the artboard's says *from search*,
+  which would be false here — derived from row (7) and said so in the row. Its words in each language on their own.
+- `design_spec.md` S-32 amended, and the three `CLAUDE.md` notes.
+
+### Considered and declined
+
+- **Counting through `detachedApi`, so no bearer travels at all**: the client names its two callers and a third would
+  be the defect its docblock describes; the route is `@Public()` and never reads one.
+- **`@AdmitsVisitor`, the cookie choice's marker**: it reads a bearer when one comes, and a reading must name nobody.
+- **A throttle in the api**: the web posts from its own server, so every reader shares one address until task 71 — the
+  cookie choice's recorded gap, and task 71's edge budget is what bounds one person reloading an article up the list.
+- **The block for a visitor**: artboard 02 draws none.
+
+### Searched for the shape
+
+Every private calendar-day subtraction in `apps/api` (A-06's `daysBefore`, now the shared helper); every reader of
+`ArticleRow`'s meta line (the library's rows, now `ArticlePlace`); every browser assertion that counts S-32's section
+headings for a member (`help.spec.ts`'s member journey, which now expects the block, and states why it is drawn by
+then).
+
+### Verified
+
+The change reaches `apps/api` (a migration, a controller, a module), `apps/web`, and through the regenerated contract
+`packages/contracts` and so `apps/admin`; the close ran those rows in one chain, one suite at a time, dev servers
+stopped: `pnpm lint`, `pnpm docs:check` (the client modules 266 → 267, the plan files' counts, the contract's paths 169 →
+171), the four workspaces' `typecheck`, the contracts, api (3,031), web (2,368) and console (453) unit suites, `pnpm
+openapi:check` (the contract staged first, as at task 229), `pnpm routes:check`, `pnpm migrations:check`, `pnpm e2e`
+and `pnpm e2e:web` across all three projects. Skipped: `pnpm e2e:worker` — the content module registers nothing on the
+worker, and the change adds no consumer.
+
+**The first chain reported green over three failures, and the runner was the reason**: `set -e` inside the loop's
+subshell did not stop it, so each step printed its *OK* whatever it returned. Read from the log rather than the summary:
+
+- **`schema-invariants` failed three cases**, in `migrations:check` and `pnpm e2e` alike — §7.9's pairing rule found
+  `config.help_reading.day` with no `_tz`. It is not a legal date by NFR-34's own test, so it joined the invariant's
+  list of dates that are not, beside task 34.1's `value_date`, with its reason; the §12.5.6 row and the migration say
+  so. The three cases are the rule's own proof that it bites, and they did.
+- **One browser case, the new one**, looked for `locking-a-period` among a visitor's links on S-32 — but the visitor's
+  topic cards name no articles (task 227), so the only article a visitor's S-32 links is *Asked before signing up*'s.
+  It reads that one now.
+
+Re-run with `&&` between the steps: `migrations:check` (69 invariants, both stacks), the schema and readings suites
+(74), and `pnpm e2e:web --project identity` — whose file filter did not narrow it, so the whole project ran, 346
+passed. The first run's other 436 browser cases and 2,479 api e2e cases had passed. The browser runs printed 56 `⨯
+The destination stream closed early.` lines, every one digest `3090537951`, the abandoned-prefetch shape `apps/web`'s
+notes describe. The window's edge was proven to bite once by hand: counting thirty-one days back turned the edge case
+red.
+
+## Task 231 — Did this answer your question · 2026-12-01
+
+The task-227 row (8) had settled the behaviour: every vote counts, a vote locks the buttons and keeps nothing in the
+browser, an article's counts show once it has 20 votes in the month, and a *no* offers *Write to support*. Two things it
+left were the owner's, asked in one batch before anything was built (`architecture.md` §12.5.6's task-231 row): **which
+month — the calendar month in Chișinău**, as the row's *per article and month* says, over the last thirty days task 230's
+readings take, so the counts start again on the first; and **how long the counts are kept — with no limit**, as the
+readings. Both the recommended option.
+
+### What landed
+
+- **`config.help_vote`** (`1794787200000-help-vote.ts`): one row per article key and month — `month` the month's first
+  day, held there by a `CHECK` — with a yes and a no count; no organization, no row security, no account. `esg_app` holds
+  `SELECT`, `INSERT` and `UPDATE` and no `DELETE`. `month` joined the schema invariants' list of dates that are not legal
+  dates, beside the readings' `day`, with its reason.
+- **`HelpVotes`** (`platform/content`): a vote is written **in its own request** — derived, and said so in the row: a
+  press, not a page load, so one upsert `RETURNING` the row answers the month's counts with the reader's own vote in
+  them. `voteMonth` and `shownVotes` are pure, each with its spec; the bound is `HELP_VOTES_SHOWN_FROM`, applied in the
+  api so a count beneath it has no address. The service's month is Chișinău's, from the injected clock.
+- **Two routes**, `@Public()`'s fourth kind, both refusing an article not in force with 404 through the check the
+  reading already made, now `ContentService.requireInForce`: `POST /content/help/articles/{key}/votes`, `{ answer }`,
+  200 with the month's counts; and `GET …/votes`, the month's counts. Both serve `yes` and `votes`, `null` until twenty.
+  The four routes under one article now share `ARTICLE_KEY_PARAM`, which `sonarjs/no-duplicate-string` asked for.
+- **`packages/contracts`**: `HELP_VOTE_ANSWER`, held to the generated enum, and the two aliases.
+- **S-33** reads the counts beside the article and the topics and hands `ArticleVote` to the card as its foot, keyed by
+  the article. The island is one `useState` over a four-member union — asking, sending, counted, failed — so a count and
+  a failure cannot both be held. **A press disables both buttons at once** (the pressed one busy), a counted vote keeps
+  them disabled with `aria-pressed` on the answer given, and the outcome is announced in a `role="status"`: thanks after
+  a yes; after a no, an invitation and *Write to support* to S-34; after a failure, the buttons back and a line saying
+  so. The month's line is the page's read until a vote is counted, then the vote's answer. A failed read of the counts
+  leaves the line out and the question standing. The print stylesheet leaves the vote out.
+- **The line counts answers, not people** — *312 of 341 answers this month were yes* — since a reader who reloads may
+  vote again; derived from row (8), said so in the row. Each language's words authored on their own, Romanian's and
+  Russian's plurals by ICU (*30 din 34 de răspunsuri*, *из 341 ответа*).
+- `apps/api` and `apps/web` `CLAUDE.md`, the root's counts.
+
+### Considered and declined
+
+- **Gathering votes like readings**: a reader would be answered a count without their own vote in it, and votes are
+  rare enough that one upsert per press costs nothing.
+- **The bound in the browser**: the api would then serve counts beneath it to anyone who asked.
+- **A throttle in the api**: the readings' recorded gap, for the same reason — the web posts from its own server.
+- **Remembering the vote in the browser**: row (8) declines it, since it would move the cookie policy.
+
+### Searched for the shape
+
+Every check that an article is in force before a write (the reading's, now shared with both vote routes); every reader
+of `ArticleCard` (the section, its spec's stand-in, the card's spec); every *Write to support* link on S-33, since the
+right-hand column's card carries the same words — the browser journey finds the vote's within its region.
+
+### Verified
+
+The change reaches `apps/api` (a migration, a controller, a module), `apps/web`, and `packages/contracts` and so
+`apps/admin`; one suite at a time, dev servers stopped: `pnpm lint`, `pnpm docs:check` (the client modules 267 → 268,
+the plan files' counts, the contract's paths 171 → 172), the four workspaces' `typecheck`, the api (3,038), web (2,375)
+and console (453) unit suites, `pnpm openapi:check` (the contract staged first), `pnpm routes:check`, `pnpm
+migrations:check` (69 invariants, both stacks), `pnpm e2e` (96 suites, 2,499 tests) and `pnpm e2e:web --project
+identity --project expansion --project admin` (438 passed; 28 `The destination stream closed early.` lines, the
+abandoned-prefetch shape the notes describe). Skipped: `pnpm e2e:worker` — the content module registers nothing on the
+worker, and the change adds no consumer. `packages/contracts` has no unit suite of its own.
+
+**The island's lock was proven to bite by hand**: with the buttons' `disabled` and `busy` removed, both lock cases
+went red. Removing only the handler's early return left them green — `disabled` is the lock, and the return a second
+guard behind it.
+
+## Task 232 — Searches, recorded and curated · 2026-12-01
+
+The task-227 row (9) had settled the shape: each search's folded words, language and match count, with no identity,
+kept twelve months; A-23 listing the frequent and the unanswered; an operator choosing S-32's *Others searched for*.
+Four things it left were the owner's, asked in one batch before anything was built, each answered with the
+recommended option (`architecture.md` §12.5.6's task-232 row): **when a search is recorded — once its results have
+loaded in a browser**, a client island as the reading is, so a prefetched chip and a crawler record nothing; **how a
+chip reads — as the operator writes it**, from a recorded search, the marks folding took restored, the chip searching
+its label; **what *Nothing here answered it?* does — a field that records what the reader types**, beside the
+unanswered searches, its words dropping *read weekly* and *you are told when yours does*; and **who uses A-23 — the
+content roles, live at once**: read under `content.edit`, chosen and removed under `content.publish`, each on the system
+audit log.
+
+### What landed
+
+- **`searchFolded`** (`packages/i18n`): what one search is as words — marks stripped, cased in the language, space made
+  one. S-32's matching moved onto it, and the api folds every recorded search with it, so the words a page matched and
+  the words A-23 lists are one set of words.
+- **`config.help_search`** and **`config.help_search_chip`** (`1794873600000-help-search.ts`): a row per search or
+  report — `kind`, folded words, language, `matched` exactly where a search has one (a `CHECK`), `searched_at` — naming
+  no reader, with no row security; `esg_app` `SELECT`/`INSERT`, `esg_worker` `SELECT`/`DELETE`, the cookie answers'
+  split. A chip holds its language, the words it was chosen from and its label, unique per words in a language;
+  `esg_app` chooses and removes and nothing updates one.
+- **`platform/content`**: `HelpSearches` records a search or a report in its own request and serves the chosen labels;
+  `ListHelpSearches`, `ChooseHelpSearchChip` and `RemoveHelpSearchChip` behind `HelpSearchConsoleService`, which the
+  module exports for the realm's controller; `PurgeHelpSearches` and its `@RunsDaily` handler at 05:00 — **the content
+  module's first worker half**. A chip is judged in the use case (words searched in that language in the window) and in
+  the store (five a language, one per words, under an advisory lock on the language). Five refusals, worded in the three
+  shared catalogues.
+- **Six routes**: `POST /content/help/searches`, `POST /content/help/unanswered` and `GET /content/help/searches/chosen`
+  (`@Public()`'s fourth kind); `GET /admin/help-searches`, `POST /admin/help-searches/chips` and `DELETE
+  /admin/help-searches/chips/{chipId}`, the two writes declaring `admin.help_search.chip_chosen` and `…chip_removed`.
+- **`packages/contracts`**: the three public aliases, A-23's five, and the log's two actions.
+- **S-32**: `SearchRecording`, the reading's shape, mounted wherever the page holds words and the library was read,
+  with what the page kept; *Others searched for* beneath a member's search — artboard 01 draws it, artboard 02 does not —
+  each chip a link searching its label in the help's language; *Nothing here answered it?* in both readers' right-hand
+  column, a form `action` (the lint's task-96 rule) whose *Send* waits for a word, thanking the reader once sent and
+  keeping the field after a failure.
+- **A-23** (`apps/admin`, `features/platform/help-searches/`): the window and the help language in the header, the
+  language in the address; the chips shown with the words each came from and *Remove*; *Searched most* and *Unanswered*
+  as tables, a row's *Show to readers* opening a dialogue that starts from the recorded words; the actions drawn only for
+  an operator holding `content.publish`. In the navigation after A-03, so a content author's holds both. A-08's log
+  names the two actions.
+- `design_spec.md`: A-23's specification, its rows in the inventory, the navigation, the navigation-patterns table and
+  the traceability table; the count 70 → 71. The api, web, admin and root `CLAUDE.md`.
+
+### Derived, and said so in the row
+
+The 200-character bound; the purge's slot; *Others searched for* for a member alone; A-23's thirty days, fifty rows a
+list and the latest-first ties; *unanswered* as the searches that kept nothing together with the reports; a chip chosen
+only from words searched in the window, five a language; the match count taken as the web's, since the web ran the
+search; a topic narrowed with no words not being a search. **A-23 traces to no requirement**, as A-21 traced to
+FR-205 only because one existed: no FR names curating the help centre's searches, so §5.2 and the traceability table say
+*none* and point at the row rather than borrowing FR-61, whose subject is published content.
+
+### Found on the way
+
+- **Russian folds `й` to `и`** (and `ё` to `е`): stripping marks after NFD takes the breve. It is what S-32 has matched
+  since task 77, and the record now agrees with it — a reader who types *частый* finds what *частыи* finds — so it was
+  kept, not fixed; the api suite's expectations are the folded words for that reason.
+- **`design_spec.md`'s built order** still listed the six destinations built before A-03 … A-06 and said a PA sees six;
+  both sentences were in the table this task had to edit, so they now say what `CONSOLE_DESTINATIONS` holds (eleven).
+
+### Searched for the shape
+
+Every reader of the help library's folding (`help-library.ts` alone; its spec unchanged and green); every daily slot
+(five, all before 05:00 but the notices' 07:00); every list of the navigation's destinations in a spec
+(`console-sections.spec.ts`, `admin-accounts.spec.ts`'s colleague); every assertion of S-32's level-two headings in the
+browser suite (two, both now ending with *Nimic de aici nu v-a răspuns?*).
+
+### Read against
+
+`one-idea-per-file` and `one-kind-per-folder` for every new file: S-32's `centre/` gained its `actions/` kind with its
+first Server Actions, and A-23 is a single-screen root holding `components/ · queries/ · tools/`, its region split
+`section/ · board/ · chips/ · lists/ · choose/ · states/ · shared/`, `shared/` admitting the namespace and the row action
+on its test. `vercel-react-best-practices`' `rerender-` rules in the client files: A-23's two tables memoize their
+columns, and the board memoizes the set of chosen words they depend on, since a set rebuilt per render would rebuild
+both; the card's and the dialogue's handlers go to DOM elements and are not wrapped; the recording island's effect takes
+only primitives. `vercel-composition-patterns` was not needed: no component grew a prop per screen.
+
+### Verified
+
+The change reaches `apps/api` (a migration, two controllers, a consumer), `apps/web`, `apps/admin`, `packages/i18n` and
+`packages/contracts`, so every app's row ran; one suite at a time, dev servers stopped: `pnpm lint`, `pnpm docs:check`
+(the contract's paths 172 → 178, the client modules 268 → 270, the plan files' counts), the five workspaces'
+`typecheck`, the i18n (182), api (3,050), web (2,381) and console (472) unit suites, `pnpm openapi:check` (the contract
+staged first), `pnpm routes:check` (the route tree staged first), `pnpm migrations:check` (69 invariants, both stacks),
+`pnpm e2e` (97 suites, 2,542 tests), `pnpm e2e:worker` (26 — the sixth daily job routed and scheduled at 05:00) and
+`pnpm e2e:web` (441: 440 passed on the first full run). `packages/contracts` has no unit suite of its own.
+
+**Two browser checks went red on what the task added, and both were the page changing under them, not a defect.** The
+*nothing matches* journeys asked `<main>` for its one status region, and the right-hand column's card now holds a second
+— its live region — so they name the empty state by its words with an exact count rather than picking one. And
+`public-header.spec.ts`'s footer case had used S-32's no-match view as a page shorter than a 1,000 px window; the new
+card makes it about 1,270 px, so the window is 1,600 px, still taller than the page, and the case still fails if the
+footer stops filling the column. Both re-run green (24 passed, `--project identity`).
+
+**The two islands were proven to bite by hand**: with *Send*'s `disabled={blank}` removed, the card's *nothing to send*
+case went red; with `SearchRecording`'s ref check removed, strict mode's second effect recorded twice and its first case
+went red. Both restored.
+
+The api suite's `ScheduleTicker` *Scheduling failed* lines are that spec's own *connection lost* case; the browser
+run's `The destination stream closed early.` lines are the abandoned-prefetch shape `apps/web/CLAUDE.md` describes.
+
+## Task 233 — The platform's status · 2026-12-01
+
+The task-227 row (10) had settled the shape: a store artefact holding the state, a message in each language and planned
+maintenance, published on a console screen, A-24, and S-32's card saying when it was published rather than when it was
+*checked*. Four things it left were the owner's, asked in one batch before anything was built, each answered with the
+recommended option (`architecture.md` §12.5.6's task-233 row): **three states** — operating normally, degraded, an
+outage — with maintenance a window rather than a fourth; **Operations publishes**, through a new permission,
+`platform_status.publish`, the operations role's; **a message is optional, and Romanian whenever any is**, a missing
+language served in Romanian and marked; and **one maintenance window**, typed and shown in Chișinău time, not refused in
+the filing season, since announcing a window is not scheduling one.
+
+### What landed
+
+- **`platform_status`** (`config/seed/platform-status.global.json`, seeded *operational* with neither message nor
+  window) and its reader in `platform/support` (`domain/platform-status.ts`) — read whole or not at all, which the kind's
+  publication rule is too, so the seed and A-24 meet one judgement. The 53rd artefact.
+- **`GET /platform-status?locale=`** (`@Public()`'s fourth kind): the state, the message in the language asked or
+  Romanian's with the language it is in, the window until its end passes, and `publishedAt` from the store's cache; 503
+  `platform-status-unavailable` with none readable.
+- **A-24's api**, A-21's shape: `GET /admin/platform-status` and `POST /admin/platform-status/publication` in
+  `AdminModule`, a store over `config.entry_*` publishing with the revision read, 409 `platform-status-changed` on a
+  colleague's newer revision, 409 `conflict` on a publication that changes nothing, 400 `validation-failed` naming the
+  fault — including `maintenance_over`, the use case's alone since it needs the clock — and `admin.platform_status.published`
+  on the system audit log.
+- **`@easyesg/i18n`'s `wall-clock.ts`**: a wall-clock time in a zone as an instant and back. The api's expected reply
+  (task 228) had the one copy, privately; A-24 needed it, so it moved, and `expected-reply.ts` reads it now.
+- **`packages/contracts`**: `PLATFORM_STATE` with `isPlatformState`, held to both enums; four aliases; the log's action;
+  the two problem types.
+- **S-32**: a member's *Platform status* after *Ask a person*, where artboard 01 draws it — the state's words with its
+  colour beside them, *Published* with the time today or the day, the window in Chișinău time as a range or *under way
+  until*, and the message, `lang` set where it fell back. Read in the interface's language, as the right-hand column's
+  other words are; left out where it cannot be read.
+- **A-24** (`apps/admin`, `features/platform/admin/platform-status/`): A-21's record — attribution, notice, one form keyed
+  by the revision it opened on — with the state as §11.5's radio group bound through `useBoundField`, three message
+  fields, and the window's day and time pairs behind *Anunțați o mentenanță planificată*. In the navigation after A-21;
+  A-08's log names the publication.
+- `design_spec.md`: A-24's specification and its rows in the inventory, the navigation, the patterns table and the
+  traceability table, the count 71 → 72, and S-32's amendment. The root, api, web, admin and ui `CLAUDE.md`.
+
+### Derived, and said so in the row
+
+The artefact's owner (`platform/support`, beside the channel); the 500 characters; no report to FR-64's queue; the
+window shown until it ends and *under way* once started; A-24 refusing a window already over; the card for a member
+alone, after *Ask a person*; *Published* for *Checked*; the card in the interface's language rather than the help's,
+amended in the row before the code once the right-hand column's other cards showed which it reads. **A-24 traces to no
+requirement**, as A-23 does not.
+
+### Found on the way
+
+- **The lint's one `Intl` carve-out is a single path on purpose** (`prove-eslint.mjs` fails if it is widened), and
+  A-24 had to turn Chișinău's wall clock into an instant in the browser. Widening it was the cheap answer; the api
+  already held the arithmetic privately, so the arithmetic moved to `@easyesg/i18n` — `roundHalfUp`'s standing there,
+  arithmetic rather than a format — and the lint was left alone.
+- **Chișinău's clock moves at 03:00 local, not 02:00** (01:00 UTC, in the zone data Node 26.7.0 carries): the first draft of the wall-clock spec assumed 02:00 and went red. The spec now pins both the hour after the
+  change and a time the clock skips.
+
+### Searched for the shape
+
+Every reader of a Chișinău wall clock written by hand (`expected-reply.ts`'s, now the package's; the web's `todayIn`
+answers a day and stays); every exact list of S-32's level-two headings in the browser suite (one, the member's, now
+with *Starea platformei*); every list of the console's destinations in a spec (`console-sections.spec.ts`;
+`admin-accounts.spec.ts`'s colleague is a content role and gains nothing).
+
+### Read against
+
+`one-idea-per-file` and `one-kind-per-folder` for every new file: A-24 is A-21's tree, `components/ · queries/ ·
+tools/`, its record split `section/ · board/ · notice/ · states/`; the state's choice is a part inside the form because
+the form is its one reader. `vercel-react-best-practices`' `rerender-` rules: the board's `save` is memoised as A-21's
+is, the form watches `announce` alone rather than the whole form, and the message rules read the values react-hook-form
+hands them. `vercel-composition-patterns` was not needed: no component grew a prop per screen. The save reducer is
+A-21's in A-24's names — the two differ in the conflict's problem type, and folding them is a refactor of A-21 this task
+did not need.
+
+### Verified
+
+The change reaches `apps/api` (two controllers, their DTOs), `apps/web`, `apps/admin`, `packages/i18n` and
+`packages/contracts`, so every app's row ran, one suite at a time with the dev servers stopped: `pnpm lint`,
+`pnpm docs:check` (the contract's paths 178 → 181, the seed's artefacts 52 → 53, the binding's import sites 56 → 57, the
+plan files' counts), the five workspaces' `typecheck`, the i18n (186), api (3,074), web (2,383) and console (491) unit
+suites, `pnpm openapi:check` and `pnpm routes:check` (the contract and the route tree staged first), `pnpm e2e` (98
+suites, 2,564 tests), `pnpm e2e:worker` (26) and `pnpm e2e:web --project identity --project expansion --project admin`
+(443). No migration, so no `migrations:check`. `packages/contracts` has no unit suite of its own.
+
+**Two checks went red on the first run, both this task's own.** The web catalogue's identifier check read the window's
+ICU select key `under_way` as a snake_case token in a reader's text; the phase's value is `ongoing` now, in the tool and
+the three catalogues. And the new S-32 journey counted the card's message straight after each navigation, while the
+right-hand column was still streaming, so it read nothing for twenty seconds; a dump of the page after three seconds
+showed the card drawn as specified. The count now waits inside a `toPass` retry, and the visitor's *no card* check waits
+for the visitor's own column first — as written it would have passed against a card that had not yet streamed. Both
+re-ran green (2,383 web tests; S-32's five journeys).
+
+**A-24's fields spec was proven to bite**: this machine keeps Chișinău's zone, so a conversion reading the browser's
+clock would pass here; the spec runs in Auckland's, and with the conversion replaced by `new Date` over the typed day
+and time it went red. Restored.
+
+The browser run's `The destination stream closed early.` lines are the abandoned-prefetch shape `apps/web/CLAUDE.md`
+describes.
+
+## Task 234 — Downloads · 2026-12-02
+
+The task-227 row (11) had named what S-32's right-hand column offers to take away — three files, each written in each
+language, provisional until the owner reviews them — and left how they are stored, served and written. Four things were
+the owner's, asked in one batch before anything was built (`architecture.md` §12.5.6's task-234 row): **served through
+the api and the web**, rather than from a presigned address the emulators' bucket would have to expose; **uploaded by
+the seed, by digest**, rather than by the api at boot; **in the help's language**, as the library is; and the
+worksheet **computes tonnes**, the one answer that was not the recommended option — figures alone would have left the
+reader to look up the factors.
+
+### What landed
+
+- **`help_download`** (`platform/content`, `domain/help-download.ts`): per locale, every one the build registers, a
+  title, a format, a PDF's pages, and a committed file in `config/downloads/` by name, SHA-256 and size. Not one of
+  `CONTENT_KIND`'s, so A-03's console enum is untouched and the seed is its one publisher. Its publication rule refuses
+  a payload the reader would not read **or a file whose committed digest differs**, the seed included — so a file
+  replaced without its artefact written again fails at seed, as a template's registration does (task 45.3). Three
+  artefacts, 53 → 56.
+- **The seed stores before it publishes** (`store-seed-downloads.ts`): every file a `help_download` seed names, under
+  `help-downloads/<sha256>` in the exports' bucket, where no object holds that key yet — `ObjectPresence`, a HEAD, is the
+  port's new third capability. So `config:seed` reads `OBJECT_STORAGE_*` and fails without them; the staging seed
+  service and CI's image-seed step gained them, and the api image copies `config/downloads` without its `sources/`.
+- **Two public reads**: `GET /content/help/downloads?locale=` and `GET /content/help/downloads/{key}/file?locale=`, the
+  latter unenveloped, named by its title (RFC 6266 with RFC 8187's UTF-8 form, the key as the ASCII fallback where a
+  Russian title leaves no letters), `Cache-Control: public, max-age=300`, its digest the `ETag`, and **its bytes checked
+  against the digest at the read** — an object changed under its key is a 500, never other bytes. The contract's paths
+  181 → 183, and `HelpDownload` in `packages/contracts`.
+- **S-32**: *Take away with you* after *Platform status* for a member, each PDF with its pages, and *Free to download*
+  after *Ask us directly* for a visitor, the format alone — one `Downloads` card drawn for either reader, by the
+  vocabulary the topic cards already drew by, which moved to `components/shared/cards-for.ts` with its second reader.
+  Each row is a link that saves; a title in the help's language is marked where it differs from the page's.
+- **The web's own route for the file**, `app/api/v1/content/help/downloads/[key]/file`, more specific than the
+  pass-through and so the one that answers there: `GET` alone, no cookie and no bearer forwarded, the bytes streamed
+  with the headers that save them. The pass-through refuses a caller with no session, and a visitor has none.
+- **The nine files**, written by `tools/write-help-downloads.mjs` with their artefacts: the data collection checklist
+  (two pages) and *What VSME asks, in one page* from HTML in `config/downloads/sources/`, printed through the renderer
+  the export prints with — tagged PDF/A-2a and PDF/UA-1, the report's faces — and the energy worksheet, an XLSX the
+  script zips itself from the **latest window** of `emission-factor-set.md.json`: a row per source and unit in the
+  calculator's own words, a column per month, the year's total, its MWh and t CO₂e by formula against a second sheet of
+  the set's factors, Scope 1's and location-based Scope 2's totals and the energy consumed, the set's label printed on
+  it. Each language written separately, Romanian first.
+
+### Derived, and said so in the row
+
+The title's 120 characters; every locale required, so nothing reaches FR-64's queue; the files flat in one directory,
+`<key>.<locale>.<extension>`, **because a kind's refusal is handed the payload and not its scope** — the row first said
+`config/downloads/<key>/` and was corrected before the code that needed it; one order for both artboards, artboard 01's,
+where 02 swaps the first two.
+
+### Found on the way
+
+- **LibreOffice in the Calc container cannot write a CSV named by a Cyrillic sheet**: the Russian worksheet opens and
+  converts (`Writing sheet …`) and no file appears, so `openInCalc` would read a Russian-named sheet as absent. The
+  Romanian and English workbooks were opened and computed there; the Russian one differs from them only in its words.
+  No export sheet is named in Russian today, so nothing reads that gap; recorded, not fixed.
+- **A dev store behind its seed**: the first `config:seed` against the dev stack published a second revision of every
+  starter article, the dev database never having been seeded since task 229 changed them. Not this task's; the test
+  stack, seeded each run, was unaffected.
+
+### Read against
+
+`one-kind-per-folder`: `centre/` holds four kinds, all folders — `handlers/` arriving with its first file, as
+`identity/social/` has one — and `cards-for.ts` moved up to `components/shared/` when a second sibling read it.
+`one-idea-per-file`: the route is a shell over `handlers/download-file.ts`; the address is a pure tool with its spec;
+the file's naming went from the controller into the service when `boundaries` refused the controller a `domain/`
+import (`controllers-not-to-use-cases`). `vercel-react-best-practices`' `async-parallel`: the downloads read joins
+S-32's one `Promise.all`; the card is a Server Component and adds no client code.
+
+### Verified
+
+`pnpm lint`; `typecheck` in `api`, `web`, `admin` and `contracts`; `boundaries`, `image:check` and `docs:check` (48
+claims); the api unit suite (392 suites, 3,101 tests), `i18n`, `contracts`, the web unit suite and the admin unit suite;
+`routes:check`; `openapi:check` — 183 paths, run against the staged regeneration, since it diffs the tree against the
+index; `pnpm e2e` (99 suites, 2,583 tests, `help-downloads.e2e-spec.ts`'s five among them); `pnpm e2e:web` over
+`identity`, `expansion` and `admin` (445 tests, the downloads' two journeys among them). The worksheets were opened in
+the Calc container: 1,500 m³ of natural gas came to 14.36595 MWh and 2.9097 t CO₂e, 10,000 kWh of electricity to
+5.94645 t, against the set's factors. The dev stack's seed stored the nine files and published the three artefacts.
+**Skipped**: `pnpm e2e:worker`, no consumer changed; `migrations:check`, no migration. Not a Stage's end, so no
+`gates:clean` and no reviews.
+
+## Task 235 — Help that knows the work · 2026-12-02
+
+The help centre now knows what the reader was doing when they opened it. Three answers from the owner, each the
+recommended option, and what followed from them, are `architecture.md` §12.5.6's task-235 row. In brief: the draft
+block lists three of the module's articles in library order; *Apply* opens the first unanswered field, otherwise the
+first; *Saved* lists everything saved that is still in force, newest first.
+
+### What landed
+
+- **`from`, a path and nothing more.** The bands' *Help centre* adds the path it was pressed on. Every link, the search
+  form and the language choices inside the help carry it on (`lib/help-origin.ts`). It is never navigated to, so it is
+  read only as an app path: a leading `/`, no `//`, no backslash, at most 512 characters. A wizard step's path names the
+  report and the module, and `calculator` is read as B3.
+- **`GET /reports/{id}/field-standings?elements=`**, readable by every member. It answers from the steps S-07 draws, not
+  beside them: `ReadFieldStandings` reads each module's step through `ReadWizardStep` once, however many elements it
+  presents. So a field it calls unanswered is one S-07 shows unanswered. An element is left out where the report's
+  pinned version lacks it, its scope does not ask it, or FR-28 rules it out. Each element is placed on the first of its
+  own modules that the report asks — B3 before C3, for the eight figures they share.
+- **`identity.saved_help_article`**, with `GET`, `PUT` and `DELETE /account/saved-articles`. It follows
+  `notification.preference`'s account-scoped shape, but the table sits in `identity` with a foreign key that cascades,
+  so the rows leave with the account. A withdrawn article's row stays and comes back if the article is republished. The
+  contract grew from 183 to 186 paths, with the `SavedHelpArticle` and `FieldStanding` aliases.
+- **S-32**: *Because you have a draft open* and *Saved*, above the topic cards, in the arm that shows the whole library.
+- **S-33**: *Apply this to your report* leads the right-hand column. The toggle is a form posting to a bound Server
+  Action, so it works before hydration, and the help's layout is revalidated after it.
+- **Two moves out of the wizard**, because `web-public-is-a-leaf` forbids the help to reach into it:
+  - `field-anchor.ts` became `lib/field-href.ts`, with `disclosureKey` — the natural key `writeKey` now delegates to;
+  - `module-names.ts` became `lib/module-names.ts`.
+
+### Derived, and said so in the row (7)
+
+- The reads of the reader's work belong to the sections, made only for a reader the route says is signed in. The
+  routes still read the session alone (task-77 row (10)).
+- A failed read is shown as nothing, never guessed.
+- The bands' link pressed inside the help carries no origin.
+- The field label in *Apply* carries the article's language inside the page's sentence, through a rich message's
+  `<field>` tag.
+
+### Found on the way
+
+- **Two journeys read the help address as bare.**
+  - The member journey waited for `**/help`; the link now carries `?from=/home`, so it waits on the path and the query.
+  - *Asked most*'s key extraction read the href, which now carries the query, so the key is cut at `?`.
+  - No other spec matched the shape: I searched `e2e/web` for `'**/help'`, `/help$` and `href', '/help`.
+- **The new journey logs one `⨯ The destination stream closed early`** before its step has loaded. This is the
+  client-abandoned Flight stream `apps/web/CLAUDE.md` records. Its digest here is `3090537951`, not the main
+  checkout's, and every assertion holds.
+
+### Read against
+
+- `one-kind-per-folder`:
+  - `centre/components/work/` arrived with its two blocks.
+  - `open-draft.ts` sits in the help's `shared/`, read by both screens.
+  - `article/tools/` gained `apply-field.ts`.
+- `one-idea-per-file`: each choice is a pure tool with its own spec — `originStepOf`, `openDraftOf`, `moduleArticlesOf`,
+  `savedArticlesOf` and `applyFieldOf`.
+- `vercel-react-best-practices`' `async-parallel`: the work's two reads join each section's one `Promise.all`. Only the
+  standings wait, since they need the article's fields. No client code was added.
+
+### Verified
+
+Each gate below was run on its own, one after another.
+
+- **Static checks:** `pnpm lint`; `typecheck` in `api` and `web`.
+- **Unit suites:**
+  - api: 395 suites, 3,115 tests, including the field standing's domain spec and use-case spec and
+    `SavedHelpArticles`' spec;
+  - web: 268 files, 2,412 tests;
+  - `contracts`;
+  - admin: 65 files, 491 tests.
+- **Contract and schema:**
+  - `openapi:check`: 186 paths. It diffs the tree against the index, so it passed once the regeneration was staged and
+    failed before, as task 234's entry warns.
+  - `migrations:check`: the new table applies, reverts and re-applies, and passes §7's invariants.
+  - `routes:check`.
+- **`pnpm e2e`:** 100 suites, 2,616 tests, `help-that-knows-the-work.e2e-spec.ts`'s five among them. Its log printed
+  only lines already on record: the three catalogue errors, and the outbox's *Custom Id cannot contain :*.
+- **`pnpm e2e:web`** over `identity`, `expansion` and `admin`: 446 tests, including the new journey. That journey opens
+  S-32 from B3's step, follows the article, saves and unsaves it, and lands on the field's address.
+  - Four *destination stream closed early* lines were printed: the abandoned streams recorded above.
+
+**Skipped:**
+
+- `pnpm e2e:worker`: no consumer changed.
+- `gates:clean` and the reviews: not a Stage's end, since Stage 4 still holds tasks 236 onward.
+
+## Task 236 — A request that carries its context · 2026-12-02
+
+A request to support now says what it is about without the sender having to. Four answers from the owner, each the
+recommended option, and what followed from the sources without a question, are `architecture.md` §12.5.6's task-236
+row. In brief: the report is optional and preselected; the draft is kept in `localStorage`, a slot per reader, and the
+cookie policy moves to 1.1; *While you write* ranks the library by shared words; the factor set is the latest run's,
+else the one in force.
+
+### What landed
+
+- **The request's context, kept as it was when sent.** Migration `1795046400000-support-request-context` adds eight
+  columns to `identity.support_request`: the report's id, its entity's name, fiscal year, taxonomy version and factor
+  set, the member's role, the interface's language and the browser. A check holds the report's facts whole — all or
+  none, the factor set only with a report.
+- **`REPORT_CONTEXTS`** (`contracts/report-context.port.ts`), provided by `core/calculator`'s `ReportContexts`, so
+  `platform/support` names a report without importing a core module. It reads on the request's own tenant transaction:
+  another organization's report is `null`, and the request is refused with 404 `not-found`, nothing recorded.
+- **`GET /reports/{id}/factor-set`**, any member's, through `ReadReportFactorSet`: the latest run's pinned set, else the
+  set in force for the period's start, `null` where neither reads — and never the set in force in place of a run's pin
+  that no longer reads. The contract grew from 186 to 187 paths.
+- **The sender's copy, `platform.support_request_copy`**: mandatory, transactional, email alone, seeded as its own
+  category artefact (57 now). Written to the outbox with the request's own row, mailed by the worker's
+  `SupportRequestCopyHandler` in the reply language, Reply-To support's mailbox, the reference in the subject. Both
+  mails read one parameter set, `supportMailParams`, so the copy carries exactly what support was shown; S-27 and A-17
+  list it locked.
+- **S-34**: *Report* and *Section* (the module, narrowed to the report's scope) for a member, preselected from where the
+  help was opened; *Sent with your message* showing every fact before sending; *While you write* beside the question;
+  *Save as draft*; and the sent state naming the address the copy is going to. Every help link to S-34 now carries the
+  origin (`ask-a-person`, `still-not-sure`, the vote's *Write to support*, the centre's two empty states).
+- **The draft** (`client/support-draft/support-draft-store.ts`): written as the fields change once read back, cleared
+  when the form holds nothing typed or the request is sent. Where it stands — restored, saved, refused — is the store's,
+  read through `useSyncExternalStore`, because the read-back happens in an effect and `react-hooks/set-state-in-effect`
+  refuses a `setState` there; `pending-verification-store.ts` is the same shape. A refused store reads as no draft and
+  says so once a write fails; the form still sends.
+- **The legal set**: the cookie policy 1.1, provisional, listing the draft; the privacy notice's 1.1 edited in place
+  (row (7)).
+
+### Derived, and said so in the row
+
+- The browser travels as `Chrome 141 · Windows`, summarised by `apps/web`'s route from the User-Agent; the User-Agent
+  itself is kept nowhere. `HeadlessChrome` reads as Chrome, which the browser journey needed.
+- The interface's language is the request's negotiated locale — `Accept-Language`, already sent — never stated twice.
+- **The role's fact chooses by a word of the mail's own** (`administrator`), not the wire value
+  `organization_administrator`: the catalogues' identifier check (`message-content.spec.ts`) read the snake_case arm key
+  as a leaked token, and was right to. A `Record` over `MEMBERSHIP_ROLE`, so a role added without its word does not
+  compile.
+
+### Found on the way
+
+- **The library's summaries gained `votes`** for *While you write*'s share of *yes*, so three centre specs' fixtures
+  gained the field. I searched `apps/web`'s specs for fixtures carrying `readingMinutes`: the one other is a whole
+  article, which carries no counts.
+- **Two journeys waited for the contact address as bare**, and every link to it now carries the origin. The member
+  journey waits on the path with `from=/home`, S-33's *Write to support* on the pathname. I searched `e2e/web` for
+  `help/contact`: the rest are `goto`s and the expansion and accessibility lists, which open the bare address.
+
+### Read against
+
+- `one-kind-per-folder`: `contact/tools/` gained its five pure tools; `components/form/` its four parts and the hook;
+  `module-choice.tsx` is gone, `report-choice.tsx` in its place.
+- `one-idea-per-file`: each choice is a pure tool with its spec — `sectionsOf`, `contactRequestOf`, `storedDraftOf` and
+  `restoredDraftOf`, `browserSummaryOf`, `whileYouWriteOf`.
+- `vercel-react-best-practices`: the section's reads join one `Promise.all`, the factor sets in parallel after the
+  reports; *While you write* ranks a deferred value (`useDeferredValue`), memoised.
+- The rule that a `'use client'` module declares no vocabulary: `DRAFT_STANDING` lives in the store, which carries no
+  directive.
+
+### Verified
+
+Each gate below was run on its own, one after another.
+
+- **Static checks:** `pnpm lint`; `typecheck` in `api` and `web`; `docs:check`, once `apps/web/CLAUDE.md`'s count of
+  Client Components moved from 270 to 273.
+- **Unit suites:**
+  - api: 398 suites, 3,149 tests, including `ReadReportFactorSet`'s, `supportMailParams`' and the copy handler's specs;
+  - web: 273 files, 2,442 tests, then the draft store's spec again with its two cases for where a draft stands;
+  - `i18n`: 186 tests; `contracts`;
+  - admin: 65 files, 491 tests.
+- **Contract and schema:**
+  - `openapi:check`: 187 paths, the regeneration staged first, since it diffs against the index;
+  - `migrations:check`: the eight columns and their check apply, revert and re-apply, and pass §7's invariants;
+  - `routes:check`.
+- **`pnpm e2e`**, run twice. The first run failed four suites, each this task's:
+  - two listed every category and lacked the copy's — A-17's and S-27's reads;
+  - the outbox suite found `support.request_copy` rows left behind: the metering and support-access suites deleted
+    their request's outbox row and not the copy's. Both now delete by the two prefixes, as `support-requests` does;
+  - the notification centre listed two notices in the opposite order once, under the full run, and passed alone and
+    on the rerun. Nothing here touches its ordering; recorded, not chased.
+
+  The second: 100 suites, 2,627 tests. Its log printed only lines already on record: the three catalogue errors and
+  the outbox's *Custom Id cannot contain :*.
+- **`pnpm e2e:worker`**: 27 tests — the worker boots with the copy's handler registered.
+- **`pnpm e2e:web`** over `identity`, `expansion` and `admin`: 447 tests, including the new journey — a member opens
+  S-34 from B3's step, finds the report and section chosen, the facts listed and an article beside the question,
+  reloads to find the draft restored, saves it, sends, and reads the copy's address; the row stores every fact.
+  - 29 *destination stream closed early* lines, all digest `3090537951`, the abandoned streams task 235 records, none
+    in a help journey; and the one `FactorSetCatalog` line S-09's journey provokes.
+
+**Skipped:**
+
+- `gates:clean` and the reviews: not a Stage's end, since Stage 4 still holds tasks 237 onward.
+
+## Task 237 — Attachments, scanned · 2026-12-02
+
+A member can attach files to a request to support. Each file is stored, then scanned for malware by the worker against
+the stack's own ClamAV, and only after that is it linked from support's mail by an address that expires. Four answers
+from the owner, each the recommended option, and what followed from the sources without a question, are
+`architecture.md` §12.5.6's task-237 row. In brief: the worker scans and both mails wait for it; only members attach;
+a link lasts seven days; five files of eight kinds read from their bytes, 20 MB together.
+
+### What landed
+
+- **The rule, once, in `@easyesg/validation`** (`support-attachment.ts`): eight kinds read from the bytes, the bounds,
+  the chooser's `accept`, and `supportAttachmentSize`, which S-34's rows and both mails word sizes by.
+- **`identity.support_attachment`** (migration `1795132800000-support-attachment`): one row per file, cascading from
+  its request. The verdict is *pending*, *clean*, *infected* or *unchecked*, with `judged_at` set exactly when the
+  verdict is, and `esg_app` may update those two columns alone. The kinds are the database's own copy of the
+  vocabulary.
+- **The upload**: `POST /support/requests` now also reads multipart (`FilesInterceptor`, memory storage, `utf8` names).
+  `SubmitSupportRequest` refuses a visitor's file, a sixth file, more than 20 MB together, and a file of no admitted
+  kind, in that order. It stores the objects under `support-attachments/<uuid>` before recording and removes them
+  again when the recording is refused or throws. A request with files writes `support.attachments_received` in place
+  of the two mails' events. The contract grew from 187 to 188 paths.
+- **The scan**: `ScanSupportAttachmentsHandler` → `ScanSupportAttachments`, through `MALWARE_SCANNER`. The adapter is
+  `ClamdMalwareScanner`, clamd's INSTREAM command over `node:net`, with no client library. A verdict is written only
+  over *pending*, the objects of a file not clean are removed on every attempt, and what is still unjudged on the last
+  of six attempts is *unchecked*. Both mails are then released with `writeOutboxEventOnce`.
+- **The link**: `HmacAttachmentLinks` signs a file id and an expiry under `ATTACHMENT_SIGNING_KEY`, which both modes
+  refuse to start without. Support's mail carries the links in `secretParams`, a new part of `NOTIFICATION_DELIVERY`'s
+  command that is sent and never recorded. `GET /support/attachments/{token}` (`@Public()`'s signed-link kind) streams
+  the file as its kind's media type, `attachment`, `private, no-store` and `nosniff`. Every other case answers 404.
+  The web's `/mail/attachment/{token}` forwards to it with no session, outside the proxy's matcher as
+  `/mail/unsubscribe` is.
+- **Both mails' files block** (`templates/email-files.tsx`, `email-text.ts`): each file is listed by name and size. A
+  clean file is linked in support's mail, an infected or unchecked one is named as such, and the sender's copy links
+  nothing.
+- **The purge** removes each lapsed request's stored objects before its rows.
+- **S-34's *Attach a file*** (`components/form/attach-files.tsx`), for a member alone. A hidden chooser sits behind the
+  inventory's secondary button. Each file is weighed by its bytes (`tools/weigh-file.ts`) and kept or refused by
+  `tools/contact-files.ts`'s `withChosen`. The held files and the last refusal are one value. With files held, the send
+  goes from the browser as multipart through the pass-through (`client/support-request/`), and the sent state says the
+  files are being checked.
+- **Infra**: a `scanner` service in the dev, test and staging stacks. Dev and test run `clamav/clamav:1.5.5_base` with
+  the EICAR signature alone (`infra/compose/clamav/`); staging runs `1.5.5` with the full set under a 1.5 GB limit.
+  CI's images job passes the signing key, as it does the unsubscribe key.
+
+### Derived, and said so in the row
+
+- **The links travel unrecorded.** A notice's parameters are kept on its record in the clear, so an expiring address
+  to a file, which is a credential while it lasts, could not go in them. That is the reason for `secretParams`.
+- **The scan's retry is its own**: six attempts, about half an hour, because a request waits on it. The delivery
+  retry's seventeen hours would hold support's mail for most of a day.
+- **The web sends files through the pass-through, not a Server Action**, which reads 1 MB unless raised for the whole
+  application. The pass-through streams the body, and `/api` is outside the proxy, whose 10 MB buffer it would
+  otherwise meet.
+- **Staging's scanner turns `ConcurrentDatabaseReload` off**, so a signature refresh does not hold two sets at once:
+  the full set measured 950 MB resident here.
+
+### Found on the way
+
+- **A DTO field declared for the contract alone refused every request.** `attachments?: never` described the multipart
+  parts to OpenAPI and carried no rule. A class field is an own property of every instance under
+  `useDefineForClassFields`, even when `undefined`, so `forbidNonWhitelisted` answered every send 400 *property
+  attachments should not exist*, JSON included. Every unit spec was green, and `pnpm e2e` failed it in four suites. The
+  field now takes `@IsOptional()` and `@IsEmpty()`: absent is admitted, and a JSON body giving it a value is refused.
+  I searched the api's DTOs for another `?: never` field and found none.
+- **`.gitguardian.yaml` does not parse at line 83**, an unescaped apostrophe in task 52.2.2's `FR-169's` inside a
+  single-quoted name. It predates this task and is recorded, not fixed (a peripheral finding). This task's own entry
+  uses a typographic apostrophe.
+- **I searched for other readers of a notice's parameters that would now need to tell recorded from sent**: only
+  `DeliverLinkNotice` composes the sent set, and the centre reads the recorded one, which never held the links.
+
+### Read against
+
+- `one-idea-per-file`: the scan, the read, the disposition and the mail's files are a file each, the pure ones with a
+  spec. `one-kind-per-folder`: `contact/` gained `handlers/` (the link's flow) and two `tools/`.
+- `vercel-react-best-practices`: the attach control's handlers go to DOM elements and are left unwrapped. The update
+  passed down is the state setter, stable by React's guarantee. Weighing reads the whole file, because an XLSX names
+  its workbook at the end of the ZIP.
+- Artboard 04: the hint and the action on one row, file rows on the sunken ground with the size and *remove* in mono.
+
+### Verified
+
+- `pnpm --filter @easyesg/validation test` (312), `pnpm --filter @easyesg/api test` (405 suites, 3,188 tests) and
+  `pnpm --filter @easyesg/web test` (277 files, 2,457 tests); typecheck in all three; `pnpm lint`; `pnpm docs:check`.
+- `pnpm e2e`: 97 of 101 suites passed on the first run. The four that failed — `support-attachments`,
+  `support-requests`, `metering` and `support-access` — were the DTO defect above, and all four passed after the fix.
+  The attachments suite drives the test stack's real clamd: EICAR, built at runtime and named `consum.csv`, is judged
+  infected and never linked; a clean PDF is served by its link; an expired or forged link answers 404; and a scanner
+  that cannot be reached leaves the file *unchecked* on the last attempt.
+- `pnpm e2e:worker` (27), `pnpm openapi:check` (188 paths; it diffs against the index, so the regenerated contract was
+  staged first) and `pnpm migrations:check` (69 invariants).
+- `pnpm e2e:web --project identity --project expansion`: 413 of 414 on the first run. The one failure was the new
+  journey's locator, which also matched Next's route announcer (`role="alert"`, outside `<main>`). It is now scoped to
+  `<main>`, and the help spec's 19 journeys pass. The server log printed 30 *destination stream closed early* lines,
+  all with digest `3090537951`, the abandoned streams recorded before, and no other `⨯`.
+- After lint's four findings (two literal comparisons, an unnecessary assertion, a non-`Error` rejection), the
+  validation suite, the support and scanner specs and the attachments e2e ran again, green.
+
+**Skipped:**
+
+- `gates:clean` and the reviews: not a Stage's end, since Stage 4 still holds tasks 238 onward.
+- `pnpm e2e` whole a second time after the DTO fix. The fix reaches one route, and every suite that sends to it ran
+  again.
+
+## Task 238 — Support access granted with the request · 2026-12-02
+
+An Organization Administrator writing to support (S-34) may now let support open the report the request names,
+read-only, for 24 hours, under the request's reference. Any support operator may read under such a grant, every read is
+logged naming the operator, and the organization sees every grant and every read on S-16. Three answers from the owner,
+each the recommended option, and what followed from the sources, are `architecture.md` §12.5.6's task-238 row: (1) any
+operator holding the support-access permission reads; (2) S-16 lists every grant of both kinds with its reads, FR-79
+behaviour 6 amended, which reverses 182/152; (3) A-07 lists the running ones. FR-77, FR-78, FR-79 and FR-212, UC-85,
+and S-16, S-32, S-34 and A-07 in `design_spec.md` were amended in the same change.
+
+### What landed
+
+- **A grant is a row of its own kind** (`report_grant`, migration `1795219200000-support-access-with-request`): its
+  requester and actor are the member who gave it, its ticket the request's `SR-` reference, and a new `report_id`
+  names the one report. The row-shape check and the organization's insert policy admit it only as the bound member, in
+  the organization realm, with a report; the select policy now shows the organization `access` and `report_grant`
+  rows, never an acquisition. `identity.support_request.grants_support_access` records it for the mail. The revert is
+  lossy and says so: it deletes the grants and the rows against them (`deleteReportGrantRows`, a data step with its
+  case in `migration-data-steps.e2e-spec.ts`).
+- **The grant is written after the request is recorded, on the request's tenant transaction**, through
+  `SUPPORT_ACCESS_GRANTS` (`contracts/support-access-grants.port.ts`), provided by `SupportModule` with the adapter in
+  `infrastructure/persistence/platform/`. The port sits in `contracts/` because `SupportAccessModule` already imports
+  `SupportModule`; the reverse import would be a cycle. A grant that fails leaves a request no read can use, never a
+  grant with no request. `SubmitSupportRequest` refuses the switch from anyone but an Organization Administrator (403
+  `insufficient-role`) and without a report (400 `validation-failed`), before anything is stored.
+- **The fold**: `givenWithRequest` reads such a row as granted at its own instant, running for
+  `SUPPORT_ACCESS_WITH_REQUEST_MS`; `supportAccessPermitsOperator` lets any operator read under it. A read names its
+  report, and `ReadUnderSupportAccess` refuses another report with `support-access-required`; the list read is
+  narrowed to the grant's report. The access row's requester is now the operator who read.
+- **Reads**: `GET /support-access` answers `active` as a list, since several may run at once. `GET
+  /support-access/history` (an Organization Administrator's, paged) is S-16's. `GET /admin/support-access/with-requests`
+  is A-07's, through `esg_admin_ro` with the acquisition logged first. Each request carries `origin`, `report` and a
+  nullable `reason`; each access, `operatorEmail`. The contract grew from 188 to 190 paths.
+- **Mail**: both mails say access was given — support's that it opens under *Support access* in the console, the
+  sender's copy that it can be ended sooner from *Users & access* — under `supportAccess` in each locale.
+- **Web**: S-34's switch beneath the question (`form/access-choice.tsx`), an Organization Administrator's alone,
+  unavailable until a report is chosen, on when S-32's *Grant temporary access* opened the form (`?access=1`,
+  `lib/help-contact-access.ts`), held beside the fields so the draft never keeps it, and said in the sent state.
+  S-32's *Let support see your screen* (`rail/let-support-see.tsx`). S-16's *Support access* region
+  (`organization/access/components/support/`), under its own Suspense like the reminder, paged by `?grants=` in
+  `AccessView`, each entry with its reads and *End access* while it runs. The banner draws one per running grant and
+  names a request grant by its report.
+- **Console**: A-07's *Granted with a request* (`with-request/`), any operator's to open and end; the in-progress
+  region keeps operator requests; the grant section finds a request grant among the running ones and lets any operator
+  through (`mayReadUnder`); the log record names the origin; the countdown counts hours past two.
+
+### Derived, and said so in the row
+
+- **The mail says *for 24 hours from sending*, not a time.** No mail template formats a date yet, and the reader's
+  zone is not the recipient's.
+- **The console names a request grant's report by id alone.** `esg_admin_ro` reads neither the request's recorded
+  report nor the entity; widening that role for a label was not worth a grant.
+- **S-34's switch is the inventory's Checkbox**, where artboard 04 draws a toggle: §11.5 lists a Switch that
+  `packages/ui` has not built, and a boolean choice is the checkbox's anatomy. Building the Switch is left to its first
+  screen that needs more than this.
+- **A-07's *Granted with a request* polls only while one runs**, as the log does, since each read of it is a logged
+  acquisition; a grant newly given appears on the next focus or navigation.
+
+### Found on the way
+
+- **The existing consent e2e asserted the organization could never read an access row.** That is what this task
+  amends (FR-79 behaviour 6), so its expected kinds now include `access`, with the reason beside it.
+- I searched for other readers of `OrganizationSupportAccess.active` as a single value: the banner section, its
+  e2e and the read use case's spec were the three, all moved to the list. I searched the api for other constructors of
+  `SupportAccessRequestRecord` and `SupportAccessAccessRecord`: the three fakes and seven specs, all given the new
+  fields.
+
+### Read against
+
+- `one-idea-per-file` and `one-kind-per-folder`: S-16's region is `support/` with `section/ · list/ · states/ ·
+  shared/`, its namespace once in `shared/`, its page size and two pure helpers in `tools/support-access-history.ts`
+  with a spec; A-07's is `with-request/` with `section/ · list/`.
+- `vercel-react-best-practices`: the region's three reads and each entry's two run in parallel; the region streams
+  under its own boundary; the pager gets the view and a total, its labels memoized as the centre's are. *End access* is
+  `features/support-access`'s own control, imported rather than copied.
+
+### Verified
+
+- **api**: `pnpm --filter @easyesg/api test` — 407 suites green, the new use cases' specs and the request-grant
+  cases of `read-under-support-access` among them. `pnpm e2e` — 101 suites, 2,658 tests, `support-access.e2e-spec.ts`'s
+  task-238 block included; `pnpm e2e:worker` — 27; `pnpm migrations:check` — 69 invariants, both stacks;
+  `pnpm openapi:check` — 190 paths, after staging the regenerated contract (the gate diffs against the index).
+  No unhandled rejection or Nest dependency warning in either run's output.
+- **admin**: `pnpm --filter @easyesg/admin test` — 497; `pnpm routes:check`; `pnpm e2e:web --project admin` green.
+- **web**: `pnpm --filter @easyesg/web test` green; `pnpm e2e:web --project identity --project expansion` — 447 of
+  448 on the first run. The one failure was S-34's member journey (`e2e/web/help.spec.ts`), whose exact list of S-32's
+  section headings now meets *Lăsați echipa de suport să vadă ce vedeți* for an Organization Administrator — the
+  section this task adds, so the expectation moved, not the product. The help file rerun alone: 19 of 19. The web
+  server's log carries the known *destination stream closed early* lines (digest 3090537951), nothing new.
+- **packages**: `@easyesg/i18n` — 186; `@easyesg/contracts` typechecks against the regenerated `v1.ts`.
+- **Anything**: `pnpm lint`, each workspace's `typecheck`, `pnpm docs:check` (48 claims, after three counts moved).
+- **Skipped**: `pnpm gates:clean` and the three review agents — task 238 does not end Stage 4, where 239 and 263
+  remain. CI runs the rest on the push.
+
+## Task 239 — Support requests on the console · 2026-12-02
+
+Support can now see every request on the console (A-22) and mark each one *answered*, *closed* or back to *With us*,
+each mark audited. A signed-in member sees the requests they sent on S-34, with each one's status, and *When you will
+hear back* leads with the median time to a first answer over the last 30 days. The owner gave four answers, each the
+recommended option: any status to any; the median in working hours; shown from five requests; a title from the
+question's first line. Those answers and what followed from the sources are `architecture.md` §12.5.6's task-239 row,
+(1) to (6). FR-212 (behaviour 10, its surfaces and status), S-34 and the new A-22 section in `design_spec.md` were
+amended in the same change. A-22 is the console's twenty-second administrative screen (73 screens, 24 administrative).
+
+### What landed
+
+- **Status on the request** (migration `1795305600000-support-request-status`): `status` is `open`, `answered` or
+  `closed`, with `status_changed_at` and `first_answered_at` beside it. Four checks hold them together, and
+  `identity.keep_first_answer` refuses any change to a first answer once one is written. `esg_app` gains `UPDATE` on
+  those three columns only. `schema-invariants.e2e-spec.ts` holds the column grant, the trigger and the checks.
+- **Marking**: `MarkSupportRequest` sets any status from either of the others. A mark to the status a request already
+  has is refused 409 `conflict`, and one no longer on record 404, neither writing anything. The controller's audit
+  interceptor writes `admin.support_request.marked` to the system audit log, with the request's id as its target. `POST /admin/support-requests/{id}/status` needs `support_requests.manage`, a new permission the
+  support console role holds. `GET /admin/support-requests` is paged and filtered by status, newest first.
+- **The median**: `domain/working-minutes.ts` counts working minutes on the support channel's calendar, in Chișinău's
+  wall clock, the same calendar task 228's expected reply counts on. `domain/median-reply.ts` takes the middle value, or
+  the mean of the two middle values rounded to the minute, and returns `null` below `MEDIAN_REPLY_SHOWN_FROM` (5). It
+  covers requests first answered in Chișinău's today and the 29 days before. `GET /support/channel` carries it as
+  `medianReplyWorkingMinutes`.
+- **A member's own requests**: `GET /account/support-requests`, under `@RequiresAccount()`, returns at most 50, newest
+  first, with a total. Each has its reference, its title (`domain/request-title.ts`: the first line, cut at 80
+  characters with an ellipsis), its status, and when that status last changed (or when it was sent, if never marked).
+  It covers every organization the account sent requests for. A visitor's request belongs to no account and is listed
+  nowhere.
+- **The contract** grew from 190 to 193 paths. `SUPPORT_REQUEST_STATUS` with `isSupportRequestStatus` is *held* to
+  both its enums. The new permission and the log's mark action are in `admin.ts`.
+- **Console**: A-22 is at `/support-requests` (`features/platform/support-requests/`). It has a status filter that
+  the address holds, a list built on `IndexView` with first-use and filtered empty states, and one button per status
+  the request can move to, busy while a mark is in flight. A refused mark is shown as an `ExpiringRefusal` above the
+  list. The navigation entry sits after A-07, under the permission. The log's labels name the new action.
+- **Web**: S-34's rail draws the median at the top of *When you will hear back*
+  (`tools/median-reply.ts` splits it into hours and minutes). *Your earlier requests*
+  (`rail/earlier-requests.tsx`) lists each request's title, its status chip and when it changed: a time for today or
+  yesterday, otherwise a day, on Chișinău's calendar (`tools/earlier-requests.ts`). The bar's *Your earlier requests
+  (n)* links to it. A visitor sees the median and no list.
+
+### Derived, and said so in the row
+
+- **A-08's object column reads *none* for a mark.** The row's target is the request's id, and A-08's object
+  vocabulary has no kind for a request. The action's label says what was done. Adding an object kind for one action
+  was not worth it.
+- **The status colours are declared twice**, in A-22's `tools/support-request-status.ts` and in S-34's
+  `tools/earlier-requests.ts`. The colour each status takes is a `STATUS_TONE` from `packages/ui`, which does not read
+  `@easyesg/contracts`, so the map cannot live beside the chip. Each copy's docblock says where the other is. I searched
+  for other maps from a contracts vocabulary to `STATUS_TONE` that both apps share and found none.
+- **The question stays in support's mailbox.** A-22 shows its title and its sender, not the full text (task-77 row (1)).
+
+### Found on the way
+
+- **`migrations:check` went red on a check that matched a column by name alone.** *Catches a pin that regained
+  UPDATE* asserted that no withheld column anywhere was called `taxonomy_version`. Once `identity.support_request`
+  became a declared partly-writable table, the version a request recorded (task 236) is withheld under that name, as
+  it should be. The assertion now reads `core.report`'s columns by table. I searched the suite for other assertions
+  over `appImmutableColumns` or `partiallyWritableTables` that match a bare column name: this was the only one.
+
+- **Task 227's channel case compared the read field by field**, so it failed once the median rode on the same read.
+  The median is now taken out beside `replyExpectedBy` and only required to be `null` or a whole number there: its
+  value depends on every answered request the stack holds, and `support-request-status.e2e-spec.ts` proves it. Only
+  two api suites read `/support/channel`, and those are the two.
+- The root `CLAUDE.md`'s row for `archived_tasks.md` read *214 numbers, 327 rows*, two closes behind the file itself.
+  `docs:check` does not count that copy. It now reads 217 and 330. Making `docs:check` count it is left for whoever
+  next touches the checker.
+
+### Read against
+
+- `one-idea-per-file` and `one-kind-per-folder`: A-22 is `components/section/` as the shell, with `requests/` split
+  into `section/ · board/ · list/ · states/ · shared/`. `tools/` holds the search, read and status helpers, each pure
+  helper with a spec, and `queries/` holds the wire half. On S-34, both new helpers are in `tools/` with specs and the
+  rail part is in `rail/`.
+- `vercel-react-best-practices`: S-34 reads the account's requests in parallel with the form's other reads, only for
+  a signed-in reader. A-22's columns and filter labels are memoized. The mark's pending id is the mutation's own
+  variable, not a second piece of state.
+
+### Verified
+
+- **api**: `pnpm --filter @easyesg/api test`: 413 suites and 3,227 tests, green. They include the specs for
+  `working-minutes`, `median-reply`, `request-title` and the three new use cases. `pnpm e2e`: 102 suites and 2,682
+  tests, including `support-request-status.e2e-spec.ts`. `pnpm e2e:worker`: 27. `pnpm migrations:check`: 69
+  invariants, on both stacks. `pnpm openapi:check`: 193 paths, run after staging the regenerated contract.
+  `pnpm events:check`: green. Neither e2e run's output carries an unhandled rejection or a Nest dependency warning.
+  The catalogue and BullMQ id lines are the known ones.
+- **A run I spoiled, said so the counts are not misread**: my first chain's runner returned 0 after every step, so
+  after `migrations:check` failed it went on into `pnpm e2e` while the rerun's `pnpm e2e` was already running.
+  The two shared one test stack: 47 suites failed on duplicate keys, foreign keys and deadlocks between one suite's
+  cleanup and another's verification. Both results were discarded, and `pnpm e2e` and `pnpm e2e:worker` were run
+  again, alone (the counts above). The browser suite ran after both had finished.
+- **admin**: `pnpm --filter @easyesg/admin test`: 68 files and 518 tests. `pnpm routes:check`: green.
+  `pnpm e2e:web --project admin` is part of the 450 below, including `e2e/admin/support-requests.spec.ts` with its
+  axe scan.
+- **web**: `pnpm --filter @easyesg/web test`: 281 files and 2,476 tests.
+  `pnpm e2e:web --project admin --project identity --project expansion`: 450 of 450, including S-34's
+  earlier-requests journey in `e2e/web/help.spec.ts`. That run came before the two api test files above changed, and
+  neither is in the browser suite.
+- **packages**: `@easyesg/i18n`: 186. `@easyesg/contracts`: typechecks and tests green.
+- **Anything**: `pnpm lint`, each touched workspace's `typecheck`, and `pnpm docs:check` (48 claims, after the counts
+  moved).
+- **Skipped**: `pnpm gates:clean` and the three review agents. Task 239 does not end Stage 4, where task 263 remains.
+  CI runs the rest on the push.
+
+## Task 263 — Browser journeys for S-49, A-04 and A-05, and a version registered over HTTP · 2026-12-03
+
+Stage 3's specification review found that task 67 shipped S-49, A-04 and A-05 with their api suites and unit specs but
+no browser journey, and that no suite registered a candidate taxonomy version through `POST /admin/taxonomy/versions`,
+since every artefact `config/efrag/` holds is already registered (FR-65 AC-7). This task adds both, and nothing in the
+product changed for them. Two journeys landed beside the console's existing ones, driven against the built bundles and
+the real api and worker.
+
+### What landed
+
+- **`e2e/admin/taxonomy-console.spec.ts`** — A-04 and S-49, three journeys run in series.
+  - **A version registered over HTTP**, through A-04's own button rather than a bare request, so the route and the
+    screen that calls it are proven together. The candidate is `2000-01-01`, a version EFRAG will never publish. It
+    sorts before both registered versions, so A-04's open pair stays theirs. The suite places it under
+    `config/taxonomy-candidates/2000-01-01/` as the newest version's three artefacts restated under its own version
+    (182/48), and removes it afterwards. FR-65's inputs and AC-7 now name that directory. A-08's log holds the
+    registration and the adoption as two rows (182/52).
+  - **A compatible run**: one organization's two reports moved; one of them refused by the database; the run retried
+    for that one and reverted.
+  - **A breaking run**: each report held for its Organization Administrator, who keeps one and puts the other back
+    on S-49 in the tenant app, in a second browser context. A platform revert then leaves both as decided. A third,
+    undecided report is what the revert visibly moves, so the check waits on something rather than reading the pins
+    before the worker acts.
+  - Axe runs on A-04, the start's blast radius, the run's revert and both of S-49's states.
+- **`e2e/admin/rules-console.spec.ts`** — A-05. One slot of each family is published against the revision it read:
+  Moldova's factor set, the applicability thresholds and the validation rule set. Each comes back at a later revision
+  and still as one slot. A text that is not JSON is stopped at the field, and pressing *Publicați* on it leaves the slot
+  at the revision it was read at. A-08's log holds the three publications. Axe runs on the board.
+- **`e2e/admin/support/configuration-schedule.ts`** snapshots a slot's whole schedule and puts it back exactly: every
+  window, the version each points at, and each version's state. It rewrites the rows around the publication trigger
+  as the migration owner, as the api suites' cleanups do. **`e2e/admin/support/taxonomy.ts`** places and removes the
+  candidate, unregisters it, founds organizations, refuses one report's move, reads pins and deletes runs.
+
+### Decisions, each a routine call inside the task
+
+- **The failed move is injected by a trigger.** Nothing in the product fails one move on demand: a run skips a locked
+  or archived report rather than failing it. So the journey has the database refuse the pin's change for one report,
+  keyed by the suite's own UUID. The worker meets that refusal as it would any write it cannot make, rolling back that
+  report's transaction and recording it `failed`. The trigger is dropped before the retry.
+- **Schedules are restored exactly, not republished.** A-04's adoption narrows the open window and opens another, and
+  A-05 publishes for a dated window. `provider-config.ts`'s single-payload restore, which republishes one undated slot,
+  cannot say what was there before.
+- **One Platform Administrator per journey.** A TOTP code is spent once per step, so two journeys signing in within
+  the same thirty seconds had the second refused as a replay. That cost two red runs before it was read.
+- **The worker's follow-ups are awaited by reloading.** A-04's run page polls only while reports are pending
+  (`runIsMoving`). A retry or a revert is carried out by the worker after the api answers, so the page stops polling
+  before the worker's answer lands and shows it only when read again. `reloadUntil` stands in for that, and **task
+  264** records the fix as A-04's: poll while a retry or a revert is outstanding.
+- **Counts are read from this run's organizations.** A run moves every report on the older version that the store
+  holds, so a count read across the store would depend on what other suites left behind.
+
+### Searched
+
+For other journeys that restore a configuration slot by republishing it — only `provider-config.ts`, whose slots
+have a single undated window, where republishing is exact. For other admin journeys that share one operator across
+`test()`s: none, since each other spec signs in once.
+
+### Verified
+
+The two journeys' own runs: `./tools/with-test-stack.sh pnpm exec playwright test --config e2e/playwright.config.ts
+--project=admin taxonomy-console rules-console`. That command was red three times — the TOTP replay, and the worker's
+follow-ups not yet shown — and then 4 of 4. The full set ran with Stage 4's close, below. There the S-49 journey failed
+intermittently and found a defect in S-49 itself, and the A-21 journey found one in the configuration store's refresh.
+Both are fixed, and both are recorded under the Stage's *Verified*.
+
+## Stage 4 closes · 2026-12-03
+
+**Stage 4 — Help centre and public tier — is empty, and closes with task 263.** Its last rows were tasks 228 … 239,
+the help centre built as its four artboards draw it, and 263, which Stage 3's close had appended.
+
+**The Stage diff** runs from `9c256ef4`, the commit that ended Stage 3, to the commit carrying this entry, task
+263's (`git log --grep '^Task 263'`). The next Stage's diff starts there. It covers thirteen commits before that one
+and about 610 files: tasks 228 … 239, Stage 3's naming fix-up (`12108c85`), and task 263 with this close.
+
+**The order was Stage 3's**: the three reviews first, then their fixes, then one `pnpm gates:clean` over the final tree.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+- **`spec-review` — 14 findings, and two it was unsure of.** No register row was closed in passing.
+  1. The energy worksheet assumed a factor set changes only at a release, which A-05 contradicts, and nothing recorded
+     that.
+  2. The nine download files are provisional, and no release item tracked their review.
+  3. FR-65 AC-7 named the wrong directory for a candidate version.
+  4. A-23 and A-24 traced to no use case, which UX-7 forbids.
+  5. FR-198 behaviour 3 still said what task 238 reversed.
+  6. UC-180 and UC-181 said reading leaves nothing behind.
+  7. `actors.md`'s Visitor contradicted the readings, votes and searches, and the copy mail.
+  8. FR-81's and FR-173's lists missed this Stage's additions.
+  9. §12.5.7's retention table missed four new categories.
+  10. §9.1's token kinds missed the attachment link.
+  11. §6's route map was not amended.
+  12. The console navigation section contradicted itself and the code.
+  13. Task 263 still owed its status lines.
+  14. The tracking files had drifted: `task.md`'s Stage 4 narrative, OQ-27's amendment in the owner column, FR-212's
+      history and AC order, and §12.5.6's sources columns.
+
+  The two it was unsure of: NFR-30 against `config.help_search`'s free text, and §6.1's console row.
+- **`gate-integrity-review` — 11 checks that would not fail on their subject.**
+  1. S-49's *a platform revert leaves the decision* read the pins before the worker acted.
+  2. *Its window in Chișinău time* checked only the label, and so did S-34's reply hour.
+  3. *A prefetch counts nothing* never checked that a prefetch had happened.
+  4. *Recorded once* let a late duplicate through.
+  5. A-05's *nothing is sent* never pressed *Publicați*, and *one slot* was never counted after publishing.
+  6. *What the page set out is what was recorded* checked only that a factor set was not null.
+  7. The copy mail's *links none* passed vacuously.
+  8. A-24's error count was count-agnostic.
+  9. `status_changed_at` was bounded with `>=`.
+  10. *The failed report retried alone* cannot be told apart from a whole-run retry.
+  11. The print test's `details` counts would pass with no `<details>` at all.
+- **`convention-review` — 12 findings.**
+  1. `@IsOptional()` let `null` through A-24's three messages.
+  2. The administrator predicate was spelled again at two sites.
+  3. S-34's route file read and decided.
+  4. A-24's message namespace was a literal at eight sites, and A-21's, which it was copied from, likewise.
+  5. Two console filters were not `FilterBar`.
+  6. Two components shared one file each.
+  7. A Suspense fallback sat in `states/`, beside its older twin.
+  8. Two pairs of adjacent same-typed parameters.
+  9. Two controllers parsed a comma-separated query.
+  10. A-23's text tie-break had no `collated()`.
+  11. `marksFrom` sat with its caller rather than its vocabulary.
+  12. Two loose locators.
+
+  Outside its rules, it noted that `apps/web/CLAUDE.md`'s `client/` line missed `support-request/`.
+
+### What was done with them
+
+**The owner's three decisions** (AskUserQuestion, one batch, each the recommended option):
+- **UX-7: two use cases.** UC-236 *Curate what the help centre's readers searched for* and UC-237 *Publish the
+  platform's status*, both PA, written into `use_cases.md` with its counts, `actors.md`'s counts and matrix, and
+  `design_spec.md`'s inventory and traceability. A third UX-7 exemption class was declined.
+- **The worksheet: deferred, as task 266.** Recorded on the task-234 row (7) with what is assumed meanwhile, and
+  carried by a new release-checklist item for the nine files, which also answers finding 2.
+- **NFR-30: accepted.** A search's words are what the reader typed, kept twelve months with nothing naming them, and
+  the owner accepted the residual risk. Recorded on the task-232 row (6).
+
+**Fixed**
+- **Every spec finding except §12.5.6's sources columns.**
+  - FR-65's inputs and AC-7 name `config/taxonomy-candidates/<version>/`.
+  - FR-198 behaviour 3 states task 238's reversal, and 182/152 is annotated.
+  - UC-180's and UC-181's postconditions are amended.
+  - The Visitor's responsibilities, permissions and channels are amended, and the PA's responsibilities.
+  - FR-81 behaviour 5 lists the taxonomy, rules, metrics, chip, status and mark actions, with its status line.
+  - FR-173 counts eleven categories.
+  - §12.5.7 gains three rows, §9.1 a fifth token kind, and §6 the Stage's routes.
+  - The console navigation is the thirteen destinations in built order.
+  - Status lines name 263 across FR-65 … FR-74.
+  - `task.md`'s Stage 4 narrative is current, OQ-27's amendment has moved to its resolution column, and FR-212 gains
+    its task-239 history line and AC-12, its ACs back in order.
+- **Gate findings 1 … 9 and 11**, each made to fail on its subject:
+  - S-49's journey seeds a third, undecided report and waits for the revert to move it.
+  - Both clocks are computed with `Intl` in `Europe/Chisinau` from what the api serves.
+  - Both prefetch checks await a request carrying `next-router-prefetch`.
+  - The search record is asserted as the whole list.
+  - A-05 presses *Publicați* on the invalid text and recounts each slot after publishing.
+  - The recorded factor set equals the page's.
+  - The copy's *links none* moved to the handler's spec, which builds the files with no link source. It was proven to
+    fail when given one, because the template renders a link it is handed by design.
+  - A-24's count is exactly two: the field and the summary.
+  - `status_changed_at` must move strictly.
+  - The print test counts `details` and opens and closes each.
+- **Convention findings 1 … 4 and 6 … 12.**
+  - A-24's DTO validates with `presentOrNull`.
+  - `administersOrganization` from `@easyesg/contracts` at both sites.
+  - S-34's route hands `searchParams` on unawaited.
+  - `PLATFORM_STATUS_MESSAGES`, and `LEGAL_CONTROLLER_MESSAGES` for A-21.
+  - `platform-status-state-choice.tsx` and `article-blocks.tsx`.
+  - Both loading states moved to `section/`.
+  - `instantOf({ day, time })` and `readFieldStandings({ reportId, elements })`.
+  - Both controllers hand the raw comma-separated value on. Their services parse it with
+    `contracts/types/comma-separated.ts`, which has its own spec.
+  - `${collated('words')}` on both orderings.
+  - `marksFrom` beside `SUPPORT_REQUEST_STATUS` in `packages/contracts`.
+  - The Russian download picked by name, the ranked list by its exact count.
+  - The `client/` line now names `support-request/` and `selection/`.
+
+**Declined, each with its reason**
+- **Gate finding 10.** Re-moving a report the run already moved changes nothing, by design, so a retry of the failed
+  report alone and a retry of the whole run cannot be told apart from outside. The comment says what the journey
+  shows.
+- **Convention finding 5, `FilterBar`.** A-22 and A-23 draw a pressed choice among three or four values. That is not
+  `FilterBar`'s anatomy, whose fields submit. The same group is drawn by hand in the wizard's panel filters and the
+  notification panel's tabs too, so the answer is an inventory addition, not a select: **task 265**.
+- **§12.5.6's sources columns** for tasks 228 … 239. Those rows end after their decision text, as 76's, 77's and
+  227's always have. Adding a column to twelve rows is a reformat no reader has asked for, and each row already
+  says which points were the owner's and which were derived.
+- **The A-04 run page's refresh** after a retry or a revert, found by task 263: **task 264**.
+
+**The defect a close could not see.** `apps/api/test/support-requests.e2e-spec.ts` declared the channel's read without
+task 239's `medianReplyWorkingMinutes`, so `apps/api`'s `typecheck` was red at `519370d0`. Task 239's close ran the
+workspace typecheck before that spec gained its use, and nothing since 233 has been pushed (`origin/dev` is
+`f25f9521`), so CI never saw it. The fix is the field. It cost minutes here, not a Stage's unpicking: CI would have
+named it on the next push.
+
+### Verified
+
+**`pnpm gates:clean` was red twice, and then the browser suite three times more before it was green.**
+- **The first cold run stopped at `boundaries`**: my own fix to a review finding had moved `FIELD_STANDINGS_LIMIT`
+  into `domain/`, which `wizard.controller.ts` then imported (`controllers-not-to-use-cases`). It moved to
+  `dto/field-standing.dto.ts`, beside the wire shape it bounds, which the service and the controller both read.
+- **The second ran every gate green through `migrations:check`**: api unit 414 suites and 3,231 tests, web 2,478, admin
+  520, `docs:check`'s 48 claims, NFR-88's floors held. `pnpm e2e` failed one case once,
+  `notification-retention.e2e-spec.ts`'s organization ended during setup, which passed alone (9 of 9) and in the next
+  chained run (2,682 of 2,682). It is outside the Stage, and nothing in the Stage touches it. **Recorded, not chased:
+  if it recurs, it is an order dependence in that suite.** `pnpm e2e:worker` 27.
+- **`pnpm e2e:web` failed two journeys, then one, then four.** Three were tests and two were product defects:
+  - **S-32's maintenance window** (my review tightening): the window is the caption's second sentence, after *Publicat
+    azi la …*, so an exact match of the sentence alone matched nothing. It now holds the caption whole, by a pattern
+    anchored at both ends.
+  - **S-49 kept a report and said there was nothing to decide.** Each decision called `revalidatePath` on its own
+    screen, and in a Server Action that re-renders the current route into the same response
+    (Next 16.3's Server Actions guide). The section then read *nothing awaits* and drew its own callout in place of
+    the review, unmounting the outcome whenever the new tree was committed before the review's state. **A trace
+    showed it**: the review drawn, the acceptance answered 200 in 42 ms, then the generic callout. The two actions no
+    longer revalidate, and `REPORT_MIGRATION_PATH` is gone; a later visit renders the dynamic route afresh. It was
+    task 67.20's from Stage 3, and only a journey could see it.
+  - **A-21's terms page named the operator in force before the save it had confirmed**, 1.1 s after it. The api's
+    publication calls `ConfigurationStore.poll()`, and so does the timer. Two refreshes read the version and then the
+    schedule on connections of their own, so the timer's, begun on an older version, could finish last and put the
+    older cache back until the next poll. Refreshes now queue behind the one in flight. The new
+    `configuration-store.service.spec.ts` holds the older read until the newer has finished, and it fails with the
+    queue removed (measured). It is the same shape A-04's adoption failure would take through
+    `DIGITAL_TEMPLATE_REGISTRY`'s cached read; that failure was seen once, untraced, and not since.
+  - **S-07's preview** failed only under `--trace retain-on-failure`, whose snapshotter injects script into the
+    sandboxed frame. It is not a defect.
+- **The final run, after both fixes**, one suite at a time: api unit 415 and 3,233, web unit 2,478, `pnpm e2e` 2,682,
+  `pnpm e2e:worker` 27, and `pnpm e2e:web` 454 of 454. Admin's unit suite, `routes:check` and the hermetic gates were
+  not rerun after the two fixes, since neither reaches `apps/admin` or a generated artefact. `lint` and the two
+  typechecks were rerun over the changed files.
+- **Logs read**:
+  - 30 to 34 *destination stream closed early* lines per browser run, every one with the one digest, 3090537951: the
+    known abandoned stream.
+  - The `initialiseCatalogue` lines: task 79.1's.
+  - `ScheduleTicker`'s failure: its spec's deliberate case.
+  - `FactorSetCatalog`'s revision 999999: a browser journey's deliberate unknown pin.
+  - The outbox's *Custom Id cannot contain :*: `pnpm e2e`'s case of task 206's refusal.
+
+
+## Task 116 — The advisor organization and its relationship lifecycle · 2026-12-03
+
+An organization now records its type, and an advisory firm can be founded on S-04. It holds no reporting entity, and
+the api refuses it one, and a period too. The firm asks a company for access on S-41, by an Organization
+Administrator's address, and gets the same answer whether or not anything matched. The company grants, declines or
+revokes; the firm ends an engagement; a nightly job expires a grant past its last day. On S-16 the firm's Administrator
+chooses which clients each colleague may enter. Nobody can enter a client yet: that is task 117.1, which reads this
+task's definition of *enterable today*. The owner answered two batches of four questions and one more, each with the
+recommended option, and one decision was taken in the task and recorded. All ten are `architecture.md` §12.5.6's
+task-116 row, (1) to (10). Amended with them: `design_spec.md` S-16's firm half and OQ-26 (1) and (5), S-41's
+built shape, the three sub-rows' expected results (116.3, 116.7, 116.8, per row (2)) and the two rows that inherit their halves — 117.1 the bite on a revoked firm (FR-197) and 118.1 the end-engagement control (FR-194), each row's Covered FR moving with it, which `docs:check` asked for —, §17.5's new `core/advisor` row,
+the registered entitlement keys, and the statuses in `functional_requirements/10-advisor.md`.
+
+### What landed
+
+- **The organization's type** (116.4, 116.1; migration `1795392000000-organization-type`, expand → migrate →
+  contract). `core.organization.type` is a key of the `organization_relationship_type` artefact, which now registers
+  `advisor` beside `direct_sme`; the database guards only that it is a key. `POST /organizations` takes an optional
+  `type`, refuses one the artefact does not register with 400, and founds an `advisor` with no first entity. A
+  reporting entity or period on a firm is 409 `organization-holds-no-reports`. `GET /memberships` and every membership
+  read carry `organizationType`, so the web knows a firm without a read of its own.
+- **The relationship** (116.2; migration `1795478400000-advisor-relationship`). `core.org_relationship` gained the
+  state, the client's entity scope (`uuid[]`, empty by default), the expiry with its zone, the requester, the state's
+  time, a decline's reason and the client's name. One row both sides read (row (1)): SELECT and UPDATE admit either
+  side, INSERT and DELETE stay the firm's. `org_relationship_open_key`, a partial unique index over the open states,
+  replaces the old `UNIQUE (organization_id, related_organization_id, kind)`. `RELATIONSHIP_STATE` mirrors the
+  `CHECK`, and `RELATIONSHIP_STATE_MIRRORS_WIRE` holds it to the generated enum.
+- **The acts** (116.3, 116.7, 116.8). `POST /advisor/clients` creates a pending relationship to each organization the
+  address's account administers whose type holds reports (rows (5), (6)), each judged for an open relationship, the
+  throttle and the quota, and answers 202 with no body. A refusal surfaces only where the address named a client and
+  none took a relationship. The throttle is the `advisor_request_throttle` artefact, 24 hours (row (4)); an unreadable
+  one is 503 `advisor-requests-unavailable`. The quota is `org.clients.max` through the entitlement port, judged before
+  each creation under the firm's lock. `POST /advisor-access/{id}/{grant,decline,revoke}` are the client
+  administrator's; `POST /advisor/clients/{id}/end` the firm's. Who may act on which side is the use case's, against
+  the bound organization (`act-on-relationship.ts`, `admit-firm.ts`), never a policy's.
+- **The expiry** (116.3). `domain/relationship-expiry.ts` is the one definition of *enterable today*: access ends at
+  the start of the day after the date, in the zone stored with it (row (3)). The worker's `advisor.relationship_expiry`
+  runs it daily at 00:05 Chișinău as `esg_worker`, unbound, under two worker policies, with an `UPDATE` grant on the
+  state's three columns alone.
+- **The staff scope** (116.6; migration `1795564800000-advisor-staff-scope`). `core.advisor_staff_scope`, one row per
+  staff member and client, empty for none. `PUT /advisor/staff/{account}/clients` replaces a colleague's list and
+  refuses a client with no open relationship (row (7)) and the Administrator, who is bound by none; `GET` reads one
+  person's, and `GET /advisor/staff` everyone's, which S-16 reads in one request.
+- **The contract** grew from 193 to 200 paths. `advisor.ts` holds the two vocabularies and `isOrganizationType`.
+- **Web.** S-04 asks the type as a radio group, the company preselected, with the firm's name and a note (116.5). A
+  firm's workspace sections are `FIRM_SECTIONS`: *Clients*, *Organization*, *Users & access*. Its Home redirects to
+  S-41, which is its *Clients* entry until 118.1 builds the roster (row (8)). S-41 (`features/advisor/`) is the address
+  field, what the request does, and *send request*; a staff member and a company each meet a statement instead. On
+  S-16, for a firm only, a *Clients* column names each colleague's clients (the Administrator: every client), and a row
+  action opens a dialogue of checkboxes, `?panel=clients&person=<account>`, a pending client marked as waiting. The
+  reminder is not offered to a firm (OQ-26 (12)).
+
+### Derived, and said so in the row
+
+- **The default on `core.organization.type`** (row (10)). The api always sends a type, so the default decides nothing
+  the product does. It exists for the insert that names none: about sixty SQL fixtures across the three suites. The
+  first `pnpm e2e` after the contract step ran 47 suites red on the `NOT NULL`, every one of them a fixture. The
+  default states 182/8's *an omitted type means `direct_sme`* once instead of at sixty sites.
+- **`GET /advisor/staff`** was not in the row. S-16 needs every colleague's clients for its column, and one read per
+  row would be a waterfall on a server-rendered list.
+- **The dialogue's checkboxes are react-hook-form** (`FormCheckbox` inside a `Fieldset`), with the chosen ids sent in
+  the firm's client order, so the stored list's order is the screen's.
+
+### Found on the way
+
+- **The test stack carried a migration this task had since rewritten**, so the first e2e run read a schema the files no
+  longer described. `pnpm test:down` and a fresh stack fixed it. Nothing in the suites detects a changed migration
+  that has already been applied; this is the second time it has cost a run here, and the cheap remedy is to discard the
+  test stack whenever a migration of the task's own is edited.
+- **A revert on the dev stack failed half-way** while I iterated on the relationship migration, leaving a column its
+  `down` expected gone. I re-added it by hand and reverted cleanly; `migrations:check` then proved apply → revert →
+  apply on the test stack and apply on the dev stack.
+- **Searched for the shape**: every `INSERT INTO core.organization` in the api and browser suites — 49 files, one of
+  which names a type, the migration case that seeds an untyped row on purpose — so the default covers the rest; every
+  caller of `workspaceSectionsFor` — the band, the rail and the drawer, each passing `isFirm` beside `mayAdminister`;
+  and S-16's one `RemindSection`, now drawn only for a company.
+
+- **Three suites named the surface as it was, and only the full runs said so.** The worker's boot case lists every
+  daily job, and the new `advisor.relationship_expiry` was not in it. The audit case lists every field an organization's
+  insert records, and `type` now is one, `direct_sme` by the default. And the route matrix met the firm's two reads
+  refusing its administrator: its organization is a company, and a firm-side route refuses a company inside the route
+  with the guard's own `insufficient-role` (182/147), which no response can tell from the guard's. The matrix now names
+  those two in `REFUSED_TO_A_COMPANY`, with a case holding each to an administrator's route on the surface; a firm's
+  administrator is admitted to both in `advisor-relationship.e2e-spec.ts`. The other firm-side routes refuse the
+  matrix's empty body or invented id first and read as admitted. An earlier worker run had been killed before it
+  reported, which is why the boot case surfaced only now.
+
+### Read against
+
+- `one-idea-per-file` and `one-kind-per-folder`: S-16's clients dialogue is `components/clients/` with `section/`,
+  `form/` and `states/`, its pure half `tools/firm-staff.ts` with a spec; S-41 is `features/advisor/` with
+  `actions/ · components/`. The api's module follows "Module anatomy", one behaviour per file.
+- `vercel-react-best-practices`: the firm's two reads run in parallel with S-16's others; the access context's new
+  members are inside its existing memo, and the column list's dependencies are named.
+- `nestjs-best-practices`: the use cases are framework-free and registered by `useFactory`; each controller calls its
+  service only.
+
+### Verified
+
+- **api**: `pnpm --filter @easyesg/api test`: 423 suites and 3,283 tests, including the advisor domain's specs, the
+  organization type's and `set-staff-scope`'s new case for the whole-firm read. `pnpm e2e`: 103 suites and 2,767
+  tests, three of which failed on the first run (above); the two files were fixed and re-run alone, 1,074 tests green.
+  `pnpm e2e:worker`: 28, after the boot case's fix. `pnpm migrations:check`: 69 invariants on both stacks.
+  `pnpm openapi:check`: 200 paths, after staging the regenerated contract. Neither e2e run's output carries an unhandled
+  rejection or a Nest dependency warning; the catalogue and BullMQ id lines are the known ones.
+- **The first e2e runs of the task** were red for the reasons under *Found on the way*, a stale test stack and then the
+  `NOT NULL` on sixty fixtures; neither result counts here.
+- **web**: `pnpm --filter @easyesg/web test`: 284 files and 2,499 tests, including `firm-staff.spec.ts`,
+  `clients-member.spec.tsx` and the access board's three firm cases. `pnpm e2e:web --project identity --project
+  expansion`: 416 of 416, including the new journey in `create-organization.spec.ts` — a firm founded, landing on S-41,
+  its band and nav, a request sent, Home redirecting, S-16's *Clients* column with no reminder, and S-41 in English and
+  Russian. Its server log carries 27 `destination stream closed early` lines, all one digest (`3090537951` in this
+  checkout), the known abandoned-stream shape.
+- **packages**: `@easyesg/i18n`: 186. `@easyesg/contracts`: typecheck green; it has no test script.
+- **Anything**: `pnpm lint`, the api's, web's and contracts' `typecheck`, and `pnpm docs:check` (48 claims, after the
+  counts moved).
+- **Skipped**: `pnpm events:check`, since no event changed; `pnpm gates:clean` and the three review agents, since task
+  116 does not end Stage 5, where 117 … 121 remain. CI runs the rest on the push.
+
+## Task 117 — Membership resolution through a relationship · 2026-12-03
+
+A firm's people can now enter a client. `PUT /session/organization` takes an organization the account holds no
+membership in, finds the account's paths into it through its firms, and judges them. Every request the session makes
+there is judged again by the same function. A relationship that has closed, or a staff scope that no longer names the
+client, ends the session's stay at its next request: the choice is cleared and that request answers 403
+`advisor-access-refused` with a `standing`. Inside the client the database bounds what the request reaches to the
+grant's entities, by a third transaction-local setting beside the organization and the actor. The owner answered four
+questions and one more, each with the recommended option except the first. They chose a denormalized entity column on
+every table over a policy that joins to its parent, and decided that the change trail takes the column with no backfill.
+All of it is `architecture.md` §12.5.6's task-117 row, (1) to (5). Amended with it: FR-191, FR-195, FR-197 and FR-199
+(statuses, the standing values, the role carried and behaviour 4), UC-205's business rules, §6.5's paragraph, and the
+117.3 sub-step's wording ("a migration of policies and a derived column").
+
+### What landed
+
+- **The entity dimension** (117.3; migration `1795651200000-entity-dimension`, expand → migrate → contract).
+  `core.entity_in_scope(uuid)` reads `app.current_entities`: unset or empty narrows nothing, and `{}` is a grant of
+  nothing. Eighteen tables belong to an entity. Five already named it, `core.reporting_entity` by its `id` and four by
+  `reporting_entity_id`. The other thirteen gained `reporting_entity_id`, `NOT NULL` with no foreign key of its own:
+  `report` and `period_reopening` from their period, and eleven report children from their report. It is filled by
+  `core.inherit_reporting_entity`, a `BEFORE INSERT OR UPDATE` trigger that reads the parent under the writer's own
+  policies. Each of the eighteen carries one `RESTRICTIVE` policy, `FOR ALL`, `USING` and `WITH CHECK`
+  (`<table>_entity_scope`), so every organization predicate stays in force. `core.field_change` takes the column for
+  new rows, written by the capture function. `field_change_entity_scope` shows a row with no entity only for the
+  organization-level tables (row (2)). The backfill is the exported `backfillReportingEntity`.
+- **The binding.** `setTenantContext` sets three settings in one statement. `RequestContext` and `TenantBinding`
+  carry `entityScope`, and `entityScopeSetting` writes the `uuid[]` literal.
+- **The judge** (117.1). `domain/advisor-entry.ts`'s `judgeAdvisorEntry` treats a path as usable where its
+  relationship is enterable today (116's one definition) and the person is the firm's administrator or their staff
+  scope names the client. Entered, the role is the higher carried role (row (3): administrator and editor become
+  `editor`, a viewer stays `viewer`) and the entities are the union of the usable grants (row (5)). Refused, the
+  standing is the one nearest to entry: `outside_staff_scope`, then `expired` for an active relationship past its last
+  day, then the latest relationship's own state. The six values are `ADVISOR_ACCESS_STANDING`, closing 182/147's *named
+  when 117.1 builds them*.
+- **The paths** are read by `readAdvisorEntryPaths`, one statement: per firm the person is an active member of, the
+  latest advisor relationship with the client, the person's firm role and whether their scope names the client. It runs
+  with `app.current_user` bound and no organization, under two policies (migration `1795737600000-advisor-entry`,
+  `TO esg_app`, conditioned on no organization bound): `org_relationship_member_select` and
+  `advisor_staff_scope_self_select`.
+- **The switch.** A membership wins. Otherwise the paths are judged; with none the answer is the 404 it always was,
+  refused is 403 with the standing and the session keeps what it had, and entered points the session at the client.
+- **The guard.** `ResolvedRequestIdentity` gains `entryPaths`, read in the identity read's own transaction **only
+  where the session names an organization none of the account's memberships is**, so a direct member's request pays
+  nothing. `AuthGuard` judges them before `selectActiveMembership`, whose stale-preference fallback would otherwise land
+  a one-firm member in the firm silently. Entered, it writes the client, the carried role and the entities to the
+  context and records no activity, since `last_active_at` is a membership's. Refused, it clears the session's choice
+  through `SESSION_ORGANIZATION_RELEASE` (a conditional `UPDATE` on the organization judged) and throws.
+- **Wording.** `core.advisor.access_refused.<standing>` in three locales, three-part, gender-neutral in Romanian and
+  Russian. The switch's 403 and reworded 404 are in the contract; the path count is unchanged at 200.
+
+### Derived, and said so in the row
+
+- **The firm role carries** (row (3)) is the owner's answer. FR-199 behaviour 4 said "Reporting Contributor", which a
+  firm viewer would have exceeded.
+- **A membership wins; otherwise the usable grants unite and the higher role applies** (row (5)) — the owner's answer
+  for a person with two ways in.
+- **`GET /memberships` is unchanged** (row (4)): listing an advisor's clients is 118.2's read, and the switch takes a
+  client the list does not name.
+- **The guard refuses only the request that finds the session inside a closed relationship.** The next request is a
+  session that has chosen nothing. 182/143 says the session is "terminated at its next action", and this is that
+  action.
+
+### Found on the way
+
+- **The entity policy's `WITH CHECK` refuses before the column's `NOT NULL`.** A child written under a parent the
+  writer cannot see reaches the trigger, which finds no entity, and PostgreSQL applies row security's check before the
+  constraint, so the refusal is `42501`, not `23502`. The probe asserts the code it gets.
+- **An existing suite wrote a report row as the owner with the period’s policy in force**
+  (`migration-data-steps.e2e-spec.ts`'s task-45.3 seed). The trigger then found no period and the report was refused.
+  The seed lifts `FORCE` on the period while the report is inserted. `apps/api/CLAUDE.md` now says so under "The entity
+  dimension".
+- **`reporting_entity_id` is withheld from `esg_app`** on the eleven tables with column grants, which
+  `APP_IMMUTABLE_COLUMNS` now declares. Nothing writes it but the trigger.
+
+### Searched
+
+- **Every tenant binder** (`setTenantContext` and every `set_config('app.current_org'…)` in `src/`): the request
+  transaction binds the context's entity set, and every own-transaction binder binds none. Those binders are the
+  worker's `TENANT_WORK`, the notification store, the support-access granted reads, the support request's sender read,
+  member activity, organization founding and the invitation bearer. Each reads at organization level, or for the
+  worker or the platform, so none is narrowed and none needs to be.
+- **Every reader of `ResolvedRequestIdentity`**: the guard and the socket's admission. `AdmitSocket` joins membership
+  organizations only, so a session inside a client gets no client frames. That is 118's to decide with the switcher,
+  and the api's "Not live" bullet names it.
+
+### The probes (117.2)
+
+- `tenant-isolation.e2e-spec.ts`, as `esg_app` and as the owner, checks one table of each shape. Under a binding
+  naming entity A, a bare `SELECT` reaches A's row and never B's; under `{}`, none; unset, both. A value written into
+  B's report is refused, and a site moved out of the grant is refused by `WITH CHECK`. A list in `app.current_org`
+  raises `22P02` rather than widening. Bound to the firm, with an active relationship and the advisor's scope naming
+  the client, the client's organization, entities, reports and values are invisible; only the relationship row both
+  sides read is visible.
+- `schema-invariants.e2e-spec.ts`, invariant eighteen: from `core.reporting_entity` the walk follows foreign keys all
+  the way down and refuses any table it reaches without a restrictive `FOR ALL` policy calling `entity_in_scope` in
+  both clauses. It is proven against a report child with only its organization's policy, a table two keys below the
+  report, the scope written permissive, a scope with `WITH CHECK (true)`, and a table no entity reaches. The walk
+  finds exactly the eighteen today.
+- `migration-data-steps.e2e-spec.ts`: the backfill against a locked filing emptied to the expand half's state. It
+  fills the report from its period and the value from its report, leaves `FORCE` and every trigger in place, and
+  writes no trail row. With the step's `NO FORCE` removed the case fails (measured).
+- `advisor-entry.e2e-spec.ts`, end to end, covers:
+  - the administrator switching in;
+  - entities, periods and reports cut to the grant, the withheld report 404 to read and to write;
+  - a value written as theirs, filed under the entity;
+  - `GET /members` refused as `insufficient-role`, with no activity recorded;
+  - a scoped editor entering and a firm viewer entering read-only;
+  - `outside_staff_scope` and `pending` refused;
+  - a firm with no relationship answered 404;
+  - an expiry and a revocation each refusing the next request and clearing the session, the revocation's switch back
+    refused `revoked`.
+
+### Skills read against the diff
+
+- `nestjs-best-practices` and `nestjs-auth`: the judge and the switch are framework-free, and the guard and the use
+  case are registered by `useFactory` with their ports. The release is a port of its own rather than a method on the
+  identity store, whose second reader, the socket's admission, only reads (`di-use-interfaces-tokens`).
+- `one-idea-per-file`: the judge, its model, its port, the query, the repository and each migration are a file each.
+
+### Verified
+
+- **api**: `pnpm --filter @easyesg/api test`: 424 suites and 3,305 tests. `pnpm e2e`: 104 suites and 2,828 tests,
+  one of which failed: `disclosure-value.e2e-spec.ts`'s composite-key probe, which wrote a value across tenants as the
+  owner and now stopped at the entity column's `NOT NULL`, the trigger finding no report, before the key was reached.
+  The probe lifts the report's `FORCE` inside its own rolled-back transaction, so the composite key is again what
+  refuses, and that file re-ran green (38). That was the only `23503` probe in the suites, which is the search for its
+  shape. Later, after a lint fix, `advisor-entry.e2e-spec.ts` re-ran alone (14). `pnpm e2e:worker`: 28.
+  `pnpm migrations:check`: 76 invariant cases on both stacks. `pnpm openapi:check`: 200 paths, after staging the
+  regenerated contract. Neither api run's output carries an unhandled rejection or a Nest dependency warning.
+- **packages**: `@easyesg/i18n`: 186; `@easyesg/contracts` and `@easyesg/i18n` typecheck green. Both are shared, so
+  every dependent's row ran.
+- **web**: `pnpm --filter @easyesg/web test`: 284 files and 2,499 tests. **admin**: 68 files and 520 tests, then
+  `pnpm routes:check`. `pnpm e2e:web --project identity --project expansion --project admin`: 455 of 455. Its server
+  log carries 29 `destination stream closed early` lines, all digest `3090537951`, the known abandoned-stream shape.
+- **Anything**: `pnpm lint` (one `no-unnecessary-type-assertion` in the new suite, fixed), the api's, web's, admin's,
+  contracts' and i18n's `typecheck`, `pnpm boundaries`, `pnpm docs:check` (48 claims, after the archive's and the
+  invariants' counts moved).
+- **Skipped**: `pnpm events:check`, since no event changed; `pnpm gates:clean` and the three review agents, since task
+  117 does not end Stage 5, where 118, 119 and 121 remain. CI runs the rest on the push.
+
+
+## Task 118 — The advisor workspace · 2026-12-03
+
+A firm's administrator now has a workspace of its own. S-40 lists every client the firm has asked for, in its six
+states, and is the firm's *Clients* entry and Home in S-41's place. Each client a person may enter is in the switcher,
+said to be reached *through* the firm. S-42 lays out every open period of every granted entity, the soonest deadline
+first, and exports the board as a workbook of its seven columns. The owner answered four questions, each with the
+recommended option, all of them `architecture.md` §12.5.6's task-118 row (1) to (4):
+
+- `GET /memberships` lists the clients beside the memberships, amending the task-117 row (4);
+- the roster names a grant's entities for an active entry only;
+- the workbook is written by a one-sheet writer in `packages/xlsx-patch`;
+- the export is synchronous, amending `design_spec.md` S-42, OQ-26 (8) and the 118.4 sub-step.
+
+Amended with them:
+
+- FR-193, FR-194, FR-196 AC-5, FR-199, FR-200 and FR-201: their statuses, the ACs that waited on 118, and a history
+  line for each decision;
+- the task row, its 118.4 now saying synchronous.
+
+### What landed
+
+- **The read inside a client** (118.1, 118.3). Every read inside a client goes through `CLIENT_WORK`
+  (`contracts/client-work.port.ts`, `persistence/request-client-work.ts`), the request tier's sibling of
+  `TENANT_WORK`. It is a `READ ONLY` transaction of its own as `esg_app`, bound by the one `setTenantContext` to the
+  client, the acting person and the grant's entities. So AD-2, DR-5 and task 117's entity dimension apply unmodified,
+  and no new policy was needed. It opens only for a relationship the firm's own bound read found enterable today.
+  `AdvisorClientReadsRepository` holds the two reads that use it: the roster entry's entities and plan, and the
+  board's rows.
+- **The roster** (118.1). `GET /advisor/roster` is the Administrator's alone. It answers every relationship, newest
+  first within a client and the clients A to Z, with:
+  - the grant's entities by name for an active entry, `null` where they could not be read;
+  - a count for a closed entry;
+  - the plan for an active entry, read inside the client (`ORGANIZATION_PLANS`, none until 54.4);
+  - the quota, pending and active entries counting.
+
+  An active row past its last day reads `expired` (`domain/state-as-read.ts`), as entry judges it.
+- **The clients beside the memberships** (118.2). `domain/enterable-clients.ts` folds task 117's paths into one entry
+  per client the person enters today. Each entry carries:
+  - the carried role;
+  - `firms`, the firms it is reached through, by name;
+  - `active` where the request is inside it.
+
+  A direct membership wins. `organizationType` is `null` on such an entry. `AccountMembershipResponseDto` gained
+  `firms`, empty on every membership.
+- **The board** (118.3). `GET /advisor/board`, with `?client=` for a retry, reads each active client in its own
+  `CLIENT_WORK`. Its rows are the open periods (unlocked, entity not archived) of the granted entities. Each row
+  carries:
+  - the due date and FR-165's days remaining;
+  - completion from the stored roll-up, resolved and reasoned over all, rounded down;
+  - the roll-up's `completionStatus` as the validation state.
+
+  A period with no report, or a report never validated, reads *not started* with no percentage. A client whose read
+  throws is answered `unavailable` with no rows. The order is `domain/board-order.ts`'s.
+- **The workbook** (118.4). `GET /advisor/board/export` answers
+  `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` as an attachment, nothing stored, and refuses
+  whole (500) where any client's read failed. `XlsxBoardWorkbookWriter` words the seven headers and the validation
+  state from the shared catalogue's `core.advisor.board`, in the reader's language. `@easyesg/xlsx-patch`'s one-sheet
+  writer writes over the package's own zip codec: inline strings and numbers, a header row, no styles, so no
+  dependency was added. The two board keys, `advisor.board` and `advisor.board.export`, are checked through the
+  entitlement port (`entitlement-seams.ts`). `EntitlementNotGranted` joined `PROBLEM_TYPE`, which the web reads the
+  gate by.
+- **The web.**
+  - S-40 (`features/advisor/roster/`): the Index skeleton over the api's order. It has a state facet, the client
+    counter, *request access*, and per row:
+    - *enter*, through `useOrganizationSwitch().choose`, landing on the client's S-05;
+    - a ⋯ with *end engagement* or *withdraw request* behind its consequence dialogue.
+
+    A success notice is shown above the list. A staff member and a company's administrator get different refusals.
+  - S-42 (`features/advisor/board/`): the client, validation and deadline facets in the address. Its headers and
+    validation words are the workbook's own catalogue (`clientBoard`), so the screen and the file say the same thing.
+    It has:
+    - a callout naming each client whose read failed, with its own retry (a Server Action over `?client=`, its three
+      values one reducer, `board-retry.ts`);
+    - a callout naming the clients with nothing opened;
+    - the entitlement gate in the api's words.
+  - *Export to Excel* is `client/client-board/save-board.ts`. It is a fetch rather than S-06's link, so the gate and
+    a refused board are said on the screen rather than saved as JSON.
+  - S-41 gained its breadcrumb, arrow and *cancel* to S-40, the success's link to the roster and the counter above
+    the form. A request now revalidates S-40.
+  - The firm's sections are *Clients*, *Client board*, *Organization*, *Users*. `FirmLanding` and S-04's advisor
+    branch lead to `/clients`.
+  - The switcher draws *Through {firms}* in place of the role for a client entry.
+
+### Decisions taken in the build, and why
+
+- **The plan cell says *No plan* for an active entry, and nothing for any other.** The api answers none until task
+  54.4 names plans, and a plan's name has no words to resolve before then. FR-193 stays `Partial` on AC-3 with 54.4
+  as what remains, rather than calling a cell that can only say *none* built.
+- **`complete` is worded *Ready* in the shared catalogue** (*Gata*, *Готов*). The board's state is the roll-up's, and
+  *complete* would read as *filed* to a bookkeeper. No api test asserted the old word.
+- **`usageRegion` moved from `organization/access/tools/seats.ts` to `lib/usage-region.ts`** when the client counter
+  became its second reader, outside S-16. Searched for the shape: every importer of `seats.ts` (four components, one
+  action's comment, four specs) moved with it, and no other copy of the bounded/unbounded split exists.
+- **`features/advisor/` split per screen** (`roster/`, `board/`, `request/`) once it served three. The client counter
+  is in `advisor/shared/`, read by S-40 and S-41. `vi.mock` paths and `prove-boundaries.sh` name nothing under
+  `features/advisor/`.
+- **S-41 has a `loading.tsx` of its own.** `clients/loading.tsx` wraps every route below it and would otherwise draw
+  the roster's heading over the form, the trap `apps/web/CLAUDE.md` names for a record route under an index.
+- **A client's name may be `null`** (the relationship's copy, task-116 row (9)). Every surface words it *Unnamed
+  client*, the wording S-16 already uses.
+
+### Skills read against the diff
+
+- `vercel-react-best-practices`: the sections read in one `Promise.all` (`async-parallel`). S-41's second read waits
+  on the membership, which is `cache()`d and already awaited by the global tier, so it costs no round trip. Every
+  column array is memoised on `[format, t]` (and `tWords`), and the handlers it closes over are stable: `setEnded`, the
+  reducer's `dispatch` and `useCallback`. Conditionals are ternaries.
+- `one-kind-per-folder`: the per-screen split above. `advisor/shared/` carries its admission test.
+  `folder-shape.spec.ts` is green.
+- `one-idea-per-file`: each component, the reducer, the export client and each api use case, domain function and
+  repository is a file.
+
+### Verified
+
+The close ran what the change reaches, one suite at a time with the dev servers stopped: `apps/api`, `apps/web`,
+`packages/xlsx-patch`, `packages/i18n` and `packages/contracts` with every dependent's row.
+
+| Gate | Result |
+| --- | --- |
+| `@easyesg/xlsx-patch` test | Green |
+| `@easyesg/i18n` test | Green |
+| `@easyesg/contracts` typecheck | Green |
+| `@easyesg/api` test | 432 suites, 3,356 tests, green |
+| `openapi:check` | Green: 203 paths, the generated types diffed |
+| `pnpm e2e` | **Red on its first run**, 2,858 of 2,861 passing |
+| `pnpm e2e:worker` | Green |
+| `@easyesg/admin` test | Green |
+| `routes:check` | Green |
+| `e2e:web` (identity, expansion, admin) | **Red on its first run**, 454 of 455 passing |
+| `lint` | Green |
+| The api, web, admin, i18n and xlsx-patch typechecks | Green |
+| `boundaries` | Green |
+| `@easyesg/web` test | 288 files, 2,536 tests, green |
+
+The two failures:
+
+- **`pnpm e2e`'s three failures were `route-matrix.e2e-spec.ts`, one cause.** The matrix acts as a company's
+  administrator. The three new firm-side reads (`GET /advisor/roster`, `/advisor/board`, `/advisor/board/export`)
+  validate nothing before their use case, so a company meets the route's own `insufficient-role` past an admitting
+  guard: the shape task 116 named `REFUSED_TO_A_COMPANY` for. They joined that set, whose own test holds each to the
+  administrator's declaration. `advisor-workspace.e2e-spec.ts` is where a firm's administrator is proved admitted and a
+  company refused. Searched for the shape: every other firm-side route takes a body or an id the matrix's request
+  fails first. Re-run: the matrix and the workspace spec, 1,095 tests, green.
+- **`e2e:web`'s one failure was task 116.5's firm journey**, which waited for S-41 after founding. Since 118.1 a firm
+  lands on S-40, so the journey was stale, not the screen. It now walks the new path:
+  - founded onto S-40's first-use state;
+  - its *Request access* to S-41;
+  - the sent request's link back to S-40;
+  - `/home` leading to S-40.
+
+  Its band locator matches *Clients* exactly, because *Client board* now shares the word. Searched: no other browser
+  spec waits for `/clients/request`. Re-run: the spec, 4 tests, green.
+
+The logs, read rather than only their assertions, carry no unhandled rejection and no Nest dependency warning. The
+standalone server's 25 *"The destination stream closed early"* are the abandoned stream of 13 Sep 2026's entry.
+
+`docs:check` is green: 48 claims. Before that it found two stale claims:
+
+- the rows of tasks 54 and 121 lacked FR-193 and FR-194, whose Status lines now name 54.4 and 121.1 as what remains;
+- `apps/web`'s Client Components now number 289.
+
+**Skipped:**
+
+- `gates:clean` and the three review agents: Stage 5 does not end here;
+- `migrations:check`: no migration;
+- `events:check`: no event changed.
+
+## Task 119 — Advisor access in the client's own screens · 2026-12-04
+
+A company's Organization Administrator now governs advisor access on S-16. An *Advisor access* region, above *Support
+access*, lists each firm that asked: pending, active or declined. An active grant shows its entities, its last day and
+the firm's people able to enter today. From the region the administrator reviews a request (grant or decline), changes
+an active grant, revokes one, and generates a single-use access code. A firm can now present that code on S-41 instead
+of an administrator's address. The owner answered the task's one batch of four questions, each with the recommended
+option, all of them `architecture.md` §12.5.6's task-119 row (1) to (4):
+
+- the client reads the firm's side through a read bound to the firm, `FIRM_WORK`, adding or widening no policy;
+- the code lives seven days, `advisor_access_code_lifetime`, `{ lifetimeHours: 168 }` — **the value this row was to
+  seed and record**;
+- an organization holds one live code, spent by the deletion of its row on the request that creates the relationship;
+- a grant is changed by a fourth act, `POST /advisor-access/{id}/change`, moving no state time.
+
+Amended with them: FR-192, FR-195, FR-196, FR-197 and FR-198's statuses and notes (FR-198 *Built*); `design_spec.md`
+S-16 and S-41's as-built notes; §17.5's `core/advisor` row; task 121's Covered FR, which now names FR-195, since the
+firm's *changed* notice (FR-195 AC-8) is 121.1's.
+
+### What landed
+
+- **The api** (`core/advisor`).
+  - `GET /advisor-access`, the client's administrator's, in FR-198's order — pending, active, declined, newest first
+    within each; an active row past its last day reads `expired` and is not listed. The firm's name, who asked and an
+    active grant's people are read inside the firm through `FIRM_WORK` (`contracts/firm-work.port.ts`,
+    `persistence/request-firm-work.ts`), opened only for a relationship the client's own bound read lists.
+    `readInOrganization` is now the one body of `CLIENT_WORK` and `FIRM_WORK`, which differ in whom they bind.
+  - `POST /advisor-access/{id}/change` over `settleGrant`, the collaborator the grant and the change share: the client's
+    own entities only, a last day before today refused 400, the client's name copied again.
+  - `POST /advisor-access/codes`: `domain/access-code.ts` mints twelve Crockford characters (sixty bits), groups them
+    for reading and normalises what is typed back; `core.advisor_access_code` holds the SHA-256, one row per
+    organization, upserted so a second generation replaces the first. 409 `organization-holds-no-reports` for a firm,
+    503 `advisor-codes-unavailable` when the lifetime cannot be read.
+  - `POST /advisor/clients` takes `{ email }` or `{ code }`, exactly one. A code binds `app.current_access_code` on the
+    request's own transaction, and the bearer `DELETE` policy admits only the unexpired row the hash names: the spend is
+    the deletion, rolled back with a request refused for an open relationship, the throttle or the quota, and the
+    answer is the same 202 whether or not the code named anything.
+- **The web** (`features/organization/access/components/advisor/`).
+  - The region streams behind its own boundary, drawn only for an organization that reports for itself.
+  - Four dialogues on the access screen's provider, addressed `?panel=review|change|revoke|code&relationship=<id>`.
+    Review starts with no entity ticked and offers *grant* only where the entities could be read; change starts from
+    the grant; revoke is the consequence dialogue; the code is generated only on a press inside its dialogue and shown
+    once with its last moment.
+  - S-41: a choice of the address or the code above one field; the success for a code says the same whatever matched.
+  - `e2e/web/advisor-access.spec.ts`: a company generates a code, a firm founded in another browser asks by it typed in
+    lower case, and the company reviews, grants, changes to no entity and revokes.
+
+### Decisions taken in the build, and why
+
+- **The access code's table is field-audited, its hash left out — reversed at the close.** The migration first declared
+  it unaudited, a credential rather than report data, but never added it to `UNAUDITED_TABLES`, so
+  `migrations:check`'s classification sweep failed it (four cases) and `pnpm e2e` with it. Two precedents settled the
+  answer under 182/4. First, `identity.invitation`, a credential opening access, is audited with `token_hash` excluded,
+  so *the hash would be copied into the trail* was not an argument. Second, a regeneration overwrites the row's own
+  `created_by`, so without the trail who gave out an earlier key is lost. The trigger is
+  `core.capture_field_change('organization_id', 'created_at', 'code_hash')`. The capture files a change under the row's
+  `id`, which a table keyed by its organization lacked, so the table gained `id` (`uuidv7()`), with `organization_id`
+  kept `UNIQUE` for the upsert. A spend's deletion is attributed to the firm's person who presented the code, under the
+  client's organization. `advisor-client-access.e2e-spec.ts` asserts the trail holds the generation, attributed, and no
+  hash; recreating the trigger without the exclusion on the test stack turned it red (`code_hash` among the fields), and
+  it was restored.
+- **A refused revocation is reported at the region's head, and the dialogue closes.** `ConsequenceDialogue` has no slot
+  for a notice, and a refusal inside it would mean a second dialogue component. `PANEL_NOTICE_REGION[REVOKE]` is the
+  advisor region, and `NOTICE_REGION.REVOKE`, which nothing read once the move was made, was removed.
+- **`AccessNotice` moved from `components/board/regions/` to `components/shared/`** when the advisor region became its
+  second reader outside the board. Searched for the shape: every importer (the board, the invite, remind and clients
+  specs) moved with it, and no other copy of the placed notice exists.
+- **No copy control beside the code.** The only copy button is S-28's, feature-local in `credentials/`; moving it to
+  the inventory for one more reader is a §11.5 addition this task did not need, and the code is selectable text.
+  Recorded rather than built.
+- **The decline reason's bound is the api DTO's, 500**, restated as `DECLINE_REASON_MAX_LENGTH` in
+  `tools/advisor-access.ts` and counted at the field; the browser judges nothing the api does not.
+- **The region's words say the firm *sees* an outcome on its client list**, not that it is told: the notices are
+  121.1's, and a sentence promising one would be false until then.
+
+### Skills read against the diff
+
+- `vercel-react-best-practices`: the section reads the region and the grantable entities in one `Promise.all`
+  (`async-parallel`), behind a `Suspense` with its own skeleton so the people stand while it loads. The dialogue forms
+  are keyed by opening, so each starts from its own defaults rather than a reset effect; `useWatch` subscribes to the
+  one field the live summary reads. `useAdvisorAct`'s callback depends on the provider's memoised `report`, `closePanel` and `starting`, its region and the translator.
+- `one-kind-per-folder`: `advisor/` holds `section/ heading/ list/ states/ dialogs/ shared/`, mirroring the region's
+  return. `folder-shape.spec.ts` is green.
+- `one-idea-per-file`: each dialogue, form, list part and state is a file; the grant's fields are shared by review and
+  change in `grant-fields.tsx`.
+- Declined: a reducer for the code dialogue — one value with no transitions, a single `useState`.
+
+### Verified
+
+The close ran what the change reaches, one suite at a time with the dev servers stopped: `apps/api`, `apps/web`,
+`config/seed`, and `packages/contracts` and `packages/i18n` with every dependent's row, `apps/admin` included.
+
+| Gate | Result |
+| --- | --- |
+| `pnpm lint`; typecheck of api, web, admin, contracts, i18n | Green |
+| `@easyesg/contracts` test | No test script; its typecheck is the row |
+| `@easyesg/i18n` test | 11 files, 186 tests, green |
+| `@easyesg/api` test | 435 suites, 3,377 tests, green |
+| `openapi:check` | **Red on its first run**: the check diffs against the index, and the contract was not yet staged. Green once staged: 206 paths, 18 under `/auth`, the generated types diffed |
+| `migrations:check` | **Red on its first run**: the access code's table in neither audit list (above). Green after the fix, on both stacks, 76 invariants each; the dev stack's earlier copy reverted first |
+| `pnpm e2e` | **Red on its first run** for the same four cases, every other suite green. Green after the fix: 106 suites, 2,895 tests |
+| `pnpm e2e:worker` | 28 tests, green, before and after the fix |
+| `@easyesg/web` test | 290 files, 2,557 tests, green |
+| `@easyesg/admin` test | 68 files, 520 tests, green |
+| `routes:check` | Green |
+| `pnpm e2e:web --project identity --project expansion --project admin` | 456 passed. Its 27 *destination stream closed early* lines share one digest, the abandoned-stream signature `apps/web/CLAUDE.md` describes, and no other `⨯` line was printed |
+| `docs:check` | 48 claims, green — after the archive's counts, the two Client Component and form-binding counts, and task 121's Covered FR were brought up to date |
+
+The browser journey's first run never reached a browser: `next build` refused the new spec's `as const` result,
+whose `readonly []` is not `AccessActionResult`'s array. The web's typecheck reads specs too, so the earlier green
+typecheck did not cover that line as it then stood — why is not established (the program is `incremental`). Typed as
+`AccessActionResult`, the typecheck and the build pass and the journey passed.
+
+Skipped, as the close rules allow within a Stage: `gates:clean` and the three review agents (Stage 5 continues with
+task 121), `events:check` and `facade:check`, which nothing here reaches.
+
+## Task 121 — Advisor notices, and the recipients the existing ones were missing · 2026-12-04
+
+Asked for task 120, the owner chose 121 instead: 120 follows tasks 53, 54, 63 and 68, none of them closed, and sits in
+Stage 9. Task 121 was Stage 5's last row, so its close is the Stage's too (next entry).
+
+Both sides of an advisor relationship are now told of every change to it, and a client's report notices reach the
+firm's people who work on that client. The task met no open question — FR-203, UC-210, UC-211 and the task-182 rows
+182/130, 182/132, 182/135, 182/140, 182/141 and 182/154 fix the notices, their recipients, their lead times and their
+classification — so nothing was asked, and what the build chose is `architecture.md` §12.5.6's task-121 row (1) to (5).
+
+Amended with it: FR-203 *Delivered*, its configuration note and AC-2 … AC-5 and AC-7; FR-192, FR-194, FR-195, FR-196
+and FR-197 *Delivered* with their notices; FR-163's status and AC-7, FR-164's boundary and the notifications part's
+state; §17.5's `core/advisor` row; the root and the api's `CLAUDE.md`.
+
+### What landed
+
+- **121.1, the eight notices.**
+  - One category, `advisor.relationship`, joining `MANDATORY_NOTIFICATION_CATEGORIES` — classification fixed
+    `transactional`, email never switchable — and seeded `in_app` + `email`, `leadTimesDays: [14, 1]`. It is not an
+    address notice, so it travels in-app as well. The packages' vocabulary, A-17's label and the three catalogues carry
+    it; its wording is one ICU `select` on `notice` and one on `side`, authored in Romanian, English and Russian.
+  - Every act — `RequestAdvisorAccess` and the five acts over `actOnRelationship` — writes `advisor.relationship_changed`
+    through `RELATIONSHIP_ANNOUNCEMENTS` on its own transaction (`relationshipChangedEvent`). `NOTICE_OF_ACT` is a
+    `Record` over the act vocabulary, so an act added without a notice does not compile; `SIDES_OF_NOTICE` says who
+    hears each.
+  - On the worker, `RelationshipChangedHandler` → `NotifyRelationshipChange`: each side's name and active administrators
+    read bound to that side (`RELATIONSHIP_NOTICE_PARTIES` through `TENANT_WORK`), each notice raised in the organization
+    whose people it reaches, its subject `advisor-relationship/<id>/<notice>/<outbox key>`.
+  - The night: `ExpireRelationships` writes the expired announcement in the move's own transaction and an expiring one
+    per active grant at a lead time (`dueLeadTime`, UC-170's count), both through `writeOutboxEventOnce`.
+- **121.2, the recipients.** `editAudience` — the reading FR-164's, FR-165's and FR-166's notices share — adds the firm
+  members with edit access today to one of the notice's entities: `advisorEditAudience` reads every active member of
+  every firm related to the client with that firm's latest relationship and the member's staff scope, unbound, and
+  `advisorEditors` judges them with the entry judge. Migration `1795910400000` adds `membership_worker_advisor_select`
+  and `advisor_staff_scope_worker_directory_select`, both `TO esg_worker` and holding only while nothing is bound, and
+  grants the worker `SELECT` on `core.advisor_staff_scope`. The four ports that answer an audience now name entities —
+  `NoticePeriods.editors({ entityId })`, and `ReportUpdateAudience`, `ReportUpdateSubjects` and `ReportMigrations`
+  `.editors({ reportIds })`, resolved to entities by `entitiesOfReports`.
+
+### Decisions taken in the build, and why
+
+- **The request tier announces; it does not raise.** It is bound to the acting side and cannot read the other side's
+  administrators without a policy the task-119 row (1) declined. The worker reads each side bound to itself.
+- **The expiring notice is keyed by its last day as well as its lead time**, so a grant re-dated by a change past a lead
+  time already told is told again at the new date's lead time, and never twice at one.
+- **`editAudience` reads the client from the transaction's own binding** rather than taking it as an argument, so no
+  caller can ask for another organization's advisors; its clock is `new Date()`, the read being a judgement of *today*
+  like the entry check's, made at the moment the notice is raised.
+- **The task row cites UC-174, read as UC-171.** UC-174 records delivery outcomes and resolves no recipient; UC-171 is
+  the report-update notice 182/135 extends to an advisor. Recorded in the §12.5.6 row, the archived row left as written.
+- **Searched for the shape.** Every producer reaching *the members with edit access* goes through `editAudience`: the
+  day's check (51.2), the factor set's and the threshold's report-update notices (37.3, 67.8) and the migration run's
+  (67.7). The migration run's decline notice goes to administrators, which an advisor never is in the client, and the
+  manual reminder (50.3) names its recipient by an administrator's choice among members — FR-173's, outside 121.2.
+- **Every advisor e2e suite now owes `deleteRelationshipChangesOf`** in its `afterAll`: an api run has no worker, so each
+  act's announcement stays in the outbox, where `outbox.e2e-spec.ts` would name it a stray.
+
+### Tests added
+
+`domain/relationship-notice.spec.ts`, `domain/advisor-editors.spec.ts`, `notify-relationship-change.use-case.spec.ts`,
+`relationship-changed.handler.spec.ts`, a rewritten `expire-relationships.use-case.spec.ts`, and the acts' and the
+request's specs asserting what each announces; the catalogue, preference and email-render specs over the new category.
+`test/advisor-notices.e2e-spec.ts`, nine cases on the stack: the request and the grant announced under the client; each
+side told in its own organization; a redelivered job raised under the same subject; the night announcing a grant at its
+fourteen-day lead time once over two runs and telling both sides; the audience for a granted entity naming the client's
+administrator, the firm's administrator and its editor in scope and not its viewer or its editor out of scope; none of
+the firm's people for a withheld entity or after a revocation; and the two policies' three states.
+
+### The Stage's three reviews, run at this close, and why the Stage did not close
+
+Task 121 was Stage 5's last row, so the close ran `pnpm gates:clean` and the three review agents, all on `opus` (the
+frontmatter pin), over the Stage's diff, `5d922d2c` to the working tree. The first cold run stopped at `pnpm lint`: the
+notice parameters' `lastDay` was typed `{ calendarDate } | ''`, a literal union the vocabulary selector refuses. It is
+`typeof NO_LAST_DAY` now.
+
+**The specification review found a deliverable unmet**: 119.3's *with the reason shown* (FR-197 AC-2, AC-3; S-37) is
+built at the api alone. Task 117 answers 403 `advisor-access-refused` with its `standing` and clears the session, but
+the web reads that refusal only on an explicit switch, and S-37 says nothing. It is a screen's worth of work, not a
+fix in passing, so it is **task 267, appended to Stage 5**, and FR-197 is *Partial* again. **Stage 5 therefore does not
+close here**, and no Stage entry is written; this close commits task 121 alone. The reviews' findings below are
+settled, so the Stage's end, at 267's close, re-reads the diff with them behind it.
+
+Fixed, by review:
+
+- **Conventions.**
+  - The relationship states the three advisor repositories wrote as SQL literals now come from `RELATIONSHIP_STATE`,
+    through `stateIn` and `CLIENT_LISTED_STATES` beside `IS_ADVISOR_EDGE`. Seven sites; I searched the repositories for
+    `'pending'`, `'active'`, `'declined'` and `'expired'` and found no other.
+  - The organization's `type` is guarded by `@ValidateIf(value !== undefined)` rather than `@IsOptional()`, so `null`
+    is refused; `advisor-relationship.e2e-spec.ts` gained the case. The other two `@IsOptional()`s on that DTO predate
+    the Stage.
+  - `ROSTER_MESSAGES` moved to `features/advisor/shared/`, since S-41's section, its loading state and the client
+    counter read it, and the three literal sites import it.
+  - The api's tenancy-exceptions list now names the expiry directory, `advisorEditAudience`, `RequestClientWork` and
+    `RequestFirmWork`.
+- **Specification.**
+  - The request notice opens S-16's review dialogue (`?panel=review&relationship=<id>`), as S-26's destinations say.
+  - `editAudience` lets a direct membership win, as entry does (task-117 row (5)).
+  - Amended where stale: FR-195 behaviour 6, the advisor part's preamble and `actors.md`'s AD role and matrix legend
+    (the firm role carried, task-117 row (3)); FR-13 and FR-14 *Delivered*; FR-190's vocabulary and route notes; nine
+    stale *Unmet until 116.x* markers; FR-203's Boundaries, which now read UC-171; and AD-5's registered keys, which now
+    include `advisor.board` and `advisor.board.export`.
+  - The §12.5.6 task-121 row now records four things: where an advisor reads a client's notice, a direct membership
+    winning, the side that is gone, and the night's zone.
+- **Gate integrity.** `advisor-notices.e2e-spec.ts` gained four cases and lost a soft one:
+  - The expired relationship announced once over two nights, keyed, and told to both sides. Nothing tested it before.
+  - The report-update audience judged by its reports' entities. Before, `entitiesOfReports` returning nothing passed.
+  - The worker policy's narrowing: the exact counts, and a company's own staff unread.
+  - The unbound worker refused any move but to `expired`.
+  - `relationship-notice.wording.spec.ts` binds the catalogue's `notice` arms to the vocabulary in every
+    locale. With `granted` misspelled in `en.json` it went red, and it was restored.
+  - The handler spec has two more refusals, `advisor-entry`'s outsider case asserts the exact organization, and
+    `write-workbook.spec.ts` asserts the header row.
+
+Recorded, not fixed:
+
+- **A worker bound to a firm can move its relationship through the tenant update policy.** The integrity review
+  proposed asserting the opposite; the case failed and was dropped, since a bound `TENANT_WORK` unit acting as its
+  tenant is that shape's ordinary behaviour.
+- **Test gaps not closed here.**
+  - The entity-scope invariant does not read a policy's roles, so a scope policy created `TO esg_worker` would count.
+  - The audience suite has one client, so the staff scope's client and firm conditions are untested.
+  - The board workbook's leak check lists five parts rather than every entry.
+  - Two hex checks in `advisor-client-access` are vacuous beside the ones that carry the proof.
+- **Web actions put ids into paths unencoded** in `organization/access/actions/actions.ts`; they are UUIDs the api
+  issued.
+
+### Verified
+
+As a Stage's end requires, the close ran `pnpm gates:clean`, one suite at a time with the dev servers stopped. It was
+not a single cold pass. Three cold runs stopped on findings, which were fixed:
+- lint: the `| ''` union, above;
+- typecheck: the wording spec's possibly-undefined text;
+- boundaries: the wording spec, first written in `contracts/`, whose leaf rule refuses an import of `app/messages`.
+  It moved to `modules/core/advisor/domain/`.
+
+After the third, the chain was resumed from the gate that had stopped it, not restarted cold, so the gates before
+`boundaries` read the tree as it stood before the reviews' last fixes. CI's run on the push is the cold proof of the
+tree as committed.
+
+| Gate | Result |
+| --- | --- |
+| `pnpm lint`, `eslint:prove`, `typecheck`, `image:check` | Green on the third cold run |
+| `docs:check` | 48 claims, green |
+| `test:coverage` | Green, every floor met: api 440 suites, 3,436 tests; web 290 files, 2,557 tests; admin 68 files, 520 tests; i18n 11 files, 186 tests; xlsx-patch 12 files, 97 tests; the other packages green |
+| `boundaries`, `boundaries:prove`, `build` | **Red once**, on the leaf rule; green after the move. The moved spec run alone: 9 tests, green |
+| `openapi:check` | **Red once**: it diffs against the index, and the contract was not yet staged. Green once staged |
+| `events:check`, `facade:check`, `routes:check` | Green |
+| `migrations:check` | 76 invariants on each stack, green |
+| `pnpm e2e` | **Red once**: `notification-categories.e2e-spec.ts` held every mandatory category to email alone, and the advisor category is mandatory and in-app too. The new category now has its own assertion. Green after: 107 suites, 2,908 tests |
+| `pnpm e2e:worker` | 29 tests, green |
+| `pnpm e2e:web` (all three projects) | 455 passed, 1 failed: S-26's category filter did not list the new category, which travels in-app. The expectation now names it. `notifications.spec.ts` re-run alone against the same bundle: 10 passed. The 26 *destination stream closed early* lines share one digest, the abandoned-stream signature, and no other `⨯` line was printed |
+
+Both reds in the stack suites were the new category reaching a place it is meant to reach, which an older assertion
+had not foreseen. Neither was a product defect.
+
+## Task 267 — The reason an advisor session was refused, shown on S-37 · 2026-12-04
+
+Appended by Stage 5's specification review at task 121's close, which found FR-197 AC-2 and AC-3 built at the api
+alone: task 117 refuses a firm's request inside a client it may no longer enter, and clears the session's choice, but
+the web read that refusal only on an explicit switch, so a firm's person reloading inside a revoked client met a
+generic error and S-37 said nothing.
+
+### What landed
+
+- **The api names the client in the refusal.** `judgeAdvisorEntry`'s refused arm carries `clientName`, the latest
+  relationship's copy of the client's name, read with the rest of the relationship now that `AdvisorEntryPath` picks
+  `clientName`. `AdvisorAccessRefusedError` takes the refusal whole and sends it as the problem's `organizationName`
+  extension beside `standing`, absent where no relationship copies a name. The switch's 403 documents it, so the contract
+  moved by one description.
+- **`@easyesg/contracts`**: `ADVISOR_ACCESS_STANDING` with `isAdvisorAccessStanding`, and `AdvisorAccessRefused` in
+  `PROBLEM_TYPE`.
+- **The web's api client sends the reader to S-37**, a third redirect beside the ended session and the acceptance owed:
+  any request that carried the bearer and is refused `advisor-access-refused` goes to
+  `/choose-organization?refused=<standing>&client=<name>`. `lib/advisor-refusal.ts` reads the problem, writes the query
+  and reads it back; `server/session/advisor-refusal-redirect.ts` sends.
+- **The switch keeps its own refusal**: `switchingApi.put`, a fourth request context, hands that one refusal back and
+  still redirects an ended session or an acceptance owed. The switcher, S-37's choice and `resumeSession` use it.
+- **S-37** draws a three-part Callout above the list for each of the six standings, named or not, in three locales. With
+  a reason it renders where §4.3's branch would open S-05, and its subtitle drops *several*. `tools/choice-arrival.ts`
+  holds that rule.
+
+### Decisions taken in the build, and why
+
+The task met one question, put to the project owner before any code: S-37's spec names the client, and nothing could
+read the name after the refusal. The owner chose to have the api add the name and the address carry it, over naming no
+client and over keeping the refusal on the session row (§12.5.6's task-267 row (1)). The other three decisions sit in
+that row as (2) to (4):
+- the switch is exempt, which is a named client rather than a path check, so the exemption is visible at its callers;
+- with a reason S-37 renders over S-05, because FR-197 AC-3 says the reader lands there;
+- the standing is mirrored by hand, because a problem's extension has no schema to generate from.
+
+**Found by the spec rather than by reading:** the first cut of `switchingApi` lost the session-ended and acceptance
+redirects too, because both arms tested `context === Ambient`. The spec written for the switch's ended session failed,
+and both arms now read `answersEndings`, which admits the switch.
+
+Not done: `resumeSession`, restoring a client the firm no longer reaches after re-authentication, still ignores the
+switch's answer as it always has, so the reader meets what the session resolves to rather than S-37's reason: the
+refused switch leaves the new session naming no client, and the guard has nothing to refuse. It is task 92's behaviour,
+left as it was and not exercised here.
+
+### Reshaped at the Stage's close, by the owner's two answers
+
+Stage 5's specification review found the first cut short of FR-197 AC-3: `AuthGuard` released the session on the
+request that met the refusal, so the reason could be told once — and a browser's own request through the pass-through
+(the band's sixty-second unread-count poll, an autosave) spent it silently, the next page landing on S-37 or S-05 with no
+reason. The owner chose **the api stops releasing** over a cookie the pass-through would set, over each browser fetcher
+navigating itself and over a deferral (§12.5.6's task-267 row (5), amending 182/143, UC-203 step 3 and FR-197's AC-3):
+- `AuthGuard` writes nothing on a refusal. A route acting for an organization answers `advisor-access-refused` on every
+  request; a `@RequiresAccount` or `@AdmitsVisitor` route is admitted as acting for none, **never through
+  `selectActiveMembership`'s stale-preference fallback**, which would have landed a one-firm member in the firm while
+  the session still named the client. `SESSION_ORGANIZATION_RELEASE`, its adapter and its provider are deleted.
+- The web's frame had one read acting for an organization on every page, the support-access banners; they now read
+  only where a membership is active, or S-37 would have sent itself to S-37. The band's other organization-scoped parts
+  were already drawn only where one is.
+
+The same review found S-37's spec offering *ask the client again from S-41* with nothing built. The owner chose a control
+for a firm's administrator (row (6)). It is **a button, not a link**: S-41 acts for the firm, and a refused session acts for
+none until it chooses, so a link would be refused straight back to S-37. *Send a new request* runs S-37's own choice for
+the one firm the reader administers with S-41 as the way on (`askAgainFrom`, `ask-again.tsx`); anyone else, and an
+administrator of two firms the refusal cannot tell apart, keeps the sentence. The administrator's *what now* is its own
+copy, `nextAdministrator`, since the first cut told that administrator to ask their administrator.
+
+The reviews' other findings, fixed: row (1) said the latest relationship's name where the code takes the latest that
+holds one; FR-197's refusals and FR-199's refusal members did not mention `organizationName`; S-37's *Entry points*
+contradicted the amendment; *Delivered* is not one of §2.8's four status words, and was on eight rows across two parts
+(now *Built — delivered*); the Romanian *revoked* consequence dropped *and have been taken out of it*; two docblocks
+counted callers outside their file; `REFUSAL_PARAM` was exported with no reader outside its file; S-37's section decided
+the `?return=` rule inline beside its sibling in `tools/` (now `choiceReturn`, with a spec); and two Stage fixtures took
+adjacent same-typed strings (`read-board.use-case.spec.ts`, `clients-member.spec.tsx`).
+
+### Tests added
+
+- `lib/advisor-refusal.spec.ts`: recognised by type, read without casting, the query's round trip with an encoded name,
+  and an edited address read as no reason or no name, the name cut to 200 characters.
+- `api-client.spec.ts`: a read, a list, a write and §4.3's branch all sent to S-37 with standing and name; an unknown
+  standing sent with no reason; the switch handed its refusal; the switch still sent to sign in on an ended session.
+- `choice-arrival.spec.ts`: S-37 over S-05 only with a reason, never over the account's own answers.
+- api: the judge's name taken from the latest relationship that copies one and null where none does; the guard's and
+  the switch's refusals carrying `organizationName`, and none sent rather than an empty one.
+- `e2e/web/advisor-access.spec.ts`: the firm's administrator enters the client from S-40 before the change and the
+  revocation; after the revocation a `fetch` through the pass-through is refused 403 first, as the poll would be, and the
+  firm's reload still lands on S-37 with `refused=revoked`, the Callout naming the company and the firm the one
+  organization left; *Send a new request* chooses the firm and opens S-41.
+- At the Stage's close: `auth.guard.spec.ts` — a refused session refused on an organization's route, admitted acting for
+  none on an account route and a visitor route; `test/advisor-entry.e2e-spec.ts` — the refusal repeated after expiry and
+  after revocation with `organizationName`, the unread count refused too, `GET /memberships` marking nothing active, and
+  the switch to the firm ending it; `advisor-refusal.spec.ts` — all six wire literals read and round-tripped;
+  `choice-arrival.spec.ts` — `choiceReturn` and `askAgainFrom`; the switcher's and S-37's actions, each mocking
+  `switchingApi` alone, so a switch moved back onto `api` fails.
+
+### Verified
+
+| Run | Result |
+| --- | --- |
+| `pnpm --filter @easyesg/api test` (identity, advisor, infrastructure), before the cold run | 125 suites, 1,088 tests |
+| `pnpm --filter @easyesg/web test`, before the cold run | 294 files, 2,594 tests |
+| `pnpm --filter @easyesg/api test:e2e test/advisor-entry.e2e-spec.ts` | 14 of 14, no unhandled rejection |
+| `pnpm e2e:web advisor-access --project identity` | 1 of 1, 24.4 s, no browser console error |
+| `pnpm lint`, both typechecks, `pnpm docs:check` | green; 48 claims, after the `'use client'` count moved 300 → 301 |
+| `pnpm gates:clean`, the Stage's cold run over the final tree | every gate green — the table in *Stage 5 closes* below |
+
+### Skills read against the diff
+
+- `vercel-react-best-practices`: the section and the Callout are Server Components. The section adds the search params to
+  its existing `Promise.all` rather than awaiting them apart (`async-parallel`), and the Callout reads its own translator.
+  The support-access banners now await the membership before their read — a deliberate sequence, and no round trip,
+  since `readMemberships` is the per-request cache the global tier fills (`server-cache-react`). `ask-again.tsx` is the
+  one client component, `OrganizationChoices`' shape: one `useTransition`, one refusal notice.
+- `one-idea-per-file`: the arrival rule moved out of the section into `tools/` with a spec (`pure-extract-with-spec`).
+- `one-kind-per-folder`: `choice/components/` and `choice/tools/` stay files only.
+
+## Stage 5 closes · 2026-12-04
+
+**Stage 5 — Advisor domain — is empty, and closes with task 267.** Its rows were tasks 116 … 119 and 121, the advisor
+domain's two sides, and 267, which this Stage's own specification review appended at task 121's close. Task 120, the
+advisor plan, is billing's and sits in Stage 9.
+
+**The Stage diff** runs from `5d922d2c`, the commit that ended Stage 4 (task 263's), to the commit carrying this entry,
+task 267's (`git log --grep '^Task 267'`). The next Stage's diff starts there. It covers five commits before that one
+(`e9e3f8d2` … `8b902f0a`, tasks 116 … 121) and task 267 with this close, about 380 files.
+
+**The order was Stage 4's, with one restart**: the three reviews, then the owner's two answers and every fix, then one
+`pnpm gates:clean` over the final tree. A first cold run started beside the reviews was stopped once the answers changed
+`AuthGuard`, because its e2e suites would have run over a tree being edited; it had passed every gate up to
+`boundaries:prove` and proves nothing now.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+- **`spec-review` — five findings, and a recommendation not to close.**
+  1. FR-197 AC-3 unmet for the browser: the guard released the session on the first refused request, so a request
+     through the pass-through — the band's poll, an autosave — spent the reason silently.
+  2. S-37's *ask the client again from S-41* had nothing built, and the *what now* told a firm's administrator to ask
+     their administrator.
+  3. Row (1) said the latest relationship's name where the code takes the latest that holds one.
+  4. FR-197's refusals and FR-199's refusal members omitted `organizationName`.
+  5. *Delivered* is not one of §2.8's four status words, on eight rows.
+
+  Its notes: the Stage close was claimed in `task.md` and here before this entry existed (now true), and S-37's
+  *Entry points* contradicted the amendment.
+- **`gate-integrity-review` — three checks that would not fail on their subject.**
+  1. Nothing held the switcher and S-37's choice to `switchingApi`.
+  2. Only `revoked` was tested against the wire.
+  3. The api e2e did not assert `organizationName`.
+- **`convention-review` — four findings.** It read the whole of `apps/web/CLAUDE.md`, `packages/ui/CLAUDE.md`, both
+  folder and file skills, and `apps/api/CLAUDE.md`'s current state, commands, pipeline and contract sections, searching
+  the rest; `apps/admin/CLAUDE.md` it did not open, the Stage touching the console at one label file and one key.
+  1. Two new docblocks counted callers outside their file.
+  2. `REFUSAL_PARAM` was exported with no reader outside its file.
+  3. S-37's section decided the `?return=` rule inline, its sibling decision in `tools/`.
+  4. Two Stage fixtures took adjacent same-typed strings (tasks 118, 119).
+
+  Outside its rules it noted the browser gap (spec finding 1's), `observingApi`'s readers sent to S-37, a seventh copy of
+  *the first value of a search param*, the organization name's 200-character bound restated without a shared constant
+  and cut by UTF-16 unit, `switchingApi.put` accepting any path, and the Romanian *revoked* consequence missing a clause.
+
+### What was done with them
+
+**The owner's two answers** (AskUserQuestion, one batch):
+- **Spec finding 1: the api stops releasing** — chosen over the recommended cookie the pass-through would set, over each
+  browser fetcher navigating, and over a deferral. §12.5.6's task-267 row (5), amending 182/143, the task-117 row,
+  UC-203 step 3 and FR-197; the build is task 267's entry above.
+- **Spec finding 2: a control for a firm's administrator**, the recommended option. Row (6): a button choosing the firm
+  and opening S-41, since a link would be refused back.
+
+**Fixed**: spec findings 3 … 5 and both notes; gate findings 1 … 3, each made to fail on its subject (the two action
+specs mock `switchingApi` alone, the six literals are read and round-tripped, and the e2e asserts the name); convention
+findings 1 … 4; and, outside its rules, the Romanian clause. `observingApi`'s readers needed nothing: under row (5) the
+three of them read only routes acting for no organization, which a refused session reaches.
+
+**Declined, each with its reason**
+- **The seventh copy of a search param's first value**, the **200-character bound's shared constant** and
+  **`switchingApi.put`'s path** — peripheral, recorded rather than fixed in passing (root `CLAUDE.md`, *Where effort
+  goes*). The UTF-16 cut can split a surrogate pair only in a name past 200 characters, which FR-13 refuses at founding.
+
+### Verified
+
+**`pnpm gates:clean` over the final tree: green on its first full run** (log ends `exit=0`).
+
+| Gate | Result |
+| --- | --- |
+| `lint`, `eslint:prove`, `typecheck`, `image:check`, `docs:check` (48 claims) | green |
+| `test:coverage` | api 440 suites, 3,440 tests · web 294 files, 2,594 tests · admin 68 files, 520 tests · packages 109 files, 1,131 tests; NFR-88's floors held |
+| `boundaries`, `boundaries:prove`, `build`, `openapi:check`, `events:check`, `facade:check`, `routes:check` | green |
+| `migrations:check` | green, both stacks |
+| `pnpm e2e` | 107 suites, 2,908 tests |
+| `pnpm e2e:worker` | 29 tests, the worker's boot proof among them |
+| `pnpm e2e:web` | 456 of 456 in 15.8 min — identity, expansion and admin projects |
+
+The log carries no unhandled rejection, no Nest dependency warning and no page error. Its one `ERROR` line is
+`schedule-ticker.service.spec.ts`'s own injected *connection lost*, which that spec asserts.
+
+**Nothing from a close survived to this Stage's end** to record against the per-close rule: every finding above was a
+review's, none a gate's.
+
+## Task 245 — The monitoring organization and its relationship lifecycle · 2026-12-07
+
+Stage 6's first task: FR-213 … FR-217 over the typed relationship task 116 built. The batch of questions asked before
+starting closed four open questions and five unknowns the sources were silent on, all set by the project owner the same
+day and written into `architecture.md` §12.5.6's task-245 row before code: OQ-15 (a client is named by its easyESG name
+and an administrator's address, both matching — the owner's choice over the IDNO the monitoring row named), OQ-16 (a
+monitor holds no reporting entity, as a firm does not), OQ-17 (an officer works their assigned clients), OQ-28 (the three
+screens composed as the advisor's were), and the binding, the carried-over limits, the invitation cap and a non-uniform
+answer, rows (2) … (5).
+
+### What landed
+
+- **245.1 — the monitoring type and its relationship.** `monitor` registered in `organization_relationship_type` and
+  `ORGANIZATION_TYPE`, founded with no entity (`holdsReports`, task 116's refusals). `core/monitor` — the eleventh core
+  module — over `core.org_relationship` with `organization_type` `monitor`: `POST /monitor/clients` matches every active
+  organization whose folded name (`organizationNameKey`, over `@easyesg/i18n`'s `searchFolded`) equals the typed one and
+  whose active administrators include the address, else records **one waiting row** — client null, `invited_email` and
+  `invited_name_key` — and writes `monitor.client_invited`, which the worker's `ClientInvitationHandler` mails as
+  `monitoring.client_invitation`, email only, in the request's language. It answers `requested` or `invited` (row (5)),
+  refuses an open request 409, a repeat in `monitor_request_throttle`'s window 429 and a twenty-first invitation in
+  Chișinău's day (`monitor_invitation_cap`) 429, all under one per-monitor advisory lock. **The binding is a policy**
+  (row (10)): `org_relationship_waiting_select` and `…_bind`, `TO esg_app`, let an organization bound at its founding or
+  at a rename claim a waiting row addressed to one of its active administrators, writing itself as the client — called by
+  the founding store (`bindsWaitingRequests`) and `UpdateOrganizationProfile`. `POST /monitor/clients/{id}/end` ends an
+  open relationship or withdraws a waiting request. Migration `1795996800000`, its `down` deleting waiting requests through
+  an exported data step with its case in `migration-data-steps.e2e-spec.ts` (task 164's rule).
+- **245.2 — officers and their clients.** `core.monitor_officer_limit`, a row per limited officer holding a `uuid[]`,
+  audited per field: no row is every client (FR-214's default), `{}` none — the opposite of `advisor_staff_scope`, which is
+  why the absence must be the default and a limit of none must still be a row. `GET /monitor/clients` is every member's,
+  cut for an officer by `domain/officer-view.ts`; `GET /monitor/officers` and `PUT /monitor/officers/{accountId}/clients`
+  (`null` lifts) are the Administrator's, refusing a limit on the Administrator 409, a client not open 400 and a stranger
+  404. Every non-administrator member is an officer (row (7)).
+- **245.3 — the browser.** S-04's third type exits to S-44; `MONITOR_SECTIONS` (*Clients · Organization · Users*) beside
+  `FIRM_SECTIONS`, chosen by `SECTIONS_BY_TYPE` over the membership's type; Home leads to the roster (`FirmLanding` became
+  `ClientsLanding`, serving both). S-44 (`features/monitor/roster/`) on S-40's Index skeleton, a waiting request reading
+  *not registered · invited at …*, the ⋯ and *add a client* for the Administrator alone, an officer's lede and empty state
+  of their own. S-45 (`features/monitor/add/`) a Focus form of two fields whose success words are the answer's. S-16's
+  *Clients* column and dialogue for a monitor's officers: `monitorRegion` beside `firmRegion`, `followsEveryClient`, and
+  `OfficerClientsForm` — its own form rather than a flag on `ClientsForm`, *all clients* changing its anatomy (UX-89).
+
+### Decisions taken in the build, and why
+
+- **The roster's view moved to `lib/relationship-roster.ts`**, generic over an entry's name and state, when S-44 became
+  its second reader — S-40's facet, query and paging were otherwise a copy. Searched for the shape: no third roster reads
+  it; the advisor's `tools/roster.ts` keeps only what is S-40's (`rosterRowActions`, `ROSTER_ENDING`).
+- **S-44's ending wording does not say the client is told**: FR-217 AC-4's notice is 251.1's, so the dialogue promises
+  nothing it does not do. FR-215 AC-3 likewise waits for 251.1; both are named as remaining in their status.
+- **S-45 has its own `loading.tsx`**, the record-under-index rule, so S-44's heading is never drawn over it.
+
+### Documents corrected in the close
+
+- `architecture.md` row (12) named `GET /monitor/roster`; the route shipped as `GET /monitor/clients`, with the add as its
+  `POST` — the row now names all four routes.
+- `functional_requirements.md`'s FR-215 index row still said *by its IDNO* after OQ-15 amended the part; it now matches.
+- `design_spec.md` S-16 gains the officers' amendment; S-04, S-44 and S-45 were amended when the questions closed.
+- FR-213 and FR-216 are Built; FR-214, FR-215 and FR-217 Partial, naming 248.1, 250.1, 250.2 and 251.1 — so those rows'
+  *Covered FR* gained FR-214, FR-215 and FR-217, which `docs:check`'s inverse required.
+
+### Found by the browser journey
+
+`e2e/web/monitor-clients.spec.ts`'s first run stopped at the withdrawal: a consequence dialogue is an `alertdialog`, not a
+`dialog`. A locator's error, not the product's; `autosave.spec.ts` already names it so.
+
+**Recorded, not fixed:** S-44's first-use state draws *Add a client* twice — the toolbar's and the empty state's — exactly
+as S-40 draws its own. The journey navigates by address rather than reaching for `.first()`; whether the empty state's
+action should yield to the toolbar's is a question for both rosters at once.
+
+### Tests added
+
+- api: `organization-name-key.spec.ts`; the use-case specs for requesting, ending, reading the roster and setting a
+  limit; `officer-view.spec.ts`; `monitor-relationship.e2e-spec.ts` — 22 cases over FR-213 … FR-217, the binding at a
+  founding and at a rename, the throttle, the cap and an officer's view; the route matrix, route permissions, the schema
+  invariants (`core.monitor_officer_limit` audited) and the worker boot naming the new event.
+- web: `relationship-roster.spec.ts` (moved), `monitor-roster.spec.ts`, `firm-staff.spec.ts`'s monitor block,
+  `clients-member.spec.tsx`'s four officer cases, the workspace sections' monitor order and locks.
+- browser: `monitor-clients.spec.ts` — S-04 → S-44 → S-45's two answers → the withdrawal → S-16's limit → the officer's
+  roster in a second context.
+
+### Verified
+
+The close ran what the change reaches (api, web, admin through `packages/contracts` and `packages/i18n`), one suite at a
+time with the dev servers stopped: `pnpm lint`; `typecheck` in api, web, admin, contracts and i18n; the i18n suite (186);
+the api unit suite (3,497 in 446 suites); `openapi:check`; `migrations:check`; `pnpm e2e` (2,966 in 108 suites);
+`pnpm e2e:worker` (30); the web suite (2,620 in 296 files); the admin suite (520 in 68); `routes:check`;
+`pnpm e2e:web --project identity --project expansion --project admin` (457 passed, 15.5 min); `boundaries`;
+`docs:check`. `packages/contracts` has no test script; its typecheck and `openapi:check` stand for it.
+
+**Two reds, neither the product's.** `openapi:check` diffs against the index, so the regenerated contract read as a
+change until it was staged; staged, the re-run regenerated it byte for byte. `docs:check` found `task.md`'s own count of
+the archive one behind once the row moved, and it was moved.
+
+**Read, not only asserted.** The api e2e log carries the three *Message catalogue used before initialiseCatalogue()*
+lines recorded at earlier closes and nothing new. The browser run logs 29 *destination stream closed early* lines,
+every one under one digest, which is the abandoned-stream shape `apps/web/CLAUDE.md` describes, not a render that threw.
+
+Skipped, as a task close may: `eslint:prove`, `boundaries:prove`, `image:check`, `facade:check`, `events:check` and
+`build` beyond what `e2e:web` built — CI runs them on the push, and Stage 6's end runs `gates:clean` with the reviews.
+
+### Skills read against the diff
+
+`vercel-react-best-practices`: the sections read in parallel (S-44's roster and the membership, S-16's monitor read of
+clients and limits by `Promise.all`), no client island fetches around the pass-through, and the two forms subscribe
+per field with `useWatch`. `vercel-composition-patterns`: the officer's choice is a second form rather than a boolean on
+`ClientsForm`. `one-idea-per-file` and `one-kind-per-folder`: `features/monitor/` splits per screen into `roster/` and
+`add/`, each `actions/ · components/ · tools/` as it needs, with `shared/` holding the one namespace both read;
+`folder-shape.spec.ts` passed. Not applied: `rerender-` memoization in the two forms, whose handlers reach DOM elements
+and a dialogue that observes no identity.
+
+## Task 268 — Two workers in the e2e suites, and the files that run alone · 2026-12-07
+
+**Why it exists.** The owner asked why the suites were slow on a machine with more memory. Measured: memory was never
+the limit. Both suites run at one worker by configuration — the api's `--maxWorkers=1` (the task-47 row (p)), the
+browser's `workers: 1` — on a 2017 four-core laptop whose Compose VM had four CPUs. Six CPUs and 10 GB for the VM took
+the api suite from 625 s to 536 s and the browser suite from 15.5 to 14.6 minutes. Two workers took them to 325 s and
+9.6 minutes, and failed six api tests in three files and one browser test — `pdf-export` counting another file's
+renderer processes, `validation`'s publication and `report-migration-guard` deadlocking against another file's DDL, and
+`marketing-home` asking for `/ru` while `locale-offer` had Russian withdrawn. The owner chose isolation over either.
+
+**What was built** (`architecture.md` §12.5.6's task-268 row). Each suite runs in two passes behind its unchanged
+command: every file that touches nothing global two at a time, then the files that do one at a time.
+`apps/api/test/run-e2e.mjs` with `suites-run-alone.mjs` (52 of 108 suites, each with its reason); `tools/e2e-web.mjs` with
+`e2e/runs-alone.ts` (the console's 17 specs whole, and 13 web specs), the pass read by `playwright.config.ts` from
+`E2E_PASS`. Each runner refuses to start when a file that issues DDL or publishes configuration — or, in the api,
+deletes with no `WHERE` or reads `pg_stat_activity` — is not named, or a name has no file. A file filter runs once at one worker, as before.
+
+**The gain is a tenth, not two fifths, and the owner kept it at that.** Final runs: api 96 s together and 368 s alone
+(464 s against 536 s), browser 5.6 and 7.0 minutes (against 14.6). The files that must run alone are the heaviest —
+`pdf-export` 97 s, `golden-reports` 45 s, `maximum-population` 43 s, `xlsx-export` 31 s, `wizard` 20 s, read from
+jest's own timing cache — so the alone pass is three quarters of the api suite's time. I put the number to the owner
+before proving it, with the options to drop it or to dig for more; they kept it. A cleanup through a role that
+bypasses row security would remove the DDL mechanism, but the heaviest files stay alone for their other reasons
+(the renderer's process count, the population budget, the publications), so it would buy a few percent for a role the
+suites do not hold. Recorded as declined in the row.
+
+**Three more causes, found by the runs rather than by reading.**
+- **A delete with no `WHERE`.** Round 1 failed two throttle tests in the together pass: `cookie-choice`,
+  `legal-acceptance` and `route-matrix` empty `identity.auth_attempt` whole, so another file's sixth attempt found a
+  fresh window. They run alone, with `field-change-audit`, whose refused erase of the change trail would empty it were
+  the guarantee broken. `run-e2e.mjs` now finds `DELETE FROM x` or `TRUNCATE x` closed at its table on a line that is
+  not a comment — the comment exclusion because three docblocks quote the unscoped form as a warning.
+- **A delete scoped by event type alone.** Round 2 failed three invitation tests: `invitations` and
+  `invitation-acceptance` each deleted every `identity.invitation.issued` row in the outbox, so side by side each
+  took the other's mails. Fixed at the sites rather than listed: each now deletes only its own addresses'
+  (`@invitations.test` and `@invites.test`; `@accept.test`). Searched for the shape: every other outbox delete in both
+  suites is scoped by organization, address or key.
+- **Every session the database holds.** Round 4 failed `tenant-context`, which counts every api connection idle in a
+  transaction and counted the other worker's. It runs alone, and `run-e2e.mjs` now finds `pg_stat_activity`; `periods`
+  reads `pg_locks` only for its own transaction and stays together.
+
+**The browser's calculator cleanup lifts `FORCE` only where it must.** 48 of the 57 web specs clean up through
+`cleanupOrganizations`, which lifted `FORCE` on the three calculator tables for every organization — DDL in every
+spec, which would have put the whole web project in the alone pass. It now asks first whether the organization has a
+run (the tenant read policy shows the bound owner its own) and lifts only then, and refuses the lift in the together
+pass, naming `runs-alone.ts`; no spec in the together pass reached it in three rounds.
+
+**One browser failure stays unexplained.** Round 3 failed `wizard`'s C1 narrative save (*Salvarea nu a reușit*) in the
+together pass, with no api error logged beside it; the test passed in the five other runs, one-worker runs among them.
+Its trace was lost, which was a defect of the split itself: each pass is its own `playwright test`, which empties its
+output folder on start, so the alone pass deleted the together pass's results — and CI's uploaded traces with them.
+Each pass now writes to `test-results/<pass>` and `playwright-report/<pass>`, so a repeat keeps its trace. Recorded
+rather than chased: one failure in six runs is not yet a cause, as `taxonomy-console`'s single one-worker failure
+earlier the same day was not.
+
+**Verified.** Rounds of `pnpm e2e` then `pnpm e2e:web`, one at a time with the dev servers stopped, each fix landing
+before the next: api-1 red (the throttle wipe, 522 s), api-2 red (the invitation events, 517 s), api-3 green (497 s),
+api-4 red (`tenant-context`, 502 s), api-5 green on the final list (110 s and 372 s, 2,966 tests, its log carrying only the three *Message catalogue used
+before initialiseCatalogue()* lines earlier closes recorded); web-1, web-2 and web-4 green (840, 816 and 821 s, 457 each), web-3
+red (C1, above). Each guard was proven to bite: the api runner with `pdf-export` unlisted, with a stale name, with `registration`
+unlisted (DDL through `support/notification-store.ts` alone) and with `cookie-choice` unlisted (an unscoped delete
+alone) and `tenant-context` unlisted (`pg_stat_activity` alone); the browser list with `social` unlisted. The together and alone listings add up to the suite: 306 and 151 of
+457 tests, 44 and 30 of 74 files. `pnpm lint` on the changed files, `docs:check`. Skipped: the unit suites, which
+nothing here reaches, and `e2e:worker`, whose script is untouched.
+
+**The `.ts` import from an `.mjs` script.** `tools/e2e-web.mjs` imports `e2e/runs-alone.ts` so the pass's words are
+declared once; Node 26 strips the types. Two `.mjs` files under `apps/api/test/` joined the eslint block that already
+exempted `support/*.mjs` from type-aware rules.
+
+## Task 246 — Monitoring access in the client's own screens · 2026-12-07
+
+FR-218 … FR-220: the client's half of a monitoring relationship. The batch of four questions asked before starting was
+answered the same day, each with the recommended option, and written into `architecture.md` §12.5.6's task-246 row
+before code: the privacy notice's hold is the release checklist's (row (1)), the record of openings is built now as an
+audit table (row (2)), S-16's region is the advisor's with no change act (row (3)), and S-37's landing for an ended
+officer session moves to 248.2 (row (4)). Rows (5) and (6) — the night's expiry and the empty entity scope — were set in
+the task itself.
+
+### What landed
+
+- **246.1 — grant, decline, revoke, expire and the opening record.** `GET /monitoring-access` and
+  `POST /monitoring-access/{id}/{grant,decline,revoke}`, the client's Organization Administrator's alone, over
+  `core.org_relationship` with `organization_type` `monitor`: a grant is read-only with an optional last day (a calendar
+  date in the organization's zone, before today refused 400) and writes `entity_scope` empty; a decline keeps its reason;
+  a request no longer pending, or access no longer active, is 409; the monitor's side of a relationship is 403 and a
+  stranger's 404. The monitor's name, who asked and the officers able to open the report today — its active
+  administrators and each officer whose limit names the client or who has none — are read inside the monitor's own
+  scoped query through `FIRM_WORK`, only for a relationship the client's own bound read listed (the task-119 row (1)'s
+  shape). The night's `ExpireRelationships` now expires a monitor's relationship past its last day too and tells
+  nobody, through `isToldOfExpiry` beside `dueLeadTime` — FR-228's notices are 251.1's. **`audit.monitor_report_opening`**
+  (migration `1796083200000`): append-only by `audit.enforce_append_only`, yearly partitions through 2028 and a default,
+  the support access log's shape; the client reads it by `GET /monitoring-access/openings`, newest first, a page at a
+  time. Nothing inserts — no grant, no policy — until task 248's entry.
+- **246.2 — S-16's region and the privacy notice.** *Monitoring access* below *Advisor access*
+  (`organization/access/components/monitor/`, one folder per child of the region's `return`): each monitor pending,
+  active or declined; an active one naming *none named yet* for its report, its last day and its openers; a review
+  dialogue that grants or declines, a consequence dialogue that revokes, both addressable
+  (`?panel=monitor-review|monitor-revoke&relationship=…`); then the record of openings, paged by `?openings=`. Entries
+  and openings are read in parallel and fail apart. **The privacy notice's version 1.2, provisional**, effective
+  7 Dec 2026, saying in RO, EN and RU that an organization the client approves may read the named report as it is filled
+  in, unfinished answers included, read-only, that each opening is recorded, on what basis and for how long; and
+  `docs/runbooks/release-checklist.md`'s two items binding the pilot's release — counsel approves 1.2 and flips
+  `provisional`, and accepts or sets how long openings are kept.
+
+### Decisions taken in the build, and why
+
+- **The advisor's act hook became the relationship's.** `use-advisor-act.ts` moved to
+  `components/shared/use-relationship-act.ts` (`git mv`) once the monitor's three dialogues needed the same success and
+  refusal handling, taking where success reports and where a refusal shows as arguments; `entryFor` became generic over
+  any entry with an id and a state, and `advisorToneOf` became `relationshipToneOf`. Searched for the shape: the support
+  access region has its own act with a different notice placement and was left alone.
+- **The context's `advisorRelationship` became `relationship`**, read by both regions' dialogues, and gained
+  `openMonitor` beside `openAdvisor`; `readAdvisorRelationship` in `access-panel.ts` became `readRelationship`. One
+  relationship id in the address, as there is one panel.
+- **The review form's two answers carry no shared boolean**: which was pressed is a local closed vocabulary
+  (`REVIEW_ANSWER`), so only the pressed button shows the wait.
+- **The unavailable state takes its title and body as props**, not a `part` prop over two string literals, which the
+  union-of-literals selector forbids and which would have been a vocabulary with one reader.
+
+### Recorded, not fixed
+
+- **The privacy notice never named advisory firms among its recipients.** Writing 1.2's recipients bullet showed that
+  tasks 116 … 121 gave a firm a client's data with no line in the notice saying so. Not widened here — counsel's review
+  of 1.2 is the natural place, and the release checklist's item now names it as a question for them.
+- **FR-218's refusals named *a change*** that row (3) chose not to build; the requirement's refusals now say no change
+  act exists and name the wire forms.
+
+### Documents corrected in the close
+
+- FR-218, FR-219 and FR-220 Partial, naming 247.2, 248.1, 248.2, 249.2 and 251.1 — so those rows' *Covered FR* gained
+  FR-218, FR-219 and FR-220 where `docs:check`'s inverse required. A first draft of FR-219's status wrote *beh. 5*, whose
+  bare number the inverse reads as task 5; the statuses cite ACs alone.
+- `design_spec.md`: S-16's *Monitoring access* region specified; OQ-28 closed for it; OQ-29 records 1.2 drafted and the
+  checklist's hold. `architecture.md` §17.5's `core/monitor` row names the client's half.
+
+### Found by the gates
+
+- **Two api e2e expectations were wrong, not the product.** `POST /monitor/clients` answers 201, not 202. And the
+  owner's `DELETE` on the opening table removed nothing rather than being refused: under forced row security the owner
+  matches no row, so the append-only trigger never fires. The test lifts `FORCE` inside a rolled-back transaction, and
+  the api's `CLAUDE.md` says so.
+- **The browser journey first called the notice cleanup** and tripped `runs-alone.ts`'s guard, which is what the guard
+  is for; monitoring raises no notices before 251.1, so the cleanup went. A monitor may not ask again within the
+  throttle's day, so a declined monitor and a granted one are two organizations rather than one asking twice.
+- `sonarjs/no-duplicate-string` on the monitor fakes' instant and one unnecessary cast in a spec.
+
+### Tests added
+
+- api: `act-on-monitoring.spec.ts`, `list-monitoring-access.use-case.spec.ts`, `expire-relationships`' monitor case;
+  `monitoring-access.e2e-spec.ts` — 17 cases over grant, decline, revoke, expiry, the openings' read and append-only, an
+  officer's and a stranger's refusals; the route permissions, the schema invariants (the opening table forced and
+  append-only) and `suites-run-alone.mjs` naming the new file.
+- web: `monitoring-access.spec.ts`, `monitor-dialogs.spec.tsx`, the monitor cases in `access-panel.spec.ts` and
+  `access.spec.ts`, and the catalogues' parity.
+- browser: `e2e/web/monitoring-access.spec.ts` — two monitors founded from S-04 and asking from S-45, the company's S-16
+  declining one with a reason, granting the other to a last day, its openers read from inside the monitor, and the
+  revocation leaving the decline.
+
+### Verified
+
+The close ran what the change reaches (api, web, and admin through `packages/contracts` and `packages/i18n`), one suite
+at a time with the dev servers stopped: `pnpm lint`; `typecheck` in api, web, admin, contracts and i18n; `boundaries`;
+`openapi:check`; `events:check`; the i18n suite (186); the api unit suite (3,517 in 448 suites); the web suite (2,636 in
+298 files); the admin suite (520 in 68); `routes:check`; `migrations:check` (76 invariants, test stack and dev stack);
+`pnpm e2e` (985 in 56 suites together, 2,033 in 53 alone); `pnpm e2e:worker` (30);
+`pnpm e2e:web --project identity --project expansion --project admin` (307 in 5.7 min, then the console's 151 in
+7.3 min); `docs:check`. `packages/contracts`' test script ran and has no suite; its typecheck and `openapi:check` stand
+for it.
+
+**Two reds, neither the product's.** `openapi:check` diffs against the index, so the regenerated contract read as a
+change until it was staged, as at task 245's close. `docs:check` found the four rows' *Covered FR* and the archive's
+counts behind once the statuses and the row moved, and they were moved.
+
+**Read, not only asserted.** The api unit log's one *Scheduling failed* line is `schedule-ticker.service.spec.ts`'s own
+failing statement. The api e2e log carries the three *Message catalogue used before initialiseCatalogue()* lines recorded
+at earlier closes and nothing new. The browser run logs 32 *destination stream closed early* lines, every one under one
+digest (`3090537951` in this checkout), the abandoned-stream shape `apps/web/CLAUDE.md` describes.
+
+Skipped, as a task close may: `eslint:prove`, `boundaries:prove`, `image:check`, `facade:check` and `build` beyond what
+`e2e:web` built — CI runs them on the push, and Stage 6's end runs `gates:clean` with the reviews.
+
+### Skills read against the diff
+
+`vercel-react-best-practices`: the region's two reads start together (`async-parallel`) and fail apart; nothing in the
+browser fetches around the pass-through; the pager's labels are memoized for `Pagination`, `reactCompiler` being off; the
+review form subscribes to the reason alone with `useWatch`. Considered and left: `server-serialization` — the dialogues
+receive whole entries, openers included, as the advisor's do; the region holds the few organizations that asked.
+`vercel-composition-patterns`: no boolean prop added; the monitor's dialogues are their own components rather than flags
+on the advisor's. `one-idea-per-file` and `one-kind-per-folder`: `components/monitor/` holds one folder per child of the
+section's `return` plus `shared/`, the moved hook went to the `shared/` both regions read, and `folder-shape.spec.ts`
+passed.
+
+
+## Task 247 — Report requests · 2026-12-07
+
+FR-221 and FR-222: the monitor asks a client for a report, and the client names the report that answers. The batch of
+four questions asked before starting was answered the same day — an unanswered request reads *awaiting answer*, a fifth
+state of FR-223's board (the owner's choice over *not started*, which was recommended); the named report must match the
+request's year at its scope or wider, and a change it no longer meets un-names it; the due date is a day in Chișinău; and
+the screens are S-46's Index, S-16's naming and S-07's notice. All four were written into `architecture.md` §12.5.6's
+task-247 row (1) … (4) before code, closing `functional_requirements.md` OQ-12 and `design_spec.md` OQ-28 for those
+screens; rows (a) … (f) were set in the task.
+
+### What landed
+
+- **247.1 — request, change, withdraw and name.** `core.monitor_report_request` (migration `1796169600000`), owned by
+  the monitor and read by the client, one open request per relationship and year by a partial unique index (row (b)).
+  The monitor's `GET`/`POST /monitor/requests` and `POST /monitor/requests/{id}/{change,withdraw}` — every member's, an
+  officer cut to their assigned clients by the use case (row (d)); an ask over several clients is one transaction,
+  refused whole 409 where any already has a request that year; a due date before Chișinău's today is 400. The client's
+  `PUT`/`DELETE /monitoring-access/requests/{id}/named-report`, the Organization Administrator's, and the open requests
+  on `GET /monitoring-access`'s active entries, each with the reports that answer it. `GET /reports/{id}/monitoring`,
+  every member's, names the organizations whose active access and open request name the report — an empty list for a
+  report none names. **The match is the database's** (row (2), P-4): the client's update policy admits a named report
+  only of the request's year at its scope or wider; a `BEFORE UPDATE` trigger comparing row images keeps each side to
+  its columns (row (a)); triggers on `core.report` and `core.reporting_period` un-name a report whose scope narrows, that
+  is deleted, or whose period's year moves. A change the named report no longer meets clears it in the same statement,
+  and a withdrawal always does. The contract gained five paths, 220 in all, and eight aliases.
+- **247.2 — S-46, S-16's naming and S-07's notice.** S-46 (`features/monitor/requests/`), the monitor's *Requests*
+  section after *Clients*: S-44's Index skeleton over every open request — client, year, scope, due date and whether a
+  report was named, never which (row (e)) — filtered by its answer and searched by client; *Ask for a report* over the
+  granted clients, each row's change and withdrawal, all three dialogues addressed (`?panel=ask|change|withdraw&request=…`).
+  A request no longer listed is said to be gone rather than offered a form. S-16's *Monitoring access* region lists each
+  active monitor's open requests, *awaiting your answer* or the report named, with *name*, *rename* and *no longer share*
+  (`?panel=monitor-name|monitor-unname&request=…`), the choices the api's. S-07 names, above the step, each organization
+  following the report, on its own boundary with no fallback.
+
+### Decisions taken in the build, and why
+
+- **The ask offers no default year.** A default would be derived from the clock inside a Client Component, which
+  `apps/web/CLAUDE.md` forbids; the year is typed and judged as four digits before anything is sent, the api's bounds
+  (1900 … 2200, also the migration's `CHECK`) judging the rest.
+- **The requests routes admit all three roles and the use case judges reach**, because an officer is a viewer or an
+  editor of the monitor and row (d) gives them the acts within their clients; the route matrix names all four routes
+  every member's.
+- **The watchers read answers an empty list, not 404**, for a report the organization holds no request against, so
+  S-07's notice is absent rather than an error, and a failed read draws nothing — the notice informs, the step does not
+  depend on it.
+- **S-46 cuts its page in the browser**, from the one list the dialogues need whole, so the rows cross the RSC boundary
+  once (`server-dedup-props`, found in the convention pass); a filter never makes a request *gone*.
+- **The ask and the change are one form type** (`RequestFormFields`) and share `RequestTermsFields`, the change's
+  `chosen` empty; a dialogue's frame and its act are S-16's shape for this screen's address (`RequestDialogFrame`,
+  `useRequestAct`), not inventory additions.
+
+### Recorded, not fixed
+
+- Nothing is told: the notices of an ask, a change, a withdrawal and a naming are FR-228's, task 251.1's (row (f)), and
+  FR-221's AC-2 says *unmet until 251.1*. The figures a withdrawal or an un-naming removes are task 249's.
+
+### Documents corrected in the close
+
+- FR-220, FR-221 and FR-222 Partial, naming 248.1, 249.1, 249.2 and 251.1 — so tasks 248, 249 and 251 gained FR-222,
+  FR-221 and FR-222, and FR-221 respectively in *Covered FR*. A first draft cited behaviours by number, which the inverse
+  reads as task numbers; the statuses cite ACs alone, as task 246's entry already warned.
+- The current state in the root, api and web `CLAUDE.md`s; the contract's 220 paths, the web's 55 page routes, 328
+  client modules and 70 form-binding import sites.
+
+### Found by the gates
+
+- **`openapi:check` diffs against the index**, so a regenerated contract left unstaged reads as drift. Staged, it
+  passed unchanged.
+- The owner's `SELECT` in the api e2e saw nothing under forced row security; the suite reads through `asOrganization`.
+- Lint: a union with `''` on a form field (now `NO_SCOPE`), a third `'/monitor/clients'` literal, a typed `Map` and an
+  unsafe `expect.any(Date)`.
+- **The ask was the api's first write answered by a list**, and the web's client had no verb for it: `api.post` reads
+  the object envelope, so a 201 carrying `objects` read as unusable and S-46 said the request had not reached the
+  server — while the api had recorded it. Only the browser journey could see it: the action's unit spec stubs the
+  client, and the api e2e reads the body as a list. §6.8 admits both envelopes on any verb, so the shape stays and the
+  client gained `postList` beside `getList`, the two sharing the list reader, with a spec that a list read by POST
+  unwraps and that an object envelope there is unusable. The search for the shape: no other controller's `@Post`
+  answers an array, and the task's other writes — the change, the withdrawal, the naming and the un-naming — answer
+  one object and are read as one.
+- **Two browser locators were wrong**: S-46's journey asked for its empty state as a heading, which `EmptyState` draws
+  as a paragraph inside a status, and took the ask with `.first()`. First use offers the ask twice, the toolbar's and
+  the empty state's, as S-44 does; the journey now counts both and takes the empty state's. S-44's journey (task 245)
+  pinned the monitor's sections to three and now names *Requests* between *Clients* and *Organization*. On S-07 the
+  notice matched twice in one run — the late boundary's hidden segment, written outside `<main>` until React swaps it
+  in — so the journey reads it within the main region. And *never which report* could not fail: the entity's name was a
+  prefix of the company's, so the client's cell matched it; the entity now has a name no part of the company's.
+  Searched: no other `.first()`, `.last()` or heading-for-an-empty-state in the task's journeys.
+- **The route matrix** answered *insufficient role* for a company's actors on `GET /monitor/requests` and the
+  withdrawal, where the matrix expected the guard's refusal: like `GET /monitor/clients`, they admit every role and the
+  use case refuses an organization that is not a monitor. Both joined `REFUSED_TO_A_COMPANY` with the reason beside it,
+  and a `MONITOR_MEMBER_ROUTES` set names the three routes every member of a monitor reaches.
+- **`outbox.e2e-spec` found strays**: the suite's deletion of a named report withdraws that report's pending notices,
+  and the withdrawal events outlived the organizations the `afterAll` removed. The suite now deletes them with
+  `deleteNoticeWithdrawalsOf`, as the reporting suites do; the three rows earlier runs had left on the test stack, their
+  organizations already gone, were removed by hand.
+
+### Tests added
+
+- api: `report-answer.spec.ts`, `request-listing.spec.ts`, `ask-for-report`, `change-report-request`, `name-report`
+  and `read-report-watchers` use-case specs, `list-monitoring-access`' requests; `monitor-report-requests.e2e-spec.ts`
+  — 17 cases over the ask and its refusals, an officer's reach, the naming and its refusals, the watchers, the policy and
+  guard refusals on an application connection, a change keeping or clearing the naming, the scope, year and deletion
+  triggers, the withdrawal and a revoke taking requests out of both lists; the route permissions and the schema
+  invariants (the table audited per field).
+- web: `report-requests.spec.ts`, `request-dialogs.spec.tsx` (gone, the change sent as a day, a named report's warning,
+  a year refused, an ask naming nobody, a refused withdrawal kept open), the naming cases in `monitor-dialogs.spec.tsx`,
+  `access-panel.spec.ts` and `monitoring-access.spec.ts`, `workspace-sections.spec.ts`, and the catalogues' parity.
+- browser: `e2e/web/monitor-report-requests.spec.ts` — the monitor founded from S-04, access asked on S-45 and granted
+  on S-16, the ask on S-46, the company's 2026 report named on S-16, S-07's notice naming the monitor, and S-46 reading
+  *report chosen* without the report.
+
+### Verified
+
+Run, one at a time with the dev servers stopped: `pnpm lint`; `typecheck` of `api`, `web`, `admin` and `contracts`;
+the `contracts` and `i18n` unit suites, since both packages changed; `openapi:check`, `migrations:check`; the api unit
+suite (3,551); `pnpm e2e` (1,002 and 2,082 across its two phases); the web unit suite (2,666, rerun after `postList`)
+and the admin's (520); `routes:check`; `pnpm e2e:web --project identity --project expansion --project admin` — 307 of
+308 and the console's 151 on the final web code, the one failure this task's own journey, which then passed twice
+alone beside S-44's after only its locators and names changed. `docs:check` agrees on its 48 claims. Not run, as a
+task close may: `pnpm e2e:worker` (no consumer changed), `eslint:prove`, `boundaries:prove`, `boundaries`,
+`image:check`, `facade:check`, `events:check` and `build` beyond what `e2e:web` built — CI runs them on the push, and
+Stage 6's end runs `gates:clean` with the reviews. The api e2e log carries the three *Message catalogue used before
+initialiseCatalogue()* lines recorded at earlier closes; the browser run's *destination stream closed early* lines are
+the one abandoned-stream digest `apps/web/CLAUDE.md` describes.
+
+## Task 248 — Read-only entry into a client's report · 2026-12-08
+
+FR-225 and FR-226: a monitoring organization's officer enters a client that named a report to it, reads that report
+whole and downloads its exports, writing nothing. The batch of four questions asked before starting was answered the
+same day — the bound is a report dimension of the isolation predicate (`architecture.md` OQ-62), read-only is a
+`READ ONLY` transaction with the opening recorded at the entry, the role reads the whole report including the change
+trail (the owner's choice over withholding the trail, which was recommended; `functional_requirements.md` OQ-10), and
+entry lands on S-06 cut to the named reports (`design_spec.md` OQ-28 for this entry). All four were written into
+§12.5.6's task-248 row (1) … (4) before code; rows (a) … (d) were set in 248.1, and (e), (f) in 248.2.
+
+### What landed
+
+- **248.1 — the read-only resolver and the downloads.** Migration `1796256000000`: `app.current_reports`, a fourth
+  transaction-local setting spelled once by `core.report_in_scope`, with one `RESTRICTIVE` policy per table a report
+  reaches — the report, its eleven children, the period, its reopenings, the entity snapshot and, for `SELECT`, the
+  change trail of a readable record; two unbound reads `TO esg_app` for the officer's own paths; and the opening's insert
+  policy. `judgeMonitorEntry` beside `judgeAdvisorEntry` under one `client-entry.ts`, an advisor's path that enters
+  winning; the `monitor` acting role (`ACTING_ROLE`), never stored; the switch recording one opening per named report
+  before pointing the session; `AuthGuard` binding the reports, the entities derived from them in a second statement,
+  and opening the transaction `READ ONLY`; 403 `monitoring-access-refused` with `standing` and `organizationName` at
+  every request while the session names a client it may no longer read. `GET /memberships` lists such a client with the
+  role `monitor` and the monitor in `firms`. A nineteenth §7 invariant holds every table hanging off a report to the
+  restrictive report scope, with three cases proving it catches a table added without it, a permissive copy and a scope
+  that does not check what is written. The contract keeps 220 paths; the membership read's role gained `monitor`, and the switch's descriptions name the monitor's path.
+- **248.2 — the read-only presentation.** S-37 words a monitor's seven standings apart from a firm's, from `via=monitor`
+  in the address, and offers no new request (`lib/client-refusal.ts`, renamed from `advisor-refusal.ts` since it now
+  reads both kinds). Inside the client the browser draws only what the api admits: *Reports* alone in the tier (`MONITORED_CLIENT_SECTIONS`),
+  *Home* and a one-report S-06 opening S-07, no bell, centre row, support-access banner, following notice or *Review the
+  report*; S-07's read-only banner names the reading; S-11 the history and its downloads under a heading of its own,
+  with no request or filing mark. The browser journey `monitor-report-requests.spec.ts` now runs on to the company
+  exporting, the officer entering, reading B1 read-only, downloading the PDF from S-11, and landing on S-37 told why once
+  the company revokes.
+
+### Decisions taken in the build, and why
+
+- **A monitor's read-only cause outranks the lock and the archive** on S-07 (`readOnlyCauseOf`): both of their remedies
+  are the client's to take, so naming them to an officer would offer a next step the reader cannot take.
+- **`mayWrite` names the writing roles** (`editor`, `organization_administrator`) instead of excluding the viewer, so a
+  fourth role reads as not writing by construction; `mayReadReportRecord` — a writer or a monitor — is what the change
+  trail and S-06's download now ask. Searched for the shape: every `mayWrite` and `mayAdminister` reader in `apps/web`,
+  and each `organization.access.roles` lookup (`tRoles`), which needed a `monitor` word; `apps/admin` reads no tenant
+  role and was not reached.
+- **A request to support from a monitor's session carries no role** (`known-reader.ts`, through `isMembershipRole`): the
+  officer holds no role in the client, and the request's role field is the client's vocabulary.
+- **The export dialogue's languages route admits the monitor** with the history and the file (row (a)), since S-11's
+  history words each file's language from it; **`GET /reports/{id}/monitoring` does not** — S-07's following notice is
+  the client's, and the officer is the one following.
+- **The workspace sections are decided on the server** (`workspaceSectionsFor`'s `throughMonitor`), as task 173's lock
+  is, so no Client Component holds a belief about the role.
+
+### Recorded, not fixed
+
+- The socket still admits membership organizations alone (`AdmitSocket`), so a monitor's session opens no socket inside
+  the client; nothing it draws there subscribes to one, the bell being withheld.
+
+### Documents corrected in the close
+
+- §12.5.6's task-248 row gained (e) and (f); `design_spec.md` S-37 its amendment; FR-225 and FR-226 Built, FR-214,
+  FR-219, FR-220 and FR-222 naming 248.1 and 248.2 as delivered; `task.md`'s Stage 6 no longer lists OQ-62 and OQ-10 as
+  blocking. The task-267 row's redirect module is named by its new file.
+- The current state in the root, api and web `CLAUDE.md`s, and the contracts row.
+
+### Found by the gates
+
+- **Two earlier suites asserted what this task changed on purpose**, and `pnpm e2e` said so: task 245's
+  `monitor-relationship.e2e-spec.ts` expected a pending monitor's switch to answer 404, which is now 403
+  `monitoring-access-refused` with `standing: 'pending'` (row (c)); and task 246's `monitoring-access.e2e-spec.ts`
+  expected `esg_app` to hold no `INSERT` on `audit.monitor_report_opening`, which the entry now holds under its policy.
+  Both were rewritten to the new rule, each pointing at `monitor-entry.e2e-spec.ts` for the half it no longer proves.
+- `typecheck` found the role readers that assumed three roles: `organization.access.roles` had no `monitor` word,
+  `readOnlyCauseOf` and `known-reader.ts` took `MembershipRole`; the specs of `workspaceSectionsFor` lacked its new
+  argument.
+- **`openapi:check` diffs against the index** again (task 247's entry): the regenerated contract read as drift until
+  staged.
+- The browser run's 35 `⨯ The destination stream closed early.` lines share one digest, `3090537951` — not this
+  checkout's recorded `2667547900`, while still one number across unrelated screens, which is what `apps/web/CLAUDE.md`
+  says holds everywhere; no other `⨯` was logged.
+
+### What the close ran, and what it skipped
+
+Ran, one at a time with the dev servers stopped: `pnpm lint`; `typecheck` in `apps/web`, `apps/admin`,
+`packages/contracts` and `packages/i18n`; `pnpm docs:check`; `pnpm e2e:web --project identity --project expansion`
+(420 passed over the two passes, the monitor journey among them); `pnpm --filter @easyesg/api test` (3,581);
+`pnpm e2e` (3,101 over its two passes, the two failures above, then each rewritten file alone, green); `pnpm e2e:worker` (30);
+`pnpm openapi:check`; `pnpm migrations:check`; `packages/i18n`'s suite (186); the web (2,678) and admin (520) unit
+suites; `pnpm routes:check`; `pnpm e2e:web --project admin`. `packages/contracts` has no suite of its own. Skipped, by
+the close rule: `gates:clean`, `boundaries`, `boundaries:prove`, `eslint:prove`, `image:check`, `facade:check`,
+`events:check` and the three review agents — Stage 6 does not end here, tasks 249 … 251 remain.
+
+## Task 249 — The shared-figures copy · 2026-12-08
+
+FR-229 and the data half of FR-224: a monitoring organization holds, in its own tenant, each numeric figure of a report
+a client names to it, with one progress row per report, kept in step by the worker and removed when the consent behind
+it goes. One question blocked the row and was asked before starting: the lag `within seconds` had no number
+(`non_functional_requirements.md` OQ-18). The project owner chose **p95 ≤ 10 s from the save's commit to the copy's, read
+by a worker histogram, the nightly check counting a change in the last minute as on its way** — written as NFR-111
+(§4.18) and into FR-229 behaviours 1 and 5 and UC-234 before code. Everything else was set in the task under the
+monitoring row (6) and OQ-63, and is §12.5.6's task-249 row (1) … (7).
+
+### What landed
+
+- **249.1 — the tables, their policy and the stale mark.** Migration `1796342400000`: `core.monitor_shared_report` and
+  `core.monitor_shared_figure`, the monitor's `organization_id` under the four ordinary tenant policies and nothing wider,
+  a composite key tying each copy to its request's organization, relationship and client (a new unique key on
+  `core.monitor_report_request`), the figures' key to the progress row carrying its state with `ON UPDATE CASCADE`.
+  Written by `esg_worker` alone. Statement triggers on the value table — three, since PostgreSQL names transition tables
+  for one event only, which the first draft found against the test stack — and on a validation run's insert, the filed
+  mark, a request's naming or withdrawal and a monitoring relationship's state each write one `monitor.shared_copy_stale`
+  row per relationship and transaction, under the monitor. The worker's `KeepSharedCopyInStep` gives one answer to all
+  of them (row (2)). `completionPercent` moved beside `completionStatus` in the roll-up's model, so S-42's board and the
+  copy compute it once.
+- **249.2 — fill and removal.** Nothing of its own: the same job, from the state, fills at a naming, rewrites at a save,
+  moves the state at a filed mark and removes at an un-naming, a withdrawal, a revocation or an expiry.
+- **249.3 — the night and the probe.** `monitor.shared_copy_check`, 02:30 Chișinău, compares every request either side
+  names and records the count disagreeing as the gauge `easyesg_monitor_shared_copy_disagreements`; the save-to-copy
+  histogram `easyesg_monitor_save_to_copy_seconds` beside task 202.1's, with Prometheus recording rules for the hour's
+  share within 10 s and its p95. `tenant-isolation.e2e-spec.ts` gained the monitor's case as `esg_app`, `esg_worker` and
+  the owner.
+
+### Decisions taken in the build, and why
+
+- **Triggers rather than a call in each writer** (row (1)). Six paths write a report's values today — the wizard, the
+  derivations, the calculator's run, an override, a taxonomy migration and `core.restore_report_migration` — and a
+  seventh would have had to remember. A trigger cannot be forgotten, and it fires on the worker's units as well.
+- **The functions are definers that no role may call.** The first e2e run answered the grant 500: a trigger function
+  runs as its caller, and `esg_app` held no `EXECUTE` on the writing functions it reached. Granting it would have let
+  any request write a stale mark naming any organization; making the three trigger functions `SECURITY DEFINER` keeps
+  the two writing functions reachable only through a change, since a trigger function cannot be called as a function.
+- **The job names the relationship and carries no value** (row (2)), so a job delivered late cannot write a stale one,
+  and redelivery or reordering writes the same copy.
+- **No Grafana panel** (row (6)). The recording rules are what an alert or a panel would read; a dashboard nobody has
+  asked for is task 51.3's lesson.
+- **The two copy tables are unaudited per field**, classified in `schema-invariants.e2e-spec.ts` with their reason: a
+  derived copy written by the worker, its source audited where it lives.
+
+### How it was verified
+
+- Unit: both use cases over fakes that assert which organization is bound at every read and write
+  (`testing/shared-copy.fakes.ts`); `sharedReportOf` and `copyAgrees`; both metric adapters through the Prometheus
+  exporter's own text; `completionPercent`.
+- `test/monitor-shared-copy.e2e-spec.ts` is the worker by hand — an api e2e run has none — draining the stale rows into
+  the use case over the real repositories as `esg_worker`: a save before any naming writes nothing; a naming fills; a
+  save rewrites in one job however many values it wrote, a text answer and a not-available reason copied nowhere, the
+  job's latency inside NFR-111; a validation run moves the completion; a filed mark set and cleared moves every figure's
+  state; the night finds agreement, reports a seeded disagreement leaving the copy as it was, and counts a change in the
+  last minute as on its way; an un-naming, a withdrawal and a revocation each remove, and a save after the revocation
+  marks nothing. **What it does not prove** is the dispatcher's one-second poll and the queue — the outbox suite's —
+  so NFR-111's T reading here is the job's own time, and the SLI is production's.
+- The isolation probe was proven to bite: a permissive `SELECT` policy planted on `core.report_disclosure_value` and on
+  `core.monitor_shared_figure` in the test stack turned nine of its cases red (three per role), and the policies were
+  dropped.
+- Searched for the shape: every e2e suite whose writes reach a named report leaves stale rows now, and each monitor suite
+  already cleaned its invitations by monitor; `deleteMonitorInvitationsOf` became `deleteMonitorEventsOf`, taking both
+  kinds, at its four callers.
+
+### What the close ran, and what it skipped
+
+The change reaches `apps/api` alone, with a migration and two consumers, so the close ran its row in full, one suite at a
+time: `pnpm --filter @easyesg/api test` (461 suites, 3,612 tests), `pnpm --filter @easyesg/api typecheck`, `pnpm lint`,
+`pnpm migrations:check` (both stacks, 81 invariants), `pnpm e2e` and `pnpm e2e:worker`, and `pnpm docs:check`. No
+controller or DTO changed, so `openapi:check` was not run; no package changed, so no dependent's row ran. Not the Stage's
+end — tasks 250 and 251 remain — so no `gates:clean` and no review agents.
+
+Two cases the new behaviour broke, each fixed rather than worked around:
+- **`pnpm e2e` failed one case of task 246's suite**, which asserted that an expiry leaves nothing in the outbox naming
+  the relationship. The grant and the expiry now each write the copy's stale mark, which FR-229 requires; the case now
+  asserts that those two marks are all it holds, which still fails on any notice. That suite was re-run alone (17 of
+  17); the other 52 suites had passed in the full run, the outbox suite's stray check among them.
+- **`pnpm e2e:worker` failed on the schedule**, whose list names every daily job: the night's check joined it, the stale
+  mark joined the routing probe, and a boot case now reads the copy's histogram and gauge back from the worker's metrics
+  port, the 202.1 case's shape. Re-run: 32 of 32, and the boot spec in HTTP mode 3 of 3.
+
+### Documents corrected in the close
+
+- NFR-111 added and OQ-18 closed (`non_functional_requirements.md`), with the NFR ranges in `architecture.md`,
+  `functional_requirements.md` and `design_spec.md`; FR-229 Built, FR-224 Partial with 249.1, FR-219, FR-221 and FR-222
+  naming 249.1 and 249.2; §12.5.6's task-249 row; both `CLAUDE.md` files' current state.
+
+## Task 250 — The monitoring workspace · 2026-12-08
+
+FR-223, FR-224 and FR-227: a monitoring organization reads where each requested report stands, compares the figures its
+clients share, and takes both out to Excel. Four questions blocked the row and were asked in one batch before starting,
+with one follow-up: where the two screens sit (`design_spec.md` OQ-28, for S-47 and S-48), what a row of the combined
+figures is when a client has reports of several years, what a column is when an element has members, and what the
+totals add up. The project owner took the recommended option each time — two sections after *Requests*; a year filter,
+the totals that year's; a column per element at one member, the seven defaults mapped to elements; no total for a
+percentage, an intensity, an average, a rate or a ratio. All of it is §12.5.6's task-250 row (1) … (9).
+
+### What landed
+
+- **250.1 — the board.** `GET /monitor/progress`: each open request S-46 lists, cut to an officer's clients by
+  `officerReach`, its state decided once by `progressOf` — *overdue* first (Chișinău's day past the due date, not filed,
+  answered or not), then *awaiting answer*, *filed*, *in progress* with the whole percent, *not started* — beside the
+  progress row the copy holds, and the counts of each. S-47 under *Progress*: the counts above the list, the state as a
+  chip, the percentage marked *from a draft* or *from a filed report*, *Open the report* through the switcher where a
+  report is named, as S-42's *enter* does.
+- **250.2 — the combined figures.** `GET /monitor/figures?year&columns&from&q`: a row per named request of one year, the
+  latest by default; a column per element at one member, offered from the taxonomy a new report pins and the members
+  the copy holds; each column's figures converted to one unit where the conversion is exact (`inColumnUnit`: mass to
+  tonnes, area to hectares), the client's own value kept beside a converted one; totals per column and unit with the
+  rows, the drafts and the share from drafts, or *not added up* (`isAdditive`). S-48 under *Figures*: the year and the
+  source as facets, the columns chosen in a dialogue, every column sortable, the totals as a table beneath.
+- **250.3 — the workbooks.** `GET /monitor/progress/export` and `GET /monitor/figures/export`, the reads again written by
+  `XlsxPortfolioWorkbookWriter` over `@easyesg/xlsx-patch`'s one-sheet writer in the reader's language, not kept. *Export
+  to Excel* on both screens through `features/monitor/shared/workbook-export.tsx`.
+
+### Decisions taken in the build, and why
+
+- **The board's workbook is the whole board** (row (9), amended in the close). S-47's state facet and search are applied
+  in the browser over the api's whole board — the counts are of every row the reader may see, so the read has nothing to
+  filter — and the workbook is the same read. `design_spec.md`'s S-47 bullet said *the rows the filter shows*; it was
+  written before the read's shape was, and is corrected rather than the read widened with two parameters nobody asked
+  for. S-48's workbook does take the screen's year, columns, source and search, because those are the api's.
+- **S-48 pages at 25/50/100 and totals every row of the year** (§5.1's S-48 row, amended). The shared `IndexView` always
+  pages; the totals are computed by the api over the year and drawn beneath the table as a table of their own, so a page
+  never changes them.
+- **The columns are `?columns=a,b`, applied from a dialogue as one choice** — the `elements` query's separator — rather
+  than a toggle per column that would push the address once per tick. The first change writes the seven defaults out
+  with it, so removing one default keeps the other six.
+- **The offered columns come from `pinFor`, not the newest registered version** — DR-4's rule for what a new report
+  pins; row (4) said *registered* and was corrected.
+- **A figure is compared as decimal text** (`compareDecimalText`), never through a float, so a sort never misorders two
+  figures past fifteen digits.
+- **`saveWorkbook` generalises S-42's `saveBoard`** (`client/workbook-download/`): the fetch, the problem reading and the
+  save were one function with one path; three workbooks now read it, and `saveBoard` is its first caller. The unit words
+  S-07 reads moved from `features/wizard/tools/` to `lib/unit-words.ts`, S-48 being their second reader.
+- **No `packages/ui` addition**, though the row's scope names it: the Index skeleton, `DataTable`, `Dialog`, `Checkbox` and
+  `StatusChip` met both screens.
+- **`FigureVocabularyProvider` carries no unit spec** — it composes three ports and decides nothing the domain functions it
+  calls do not; `test/monitor-portfolio.e2e-spec.ts` reads its columns against the seeded taxonomy.
+
+### How it was verified
+
+- Unit, api: `progressOf` at every state's edge, Chișinău's day included; `combineFigures`' rows, typed-axis sums,
+  conversions and totals; `inColumnUnit`; `isAdditive`; both use cases over fakes; the writer through the workbook's own
+  XML.
+- `test/monitor-portfolio.e2e-spec.ts` (12 cases): the board's places, order and counts, the filed mark read from the
+  copy, an officer's board and table cut to their clients, a company refused; the figures' newest year with the seven
+  defaults and their totals, the columns asked in order with an unoffered key dropped, the source and name filters and an
+  empty year; the copy read bound to the client holding nothing (FR-223 AC-4, FR-224 AC-4); and both workbooks as their
+  reads read. **What it does not hold**: a workbook cut for an officer (FR-227 AC-2), which rests on the workbook being
+  the read the officer's case already cuts, and a revoked client's absence (AC-3), which rests on task 249's removal.
+- Unit, web: `progress-board.ts`'s and `combined-figures.ts`'s views, the decimal comparison and the sort, `saveWorkbook`,
+  the monitor's sections.
+- The browser journey `e2e/web/monitor-report-requests.spec.ts` gained S-47 and S-48 after the company's export: the row
+  *in progress from a draft*, the counts, both downloads with the saved notice, the table's row and the columns dialogue.
+- Searched for the shape: `saveBoard` had one caller, S-42's export button, now on `saveWorkbook`; `unit-words` had two
+  readers in the wizard, both repointed, and two comments naming its old path, corrected.
+
+### What the close ran, and what it skipped
+
+The change reaches `apps/api` (controllers and DTOs), `apps/web`, `packages/contracts` and `packages/i18n`, so the close ran
+the api's, the web's and — the packages' dependents — the admin's rows, one suite at a time: `pnpm --filter @easyesg/api test` (468 suites, 3,647 tests), `pnpm openapi:check`, `pnpm --filter @easyesg/web test` (303 files, 2,704 tests), `pnpm --filter @easyesg/admin test` (68 files, 520 tests), `pnpm routes:check`, `pnpm e2e` (60 suites in pairs and 53 alone, 3,188 tests), `pnpm e2e:worker` (32 of 32), `pnpm e2e:web --project identity --project expansion --project admin` (458 of 459, the one below re-run alone and green), `pnpm lint`, the four workspaces' typechecks and `pnpm docs:check`. Not the
+Stage's end — task 251 remains — so no `gates:clean` and no review agents; `boundaries`, `image:check`, `facade:check`
+and the two `*:prove` gates are left to CI's run on the push.
+
+**`openapi:check` read red once and was not a defect**: it diffs the regenerated contract against the index, so an
+unstaged regeneration reads as drift. Staged, it is green.
+
+Two failures in the first `pnpm e2e`, each read before anything changed:
+- **`route-matrix.e2e-spec.ts`, 12 cases** — the four routes answered the matrix's company actors `insufficient-role`,
+  which is right: a company is not a monitor, and the refusal is the use case's past the guard. The matrix names such
+  routes in `REFUSED_TO_A_COMPANY` and `MONITOR_MEMBER_ROUTES`, as S-44's and S-46's are; the four were added there, a
+  monitor's members being admitted to each in `monitor-portfolio.e2e-spec.ts`. Searched for the shape: no other route
+  this task added refuses by organization type.
+- **`outbox.e2e-spec.ts`, every case** — one stray, `monitor.shared_copy_check` with no organization, written at 12:52 UTC
+  by a worker task 249's close booted: the day's other scheduled rows had been written and dispatched at 09:13, before
+  the check existed, so that boot wrote the new job's row alone and stopped before the dispatcher's next poll. State a
+  previous command left behind, on the test stack only — CI's database is fresh — so the remedy was `pnpm test:down`,
+  not a code change. It can recur on any local stack the day a daily job is added; nothing else makes it.
+
+And one in the browser suite: **`monitor-clients.spec.ts` pinned the monitor's sections exactly**, as task 245 wrote it,
+and read the two new ones as a regression. The list was widened to the six — the pin is the point, so it stays exact —
+and that journey re-run alone passed. Searched for the shape: no other spec or unit pins the monitor's sections but
+`workspace-sections.spec.ts`, already widened in 250.1.
+
+### Documents corrected in the close
+
+- `design_spec.md`: S-47's export, S-48's paging, columns, address and totals (§4.4 and §5.1); OQ-28 already closed for
+  both by the batch.
+- `architecture.md` §12.5.6's task-250 row (4) and (9); FR-214, FR-223, FR-224 and FR-227 Built with their history; the
+  root, api and web `CLAUDE.md` files' current state.
+
+## Task 251 — Monitoring notices and reminders · 2026-12-08
+
+FR-228, and with it the remaining notice of FR-215, FR-217, FR-219 and FR-221: each side of a monitoring relationship is
+told what the other did, a monitor's due date counts down in the client like the period's own, and a monitor reminds a
+late client from S-47. `functional_requirements.md` OQ-13 blocked the row, and its four questions were asked in one
+batch before starting; the project owner took the recommended option each time — one mandatory category; the monitor's
+Administrators and the officers whose limit admits the client; a sweep over the open requests at the deadline
+category's lead times; a reminder to the client's administrators and the named report's editors, at most once in 24
+hours, with an optional note. All of it is §12.5.6's task-251 row (1) … (4).
+
+### What landed
+
+- **251.1 — the notices.** One category, `monitoring.relationship`, mandatory, in-app and email
+  (`config/seed/notification-category.monitoring.relationship.json`, lead times 14 and 1). Every act — an access request,
+  a grant, a decline, a revocation, an ending, a report request, its change and withdrawal, a naming, a filing — writes
+  `monitor.monitoring_changed` on its own transaction (`MONITORING_ANNOUNCEMENTS`, `FILING_ANNOUNCEMENTS` from the
+  client's filing), and the night's expiry writes it keyed; the worker's `MonitoringChangedHandler` runs
+  `NotifyMonitoringChange`, which reads each side bound to itself and raises in each side's own organization, the actor
+  excepted, and withdraws the deadline notices an end or a filing leaves with nothing to count down to. The
+  wording is one message per key selecting on `notice` and `side` (`contracts/monitoring-notice.ts`), authored in RO,
+  EN and RU. `monitor.request_deadline_sweep` each morning raises `reporting.report_deadline` in the client for a
+  monitor's due date, its `source` select naming the monitor, to the named report's editors or, before a naming, the
+  client's administrators — none once the report is filed or ready to file. The migration
+  (`1796428800000-monitor-notices.ts`) adds the reminder table, the worker's unbound directory policy and its read of
+  the officer limits.
+- **251.2 — the reminder.** `POST /monitor/requests/reminders` (`RemindLateClients`): all or none over overdue requests,
+  each row locked before its last reminder is read, 409 for one not overdue, 429 inside 24 hours, a request outside an
+  officer's reach refused as not found; a row of `core.monitor_request_reminder` per request, from which S-47's
+  `remindedAt` and `remindable` are read. S-47: *Send a reminder* at the filter row's end, a dialogue at
+  `?panel=remind` ticking the remindable rows with the note beneath, the outcome above the list.
+
+### Decisions taken in the build, and why
+
+- **Each select's arm is one word** (row (1)): the catalogues' identifier check refuses a snake_case arm, so the scope
+  travels as `MONITORING_SCOPE_WORD`, and the notice's members spell words (`access`, `requested`).
+- **A ready-to-file report stops the due-date sweep too**, beyond FR-228 behaviour 3's *filed* — the period's own rule
+  (task 51.2); recorded in row (3) and in FR-228.
+- **`MONITOR_REMINDER_WINDOW_MS` is a code constant, recorded as an assumption** in row (4): FR-228 behaviour 5 and OQ-13
+  fix the 24 hours, so there is nothing to configure; were it to vary it becomes a store artefact.
+- **S-47's reminder composition is an assumption** (row (4)): OQ-28 holds no artboard for S-47.
+- **`REPORT_DEADLINE_SOURCE` and `REPORT_DEADLINE_STARTED` moved to `contracts/report-notices.ts`**, the period's check
+  and the monitor's sweep feeding the same wording.
+
+### What the Stage reviews changed in it
+
+The three reviews ran over the whole Stage before this task was committed (the Stage's entry below), and every finding
+touching 251 was fixed here:
+
+- **The reminder is every member's** (spec 1a): the first cut gated it to the Administrator, reversing OQ-17 in passing
+  — the review quoted OQ-17, FR-214 behaviour 4 and the task-245 row (7). The role check went; an officer is held to
+  their assigned clients by `officerReach` and refused outside it as not found, and S-47 offers the control to every
+  member. The committed permission table had said *every member* all along and should have been red (gate 0); it is
+  the controller that changed.
+- **An ending is told to both sides** (spec 1b, FR-217 behaviour 5 and AC-4, UC-220), and **an expiring and an expired
+  grant to both sides at `monitoring.relationship`'s own lead times** (spec 2, FR-219 behaviour 6, UC-223):
+  `SIDES_OF_MONITORING_NOTICE` replaced the one-side map, an `expiring` notice with its days left was added, and task
+  116.3's night reads each relationship's lead times from its own category (`expiryCategoryOf`) instead of skipping
+  every monitor relationship; the wording gained a client arm for *ended*, *expiring* and *expired*.
+- **A waiting request's binding is told to the company as its access request** (FR-215 AC-3, the review's last unsure
+  item): `announceBoundRequests` on the founding's or rename's own transaction. It found a latent defect beside it —
+  the binding repository counted `rows.length` of TypeORM's `[rows, count]` answer, always 2; nothing read the count,
+  and the rows are now unwrapped by `returnedRows`.
+- **The documents brought into line** (spec 3a, 4b, 5a, 5b): FR-228 behaviour 3 says *ready to file*, and its behaviour 1, AC-1 and UC-233's main path an officer among their assigned clients — the last three found at the commit, by searching for *the Administrator sends* after the cold run; FR-215, 217, 218,
+  219, 220, 221 and 222 read *Built*; `task.md`'s Stage 6 paragraph names only OQ-28 open; 245.1's archived result says
+  *name and address*.
+- **Conventions** (F1 … F5, F8): the three directory repositories named in `apps/api/CLAUDE.md`'s tenancy exceptions
+  with their reasons; `REPORT_DEADLINE_STARTED` declared once; the specimen's scope through `MONITORING_SCOPE_WORD`;
+  `ReportRequestService.remind` and `withdraw` derived from their commands; `isLegalDateValue` exported from
+  `contracts/types/time.ts`, both consumers' copies gone; `REVIEW_ANSWER` in the access feature's `shared/`.
+  Beside them, the relationship-level change builder the review noted (`changeOfRelationship`) now builds the four
+  hand-written sites.
+- **Checks made to fail on their subject** (gate A, C, D, K, M's title): the revocation case asserts the deadline
+  directory listed the request before and not after, and that the cancellations grew by the request's three lead-time
+  subjects; `monitoring-notice.wording.spec.ts` renders every notice and side in every locale and requires distinct
+  texts, proven red by misspelling one arm; the renderer spec renders each category with its own parameters and the
+  period's deadline as `own` beside a `monitor` variant; the expiry spec's title says what it checks.
+
+### How it was verified
+
+- Unit, api: the sides, links and parameters per notice; `NotifyMonitoringChange` per side with the actor excepted and
+  the deadline withdrawals; `RemindLateClients`' all-or-none order; `SweepRequestDeadlines`' lead times, expiry and
+  settled branches; both handlers' payload readers; the expiry's lead times per category; the wording spec.
+- `test/monitor-notices.e2e-spec.ts`: each notice's recipients on each side, the limited officer excluded, the filing
+  told once, the deadline audience before and after a naming, the revocation's withdrawals, an ending and an expiring
+  grant told to both sides; the reminder's 409, 429 and an outside officer's 404, an assigned officer's 429 proving the
+  role check passes. `monitoring-access.e2e-spec.ts` and `monitor-relationship.e2e-spec.ts` assert the binding's
+  announcement.
+- Searched for the shape: the `isLegalDateValue`, `STARTED` and `REVIEW_ANSWER` copies — two each, both folded; the
+  boolean projection of a membership (F6) found in the advisor's `request-access-section.tsx` too, sent with the
+  monitor's to task 269.
+
+### What the close ran, and what it skipped
+
+Task 251 ends Stage 6, so the close ran the Stage's set: `pnpm gates:clean`, recorded in the Stage's entry below, with
+the three reviews before it — and that run found the one red the narrower runs had missed, the category suite's lead
+times. Before that, the per-change runs, one at a time: the api unit suite (477 suites, 3,761
+tests), `monitor-notices` with `monitoring-access` (32 cases) and `monitor-relationship` with `organizations` (41) in
+`pnpm e2e`, `pnpm docs:check`, eslint over every touched file and both typechecks.
+
+## Stage 6 closes · 2026-12-08
+
+**Stage 6 — Monitoring domain — is empty, and closes with task 251.** Its rows were tasks 245 … 251, the monitoring
+organization's half and the client's, the report requests, the read-only entry, the shared-figures copy, the workspace
+and the notices, with task 268 — the e2e suites' two workers — appended into it on 7 Dec 2026.
+
+**The Stage diff** runs from `b0f5ca6d`, the commit that ended Stage 5 (task 267's), to the commit carrying this entry,
+task 251's (`git log --grep '^Task 251'`). The next Stage's diff starts there. It covers seven commits before that one —
+`ceac48e3` (245), `ee90a3fa` (268), `42c95f66` (246), `08262e91` (247), `6fcc80a8` (248), `69508303` (249) and
+`27b967da` (250) — and task 251 with this close.
+
+**The order was Stage 5's**: the three reviews over the Stage diff with task 251 uncommitted in the tree, then every fix
+and record, then one `pnpm gates:clean` over the final tree.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+- **`spec-review` — nine findings.** (1a) the reminder made the Administrator's alone, reversing OQ-17, FR-214
+  behaviour 4 and the task-245 row (7) in passing; (1b) an ending told to the monitor alone, against FR-217 behaviour 5,
+  AC-4 and UC-220; (2) no lead-time notice of a monitoring grant's expiry and the client not told at it, against FR-219
+  behaviour 6 and UC-223, unrecorded; (3a) the due-date sweep stopping at *ready to file*, recorded in §12.5.6 but not in
+  FR-228 behaviour 3; (4a) task 251 marked done with those unmet; (4b) seven FR status lines of `12-monitoring.md` stale;
+  (4c) task 251's build-log entry missing; (5a) `task.md` naming five closed OQs as open; (5b) 245.1's archived result
+  saying IDNO where OQ-15 says the name. Unsure: the 24-hour window as a code constant, and a waiting request's binding
+  told to nobody.
+- **`convention-review` — eight findings.** It read the root, api, web and admin `CLAUDE.md`s whole and both folder and
+  file skills with every rule file; the two Vercel and NestJS skills by their index only; `packages/ui/CLAUDE.md` not at
+  all, the Stage touching no `packages/ui` source. (F1) three repositories outside `TenantRepository` unlisted among the
+  tenancy exceptions, two of them claiming to be listed; (F2) the deadline's `started` vocabulary declared twice; (F3) a
+  bare `'basic'` in the monitoring specimen; (F4) `ReportRequestService.remind` and `withdraw` restating their commands;
+  (F5) `isLegalDateValue` copied between two consumers; (F6) sections passing a boolean projection of the membership;
+  (F7) the five monitor screens' flat `components/` with their state arms inline; (F8) `REVIEW_ANSWER` declared twice.
+  Outside its rules: a private `BOUND` fragment beside an exported one, relationship changes built by hand at four sites,
+  the deadline cancellation loop written twice, two private `actor()` helpers, three panel-address copies, the web's
+  restated 500-character bound, the OpenAPI descriptions' literal *24 hours* and *500 characters*.
+- **`gate-integrity-review` — one check that should have been red and thirteen that would stay green.** (0) the
+  committed permission table said the reminder was every member's while the controller gated it to the Administrator;
+  (A) the deadline directory's active-relationship filter untested; (B) the filing's announcement to active monitors
+  only, untested; (C) the real `requestsOf` never proven; (D) nothing tying the notice words to the catalogues' arms;
+  (E) the task-247 guard trigger's `moved_ask`, `moved_key` and withdrawn arms and the client policy's scope arms; (F)
+  the task-247 insert policy; (G) the task-245 binding's name and address arms; (H) the task-248 opening policy's three
+  other arms, `field_change_report_scope`, and a status-less assertion; (I) the task-249 `SECURITY DEFINER` helpers'
+  revocation and the delete trigger; (J) the task-251 reminder table's grant and insert policy; (K) the renderer spec's
+  advisor and period-deadline subjects overwritten; (L) task 268's refusal with no proving fixture; (M) a vacuous
+  `esg_app` arm in the task-249 isolation case, and a stale spec title.
+
+### What was done with them
+
+**Fixed** — task 251's entry above says how: spec 1a, 1b, 2, 3a, 4b, 5a and 5b and the binding; convention F1 … F5 and
+F8, and the change builder; gate 0, A, C, D, K and M's title. Spec 4a resolves with them, and 4c is task 251's entry.
+
+**Recorded as rows of their own**, each Stage 7, appended 8 Dec 2026:
+- **Task 269** — the web's folder skills over the monitor screens and the advisor's (F7), and the membership passed
+  whole rather than as a boolean (F6), with its advisor instance. A restructure of ten screens' trees, not a fix to land
+  inside a notices task.
+- **Task 270** — the monitoring database guarantees the gate review found unproven: B, E … J, L and the vacuous arm of
+  M. Each wants a database-level refusal test or a proving fixture, the policy work the e2e suites do for the other
+  domains, which is its own task rather than a close's tail.
+
+**Declined, with the reason**: the convention review's notes outside its rules. The private `BOUND`, the two `actor()`
+helpers and the panel-address copies are each a few lines with one reader per file; the restated 500 is held equal to
+the api's by a spec; the OpenAPI descriptions are words, not a rule. The deadline cancellation loop is two loops over
+different request sets. None is a rule this repository has written down, and none is fixed in passing.
+**The 24-hour window** stays a code constant, recorded as an assumption in the task-251 row (4).
+
+### `pnpm gates:clean`
+
+**Green over the final tree, in one cold chain and two resumptions, each recorded:**
+- **`pnpm clean`, then lint, `eslint:prove`, typecheck, `image:check`, `docs:check`, `test:coverage`** (api 477 suites
+  and 3,761 tests, web 304 files and 2,712 tests, admin, ui and the packages, each floor met), **`boundaries`,
+  `boundaries:prove` and `build`** — all green, cold.
+- **`openapi:check` read red, and it was not a defect**: it diffs the regenerated contract against the index, and task
+  251's contract was unstaged (task 250's entry records the same). Staged, it passed, and the chain resumed there over
+  the same cold build: `openapi:check`, `events:check`, `facade:check`, `routes:check` and `migrations:check` green.
+- **`pnpm e2e`: 2,157 of 2,158, one a real red** — `notification-categories.e2e-spec.ts` still expected
+  `monitoring.relationship` to carry no lead times, written for the first cut and missed when spec finding 2 gave the
+  category `[14, 1]`. The expectation was corrected and the file rerun green; then `pnpm e2e:worker` (34) and `pnpm
+  e2e:web` (308 tenant and expansion, 151 console) green.
+
+**What the run printed besides its results**, read and not defects: `ScheduleTicker`'s *Scheduling failed: connection
+lost*, from `schedule-ticker.service.spec.ts`'s fake transaction that throws on purpose; `MessageCatalogue`'s *used
+before initialiseCatalogue()*, the case earlier entries record; one `NotificationRaisedHandler` warning of a recipient
+naming no account, a suite's own fixture.
+
+**The one break that reached the Stage's end** is the lead-time spec above: a test the close's narrower runs did not
+include (`monitor-notices`, `monitoring-access`, `monitor-relationship` and `organizations` were rerun; the category
+suite was not). It cost one file's rerun, less than the full `pnpm e2e` a per-fix run would have paid, so it does not
+falsify the per-change rule.
+
+## An advisor's journey on the live stack, and the two defects it found · 2026-12-09
+
+The project owner asked for a real end-to-end run from the advisor's side with screenshots. It drove the dev stack —
+web, api, worker and the dev database — in headless Chromium with two browser identities, every write through the
+screens and nothing seeded: a company founded on S-04 with a period and a report; a firm founded on S-04; S-41's request
+by the administrator's address (a second request refused as a conflict); S-16's grant; the firm's notice; S-40 and
+S-42 with its workbook; entry through the switcher, two B1 answers saved and named in the client's change trail; the
+return to the firm; S-16's revocation while the firm's person was inside, landing them on S-37. Every step held. It
+found three things, and the owner asked for the first two to be fixed.
+
+- **S-16's advisor dialogues collided on one key.** `AdvisorDialogs` keyed the review, the change and the code each on
+  its opening, `open:<relationship>` or `closed`, and the change and the code are siblings — so whenever a company had
+  an active grant and neither dialogue was open, both read `closed` and React logged the collision on every load of
+  S-16. The key now carries the dialogue's name. A unit spec renders an active grant with no panel and fails on the
+  logged collision; one case only, because React warns about a key once per process and a second case could not fail.
+  **Searched for the shape**: every `'closed'` key in the two front ends and `packages/ui` — `MonitorDialogs`' two sit in
+  different fragments, and `ClientsMember`, `RemindMember` and `InviteMember` each key the one element they return.
+- **S-37's refusal ran its sentence out of the callout.** `Callout` sizes an action holding a Button to its content
+  (`flex: none`), which for a button is the button; S-37's administrator arm is a sentence and then *Send a new request*,
+  so the sentence took one line past the box's edge, off the screen at 390. The action is now capped at the callout's
+  width (`max-inline-size: 100%`): an action that cannot stand beside the message wraps under it, as the rule above it
+  already says, and its sentence wraps inside. Fixed in `Callout` rather than the caller because no action should be
+  wider than its callout. **Searched for the shape**: every `Callout` caller in both apps whose action holds prose beside
+  a component — S-37's is the one sentence; S-05's enrolment prompt, S-07's applicability note and S-11's two export
+  actions hold links and buttons, short enough to stand beside. Measured on the dev server before and after, at 1440 and
+  390: before, the action's paragraph ended past the callout's right edge at both; after, nothing in the callout does.
+  `advisor-access.spec.ts` now asserts the sentence ends inside the callout at S-37.
+- **Not fixed — an active advisor's changes are badged *Access withdrawn* in the client's change trail.**
+  `change-trail.repository.ts` marks an actor `removed` when they hold no active membership in the organization, which
+  is UC-63's departed member. A firm's person works in a client through the relationship and never holds a membership
+  there, so every change they make carries the badge while the grant is active. FR-199 AC-7 asks only that the trail
+  name the advisor user, which it does; what an advisor's entry should say instead — nothing, or the firm it came
+  through — is not stated, and is put to the owner rather than decided here.
+
+Two failures of the run's own making, recorded so they are not read as product defects: a text typed into B1's
+*Assets*, a number field, refused as it should be; and S-26 opened in the second its notice was raised — the notice was
+raised and delivered within half a second, and S-26 is server-rendered, so it shows a notice on its next load.
+
+**Verified**: `pnpm lint`; `@easyesg/ui`'s and `@easyesg/web`'s typecheck; the unit suites of `packages/ui` (517),
+`apps/web` (2,713) and `apps/admin` (520); `pnpm routes:check`; `pnpm docs:check`; and `pnpm e2e:web --project identity
+--project expansion --project admin`, 151 passed, its 38 server `⨯` lines all the abandoned-stream message under one
+digest.
+
+## Task 271 — The firm an advisor's change came through, named in the client's history · 2026-12-09
+
+The advisor journey run earlier the same day found every change a firm's person makes inside a client badged *Access
+withdrawn* in the client's change history (S-12), while the grant was still active. The task-84 row (c) derives that
+mark from a missing active membership, and a firm's person never holds a membership in the client, so the mark was
+true of every one of their changes. Put to the owner as *name the firm* or *no badge while active*; the answer was
+*"Name the firm"*, recorded as §12.5.6's task-271 row, FR-199's behaviour 5 and AC-9, and S-12's amendment, before
+any code.
+
+**Recorded at write time, never joined at read time.** After the engagement ends the client can no longer read the
+firm's organization, and FR-200 AC-3 asks for the attribution to stay, so a read-time join would lose the firm exactly
+when it matters. `AuthGuard` puts the firms the entry judge admits into the request context as `actingThrough`
+(`actingFirms`, pure, beside `judgeAdvisorEntry`: every usable path's firm once, sorted by name); `setTenantContext`
+binds it as `app.acting_through`, a JSON array, in the same single statement as the other four settings; and
+`core.capture_field_change()` writes it to a new column, `core.field_change.acting_through` jsonb, held to an array by a
+`CHECK`. The firm's name is read with the paths (`readAdvisorEntryPaths` joins the firm's organization, which
+`organization_directory_select` admits while nothing is bound), so the name is the firm's at the moment of the change.
+The change-trail read serves `actor.through`, the names, and marks `removed` only where `through` is empty. S-12 draws
+*prin <firm>* (*through*, *через*) where the badge was, several firms joined by the list formatter.
+
+**Decided without asking, each recorded in the task-271 row**: a person reaching a client through more than one firm
+names them all (row (a)); rows written before the column exist keep no firm and read as before (row (c)) — nothing is
+rewritten, the table being append-only; a monitor's entry writes nothing, its transaction being read-only (row (d)); and
+the task sits in Stage 7, as 269 and 270 do, since Stage 5 closed.
+
+**Searched for the shape**: every other reader of the `removed` mark and every reader of `core.field_change` in
+`apps/api/src` — the change trail's repository is the one that derives the mark; the report store's read takes only
+the latest change's time, and the organization store's names its last actor by address with no mark — a firm's person,
+carried in at most as an editor, cannot change the organization's record, so it never names one.
+
+**Verified**: the api's typecheck and unit suite (3,764); `pnpm e2e` (2,158 and 1,053 across its two passes) once
+`change-history.e2e-spec.ts`'s two actor expectations carried `through: []` — the first run failed on exactly those two,
+which is the response shape changing as intended; `advisor-entry.e2e-spec.ts` now asserts the firm recorded on the
+firm's write and named, never removed, in the client's history after the revocation; `pnpm e2e:worker`;
+`pnpm migrations:check`; `pnpm openapi:check`, once the regenerated contract was staged; `pnpm lint`; the web's
+typecheck and unit suite, the admin's and the contracts package's; `pnpm routes:check`; and `pnpm e2e:web --project
+identity --project expansion --project admin`, 150 of 151 — the one failure a deadlock in `advisor-access.spec.ts`'s
+notification cleanup, `ALTER TABLE … NO FORCE ROW LEVEL SECURITY` meeting another worker's statement, which passed
+alone on the rerun and touches nothing this task changed. Then on the dev stack, the advisor journey again from a fresh
+company and firm: the client's history of *Numărul de angajați* names *prin Ciobanu Consultanță* beside the advisor and
+no *Acces retras*, both while the grant is active and after the client revokes it.
+
+## A-04's adoption click, lost in CI to a select's stale error · 2026-12-10
+
+From 4 Dec 2026, every full run of the Gates failed one browser test, A-04's *a committed candidate is registered, an
+adoption scheduled…* (`e2e/admin/taxonomy-console.spec.ts`), and nothing else; a run confined to the front ends passed
+it, and no local arrangement failed it — the api's suites first, the worker's, the admin specs alone, the CPU throttled
+eightfold. The screen at the failure showed a filled, valid form, an idle button, no refusal and the schedule
+unchanged, and the api never received the adoption. Six diagnostic commits on `dev` found the cause: the
+screenshot and the trace kept on failure in CI (`e2e/playwright.config.ts`, kept — the trace without DOM snapshots,
+whose injected script the preview's sandboxed frame refuses with the console error `preview.spec.ts` fails on), the
+api's answer named by the failure (kept), and two event recorders (removed). The first recorder ran a check between the
+date's fill and the click, and that run passed; the second, installed before the page loaded, caught it: `pointerdown`
+on *Adoptați versiunea*, then `pointerup` and `click` on the board's container. The button had moved between the press
+and the release, so the click landed beside it and no form was submitted.
+
+**The cause was in the binding, not the screen.** Chosen by pointer, a Radix `Select`'s trigger takes no focus before
+its menu opens — Radix cancels the pointerdown, so no mousedown follows — and so it never blurs. A-04's version field
+re-judges the template (`deps`), which raised *choose a template* on the empty, untouched template field; choosing
+1.3.0 then left the error standing, because under `mode: 'onTouched'` an untouched field is not judged on change. In
+CI, Radix handed focus back to the template's trigger after the date's fill rather than before it (locally the order
+was the other way round, which is why nothing reproduced), so the first blur was the press on the submit button: the
+error left, the region grew shorter, and the button rose from under the pointer. A person clicking meets the same
+thing. **`useBoundField`'s `choice` now touches the field at the choice** (`packages/ui/src/forms/binding.ts`) — a
+choice is the end of a select's use — so a stale error leaves when a valid value is chosen. `form-select.spec.tsx`
+holds it, opening and choosing by mouse pointer events as Chromium delivers them, since `user.click` focuses the
+trigger and the menu's opening then blurs it, which hid the defect; it fails without the change, the choice made and
+the error still shown.
+
+**Searched for the shape**: every Radix choice bound to react-hook-form — `FormSelect` is the binding's one reader of
+`choice`, so its eighteen callers in both apps are covered by the one change; the two hand-wired `Controller`s, A-08's
+invitation and an account's roles, bind `ConsoleRolesChoice`'s checkboxes, which take focus on a click and blur as
+usual. **Not fixed — the premature error itself**: choosing A-04's version still raises *choose a template* under a
+template field the operator has not reached, because `deps` judges an untouched field; it now leaves at the template's
+choice, and whether `deps` should wait for the field to hold a value is A-04's to decide (fixed the same day, in the
+entry below).
+
+**Verified**: `pnpm lint` over the change; `@easyesg/ui`'s, `@easyesg/web`'s and `@easyesg/admin`'s typecheck; the
+unit suites of `packages/ui` (518), `apps/web` (2,715) and `apps/admin` (520); `pnpm routes:check`; and
+`pnpm e2e:web --project identity --project expansion --project admin`, 308 and 151 passed, its 39 server `⨯` lines all
+the abandoned-stream message. The full CI run on the pushed fix is what proves the race gone, and is not yet run.
+
+## A-04's version judges its template only once one is chosen · 2026-12-10
+
+The entry above left one thing open: choosing A-04's version raised *choose a template* under a template field the
+operator had not reached, because the version's `deps: ['templateVersion']` makes react-hook-form validate the
+dependent field whatever it holds, `required` first. The owner asked for it fixed.
+
+**What changed**: the version's rules drop `deps` for an `onChange` that re-judges the template only when the template
+holds a value (`getValues('templateVersion') !== ''`). react-hook-form calls a rule's `onChange` after it has stored the
+new value and before it validates the field (7.85.0's `createFormControl`, read), so the re-judgement reads the version
+just chosen. The guarantee the form's docblock states still holds — a template the new version does not offer is
+refused at the field rather than sent — and a template never chosen is the summary's at submission, as every other
+empty field is. No message changed.
+
+**Held by** `adoption-form.spec.tsx`, the form's first spec, with two cases each proven to bite: choosing the version
+leaves an empty template unjudged — red against the `deps` rule, the error shown — and a chosen template the newly
+chosen version does not offer is refused — red with the re-judgement removed.
+
+**Searched for the shape**: `deps:` in `apps/admin/src` and `apps/web/src` — A-04's version was the one rule using it
+(`push-provider.tsx`'s `deps` is a different object); and `trigger(` and two-argument `validate`s — A-08's invitation
+reads the scope in its roles' rule but is judged only at its own events and at submission, and the two review dialogues'
+`trigger('reason')` runs at their submit. No other form judges a field when another changes.
+
+## The carbon calculator speaks to a reader who cannot write · 2026-12-10
+
+A walkthrough of the monitoring organization's journey on the dev stack (the owner's request, run from a throwaway
+Playwright script outside the suite) found a monitor's officer reading B3 offered *Calculați din facturile mele*, and
+S-09 then telling them to enter each bill and to add sites in B1 first, with a link to do it. Nothing was writable — the
+affordances were gone — but the words still addressed a writer. The owner asked for the wording fixed.
+
+**Not a monitor's defect alone.** Task 248 has an officer read S-07 and S-09 *as a viewer's* (`architecture.md`
+§12.5.6's task-248 row (4)), so every read-only cause — a viewer, a locked period, an archived entity, a monitor — read
+the same words. The fix keys on the read-only cause being present, not on which one, and leaves the way into S-09 in
+place: a reader still opens it for the bills and the derivation (UX-41, UX-42), and S-09 defines a read-only state.
+
+**What changed**, five places, each with its writer's words untouched and a `reading` sibling under the same key in the
+three catalogues, authored separately:
+
+- B3's *Calculator de carbon* box (`calculator-entry.tsx`): says what the calculator shows; its link reads *Vedeți
+  calculul*.
+- S-09's heading and lede (`calculator-step.tsx`): *Energia din facturi, în unitățile lor*, each bill as entered and
+  the calculation. Keyed on `read.readOnly`, not the screen's `readOnly`, which also holds back a writer while no factor
+  set is in force — that writer is still addressed as one.
+- *No sites* (`no-sites.tsx`): there is no calculation to read yet and where it comes from, with no link to B1's sites.
+- *No bills* (`no-lines.tsx`): no bill entered yet, without the bills-to-hand list. It follows the board's `readOnly`,
+  so the writer with no factor set reads it too, being equally unable to enter one until a set is.
+- The newer-factors notice (`factor-update-notice.tsx`): drops *nothing changes unless you ask*, which answered the
+  recalculate button a reader does not have.
+
+**Held by** one journey in `calculator.spec.ts`, a viewer standing in for every read-only cause: B3's link and the box's
+body, S-09's heading, the reader's empty state with no *Adăugați o sursă*, a sites-less report's state with no link, and
+the notice read by a viewer of a writer's organization with no recalculation offered. Not proven red against the old
+wording by a separate run; each assertion names the old string's absence beside the new one's presence. Seen live too:
+the walkthrough, rerun with the change, shows the monitor *Vedeți calculul* and S-09's reader states.
+
+**Searched for the shape**: every `readOnly` the calculator's components take — the summary panel already hides its
+button with the note beneath it, a line's override form and month entry hide entirely, so the five above were all.
+`ReadOnlyBanner` is drawn on S-07 and S-09 alone. **Not fixed — S-07's own write-framed words**: a read-only reader of
+B3 still reads each unanswered field's *Răspundeți la ea sau marcați-o ca indisponibilă* and S-08's findings' *what now*
+(*un administrator al organizației îl înregistrează…*, *Mergeți la câmp*). Those are validation's three-part messages
+(`packages/validation`'s `finding-message.ts`, shared with the api's publication), one wording for every reader; giving
+a reader its own *what now* is a change to that contract, not to this screen, and is left for the owner to decide.
+
+**Verified**: `@easyesg/web`'s typecheck and unit suite (304 files, 2,715 tests); `pnpm lint`; and `pnpm e2e:web
+--project identity --project expansion`, 307 of 308 and 113 passed, the new journey among them, its 33 server `⨯` lines
+all the abandoned-stream message. The one failure, `wizard.spec.ts`'s omission declaration (UC-30), timed out waiting for
+B7's option after its combobox fill — a page the change does not reach — and passed alone beside the new journey, rerun
+through `tools/with-test-stack.sh`. A flake under the suite's two workers, recorded rather than chased. The first `pnpm lint`
+also read the walkthrough's script under `test-results/` (gitignored, not eslint-ignored) and failed on it; the script was
+moved out of the repository and lint passed.
+
+## A reader who cannot write is not told to write a finding's answer · 2026-12-10
+
+Task 272, the owner's from the monitoring walkthrough: the calculator's fix (the entry above) left S-07's field
+messages and S-08's findings telling a reader who cannot write to *answer it*. Decided in one batch of two before any
+code (`architecture.md` §12.5.6's task-272 row): one line per read-only cause, and all four causes.
+
+**The shape.** `findingWords` takes `readerAction`, the reader's line or `null`, and puts it in place of the rule's
+*what now* by part (`FINDING_MESSAGE_PART.ACTION`), never by position; *what happened* and *so what* are the rule's, and
+a message the catalogue does not word stays unworded, the line standing in for no message. The line comes from
+`tools/reader-action.ts`, a map from `READ_ONLY_CAUSE` to a leaf under `organization.wizard.readerAction`, held
+exhaustive by `satisfies Record<ReadOnlyCause, string>`, so task 54's suspended entitlement fails `typecheck` until
+worded. The twelve rule messages, `packages/validation` and the api's publication check are untouched — the contract
+stays three parts.
+
+**Two moves it needed.** `READ_ONLY_CAUSE` left `server/data/wizard.ts`, which is `server-only`, for
+`lib/read-only-cause.ts`, since the fields, the panel and the export warning are client components; `readOnlyCauseOf`
+stayed with the reads, and its five importers were repointed. And the cause reaches S-07's fields and S-08's rows
+through **its own context** in `validation-context.tsx` (`useReaderCause`), not through the context value: the value
+moves whenever the verdicts do, and a field reading it would re-render on every recomputation, which task 244 took
+away. The cause is fixed for the page, so its context re-renders nothing. S-11's section derives it with
+`readOnlyCauseOf` and hands it down through the dialogue.
+
+**S-11 says one more thing.** Only a locked period's or an archived entity's report reaches the warning — a viewer is
+refused the export and a monitor shown the history alone — and for it *fix them first* is gone and the body says the
+report is exported with them (`dialogue.findings.reading.body`), since telling a reader to fix what cannot be changed is
+the same defect one level up. Each finding's link to its field stays (UX-22): the field can still be read.
+
+**Copy**, authored separately in each locale, Romanian first. The viewer's line names who resolves it without a
+pronoun for the finding, whose gender the preceding parts do not fix (*Rezolvarea revine unui editor sau unui
+administrator al organizației*); the monitor's, that the company resolves it in its report; the lock's, that it can be
+resolved once an administrator reopens the period; the archive's, that it no longer can.
+
+**Held by** `reader-action.spec.ts` — null for a writer, every cause worded and worded apart in all three real
+catalogues, so a locale leaving one out fails where `typecheck` sees only Romanian — and a case in
+`finding-words.spec.ts` that the line takes the third part and nothing else. In the browser, `validation.spec.ts`'s new
+journey has an administrator check the report and read the rule's own *what now*, then a viewer of the same organization
+read turnover's finding with the viewer's line, in the field and in S-08's row, the rule's absent and the link still
+there; `exports.spec.ts`'s new journey exports an archived entity's report, the warning carrying the reading body, no
+*fix them first*, and turnover's row the archive's line, and the editor's journey now asserts the contrast — *fix them
+first* present and turnover's *Răspundeți la ea*. **Deviation from the row's expected result**: the journeys read B1's
+turnover, the finding every validation journey already uses, not B3 or B7 — the line is chosen per finding by the
+reader's cause, never per module, so a module adds nothing a test could fail on. A viewer stands in for the monitor in
+S-07 and S-08, as the row allows; the lock is not driven in a browser, its line held by the unit spec alone.
+
+**Searched for the shape**: every caller of `findingWords`, `findingMessagePartKey` and `FINDING_MESSAGE_PART` across
+`apps/web`, `apps/admin` and `apps/api` — the three surfaces above are all, the api wording no *what now* (the exports
+print *what happened* alone, FR-44). S-08's own states for a reader already name who checks the report (182/22), and
+S-05's attention line states what is left to fix rather than telling the reader to fix it, so neither changed.
+`test/finding-text.spec.ts`, which reads every corpus finding for internal identifiers, passes `readerAction: null`:
+the four lines quote nothing, being fixed catalogue strings.
+
+**Verified**: `@easyesg/web`'s typecheck and unit suite (305 files, 2,721 tests); `pnpm lint`; `pnpm docs:check`; and
+`pnpm e2e:web --project identity --project expansion`, 309 and 114 passed, both new journeys among them, its 43 server
+`⨯` lines all the abandoned-stream message. Skipped, by the close table: nothing outside `apps/web` changed, so neither
+the api's suites nor `routes:check` ran.
+
+## Partitions made ahead, and the expired ones cut · 2026-12-10
+
+Task 262, appended by task 62.1. Decided in one batch of four before any code, each answered with the recommended option
+(`architecture.md` §12.5.6's task-262 row): all five partitioned append-only stores made ahead and two of them cut; no
+six-year record in the system audit log, so 182/127, §12.5.7's three rows, FR-207 and task 196's row were amended to
+put the data-subject record in a store of its own; two `SECURITY DEFINER` functions owned by the migrator, which
+`esg_worker` alone may execute; and the system audit log monthly from 2029.
+
+**The shape.** Migration `1796601600000` splits `audit.enforce_append_only` into the procedure and
+`audit.seal_partition(regclass)`, the per-partition steps it now calls — the revoke, the `no_truncate` trigger, row
+security enabled and forced — so a partition made later is sealed by the same code as one made by a migration.
+`audit.partition_plan()` names the five stores, each one's step and its retention, `NULL` for the three no partition cut
+applies to; `audit.partition_bounds(regclass)` reads each bounded partition's range from `pg_get_expr` under UTC and ISO
+dates. `make_partitions_ahead()` walks each store from its current step to three months ahead, makes and seals what no
+bound overlaps, counts a `check_violation` as refused, and counts the default partition; `drop_expired_partitions()`
+collects every partition whose upper bound is its retention behind now **before** detaching any, so it never reads the
+catalogue it is changing, then detaches and drops each. Both pin `search_path`, `TimeZone` and `DateStyle` and wait at
+most five seconds for a lock. `platform/audit` gains its worker half: `KeepPartitions` (make, report each store's
+default rows to the gauge, cut — framework-free, by factory), `PartitionUpkeepHandler` at 05:30 Chișinău, the repository
+calling the two functions, and `OtelPartitionMetrics`; `AuditModule` imports `MetricsModule` on the worker alone, since
+it is imported in both modes.
+
+**Two measured facts it is built on.** A sealed partition's rows are invisible to its owner's own `SELECT` — forced row
+security with no policy, the definer function included — so the default is counted from `pg_class.reltuples` after
+`ANALYZE`, exact at this size; that write is in place and survives a rollback, which the suite's rolled-back cases leave
+behind harmlessly. And PostgreSQL refuses a partition over a range the default holds a row in (23514): moving the row
+would be a delete from an append-only store, so the range stays unmade and the row is the finding. A first probe as
+`esg_worker` creating a partition was refused at the schema, which settled the definer functions' need before (3) was
+asked.
+
+**Held by** a twentieth schema invariant, eight cases: every partition of an append-only store sealed — both triggers,
+row security enabled and forced, no policy, no grant but its owner's — each break caught by its own probe (unsealed, a
+grant, a policy, `NO FORCE`), and every partitioned table carrying `no_mutate` named in the plan, a probe store caught.
+`test/partition-upkeep.e2e-spec.ts`, named in `suites-run-alone.mjs`: the night as the worker runs it, every store on
+the gauge; a payload with no moment refused before anything is made; in rolled-back owner transactions, next month's
+partition taken from each store and made again by its step, named, sealed and none past the horizon, the expired month
+of both 24-month stores cut while the month after it and three 2001 partitions of the stores with no retention stay, and
+a default row refusing its range and counted; and both roles refused anything but the functions, the application those
+too. **Measured to bite**: the plan's retention lengthened to 26 months in the test stack failed the cut case, and a
+seal that left `FORCE` off failed the making case. The boot spec routes and schedules the job; unit specs hold the use
+case's order and a failing cut, and the gauge through Prometheus' serializer.
+
+**The test stack's metering default holds rows by design**: `adoption-metrics.e2e-spec.ts` writes events into a year
+past 2100, which only the default holds, so the night warns of its rows there — nine after one run of it, eighteen after two — and the gauge reads above zero. Left as
+it is — that suite counts a period no other run writes, which is its point — and recorded in `apps/api/CLAUDE.md`.
+
+**Searched for the shape**: every `PARTITION BY` in the migrations — five tables, all in the plan, which the new
+invariant now holds; every `enforce_append_only` call — the same five; every Prometheus rule — the gauge takes none, as
+task 249's disagreement gauge takes none. §12.5.6's task-62 row, which says no job makes later partitions yet and task
+262 builds it, stays as the record of that day.
+
+**Verified**: `@easyesg/api`'s typecheck and unit suite (479 files, 3,767 tests); `pnpm lint`; `pnpm boundaries`; `pnpm docs:check`, the invariant claim now twenty blocks and 77 cases; `pnpm migrations:check`, apply, revert and apply on the test stack and the invariants on both stacks (89 cases with the parameterised ones); `pnpm e2e`, 61 files and 1,053 tests in the parallel pass and 54 files and 2,172 tests alone, the new suite among them; and `pnpm e2e:worker`, 35 tests, the job routed and scheduled. The runs printed no unhandled rejection or dependency warning; the upkeep's only lines are its own log and the metering default's warning above. Skipped, by the close table: no controller or DTO changed, so `openapi:check` did not run, and nothing outside `apps/api` and the docs changed, so no browser suite.
+
+## A migration run's page follows a retry and a revert · 2026-12-10
+
+Task 264, appended at Stage 4's close from task 263's journey. One question before any code, answered with the
+recommended option (`architecture.md` §12.5.6's task-67.23 row, amended): **the page holds what it asked for, and a
+minute bounds it.** The run read cannot say when the worker has carried a retry or a revert out — a retry is the same
+job queued again, and a revert is marked on the request's own transaction and carried out after it — and two outcomes
+leave the run exactly as it was: a retry that fails again, and a revert held by a report locked since the move. So
+following the outcome alone polls forever there, every read a logged acquisition. *Declined*: the run read answering
+whether a job is outstanding, which is right in every case but needed a migration, the worker granted a column row (1)
+withholds, both handlers and a contract field — against a row the owner scoped `admin+e2e`.
+
+**The shape.** `run-progress.ts` gains `runShowsActDone` — a standing run with nothing failed, a reverted one with
+nothing left migrated or awaiting review — and `runIsFollowed`, the poll's whole rule: moving, or pressed within
+`ACT_FOLLOWED_MS` (one minute, twenty reads at the page's 3 s) and not yet done. The act is not recorded, because it is
+the run's to say: a revert sets `revertedAt` before the api answers, so a reverted run is read against the revert's
+outcome and a standing one against the retry's. **The presses are TanStack Query's mutation cache**: `RunSummary` makes
+both acts under `runActsKey(runId)`, and `RunScreen` reads their `submittedAt` with `useMutationState`, passing them to
+`migrationRunQuery`, whose `refetchInterval` asks `runIsFollowed`. No new state: the cache is already the page's record
+of what it asked, and a subscription is what restarts a poll that had stopped — `setOptions` recomputes the interval
+when the options change (read in query-core 5.101.4's `queryObserver.ts`, not assumed). A press the api refused costs
+nothing worth a filter: a retry refused because nothing failed, or a revert because the run was reverted, leaves a run
+that already shows the act done, and the minute bounds the rest. **What it leaves**: a worker slower than the minute,
+and a page reloaded after the press, show the outcome only when the run is next read — the declined option's ground.
+
+**The journey** (`e2e/admin/taxonomy-console.spec.ts`) drops `reloadUntil` and its three uses for an assertion on the
+row with a 30 s timeout, as the run's start already had. The breaking-pair journey keeps one `page.reload()`: it reads
+decisions the Organization Administrator took in the tenant app, which nothing on the page asked for, and says so.
+
+**Held by** two cases in `run-progress.spec.ts` — the retry's and the revert's ends, the minute's edge on both sides,
+an accepted or failed report not waiting on a revert, the latest press counting, and no press polling only a moving run.
+**Measured to bite**: the bound loosened to `<=`, the revert's awaiting-review arm dropped, and the moving arm removed,
+each failed the spec, and each was restored. And the journey: with the query handed no presses — the rule as it stood —
+the console rebuilt and the retry's journey run alone failed at `Mutate: 2` after its 30 s, the invalidation's one read
+landing before the worker's move; restored and rebuilt.
+
+**Searched for the shape**: every `refetchInterval` in `apps/admin` — the run and A-07's two support-access reads, which
+change on the tenant's acts rather than a worker's after the operator's press — and every reload inside a retried
+assertion in `e2e/`. One other: S-47's progress board (`monitor-report-requests.spec.ts`) reloads until the worker's
+shared copy catches up with a client's export, which the monitor's page did not ask for; whether S-47 should poll is not
+this rule and is left as it is.
+
+**Read against the skills**: `vercel-react-best-practices`' `rerender-defer-reads` — `presses` is read only inside the
+interval's callback, so subscribing to it re-renders `RunScreen` once per press; kept, because that render is what
+restarts a stopped poll, and a read of the cache inside the callback would depend on the invalidation's refetch landing
+after it. No file added, split or moved, so the two folder skills had nothing to read.
+
+**Verified**: `@easyesg/admin`'s typecheck and unit suite (69 files, 524 tests); `pnpm lint`; `pnpm routes:check`;
+`pnpm docs:check`; and `pnpm e2e:web --project admin`, 39 journeys in 2.3 minutes against the built bundle, both run
+journeys asserting the retry's and the revert's outcome with no reload, and no browser error, which `e2e/support/test.ts`
+fails a journey on. Skipped, by the close table: nothing outside `apps/admin`, `e2e/` and the docs changed, so no api
+suite, and the tenant projects of the browser suite did not run.
+
+## A pressed choice among a few, in the inventory · 2026-12-11
+
+Task 265, appended at Stage 4's close from its convention review, which declined putting A-22's and A-23's choices in
+the console's `FilterBar` because its fields submit. **Two questions before any code, both answered by the project owner
+with the recommended option**, and both written into `design_spec.md` §11.5's new *Segmented control* paragraph with
+the Form controls row gaining the name:
+
+- **The look.** The four copies drew three looks, and the design set disagreed with itself: the Components sheet's
+  *Segmented control* specimen (one strip, the chosen segment raised), the Commerce artboard's separate bordered toggles
+  for the notification panel, and S-08's pills with the chosen one filled. A mockup of all three applied to the four
+  places — the Radio group's precedent, chosen after a mockup — and the owner took **the sheet's strip**, so one look
+  serves all four and no screen keeps its own.
+- **The behaviour.** **Real radios under one name in a `radiogroup`**, the Radio group's and the Checkbox's method,
+  rather than Radix's toggle group, which the sheet's library column named, or the pressed buttons the four were. One
+  tab stop, the arrow keys move the choice, and the platform announces it; Radix's toggle group moves focus alone on
+  the arrows and lets the chosen item be pressed back to nothing. The sheet's library column now names the component.
+
+**The shape.** `packages/ui/src/form/segmented-control.tsx`, generic over a value that is a vocabulary's member or
+`null` — A-22's *every status* is `null` beside the statuses, with no sentinel string — controlled only, always one
+chosen, its radio transparent over each segment, which is the label and so the whole hit target. **A segment's words are
+a string** so its width can be reserved at the chosen weight — a copy in `::after`, of no height, its alternative text
+empty (`content: attr(data-label) / ''`) — and choosing moves nothing beside it. `--segment-*`, seven tier-3 tokens over
+tier 2, so the dark scheme needs nothing; four pairings in `tokens.spec.ts`, and the contrast record regenerated.
+**Two departures from the specimen, each recorded in §11.5**: the strip is `--field-block-size` tall, the 24 Oct 2026
+rule for a control standing beside a button, where the specimen's padding drew about 36px; and **the chosen segment is
+edged with the field's resting boundary**, because the raised white on the sunken track measures 1.08:1 and UX-101 asks
+3:1 of the one thing a reader must perceive — the edge measures 3.11:1 light and 4.52:1 dark. Forced colours draw that
+edge in the system's highlight. Its §8.1 set is rest · hover · focus · chosen, and the docblock says why each other
+state does not apply; there is no `disabled` and no `className`, which no reader needs.
+
+**The four copies, replaced.** S-08's `panel-filters.tsx` (its stylesheet gone), the notification panel's
+`panel-tabs.tsx` (the `.tab` rules gone, `.tabs` keeping the row's padding and rule), A-22's and A-23's boards. Their
+roles moved from pressed buttons to checked radios, so `panel-tabs.spec.tsx`, `support-requests-section.spec.tsx` and
+three journeys — the notification panel's, A-22's and A-23's — now ask for radios. **On A-22 and A-23 each choice is a
+navigation**, as each press was: the arrow keys make choosing quicker, and Back walks the choices, which is UX-4's.
+
+**Searched for the shape**: every `aria-pressed` and every `role="group"` in `apps/web`, `apps/admin` and
+`packages/ui`. Two others, and neither is this: S-33's vote, whose two answers each record a vote once pressed — an
+act, not a view — and the number-choice, whose buttons each commit a reading with nothing held pressed. S-06's export
+history filters are selects, and S-26's views are links, as an address's views are.
+
+**Read against the skills**: `vercel-composition-patterns` — options as data rather than compound parts, as `Select`
+and `RadioGroup` take them, and a compound part would admit words no width could be reserved for; no boolean prop.
+`one-idea-per-file` — the docblock first stated a count of the copies and a contrast figure, both facts outside the file;
+it names the four and leaves the figure to the contrast record. `vercel-react-best-practices` — nothing awaited or
+fetched; each caller's option array is built per render and feeds an unmemoised child, so there is nothing to memoise;
+the barrel import is the repository's and task 273's subject. No file moved, so `one-kind-per-folder` read only the new
+file's place: `form/`, beside the Radio group, as the sheet files it among the controls.
+
+**Measured to bite**: the radios given a name each failed the arrow-key case, and the checked state made the radio's
+own (`defaultChecked`) failed the case that the caller's value is what shows; each was restored.
+
+**Verified**, by the close table's `packages/*` row and both apps' rows, one at a time with the dev servers stopped:
+`@easyesg/ui`'s suite (69 files, 532 tests, the contrast record's four new pairings among them) and typecheck;
+`@easyesg/web`'s suite (305 files, 2,721 tests) and typecheck; `@easyesg/admin`'s suite (69 files, 524 tests) and
+typecheck; `pnpm routes:check`; `pnpm lint`; `pnpm docs:check`, its `packages/ui` counts moved; and
+`pnpm e2e:web --project identity --project expansion --project admin`, 153 journeys in 7.6 minutes against the built
+bundles — the notification panel's, A-22's and A-23's asking for radios, the axe scans over the panel, A-22 and A-23
+finding nothing. The server's only `⨯` lines were the abandoned-stream message, 32 of them sharing one digest, which
+`apps/web/CLAUDE.md` says is not a finding. The specimen was looked at in the sheet itself. Skipped, by the close table:
+no api suite, since nothing under `apps/api` or a package it reads changed.
+
+## The energy worksheet follows a factor-set publication · 2026-12-11
+
+Task 266, appended at Stage 4's close, which found that S-32's worksheet followed a factor set only when a release
+shipped one. **Two questions before any code, and a third met in the work, each answered by the project owner with the
+recommended option**, all written into `architecture.md` §12.5.6's new task-266 row, which amends the task-234 row
+(1), (2), (6) and closes its (7):
+
+- **Which set** — *the latest window* of Moldova's set, the schedule's row that starts last, rather than the set in
+  force today, which moves by the calendar, needs a nightly job and finds nothing between one window's end and the next
+  publication (row (1)).
+- **Derived, not committed** — the three committed worksheets and `help-download.energy-worksheet.json` leave `config/`,
+  and one use case writes the file wherever it is wanted; rather than keep the committed files and have the worker
+  publish as the person who published the set, which needs two writers of identical bytes and records a publication
+  nobody made (row (2)).
+- **The worker's write** (row (f)), met while wiring the handler: `esg_worker` held `SELECT` on the configuration store
+  and nothing more, so the job as first built could not publish its slot — no gate before the e2e suite could have said
+  so. It is granted `INSERT`/`UPDATE` on `config.entry_version` and `config.entry_schedule` and `UPDATE` on
+  `config.store_version`, and a trigger refuses any row it writes whose kind is not `help_download`, `42501`.
+
+**The shape.** `KeepWorksheetInStep` (`platform/content`) reads the latest window through `LATEST_FACTOR_SETS` — a
+port in `contracts/`, provided by `core/calculator` over its own payload reader, reading `config.entry_*` rather than the
+replica's cache — writes each language through `ENERGY_WORKSHEET_WRITER`, stores each file under its digest where none
+is held, and publishes `help_download`/`energy-worksheet` through `HELP_DOWNLOAD_SLOTS` against the revision it read, only
+where `sameHelpDownload` says the payload moved. `config:seed` runs it after the loader; the worker runs it from
+`FactorSetChangedHandler`. **The event is new** (row (a)): `calculator.factor_set_replaced` is written only where a
+revision in force is replaced, and the seeded schedule has no open window — `[,2027-01-01)` — so A-05's first 2027 set
+is a publication into an empty slot that announced nothing. A kind's rule gains `changed`, which the publisher writes for
+every publication, reviewed set, window opened and revert; **the seed's own publications pass `announcesChange: false`**,
+since it keeps the worksheet itself and a row no worker drains would be a stray in every api suite's outbox
+(`outbox.e2e-spec.ts`). The words moved to `packages/i18n` — the sheet's own under `platform.content.worksheet`, the
+sources', units' and scopes' under the shared `core.calculator.words`, which `apps/web` now reads as `calculatorWords` in
+place of its own copies — read from the committed catalogues, since the seed starts no ICU engine. The file is
+`@easyesg/xlsx-patch`'s new `writeFormattedWorkbook`, the layout `tools/write-help-downloads.mjs` drew, ported; the
+patcher still writes no formula. The tool now writes the two PDFs alone, and the release checklist's third item went.
+
+**Found in passing**: the root `CLAUDE.md`'s row for `archived_tasks.md` read *236 numbers, 349 rows* against the
+archive's 237 and 350 — a count `docs:check` does not guard, one close behind; corrected with this close's move.
+
+**Searched for the shape**: every reader of the committed worksheet — the tool, `help-downloads.artefact.spec.ts`,
+`test/help-downloads.e2e-spec.ts`, the two READMEs, the release checklist and both `CLAUDE.md`s — each changed; every
+suite publishing an `emission_factor_set` — `calculator`, `factor-set-notice` and `factor-sets`, all through
+`deleteFactorSetReplacements`, which now takes the `changed` rows too; and every reader of the web's
+`organization.calculator.{sources,units,scopes}`, which was `use-calculator-words.ts` alone.
+
+**Read against the skills**: `nestjs-best-practices` — `di-use-interfaces-tokens` (three ports, each a symbol beside its
+interface), `arch-avoid-circular-deps` (the content module imports `CalculatorModule` on the worker only; nothing under
+the calculator's imports reaches content, and the worker's boot proves the graph), `error-handle-async-errors` (a refused
+publication throws for the job's retry rather than being swallowed); `nestjs-data` — the slot's check-then-write is the
+publisher's locked revision check in one transaction, object storage is written outside any, and a factor stays a
+decimal string from the payload to the cell. `one-idea-per-file` — the words, the writer, the two repositories, the
+handler and the use case are a file each; `help-download.constants.ts` holds the worksheet's constants beside the
+kind's, a vocabulary whole. `error-throw-http-exceptions` declined, as always: nothing here is HTTP.
+
+**The words moved, not rewritten**: S-09's sources, units, scopes and its unworded-source name, read from the
+committed `apps/web` catalogues before the move, equal `core.calculator.words` key for key in all three locales, so the
+screen's wording did not change.
+
+**Measured to bite**: the writer spec's wording case first asserted a unit's word differs from its code, which `kg`
+legitimately does not in English and Romanian; it asserts the catalogue holds the key instead. **The trigger**, in
+rolled-back transactions on the test stack as its superuser: as `esg_worker`, an `emission_factor_set` version is refused
+by the trigger and a `help_download` admitted; with the trigger dropped the same factor set is admitted, so the grant
+alone would let the worker publish one; and `esg_app`'s is admitted, the trigger leaving it alone. The e2e suite's last
+case is that refusal through `ConfigurationPublisher` as the worker, with no row left.
+
+**Verified**, by the close table's `apps/api` row with `pnpm e2e:worker` for the consumer and `pnpm migrations:check`
+for the migration, and the `packages/*` row's dependents — one at a time, the dev servers stopped:
+`@easyesg/xlsx-patch`'s suite (13 files, 107 tests) and `@easyesg/i18n`'s (11 files, 186 tests) with their typechecks;
+the api's unit suite (481 suites, 3,789 tests) and typecheck; `pnpm migrations:check`, both stacks, 89 invariant cases;
+`test/energy-worksheet.e2e-spec.ts` alone (4 cases; the seed printing `energy worksheet: published, revision 2` on the
+fresh stack, then `unchanged` on the next run); `pnpm e2e` (116 files, 3,229 tests, nothing printed an unhandled
+rejection or a dependency warning); `pnpm e2e:worker` (36 cases, the new handler registered); `@easyesg/web`'s suite (305
+files, 2,721 tests) and typecheck; `@easyesg/admin`'s (69 files, 524 tests) and typecheck; `pnpm routes:check`;
+`pnpm boundaries`; `pnpm lint`; `pnpm docs:check`, its seed count and the archive's moved; `pnpm openapi:check`, which
+no DTO or controller change required; and `pnpm e2e:web --project identity --project expansion --project admin`,
+462 journeys over its two passes against the built bundles, the server's only `⨯` lines the abandoned-stream message,
+36 of them sharing one digest, which `apps/web/CLAUDE.md` says is not a finding. Skipped, by the close table: nothing it
+names. `vercel-react-best-practices` was not opened: no `.tsx` changed, and the one hook that did reads a second
+namespace and builds the same records it built.
+
+## The record of a data-subject request · 2026-12-14
+
+Task 196, which task 262 had given a store of its own after finding the 24-month system audit log could not keep a
+six-year row. **Four questions before any code, in one batch, each answered by the project owner with the recommended
+option**, all written into `architecture.md` §12.5.6's new task-196 row with what was declined, and into FR-207, FR-81,
+UC-182, `actors.md`, §12.5.7 and A-22's specification:
+
+- **Where the console shows it** — a second view on A-22, support's, opened from the request's own row (row (1)), so the
+  task's scope grew from `api` to the console, the contracts and the two catalogues.
+- **A mistake** — a new row that names the one it corrects, both readable (row (2)), rather than final once recorded.
+- **What is listed** — the categories acted on *and* those kept, from one closed set of fourteen, with no free text
+  (row (3)).
+- **The thirty days** — the arrival day, copied from the ticket by the server and never typed (row (4)), so the row
+  proves NFR-28's deadline by itself once the ticket is purged at 24 months.
+
+**The shape.** `audit.data_subject_request` is the sixth store on `audit.partition_plan()` and the first with a retention
+other than 24 months or none: monthly partitions, sealed by `audit.enforce_append_only`, cut at six years by the worker's
+existing night, which needed no change. Its `CHECK`s hold the vocabularies, the lists' rules and the dates' order;
+**one standing record per ticket and kind, and one correction per record, are the writer's**, under one transaction-scoped
+advisory lock, since a unique index on a partitioned table must include `recorded_at`. It carries no organization and no
+row security, names neither who asked nor who recorded it, and leaves the operator to the system audit log.
+A-22 holds the two lists behind a segmented pair kept in the address, and one form records or corrects.
+
+**Two consequences worth knowing.** A correction keeping its ticket copies the arrival from the record it corrects, so it
+can still be made after the ticket is gone; one naming another ticket cannot. And **an erasure always names something
+kept**, because its own ticket outlives the account by design — the form says so at the set rather than refusing without
+a reason.
+
+**Met in the work.** A record written leaves the form's opener gone — its list left behind, or its row replaced — and
+`Dialog` then hands focus to nothing (`useReturnFocus` focuses an opener only while it is in the document). So the form
+sends focus to the page's content in that one case, through the same `onCloseAutoFocus` S-08's sheet uses, and back to
+its opener otherwise (UX-113). And the console had never formatted a `LegalDate`: `tools/legal-day.ts` prints noon of the
+day in the console's zone, since a day read as a UTC midnight prints as the one before in any zone behind it.
+
+**Searched for the shape**: every place that lists the stores the night keeps — the plan,
+`schema-invariants.e2e-spec.ts`, `partition-upkeep.e2e-spec.ts`, `architecture.md` §7's partitioning and audit-surface
+text and `apps/api/CLAUDE.md` — each naming the sixth; every `Dialog` in the console closed by its own success; and
+every calendar day the console shows. **The last two each found one more, recorded and not changed here**, neither being
+this task's: A-04's *start a run* dialogue navigates to the run's page and leaves focus on the document, and A-04's and
+A-05's windows print their days as the wire's bare `2027-01-01` rather than through a named format (NFR-26).
+
+**Read against the skills**: `nestjs-best-practices` — `di-use-interfaces-tokens` (the store is a symbol beside its
+interface), `db-use-transactions` (the check and the append are one transaction under the lock),
+`security-validate-all-input` (both lists are closed, so nothing personal can be typed), `api-use-dto-serialization`;
+`error-throw-http-exceptions` declined, as always. `nestjs-feature` and `nestjs-data` — *map constraint violations, don't
+pre-check* declined for the partition-key reason above, which is what the lock is for, and *page with a cursor* declined
+for §6.8's pages. `one-idea-per-file` and `one-kind-per-folder` — A-22's message namespaces and its three read states moved
+up to `components/shared/` the day a second list read them, taking the namespace rather than being copied.
+`vercel-react-best-practices` — the columns are memoised and their callbacks stable, only the list shown is read, and the
+form subscribes to three fields rather than to the whole form.
+
+**The full api run found what this task's own runs could not**: its purge case deleted a ticket by itself, leaving that
+ticket's two mails in the outbox, where only `outbox.e2e-spec.ts` looks — twelve of its cases failed. One helper deletes a
+ticket with its mails now, in the case and in the cleanup. The suites that send a request and then delete it were read
+for the same shape; none deletes one outside its cleanup.
+
+**Measured to bite**: with the advisory lock's line removed, the e2e case where two writers record one ticket and kind at
+once fails, and only that one.
+
+
+**Verified**, by the close table's `apps/api` row with `pnpm e2e:worker` for the plan the worker's night reads,
+`pnpm openapi:check` for the controller and `pnpm migrations:check` for the migration, the `packages/*` row's dependents
+and `apps/admin`'s row — one at a time, the dev servers stopped: the api's unit suite (483 suites, 3,811 tests) and
+typecheck; `pnpm migrations:check`, both stacks, 89 invariant cases; `pnpm openapi:check`; `pnpm e2e` (117 files, 3,254
+tests, red once as above and whole on the next run, nothing printed an unhandled rejection or a dependency warning);
+`pnpm e2e:worker` (36 cases); `@easyesg/i18n`'s suite (11 files, 186 tests) and typecheck; `@easyesg/contracts`'
+typecheck, which holds both vocabularies to the generated types; `@easyesg/admin`'s suite (74 files, 563 tests) and
+typecheck; `@easyesg/web`'s (305 files, 2,721 tests) and typecheck; `pnpm routes:check`; `pnpm boundaries`; `pnpm lint`;
+`pnpm docs:check`; and `pnpm e2e:web --project identity --project expansion --project admin`, 463 journeys over its two
+passes against the built bundles, the new one recording an erasure and correcting it with both the form and the list
+scanned, the server's only `⨯` lines the abandoned-stream message. Skipped, by the close table: nothing it names.
+
+## The erasure of a requester's account data · 2026-12-14
+
+Task 197, the operation behind the erasure that task 196's record only describes. **Four questions before any code, in
+one batch, each answered by the project owner with the recommended option**, written into `architecture.md` §12.5.6's new
+task-197 row with what was declined, and into FR-207, FR-60, FR-171, FR-81, UC-182, `actors.md`, §12.5.7 and A-22's
+specification:
+
+- **An organization's only administrator** — refused while somebody else is a member, naming the organization; carried out
+  where the person is alone in it (row (1)).
+- **Whose data** — the ticket decides, and nobody types an address (row (2)). It is the answer that shaped the rest: the
+  route, the use case and the database function each take a reference and nothing more.
+- **The address's own traces** — invitations, the outgoing queue's rows and the list of dead mailboxes go too (row (3)),
+  which amends task 51.4, where nobody deleted a suppressed address.
+- **Where it runs** — on A-22, writing the record itself (row (4)), so the scope grew from `api` to the console, the
+  contracts and the two catalogues.
+
+**The shape.** `identity.erase_requester(ticket)`, a definer function beside `core.delete_report` and
+`identity.reclaim_lapsed_accounts`, judges, deletes and answers; the use case writes the record in the same transaction.
+The account's foreign keys do most of the work, and the function's own statements are for what has none: preferences, an
+advisor's staff scope, an officer's limit, and everything keyed by address. What is *kept* is looked for rather than
+listed from §12.5.7, through the console's logged read-only role, and the same reading draws the plan on screen and fills
+the record.
+
+**Met in the work.**
+
+- **The queue keeps what the outbox hands it.** BullMQ holds a finished job with its payload, so an invited address and
+  its link's token were still in Redis after the row was gone. The erasure announces the job ids on its own transaction
+  and the worker removes them (row (5)). Nothing ever pruned those jobs, or the sent rows they came from: OQ-54 promised a
+  prune in Phase 8 and no task carries it. Found here, not built here, and put to the owner.
+- **A `DELETE` a role lacks is a claim to check.** The row first said `esg_app` cannot delete an account. It can, for
+  registration's reclaim, and has since task 19; what it lacks is everything *around* the account. Read off
+  `information_schema` before the commit, and corrected in three places.
+- **The plan would have re-read itself on every return to the tab**, the console's default, and the operator leaves the tab
+  by design, to find the person's reply in the mailbox. Each read is a logged acquisition, so it now reads when opened,
+  after a refusal and on a retry (A-07's rule, task 67.9).
+- **A sentence §12.5.7 made untrue**: the dialogue said each kept category is erased when its period ends, and calculator
+  inputs have no end. It says they are kept as long as their period provides.
+- **The browser file's journeys shared one operator**, and a third sign-in inside thirty seconds replayed a spent
+  one-time code. Each journey now provisions its own, which takes a latent flake out of the two older ones too.
+
+**What it does not do, said in the row**: a bare account id stays in the trails; an invitation's deletion writes its
+address into its organization's change history once more, append-only as that is; what people typed into a report is not
+searched; and the confirmation a signed-out request needs is the operator's ticked word, which the api cannot check.
+
+**Searched for the shape**: every column in the schema that names a person, by account or by address. The e2e suite's last
+test makes that search on every run, listing each as erased or kept and failing on one it does not know, so the next
+table that names a person has to be decided rather than forgotten. And every other path that deletes an
+account: the lapsed-account sweep and registration's reclaim reach only accounts that never became active, under their own
+rows (tasks 19, 200), and are unchanged.
+
+**Read against the skills**: `nestjs-best-practices` — `di-use-interfaces-tokens` and `di-interface-segregation` (the
+reader, the store's one added method and the queue's port are separate and narrow), `db-use-transactions` (erased and
+recorded together), `arch-use-events` (the queue's half); `error-throw-http-exceptions` declined, as always.
+`nestjs-data` — *check-then-write in one statement or a transaction* is why the function judges the last administrator
+again after the plan has. `nestjs-feature`. `one-idea-per-file` and `one-kind-per-folder` — `erasure/` is one region
+beside the list that opens it, its standing judged in `tools/` with a spec. `vercel-react-best-practices` — the row's
+callbacks are stable because the columns are memoised on them, and the two row dialogues are one value, so never both.
+
+**The full api run found what this task's own runs could not, as task 196's did and by the same test**: the new suite
+sends one request from an address in capitals, to prove case is folded, and its cleanup matched addresses as typed, so that
+ticket and its two mails stayed and twelve cases of `outbox.e2e-spec.ts` failed on them. The cleanup folds case now, the
+ticket's and the deliveries' both. Five other suites type an address in capitals and none leaves a request or an unsent
+mail: the test stack held neither after the whole run.
+
+**Measured to bite**: the function was broken five ways in turn — preferences deleted for everybody, deliveries found by
+the account alone, the last administrator never held back, the suppressed address kept, an operator's console invitation
+taken — and the e2e file failed on each.
+
+**Verified**, by the close table's `apps/api` row with `pnpm e2e:worker` for the handler, `pnpm openapi:check`'s emission for
+the routes and `pnpm migrations:check` for the migration, the `packages/*` row's dependents and `apps/admin`'s row — one
+at a time, the dev servers stopped: the api's unit suite (487 suites, 3,837 tests); `pnpm typecheck` over every workspace;
+`pnpm migrations:check`, both stacks, 89 invariant cases; the contract and its types emitted again and byte for byte the
+ones committed; `pnpm events:check`; `pnpm e2e` (118 files, 3,273 tests, red once as above and whole on the next run, no
+unhandled rejection or dependency warning); `pnpm e2e:worker` (36 cases); `@easyesg/i18n`'s suite (11 files, 186 tests);
+`@easyesg/admin`'s (76 files, 576 tests); `@easyesg/web`'s (305 files, 2,721 tests); `pnpm routes:check`;
+`pnpm boundaries`; `pnpm lint`; `pnpm docs:check`; and `pnpm e2e:web --project identity --project expansion --project
+admin`, 464 journeys over its two passes against the built bundles, the new one refused while the person is an
+organization's only administrator, then erasing them and finding the record, the dialogues scanned, the server's only `⨯`
+lines the abandoned-stream message. Skipped, by the close table: nothing it names. The three review agents run at the
+Stage's end, which this row does not bring.
+
+## What the outbox has sent, pruned · 2026-12-14
+
+**Task 279**, found by task 197 the same day and built at the owner's word. Two questions, both answered with the
+recommended option: thirty days from dispatch, and a failed job goes with the rest (`architecture.md` §12.5.6's task-279
+row). OQ-54 had promised this prune *with the first operational sweep in Phase 8*; eight nightly jobs had landed since and
+none was it, because the promise sat in a closed question's text and no plan row carried it.
+
+**What was built**: two database functions holding the period (`audit.outbox_past_retention`, `audit.prune_outbox`), a
+port by which the worker removes finished jobs from both queues, and `platform/audit`'s nightly `audit.outbox_prune` at
+06:00, which takes the job first and then its row.
+
+**What the choice of shape turned on.**
+
+- **`Queue.clean` and BullMQ's `removeOnComplete` were both considered and left.** Each dates a job by when it finished,
+  on its own, so a job and its row would go on different nights; and task 197's erasure finds a person's jobs through
+  their rows, so a job that outlives its row is one an erasure silently misses. The row's dispatch dates both instead.
+- **A job is asked its state before it is removed.** `Queue.remove` takes a waiting job as readily as a finished one, so
+  a worker down for a month would have had its backlog deleted by the first night it came back.
+- **The duplicate check does not lean on an old row.** Every key in the code was read for whether it can be decided
+  twice. Each carries its day, date or transaction, or names a state that is never left; only the shared copy's nightly
+  check reads old rows at all, and it reads those since that night began.
+
+**Met in the work.** The worker's boot proof lists the jobs it routes, and three were missing from it: support's
+attachments (237), the erasure's own (197) and the shared copy's nightly check (249.3). The first two are on the list now.
+The third was put there too and failed `pnpm e2e:worker`: the probe hands each job an empty payload and expects it refused,
+and that handler reads none, so it ran. It has a case of its own, which expects it to, and its scheduled row is cleaned up
+after the boot as the others' are.
+
+**Not done here**: nothing alerts anyone to a failed job. The night's log names how many of those it removed had failed and
+of which kinds, which is the last sign of them and not a watch. And the privacy notice's retention list does not name
+these copies; the row leaves that to counsel's next review.
+
+**Searched for the shape**: every reader of `audit.outbox_event` outside the dispatcher (two, the shared copy's check and
+the erasure's plan, neither reading a row as a record), and every writer's key.
+
+**Read against the skills**: `nestjs-best-practices` — `di-interface-segregation` (a port of its own beside `QUEUED_JOBS`,
+since an erasure removes a job whatever became of it and this must not), `di-use-interfaces-tokens`, `micro-use-queues`.
+`nestjs-data` — *short transactions* is why Redis is asked between two statements and never inside one.
+`one-idea-per-file`.
+
+**Measured to bite**: broken five ways in turn — a row deleted though its job was not done, the export queue never asked,
+failed jobs left behind, the deletion without its period, the reading that also names rows never dispatched — and the
+suite failed on each, in the case meant for it.
+
+**Verified**, by the close table's `apps/api` row with `pnpm e2e:worker` for the handler and `pnpm migrations:check` for the
+migration, one at a time with the dev servers stopped: the api's unit suite (489 suites, 3,851 tests); `pnpm
+migrations:check`, both stacks, 89 invariant cases; `pnpm e2e` (119 files, 3,281 tests); `pnpm e2e:worker` (40 cases, red
+once as above); the api's type check; `pnpm boundaries`; `pnpm lint`; `pnpm docs:check`. Skipped: `pnpm openapi:check`,
+with no controller or DTO touched, and every front-end suite, since nothing either app reads has changed. The three review
+agents run at the Stage's end, which this row does not bring.
+
+## A member's data export · 2026-12-14
+
+**Task 198.** One batch of four questions, each answered with the recommended option: a change is given by its moment and
+kind and never by what was typed, support downloads the file and sends it with its reply, the field names are English and
+the values words in the person's language, and making the file records the request (`architecture.md` §12.5.6's task-198
+row, which holds the reasons and what was declined). The row asked two of them; delivery and the record were the two it
+did not say, and each would have been a decision taken by whoever wrote the code.
+
+**What was built**: `POST /admin/data-subject-requests/exports`, answering the ticket's sender's profile, memberships and
+changes; the read behind it on `esg_admin_ro` under a purpose of its own; the request's `portability` record, written the
+first time; and, on A-22, *Export account data…* in a request's menu, with a dialogue that says what the file holds and
+saves it. No migration: the trail, the record's store and the read role were all there.
+
+**The row said api, and a screen came with it.** Task 197 set the pattern the same day: an operation on somebody's data
+that only a script can reach goes unrecorded or is done wrong. The console half is a menu item, a dialogue and the
+browser's own download.
+
+**What the choice of shape turned on.**
+
+- **The person's changes are read with no index.** `core.field_change`'s indexes lead with the organization, and an
+  export cannot use one: a person's changes sit in clients their firm entered and in organizations since deleted, which
+  no membership names. Measured on the test stack before choosing: 2,445,794 rows, 578 MB, the most active person's
+  101,108 rows folding to 5,883 changes in 0.35 s. The row says what to add if that stops being true.
+- **The kinds are a map the database is held to.** Sixteen tables carry the capture trigger. A seventeenth with no word
+  would have reached a person's file as a table's name or not at all; the e2e suite reads the triggers and compares.
+- **`sentSignedIn` moved to the list.** The erasure learns it from its plan, which it reads anyway. An export takes
+  nothing from anyone, so it has no plan, and reading the person's holdings across every organization to decide whether to
+  draw a tick box would have been a logged cross-tenant read for a checkbox.
+- **Whose data it is became one function.** The erasure's repository held the statement; the export needs the same answer,
+  and two copies could one day mean two people. It is `requesterSubject` now, read by both.
+
+**Met in the work.** The browser journey first expected the role *Editor* and got *Editare*. The catalogues and both
+applications agree on the second, so the expectation was wrong and the file right. And the erasure's confirmation box was
+about to be written a second time: it is `unconfirmed-request.tsx`, beside both dialogues, each saying what waits.
+
+**Not done here**: an access request (NFR-28's first kind) has no tool. What a person may ask to see is wider than these
+three categories, and support answers it from 73.3's runbook; the §12.5.6 row says so. The reply that carries the file is
+support's, from its own mailbox, as the erasure's is.
+
+**Searched for the shape**: every reader of `core.field_change` (none other crosses organizations by person but the
+erasure's `EXISTS`); every copy of the statement that names a ticket's sender (one, now gone); every table carrying the
+capture trigger; every place A-22's confirmation words were spelled (the one specs file and the dialogue, both moved).
+
+**Read against the skills**: `nestjs-best-practices` — `di-interface-segregation` (the member's data is a port of its own,
+not a method on the erasure's holdings, which bring back facts alone), `api-use-dto-serialization`. `nestjs-data`'s *short
+transactions*. `one-idea-per-file` and `one-kind-per-folder` (`export/` beside `erasure/`, and `shared/` with its
+admission test), `vercel-react-best-practices`' `rerender-` rules over the row callbacks.
+
+**Measured to bite**: the api broken six ways in turn — everybody in the person's organizations rather than the person,
+what was typed carried beside the kind, a second record at each making, a captured table with no kind, the platform's
+language instead of the person's, an ended membership left out — and the e2e file failed on each. The console broken five ways
+— the box never asked, or asked and not required, the answer saved on a refusal, the dialogue closed without opening the
+records, another name on the file — and its specs failed on each.
+
+**Verified**, by the close table's `apps/api`, `packages/*` and `apps/admin` rows, one at a time with the dev servers
+stopped: the api's unit suite (492 suites, 3,865 tests); `pnpm typecheck` over every workspace; the contract and its types
+emitted again and byte for byte the ones committed; `pnpm events:check`; `pnpm e2e` (120 files, 3,291 tests, no unhandled
+rejection or dependency warning); `@easyesg/i18n`'s suite (11 files, 186 tests); `@easyesg/admin`'s (78 files, 584
+tests); `@easyesg/web`'s (305 files, 2,721 tests); `pnpm routes:check`; `pnpm boundaries`; `pnpm lint`, red once on a
+refusal's description spelled a third time in the controller, which is a constant now; `pnpm docs:check`; and
+`pnpm e2e:web --project identity --project expansion --project admin`, 465 journeys over its two passes against the built
+bundles, the new one waiting for the confirmation, reading the downloaded file back, finding one record and making the
+file a second time without another, the dialogue scanned, the server's only `⨯` lines the abandoned-stream message. Skipped, by the close table: `pnpm migrations:check`, with no migration, and `pnpm e2e:worker`, with
+no handler or worker provider touched. The three review agents run at the Stage's end, which this row does not bring.
+
+## The monitor and advisor screens cut to the folder skills · 2026-12-14
+
+Task 269, appended at Stage 6's close by its convention review: the five monitor screens' `components/` (S-44 … S-48)
+were flat folders whose sections drew their *not a monitor* and *unreachable* arms inline, the advisor's three (S-40 …
+S-42) the same, and two sections handed their parts a boolean made from the membership. **Nothing a reader sees changes**;
+no open question was met, and no §12.5.6 row is owed.
+
+**What each screen looks like now.** `components/` holds `section/`, `heading/`, the region that carries the rows
+(`list/`, `table/` or `form/`), whatever else the section's `return` reaches (`counts/`, `totals/`, `columns/`,
+`reminder/`, `dialogs/`), `states/` and `shared/`. A section is now its reads and one choice of arm: no string, no
+`Callout`, no translator. The refusal, the failed read and the empty states are a file each, named for the screen and the
+state.
+
+**The membership is handed on whole.** S-44's section passed `administrator` to its list and toolbar, and the row action
+passed a literal `true` to the predicate that decides its ending. Each now takes the membership and asks. That needed the
+predicates where a Client Component may read them: they sat in `server/data/memberships.ts`, under its `server-only`, and
+are `lib/membership.ts` now, the reads staying behind. `administersMonitor` is new — *a monitor's, and its
+Administrator's*, the pair S-44's section had spelled out. Every reader of either half was repointed; nothing re-exports
+the old address, since a second one is how the next caller finds the `server-only` copy again.
+
+**S-41 reads the roster in the one arm that draws it.** It kept a boolean, *a firm's Administrator*, to decide whether
+to read `GET /advisor/roster` and then asked the same two questions again to choose the arm. The read is in the form's arm
+now: the same request for the same reader, and nothing to keep in step.
+
+**Decided on the way.**
+
+- **The stylesheets are in `shared/`, not `styles/`.** The skill allows either and S-05 has a `styles/` leaf; the row's
+  own result says *the messages and styles in `shared/`*, and `help/contact/` already does it.
+- **The empty states moved too**, though S-16's `AccessList` keeps its own inline. They are the same kind of thing as the
+  refusals, and S-44's and S-46's lists each held two *first use* states chosen by who is reading.
+- **The monitor screens' loading state still draws the title alone**, where the advisor's draws the lede as well. Making
+  them alike would change what is seen, so only the advisor's share `heading/` with their section. S-44's loading docblock
+  said its lede was the Administrator's; it draws none, and says so now.
+- **Declined: cutting the column definitions and the two forms.** `file-one-idea` counts ideas and not lines: each is one
+  component, its columns or its fields being what it is.
+
+**One conversion came out of a component.** S-48's totals built their lines inside a `useMemo`, from two arrays matched
+by position. It is `totalLines` in `tools/combined-figures.ts` with a case of its own
+(`pure-logic-leaves-the-component`).
+
+**Searched for the shape**, over every `components/` in `apps/web`: flat folders remain in `features/reports` (S-06),
+`periods` (S-14) and `report-migration` (S-49); arms drawn inline in their sections and in S-13's two, S-15's and S-16's;
+and a boolean made from a read handed down at S-05, S-06, S-14, the wizard's bar and validation panel and the support
+banner. None is this row's, so they are **task 280**, appended to Stage 7. The small `identity/` and `notifications/`
+folders are flat by task 134's decision or hold only a few files that one parent reads, and are left out of it.
+
+**Paths a move can break, and what saw each**: imports, by the compiler, which found the one importer the script had
+missed, `report-preview.ts` reaching the predicates by a relative path; the one `vi.mock` string, rewritten with the
+imports and proven by its spec running; `tools/`, `e2e/`, the boundary config and ESLint's, searched, none naming a moved
+file; and the message keys, which no compiler reads — each literal key these two features ask for, looked up in the three
+catalogues.
+
+**Read against the skills**: both folder skills in full, rule by rule over the diff — `shared-admission-test` is why each
+messages file and panel hook now names its readers. `vercel-react-best-practices`: the monitor and advisor lists keep
+their memoized columns, and S-44's gained the membership in its dependencies, one object per render of the section.
+
+**Measured to bite**: `administersMonitor` with either half removed, the ending offered to an officer, the totals read
+from one column for all, and the member dropped from a figure's name, each failing a spec.
+
+**Verified**, by the close table's `apps/web` row, one suite at a time with the dev servers stopped: `pnpm --filter
+@easyesg/web typecheck`; `pnpm lint`; `@easyesg/web`'s unit suite (306 files, 2,775 tests, `folder-shape.spec.ts` among
+them); `pnpm boundaries` and `pnpm boundaries:prove`, since predicates left the server tier; `pnpm docs:check`, red once
+on the count of client modules, which the empty states raised from 339 to 355; and `pnpm e2e:web --project identity
+--project expansion`, 423 journeys over its two passes, the server's only `⨯` lines the abandoned-stream message.
+**And once by hand**, because no journey opens S-42 or any of the *not yours* arms: a throwaway spec against the same
+built bundle read all eight screens as a company's member, S-40 and S-42 as a firm's Administrator and the firm's three
+as its staff, S-46 … S-48 as a monitor's Administrator and S-44 and S-45 as its officer — each heading, each refusal and
+each first use in its own words — and was deleted. Not driven: the *unreachable* arms, S-42's entitlement arm and its two notes, which are moved markup whose
+keys were looked up and whose props the compiler holds. Skipped, by the close table: every api suite, nothing outside
+`apps/web` and the docs having changed. The three review agents run at the Stage's end, which this row does not bring.
+
+## The monitoring domain's database guarantees, each with a refusal · 2026-12-14
+
+Task 270, appended at Stage 6's close by its test-soundness review: guarantees the database or a reader's filter keeps
+for the monitoring domain, each of which could have been removed with every gate green, because the use case above
+refuses first. **No product code changed**; the cases are in the suites that already hold each feature. No open question
+was met on the way in, and no §12.5.6 row is owed: the task-268 row gained a sentence.
+
+**How a case is made to bite.** `rolledBack` (`test/support/database.ts`) runs one transaction that is always rolled back
+and binds each side in turn, so a case may revoke the relationship or withdraw the request the suite still needs. Each
+group opens with the statement admitted, and each refusal departs from it once. And a refusal is asserted by PostgreSQL's
+own words, through `refusedByPolicy` and `refusedByGrant`: a missing grant, a policy and a guard trigger all answer
+`42501`, which is how the shared-copy probe's `esg_app` arm passed on its missing grant under a name claiming the policy.
+`apps/api/CLAUDE.md` keeps the rule.
+
+**Each guarantee was removed once and its case seen red**, on the test stack or in the source, one at a time, then put
+back — the schema's dump identical before and after:
+
+- **247** — the guard whole and each clause that binds a side, four of its five; the insert policy's six conditions, the relationship's own key among
+  them; the client policy's two on scope.
+- **245** — the name, the administrator's role and the active membership a waiting request binds by.
+- **248** — the opening policy's seven conditions; the five arms of `field_change_report_scope`, each read directly; the
+  monitor's place on the prior-period read, which now asserts 200 and *no earlier report* where it read the body of
+  whatever came back.
+- **249** — `EXECUTE` on each helper, given to the request tier and then to everyone; the `DELETE` statement trigger.
+- **251** — `UPDATE` and `DELETE` on the reminders, the insert policy's three conditions, and the filing's two filters,
+  with the last day as read apart from the state as stored.
+- **The isolation probe** — the grant given back turns the `esg_app` arm red alone; the policy opened turns the worker's
+  and the owner's.
+
+**The removals found one case that proved nothing.** An opening *filed under another organization* stayed refused with
+that condition gone: it departed from the admitted statement twice, so either of two conditions caught it. It is two
+cases now, both bound to the monitor, which reads its own request, and each is refused by one condition alone. Green
+tests had not shown it, and reading them had not either.
+
+**A refusal case that commits makes a mess the day it fails.** The helper cases first ran in a committed transaction, so
+with the grant given back the calls got through and other cases of the suite failed after them; what those runs left in
+the outbox then failed `outbox-prune` in the first full run, a suite nothing here touches, whose first case needs the
+table quiet. They run in `rolledBack` now: the same removals fail the helper's own cases alone and leave nothing pending.
+
+**268's refusal proves itself on every full run.** Its patterns were four expressions, one hiding seven phrases, so a
+fixture each would have left six phrases unproven. They are eleven marks of one pattern each (`test/suite-marks.mjs`),
+and `test/prove-suite-marks.mjs` puts a fixture carrying one mark alone to each before anything is judged, with the
+helper's reach, the stale name and the four texts that must pass; a mark with no fixture is a failure too. It runs inside
+`run-e2e.mjs` rather than as a gate of its own, which would be an eighteenth line for a file one command reads. Every
+mark and every branch was removed in a copy and the proof named it; the runner was seen to exit 1 on a dead mark, an
+unnamed suite and a stale name; and with no suite named, the old judgement and the new find the same 51.
+
+**Found and not changed: a monitor's insert may already name a report.** The guard is `BEFORE UPDATE` and the insert
+policy says nothing of `named_report_id`, so `esg_app` bound to a monitor can insert a request naming a report the
+company never named — tried in a rolled-back transaction, and admitted. No route does it: the one statement that inserts
+a request writes eight columns and none of the naming's. Below the use case it is the thing the naming exists to
+prevent, since a named report is what the entry binds and the copy reads (the task-247 row (a), the task-248 row (1)).
+The remedy is two conditions on the insert policy, a migration of its own; put to the project owner at this close.
+
+**Searched for the shape**: every refusal in the api's suites asserted by `42501` alone or by a bare `toThrow()`. Three
+were loose where a named guard answers — two in `monitor-report-requests`, one in `monitoring-access` — and say which
+now. Three read the code alone (`disclosure-value`, and two of the advisor's in `tenant-isolation`) and stay, outside the
+domain this row names. `e2e/runs-alone.ts` has the runner's shape in the browser suite, one alternation of five imports
+no fixture proves; left, since its reach is every browser journey and the row does not name it.
+
+**Verified**, by the close table's `apps/api` row, one suite at a time with no dev server running: `pnpm lint`; `pnpm
+--filter @easyesg/api typecheck`; `@easyesg/api`'s unit suite (492 suites, 3,865 tests); `pnpm e2e`, red once as above
+and then green whole, 64 suites two at a time and 56 alone, 3,339 tests; and `pnpm docs:check`. Skipped, by the same table: `openapi:check`, `migrations:check` and
+`e2e:worker`, no controller, migration or consumer having changed, and every front-end suite. The three review agents run
+at the Stage's end, which this row does not bring.
+
+## Each page's bundle without the components it never draws · 2026-12-14
+
+Task 273, from the screens' performance review of 10 Dec 2026. The line the row asked for, `"sideEffects": ["*.css"]` in
+`packages/ui/package.json`, does what it was expected to do for script. What it did to the stylesheets is why the task
+is larger than a line: `architecture.md` §12.5.6's task-273 row holds the decisions and every size.
+
+**The declaration alone would have shipped a visual regression that no gate sees.** Turbopack's default grouping, freed
+to split the package's one stylesheet, put `Panel`'s own padding after the sign-in card's, so the card would have drawn
+32px all round where its artboard says 28, 32 and 30; ten such places came out reversed, over 34 routes for that one. Typecheck, lint,
+the unit suites and the build are all green on it, and no browser journey measures a padding. It was found by comparing
+the order of every pair of rules that meet on one element, in the built files, before and after.
+
+**`optimizePackageImports` was built and measured, and changes nothing**, so it is not in the config: what the row made
+conditional on a measurement, the measurement declined.
+
+**Two remedies, because one does not cover both ways in.** `cssChunking: 'graph'` keeps each route's own import order, so
+a first load is right; a client navigation adds the stylesheets a page lacks after those already there, so three places
+could still be reversed by where the reader came from. Those are settled by a second class in the selector, which is
+what three stylesheets here already did with a comment saying so. With every such rule order-free the setting is kept
+for its weight alone, which is what makes an experimental flag acceptable: taking it out would not move a pixel.
+
+**Which rules relied on load order, and how the list was closed.** First from the built files; then from live pages, a
+probe over the whole browser suite reading which rule won on each element both dressed; then from the sources, by what
+became `stylesheet-order.spec.ts`. Eleven: the sign-in card and its label's link, the export and migration cards, the
+organization choice, the list search's button, the wizard rail's offer, three loading rows, and `TextArea`'s box over
+the text field's. The spec was proven by undoing each in turn: eleven reds, each naming its site.
+
+**The probe gave four false failures.** Its script, injected into every frame, was refused by the report preview's
+sandboxed one, and that journey asserts a quiet console. They went with the probe: the run below is without it.
+
+**The console gains less, and this says so.** Every screen's first files lose 52 of 224; a screen's whole load is level on
+average and seven screens are heavier, their shared components now in some 90 small files. Merging them was tried at
+three thresholds and was worse at each. My first reading of those trials showed a large gain and was wrong: the
+script's pattern dropped the chunk names Rolldown gives its groups. The console has no load-order question at all, its
+classes being Tailwind's in a layer; the same analysis run over its sources finds none.
+
+**What is not reached.** Two things, stated in the row: a route's styles still carry 6 to 18 components it does not draw,
+where its script carries none; and S-07's step is barely lighter, its styles having grown as its script shrank. Its
+weight is 276.1's.
+
+**Searched for the shape**: the other workspace packages the front ends import. `i18n`, `validation`, `contracts` and
+`vsme` were not declared: the row names the design system, and none was measured.
+
+**Found in passing.** The install wrote two notices the registry has added since the lockfile was last resolved. One is
+of weight: `@smithy/core` 3.35.2, beneath the S3 client, is deprecated for a fault in how it redacts what it hands a
+custom logger. `s3-object-storage.ts` gives the client no logger, so nothing here is exposed; the bump is the quarterly
+review's.
+
+**Verified**, by the close table's `packages/*` row and both apps' rows under it, one suite at a time with no dev server
+running: `pnpm lint`; the three workspaces' `typecheck`; `@easyesg/ui`'s suite (69 files, 532 tests), `@easyesg/web`'s
+(307, 2,780) and `@easyesg/admin`'s (78, 584); `pnpm routes:check`, `pnpm image:check` and `pnpm boundaries`, a manifest
+and the lockfile having changed; `pnpm docs:check`; and `pnpm e2e:web` whole, its three projects over two passes, 309
+and 156 journeys, the servers' only `⨯` lines the abandoned-stream message under one digest. **And once by hand**, two
+throwaway specs against the same built bundles, deleted after: the sign-in card measured 28, 32 and 30 on a first load
+and again when reached by a link from the help centre, and the cascade's values read in both apps. Skipped, by the close
+table: every api suite, nothing it reads having changed. Not run: the images themselves, which CI builds on the push. The three review
+agents run at the Stage's end, which this row does not bring.
+
+## The offered locales off every request's critical path · 2026-12-14
+
+Task 274, from the screens' performance review of 10 Dec 2026. The row named its own open question, and reading the code
+raised two beside it: what a failed read does once a last answer is kept, and how long the read may take. All three went
+to the owner in one batch before any code, and `architecture.md` §12.5.6's task-274 row holds the answers; the task-252
+row (2) and FR-63's behaviour 7 are amended in place.
+
+**The proxy had to become the only reader for the rest to mean anything.** The proxy and the pages are compiled apart and
+share no module state, so a hold in each is two holds, two requests and five seconds in which the chrome lists a locale
+the proxy turns back, which task 252 met in its own browser journey and wrote a second wait for. With the offer on the
+request that wait is gone from the journey: it asks the chrome once, straight after the proxy's redirect, and a layout
+that went back to asking for itself would fail it.
+
+**Measured on the built bundle, against a stub api that takes `GET /locales` and never answers**, by a throwaway script:
+
+| A page opened | Time | Asked of the api |
+| --- | --- | --- |
+| The home, on a process that never had an answer | 1,060 ms, where the limit was ten seconds | once |
+| The home again, the api still hanging | 22 ms | one attempt behind it |
+| Sign-in and the help centre, the api still hanging | 223 and 71 ms | nothing, the attempt still out |
+| Any of four pages inside five seconds of an answer | 19 … 44 ms | nothing |
+| The home and sign-in with an answer held past its five seconds, the api hanging again | 25 and 63 ms | one attempt between them |
+
+It also showed the two edges the row states: after a withdrawal the first page is served the old list and the next the
+new one, and an address the matcher leaves out (`/en/help/a.b`, a 404 in the help centre's chrome) lists every built
+locale, or whatever the browser itself put in the header, which draws that reader's own menu and nothing else. On an
+address the proxy does match, the browser's header is replaced.
+
+**One new case passed before the code existed.** The api client's, that a read is cut off at its caller's limit, went
+green on the general ten seconds, the suite allowing thirty. It carries a bound of two seconds of its own since, and was
+red under it first.
+
+**Considered and declined.** `server-after-nonblocking`, which would hand the refresh to `after()` or the proxy event's
+`waitUntil`: both are for a host that freezes the process once it has answered, and this one is a long-lived Node server
+(§10.4); what a shutdown loses is one refresh. `server-no-shared-module-state`, for task 252's reason: the offer is the
+same for every request. `server-parallel-fetching`, which task 252 declined for the layouts' read, has nothing left to
+apply to.
+
+**Searched for the shape**: every importer of the read, which is the proxy alone now; and every call made through
+`detachedApi`, which is this and the refresh exchange. That one must be waited for, the render needing the token it
+brings, and it keeps the client's ten seconds, so a hanging api still costs a page that long when its token is due.
+
+
+**Found in passing, and not this task's**: a wizard picker whose option is detached under the click and whose list does
+not come back. B7's waste journey lost thirty seconds to it once in the first browser run. It is the symptom task 67.9's
+entry recorded on 14 Sep 2026, so it predates the offer, and it did not recur in twelve repeats two at a time or in the
+pass run again whole. Its cause is not known. Two sightings under load make it worth finding: whatever closes the list
+on a slow machine would close it for a reader on one.
+
+**Verified**, by the close table's `apps/web` row, one suite at a time with no dev server running: `pnpm lint`; `pnpm
+typecheck` whole; `@easyesg/web`'s suite (309 files, 2,791 tests); `pnpm docs:check`; and `pnpm e2e:web --project identity
+--project expansion`, the two-worker pass red once as above, 308 of 309, then green whole, 309, and the alone pass, 114,
+which holds the offer's own journey. The servers' only `⨯` lines were the abandoned-stream message under one digest.
+Skipped, by the same table: the console's project and every api suite, nothing either reads having changed. The three
+review agents run at the Stage's end, which this row does not bring.
+
+## The wizard's picker kept shut by a focus React played back · 2026-12-14
+
+No task row: the defect task 274's entry above found in passing, and task 67.9's of 14 Sep 2026 before it. Both left its
+cause unknown. The omission declaration's journey that timed out waiting for the same option, recorded in the entry of
+10 Dec 2026, is what the same sequence looks like when the list shuts before Playwright first sees the option; that one
+is inferred, not reproduced.
+
+**The cause is the control's, and it needs a slow page only to be seen.** Radix exempts a popover's *trigger* from its
+outside check, and `Combobox` has an anchor and no trigger, so its own input counted as outside its own list. A focus
+that lands while React is still hydrating is queued and dispatched again, as a cloned event, once hydration is done. A
+reader who types in between has opened the list by then, and the replay closes it. Recorded on B7 against the shipped
+bundle with the processor slowed six and twelve times: `focusin`, `input`, the list open, a second `focusin` with
+`isTrusted` false, the list shut. At one and at twenty times the focus fell outside the window and nothing happened, which
+is why repeating the journey never showed it.
+
+**Of the two hypotheses it was handed over with**, the search answering again is out, since the picker filters members the
+step already carries; the other was right that the popover is dismissed, and wrong that a row is remounted.
+
+**The same cause had a form anyone could meet**: on a settled page, a click in the text being edited, with the list open,
+closed the list. `onClick` was written to open it, and Radix's dismissal ran after. Both end with one handler: an
+interaction whose target is the input is not outside. The chevron is left as it was, closing an open list.
+
+**The tests.** Two cases in `combobox.spec.tsx`, each red before the fix, and a third that was green before it and must
+stay so: focus or a press anywhere else still closes the list, which a handler refusing every dismissal would break.
+The journey itself is unchanged, having waited for the right thing. `untilHydrated`'s docblock now says it can answer a
+moment early, the key it reads being attached while React renders the hydration and before it commits.
+
+**After the fix, ten loads slowed four to sixteen times**: React played the focus back in three and the list stayed open
+in all ten. Not settled: whether leaving the window and coming back closed the list too. Headless Chromium kept the page
+focused throughout, so that probe says nothing either way.
+
+**Searched for the shape**: every Radix popover in `packages/ui`, `apps/web` and `apps/admin`. The other one, the
+notification panel, has a trigger. The three pickers over `Combobox` (`MemberPicker`, `ChoiceSet`, `ActivityPicker`) take
+the fix from it.
+
+**Verified**, by the close table's `packages/*` row, one suite at a time with no dev server running: `pnpm lint`; `pnpm
+typecheck` whole; `@easyesg/ui` (69 files, 535 tests), `@easyesg/web` (309, 2,791) and `@easyesg/admin` (78, 584); `pnpm
+routes:check`; and `pnpm e2e:web` whole, 309 in the two-worker pass and 156 in the alone pass. The servers' 36 `⨯` lines
+were the abandoned-stream message under one digest. Skipped, by the same table: every api suite, nothing it reads having
+changed.
+
+## Each screen's reads started together · 2026-12-14
+
+Task 275, its five sub-steps. Decisions are in §12.5.6's task-275 row; none was put to the project owner, each being one
+of the alternatives the row itself offered.
+
+**Round trips in series, before and after**, the shipped web bundle against a stub api answering every read after
+250 ms, signed in. *First byte* is when the page begins to arrive; what is in series counts the screen's own reads and
+leaves out the support-access banner, which every signed-in screen asks for once the memberships are in, behind a boundary
+of its own.
+
+| Screen | Before | After |
+| --- | --- | --- |
+| S-32 | two, first byte 290 ms | one, first byte 299 ms; the nine reads no longer follow the memberships |
+| S-34 | three, first byte 802 ms | one before the first byte, 295 ms; the factor sets stream after it |
+| S-33 | two, first byte 544 ms | one before the first byte, 288 ms; the field standings stream after it |
+| S-15's creation flow, an entity named | two | one |
+| A report opened from S-06 | two server renders | one |
+| A monitor's officer whose client names one report | three | two, the list's redirect and the step |
+
+S-32's first byte did not move and was not going to: its section was already under a boundary. What moved is when the
+section can draw, one round trip sooner.
+
+**What naming the step costs the lists, and the version that was thrown away.** The module a report opens at is worked
+out from its answers, so the two lists now read every listed report's. The first version used the store's whole row and
+took `GET /reports` over thirty filled-in reports from 33 ms to 335 (p50, the test stack). PostgreSQL had spent 9 of
+those; the rest was the driver parsing twenty-three columns a row, two of them timestamps. `answersOf` reads the nine the
+rule needs, unjoined and unordered, with the time taken as milliseconds in SQL: 114 ms. At five times the answers per
+report the two are 810 and 380. So it is some 9 µs an answer, which at this product's scale is 13 ms for a company with
+five full reports and 80 for a firm's client with thirty, on a list that saves a server render of two reads each time a
+report is opened. **What would make it wrong**: an organization with hundreds of reports, for which the answer is an
+aggregate per module in SQL rather than a narrower row.
+
+**Found by the contract's diff**: importing `DisclosureModule` into the period module reordered some three thousand lines
+of `openapi/v1.json` with nothing in them changed, because Nest scans the modules in import order and the contract lists
+routes in the scan's. It is imported last, and the diff is additive. The import also joins two module graphs, which the
+worker boots too, so its suite was run although no consumer changed.
+
+**Found by the api suite, and missed here**: a support operator's list of an organization's reports is read through the
+same service, and `support-access.e2e-spec.ts` requires it to equal what a member gets, field for field. It did not
+until that route served the new member too. Its four red cases were one defect, the later three counting reads the first
+had stopped short of. What the search had covered was who *links* to a report; who else *serves* the list was the other
+half. `ReportService.list` had no caller left after that and is gone.
+
+**Two traps, for the next read that is moved.** A promise the route starts and the section awaits is awaited one render
+pass later, and React schedules that pass as a task of its own: a membership read that had already refused, which for an
+ended session is a redirect, would be reported as an unhandled rejection in between. `knownReaderOf` marks it handled where
+it starts, and whoever awaits it still meets it. And a promise handed to the browser must not reject, because what reads
+it there is a component, with the whole form above it.
+
+**One thing given up.** S-33's save toggle was a form that worked with no scripting. Where the reader has a draft and the
+article names a field, the toggle is now on the card that streams, and streamed content is put in place by a script. S-32
+has been so since task 77. The component's docblock no longer claims it.
+
+**The rule is stated on both sides**, as `scopeAsks` is, since the api may not import from the web. `resume.spec.ts` now
+opens the lists after the entry has redirected and requires every link to the report on S-06 and S-05 to be the address it
+redirected to, with work stopped in B3 while B1 is incomplete, which is the case that tells the two halves of the rule
+apart.
+
+**Searched for the shape**: every caller of `reportRoute`. What is left holds no module: S-10's and S-11's way back and
+their refusals, the migration review's three links, a Comprehensive Module just removed, a report just created, and S-47's
+open, which goes through the organization switch. They are a redirect each, as they were. And every file under `src/`
+that awaits more than one read was listed and the ones that queue them were opened: S-05's second-factor prompt, S-16's
+firm region, S-41's counter and the support-access banners each ask the role or the membership first, which the frame has
+already read, and S-13's activity names wait on the codes its first read answers. Those are dependencies, and stay.
+
+**Every new case was seen red first, and eight were then proven by breaking the code**: each of S-32's, S-33's and S-34's
+sections made to wait again, both boundaries removed, the save card sent through the boundary, the rejection left
+unmarked, and the creation flow put back in series. Each turned its own spec red.
+
+**Verified**, by the close table's `apps/web`, `apps/api` and `packages/*` rows, one suite at a time with no dev server
+running: `pnpm
+lint`; `pnpm typecheck` whole; `pnpm boundaries`; `pnpm docs:check`; `@easyesg/api` (493 files, 3,871 tests); `pnpm
+openapi:check`; `@easyesg/web` (314, 2,814) and `@easyesg/admin` (78, 584); `pnpm routes:check`; `pnpm e2e:worker` (40);
+and `pnpm e2e:web` whole, 309 in the two-worker pass and 156 in the alone pass, whose 33 `⨯` lines were the
+abandoned-stream message under one digest. `pnpm e2e` was red once, on the support-access list above, then green whole,
+1,159 and 2,184. After that fix the api's row ran again whole, with the worker's and the console's project (42); the web's
+did not, the fix touching one route only the console reads. Skipped, by the same table: `migrations:check`, there being no
+migration. The three review agents run at the Stage's end, which this row does not bring.
+
+## The wizard's first load, and renders nothing reads · 2026-12-14
+
+Task 276, its four sub-steps. Decisions are in §12.5.6's task-276 row; none was put to the project owner, each being one
+the row itself left to the build.
+
+**Measured on the build that ships, before and after**, signed in, a fresh browser context per address, gzipped. *Waited
+for* is what started before the page's load event; *settled* adds what the page fetches afterwards, the dialogue's body and
+the links it prefetches.
+
+| | Before | After |
+| --- | --- | --- |
+| S-07's script, waited for | 299.6 KB, `react-hook-form` in it | 282.2 KB, without it |
+| S-07's script, settled | 316.6 KB | 308.2 KB |
+| Script run per committed answer beside 25 findings, 4× CPU | 139 to 210 ms | 31 to 63 ms |
+| Script run per keystroke in S-34's question, 4× CPU | 16.2 ms | 3.9 ms |
+| A crossing between the workspace and the help | a socket, its ticket and the count read again, four times of four | nothing |
+
+Those are the inputs AD-9's open question about the compiler asks for. Every one of them was a subscription wider than what it
+drew, and none was an expensive render the compiler would have memoized away: `FindingRow` was handed a new object each
+time because its parent built one each time, which the compiler does fix, and its parent was drawn for a queue event it
+shows nothing of, which it does not.
+
+**S-09 waits for the form library still, 286.4 KB before and 284.5 after**, by decision: its forms go through the queue and
+work with no connection. The row named S-07's first load, and the calculator is the address it did not name.
+
+**The style sheets grew by 2 KB on S-07 and the help centre's settled script by 9**, which is the bundler grouping the same
+modules differently once three of them left: what the help centre waits for went from 229.6 KB to 229.4. It is written
+down because the settled figure alone reads as a regression, and did until the load event was used to split it.
+
+**The row named three ways into the form library and there were two.** The walk of the step's static imports found nine
+chains on the old tree, all through B3's computed figure or the re-authentication dialogue. S-12's panel holds no form. Its
+entries are fetched on the press all the same, as the row asks, for their own weight. `first-load.spec.ts` keeps the walk,
+from the step's page and each layout above it, and prints any chain it finds, so the next one is named and not measured.
+It reads imports: a bundler that merged the library into a chunk the step already needs would pass it.
+
+**`next/dynamic` was weighed and declined.** It is `React.lazy`: an import refused once is refused for the life
+of the page, and thrown at an error boundary this application does not have. The re-authentication dialogue is the case
+that matters. It opens over a page left for hours, perhaps over a release that removed the file it would ask for, with
+answers on it that may be on no server. So its body is also fetched ahead, at the browser's first idle moment, and
+where even that failed the dialogue says so, offers another try and keeps *sign out and finish later*.
+
+**The dialogue opens once its form is here rather than at once over a line saying it is loading.** Its specs required focus
+on the password, and an empty dialogue takes focus itself and keeps it when the field arrives.
+
+**What "the queue is empty" costs to ask.** The exit's guard, the panel's run and the re-authentication dialogue each followed
+the whole autosave state to know one thing at a press. `useAutosaveNow()` hands back the store's getter for that, and
+each follows the queue only while it is waiting on it. The guard is used by every finding's link, so it alone drew each
+row on every event of a flush; memoizing the row without this would have changed nothing.
+
+**The minute stayed the ceiling by being counted from the read.** Making the count fresh for its interval is one line,
+and alone it would have broken NFR-110 quietly: a poll's timer is set at mount, so a reader crossing every fifty seconds
+would never have had one run out. `untilNextPoll` counts from the last answer. It also puts a one-second floor under a
+poll, which closes a gap that was there before: after a failure the jitter may draw zero, and TanStack Query reads an
+interval of zero as no polling at all.
+
+**One thing given up.** A frame that arrives in the moment between one band and the next is heard by nobody, and where the
+new band used to read the count on mounting it now waits for the poll. That is inside the minute NFR-110 allows.
+
+**Searched for the shape.** Every reader of `useAutosaveContext()`: three remain, the indicator and the two banners, which draw
+what they read. Every `useWatch` over a whole form and every `watch()` in both front ends: none. Every `useState` or module
+holding a client, a socket or a store that `(app)` and `(help)` both mount: the two providers and no other.
+
+**Every new case was seen red first** where the behaviour was missing, and the guards that passed before the change were then
+proven by breaking the code: eleven breaks, eleven red. The account ignored and the server's
+check removed; the poll counted from the mount, the count not fresh, the grace gone, a hidden tab keeping its socket, a second
+start opening another; a row not compared and a check that no longer waits; the draft not read back, and an empty one kept.
+
+**Verified**, by the close table's `apps/web` row, one suite at a time with no dev server running: `pnpm lint`, `pnpm typecheck`,
+`pnpm boundaries`, `pnpm docs:check`, the web unit suite (2,849) and `pnpm e2e:web --project identity --project expansion`
+(424 journeys), whose log carries one error, the abandoned stream `apps/web/CLAUDE.md` describes, under one digest. A lasting
+journey in `accelerated-surfaces.spec.ts` crosses into the help and back twice and requires one socket and one read. The
+measuring spec was a throwaway and is gone. **Not run**: the api's and the console's suites, which nothing here reaches, and
+`image:check`, the two `prove` gates and the rest of the full set, which CI runs on the push and the Stage's end runs cold.
+
+## The console's first screen without four round trips in series · 2026-12-14
+
+Task 277, its two sub-steps. Decisions are in §12.5.6's task-277 row. Three were the project owner's, asked in one batch
+before the work: what happens to two requests that cross a session's renewal, whether a read the api records may start
+early, and whether a hover may read data.
+
+**Measured on the build that ships, before and after**: fourteen cold addresses, signed in, a fresh browser context each,
+150 ms of latency added, gzipped.
+
+| | Before | After |
+| --- | --- | --- |
+| Round trips in series to the screen's data, the document's own among them | 5 | 3 |
+| The same on A-04 | 6 | 4 |
+| Last api answer, the median address | 2,862 ms | 1,492 ms |
+| A-02's first page of organizations | 2,936 ms | 1,501 ms |
+| Scripts that waited for the session probe | 23 to 41 KB | none |
+| Script `index.html` loads, as built | 500.3 KB, 165.6 gzipped | 436.7 KB, 152.4 gzipped |
+| Largest paint, the median address | 2,852 ms | 2,720 ms |
+
+**The last line is the small one, and it is the preview server's.** The screen's data is now in hand a second before the
+screen can draw it. What it waits for is its own code, in 63 to 82 files, which `vite preview` serves over HTTP/1.1 six
+at a time, each half dozen costing the added latency once more. An edge speaking HTTP/2 asks for them together. The
+depth of the chain is the figure that carries over to it, and what the row named. NFR-43's 2.5 s is not claimed from this: no
+edge of production's exists to measure.
+
+**A-04 is still one trip longer than the rest**, its proposal and its label diff needing the versions the console read
+answers with: its last answer moved from 2,959 ms to 2,808. That is 278.3's.
+
+**The first count read six trips where there are five.** The probe took the inline `data:` images a style sheet draws for
+requests, which added a trip and up to a second to five addresses, in both columns. They are left out above.
+
+**The words that left and what came in.** The boot files lose 79.5 KB of catalogue and gain about 14 KB of the queries a
+guard can now start without the screen, a route's query being what its `staticData.reads` names.
+
+**What the owner's first answer fixed was already happening.** A-08 sends two reads as it opens. With the access token
+run out, whichever arrived first renewed the session and the other was refused as carrying a spent token, and the console
+took that 401 for a session that had ended: reproduced at the first try on the old build, `/admin/accounts 401 |
+/admin/audit-log 200`, then A-01. Every fifteen minutes' absence was a chance of it. Starting each screen's reads beside
+the probe would have made it the ordinary case.
+
+**Why `staticData` and not a `loader`.** The row asked for a loader per route that prefetches. The router runs a loader
+only after every guard above it has answered, so each would have waited for the probe, which is the round trip the row
+is about. The guard is the one piece of code that runs before it.
+
+**One opening, one request, took more than starting the read early.** An answer arriving before the screen's code is old
+by the console's rule of zero, so the screen asked again as it mounted: twice the requests and, for five of these, a
+second line in the access log for one look. `refetchOnMount` now answers for exactly the reads an opening started and
+nothing has drawn. The journey counts requests on the built console, per address, with the probe held until the reads
+have left.
+
+**A sign-in had to drop what came before it.** A visitor sent to A-01 from an address leaves its refused reads in the
+cache, and the operator who then signs in was shown the refusal, which the console reads as a session that ended, and
+sent back to A-01. `holdSession` empties the cache first. The case was written after a browser run went round that loop.
+
+**A missing word is silent here, so the split has a gate.** The console draws an empty string for a key it lacks (UX-97).
+`screen-words.spec.ts` walks each route's imports and holds the files it gives to the namespaces its screen names, both
+ways, and holds the root, the chrome and the two sign-in screens to none. What the bundler then does with them is the
+browser's to say: one journey reads the scripts the sign-in page loads and finds no screen's sentence in them, and on
+`/accounts` finds its own two files' alone. The old catalogue and the sixteen files were compared whole: the same words.
+
+**The tenant site has the same defect, and it is not fixed here.** The row's first draft said the tenant realm is spared,
+its renewals coming from one server that sends one per token. Reading `session.ts` to check the sentence showed a map
+held per bundle and only while an exchange is in flight. A throwaway journey on the built site then aged the access token
+and sent two requests on one cookie: a page and a pass-through request together, or any two 60 ms apart, ended four times
+of four with one renewed and the other a `401` that clears the cookie. Two pass-through requests sent together shared one
+exchange, as designed. What the second request should be given there is a decision the console's answer does not settle,
+so it is task 281, with the measurement in its row.
+
+**Broken on purpose, each caught**: the old refusal put back; the reads not started; the answer read again on mount; a
+hover reading; the cache kept over a sign-in; a route without a file its screen reads, and with one it does not; the
+chrome naming a screen's word; a screen's file at the root, which the browser journey caught too.
+
+**Searched for the shape.** Every `beforeLoad` in the console that awaits: `index`, `_realm` and `_focus/sign-in`, of which
+`_realm` alone stands over a screen that reads. Every import of the catalogue outside specs: the root's one. Every place a session's answer is
+set: the two sign-in exits, the sign-out and the ended-session arm, of which only the first two begin a session.
+
+**Verified**, by the close table's `apps/api` and `apps/admin` rows, one suite at a time with no dev server running:
+`pnpm lint`, `pnpm typecheck`, `pnpm boundaries`, `pnpm routes:check`, `pnpm docs:check`, the api's unit suite (3,875) and `pnpm
+e2e` (1,160 and 2,184 in its two passes), the console's unit suite (649) and `pnpm e2e:web --project admin` (60 journeys, 18 of
+them this task's), whose log carries no error. The two measuring journeys were throwaways and are gone. **Not run**: `pnpm
+e2e:worker` and the web's suites, which nothing here reaches, and `image:check`, the two `prove` gates and the rest of
+the full set, which CI runs on the push and the Stage's end runs cold.
+
+## Two requests that cross a renewal sign a member out · 2026-12-15
+
+Task 281, appended by the console's task 277 the day before. The decision is `architecture.md` §12.5.6's task-281 row: one
+question, put before the work and answered with the recommended option. FR-4 gained the behaviour and AC-12.
+
+**What was wrong.** A session's access token lasts fifteen minutes, and renewing it spends a single-use refresh token. A
+tab returned to after a break sends its page, its unread count and its socket ticket at once, all with the same token.
+The page is renewed in the proxy and the rest in a Route Handler, two bundles with a map of renewals each, so the second
+request presented a token the first had spent. The api knew that for a race and kept the session, but refused the
+request, and the web tier answers any refusal by clearing the cookie.
+
+**The spent token is answered, not the winner shared.** The api gives the second request an access token and no refresh
+token; the web forwards that one request with it and tells the browser nothing. So there is still one live refresh token,
+and no store holding live tokens for other replicas to read.
+
+**Requests that arrive together are a second path to the same refusal.** The row described a token already spent when it
+is read. Two requests can also both read it unspent, and the database picks one: the other was refused by a different
+line. It now reads the token again and is answered the same way, unless what spent the token ended the session, as a
+sign-out does. The fake store gained a hook that stages the other request's commit between the read and the write.
+
+**The idle clock moved for a crossing.** A spent token was issued up to seven days ago, so judging it by its own age would
+end a session renewed in the last second of its idle window. It is judged from the moment it was spent, which is when its
+successor was issued.
+
+**The sharing inside one bundle had a hole of its own.** The map held the whole renewal, the cookie's writing included, so
+two pages in the proxy shared one exchange and only the first page's request was given the new session: the second
+rendered with the stale token. What is shared now is the api's answer, and each request settles it for itself. The case
+failed before the change with the stale token in hand.
+
+**Left as it is, and not measured**: a renewing request abandoned before its answer reaches the browser leaves the browser
+with the spent token, and its next request is answered only for the 30 seconds. After them the session ends, as it did
+before this task. And a Server Action that renews on purpose, to re-read the account, keeps the crossing's cookie when it
+loses the race, so the name in the band catches up at the next renewal; an account finishing its setup in that instant
+is shown S-36's *complete* state and goes on from there.
+
+**Broken on purpose, each caught**: the proxy lending nothing; the proxy carrying the lent session to the browser; the
+Route Handler writing it; and the api refusing a crossing again, which turns the browser journey's two background requests
+into `401`s.
+
+**Searched for the shape.** Every caller of the refresh: the proxy, the pass-through, the session probe and the two
+actions that renew on purpose, all through `session.ts`. Every place that reads a refused refresh as an ending: that file
+alone, with the console's judged by its own realm since task 277. The other suites that post to the route expect a
+refusal for a lapsed account and after a reset, and both still get one.
+
+**A permanent browser journey holds it** (`session.spec.ts`), on the build that ships: a page and a background request sent
+together with an access token past its time, and a third a moment later. All three answer 200, one tells the browser what
+to keep, one refresh token is unspent, and what was kept renews again. Task 277 measured the same pair ending in a
+`401` four times of four. The cookie's seal is written a second time for it, `session-codec.ts` being `server-only`.
+
+**Verified**, by the close table's `apps/api`, `apps/web` and `packages/*` rows, one suite at a time with no dev server
+running: `pnpm lint`, `pnpm typecheck`, `pnpm boundaries`, `pnpm openapi:check`, `pnpm events:check`, `pnpm routes:check`, `pnpm docs:check`,
+the api's unit suite (3,881) and `pnpm e2e` (1,160 and 2,184 in its two passes), the web's unit suite (2,852) and the
+console's (649), and `pnpm e2e:web`: the tenant and expansion projects, 422 of 425, and the console's 60 of 60.
+
+**The three that failed, each passing alone afterwards.** This task's journey asked for an address that does not exist, and was
+corrected (5 of 5). `advisor-access.spec.ts`'s cleanup met a deadlock, its third time in this log: `ALTER TABLE … NO FORCE
+ROW LEVEL SECURITY` against a read of `notification.delivery` (3 of 3). And `reports.spec.ts`'s first report was not
+created within its 30 seconds (6 of 6): Playwright's log has the page still loading when *Creați raportul* was pressed
+after *Back*, so the press probably landed before React had the button, which `support/hydration.ts` exists to wait for.
+That is a reading of the log, not a reproduction, and neither is fixed here. **Not run**: `pnpm e2e:worker` and
+`pnpm migrations:check`, no consumer and no migration having changed, and `image:check`, `facade:check`, the two `prove`
+gates and the rest of the full set, which CI runs on the push and the Stage's end runs cold.
+
+## The console's reads repeated for nothing · 2026-12-15
+
+Task 278, its four sub-steps. Decisions are in `architecture.md` §12.5.6's task-278 row. Two were the project owner's,
+asked in one batch before the work and each answered with the recommended option: which recorded reads stop repeating,
+and what a write's button waits for. The second amended the row's own exit.
+
+**Measured before and after, on the build that ships**: the access log's rows counted in the database for a fresh
+operator, A-04's answers each held 400 ms for the reads in series, and its console read held 200 ms and the others 1,500
+ms after a write. Rows redrawn are counted in jsdom, every screen opened through its own route.
+
+| | Before | After |
+| --- | --- | --- |
+| Log rows written per return to the tab: A-02, with a record open | 1, 3 | 0, 0 |
+| A-07, with a request's form open | 2, 3 | 0, 0 |
+| A-08 · A-06 · A-04, with the exposure read · a run's page | 2 · 1 · 1, 2 · 1 | 0 |
+| A-04 on a named pair: its last answer | 1,015 ms, two trips | 476 ms, one |
+| A-04 on a bare address: its last answer | 999 ms, two trips | 1,042 ms, two |
+| *Adoptați versiunea* freed after its answer | 1,579 ms | 248 ms |
+| *Publicați corespondența* freed after its answer | 242 ms | 247 ms |
+| Reads each of the two made again | 5 | 1 |
+| *Porniți mutarea* to the run's page after its answer | 1,611 ms, five reads | 10 ms, none |
+| Rows redrawn opening a record, and again closing it: A-02, A-03, A-07, A-08, A-22 | 20 of 20 | 0 |
+| A-17 · A-18 | 4 of 4 · 2 of 2 | 0 |
+| A-08's roster, as the log beneath it turns a page | 20 of 20 | 0 |
+
+**What did not move, and why.** A-04 opened from the navigation names no pair, and its proposal and label diff still
+wait for the console's answer to say which two versions are the latest: the runs alone joined the first trip there. The
+row asked for the pair *once chosen*. *Publicați corespondența* was already waiting for one read: the editor is keyed by
+the revision, so it is mounted afresh when the console read lands, whatever its own promise still awaits. And turning a
+page or sorting draws the rows twice, 40 for 20, before and after: once as the pager and the headers move over the rows
+kept, once as the new ones arrive.
+
+**The row named four recorded reads and there were more.** Every call of the api's `AdminReadOnly` was read against the
+console's queries. A-08 wrote two rows at each return, since the roster counts support access requests across
+organizations and reading the log is itself logged; A-06, A-04's runs and A-07's two other reads wrote theirs. So the
+question put was how many to still, and the guard counts the log's rows, for every screen, and holds no list of reads.
+
+**A button freed at the write's answer would have been a defect.** The row asked for it. The console read brings the
+revision the next press is judged against, so the second press would have been refused as a colleague's, which A-17 and
+A-18 met and settled on 23 Oct 2026. The console read stays awaited and the rest is named and not awaited.
+
+**Waiting for less meant saying what each write changes.** One invalidation over the whole screen had hidden three
+facts: a registration changes the exposure's *newest version*; it makes a proposal answerable where the address already
+named the version; and a mapping published changes how a run lands each report, so the blast radius read before it is
+wrong. The last is kept between openings by design, and would have been shown stale. Each has a case.
+
+**`run-summary.tsx` is the fifth place that invalidates the whole scope, and it is left.** Only the run's own read is
+mounted on that page, so that is all it waits for. **A-08's role editor had the shape in small**: *save* waited for the
+log's read as well as the roster's, and now waits for the roster alone.
+
+**One function, and everything else followed from it.** The callback each route handed down was new at every render and
+every board's callbacks closed over the search. `onSearchChange` now takes a change of the address rather than an
+address, so one stable function serves the screen. Two things besides would still have broken a list's `memo()`: the
+page object, rebuilt from the same answer at each render, and A-02's view, which carries the open record beside the
+sort. A-22's and A-23's lists had the same shape and took the same change. A-04's and A-06's tables were left, no record
+opening over them.
+
+**Accepted with the first answer**: a session that has ended is not noticed by returning to one of those tabs. The next
+thing the operator asks for says so.
+
+**Broken on purpose, each caught.** *In the unit suite*: an adoption awaiting the whole scope; a publication freed at
+its own answer, and one that keeps the blast radius; a registration awaiting the exposure; a start that awaits the
+scope, and one that keeps the blast radius; a role save that awaits the log; a list without `memo()` on A-02 and A-23;
+A-02's page rebuilt at each render; one inline callback on A-02, A-08's log and each of A-22's lists; and every route's
+function inline, which fails six screens. *In the browser, on one build broken five ways*: a record's members and
+the run without `RECORDED_READ`, the run preview and the erasure plan without it and without the `staleTime` that
+already held them still, and A-04's runs left out of its route's reads, each failing the journey that names it.
+
+**The two guards that count rather than list.** `recorded-reads.spec.ts` reads the log's rows, and asserts too that the
+operator has rows at all and that an unrecorded screen does read again, or a return the query client never heard would
+pass it. `list-redraws.spec.tsx` counts every table already on screen, so A-03's queue and A-08's log are held without
+being named.
+
+**Searched for the shape.** Every `useQuery` in the console against every `AdminReadOnly.acquire` in the api; every
+`invalidateQueries`, of which A-04's four and A-08's one awaited more than the read their form edits; every route that
+passed an inline `onSearchChange`, ten of ten changed; and every list under a board.
+
+**Verified**, by the close table's `apps/admin` row, one suite at a time with no dev server running: `pnpm lint`, the
+console's typecheck, `pnpm boundaries`, `pnpm routes:check`, `pnpm docs:check`, the console's unit suite (665) and `pnpm
+e2e:web --project admin` (63 journeys, 3 of them new here). The measuring journey was a throwaway and is gone. **Not
+run**: the api's and the web's suites, which nothing here reaches, and `image:check`, the two `prove` gates and the rest
+of the full set, which CI runs on the push and the Stage's end runs cold.
+
+## Two unreliable browser journeys, each with its cause · 2026-12-15
+
+No task row: the two failures task 281's entry above recorded and left, taken up at the project owner's word. No
+application code changed.
+
+**The notice cleanup deadlocked with whoever was reading.** `cleanupNotifications` lifted `FORCE` on
+`notification.delivery` and then on `notification.notification`, each lift its table's strongest lock, while the worker the
+suite runs reads a notice and then its deliveries in one transaction (`NotificationStoreRepository.open`). The test
+stack's log had kept the pair from that morning, so this one was read rather than guessed. It had been met three times:
+`notifications.expansion.spec.ts` on 30 Nov 2026 and `advisor-access.spec.ts` twice since.
+
+**Swapping the two would only have moved it.** The centre's read joins the deliveries to their notices, so it locks them
+the other way round. A throwaway script held each order open against the real helper on the test stack:
+
+| The cleanup | Against the worker's order | Against the centre's |
+| --- | --- | --- |
+| As it was | deadlock, 3 of 3 | clean, 3 of 3 |
+| The two swapped | clean, 2 of 2 | deadlock, 2 of 2 |
+| `FORCE` lifted on the notices alone | clean, 5 of 5 | clean, 5 of 5 |
+
+The deliveries go by the cascade from their notice, as the api's `deleteNotificationsOf` has always had it, and the cascade's
+lock on them waits for no reader. Each round also held that the organization's rows were gone and another's were not.
+
+**The first report's *Creați raportul* was pressed before React had it.** Task 281's entry called that a reading of the log.
+The failed run's error context was still on disk and says more: after the press, a navigation to the address the page was
+already on, which is Next's router writing its own history entry as the hydration commits. So the press came first. A
+throwaway journey then slowed the processor at *Back*: at one, four, eight, sixteen and twenty times, twice each, the press
+was lost in four of ten, every one at sixteen and twenty and each with that same single navigation after it. With
+`untilHydrated` before the press, none of ten.
+
+**What the second one says of the product, and is not changed here**: a person who presses that button in the same moment
+loses the press too, with nothing on the screen to say so. The credential forms hold their submit until hydration (task
+153) and S-33's *save as PDF* its own; the creation flow's button and S-02's *Confirmați adresa* do not. Put to the
+project owner at this close.
+
+**Searched for the shape.** Every `NO FORCE` in `e2e/`: the other is the calculator's, in `cleanupOrganizations`, which
+lifts three tables in turn. Its keys take no `ON DELETE` action, so it cannot have this remedy, and this log holds no
+deadlock on it since task 268 gave it a pass of its own; left. Every `goBack()` in `e2e/`: one. And by a rough scan of the
+tenant journeys, 142 presses follow a document load with neither a wait for React nor a held button, 70 of them
+*Confirmați adresa* across 51 files. Two failures this log left unexplained are timeouts at exactly that press,
+`global-tier.spec.ts`'s setup and `calculator.spec.ts`'s sign-up; the same cause fits both and neither was reproduced. The
+journeys are left, since holding the buttons in the product would answer all of them and the reader too.
+
+**Verified**: `pnpm lint`; and `pnpm e2e:web` whole, since eight specs over two projects share the cleanup, 310 in the
+two-worker pass and 178 in the alone pass, with no deadlock in the database's log for the run. The servers' 56 `⨯` lines
+were the abandoned-stream message under one digest. **Not run**: every unit suite and the api's, the change being under
+`e2e/` alone. **One thing found by the way**: `tsc -p e2e/tsconfig.json` cannot find `node`'s types from the repository's
+root and stops there, and no gate runs it; given `apps/api`'s it finds no error.
+
+## Two buttons held until the page can hear them · 2026-12-15
+
+No task row: the question the entry above put to the project owner, answered *hold them*. S-39's *Creați raportul* and
+S-02's *Confirmați adresa* are disabled until hydrated, by task 153's hook. The decision is §12.5.6's task-153 row, as
+amended.
+
+**Measured on the built bundle, the press made as soon as Playwright could**, two runs at each slowdown. *Held* is how
+long the new build draws the button before opening it.
+
+| Processor slowed | *Creați raportul* before | After | Held | *Confirmați adresa* before | After | Held |
+| --- | --- | --- | --- | --- | --- | --- |
+| not | 2 of 2 | 2 of 2 | 93, 124 ms | 2 of 2 | 2 of 2 | 38, 40 ms |
+| 4 times | 2 of 2 | 2 of 2 | 358, 668 ms | 2 of 2 | 2 of 2 | 306, 313 ms |
+| 8 times | **0 of 2** | 2 of 2 | 803, 977 ms | 2 of 2 | 2 of 2 | 686, 704 ms |
+| 16 times | **0 of 2** | 2 of 2 | 2,023, 2,072 ms | 2 of 2 | 2 of 2 | 1,229, 1,369 ms |
+| 20 times | **0 of 2** | 2 of 2 | 2,792, 2,956 ms | 2 of 2 | 2 of 2 | 1,616, 1,633 ms |
+
+**S-02's button never lost a press, which corrects the entry above.** That entry said an early press would fit the two
+timeouts this log left unexplained, `global-tier.spec.ts`'s setup and `calculator.spec.ts`'s sign-up. Twelve more presses
+on the old build, made from the navigation's commit rather than its load, up to sixteen times slower, all landed too, so
+the cause was looked for and not found there, and **both timeouts stay unexplained**. The button is held all the same: it is drawn before it can
+act, and the wait costs nothing a reader at full speed would notice.
+
+**The creation flow's journey lost the wait the entry above gave it.** It presses with none of its own, so it is the
+browser's proof of the hold: Playwright waits for a button to be enabled. Each button also has a unit case over the
+server's HTML, both red before the change.
+
+**Searched for the shape**: of the web's 176 buttons that act on a press or a submit, the held ones are these two, the
+credential forms' and S-33's *save as PDF*. Many of the rest are drawn only after a press. The nearest to S-02's are S-03's
+*accept* and S-38's *unsubscribe*, each opened from a mail. They are left, the owner's answer being about two buttons and
+no loss having been seen on them.
+
+**Considered and not done**: the `<noscript>` notice the credential forms draw. Its words say that nothing typed was
+sent, and nothing is typed on either screen. With scripting off these two buttons did nothing before and do nothing now.
+
+**Verified**: `pnpm lint`, the web's `typecheck` and its unit suite (2,855), and `pnpm e2e:web --project identity
+--project expansion`, 310 in the two-worker pass and 115 alone, the only `⨯` lines the known abandoned stream's. The
+comments were reworded after those runs, and lint and `typecheck` were run again. **Not run**: the api's suites and the
+console's, which nothing here reaches.
+
+## The report, period, entity and migration screens cut to the folder skills · 2026-12-15
+
+Task 280, appended by task 269 for what its search found outside its own row. S-06's, S-14's and S-49's `components/` were
+flat folders; their sections and S-13's, S-15's and S-16's drew the refused and unreachable arms inline; and six places
+handed a part a boolean made from what was read. **Nothing a reader sees changes**; no open question was met, and no
+§12.5.6 row is owed.
+
+**What each tree looks like now.**
+
+- **`reports/` is two screens, so it is per screen**: `index/` is S-06, `creation/` is S-39, each with its own `tools/`
+  and, for S-39, its action. They shared one stylesheet and two namespaces; the one namespace both read is the feature's
+  `shared/`, and the stylesheet is two.
+- **`periods/` stays one screen**, S-14's index and record, with `section/`, `heading/`, `list/`, `form/`, `states/` and
+  `shared/`.
+- **`report-migration/`** holds `section/`, `bar/`, `frame/`, `review/`, `states/` and `shared/`. Its review took nine
+  props the section had made from the report and the review; it takes those two now and words them itself, through
+  `migrationWords` in `tools/`, so the review, its dialogue and the outcome cannot name the move differently.
+- **S-13, S-15 and S-16** gained `states/`, and S-13 and S-16 a heading of their own, which leaves their sections as task
+  269 left the monitor's: the reads and one choice of arm. S-13's record and its list share the refusal, which was the
+  same words in two copies.
+
+**What each part is handed.** The membership, whole, in S-05's regions down to the action each filing ends in, S-06's list,
+toolbar, row menu and first use, the wizard's ⋯ at both widths, its validation panel, and the support banner. S-14's
+`canOpen` was a property of the entity and not of the reader, so the parts take the entity and ask `takesNewPeriod`, a
+predicate in `tools/periods.ts` with a case of its own.
+
+**Searched for the shape, and what it found that the row did not name.** Over every `.tsx` in `apps/web/src`: a read's arm
+and a `Callout` in one file; an `EmptyState` outside a `states/` folder; a `may…` or `can…` boolean prop; a role predicate
+called in a prop. **Four more sections drew the same two arms inline** — S-07's step, S-09's calculator, S-10's preview and
+S-11's exports — and three lists their two empty states: S-13's, S-16's, which task 269 had noted and left, and S-11's
+history. All are `states/` files now. What is left, each on purpose:
+
+- `attention-region.tsx`'s empty state, which is that region's own answer (*nothing needs you*) rather than an arm that
+  replaces it; its docblock says so.
+- `identity/`'s and `notifications/`'s small flat folders, by task 134's decision, as task 269 left them.
+- The bar's `reviewable` and `lowerable`, the step's `readOnly` and the entity form's `archived`. Each is one answer
+  computed from several facts for parts that must agree, which is `section-compute-once`, not one field of one object.
+- S-10's `mayPreview`, which is the read's answer and picks the arm in the section; no part is handed it.
+
+**And in the console, recorded and not changed**, this row being the web's: A-07's `mayRead`, A-23's `canRemove` and A-03's
+`canPublish` are the same projection, of the operator. A-07's compares the requester with the operator in the section, where
+`mayReadUnder` already states that rule for the read itself.
+
+**Declined: cutting `period-record-form.tsx`**, the longest file moved. `file-one-idea` counts ideas, and it is one form.
+
+**Paths a move can break, and what saw each**: imports, by the compiler; one `vi.mock` string, by hand and by its spec
+running; `tools/`, `e2e/`, the boundary config and ESLint's, searched, none naming a moved file; every class the touched
+files ask of a stylesheet, looked up in it and the other way round, which found one dead class in `periods.module.css`; and
+the 369 literal message keys they ask for, each looked up in the three catalogues.
+
+**Read against the skills**: both folder skills over the diff. `vercel-react-best-practices`: the membership crossing to a
+client part is one small object the payload carries once however many parts name it (`server-dedup-props`), and a state's
+words are now asked for in the arm that draws it (`async-defer-await`). The client modules went from 360 to 370, the
+empty states being clicked; each is a file cut out of a module that was already one.
+
+**Measured to bite**, each line broken once and restored: the panel's run control and its *never checked* words given to
+any member, the row menu's deletion and its download given to any member, `takesNewPeriod` true of an archived entity, the
+move's year and its *from* version worded wrongly, and S-49's *already decided*, *locked* and *no answer* outcomes. The
+panel had no case for a reader who may not run a check, and S-49's review had no spec; both have one now.
+
+**Verified**, by the close table's `apps/web` row, one suite at a time with the dev servers stopped: `pnpm --filter
+@easyesg/web typecheck`; `pnpm lint`, red once on a needless assertion in the new spec; `@easyesg/web`'s unit suite (327
+files, 2,900 tests, `folder-shape.spec.ts` among them); `pnpm boundaries`; `pnpm docs:check`, red once on the count of
+client modules; `pnpm e2e:web --project identity --project expansion`, 310 in the two-worker pass and 115 alone, the
+server's only `⨯` lines the abandoned-stream message; and `taxonomy-console.spec.ts` of the `admin` project, the one
+browser journey that opens S-49, where a report is kept and another put back.
+
+**And once by hand**, because no journey opens most of the moved arms: a throwaway spec against the same built bundle read
+every one of these screens as an account in no organization, then S-13's, S-14's, S-15's and S-05's as a viewer, then the
+first uses, filters matching nothing, archived and not-found states as an administrator, and then every screen again with
+the run's api stopped, which is the unreachable arm. Fifty readings, each a 200 in its own words with its own way on,
+and the spec was deleted. Not driven: S-14's first use and S-16's, which are moved markup whose keys were looked up.
+Skipped, by the close table: every api suite and the console's unit suite, nothing of theirs having changed. The three
+review agents run at the Stage's end, which this row does not bring.
+
+**Found by that run, older than this row and not changed**: the refused and unreachable arms of S-07, S-09, S-10, S-11 and
+S-49 have no `<main>`. The `(wizard)` group has no layout to give one and each shell brings its own, so an arm that replaces
+the shell has neither the landmark nor the target *Treceți la conținutul principal* leads to. Put to the project owner at
+this close.
+
+## A refused or unread report screen brings its own main · 2026-12-15
+
+Not a row of the plan: task 280's run found it and the project owner asked for it. S-07, S-09, S-10, S-11 and S-49 get their
+`<main>` from their own shell or frame, the `(wizard)` group having no layout that brings one, so the two arms drawn in the
+shell's place, *refused* and *could not be read*, had none: a page with a band and nothing to skip to, and a skip link whose
+target did not exist (UX-99). Each of the ten now draws its callout inside `FocusColumn`, as S-35 draws the same shape.
+
+**What a reader sees change**: the message was flush against the page's edge and as wide as the window; it is the Focus
+archetype's centred column now, 440px, with that column's inset. Its words and its way on are the same.
+
+**Declined: giving the `(wizard)` layout a `<main>`.** Every shell and frame beneath it brings one, so the working screens
+would have two, and the module rail would be inside the outer one, which task 101 ruled against.
+
+**Searched for the shape**: every page outside `(workspace)` and `(account)`, the two groups whose layout brings the landmark.
+S-04, S-35, S-37 and the 404 draw `FocusColumn`, `(identity)` its shell, and the help centre, the legal set and the home
+bring their own; S-07's entry only redirects or answers 404. The ten were all there were.
+
+**Failing first**: `src/test/report-screen-landmark.spec.tsx` over the ten arms, ten red on *no element with the role main*;
+and `global-tier.spec.ts`'s new journey, the skip link followed by keyboard on the five refused screens, red against the
+bundle built before the change. The failed reads are the unit spec's alone, since no journey may stop the api the rest of
+the suite is using.
+
+**Verified**: `pnpm lint`, `@easyesg/web`'s typecheck and unit suite (328 files, 2,910 tests), `pnpm docs:check`, and `pnpm
+e2e:web --project identity --project expansion`, 311 and 115 passed, the server's only `⨯` lines the abandoned-stream
+message. Then once by hand, with a throwaway spec since deleted: the ten arms by keyboard at 1280px, the five unread ones with
+that run's api stopped, each focusing its one `<main>`, and S-07's and S-49's looked at there and at 390px. Skipped: the
+api's suites and the console's, nothing of theirs having changed.
+
+**Found by that look and not changed**: axe's `page-has-heading-one` on all ten. A callout's title is a paragraph, so a screen
+that is only a callout has no `<h1>`, and UX-99 asks for a heading hierarchy too. S-35 is the same shape, and so are other
+arms that replace a whole screen, S-13's record and S-15's among them by reading rather than by measurement. Put to the
+project owner at this close.
+
+## A screen that is only a message has a heading · 2026-12-15
+
+Not a row of the plan: the entry above put it to the project owner, who asked for it. A `Callout`'s title is a paragraph, so a
+screen with nothing but a callout had no `<h1>`, and a reader moving by headings found nothing on it (UX-99).
+
+**Measured before anything was designed**, by a throwaway crawl since deleted: every signed-in address as an account in no
+organization, an administrator, a view-only member, and an administrator with that run's api stopped. Of 155 readings, 30 had
+no `<h1>`. They were the ten arms of the entry above; S-13's record, S-14's record and create form, and S-15, each refused or
+unread; S-27 and S-33 unread; S-35; S-49 with nothing to decide; and S-11 for a view-only member. Reading the code added one the
+crawl could not reach: S-49 once decided, where the outcome replaces the card that carries the heading.
+
+**Two shapes, by whether the screen has a name of its own.** One that has keeps it above the callout: the title its browser
+tab and its loading skeleton already show, or, where a record could not be named, its list's heading. One whose only name
+is what happened, S-35 and an unread S-33, has the message as its heading, through `AddressNotice`, which draws the 404 that
+way. No wording was written: every title was in the three catalogues already.
+
+**`shared/stand-in-screen.tsx` is new**, the landmark and the heading together, for the ten that bring both. It is the web
+app's own rather than `packages/ui`'s, since only this app needs it (UX-89). S-15's `ProfileFootnote` is gone: it printed the
+summary beneath the message, and the summary is in the heading now.
+
+**What a reader sees change**: a title above the message on those screens; S-15's summary above its message instead of
+below; and S-35 and the unread article as a heading, a paragraph and a link, with no coloured box.
+
+**Declined: making the `Callout`'s title a heading.** It is a message inside a screen, and most screens that draw one have an
+`<h1>` already. And on S-11 for a view-only member the heading is the screen's name, not the working screen's
+*Exportați raportul*, an instruction to somebody who may not.
+
+**Failing first**: `src/test/stand-in-screens.spec.tsx`, the landmark spec above renamed and widened, 17 states red on no
+heading found, its 12 landmark cases green throughout; and two journeys in `global-tier.spec.ts`, nine refused addresses and
+four with no record to show, both red against the bundle built before the change.
+
+**Verified**: `pnpm lint`, `pnpm boundaries`, `@easyesg/web`'s typecheck and unit suite (328 files, 2,930 tests), `pnpm
+docs:check`, `pnpm e2e:web --project identity --project expansion`, 312 and 115 passed, the server's only `⨯` lines the
+abandoned-stream message, and the console's `taxonomy-console` spec, which decides on S-49, 3 passed. The crawl again: 155
+readings, each with one `<h1>` and one `<main>`, and five of the screens looked at. Skipped: the api's suites and the rest of
+the console's, nothing of theirs having changed. **Not crawled**: an advisor firm's and a monitoring organization's accounts,
+whose sections draw their heading above every arm by reading, and S-36, S-38 and S-43.

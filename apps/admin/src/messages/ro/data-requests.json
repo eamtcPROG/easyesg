@@ -1,0 +1,155 @@
+{
+  "title": "Cereri privind datele personale",
+  "lede": "Ce s-a făcut pentru fiecare cerere a unei persoane privind datele sale. Fiecare înregistrare se păstrează șase ani și nu numește pe nimeni: cererea însăși se găsește după referință, în căsuța de e-mail a suportului.",
+  "loading": "Se încarcă cererile privind datele personale",
+  "caption": "Cererile privind datele personale, ultimele înregistrate primele",
+  "columns": {
+    "reference": "Referință",
+    "kind": "Ce s-a cerut",
+    "received": "Sosită",
+    "fulfilled": "Îndeplinită",
+    "data": "Date",
+    "recorded": "Înregistrată",
+    "action": "Acțiuni"
+  },
+  "kinds": {
+    "access": "Acces la date",
+    "rectification": "Rectificare",
+    "erasure": "Ștergere",
+    "portability": "Portabilitate"
+  },
+  "acted": {
+    "access": "Ce s-a comunicat",
+    "rectification": "Ce s-a corectat",
+    "erasure": "Ce s-a șters",
+    "portability": "Ce s-a exportat"
+  },
+  "kept": "Ce s-a păstrat",
+  "nothing": "Nimic",
+  "categories": {
+    "profile": "Profilul contului",
+    "memberships": "Organizațiile și rolurile",
+    "sessions": "Sesiunile de conectare",
+    "preferences": "Preferințele de notificare și articolele salvate",
+    "notifications": "Notificările primite",
+    "consents": "Acceptarea documentelor legale și alegerile privind cookie-urile",
+    "support_requests": "Cererile către suport",
+    "report_content": "Conținutul rapoartelor",
+    "calculator_inputs": "Datele introduse în calculator",
+    "exports": "Rapoartele exportate",
+    "change_history": "Istoricul modificărilor",
+    "access_records": "Evidența accesului la rapoarte",
+    "system_audit": "Jurnalul de sistem",
+    "fiscal_records": "Documentele fiscale"
+  },
+  "late": "Cu întârziere",
+  "due": "Termen: {day}",
+  "replaced": "Înlocuită",
+  "corrects": "Corectează înregistrarea {reference} din {time}",
+  "correct": {
+    "action": "Corectați…",
+    "label": "Corectați înregistrarea {reference} din {time}"
+  },
+  "empty": {
+    "title": "Nicio cerere înregistrată",
+    "body": "O cerere privind datele personale se înregistrează după ce a fost îndeplinită, din meniul de acțiuni al cererii de suport prin care a sosit."
+  },
+  "forbidden": {
+    "title": "Nu aveți acces la cererile privind datele personale",
+    "body": "Rolurile contului dumneavoastră nu includ aceste înregistrări, așa că lista nu poate fi citită. Cereți unui administrator al platformei rolul de suport."
+  },
+  "unavailable": {
+    "title": "Cererile privind datele personale nu au putut fi citite",
+    "body": "Serverul nu a răspuns, așa că lista nu se poate afișa. Nimic nu s-a schimbat.",
+    "action": "Încercați din nou"
+  },
+  "form": {
+    "record": {
+      "title": "Înregistrați o cerere privind datele personale",
+      "lede": "Înregistrați cererea după ce a fost îndeplinită. Se păstrează șase ani referința, tipul, zilele și categoriile de date, fără numele persoanei.",
+      "submit": "Înregistrați"
+    },
+    "correct": {
+      "title": "Corectați înregistrarea {reference}",
+      "lede": "Corectura se adaugă ca înregistrare nouă. Cea de acum rămâne în listă, marcată ca înlocuită.",
+      "submit": "Înregistrați corectura"
+    },
+    "reference": "Referința cererii de suport",
+    "referenceHelp": "Cererea a sosit la {day}. Dacă schimbați referința, ziua sosirii se ia din cererea cu referința nouă.",
+    "referenceMissing": "Lipsește referința, așa că înregistrarea nu se leagă de nicio cerere. Scrieți referința cererii de suport.",
+    "referenceInvalid": "Referința nu are forma așteptată, așa că cererea nu poate fi găsită. Scrieți SR- urmat de cel puțin șase cifre.",
+    "kind": "Ce s-a cerut",
+    "kindPlaceholder": "Alegeți tipul cererii",
+    "kindMissing": "Nu ați ales ce s-a cerut, așa că cererea nu se poate înregistra. Alegeți un tip din listă.",
+    "fulfilledOn": "Ziua în care a fost îndeplinită",
+    "fulfilledOnMissing": "Lipsește ziua îndeplinirii, așa că nu se poate arăta dacă termenul a fost respectat. Alegeți ziua.",
+    "fulfilledOnFuture": "Ziua aleasă nu a venit încă, așa că cererea nu poate fi îndeplinită atunci. Alegeți cel târziu ziua de astăzi.",
+    "actedMissing": "Nu ați ales nicio categorie, așa că înregistrarea nu arată ce s-a făcut. Alegeți cel puțin una.",
+    "keptHelp": "La o ștergere rămâne mereu ceva: cererea de suport însăși se păstrează 24 de luni.",
+    "keptMissing": "Nu ați ales ce s-a păstrat, așa că înregistrarea ștergerii nu este completă. Alegeți cel puțin o categorie.",
+    "summaryTitle": "Cererea nu poate fi înregistrată încă",
+    "problemTitle": "Cererea nu a fost înregistrată",
+    "problemBody": "Serverul a refuzat înregistrarea, așa că nu s-a adăugat nimic. Verificați câmpurile și încercați din nou.",
+    "cancel": "Renunțați"
+  },
+  "unconfirmed": {
+    "title": "Cererea nu este încă confirmată",
+    "confirm": "Persoana a confirmat cererea, răspunzând de la adresa ei"
+  },
+  "export": {
+    "title": "Exportați datele contului",
+    "lede": "Fișierul conține datele persoanei care a trimis cererea {reference}. Când îl descărcați, cererea se înregistrează ca îndeplinită astăzi.",
+    "holds": "Ce conține fișierul",
+    "withheld": "Pentru fiecare modificare apar momentul, organizația și tipul înregistrării. Valorile introduse aparțin organizației și nu intră în fișier. Comunicați-i aceasta persoanei în răspuns.",
+    "reply": "Atașați fișierul la răspunsul trimis la adresa din cerere. Platforma nu îl păstrează: dacă îl pierdeți, îl puteți descărca din nou.",
+    "unconfirmed": {
+      "body": "A fost trimisă fără conectare, așa că oricine putea scrie adresa. Scrieți la adresa din cerere și descărcați datele doar după ce persoana răspunde de acolo.",
+      "missing": "Nu ați bifat confirmarea, așa că datele nu se pot descărca. Așteptați răspunsul persoanei, apoi bifați."
+    },
+    "submit": "Descărcați fișierul",
+    "cancel": "Renunțați",
+    "refusedTitle": "Fișierul nu a fost creat",
+    "refusedBody": "Serverul a refuzat exportul, așa că nu s-a descărcat nimic. Redeschideți fereastra și încercați din nou."
+  },
+  "erasure": {
+    "title": "Ștergeți datele contului",
+    "lede": "Se șterg datele persoanei care a trimis cererea {reference}. Ștergerea și înregistrarea cererii se fac împreună.",
+    "loading": "Se verifică ce date există",
+    "erases": "Ce se șterge",
+    "keeps": "Ce se păstrează",
+    "keepsHelp": "Fiecare categorie se păstrează cât prevede termenul ei. Comunicați-le persoanei în răspuns.",
+    "addressOnly": "La adresa din cerere nu există un cont, așa că se șterge doar ce amintește adresa: invitațiile și notificările trimise la ea.",
+    "leavesEmpty": "După ștergere, în {organizations} nu mai rămâne nimeni. Rapoartele se păstrează până la sfârșitul termenului lor.",
+    "unconfirmed": {
+      "body": "A fost trimisă fără conectare, așa că oricine putea scrie adresa. Scrieți la adresa din cerere și ștergeți datele doar după ce persoana răspunde de acolo.",
+      "missing": "Nu ați bifat confirmarea, așa că datele nu se pot șterge. Așteptați răspunsul persoanei, apoi bifați."
+    },
+    "heldBack": {
+      "title": "Datele nu se pot șterge încă",
+      "body": "Persoana este singurul administrator în {organizations}, unde mai sunt și alți membri. Cereți-i să promoveze întâi un coleg ca administrator, apoi redeschideți această fereastră."
+    },
+    "recorded": {
+      "title": "O ștergere este deja înregistrată",
+      "body": "Cererea {reference} are deja înregistrarea unei ștergeri, așa că nu se mai poate șterge nimic prin ea. Dacă persoana a scris din nou, deschideți cererea nouă."
+    },
+    "submit": "Ștergeți datele…",
+    "close": "Închideți",
+    "cancel": "Renunțați",
+    "confirm": {
+      "title": "Ștergeți definitiv datele persoanei?",
+      "object": "Cererea {reference}",
+      "consequence": "Se șterg: {categories}. Datele șterse nu se pot recupera, iar persoana este deconectată imediat.",
+      "consequenceAddress": "Se șterg: {categories}. Datele șterse nu se pot recupera.",
+      "consequenceNothing": "Nu există nimic de șters. Se înregistrează doar că cererea a fost îndeplinită.",
+      "retained": "Modificările făcute de persoană în rapoarte rămân în istoric, fără numele ei.",
+      "submit": "Ștergeți definitiv"
+    },
+    "refusedTitle": "Datele nu au fost șterse",
+    "refusedBody": "Serverul a refuzat ștergerea, așa că nu s-a schimbat nimic. Redeschideți fereastra și încercați din nou.",
+    "unavailable": {
+      "title": "Nu s-a putut verifica ce date există",
+      "body": "Serverul nu a răspuns, așa că ștergerea nu poate începe. Nimic nu s-a schimbat.",
+      "action": "Încercați din nou"
+    }
+  }
+}

@@ -1,0 +1,70 @@
+/* S-33's *Did this answer your question?* (task 231; artboard 03) — at the article card's foot, beneath a hairline: the
+   question and the month's line at the start, *Yes* and *No* at the end, the outcome beneath them. Values through the
+   token cascade, never copied from the artboard's markup (OQ-10). */
+
+.vote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block-start: var(--space-6);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-5);
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  margin: 0;
+  font: 600 15px/22px var(--font-text);
+  color: var(--text-default);
+}
+
+.count {
+  margin: 0;
+  font: 400 13.5px/20px var(--font-text);
+  color: var(--text-muted);
+}
+
+.answers {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-3);
+}
+
+.answer {
+  min-inline-size: 5rem;
+}
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font: 400 14.5px/22px var(--font-text);
+  color: var(--text-body);
+}
+
+.outcome:empty {
+  display: none;
+}
+
+.outcome p {
+  margin: 0;
+}
+
+/* A printed article asks nothing. */
+@media print {
+  .vote {
+    display: none;
+  }
+}

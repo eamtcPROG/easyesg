@@ -23,7 +23,9 @@ import styles from './address-notice.module.css';
  *
  * §8.2's three parts are the heading, the body and the link — not a `Callout`. The vehicle in
  * §11.5 is for a message *inside* a screen that has its own title; these two ARE the screen, and
- * borrowing the inline vehicle would leave the page with no `h1` at all.
+ * borrowing the inline vehicle would leave the page with no `h1` at all. **Two more screens since
+ * 15 Dec 2026, which had borrowed it and had none**: S-35, and S-33 for an article that could not be
+ * read. Each has no name but what happened; a screen that has one draws it over a `Callout`.
  *
  * **The way back is a slot since task 74.4, and the two states fill it differently.** *Not yet available* asks the
  * session on the server (`ReturnLink`), as both did from task 103. *Not found* asks it in the browser

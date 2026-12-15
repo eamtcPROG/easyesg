@@ -1,0 +1,28 @@
+/* S-40 (task 118.1). Spacing and column rhythm only — S-06's rules, since S-40 is built on the same Index skeleton;
+   anything with its own anatomy is an inventory component in `@easyesg/ui` (UX-89). */
+
+.screen { display: flex; flex-direction: column; gap: var(--space-6); }
+
+.title { margin: 0; }
+.lede { margin: var(--space-2) 0 0; color: var(--text-body); max-width: var(--measure-text); }
+
+/* The filter row: the state facet at the start; the client counter and *request access* at the end, on its baseline.
+   One column below `wide`, as S-06's. */
+.toolbar { display: flex; flex-direction: column; gap: var(--space-5); }
+.filters { display: grid; gap: var(--space-5); }
+.toolbarEnd { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.toolbar .toolbarButton { min-block-size: var(--field-block-size); }
+
+@media (min-width: 64rem) {
+  .toolbar { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .filters { flex: 0 1 17rem; }
+  .toolbarEnd { flex-direction: row; align-items: center; }
+  .toolbar .toolbarButton { flex-shrink: 0; }
+}
+
+/* A row's name, with what it opened beneath it where the cell is narrow. */
+.client { display: flex; flex-direction: column; gap: var(--space-1); }
+
+/* *Enter* and the ⋯, side by side at the row's end. */
+.actions { display: flex; gap: var(--space-3); align-items: center; justify-content: flex-end; }

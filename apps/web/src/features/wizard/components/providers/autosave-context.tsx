@@ -152,3 +152,16 @@ export function useAutosaveSelector<S>(select: (state: AutosaveState) => S, isEq
   }
   return useStoreSelector(store, select, isEqual);
 }
+
+/**
+ * The queue's state as it stands when asked (task 276.2; `architecture.md` §12.5.6's task-276 row (5)) — for an act that
+ * turns on it at the press and shows nothing of it until then: *is anything unsent?* Following it instead would
+ * re-render the reader on every answer's way out and back, to keep a value nobody is looking at.
+ */
+export function useAutosaveNow(): () => AutosaveState {
+  const store = use(AutosaveStoreContext);
+  if (store === null) {
+    throw new Error('useAutosaveNow must be used within AutosaveProvider (S-07).');
+  }
+  return store.get;
+}

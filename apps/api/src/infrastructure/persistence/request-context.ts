@@ -1,7 +1,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { QueryRunner } from 'typeorm';
 import { SOURCE_LOCALE, type Locale } from '@easyesg/i18n';
-import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
+import type { ActingFirm } from '@api/modules/core/advisor/models/advisor-entry.model';
+import type { ActingRole } from '@api/modules/identity/membership/models/membership.model';
 
 /**
  * The one AsyncLocalStorage in the process.
@@ -55,7 +56,28 @@ export interface RequestContext {
    * e2e identity fixture writes it, and the guard refuses when it is absent — so a route carrying
    * `@RequiresRole` is closed rather than open while the resolver does not exist.
    */
-  role?: MembershipRole;
+  role?: ActingRole;
+  /**
+   * The reporting entities this request may reach inside `organizationId` — written by `AuthGuard` only where the
+   * organization was entered through an advisor relationship, as the union of the grants the person may use (task
+   * 117.1; §12.5.6's task-117 row (5)). **Absent for every direct member**, which binds nothing and narrows nothing; an
+   * empty list reaches no entity. `TenantTransactionGuard` binds it beside the organization.
+   */
+  entityScope?: readonly string[];
+  /**
+   * The reports this request may reach inside `organizationId` — written by `AuthGuard` only where the organization was
+   * entered through a monitor, as the reports the client names to it (task 248.1; §12.5.6's task-248 row (1), (b)).
+   * **Absent for everyone else.** Present, `TenantTransactionGuard` opens the transaction `READ ONLY` and binds it, and
+   * the database derives the entities from it.
+   */
+  reportScope?: readonly string[];
+  /**
+   * The advisor firms this request entered `organizationId` through — written by `AuthGuard` only where the organization
+   * was entered through a relationship, every firm whose path admits the person (task 271; §12.5.6's task-271 row (1),
+   * (a)). **Absent for everyone else.** `TenantTransactionGuard` binds it as `app.acting_through`, which the change
+   * trail's capture trigger records beside every change.
+   */
+  actingThrough?: readonly ActingFirm[];
   /**
    * The operator an admin-realm request acts for — written by `AdminRealmGuard` (task 67.3), and
    * **never** into `actorId`, which is the tenant actor `core.capture_field_change` attributes
@@ -75,6 +97,14 @@ export interface RequestContext {
    * a read-only route opens, so no request that writes ever answers from it (`shared-reads.ts`).
    */
   sharedReads?: Map<string, Promise<unknown>>;
+  /**
+   * Every `allow_with_warning` this request's entitlement checks answered (task 54.2): the decision's reason key and the
+   * figures it is worded with. Written by `EntitlementGuard`, read once by `GlobalResponseInterceptor`, which turns each
+   * into §6.8's `WARNING` message on the success it accompanies — a guard cannot write the response body, and the
+   * interceptor sees no decision. **The figures travel with the key**: a reason worded with `{limit}` and resolved
+   * without it would put the placeholder itself in front of the reader.
+   */
+  entitlementWarnings?: { readonly key: string; readonly params: Readonly<Record<string, number>> }[];
 }
 
 const storage = new AsyncLocalStorage<RequestContext>();

@@ -57,4 +57,19 @@ export class SessionOrganizationStoreRepository implements SessionOrganizationSt
       await queryRunner.release();
     }
   }
+
+  /** The session is found by both ids, as above; the entry was judged by the caller (task 117.1). */
+  async pointSessionAtClient(input: {
+    readonly sessionId: string;
+    readonly accountId: string;
+    readonly organizationId: string;
+  }): Promise<boolean> {
+    const pointed = returnedRows<{ id: string }>(
+      await this.dataSource.query(
+        `UPDATE identity.session SET active_organization_id = $3 WHERE id = $1 AND account_id = $2 RETURNING id`,
+        [input.sessionId, input.accountId, input.organizationId],
+      ),
+    );
+    return pointed.length === 1;
+  }
 }

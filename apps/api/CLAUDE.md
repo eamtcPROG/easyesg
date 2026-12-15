@@ -9,7 +9,7 @@ user-facing-text conventions. This file carries only what you need in your hands
 
 ## Current state
 
-Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 130, 131); the notification core (49) — its store since 50.1.1, each notice recorded once and each delivery a row per recipient and channel, each recipient's centre since 50.1.2, cancellation since 50.1.3, every notice the platform sends on the record since 50.1.4, its first producer through `raise()` since 50.3 (UC-175's reminder), and each person's preferences, honoured at dispatch, with FR-169's one-click unsubscribe since task 52, and NFR-106's raise-to-dispatch histogram per channel since 202.1, served by the worker alone on `METRICS_PORT` (`infrastructure/observability/`, the first instrument); the calculator (37 … 39); validation's rule set, run, findings and roll-up over `@easyesg/validation`'s interpreter (41), with NFR-87's version-pinned suite over both (201); FR-164's and FR-165's notices on the worker's first scheduled job (51.2), and the cookie banner's answers purged by its second (223), the notices NFR-109's retention has run out on by its fourth (163), and the accounts OQ-52's seven days have run out on by its fifth (200); the PDF export's job on the worker, printed by the renderer service, stored and recorded (44), and the Excel export's beside it, written into the EFRAG template the report pins through a map per template version (46); an export's request, history, file and the filed mark (47); the change trail's three reads, every entry worded (84); and the help centre's published content and the request to support (76, 77). What is not live is the last bullet of "Live, by area". `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must, `docs/build-log.md` what it cost, and `architecture.md` §12.5.6 holds the decisions. What follows is what a reader needs in hand: the foundation's guarantees, the live slices' shape, and the traps each one left — grouped by area rather than by the task that built it.
+Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 130, 131); the notification core (49) — its store since 50.1.1, each notice recorded once and each delivery a row per recipient and channel, each recipient's centre since 50.1.2, cancellation since 50.1.3, every notice the platform sends on the record since 50.1.4, its first producer through `raise()` since 50.3 (UC-175's reminder), and each person's preferences, honoured at dispatch, with FR-169's one-click unsubscribe since task 52, and NFR-106's raise-to-dispatch histogram per channel since 202.1, served by the worker alone on `METRICS_PORT` (`infrastructure/observability/`, the first instrument); the calculator (37 … 39); validation's rule set, run, findings and roll-up over `@easyesg/validation`'s interpreter (41), with NFR-87's version-pinned suite over both (201); FR-164's and FR-165's notices on the worker's first scheduled job (51.2), and the cookie banner's answers purged by its second (223), the notices NFR-109's retention has run out on by its fourth (163), and the accounts OQ-52's seven days have run out on by its fifth (200), and S-32's searches past twelve months by its sixth (232), and advisor relationships past their last day by its seventh (116), which since task 121 also announces each grant at its lead times, and the append-only stores' partitions made a quarter ahead and the expired ones cut by its eighth (262); the PDF export's job on the worker, printed by the renderer service, stored and recorded (44), and the Excel export's beside it, written into the EFRAG template the report pins through a map per template version (46); an export's request, history, file and the filed mark (47); the change trail's three reads, every entry worded (84); and the help centre's published content and the request to support (76, 77). What is not live is the last bullet of "Live, by area". `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must, `docs/build-log.md` what it cost, and `architecture.md` §12.5.6 holds the decisions. What follows is what a reader needs in hand: the foundation's guarantees, the live slices' shape, and the traps each one left — grouped by area rather than by the task that built it.
 
 ### The foundation, and what each piece guarantees
 
@@ -22,7 +22,7 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   committed catalogues (OQ-43); the api resolves wording because the worker has no client.
 - **The migration runner**: §7.1's schemas — five from the baseline, `notification` since task
   50.1.1 — plus `btree_gist`, `core.organization` as the tenant root, applying and reverting
-  cleanly from an empty database, with seventeen §7 invariants each proving its own rule bites (57 cases),
+  cleanly from an empty database, with twenty §7 invariants each proving its own rule bites (77 cases),
   asserted by `migrations:check`.
 - **RLS `ENABLED` and `FORCED`** from `core.organization` down, proven isolated as both `esg_app`
   and the owning role, with a test that drops `FORCE` in a rolled-back transaction and watches
@@ -48,9 +48,12 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   `EmailPort` with a logging adapter); sessions and sign-in (`POST/DELETE /auth/session`,
   `POST /auth/session/refresh` — AD-12 as shipped: an HS256 JWT carrying `sub` = session id and
   nothing else, opaque refresh rows rotated by conditional consume with a 30 s race grace and
-  reuse-revocation, 7 d idle / 30 d absolute computed at the point of use, OQ-35), password reset,
+  reuse-revocation, 7 d idle / 30 d absolute computed at the point of use, OQ-35 — and since task 281 a token another
+  request spent inside those 30 s is answered `renewed_elsewhere`, an access token and no refresh token, the idle clock
+  counted from the spending, §12.5.6's task-281 row), password reset,
   §12.5.6's throttle and lockout; the admin realm (`POST /auth/admin/session/challenge` →
-  `POST/GET/DELETE /auth/admin/session`, mandatory TOTP over `otpauth`, the `admin:provision` CLI) and A-02's organization register (`GET /admin/organizations`, 67.3) with its record's people — `GET /admin/organizations/{id}/members` and `POST …/members/{accountId}/phone-disclosure`, one phone at a time, each an `@AuditAction` row naming the person (167), and its entities — `GET /admin/organizations/{id}/entities`, each with its IDNO (175); A-08's accounts, invitations and system audit log (`/admin/accounts`, `/admin/invitations`, `GET /admin/audit-log`) and A-20's acceptance (`POST /auth/admin/invitation/{preview,enrolment,acceptance}`), with `AuditInterceptor` (67.4); A-19's own credentials (`GET /admin/credentials`, `POST /admin/credentials/{password,totp/enrolment,totp/confirmation,recovery-codes}`) and the recovery sign-in (`POST /auth/admin/session/recovery`) (144); support access (`GET/POST /admin/support-access`, `POST /admin/organizations/{id}/support-access/{requestId}/end` with its three report reads, `GET /support-access`, `POST /support-access/{requestId}/{grant,decline,end}`) and one register row by id (`GET /admin/organizations/{id}`) (67.9); A-18's identity providers (`GET /admin/identity-providers`, `POST /admin/identity-providers/{provider}/{configuration,enablement,disablement}`) (67.11); A-17's notification categories (`GET /admin/notification-categories`, `POST /admin/notification-categories/{category}/{preview,publication,reversion}`) (67.10); A-21's platform operator (`GET /admin/legal-controller`, `POST /admin/legal-controller/publication`), the `legal_controller` artefact `platform/legal` owns, with its public read `GET /legal/controller` — `@Public()`'s fourth kind (75); the cookie banner's answer (`POST /legal/cookie-choices`, `@AdmitsVisitor`'s one route), `identity.cookie_choice` one row per answer, naming the account when a session came, purged after twelve months by the worker's `legal.cookie_choice_purge` (223);
+  `POST/GET/DELETE /auth/admin/session`, mandatory TOTP over `otpauth`, the `admin:provision` CLI; since task 277 a request
+  that crosses another's renewal is answered as the live session inside the 30 s, with nothing issued) and A-02's organization register (`GET /admin/organizations`, 67.3) with its record's people — `GET /admin/organizations/{id}/members` and `POST …/members/{accountId}/phone-disclosure`, one phone at a time, each an `@AuditAction` row naming the person (167), and its entities — `GET /admin/organizations/{id}/entities`, each with its IDNO (175); A-08's accounts, invitations and system audit log (`/admin/accounts`, `/admin/invitations`, `GET /admin/audit-log`) and A-20's acceptance (`POST /auth/admin/invitation/{preview,enrolment,acceptance}`), with `AuditInterceptor` (67.4); A-19's own credentials (`GET /admin/credentials`, `POST /admin/credentials/{password,totp/enrolment,totp/confirmation,recovery-codes}`) and the recovery sign-in (`POST /auth/admin/session/recovery`) (144); support access (`GET/POST /admin/support-access`, `POST /admin/organizations/{id}/support-access/{requestId}/end` with its three report reads, `GET /support-access`, `POST /support-access/{requestId}/{grant,decline,end}`) and one register row by id (`GET /admin/organizations/{id}`) (67.9); A-18's identity providers (`GET /admin/identity-providers`, `POST /admin/identity-providers/{provider}/{configuration,enablement,disablement}`) (67.11); A-17's notification categories (`GET /admin/notification-categories`, `POST /admin/notification-categories/{category}/{preview,publication,reversion}`) (67.10); A-21's platform operator (`GET /admin/legal-controller`, `POST /admin/legal-controller/publication`), the `legal_controller` artefact `platform/legal` owns, with its public read `GET /legal/controller` — `@Public()`'s fourth kind (75); the cookie banner's answer (`POST /legal/cookie-choices`, `@AdmitsVisitor`'s one route), `identity.cookie_choice` one row per answer, naming the account when a session came, purged after twelve months by the worker's `legal.cookie_choice_purge` (223);
   social sign-in (`POST /auth/social/{provider}/{challenge,session}`, `GET /auth/social/providers`), and the
   setup a provider registration completes (`GET /account/setup`, `POST /account/setup/{password,profile}`,
   `POST /auth/account-setup/password`) (155);
@@ -81,6 +84,11 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   (`POST /periods/{id}/{lock,reopening}`, `GET /periods/{id}/reopenings`); the report
   (`GET/POST /reports`, `GET/PATCH /reports/{id}`, and since task 192 `DELETE /reports/{id}`) carrying its pinned taxonomy; the disclosure
   store and the wizard's step read with applicability, derivations, template defaults and omissions;
+  since task 275.4 the two lists, `GET /reports` and `GET /periods`, naming the module each report opens at
+  (`resumeModule`) by `ReadWizardStep.resumeModules` — one read of every listed report's answers,
+  `DISCLOSURE_VALUE_STORE.answersOf`, whose rows are a `StoredAnswer`: no join, no person, the time as milliseconds,
+  because parsing a whole row was three quarters of the cost. A list that needs something of every answer reads that,
+  never `DisclosureValue` in bulk, and a single-report read does not carry the member (§12.5.6's task-275 row (4));
   and `GET /reports/{id}/prior-period` (34.3).
 - **Calculator** (`core/calculator`; task 37): emission factor sets as configuration — `emission_factor_set`, one
   effective-dated artefact per country, seeded for `md` — and `FACTOR_SETS`, which answers the set in force for a
@@ -175,7 +183,27 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   revision once. A locale an item lacks is served in Romanian with no marker and reported through
   `CONTENT_FALLBACK_REPORTER`; the queue, `config.content_fallback`, gathers in the process and writes every five seconds,
   and `ContentTranslationWatch` clears what is translated whenever the store's version moves — so **a suite calls the
-  queue's `write()` and the watch's `settleIfMoved()`** rather than waiting out either (§12.5.6's task-76 row).
+  queue's `write()` and the watch's `settleIfMoved()`** rather than waiting out either (§12.5.6's task-76 row). **Since task 229
+  an article may name its modules, a taxonomy version and that version's fields**, judged at publication against the
+  committed catalogues (`domain/release-labelling.ts`, so the seed loader needs no container), and the read serves each
+  field's label, `readingMinutes` and `publishedAt` — the latter from the store's cache, which now carries each version's
+  `published_at` (§12.5.6's task-229 row). **Since task 230 a reading is counted**, `POST /content/help/articles/{key}/readings` — `@Public()`, 204, 404 for an
+  article not in force — into `config.help_reading`, one row per article and Chișinău day naming no reader, kept with no
+  limit (`esg_app` holds no `DELETE`); `HelpReadings` gathers and writes every five seconds like the fallback queue, so **a
+  suite calls its `write()`**, and `GET /content/help/most-read` ranks the five read most over thirty days, ties in the
+  library's order (§12.5.6's task-230 row). **Since task 231 a vote is counted in its own request**,
+  `POST /content/help/articles/{key}/votes` — `@Public()`, 200 with the month's counts, 404 for an article not in force —
+  into `config.help_vote`, one row per article and calendar month in Chișinău with a yes and a no count, kept with no
+  limit; `GET …/votes` reads the month, and both serve the counts as `null` until the month has twenty votes
+  (`HELP_VOTES_SHOWN_FROM`, §12.5.6's task-231 row). **Since task 232 a search is recorded in its own request**,
+  `POST /content/help/searches` and `POST /content/help/unanswered` — `@Public()`, 204 — into `config.help_search`, one
+  row per search naming no reader, **its words folded here** by `@easyesg/i18n`'s `searchFolded`, whatever the caller
+  sent; `GET /content/help/searches/chosen` serves the labels an operator chose. A-23's three routes are the realm's,
+  `AdminHelpSearchesController` calling `HelpSearchConsoleService`, which the module exports: `GET /admin/help-searches`
+  under `content.edit`, a chip chosen and removed under `content.publish` into `config.help_search_chip`, five a
+  language under an advisory lock on it. **The content module has a worker half since**: the nightly
+  `content.help_search_purge` (05:00 Chișinău) deletes searches past twelve months as `esg_worker`, the only role
+  holding `DELETE` there (§12.5.6's task-232 row).
 - **Support** (`platform/support`; tasks 77, 227): UC-182's request, `POST /support/requests` — `@AdmitsVisitor`'s second
   route — recorded in `identity.support_request` under a reference, `SR-` and six digits from its own sequence, with its
   mail queued on the same transaction (`support.request_received`). The worker hands that mail to `NOTIFICATION_DELIVERY`
@@ -189,11 +217,212 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   reference — `test/support-access.e2e-spec.ts` through the route, the browser suite through `recordSupportRequest`
   (§12.5.6's task-77 row). **Since task 227 the channel is read with no session**, `GET /support/channel` — `@Public()`'s
   fourth kind — answering the address the help centre names, or 503 `support-channel-unavailable` (§12.5.6's task-227
-  row (4)).
+  row (4)). **Since task 228 with its promise** — working days, office hours, holidays and a reply-within, all on the
+  artefact and refused at publication unless whole — and `replyExpectedBy`, computed at the read by
+  `domain/expected-reply.ts` on Chișinău's wall clock and rounded up to the hour; `SUPPORT_CHANNEL_READER` stays the
+  mailbox alone (§12.5.6's task-228 row). **Since task 233 the platform's status**, the `platform_status` artefact —
+  a state, a message per language with Romanian whenever any, one maintenance window as epoch milliseconds — read whole
+  or not at all (`domain/platform-status.ts`, the kind's rule too), served with no session by `GET /platform-status?locale=`,
+  the message in the language asked or Romanian's and the window until it ends, or 503 `platform-status-unavailable`;
+  A-24's two routes are the realm's, A-21's shape — `AdminPlatformStatusController` under `platform_status.publish`, the
+  operations role's, its store reading `config.entry_*` and publishing with the revision read (§12.5.6's task-233 row).
+  The wall clock the expected reply counts by is `@easyesg/i18n`'s `instantOfWallClock` since, which A-24 shares.
+  **Since task 236 a request carries its context** (§12.5.6's task-236 row): a member's report — read through
+  `REPORT_CONTEXTS` (`contracts/report-context.port.ts`), which `core/calculator` provides on the request's own tenant
+  transaction, so another organization's report is 404 `not-found` and nothing is recorded — its entity, year, taxonomy
+  version and factor set (`ReadReportFactorSet`, the latest run's pin else the set in force, served too as
+  `GET /reports/{id}/factor-set`), the member's role, the interface's negotiated locale and the browser's summary, each
+  kept as sent on `identity.support_request`; and **the sender is mailed a copy**, `platform.support_request_copy`,
+  mandatory and an address notice, from its own outbox row (`support.request_copy`) on the same transaction, in the
+  reply language, Reply-To the mailbox in force at the send. Both mails read one parameter set, `supportMailParams`, so
+  what support reads and what the sender reads cannot differ. **Since task 237 a member's files** (§12.5.6's task-237 row): `POST /support/requests` reads multipart too (`FilesInterceptor`, memory storage, five files and 20 MB), judges each file by `@easyesg/validation`'s `support-attachment.ts`, stores it under `support-attachments/<uuid>` **before** recording — removing it again where the recording is refused or throws — and records `identity.support_attachment` *pending*, writing `support.attachments_received` in place of the two mails' events. The worker's `ScanSupportAttachmentsHandler` asks `MALWARE_SCANNER` (clamd over INSTREAM, `infrastructure/adapters/malware-scanner/`) for each file, writes a verdict only over *pending*, deletes every file not clean on every attempt, marks what is still unjudged on the last attempt *unchecked*, and then writes both mails' events once (`writeOutboxEventOnce`). Support's mail links each clean file by a seven-day HMAC token (`ATTACHMENT_LINKS`, `ATTACHMENT_SIGNING_KEY` — **both modes refuse to start without it**), sent through `secretParams`, which `NOTIFICATION_DELIVERY` sends and never records; `GET /support/attachments/{token}` — `@Public()`'s fifth kind, a signed link — streams it or answers 404 for anything else. **The worker needs `SCANNER_HOST`/`SCANNER_PORT` and the HTTP tier now `OBJECT_STORAGE_*` too**; the test stack's scanner loads the EICAR signature alone, so `test/support-attachments.e2e-spec.ts` builds EICAR at runtime rather than committing it. **Since task 239 a request has a status** (§12.5.6's task-239 row): `open`, `answered` or `closed` on `identity.support_request`, with `status_changed_at` and `first_answered_at` — the latter write-once by `identity.keep_first_answer`, and the three the only columns `esg_app` may update. A-22's two routes are the realm's, `AdminSupportRequestsController` calling `SupportRequestConsoleService`, which the module exports: `GET /admin/support-requests` (paged, `?status`) and `POST /admin/support-requests/{id}/status`, audited as `admin.support_request.marked`, under `support_requests.manage`, the support role's — a mark to the status held is 409 and the mark runs `SELECT … FOR UPDATE` first. `GET /account/support-requests`, `@RequiresAccount()`, lists the account's own, newest first, fifty with the total, each titled by `domain/request-title.ts`; and `GET /support/channel` serves `medianReplyWorkingMinutes`, `domain/median-reply.ts` over `domain/working-minutes.ts` — the promise's calendar counted between two instants — for requests first answered since Chișinău's 29th day back, `null` below five. **A suite that marks a request owns the median's window**: `test/support-request-status.e2e-spec.ts` backdates its requests as the owner in one statement each, since a second write to `first_answered_at` is refused. **Since task 196 the record of a data-subject request** (§12.5.6's task-196 row): `GET`/`POST /admin/data-subject-requests`, the realm's `AdminDataSubjectRequestsController` calling `DataSubjectRequestConsoleService`, which the module exports, under `data_subject_requests.manage`, the support role's. `audit.data_subject_request` is one append-only row per record — the ticket's reference, the kind, the arrival copied from the ticket as Chișinău's day, the day it was carried out, the categories acted on and those an erasure kept — naming neither who asked nor who recorded it, which the system audit log says. **A correction is a new row naming the one it replaces** (`corrects`), and one standing record per ticket and kind, with one correction per record, is judged under one transaction-scoped advisory lock on the store, since a unique index on a partitioned table must include `recorded_at`. The database holds the lists' rules and the dates' order as `CHECK`s. **A record cannot be deleted, by the owner either**, so a suite keys its records by fresh tickets and leaves them in the test stack. **Since task 197 the erasure** (§12.5.6's task-197 row): `GET /admin/data-subject-requests/erasures/{reference}` answers the plan and `POST /admin/data-subject-requests/erasures` carries it out and answers the record, one transaction for both. **An `active` account is deleted by `identity.erase_requester(ticket)` and by nothing else**: it takes the ticket's reference alone, finds the person itself, and answers the organizations that hold it back instead of erasing. `esg_app`'s own `DELETE` on `identity.account` is registration's reclaim of a lapsed one, and would leave a person's deliveries, preferences, invitations and queue rows behind. It is the owner's, and the tenant tables force row security on their owner, so it reaches rows through policies `TO esg_migrator` that hold only while `app.erasing_address` is bound. What is kept is read by `RequesterHoldingsRepository` through `AdminReadOnly`, one `EXISTS` per store. **A new column that names a person — an account id, an address — owes `test/requester-erasure.e2e-spec.ts` a decision**: its last test lists every such column in the schema as erased or kept and fails on one it does not know; a kept one also needs its arm in the repository's `KEPT`, and an erased one with no foreign key to the account its `DELETE` in the function. The worker removes the finished jobs the erased outbox rows became (`ForgetErasedJobsHandler`, `QUEUED_JOBS`, worker mode only), since BullMQ keeps a payload as long as it keeps the job. **Since task 198 the export of a member's data** (§12.5.6's task-198 row): `POST /admin/data-subject-requests/exports` answers the ticket's sender's profile, memberships and changes as a file kept nowhere, and writes the request's `portability` record the first time, none after. Who the ticket is about is one function, `requesterSubject`, the erasure's plan and the export both read through. **A change leaves as its moment, its organization, the kind of thing and added, changed or removed** — never a value, a field or an id, which are the organization's (D-5), so nothing more may be selected in `MemberDataRepository`. **A table given the capture trigger owes `domain/changed-record.ts` a kind**, worded in the three shared catalogues: `test/member-export.e2e-spec.ts` fails on a captured table the map does not name. Its instants are ISO 8601 text, the file's own format and the one exception to the wire's epoch integers.
+- **The help centre's downloads** (`platform/content`; task 234): the `help_download` artefact — not one of A-03's
+  kinds — per locale a title, a format, a PDF's pages and a committed file in `config/downloads/` by name and digest,
+  read whole or not at all and refused at publication where the file's digest differs (`domain/help-download.ts`).
+  `config:seed` stores each file under `help-downloads/<sha256>` first, so it now needs `OBJECT_STORAGE_*`
+  (`store-seed-downloads.ts`, `ObjectPresence`'s HEAD). `GET /content/help/downloads?locale=` lists them and
+  `GET /content/help/downloads/{key}/file?locale=` streams one unenveloped, `@Public()`'s fourth kind, its digest
+  checked at the read and its `ETag` (§12.5.6's task-234 row). `tools/write-help-downloads.mjs` writes the two PDFs and
+  their artefacts. **The energy worksheet is derived since task 266** (§12.5.6's task-266 row): `KeepWorksheetInStep`
+  writes it in each language from the latest window of Moldova's set (`LATEST_FACTOR_SETS`, the calculator's, read from
+  `config.entry_*`), stores each file by digest and publishes the slot — its blocks naming no `file` — against the
+  revision read, only where the payload differs. `config:seed` runs it after the loader, whose own publications pass
+  `announcesChange: false`; the worker runs it from `FactorSetChangedHandler` on `calculator.factor_set_changed`, which
+  the publisher writes for every publication, window opened and revert of a factor set (a kind rule's `changed`).
+  **So a suite publishing a factor set leaves that row too**, which `deleteFactorSetReplacements` takes. **`esg_worker`
+  may write the configuration store since, and a trigger refuses any kind but `help_download`** — another kind the
+  worker must publish is a migration and a decision, never a grant. Its words are `platform.content.worksheet` and the
+  shared `core.calculator.words`, read from the committed catalogues (`energy-worksheet-words.ts`), and the file is
+  `@easyesg/xlsx-patch`'s `writeFormattedWorkbook`, the same set writing the same bytes.
+  `test/energy-worksheet.e2e-spec.ts` is the worker by hand: it publishes on A-05, hands the outbox row to the handler
+  over `esg_worker`, downloads, and reverts.
+- **Help that knows the work** (task 235; §12.5.6's task-235 row): `identity.saved_help_article`, an account's saved
+  articles with no organization and no row security, deleted with the account by the key's cascade; `GET`, `PUT` and
+  `DELETE /account/saved-articles` under `@RequiresAccount()` (`platform/content`'s `SavedHelpArticles`), listing only
+  articles in force and refusing to save one that is not; and `GET /reports/{id}/field-standings?elements=`, every
+  member's, answering where each element asked stands on the step that presents it, read through `ReadWizardStep` once
+  per module (`core/disclosure`'s `ReadFieldStandings`, `domain/field-standing.ts`).
+- **Advisor** (`core/advisor`, with the organization's type in `core/organization`; task 116; §12.5.6's task-116 row):
+  an organization records its type (`core.organization.type`, a key of the `organization_relationship_type` artefact,
+  defaulting to `direct_sme`), and `POST /organizations` founds an `advisor` with no reporting entity, and the api refuses such an organization
+  periods or entities. **A relationship is one row both sides read** — `core.org_relationship`, owned by the firm, its
+  SELECT and UPDATE policies admitting either side and its INSERT and DELETE the firm's alone — carrying the six states
+  (`RELATIONSHIP_STATE`), the client's entity scope, the expiry as a date with its zone, and the client's name copied
+  onto it (row (9)); one open relationship per firm and client is `org_relationship_open_key`. The firm's routes are
+  `GET`/`POST /advisor/clients` — the request by an administrator's address, 202 with no body whatever it matched, judged
+  per administered organization for the open relationship, the throttle (`advisor_request_throttle`) and the quota — and
+  `POST /advisor/clients/{id}/end`; the client's are `POST /advisor-access/{id}/{grant,decline,revoke}`; a staff
+  member's client scope is `core.advisor_staff_scope`, read whole by `GET /advisor/staff` and one person's by
+  `GET`/`PUT /advisor/staff/{account}/clients`, open (pending or active) clients only. **Who may act is the use case's,
+  against the bound organization** (`act-on-relationship.ts`, `admit-firm.ts`), never a policy's. **Enterable today is
+  one function**, `domain/relationship-expiry.ts`, which the worker's nightly `advisor.relationship_expiry`
+  (00:05 Chișinău, `esg_worker` under `org_relationship_worker_*`) reads and the entry check reads too. **Since task 117 a
+  firm's people enter a client** (§12.5.6's task-117 row): `PUT /session/organization` falls back from a membership to the
+  account's paths through its firms, and `AuthGuard` judges a session naming an organization it holds no membership in on
+  every request, by the switch's own judge, `domain/advisor-entry.ts` — entered, the request acts for the client with the
+  firm role carried (an administrator's as `editor`) and the grant's entities bound as `app.current_entities`; refused,
+  every request acting for an organization answers 403 `advisor-access-refused` with its `standing` — and since task 267
+  `organizationName`, the client's name as the relationships copy it, which S-37 words and nothing else can read once
+  entry is refused. **Since task 267 nothing is cleared** (§12.5.6's task-267 row (5)): the session keeps naming the
+  client and the refusal repeats until the person switches, while a `@RequiresAccount` or `@AdmitsVisitor` route is
+  admitted as acting for no organization — never through the stale-preference fallback — which is how S-37 lists and the
+  switch moves on. The paths are read in the identity read's own transaction, under two
+  policies that hold only while no organization is bound (`org_relationship_member_select`,
+  `advisor_staff_scope_self_select`). **The grant's entities are the database's** — see "The entity dimension" under
+  Tenancy. **Since task 118 the firm's workspace** (§12.5.6's task-118 row): `GET /memberships` lists beside the
+  memberships each client the person's paths enter today, with the role carried and the firms it is reached through
+  (`firms`), a direct membership winning; `GET /advisor/roster`, `GET /advisor/board` (`?client=` for one) and
+  `GET /advisor/board/export`, the Administrator's alone. **Every read inside a client goes through `CLIENT_WORK`**
+  (`contracts/client-work.port.ts`), the request tier's sibling of `TENANT_WORK`: a `READ ONLY` transaction of its own
+  as `esg_app`, bound to the client, the acting person and the grant's entities by `setTenantContext`, opened only for a
+  relationship the firm's own read found enterable — so a new per-client read never needs a policy of its own. The
+  board's workbook is written synchronously by `@easyesg/xlsx-patch`'s one-sheet writer and fails whole where a client
+  cannot be read.
+  **Since task 119 the client's half** (§12.5.6's task-119 row): `GET /advisor-access`, the client's
+  Organization Administrator's — pending, active and declined relationships, each active one with its entities and the
+  firm's people able to enter today, read through **`FIRM_WORK`**, a `READ ONLY` transaction bound to the firm, opened
+  only for a relationship the client's own bound read lists (row (1)); `POST /advisor-access/{id}/change`, a new scope and last day over an active grant, applied at the firm's next
+  request (row (4)); and `POST /advisor-access/codes`, the access code — twelve Crockford characters
+  (`domain/access-code.ts`), stored as SHA-256 in `core.advisor_access_code`, one row per organization so a second
+  generation replaces the first, living `advisor_access_code_lifetime`'s 168 hours (row (2)). **A firm spends it by
+  `POST /advisor/clients` with `{ code }`**, which binds `app.current_access_code` on the request's own transaction and deletes the
+  row through a bearer policy — the spend is the deletion, committing or rolling back with the relationship it creates,
+  and the answer is the same 202 whether or not the code named anything (row (3)).
+  **Since task 121 each change is told** (§12.5.6's task-121 row): every act writes `advisor.relationship_changed` through
+  `RELATIONSHIP_ANNOUNCEMENTS` on its own transaction, and the night writes the expired and expiring ones keyed
+  (`writeOutboxEventOnce`); the worker's `RelationshipChangedHandler` reads each side bound to itself through
+  `TENANT_WORK` and raises `advisor.relationship` — mandatory in code, in-app and email — in the organization whose
+  administrators it reaches, its subject carrying the job's id. **An api e2e run has no worker, so every act a suite
+  makes leaves its announcement in the outbox**: an advisor suite calls `deleteRelationshipChangesOf` in its `afterAll`.
+  And `editAudience` (`persistence/core/edit-audience.ts`), the one reading the deadline, outstanding-report and
+  report-update notices share, adds the firm's people holding edit access to one of the notice's entities, read
+  **unbound** by `advisorEditAudience` under two `TO esg_worker` policies that hold only while nothing is bound and
+  judged by `advisorEditors`, the entry judge's own reading — so every producer of those notices now names entities
+  (`editors({ entityId })`, `editors({ reportIds })`).
+- **Monitor** (`core/monitor`, with the founding's and the rename's binding in `core/organization`; task 245; §12.5.6's
+  task-245 row): an organization of type `monitor`, founded like an advisor with no reporting entity, its relationships
+  **the advisor's row** — `core.org_relationship`, `organization_type` `monitor` — with one thing the advisor's never is:
+  **a request naming no organization yet**, `related_organization_id` null, holding `invited_email` and the typed name
+  folded (`invited_name_key`, `organizationNameKey` over `@easyesg/i18n`'s `searchFolded`). `POST /monitor/clients`, the
+  Administrator's, creates a `pending` row to each active organization whose folded name equals the typed one and which
+  the address administers, or one waiting row and an invitation (`monitor.client_invited` on the request's transaction,
+  mailed by the worker's `ClientInvitationHandler` as `monitoring.client_invitation`, email only), answering
+  `{ outcome: 'requested' | 'invited' }`; under a per-monitor advisory lock it refuses an open request 409, a repeat
+  inside `monitor_request_throttle`'s window 429, and a twenty-first invitation in Chișinău's day
+  (`monitor_invitation_cap`) 429. **The binding is a policy, not a function**: `org_relationship_waiting_select` and
+  `…_bind`, `TO esg_app`, let an organization bound at its founding or a rename read and claim a waiting row addressed to
+  one of its active administrators, writing only itself as the client (`WaitingRequestBindingRepository`, called from
+  the founding store and the profile update). `GET /monitor/clients` is every member's — the Administrator's whole, an
+  officer's cut by `domain/officer-view.ts` — and `POST /monitor/clients/{id}/end` ends or withdraws. **An officer's limit
+  is `core.monitor_officer_limit`**, a row per limited officer holding a `uuid[]`: no row is every client, `{}` none;
+  `GET /monitor/officers` and `PUT /monitor/officers/{accountId}/clients` (`null` lifts it) are the Administrator's, and
+  only an open relationship naming a company may be named. **A suite that requests leaves outbox rows**:
+  `deleteMonitorEventsOf` in its `afterAll`, beside the advisor's `deleteRelationshipChangesOf`. The migration's
+  `down` deletes waiting requests (`deleteWaitingRequests`, task 164's rule, with its case).
+  **The client's half** (task 246; §12.5.6's task-246 row): `GET /monitoring-access` and
+  `POST /monitoring-access/{id}/{grant,decline,revoke}`, the client's Organization Administrator's alone — a grant
+  read-only with an optional last day and an empty `entity_scope`, no change act; the monitor's name, requester and the
+  officers able to open the report read inside the monitor's own query through `FIRM_WORK`, only for a relationship the
+  client's bound read listed. Expiry is `ExpireRelationships`, task 116.3's night, which expires both types and announces
+  the advisor's alone. **`audit.monitor_report_opening`** is the record of openings, append-only and yearly-partitioned
+  in the support access log's shape: `GET /monitoring-access/openings` reads it bound to the client, and since task 248
+  the entry inserts it, under one policy `TO esg_app`. A test that must see the append-only trigger refuse a delete
+  lifts `FORCE` inside a rolled-back transaction: under forced row security the owner's `DELETE` matches no row.
+  **The report request** (task 247; §12.5.6's task-247 row): `core.monitor_report_request`, one row per relationship and
+  year, owned by the monitor and readable by the client — the monitor's `GET`/`POST /monitor/requests` and `POST …/{id}/{change,withdraw}`, every
+  member's with an officer cut to their clients, and the client's `PUT`/`DELETE /monitoring-access/requests/{id}/named-report`,
+  the Organization Administrator's. **The due date is a day in Chișinău** (`MONITOR_DAY_TIMEZONE`), refused before its today.
+  **The naming's match is the database's**: the client's update policy admits a named report only of the request's year
+  at its scope or wider, a guard trigger keeps each side to its own columns (the monitor what it asked, the client the
+  naming), and triggers on `core.report` and `core.reporting_period` un-name it when the
+  report's scope narrows, the report is deleted or its period's year moves; a change the report no longer meets clears it
+  in the same statement, and a withdrawal always does. A partial unique index holds one open request per relationship
+  and year, an ask over several clients refused whole, 409. `GET /reports/{id}/monitoring` names, to every member, the
+  organizations whose active access and open request name the report — S-07's notice — and answers an empty list for a
+  report none names.
+  **An officer's read-only entry** (task 248; §12.5.6's task-248 row): `PUT /session/organization` and `AuthGuard` judge a
+  client the person holds no membership in by one function, `identity/membership/domain/client-entry.ts` — the advisor's
+  `judgeAdvisorEntry` and the monitor's `judgeMonitorEntry` (`core/monitor/domain/monitor-entry.ts`), **an advisor's path
+  that enters winning** (row (b)). The monitor's paths are read unbound under `monitor_report_request_member_select` and
+  `monitor_officer_limit_self_select` (`persistence/identity/monitor-entry-paths.*`); entered, the request carries
+  **`ACTING_ROLE.MONITOR`** — never stored, the membership's `CHECK` keeping three — and binds **`app.current_reports`**,
+  the named reports, from which `setTenantContext` derives `app.current_entities` in a second statement, and **its
+  transaction is `READ ONLY`** (row (2)). Refused, every request acting for an organization answers 403
+  `monitoring-access-refused` with `standing` and `organizationName`, as task 267's does. **A route admits the monitor only
+  by naming it**: the viewer's report reads, the export history, its languages and file, and the two trail reads (row (a))
+  — the notification centre, support access, `GET /reports/{id}/monitoring` and every write do not; `src/testing/route-permissions.ts`'s
+  `READERS_AND_MONITORS` is the list, and `test/monitor-entry.e2e-spec.ts` drives the reads and the refusals. The switch writes one `audit.monitor_report_opening` row per report in scope
+  before pointing the session (`persistence/core/report-opening-recorder.repository.ts`), and refuses the entry where it
+  cannot.
+  **The shared-figures copy** (task 249; §12.5.6's task-249 row): `core.monitor_shared_report`, one progress row per
+  named report — draft or filed, the last run's completion, the filed date — and `core.monitor_shared_figure`, its numeric
+  figures, both in the **monitor's** tenant under the four ordinary policies, written by `esg_worker` alone. **The database
+  says when it is stale**: statement triggers on `core.report_disclosure_value` (one per event), a validation run's insert,
+  the filed mark, a request's naming or withdrawal and a monitoring relationship's state write one
+  `monitor.shared_copy_stale` outbox row per relationship and transaction under the monitor, through `SECURITY DEFINER`
+  functions no role may call — so **a new writer of values needs nothing to keep the copy in step**, and an api e2e
+  run, which has no worker, leaves those rows wherever a suite saves or runs validation on a named report: a monitor
+  suite calls `deleteMonitorEventsOf` (which also takes the invitations) in its `afterAll`. The worker's
+  `KeepSharedCopyInStep` makes the relationship's copy what it shares now, under an advisory lock on the relationship,
+  each report read bound to its client through a nested `TENANT_WORK` unit; the nightly `monitor.shared_copy_check`
+  (02:30 Chișinău) compares and reports, never repairs, a change in the last minute counting as on its way (NFR-111).
+  `test/monitor-shared-copy.e2e-spec.ts` is the worker by hand: it drains the stale rows into the use case over the real
+  repositories.
+  **The monitoring workspace** (task 250; §12.5.6's task-250 row): `GET /monitor/progress` and `GET /monitor/figures`, every
+  member's, read through `PORTFOLIO_READS` (`persistence/core/monitor-portfolio.repository.ts`) — ordinary tenant-scoped
+  queries over the copy, no statement naming a client's table — beside S-46's `ListReportRequests`, so an officer's cut is
+  `officerReach`'s. **A request's state is one function**, `domain/progress-board.ts`'s `progressOf`, and a column of
+  the figures is an element at one member (`domain/figure-column.ts`), its totals per unit (`domain/combined-figures.ts`,
+  converting only mass to tonnes and area to hectares, `domain/figure-units.ts`' `inColumnUnit`) and none for a figure
+  `isAdditive` refuses. **What is offered comes from `pinFor`**, never the newest registered version
+  (`providers/figure-vocabulary.provider.ts`, which carries no spec of its own — the e2e suite reads its columns). Both
+  `…/export` routes are the read again written synchronously by `XlsxPortfolioWorkbookWriter`
+  (`infrastructure/adapters/workbook/`, task 118's one-sheet writer) and not kept; the progress workbook is the whole
+  board, the figures workbook takes the read's own query. No entitlement key gates any of the four.
+  **FR-228's notices** (task 251; §12.5.6's task-251 row): one mandatory category, `monitoring.relationship`, its
+  notices a `notice` select — **each select arm one word**, since `message-content.spec.ts` refuses a snake_case arm as an
+  identifier, so the scope travels as `MONITORING_SCOPE_WORD`'s word. Every act writes `monitor.monitoring_changed` through
+  `MONITORING_ANNOUNCEMENTS` on its own transaction, the filing through `core/disclosure`'s `FILING_ANNOUNCEMENTS` (first
+  mark only, active relationships only), and the night's expiry and the lead times before it keyed (`expiryCategoryOf` reading each relationship's own
+  category); an ending, an expiring and an expired grant are told to both sides (`SIDES_OF_MONITORING_NOTICE`); the worker's `MonitoringChangedHandler` →
+  `NotifyMonitoringChange` reads each side bound through `TENANT_WORK` (`MONITORING_NOTICE_PARTIES`) — the client's
+  administrators, the named report's editors by `editAudience`, the monitor's administrators and each officer its limit
+  admits — leaves the actor out, and withdraws the deadline notices `DEADLINE_WITHDRAWAL_OF_NOTICE` names. **The deadline
+  notices serve a monitor's due date** from `monitor.request_deadline_sweep` (07:00 Chișinău), which lists open requests
+  unbound under `monitor_report_request_worker_directory_select` and raises `reporting.report_deadline` with `source:
+  'monitor'` in the client, inline. **The reminder** is `POST /monitor/requests/reminders`, every member's — an officer's within
+  `officerReach`, a request outside it refused as not found: all or none, each request's row locked, recorded in `core.monitor_request_reminder` (immutable by grant) and refused 429
+  `rate-limited` inside 24 hours; the board serves `remindedAt` and `remindable`. **An api e2e run has no worker**, so a
+  suite's acts leave `monitor.monitoring_changed` rows — `deleteMonitorEventsOf` takes them — and
+  `test/monitor-notices.e2e-spec.ts` is the worker by hand, its sweep filtered to its own request so it raises nothing in
+  another suite's organizations.
+- **The locales offered** (`platform/localization`; task 252): `GET /locales`, the module's first route, HTTP only and
+  `@Public()`'s fourth kind, answering `LOCALE_OFFER` — built and registered, the source locale alone where no
+  registration is readable — which `apps/web`'s proxy routes by and its language choices list (§12.5.6's task-252 row (1)).
 - **The console's platform half** (task 67; §12.5.6's task-67.12 … task-67.8 rows): console roles held as data and read per request, each admin route naming the permission it needs (`@RequiresAdminPermission`, 67.13); a locked tenant account released with a reason on the system audit log (67.12); a reviewed set published by one transaction with each locale's sign-off, and drafts in the store (`ConfigurationDrafts`, 67.14/67.15); A-03's content console over them (`platform/content`, 67.5); A-04's versions, mappings, adoption and exposure (`TaxonomyConsoleModule`, 67.21/67.22); a migration run (`TaxonomyMigrationModule`, 67.23/67.24) — `config.migration_run` the platform's record, `core.report_migration` each report's retained state, moved one transaction per report on the worker and put back by `core.restore_report_migration`, whose decline is S-49's (`core/disclosure`, 67.20); and A-05's three rule families (`platform/configuration`, 67.8), a threshold change announced like a replaced factor set and compared, old rules against new over each open report's answers, by the worker (`NotifyApplicabilityReplaced`).
-- **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-05, A-07, A-08, A-17, A-18, A-19 and A-21 (68 … 70), the production edge and
-  deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain
-  (116 … 121).
+- **Not live**: billing (53 … 66), the console's screens beyond A-02 … A-08, A-17, A-18, A-19, A-21, A-22, A-23 and A-24 (68, 70), the production edge and
+  deploy (71 … 73, staging's three sub-steps aside — architecture.md §10.5), the Comprehensive Module's plan scope (81) — its nine forms shipped with task 79, and its applicability, validation and both exports with task 80 —, the advisor domain's
+  plan (120); and the socket's admission into a client: `AdmitSocket` still joins membership organizations alone.
 
 ### Traps and load-bearing facts, by area
 
@@ -358,9 +587,9 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   collection must publish exactly what the index constrains or an administrator gets a 409 on a row
   they cannot see; and **nothing in 26.1 consults the clock** — expiry is derived at the point of
   use. `TenantRepository` gained a `protected get runner()`, because `writeOutboxEvent` needs the
-  request's `QueryRunner` and an `EntityManager` cannot express P-8. **The seat precondition is task
-  142's interim ceiling** (below), not an entitlement gate — that is task 54.2's, and it swaps the
-  source rather than adding a guard. **Since task 141** (13 Sep 2026) the two write routes share **one window over both**, keyed `invitation-mail:<organization>:<address>` at 5 per 15 min; without it they are an authenticated mail amplifier bounded only by task 71's edge limit. The address is the key because the
+  request's `QueryRunner` and an `EntityManager` cannot express P-8. **The seat precondition is the
+  seat gate** (below), checked in the use case through the entitlement port since task 54.2, not by
+  `EntitlementGuard`. **Since task 141** (13 Sep 2026) the two write routes share **one window over both**, keyed `invitation-mail:<organization>:<address>` at 5 per 15 min; without it they are an authenticated mail amplifier bounded only by task 71's edge limit. The address is the key because the
   mailbox is what is rationed — keyed per invitation id, a revoke-and-reinvite cycle would buy a fresh
   budget every time. A **success** spends it, like sign-in; a collision-refused issue rolls its own
   row back with the request and costs nothing, because no mail left (§12.5.6's task-26.1 row).
@@ -405,21 +634,36 @@ their second client's invitation with a tenant already bound.
   compact list format — `@UseInterceptors(new ListQueryInterceptor())`, and **the `new` is
   required**: passing the class makes Nest inject its `(bounded, maxOnPage)` primitives and the
   application does not boot.
-- **The interim seat ceiling** (task 142; §12.5.6's task-142 row): `config/seed/seat-allowance.global.json`
-  read through `SEAT_ALLOWANCE` in `contracts/`, provided by `identity/access` and imported by
-  `identity/invitation`, whose two writes are the gates. Three things to know before touching it.
+- **The seat gate** (task 142, through the entitlement port since task 54.2; §12.5.6's task-54.2 row (2)).
   **A seat is an active member or a pending invitation, lapsed ones included**, counted by one
   statement (`persistence/identity/seat.queries.ts`) that the issue gate, the acceptance gate and
   `GET /access/seats` all call — `test/seats.e2e-spec.ts` holds it equal to `GET /access`'s
-  unfiltered total. **Both gates check after their write with one predicate**
-  (`withinSeatAllowance`): the issue counts its own insert under a transaction-scoped advisory lock,
-  so two invitations at the last seat cannot both commit; the acceptance moves no count, so it
-  refuses only an organization already over its ceiling, and it **throws inside the bearer
-  transaction on purpose** — the consume and the grant must roll back, and a seat refusal is not a
-  guess, so it must spend no throttle budget. **It fails closed**: an absent or malformed artefact
-  answers both writes `503 seat-allowance-unavailable`, while the read answers `allowance: null`.
-  The refusal is `entitlement-quota-exceeded`, the type task 54.2 will raise — which, with the
-  port, is what makes that task a change of source that deletes the artefact rather than extends it.
+  unfiltered total. **Both gates count after their write and pass the count to `ENTITLEMENT_PORT`
+  as `held`** under `org.seats.max`; the port compares it with the plan's ceiling and counts
+  nothing itself. The issue counts its own insert under a transaction-scoped advisory lock, so two
+  invitations at the last seat cannot both commit; the acceptance moves no count, so it refuses only
+  an organization already over its ceiling, asks about the **invitation's** organization from its
+  use case — the session is bound to the acceptor's current one, which `EntitlementGuard` would read
+  — and it **throws inside the bearer transaction on purpose**: the consume and the grant must roll
+  back, and a seat refusal is not a guess, so it must spend no throttle budget. A deny is 409
+  `entitlement-quota-exceeded` with `limit` and `used` from the decision. `GET /access/seats`
+  answers `allowance` only where the port answers a ceiling; with the null implementation there is
+  none and no seat block is reachable. The configured `seat_allowance` artefact and its fail-closed
+  503 were deleted with task 54.2 (row (1)).
+- **`EntitlementGuard` and `@RequiresEntitlement`** (task 54.2; §12.5.6's task-54.2 row (3) … (5)):
+  applied by the decorator at the route, never as an `APP_GUARD`, so it runs after the tenant binding **and after
+  the role gate** — put `@RequiresEntitlement` above `@RequiresRole` on a method, since the lower decorator's guard
+  runs first; a viewer refused by role is never told about the plan. Its key is a constant in the seam's own module,
+  or `{ byBody, keys }` where a body field chooses it (the export's format), read before validation.
+  The gated routes are `POST /reports` (`org.reports.max`), `POST /entities` (`org.entities.max`)
+  and `POST /reports/{id}/exports` (`report.export.pdf` or `report.export.xlsx` by the format
+  asked), **enumerated in `src/testing/entitlement-seams.ts`**, which a hermetic spec holds equal to
+  the decorated surface. A ceiling denied is 409 `entitlement-quota-exceeded` with `limit` and
+  `used`; a switch denied is 403 `entitlement-not-granted`; `allow_with_warning` admits the request
+  and adds §6.8's `WARNING` message. Organization creation and the manual reminder are not seams. A suite needing a
+  deny or a warning overrides `ENTITLEMENT_PORT` through `Test.createTestingModule` — `test/entitlement-seams.e2e-spec.ts`
+  scripts one, `test/seats.e2e-spec.ts` uses `src/testing/fake-entitlement.ts`'s ceiling — because the shipped null
+  implementation never denies.
 
 **Reporting core**
 
@@ -723,6 +967,54 @@ Four things to know before touching it:
   formats by the golden corpus (`config/golden-reports/`), whose expectation includes the template's own status per
   section.
 
+**Metering**
+
+- **FR-105's stream is `audit.metering_event`, written on the action's own transaction** (tasks 62.1, 62.4; §12.5.6's
+  task-62 row). `METERING_STREAM` (`contracts/metering.port.ts`) is a `TenantRepository` over the request's runner or
+  the worker's `TENANT_WORK`, so an event commits with what it counts, or not at all — the opposite of
+  `SYSTEM_AUDIT_LOG`'s own connection, on purpose. Two actions so far: `report.first_value_saved`, composed into both
+  `WizardService` writes once they stored something, and `report.export_completed`, recorded where `runExportAttempt`
+  settles the record. **Recording twice records once**: the writer takes an advisory lock on `<action>/<subject id>` and
+  appends only where no event carries the key — a unique index cannot, since one on a partitioned table must include
+  `occurred_at`. **The segment is read in the insert** (the actor's `locale`, the entity's `legal_form`, the report's
+  `scope`), so a caller passes ids, never attributes. **Monthly partitions through December 2028**, sealed by
+  `audit.enforce_append_only`, and kept a quarter ahead and cut to the month past 24 by the worker since task 262
+  ("Audit" below). Events cannot be deleted,
+  by the owner either, so suites leave theirs in the test stack: key them by fresh ids, never fixed ones — and a suite
+  counting a period takes one no other run writes into (`adoption-metrics.e2e-spec.ts` takes a year of its own).
+- **Since task 62.5 the funnel's and the firings' events too** (§12.5.6's task-69 row): `report.module_reached` from the
+  wizard's writes, `report.module_completed` and `report.ready_to_file` from `RunValidation` on either tier, and
+  `validation.rule_fired` only where the run's `evaluatedBy` names a person — `runEvents`, pure — and
+  `support.request_received` with the module a member names, by `recordForOrganization`, after the request's own commit.
+- **A-06 reads it as `esg_admin_ro`** (task 69): `AdoptionMetricsModule`, HTTP only, imported by `AdminModule`, whose
+  `AdoptionMetricsController` serves `GET /admin/metrics` and its CSV under `metrics.read`; the export writes
+  `admin.metrics.exported` itself, a read being invisible to `AuditInterceptor`. Thresholds are the
+  `adoption_metric_thresholds` artefact; the plan is `ORGANIZATION_PLANS`, none for every organization until 54.4.
+
+**Audit**
+
+- **The append-only stores are kept ahead and cut by two database functions, which the worker may only call** (task 262;
+  §12.5.6's task-262 row). The nightly `audit.partition_upkeep` (05:30 Chișinău) runs `PartitionUpkeepStoreRepository`,
+  which calls `audit.make_partitions_ahead()` and `audit.drop_expired_partitions()` — `SECURITY DEFINER`, owned by the
+  migrator, executable by `esg_worker` alone, task 200's shape. **The stores, each one's step and its retention are
+  `audit.partition_plan()`'s**, in the migration; no TypeScript constant states them. Four things to know:
+  - **A new partitioned append-only store joins the plan in its own migration.** The schema-invariant gate refuses a
+    partitioned table carrying `no_mutate` that the plan does not name, and any partition of one not sealed as
+    `audit.seal_partition` seals — so a partition made by hand is followed by its `CALL`.
+  - **A row in a default partition is a finding, never moved.** A range the default holds a row in cannot be made, and
+    is counted `refused`; the default's rows are counted by `ANALYZE`, since forced row security with no policy hides
+    them from the owner's own `SELECT`, and served per store as `easyesg_audit_default_partition_rows`. **The test
+    stack's metering default holds rows by design** — `adoption-metrics.e2e-spec.ts` writes into a year past 2100 — so
+    the handler warns there and the gauge reads above zero.
+  - **Retention is a whole partition's, DETACH then DROP**: one is cut once its upper bound is its store's retention
+    behind now. A store with none in the plan — `core.field_change`, the support access log, the monitor's openings —
+    is never cut, and **no row kept longer than 24 months may be written to the system audit log**: the six-year
+    data-subject record is a store of its own, `audit.data_subject_request` (task 196), which the plan names with
+    `interval '6 years'`.
+  - **`test/partition-upkeep.e2e-spec.ts` changes the catalogue in the owner's rolled-back transactions**, so it runs
+    alone. `ANALYZE`'s `reltuples` is written in place and survives the rollback, harmlessly — the next night counts
+    again.
+
 **Push**
 
 - **AD-15's socket is the api's own, a Nest gateway on its HTTP server** (task 147; §12.5.6's task-147 rows).
@@ -996,10 +1288,8 @@ FR-55 requires be retained. `core.field_change.actor_id` set the precedent at ta
 
 **A schema gate over a migration that did not apply is a false green.** A migration that fails to compile (a backtick inside a SQL comment is enough) leaves `db:invariants` passing, because the table is not there to fail on. Check the table exists before believing the invariants. 
 
-**Not built yet, and do not assume otherwise**: **one of the four edge
-guards** — `EntitlementGuard` (task 54; `AdminRealmGuard` shipped with task 67.3 and `AuditInterceptor` with task 67.4,
-both under Identity above) — no `billing` body, and `platform/metering` a module shell, `platform/audit` holding only
-the log's vocabulary.
+**Not built yet, and do not assume otherwise**: no `billing` body beyond AD-5's null implementation (`billing/entitlement`, task 54.1 — bound in both billing modes until 54.5, `@Global` so the core reaches it by its token), `platform/metering` holding the stream's writer and A-06's reader (tasks 62, 69) but no usage counters (62.3), `platform/audit` holding
+the log's vocabulary, the partitions' upkeep and the outbox's prune (task 279) alone.
 
 **Read the module tree and `src/testing/route-permissions.ts` rather than a list here.** That table
 is the surface, it is a gate, and it cannot go stale — which is exactly why enumerating controllers
@@ -1064,7 +1354,7 @@ Run boundary and lint checks from the **repo root**; they are workspace-wide.
 | here | `pnpm start:dev` | HTTP mode. `pnpm start:worker` for `MODE=worker` |
 | here | `pnpm db:migrate` / `db:revert` / `db:show` | Needs the Compose stack (`pnpm dev:up`) and `apps/api/.env`. Connects as `esg_migrator`, never as `esg_app` |
 | here | `pnpm db:invariants` | §7's structural rules against the migrated database. Each proves its own rule bites |
-| here | `pnpm test:e2e` | Runs against the **test stack** (task 174), which its pre-hook brings up, migrates and seeds. Runs the tenant-context probe and the schema invariants. **One file at a time in one worker, replaced once its heap passes 1 GB** (`--maxWorkers=1`, `workerIdleMemoryLimit`; §12.5.6's task-47 row (p)) — one process for every file outgrew this host's ~2 GB default heap |
+| here | `pnpm test:e2e` | Runs against the **test stack** (task 174), which its pre-hook brings up, migrates and seeds. Runs the tenant-context probe and the schema invariants. **Two passes since task 268** (`test/run-e2e.mjs`; §12.5.6's task-268 row): every file that touches nothing global two at a time, then each file `test/suites-run-alone.mjs` names one at a time — DDL, a configuration publication, a delete with no `WHERE`, or a job or an assertion over every organization's rows or every database session. The runner refuses to start when a file that issues DDL, publishes, deletes unscoped or reads `pg_stat_activity`, itself or through a `support/` helper, is not named there, so a new one is added with its reason. **Before it judges it proves itself**: `test/prove-suite-marks.mjs` puts a fixture to each mark in `test/suite-marks.mjs`, and a mark with no fixture stops the run too (task 270). A file given by path runs alone, one worker. A worker is replaced once its heap passes 1 GB (`workerIdleMemoryLimit`; §12.5.6's task-47 row (p)) — one process for every file outgrew this host's ~2 GB default heap |
 | here | `pnpm test:worker` | The same `AppModule` booted as `MODE=worker`, against the test stack (`pretest:worker` brings it up). The worker's boot proof — "Both entrypoints must boot" above |
 | root | `pnpm migrations:check` | Apply → revert → apply → invariants on the test stack, then apply → invariants on the dev stack — never a revert over a developer's rows. Needs Docker |
 
@@ -1081,7 +1371,7 @@ src/
 ├─ app/          cross-cutting only: dto/ filters/ interceptors/ guards/ decorators/ constants/ interfaces/ messages/
 ├─ config/       ConfigService schema. Never process.env in business logic
 ├─ contracts/    the ONLY cross-context surface: ports, events/, types/
-├─ modules/      core/(9) identity/(6) billing/(13) platform/(12) — 40, plus the four context modules: 46 `*.module.ts`, `platform/taxonomy` holding three (task 67)
+├─ modules/      core/(11) identity/(6) billing/(13) platform/(12) — 42, plus the four context modules: 49 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
 └─ infrastructure/  persistence/ outbox/ queue/ adapters/ openapi/ observability/ configuration/ provisioning/
 ```
 
@@ -1199,14 +1489,19 @@ Traps:
   fails to find it and throws before destroying anything — a failed SIGTERM, since `main.http.ts`
   enables shutdown hooks.
 - **`rawBody: true`** on `NestFactory.create`. Webhook HMAC breaks if the body is re-serialised.
-- **A request body's limit is per route, and both parsers are `configureHttpApp`'s** (task 259; §12.5.6's task-259
-  row). The disclosure write reads up to `VALUES_WRITE_BODY_LIMIT` through a parser on its own path; every other JSON
-  route reads up to `DEFAULT_JSON_BODY_LIMIT` through `app.useBodyParser`. **The second call is not optional**: Nest
-  adds its default JSON parser at `init` only where no layer named `jsonParser` is already on the stack, so the path's
-  parser alone would leave every other route reading no body at all. A body past its limit is body-parser's
-  `entity.too.large`, which `ProblemDetailsFilter` answers 413 `payload-too-large`; the parser's other refusals still
-  reach it as unexpected errors. A route whose legitimate body can pass 100 KiB gets a parser of its own, sized from its
-  DTO's bounds — the write's is the shape, and `test/request-body-limit.e2e-spec.ts` holds it.
+- **A request body's limit is per route, and every parser is `configureHttpApp`'s** (tasks 259, 261; §12.5.6's
+  task-259 and task-261 rows). Four writes read past 100 KiB through a parser of their own, each sized from its DTO's
+  bounds: the disclosure write (`VALUES_WRITE_BODY_LIMIT`, on its path), a reporting entity's create and save
+  (`ENTITY_WRITE_BODY_LIMIT`) and A-04's mapping publication (`MAPPING_WRITE_BODY_LIMIT`), the last three bound to their
+  method as well as their path so their prefixes' other routes keep the default. Every other JSON route reads up to
+  `DEFAULT_JSON_BODY_LIMIT` through `app.useBodyParser`, A-03's draft save included, for which it is the bound. **The
+  last call is not optional**: Nest adds its default JSON parser at `init` only where no layer named `jsonParser` is
+  already on the stack, so the routes' parsers alone would leave every other route reading no body at all. A body past
+  its limit is body-parser's `entity.too.large`, which `ProblemDetailsFilter` answers 413 `payload-too-large`; the
+  parser's other refusals still reach it as unexpected errors. **A bound the limit is computed from is a named constant
+  the validator reads too**, so moving one moves both; a DTO gaining a collection or a text bound that could pass its
+  limit moves the limit in the same change, and `test/request-body-limit.e2e-spec.ts` holds each route's write at its
+  bounds to it.
 - **`app.use(...)`, not `MiddlewareConsumer.forRoutes('*')`** — the middleware must wrap the guards,
   and Express 5 changed wildcard path matching.
 
@@ -1229,7 +1524,7 @@ reserved platform id for a notice that belongs to no organization), `FactorSetUs
 `calc_run_worker_directory_select`, which holds only while nothing is bound), `ReportNoticeDirectoryRepository`
 (task 51.2: the day's sweep, every open period of every active entity with its report, under the three
 `*_worker_directory_select` policies, which hold only while nothing is bound — `report-notices.e2e-spec.ts`
-proves the binding closes them) and `WorkerTenantWork`
+proves the binding closes them) `RelationshipExpiryDirectoryRepository` (task 116.3: the night's expiry, unbound under `org_relationship_worker_*`), `advisorEditAudience` (task 121.2: a client's advisors, unbound on a connection of its own under the two `TO esg_worker` policies migration `1795910400000` adds), `RequestClientWork` and `RequestFirmWork` (tasks 118, 119: a `READ ONLY` transaction of their own bound to the other side, opened only for a relationship the bound read found), `ReportOpeningRecorderRepository` (task 248.1: the opening's rows in a transaction of their own, bound to the client and the officer, because the officer's request transaction is `READ ONLY` and narrowed to the named reports), `SharedCopyDirectoryRepository` (task 249.3: the nightly check's monitors, unbound under `org_relationship_worker_directory_select`), `RequestDeadlineDirectoryRepository` (task 251.1: the morning sweep's open requests, unbound under `monitor_report_request_worker_directory_select` and `org_relationship_worker_directory_select`; each client read again bound before anything is raised) and `WorkerTenantWork`
 (task 37.3: `TENANT_WORK` on the worker, which opens a transaction bound to one organization and
 holds it in a request context, so the tenant repositories and the notification port inside it find
 it as they find a request's).
@@ -1261,6 +1556,27 @@ ORDER BY ${collated('name')}, id
 - **Nothing mechanical catches an omission on this machine.** The dev cluster is `en_US.utf8`, which
   agrees with ICU on every value the suite tests, so a missing `collated()` breaks only on a `C`
   cluster. What stands in is that the helper is the one spelling — imported, not remembered.
+
+### The entity dimension (task 117.3)
+
+A request may be narrowed to some of its organization's reporting entities: `app.current_entities`, a `uuid[]` literal
+bound by `setTenantContext` beside the organization — **empty or unset narrows nothing**, which is every direct member's
+request, and `{}` is a grant of nothing. `core.entity_in_scope(uuid)` is its one spelling, and each of the eighteen
+tables an entity reaches carries one `RESTRICTIVE` policy `FOR ALL` calling it (§12.5.6's task-117 row (1)). Four things
+to know:
+
+- **Thirteen tables hold `reporting_entity_id` the database fills**: `core.inherit_reporting_entity`, a `BEFORE INSERT
+  OR UPDATE` trigger, copies it from the parent named by the row's key, read under the writer's own policies — so an
+  insert naming a parent the writer cannot see is refused by the entity policy's `WITH CHECK`, and **a suite seeding
+  a child as the owner lifts `FORCE` on the parent too**, or the child is refused. The column is withheld from
+  `esg_app` wherever its table has column grants (`APP_IMMUTABLE_COLUMNS`).
+- **A table added under an entity, a period or a report owes the column, the trigger and the policy**:
+  `schema-invariants.e2e-spec.ts` walks the foreign keys from `core.reporting_entity` all the way down and refuses a
+  table it reaches without the policy.
+- **`core.field_change` files new rows under their entity** and shows a row with none only for the
+  organization-level tables (row (2)); its history before the dimension stays unfiled, being append-only.
+- **Nothing but `AuthGuard`'s advisor entry binds an entity set today.** The worker's `TENANT_WORK`, the support grant's
+  reads and every own-transaction binder bind none, and so read the whole organization, as before.
 
 ### Adding a tenant table
 
@@ -1367,7 +1683,7 @@ fails the build otherwise.
 …)` on the request's own runner, so the effect commits with the state change or not at all. The
 dispatcher on the worker is the sole queue producer (§6.7).
 
-Four things about it that are load-bearing:
+Five things about it that are load-bearing:
 
 - **The key is a BullMQ job id, so it may not be empty, hold a `:` or be a bare number** (task 206; §12.5.6's
   task-206 row). BullMQ refuses the second and third — a three-part colon key only by a legacy exception its source
@@ -1386,6 +1702,11 @@ Four things about it that are load-bearing:
 - **The worker runs as `esg_worker`, not `esg_app`.** Set `DB_WORKER_USER`/`DB_WORKER_PASSWORD`
   locally; production containers just supply their own `DB_USER`. Running the worker as `esg_app`
   fails on the first poll, because `esg_app` may only INSERT into the outbox.
+- **A dispatched row lives thirty days, and its finished job with it** (task 279; §12.5.6's task-279 row). The nightly
+  `audit.outbox_prune` (06:00 Chișinău, `platform/audit`) removes the job first and then the row, through
+  `audit.outbox_past_retention` and `audit.prune_outbox`, which hold the period; `esg_worker` has no `DELETE` here. So
+  **nothing may read an old row as a record of what happened**, and a key that can be decided twice must carry the day,
+  date or transaction it is for, never rest on a row from last month to refuse it. A row whose job is not done is kept.
 
 **A suite that signs an actor in leaks an outbox row** (27 Aug 2026, review). `signInFreshAccount` registers an account, which emits an
 `identity.email_verification.requested` row — and deleting the account does **not** take it, because
@@ -1441,6 +1762,15 @@ writes. FR-55's case there saw no audit row and read as *attribution is broken*.
 on a column the database wrote comes from the database's clock*.
 
 Three suites assert `expiresAt > Date.now()` against challenge and invitation windows of minutes and days, where 8 ms is nothing: the hazard is the comparison, and only the window's size makes them safe.
+
+**A refusal is asserted by what refused it, never by its SQLSTATE alone** (task 270). A missing grant, a policy and a
+guard trigger raising `insufficient_privilege` all answer `42501`, so a case reading the code passes on whichever came
+first — the shared-copy probe's `esg_app` arm passed on its missing grant under a name that claimed the
+policy. `refusedByPolicy(table)` and `refusedByGrant(kind, name)` in `support/database.ts` carry PostgreSQL's own words.
+**`rolledBack(connection, work)` is where such a case runs**: one transaction, always rolled back, that binds each side
+in turn, so a case may end the relationship or withdraw the request its suite still needs. Two habits make it bite:
+**one control per group**, the same statement admitted, and **one difference per case**, since a case departing from the
+control twice is refused by either arm and proves neither.
 
 **`outbox.e2e-spec.ts` still needs the table globally quiet for two of its tests**, and that is not
 something scoping can fix: `dispatchBatch` polls every pending row regardless of tenant, because the
@@ -1944,7 +2274,9 @@ that true: if you add or edit a rule, add its fixture in the same change. A rule
   *choice* reviewable in one place instead of inferred from a decorator three directories away.
   Since task 28.2 a route declaring none fails `route-permissions.spec.ts`, so "closed by default"
   is a gate rather than a review property.
-- Gate it with `@RequiresEntitlement(key)` or record why it needs no key.
+- Gate it with `@RequiresEntitlement(key)` or record why it needs no key. A gated route also takes its line in
+  `src/testing/entitlement-seams.ts`, whose spec fails a decorated route the list omits and a listed one that is not
+  decorated (task 54.2).
 - **No `default:` on a request DTO's `@ApiProperty`/`@ApiPropertyOptional`.** openapi-typescript
   treats a property carrying a default as always present and emits it **required**, so the generated
   client obliges every caller to send a field the schema's own `required` list omits. State the

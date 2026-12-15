@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ADMIN_PERMISSION, ADMIN_ROLE } from '@easyesg/contracts';
 
 const EVERY_PERMISSION = Object.values(ADMIN_PERMISSION);
-import { Bell, Building2, KeyRound, Landmark, Languages, Layers, LifeBuoy, SlidersHorizontal, UserCog } from 'lucide-react';
+import { Activity, Bell, Building2, ChartColumn, Inbox, KeyRound, Landmark, Languages, Layers, LifeBuoy, Search, SlidersHorizontal, UserCog } from 'lucide-react';
 import { CONSOLE_DESTINATIONS, consoleSectionsFor, type ConsoleDestinations } from './console-sections';
 
 /**
@@ -66,14 +66,22 @@ describe('consoleSectionsFor (§5.2)', () => {
             permission: 'organizations.read',
           },
           { href: '/content', label: 'destinations.content', icon: Languages, permission: 'content.edit' },
+          { href: '/help-searches', label: 'destinations.helpSearches', icon: Search, permission: 'content.edit' },
           { href: '/taxonomy', label: 'destinations.taxonomy', icon: Layers, permission: 'taxonomy.manage' },
           { href: '/rules', label: 'destinations.rules', icon: SlidersHorizontal, permission: 'rules.manage' },
+          { href: '/metrics', label: 'destinations.metrics', icon: ChartColumn, permission: 'metrics.read' },
           { href: '/accounts', label: 'destinations.accounts', icon: UserCog, permission: 'accounts.read' },
           {
             href: '/support-access',
             label: 'destinations.supportAccess',
             icon: LifeBuoy,
             permission: 'support_access.read',
+          },
+          {
+            href: '/support-requests',
+            label: 'destinations.supportRequests',
+            icon: Inbox,
+            permission: 'support_requests.manage',
           },
           {
             href: '/identity-providers',
@@ -93,6 +101,12 @@ describe('consoleSectionsFor (§5.2)', () => {
             icon: Landmark,
             permission: 'legal_controller.manage',
           },
+          {
+            href: '/platform-status',
+            label: 'destinations.platformStatus',
+            icon: Activity,
+            permission: 'platform_status.publish',
+          },
         ],
       },
     ]);
@@ -107,7 +121,7 @@ describe('consoleSectionsFor (§5.2)', () => {
       permissions: [ADMIN_PERMISSION.CONTENT_EDIT],
       destinations: CONSOLE_DESTINATIONS,
     });
-    expect(contentOnly.flatMap((section) => section.items.map((item) => item.href))).toEqual(['/content']);
+    expect(contentOnly.flatMap((section) => section.items.map((item) => item.href))).toEqual(['/content', '/help-searches']);
 
     const support = consoleSectionsFor({
       role: ADMIN_ROLE.PLATFORM_ADMINISTRATOR,

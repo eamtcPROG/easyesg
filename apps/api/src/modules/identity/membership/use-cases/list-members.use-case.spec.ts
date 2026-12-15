@@ -3,6 +3,7 @@ import { MEMBERSHIP_ROLE, MEMBERSHIP_STATUS } from '../models/membership.model';
 import { FakeMembershipStore, membership } from '../testing/membership-store.fake';
 
 const { ORGANIZATION_ADMINISTRATOR, EDITOR } = MEMBERSHIP_ROLE;
+const FIRST_PAGE = { skip: 0, take: 25 };
 
 describe('ListMembers (UC-59)', () => {
   it('answers who can see the organization’s data, with each role', async () => {
@@ -11,7 +12,7 @@ describe('ListMembers (UC-59)', () => {
       membership({ id: 'm1', role: EDITOR }),
     ]);
 
-    const members = await new ListMembers(store).execute();
+    const { rows: members } = await new ListMembers(store).execute(FIRST_PAGE);
 
     expect(members.map((m) => [m.membershipId, m.role])).toEqual([
       ['oa', ORGANIZATION_ADMINISTRATOR],
@@ -25,7 +26,7 @@ describe('ListMembers (UC-59)', () => {
       membership({ id: 'gone', role: EDITOR, status: MEMBERSHIP_STATUS.REMOVED }),
     ]);
 
-    const members = await new ListMembers(store).execute();
+    const { rows: members } = await new ListMembers(store).execute(FIRST_PAGE);
 
     expect(members.map((m) => m.membershipId)).toEqual(['oa']);
   });
@@ -37,9 +38,23 @@ describe('ListMembers (UC-59)', () => {
       membership({ id: 'oa', role: ORGANIZATION_ADMINISTRATOR }),
     ]);
 
-    const [member] = await new ListMembers(store).execute();
+    const {
+      rows: [member],
+    } = await new ListMembers(store).execute(FIRST_PAGE);
 
     expect(member.lastActiveAt).toBeNull();
     expect(member.joinedAt).not.toBeNull();
+  });
+
+  /** Paged since task 54.2 (§12.5.6's task-54.2 row (1)): one window, and the count of the whole list beside it. */
+  it('answers one window of the members, and how many there are in all', async () => {
+    const store = new FakeMembershipStore(
+      ['a', 'b', 'c'].map((id) => membership({ id, role: EDITOR })),
+    );
+
+    const page = await new ListMembers(store).execute({ skip: 1, take: 1 });
+
+    expect(page.rows.map((m) => m.membershipId)).toEqual(['b']);
+    expect(page.total).toBe(3);
   });
 });

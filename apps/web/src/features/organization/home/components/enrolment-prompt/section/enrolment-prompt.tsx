@@ -1,5 +1,6 @@
 import { readFactorState } from '@/server/data/credentials';
-import { mayAdminister, readActiveMembership } from '@/server/data/memberships';
+import { mayAdminister } from '@/lib/membership';
+import { readActiveMembership } from '@/server/data/memberships';
 import { promptsEnrolment } from '../../../tools/enrolment-prompt';
 import { EnrolmentPromptCallout } from '../callout/enrolment-prompt-callout';
 

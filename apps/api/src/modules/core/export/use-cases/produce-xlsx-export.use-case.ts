@@ -1,4 +1,5 @@
 import type { DigitalTemplateRegistry } from '@api/contracts/digital-template-registry.port';
+import type { MeteringStream } from '@api/contracts/metering.port';
 import type { NotificationPort } from '@api/contracts/notification.port';
 import type { ObjectStorage } from '@api/contracts/object-storage.port';
 import type { ReportWorkbookWriter } from '@api/contracts/report-workbook.port';
@@ -29,6 +30,7 @@ export class ProduceXlsxExport {
     private readonly writer: ReportWorkbookWriter,
     private readonly storage: ObjectStorage,
     private readonly notifications: NotificationPort,
+    private readonly metering: MeteringStream,
     private readonly now: () => Date,
   ) {}
 
@@ -40,6 +42,7 @@ export class ProduceXlsxExport {
       store: this.store,
       storage: this.storage,
       notifications: this.notifications,
+      metering: this.metering,
       now: this.now,
       compose: (requested, generatedAt) =>
         this.compose.execute({

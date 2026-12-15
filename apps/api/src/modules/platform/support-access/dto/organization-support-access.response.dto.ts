@@ -15,14 +15,15 @@ export class OrganizationSupportAccessResponseDto {
   readonly awaiting: SupportAccessRequestResponseDto[];
 
   @ApiProperty({
-    type: SupportAccessRequestResponseDto,
-    nullable: true,
-    description: 'Access running now, which every member is shown; null when none is.',
+    type: [SupportAccessRequestResponseDto],
+    description:
+      'Every grant running now, which every member is shown, newest first — an operator’s, and since task 238 those ' +
+      'given with a request to support. Empty when none is.',
   })
-  readonly active: SupportAccessRequestResponseDto | null;
+  readonly active: SupportAccessRequestResponseDto[];
 
   constructor(shown: OrganizationSupportAccess) {
     this.awaiting = shown.awaiting.map((request) => new SupportAccessRequestResponseDto(request));
-    this.active = shown.active === null ? null : new SupportAccessRequestResponseDto(shown.active);
+    this.active = shown.active.map((request) => new SupportAccessRequestResponseDto(request));
   }
 }

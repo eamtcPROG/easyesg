@@ -5,6 +5,7 @@ import { DerivationInputStoreRepository } from '@api/infrastructure/persistence/
 import { DisclosureValueStoreRepository } from '@api/infrastructure/persistence/core/disclosure-value-store.repository';
 import { randomUUID } from 'node:crypto';
 import { NOTIFICATION_PORT, type NotificationPort } from '@api/contracts/notification.port';
+import { METERING_STREAM, type MeteringStream } from '@api/contracts/metering.port';
 import { ReminderPartiesRepository } from '@api/infrastructure/persistence/core/reminder-parties.repository';
 import { ReportStoreRepository } from '@api/infrastructure/persistence/core/report-store.repository';
 import { ReportingPeriodStoreRepository } from '@api/infrastructure/persistence/core/reporting-period-store.repository';
@@ -12,12 +13,14 @@ import {
   REPORTING_PERIOD_STORE,
   type ReportingPeriodStore,
 } from '@api/modules/core/period/interfaces/reporting-period-store.interface';
+import { COUNTRY_NAMES, type CountryNames } from '@api/contracts/country-names.port';
 import { DISCLOSURE_LABELS, type DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { ORGANIZATION_VOCABULARY } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
 import { OrganizationModule } from '@api/modules/core/organization/organization.module';
 import { LocalizationModule } from '@api/modules/platform/localization/localization.module';
 import { NotificationModule } from '@api/modules/platform/notification/notification.module';
+import { MeteringModule } from '@api/modules/platform/metering/metering.module';
 import { TaxonomyModule } from '@api/modules/platform/taxonomy/taxonomy.module';
 import { TraceModule } from '../trace/trace.module';
 import { ReportsController } from './controllers/reports.controller';
@@ -64,11 +67,14 @@ import { REPORT_DELETION_STORE, type ReportDeletionStore } from './interfaces/re
 import { ReportFilingController } from './controllers/report-filing.controller';
 import { REPORT_FILING_STORE, type ReportFilingStore } from './interfaces/report-filing-store.interface';
 import { ReportFilingStoreRepository } from '@api/infrastructure/persistence/core/report-filing-store.repository';
+import { FilingAnnouncementsRepository } from '@api/infrastructure/persistence/core/filing-announcements.repository';
+import { FILING_ANNOUNCEMENTS, type FilingAnnouncements } from './interfaces/filing-announcements.interface';
 import { ReportDeletionStoreRepository } from '@api/infrastructure/persistence/core/report-deletion-store.repository';
 import { WizardService } from './services/wizard.service';
 import { CreateReport } from './use-cases/create-report.use-case';
 import { ChangeReportScope } from './use-cases/change-report-scope.use-case';
 import { SendReportReminder } from './use-cases/send-report-reminder.use-case';
+import { MeterSavedAnswers } from './use-cases/meter-saved-answers.use-case';
 import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
 import { OpenReportDirectoryRepository } from '@api/infrastructure/persistence/core/open-report-directory.repository';
 import { ReportUpdateSubjectsRepository } from '@api/infrastructure/persistence/core/report-update-subjects.repository';
@@ -95,6 +101,7 @@ import { ReportMigrationService } from './services/report-migration.service';
 import { AcceptReportMigration } from './use-cases/accept-report-migration.use-case';
 import { DeclineReportMigration } from './use-cases/decline-report-migration.use-case';
 import { ReadMigrationReview } from './use-cases/read-migration-review.use-case';
+import { ReadFieldStandings } from './use-cases/read-field-standings.use-case';
 import { ReadWizardStep, type WizardVocabulary } from './use-cases/read-wizard-step.use-case';
 import { OMISSION_SECTIONS, type OmissionSections } from './interfaces/omission-sections.interface';
 import { OmissionSectionsService } from './services/omission-sections.service';
@@ -178,6 +185,7 @@ const evaluationProviders: Provider[] = [
       TEMPLATE_DEFAULTS,
       OMISSION_SECTIONS,
       OFFERED_MEMBERS,
+      COUNTRY_NAMES,
     ],
     useFactory: (
       reports: ReportStore,
@@ -192,6 +200,7 @@ const evaluationProviders: Provider[] = [
       templateDefaults: TemplateDefaults,
       omissionSections: OmissionSections,
       offeredMembers: OfferedMembers,
+      countryNames: CountryNames,
     ) =>
       new ReadWizardStep(
         reports,
@@ -207,6 +216,7 @@ const evaluationProviders: Provider[] = [
         new Logger(ReadWizardStep.name),
         omissionSections,
         offeredMembers,
+        countryNames,
       ),
   },
   { provide: DERIVATION_INPUT_STORE, useClass: DerivationInputStoreRepository },
@@ -219,10 +229,12 @@ const httpProviders: Provider[] = [
   ReportService,
   // FR-41's filed mark (task 47.5): its own port beside the report store, and its two use cases.
   { provide: REPORT_FILING_STORE, useClass: ReportFilingStoreRepository },
+  { provide: FILING_ANNOUNCEMENTS, useClass: FilingAnnouncementsRepository },
   {
     provide: MarkReportFiled,
-    inject: [REPORT_STORE, REPORT_FILING_STORE],
-    useFactory: (reports: ReportStore, filing: ReportFilingStore) => new MarkReportFiled(reports, filing),
+    inject: [REPORT_STORE, REPORT_FILING_STORE, FILING_ANNOUNCEMENTS],
+    useFactory: (reports: ReportStore, filing: ReportFilingStore, announcements: FilingAnnouncements) =>
+      new MarkReportFiled(reports, filing, announcements),
   },
   {
     provide: WithdrawReportFiling,
@@ -245,6 +257,13 @@ const httpProviders: Provider[] = [
   // Task 89's wizard surface. Both use cases are framework-free, so each is a `useFactory` naming
   // its ports — the price of the constraint, and the shape `CreateReport` already sets here.
   WizardService,
+  // Task 235: where S-33's *Apply this to your report* leads, read from the steps S-07 draws.
+  {
+    provide: ReadFieldStandings,
+    inject: [REPORT_STORE, TAXONOMY_REGISTRY, ReadWizardStep],
+    useFactory: (reports: ReportStore, taxonomy: TaxonomyRegistry, steps: ReadWizardStep) =>
+      new ReadFieldStandings(reports, taxonomy, steps),
+  },
   {
     provide: DERIVATION_RECALCULATOR,
     inject: [DERIVATIONS, DISCLOSURE_VALUE_STORE, DERIVATION_INPUT_STORE, AXIS_SHAPES],
@@ -335,6 +354,12 @@ const httpProviders: Provider[] = [
     useFactory: (lastRun: LastRunOutstanding, reads: ReadWizardStep, notifications: NotificationPort) =>
       new ClearOutstandingNotice(lastRun, reads, notifications),
   },
+  // Tasks 62.4 and 62.5: the first value saved and each module reached, metered on the wizard write's own transaction.
+  {
+    provide: MeterSavedAnswers,
+    inject: [METERING_STREAM],
+    useFactory: (metering: MeteringStream) => new MeterSavedAnswers(metering),
+  },
   // Task 50.3's reminder: the first producer to raise through `NOTIFICATION_PORT`, which `NotificationModule`
   // exports on the HTTP side. Its two people are read by this module's own narrow adapter, for the reason
   // `REPORTING_PERIOD_STORE` is registered here — neither identity module exports its store.
@@ -400,7 +425,7 @@ const thresholdNoticeProviders: Provider[] = [
   // platform's own Romanian and Russian and offers the countries the platform registers.
   // `NotificationModule` for `NOTIFICATION_PORT` (task 50.3), which the reminder raises through.
   // `TraceModule` for `FIELD_CHANGE_COUNTS` (task 84), which the step read's field footers state.
-  imports: [TaxonomyModule, LocalizationModule, OrganizationModule, NotificationModule, TraceModule],
+  imports: [TaxonomyModule, LocalizationModule, OrganizationModule, NotificationModule, MeteringModule, TraceModule],
   controllers: mode === APP_MODE.WORKER ? [] : [ReportsController, ReportFilingController, WizardController, ReportMigrationController],
   providers: mode === APP_MODE.WORKER ? [...evaluationProviders, ...thresholdNoticeProviders] : httpProviders,
   // `ReportService` and `WizardService` since task 67.9: a read under a support-access grant runs exactly the

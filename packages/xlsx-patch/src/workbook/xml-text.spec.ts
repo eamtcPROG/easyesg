@@ -8,8 +8,8 @@ describe('the XML this package reads without a parser', () => {
       { name: 's', value: '57', raw: "s='57'" },
       { name: 'xr:uid', value: '{A&B}', raw: 'xr:uid="{A&amp;B}"' },
     ]);
-    expect(attributeOf('<sheet name="Table of Contents &amp; Validation"/>', 'name')).toBe('Table of Contents & Validation');
-    expect(attributeOf('<sheet name="x"/>', 'state')).toBeNull();
+    expect(attributeOf({ tag: '<sheet name="Table of Contents &amp; Validation"/>', name: 'name' })).toBe('Table of Contents & Validation');
+    expect(attributeOf({ tag: '<sheet name="x"/>', name: 'state' })).toBeNull();
   });
 
   it('decodes the predefined entities and character references, and leaves anything else alone', () => {
@@ -22,7 +22,7 @@ describe('the XML this package reads without a parser', () => {
 
   it('finds an element’s start tags and not a longer element sharing its prefix', () => {
     const xml = '<sheets><sheet name="a"/><sheet name="b"></sheet></sheets><sheetPr/>';
-    expect(startTags(xml, 'sheet').map(({ tag }) => attributeOf(tag, 'name'))).toEqual(['a', 'b']);
+    expect(startTags(xml, 'sheet').map(({ tag }) => attributeOf({ tag, name: 'name' }))).toEqual(['a', 'b']);
     expect(startTags(xml, 'sheets')).toHaveLength(1);
   });
 });

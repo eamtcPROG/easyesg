@@ -8,8 +8,8 @@
  * invite one to be passed to a `Link`, which would 404.
  *
  * **They live here rather than in the actions that use them because a `'use server'` module may
- * export only async functions.** Task 32.3 moved `PERIODS_PATH` from `features/periods/actions.ts`
- * so `features/reports/actions.ts` could revalidate the same family — and exporting a `const` from
+ * export only async functions.** Task 32.3 moved `PERIODS_PATH` from the periods' actions
+ * so report creation's could revalidate the same family — and exporting a `const` from
  * a file carrying that directive fails the **build** with *"Only async functions are allowed to be
  * exported in a 'use server' file"*, while `typecheck`, `lint` and 286 unit tests all pass. That is
  * the constraint this module exists to keep out of the actions, and it is why a shared constant
@@ -35,6 +35,18 @@ export const APP_LAYOUT_PATH = '/[locale]/(app)';
 /** S-05, home — its second-factor prompt goes once *not now* is answered (task 190). */
 export const HOME_PATH = '/[locale]/(app)/(workspace)/home';
 
+/** S-40, the advisory firm's roster (task 118.1): a request, an ending and a withdrawal each change an entry. */
+export const CLIENTS_PATH = '/[locale]/(app)/(workspace)/clients';
+
+/** S-44, the monitoring organization's roster (task 245.3): an added client and an ending each change an entry. */
+export const MONITOR_CLIENTS_PATH = '/[locale]/(app)/(workspace)/monitor/clients';
+
+/** S-46, the monitoring organization's report requests (task 247.2): an ask, a change and a withdrawal each change it. */
+export const MONITOR_REQUESTS_PATH = '/[locale]/(app)/(workspace)/monitor/requests';
+
+/** S-47, the monitoring organization's progress board (task 251.2): a reminder sent changes when each row was reminded. */
+export const MONITOR_PROGRESS_PATH = '/[locale]/(app)/(workspace)/monitor/progress';
+
 /** S-06's index. Creating a report changes what it shows. */
 export const REPORTS_PATH = '/[locale]/(app)/(workspace)/reports';
 
@@ -48,5 +60,8 @@ export const NOTIFICATIONS_PATH = '/[locale]/(app)/(workspace)/notifications';
 /** S-11 (task 47.3): a request, a mark and its withdrawal each change what the screen draws. */
 export const REPORT_EXPORT_PATH = '/[locale]/(app)/(wizard)/reports/[reportId]/export';
 
-/** S-49 (task 67.20): a decision changes what the screen draws, and the report it was about. */
-export const REPORT_MIGRATION_PATH = '/[locale]/(app)/(wizard)/reports/[reportId]/migration';
+/**
+ * The help centre's two reading screens, S-32 and S-33, under their one layout — saving or unsaving an article changes
+ * S-33's toggle and S-32's *Saved* (task 235).
+ */
+export const HELP_LAYOUT_PATH = '/[locale]/(help)';

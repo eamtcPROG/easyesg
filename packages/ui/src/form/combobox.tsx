@@ -263,6 +263,13 @@ export function Combobox({
             // and the next keystroke goes nowhere — the failure that makes a combobox unusable.
             onOpenAutoFocus={(event) => event.preventDefault()}
             onCloseAutoFocus={(event) => event.preventDefault()}
+            // **The input is not outside its own list.** Radix exempts a popover's trigger and this one has an anchor
+            // instead, so a click in the text being edited closed the list, and so did a focus React replayed: one
+            // that lands while the page is still hydrating is dispatched again afterwards, over the list the typing
+            // had opened by then. Focus or a press anywhere else still closes it.
+            onInteractOutside={(event) => {
+              if (event.target === inputRef.current) event.preventDefault();
+            }}
           >
             <ul
               id={listId}

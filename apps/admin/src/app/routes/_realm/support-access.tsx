@@ -16,24 +16,44 @@
  * sees §5.2's permission state, drawn from the api's 403.
  */
 import { createFileRoute } from '@tanstack/react-router';
+import { openingRead } from '~/app/opening/opening-read';
 import { SupportAccess } from '~/features/platform/support-access/components/section/support-access';
-import { readSupportAccessSearch } from '~/features/platform/support-access/tools/support-access-search';
+import { grantsWithRequestsQuery, supportAccessLogQuery } from '~/features/platform/support-access/queries/support-access';
+import { firstLogPageOf, logViewOf, readSupportAccessSearch } from '~/features/platform/support-access/tools/support-access-search';
+import { ScreenWords } from '~/i18n/screen-words';
+import supportAccess from '~/messages/ro/support-access.json';
+import { useSearchChange } from '~/shared/search-change';
 
 export const Route = createFileRoute('/_realm/support-access')({
   validateSearch: readSupportAccessSearch,
+  staticData: {
+    reads: ({ search: raw }) => {
+      const search = readSupportAccessSearch(raw);
+      // The log as paged, and its first page, which the grants in progress are read from — one read while they agree.
+      return [
+        openingRead(supportAccessLogQuery(logViewOf(search))),
+        openingRead(supportAccessLogQuery(firstLogPageOf(search))),
+        openingRead(grantsWithRequestsQuery()),
+      ];
+    },
+  },
   component: SupportAccessRoute,
 });
 
+const WORDS = { supportAccess };
+
 function SupportAccessRoute() {
   const search = Route.useSearch();
-  const navigate = Route.useNavigate();
+  const onSearchChange = useSearchChange(Route.useNavigate());
   const { account } = Route.useRouteContext();
 
   return (
-    <SupportAccess
-      search={search}
-      operatorId={account.id}
-      onSearchChange={(next) => void navigate({ search: next, resetScroll: false })}
-    />
+    <ScreenWords platform={WORDS}>
+      <SupportAccess
+        search={search}
+        operatorId={account.id}
+        onSearchChange={onSearchChange}
+      />
+    </ScreenWords>
   );
 }

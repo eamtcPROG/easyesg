@@ -1,4 +1,5 @@
 import type { HelpArticleSummary, HelpTopic } from '@easyesg/contracts';
+import { searchFolded, type Locale } from '@easyesg/i18n';
 
 /**
  * S-32's library as a reader narrows it and as the artboards lay it out (tasks 77, 227; UC-180; `architecture.md`
@@ -41,14 +42,14 @@ const FEATURED_PER_CARD = 2;
 export const ASKED_BEFORE_SIGNING_UP_TOPIC = 'first-report';
 
 /**
- * A text folded for matching: marks stripped — so *intreprindere* finds *întreprindere* and *s* finds *ș* — and cased
- * in the reader's language. A reader types what their keyboard has.
+ * The words of a text as a search reads them — `@easyesg/i18n`'s folding, marks stripped and cased in the reader's
+ * language, so *intreprindere* finds *întreprindere* and *s* finds *ș*. **The api records a search under the same
+ * folding** (task 232), so the words this page matched and the words A-23 lists are one set of words.
  */
-const folded = (text: string, locale: string): string =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase(locale);
+const folded = (text: string, locale: Locale): string => searchFolded({ text, locale });
 
 /** Whether every word the reader typed is in the article's title, summary or module. */
-const matches = (article: HelpArticleSummary, words: readonly string[], locale: string): boolean => {
+const matches = (article: HelpArticleSummary, words: readonly string[], locale: Locale): boolean => {
   if (words.length === 0) return true;
   const haystack = folded(`${article.title} ${article.summary} ${article.module}`, locale);
   return words.every((word) => haystack.includes(word));
@@ -62,9 +63,9 @@ export const libraryOf = (input: {
   /** What the reader searched for, as typed. */
   readonly query: string;
   /** The language the help is read in, which decides how words fold. */
-  readonly locale: string;
+  readonly locale: Locale;
 }): Library => {
-  const words = folded(input.query, input.locale).split(/\s+/u).filter((word) => word !== '');
+  const words = folded(input.query, input.locale).split(' ').filter((word) => word !== '');
   const kept = input.articles.filter(
     (article) => (input.topic === null || article.topic === input.topic) && matches(article, words, input.locale),
   );

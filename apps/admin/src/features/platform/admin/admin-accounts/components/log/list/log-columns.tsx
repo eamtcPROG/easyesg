@@ -23,8 +23,8 @@ export type LogColumn = (typeof LOG_COLUMN)[keyof typeof LOG_COLUMN];
  */
 export function useLogColumns(): readonly DataTableColumn<SystemAuditLogEntry, LogColumn>[] {
   const t = useTranslations('platform.accounts.log');
-  const tProviders = useTranslations('platform.identityProviders.providers');
-  const tCategories = useTranslations('platform.notificationCategories.categories');
+  const tProviders = useTranslations('platform.names.providers');
+  const tCategories = useTranslations('platform.names.categories');
   const format = useFormatter();
 
   return useMemo(

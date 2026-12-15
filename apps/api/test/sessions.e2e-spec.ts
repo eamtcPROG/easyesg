@@ -237,13 +237,22 @@ describe('sessions and sign-in (UC-04, UC-06, FR-4, FR-5, AD-12)', () => {
 
     beforeAll(() => createActiveAccount(email), 30_000);
 
-    it('rotates on refresh; the race grace refuses without revoking; real reuse kills the session', async () => {
+    it('rotates on refresh; the race grace answers with an access token alone; real reuse kills the session', async () => {
       const first = session(await signIn(email).expect(201));
       const second = session(await refresh(first.refreshToken).expect(200));
       expect(second.refreshToken).not.toBe(first.refreshToken);
 
-      // Immediately re-presenting the rotated-away token is the benign race: refused, session alive.
-      await refresh(first.refreshToken).expect(401);
+      // Immediately re-presenting the rotated-away token is a request that crossed the renewal (task 281): it is
+      // answered with an access token for the same session, which the api accepts, and with no refresh token.
+      const crossed = (await refresh(first.refreshToken).expect(200)).body as Envelope<Record<string, unknown>>;
+      expect(crossed.object.kind).toBe('renewed_elsewhere');
+      expect(crossed.object).not.toHaveProperty('refreshToken');
+      expect(crossed.object).not.toHaveProperty('refreshTokenExpiresAt');
+      await http()
+        .get('/api/v1/memberships')
+        .set('Authorization', `Bearer ${String(crossed.object.accessToken)}`)
+        .expect(200);
+      // The renewal it crossed still holds the only live refresh token, and rotates as before.
       const third = session(await refresh(second.refreshToken).expect(200));
 
       // Aged past the grace it reads as theft: the presented token is refused AND the session

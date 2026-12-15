@@ -11,21 +11,22 @@ describe('entryActorOf', () => {
   });
 
   it('keeps an erased account’s change, unnamed, and still marks it removed', () => {
-    expect(entryActorOf({ actor: { accountId: OTHER, name: null, removed: true }, readerAccountId: READER })).toEqual({
-      kind: ACTOR_KIND.ERASED,
-      removed: true,
-    });
+    expect(
+      entryActorOf({ actor: { accountId: OTHER, name: null, removed: true, through: [] }, readerAccountId: READER }),
+    ).toEqual({ kind: ACTOR_KIND.ERASED, removed: true, through: [] });
   });
 
   it('marks the reader as themself, and a person without access as removed', () => {
-    expect(entryActorOf({ actor: { accountId: READER, name: 'Ana Rusu', removed: false }, readerAccountId: READER })).toEqual({
-      kind: ACTOR_KIND.PERSON,
-      name: 'Ana Rusu',
-      you: true,
-      removed: false,
-    });
     expect(
-      entryActorOf({ actor: { accountId: OTHER, name: 'Dorin Mardari', removed: true }, readerAccountId: READER }),
+      entryActorOf({ actor: { accountId: READER, name: 'Ana Rusu', removed: false, through: [] }, readerAccountId: READER }),
+    ).toEqual({ kind: ACTOR_KIND.PERSON, name: 'Ana Rusu', you: true, removed: false, through: [] });
+    expect(
+      entryActorOf({ actor: { accountId: OTHER, name: 'Dorin Mardari', removed: true, through: [] }, readerAccountId: READER }),
     ).toMatchObject({ you: false, removed: true });
+  });
+
+  it('carries the advisor firms a change came through, for the line to name (task 271)', () => {
+    const actor = { accountId: OTHER, name: 'Ion Ciobanu', removed: false, through: ['Ciobanu Consultanță'] };
+    expect(entryActorOf({ actor, readerAccountId: READER })).toMatchObject({ removed: false, through: ['Ciobanu Consultanță'] });
   });
 });

@@ -4,9 +4,16 @@ import { useReturnFocus } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { Dialog } from 'radix-ui';
 import type { ReactNode } from 'react';
+import { PART_STANDING, onDemandPart } from '@/client/on-demand/on-demand-part';
+import { useFetchedAhead } from '@/client/on-demand/use-fetched-ahead';
+import { useOnDemandPart } from '@/client/on-demand/use-on-demand-part';
+import { FormOnDemand } from '@/shared/form-on-demand';
 import type { ReauthenticatingAccount } from '../tools/reauthentication-command';
-import { ReauthenticationBody } from './reauthentication-body';
+import { SignOutLater } from './sign-out-later';
 import styles from './reauthentication.module.css';
+
+/** The password and code stages, with the form library they are written on — out of every step's first load (task 276.1). */
+const reauthenticationBody = onDemandPart(() => import('./reauthentication-body'));
 
 /**
  * UX-38's re-authentication, inline over the preserved context (task 92; UC-07, FR-5) — the Identity
@@ -26,13 +33,19 @@ import styles from './reauthentication.module.css';
  * **The body mounts with the content**, so each ending of the session starts the dialogue at the password
  * with nothing refused; a reducer kept above the portal would reopen at the last stage it reached.
  *
+ * **The body is fetched, and ahead of need** (task 276.1; `architecture.md` §12.5.6's task-276 rows (2), (3)): no step
+ * loads the form library for a session that may never end, but the dialogue is wanted exactly when the page has been
+ * open a long time — perhaps over a release that replaced its files, with answers on it no server holds — so the browser
+ * fetches it once it is first idle. **It opens once the form is here**, so focus lands in the password, or once it could
+ * not be had: then on what happened, another try, and *sign out and finish later*, which needs nothing fetched.
+ *
  * **`explanation` is the caller's words**: which screen was open and what it is holding is that screen's to
  * say (per-caller wording, `apps/web/CLAUDE.md`). The title and the ways out are this dialogue's own.
  *
  * States (§8.1's applicable subset): rest · submitting · invalid (inline, and the one-field summary) ·
  * error — recoverable (the api's refusal as received, or no answer) · the lockout, whose remedy is the reset
  * link · expired (a code after its challenge lapsed, back at the password) · another account holding the
- * browser.
+ * browser · its form not to be had.
  */
 export function ReauthenticationDialogue({
   open,
@@ -57,9 +70,12 @@ export function ReauthenticationDialogue({
   // Opened from state, with no `Dialog.Trigger`, so Radix hands focus to nothing on close: the field the reader was in
   // when the session ended is where focus returns once they are signed in again (task 207's hook, UX-113).
   const returnFocus = useReturnFocus({});
+  useFetchedAhead(reauthenticationBody);
+  const body = useOnDemandPart({ part: reauthenticationBody, wanted: open });
+  const toShow = body.standing === PART_STANDING.HELD || body.standing === PART_STANDING.FAILED;
 
   return (
-    <Dialog.Root open={open}>
+    <Dialog.Root open={open && toShow}>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
         <Dialog.Content
@@ -71,12 +87,18 @@ export function ReauthenticationDialogue({
         >
           <Dialog.Title className={`t-heading-3 ${styles.title}`}>{t('title')}</Dialog.Title>
           <Dialog.Description className={`t-body ${styles.explanation}`}>{explanation}</Dialog.Description>
-          <ReauthenticationBody
-            account={account}
-            organizationId={organizationId}
-            returnTo={returnTo}
-            onResumed={onResumed}
-          />
+          <div className={styles.body}>
+            <FormOnDemand part={reauthenticationBody} whereUnavailable={<SignOutLater returnTo={returnTo} />}>
+              {({ ReauthenticationBody }) => (
+                <ReauthenticationBody
+                  account={account}
+                  organizationId={organizationId}
+                  returnTo={returnTo}
+                  onResumed={onResumed}
+                />
+              )}
+            </FormOnDemand>
+          </div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

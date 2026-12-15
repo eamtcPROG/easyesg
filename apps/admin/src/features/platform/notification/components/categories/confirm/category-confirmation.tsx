@@ -26,7 +26,7 @@ export function CategoryConfirmation({
   readonly onCancel: () => void;
 }) {
   const t = useTranslations('platform.notificationCategories.confirm');
-  const tCategories = useTranslations('platform.notificationCategories.categories');
+  const tCategories = useTranslations('platform.names.categories');
   const tChannels = useTranslations('platform.notificationCategories.channelPhrase');
   const format = useFormatter();
   const name = confirming === null ? '' : tCategories(NOTIFICATION_CATEGORY_LABEL[confirming.action.categoryKey]);

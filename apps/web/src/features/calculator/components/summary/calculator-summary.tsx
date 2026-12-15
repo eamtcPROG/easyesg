@@ -4,8 +4,8 @@ import type { Calculator } from '@easyesg/contracts';
 import { Button, BUTTON_VARIANT } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCalculator } from '@/client/calculator/use-calculator';
-import { useAutosaveContext } from '@/features/wizard/components/providers/autosave-context';
-import { isLineRemoval, isQueuedLine } from '@/features/wizard/tools/autosave-state';
+import { useAutosaveSelector } from '@/features/wizard/components/providers/autosave-context';
+import { hasUnsynced, isLineRemoval, isQueuedLine } from '@/features/wizard/tools/autosave-state';
 import { formatFigure } from '@/lib/figure-format';
 import { FIGURE_UNIT } from '../../tools/figure-unit';
 import { RUN_STANDING, runStanding, type RunStanding } from '../../tools/run-standing';
@@ -41,20 +41,24 @@ export function CalculatorSummary({
   const tMeasure = useTranslations(CALCULATOR_MESSAGES);
   const format = useFormatter();
   const { unitName, scopeName } = useCalculatorWords();
-  const { state, hasUnsynced } = useAutosaveContext();
-  const calculator = useCalculator({ reportId, initial, committedLines: state.committedLines });
+  // What the summary turns on, each on its own (task 276.2): a flush starting or its budget elapsing draws none of it.
+  const committedLines = useAutosaveSelector((queue) => queue.committedLines);
+  const connection = useAutosaveSelector((queue) => queue.connection);
+  const unsynced = useAutosaveSelector(hasUnsynced);
+  // A line still in the queue counts: it is a line the reader has, and the queue is the reason the run waits.
+  const queuedLines = useAutosaveSelector(
+    (queue) => Object.values(queue.pending).filter((each) => isQueuedLine(each.write) && !isLineRemoval(each.write)).length,
+  );
+  const calculator = useCalculator({ reportId, initial, committedLines });
   const { record, pending, failure } = useRecordRun(reportId);
 
   const scopes = calculator.working?.scopes ?? [];
   const standing = runStanding({
     readOnly,
     hasFactorSet: calculator.factorSet !== null,
-    // A line still in the queue counts: it is a line the reader has, and the queue is the reason the run waits.
-    lines:
-      calculator.sources.length +
-      Object.values(state.pending).filter((each) => isQueuedLine(each.write) && !isLineRemoval(each.write)).length,
-    connection: state.connection,
-    unsynced: hasUnsynced,
+    lines: calculator.sources.length + queuedLines,
+    connection,
+    unsynced,
     uncovered: calculator.working?.uncovered.length ?? 0,
   });
   // Why the button waits, in words — literal keys, so a reason the catalogue does not word fails `pnpm typecheck`.

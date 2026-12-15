@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { Module } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
+import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { DataSource, QueryRunner } from 'typeorm';
 import { SOURCE_LOCALE } from '@easyesg/i18n';
 import { AppModule } from '../src/app.module';
+import { ENTITLEMENT_PORT } from '../src/contracts/entitlement.port';
+import { FakeEntitlement } from '../src/testing/fake-entitlement';
 import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { runInRequestContext } from '../src/infrastructure/persistence/request-context';
@@ -25,8 +26,14 @@ import {
 } from './support/signed-in-account';
 
 /**
- * The interim seat ceiling, end to end (task 142; `architecture.md` §12.5.6's task-142 row) — against
- * the shipped `seat_allowance` artefact, real RLS, the real request transaction and real concurrency.
+ * The seat gates, end to end (tasks 142, 54.2; `architecture.md` §12.5.6's task-54.2 row (2)) — against
+ * a plan's ceiling, real RLS, the real request transaction and real concurrency.
+ *
+ * **The ceiling is a fake port's, `FakeEntitlement`, overriding `ENTITLEMENT_PORT`**: the only shipped
+ * implementation is AD-5's null one, which sets no ceiling (`entitlement-seams.e2e-spec.ts` holds that
+ * shipped answer), and no plan catalogue exists until Stage 9. The fake compares the count the gates
+ * pass as `held` with its ceiling, which is the comparison the billing implementation owes — so what
+ * this suite proves is the core's half: what it counts, when it asks, and what a deny leaves behind.
  *
  * Four claims here that no unit spec can make, and each is why this suite exists:
  *
@@ -45,7 +52,7 @@ import {
 
 const ORG = '01920000-0000-7000-8000-0000000001a1';
 
-/** The shipped ceiling — `seat-allowance.service.spec.ts` pins the artefact to it. */
+/** The plan's ceiling, as the fake port holds it — task 142's interim value, kept so the edges read as before. */
 const CEILING = 10;
 
 const EMAILS = {
@@ -60,7 +67,7 @@ const SUITE_DOMAIN = 'seats.test';
 /** Bare accounts holding a seat each, on a subdomain the cleanup can delete by. */
 const FILLER_DOMAIN = `filler.${SUITE_DOMAIN}`;
 
-describe('the interim seat ceiling (task 142)', () => {
+describe('the seat gates against a plan’s ceiling (tasks 142, 54.2)', () => {
   let app: NestExpressApplication;
   let owner: DataSource;
   let worker: DataSource;
@@ -142,9 +149,9 @@ describe('the interim seat ceiling (task 142)', () => {
   const accept = (account: SignedInAccount, token: string): request.Test =>
     http().post('/api/v1/invitations/acceptance').set(account.authorization).send({ token });
 
-  const readSeats = async (): Promise<{ allowance: number | null; used: number }> => {
+  const readSeats = async (): Promise<{ allowance?: number; used: number }> => {
     const res = await http().get('/api/v1/access/seats').set(admin.authorization).expect(200);
-    return (res.body as { object: { allowance: number | null; used: number } }).object;
+    return (res.body as { object: { allowance?: number; used: number } }).object;
   };
 
   const tokenFor = async (email: string): Promise<string> => {
@@ -224,9 +231,11 @@ describe('the interim seat ceiling (task 142)', () => {
 
   beforeAll(async () => {
     await initialiseCatalogue();
-    @Module({ imports: [AppModule] })
-    class TestAppModule {}
-    app = await NestFactory.create<NestExpressApplication>(TestAppModule, { logger: false });
+    const testing = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(ENTITLEMENT_PORT)
+      .useValue(new FakeEntitlement(CEILING))
+      .compile();
+    app = testing.createNestApplication<NestExpressApplication>({ logger: false });
     configureHttpApp(app);
     await app.init();
 
@@ -450,7 +459,7 @@ describe('the interim seat ceiling (task 142)', () => {
 
   /**
    * Over the ceiling only because a member was added after the invitation went out — the state a
-   * lowered ceiling leaves. The refusal must roll the acceptance back **whole**: the invitation still
+   * smaller plan leaves. The refusal must roll the acceptance back **whole**: the invitation still
    * pending, nobody joined, no throttle attempt, and the same link working once a seat is freed.
    */
   it('refuses an organization already over its ceiling, and the same link works once a seat is freed', async () => {

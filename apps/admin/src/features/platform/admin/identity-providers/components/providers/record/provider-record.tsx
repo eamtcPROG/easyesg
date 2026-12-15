@@ -39,7 +39,7 @@ export function ProviderRecord({
   readonly onClose: () => void;
 }) {
   const t = useTranslations('platform.identityProviders.record');
-  const tProviders = useTranslations('platform.identityProviders.providers');
+  const tProviders = useTranslations('platform.names.providers');
   const tChrome = useTranslations('chrome.dialog');
 
   return (

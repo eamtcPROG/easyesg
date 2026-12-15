@@ -16,6 +16,9 @@ import { ADMITS_PENDING_LEGAL_ACCEPTANCE } from '../constants/legal-acceptance-g
 import { ADMITS_VISITOR } from '../constants/visitor-gate.constants';
 import type { AccessTokenVerifier } from '../interfaces/access-token-signer.interface';
 import type { RequestIdentityStore } from '../interfaces/request-identity-store.interface';
+import { REQUIRES_ACCOUNT } from '@api/modules/identity/membership/constants/membership.constants';
+import { CLIENT_ENTRY, judgeClientEntry } from '@api/modules/identity/membership/domain/client-entry';
+import { actingFirms } from '@api/modules/core/advisor/domain/advisor-entry';
 import type { MemberActivityStore } from '../interfaces/member-activity-store.interface';
 import { activityRecordedSince } from '../domain/member-activity';
 import { sessionHasExpired } from '../domain/session-expiry';
@@ -80,6 +83,24 @@ const BEARER = /^Bearer (.+)$/;
  * the write `identity.membership.last_active_at` was created for and nothing had made, so S-16 said
  * *not signed in yet* of everyone. At `member-activity.ts`'s grain, and through a port of its own whose
  * statement runs outside the request's transaction.
+ *
+ * **A session inside a client entered through a firm is judged on every request** (task 117.1; FR-199, FR-197; §12.5.6's
+ * task-117 row). Where the session names an organization the account holds no membership in, the identity read brings
+ * the account's paths into it through its firms, and `judgeAdvisorEntry` — the switch's own judge — decides: entered,
+ * the request acts for the client with the carried role and the grant's entities, bound beside the organization by
+ * `TenantTransactionGuard`; refused, every request that acts for an organization answers 403 `advisor-access-refused`
+ * with its standing and the client's name, so a revocation reaches the firm at its next request (182/143) — and at
+ * every one after it until the person chooses again (§12.5.6's task-267 row (5)): the session keeps naming the client,
+ * so the reason is not spent by whichever request happens first, a browser's poll or an autosave. A route that acts for
+ * no organization — `@RequiresAccount` and the kinds composing it, `@AdmitsVisitor` — is admitted as acting for none,
+ * which is how S-37 lists the memberships and the switch moves the session on. Judged
+ * **before** `selectActiveMembership`, whose stale-preference fallback would otherwise land a one-firm member in the
+ * firm silently. No activity is recorded inside a client: `last_active_at` is a membership's, and there is none.
+ *
+ * **A monitor's officer enters a client the same way, read-only** (task 248.1; FR-225; §12.5.6's task-248 row (b), (c)):
+ * the identity read brings the paths through the person's monitors beside the firms', and `judgeClientEntry` judges both
+ * — an advisor's entry winning — so the request acts for the client in the `monitor` role over the reports the client
+ * names, or answers 403 `monitoring-access-refused` with its standing as the advisor's refusal does.
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -149,6 +170,37 @@ export class AuthGuard implements CanActivate {
       !marked(ADMITS_VISITOR)
     ) {
       throw new LegalAcceptanceRequiredError();
+    }
+
+    const preferred = identity.preferredOrganizationId;
+    if (preferred !== null && (identity.entryPaths.length > 0 || identity.monitorPaths.length > 0)) {
+      const entry = judgeClientEntry({ advisorPaths: identity.entryPaths, monitorPaths: identity.monitorPaths, now });
+      if (entry.kind === CLIENT_ENTRY.REFUSED) {
+        if (!marked(REQUIRES_ACCOUNT) && !marked(ADMITS_VISITOR)) throw entry.refusal;
+        // Acting for no organization: never the stale-preference fallback below, which would land a one-firm member in
+        // the firm while the session still names the client — S-37 is where they choose.
+        const ctx = requestContext();
+        if (ctx) {
+          ctx.actorId = identity.accountId;
+          ctx.sessionId = sessionId;
+        }
+        return true;
+      }
+      const ctx = requestContext();
+      if (ctx) {
+        ctx.actorId = identity.accountId;
+        ctx.sessionId = sessionId;
+        ctx.organizationId = preferred;
+        ctx.role = entry.role;
+        ctx.entityScope = entry.entityScope;
+        // Task 248.1: a monitor's officer reads the reports named to it, read-only (§12.5.6's task-248 row (1), (2)).
+        ctx.reportScope = entry.reportScope;
+        // Task 271: the firms the request entered through, which the change trail records beside each change it makes
+        // (§12.5.6's task-271 row (1)) — none for a monitor's entry, where no advisor path admits the person.
+        const firms = actingFirms({ paths: identity.entryPaths, now });
+        if (firms.length > 0) ctx.actingThrough = firms;
+      }
+      return true;
     }
 
     const active = selectActiveMembership({

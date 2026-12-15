@@ -57,7 +57,7 @@ export class NoticePeriodsRepository extends TenantRepository<never> implements 
     };
   }
 
-  editors(): Promise<readonly string[]> {
-    return editAudience(this.manager);
+  editors(query: { readonly entityId: string }): Promise<readonly string[]> {
+    return editAudience(this.manager, { entityIds: [query.entityId] });
   }
 }

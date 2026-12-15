@@ -1,10 +1,11 @@
 'use client';
 
+import type { AccountMembership } from '@easyesg/contracts';
 import { DIALOG_SIZE, Dialog, ValidationCountBar, ValidationDock } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { PANEL_FILTER, panelFindings, type PanelFilter } from '../../../tools/panel-findings';
-import { useValidationContext } from '../../providers/validation-context';
+import { useClearedFindings, useValidationContext } from '../../providers/validation-context';
 import { useCheckReport } from '../run/use-check-report';
 import { FindingFollowContext, type FindingFollow } from '../shared/finding-follow';
 import { PANEL_MESSAGES } from '../shared/panel-messages';
@@ -36,7 +37,7 @@ export function ValidationSection({
   entityId,
   module,
   moduleOrder,
-  mayRun,
+  membership,
 }: {
   readonly reportId: string;
   /** The report's entity, whose record a finding on its IDNO leads to (task 210). */
@@ -45,11 +46,13 @@ export function ValidationSection({
   readonly module: string;
   /** The modules the report's scope asks, in the list's order — the order the panel groups by. */
   readonly moduleOrder: readonly string[];
-  readonly mayRun: boolean;
+  /** The reader's standing, for the run's control and the words of a report never checked. */
+  readonly membership: AccountMembership | null;
 }) {
   const t = useTranslations(PANEL_MESSAGES);
   // The run the step was read with, from the provider that verdicts the fields with it — one copy across the boundary.
-  const { validation, isCleared } = useValidationContext();
+  const { validation } = useValidationContext();
+  const cleared = useClearedFindings();
   const check = useCheckReport(reportId);
   const [filter, setFilter] = useState<PanelFilter>(PANEL_FILTER.ALL);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -57,8 +60,8 @@ export function ValidationSection({
 
   // Grouping a report's findings is the panel's most expensive derivation, and it feeds both placements.
   const findings = useMemo(
-    () => panelFindings({ findings: validation?.findings ?? [], moduleOrder, cleared: isCleared, filter }),
-    [validation, moduleOrder, isCleared, filter],
+    () => panelFindings({ findings: validation?.findings ?? [], moduleOrder, cleared: (key) => cleared.has(key), filter }),
+    [validation, moduleOrder, cleared, filter],
   );
 
   // Read by every finding's link, in both placements; its identity changes only when the sheet opens or closes.
@@ -83,7 +86,7 @@ export function ValidationSection({
       filter={filter}
       onFilterChange={setFilter}
       check={check}
-      mayRun={mayRun}
+      membership={membership}
     />
   );
   const count =

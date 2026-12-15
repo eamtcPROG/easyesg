@@ -10,9 +10,10 @@ import { RefreshSessionRequestDto } from '../dto/refresh-session.request.dto';
 import {
   FactorChallengeResponseDto,
   FactorSessionResponseDto,
+  RenewedElsewhereResponseDto,
   SessionResponseDto,
 } from '../dto/session.response.dto';
-import { SIGN_IN_OUTCOME } from '../models/session.model';
+import { REFRESH_ANSWER, SIGN_IN_OUTCOME } from '../models/session.model';
 import { SignInRequestDto } from '../dto/sign-in.request.dto';
 import { SignOutRequestDto } from '../dto/sign-out.request.dto';
 import { SessionService } from '../services/session.service';
@@ -140,13 +141,25 @@ export class SessionController {
     summary: 'Exchange a refresh token for a fresh token pair',
     description:
       'Rotates the session: the presented refresh token is consumed and a successor pair ' +
-      'issued. Presenting an already-consumed token is refused; the session stays bounded by ' +
-      'its idle and absolute lifetimes.',
+      'issued. A token another request spent within the last 30 seconds is answered with an ' +
+      'access token alone; one spent longer ago is refused and ends the session. The session ' +
+      'stays bounded by its idle and absolute lifetimes.',
   })
-  @ApiObjectResponse(SessionResponseDto, {
-    status: 200,
-    description: 'The rotated session.',
-  })
+  @ApiObjectUnionResponse(
+    {
+      [REFRESH_ANSWER.SIGNED_IN]: SessionResponseDto,
+      [REFRESH_ANSWER.RENEWED_ELSEWHERE]: RenewedElsewhereResponseDto,
+    },
+    {
+      status: 200,
+      discriminator: 'kind',
+      description:
+        'Two shapes, discriminated by `kind`. `signed_in` is the rotated session, its successor ' +
+        'pair replacing the one presented. `renewed_elsewhere` means another request renewed the ' +
+        'session with the same token a moment ago: it carries an access token for this request ' +
+        'and no refresh token, so keep what the other renewal answered and nothing from this one.',
+    },
+  )
   @ApiResponse({
     status: 401,
     description:
@@ -155,8 +168,13 @@ export class SessionController {
       're-authenticate in place with work preserved.',
     content: { 'application/problem+json': {} },
   })
-  async refresh(@Body() body: RefreshSessionRequestDto): Promise<SessionResponseDto> {
-    return new SessionResponseDto(await this.sessionService.refresh(body));
+  async refresh(
+    @Body() body: RefreshSessionRequestDto,
+  ): Promise<SessionResponseDto | RenewedElsewhereResponseDto> {
+    const answer = await this.sessionService.refresh(body);
+    return answer.kind === REFRESH_ANSWER.RENEWED_ELSEWHERE
+      ? new RenewedElsewhereResponseDto(answer.access)
+      : new SessionResponseDto(answer.session);
   }
 
   @Delete('session')

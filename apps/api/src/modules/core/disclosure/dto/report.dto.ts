@@ -17,6 +17,7 @@ import { type SupersedingPin, supersedingPin } from '../domain/superseding-pin';
 import type { TaxonomyPin } from '@api/contracts/taxonomy-registry.port';
 import { LegalDateDto } from '@api/modules/core/period/dto/reporting-period.dto';
 import type { EpochMillis, LegalDate } from '@api/contracts/types/time';
+import type { ListedReport } from '../services/report.service';
 
 /**
  * OpenAPI can type an instant only as `integer`, so the unit has to be stated in prose on every one
@@ -288,5 +289,28 @@ export class ReportResponseDto {
     this.updatedAt = report.updatedAt.getTime();
     this.lastActivityAt = report.lastActivityAt.getTime();
     this.subject = new ReportSubjectDto(report.subject);
+  }
+}
+
+/**
+ * A report as a list names it (task 275.4): the report, and the module opening it lands on.
+ *
+ * **The list's alone.** A screen holding one report reads its modules, which say this and more; a list would have to
+ * read them once per row, or link to an address that answers with a redirect — a second render for every report opened.
+ */
+export class ListedReportDto extends ReportResponseDto {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'B3',
+    description:
+      'The module this report opens at: the one answered last, or the first with anything left to answer, among those ' +
+      'its scope asks. Null where the taxonomy version it is pinned to is no longer registered.',
+  })
+  readonly resumeModule: string | null;
+
+  constructor({ report, resumeModule }: ListedReport, adopted: TaxonomyPin | null) {
+    super(report, adopted);
+    this.resumeModule = resumeModule;
   }
 }

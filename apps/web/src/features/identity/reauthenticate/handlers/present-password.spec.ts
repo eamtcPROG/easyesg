@@ -19,7 +19,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/server/api/api-client', () => ({
-  api: { post: mocks.post, put: mocks.put, delete: mocks.remove },
+  api: { post: mocks.post, delete: mocks.remove },
+  switchingApi: { put: mocks.put },
 }));
 vi.mock('@/server/session/session', () => ({
   readSession: mocks.readSession,

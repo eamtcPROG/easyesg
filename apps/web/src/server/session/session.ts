@@ -1,8 +1,13 @@
 import 'server-only';
-import type { RefreshSessionRequest, SessionResponse } from '@easyesg/contracts';
+import {
+  REFRESH_ANSWER,
+  type RefreshSessionRequest,
+  type RefreshSessionResponse,
+  type SessionResponse,
+} from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { cookies } from 'next/headers';
-import { API_OUTCOME, type ApiFailure } from '@/lib/api-outcome';
+import { API_OUTCOME, type ApiFailure, type ApiOutcome } from '@/lib/api-outcome';
 import { LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE_SECONDS, REFRESH_COOKIE } from '@/lib/session-cookie';
 import { env } from '@/lib/env';
 import { detachedApi } from '../api/api-client';
@@ -87,6 +92,12 @@ export interface SessionCookie {
 export interface SessionJar {
   write(cookie: SessionCookie): void | Promise<void>;
   clear(): void | Promise<void>;
+  /**
+   * The session this request alone carries, never the browser (task 281; §12.5.6's task-281 row (2)): an access token the
+   * api lent a request that crossed another's renewal, sealed beside the refresh token that renewal spent. The request
+   * that renewed writes the successor; this one must write nothing, or the browser would keep a spent refresh token.
+   */
+  lend(cookie: SessionCookie): void | Promise<void>;
 }
 
 /** The seal plus OQ-33's attributes — the `what`, leaving the jar only the `where`. */
@@ -116,6 +127,13 @@ export const headerJar: SessionJar = {
   },
   async clear() {
     (await cookies()).delete(REFRESH_COOKIE);
+  },
+  /**
+   * Nothing: here a write is a `Set-Cookie`. A Route Handler forwards with the session it is handed back, and a Server
+   * Action's own token was renewed or lent by the proxy before the action ran.
+   */
+  lend() {
+    return undefined;
   },
 };
 
@@ -194,14 +212,19 @@ export async function destroySession(): Promise<void> {
 
 export type RefreshResult = { session: SessionPayload } | { failure: ApiFailure };
 
+/** What the api answered an exchange, before any jar has seen it. */
+type ExchangeOutcome = ApiOutcome<RefreshSessionResponse>;
+
 /**
  * Task 21's build log asks exactly this of task 22: **single-flight the refreshes.** Rotation
  * consumes the presented token, so two concurrent holders of one cookie racing the refresh
- * route would trip the API's reuse tripwire (or, inside the 30 s grace, burn a refusal). One
- * in-flight exchange per token value; concurrent callers await the same promise. The map is
- * per-process — across instances the API's grace window is the (narrower) net, by design.
+ * route would each spend it. One in-flight exchange per token value; concurrent callers await the same answer and
+ * **each settles it into its own jar** (§12.5.6's task-281 row (3)) — the proxy's jar is the request's own, so a flight
+ * that wrote only its first caller's left the second page rendering with the stale token. The map is per bundle and
+ * per process: a request crossing it from another bundle or another replica is the api's to answer, with an access
+ * token alone inside the race grace (task 281).
  */
-const inflightRefreshes = new Map<string, Promise<RefreshResult>>();
+const inflightRefreshes = new Map<string, Promise<ExchangeOutcome>>();
 
 /**
  * `detachedApi`, not `api`: the refresh authenticates by the token in its body, so attaching the
@@ -211,15 +234,40 @@ const inflightRefreshes = new Map<string, Promise<RefreshResult>>();
  * a single-use token. Nothing renders this call's problem document, so the withheld
  * `Accept-Language` costs no one a sentence.
  */
-async function exchangeRefreshToken(
-  current: SessionPayload,
-  jar: SessionJar,
-): Promise<RefreshResult> {
-  const outcome = await detachedApi.post<RefreshSessionRequest, SessionResponse>(
-    '/auth/session/refresh',
-    { refreshToken: current.refreshToken },
-  );
+function exchangeOnce(current: SessionPayload): Promise<ExchangeOutcome> {
+  const existing = inflightRefreshes.get(current.refreshToken);
+  if (existing) return existing;
+  const flight = detachedApi
+    .post<RefreshSessionRequest, RefreshSessionResponse>('/auth/session/refresh', {
+      refreshToken: current.refreshToken,
+    })
+    .finally(() => {
+      inflightRefreshes.delete(current.refreshToken);
+    });
+  inflightRefreshes.set(current.refreshToken, flight);
+  return flight;
+}
+
+/** One caller's half of an exchange: its answer, placed in that caller's jar. */
+async function settle(input: {
+  readonly outcome: ExchangeOutcome;
+  readonly current: SessionPayload;
+  readonly jar: SessionJar;
+}): Promise<RefreshResult> {
+  const { outcome, current, jar } = input;
   if (outcome.status === API_OUTCOME.Ok) {
+    if (outcome.value.kind === REFRESH_ANSWER.RENEWED_ELSEWHERE) {
+      // Another request renewed with this token a moment ago (task 281). This request goes on with the access token it
+      // was lent; the refresh token stays the spent one, carried for this request alone and never written back.
+      const lent: SessionPayload = {
+        ...current,
+        accessToken: outcome.value.accessToken,
+        accessTokenExpiresAt: outcome.value.accessTokenExpiresAt,
+        account: outcome.value.account,
+      };
+      await jar.lend(sessionCookie(lent));
+      return { session: lent };
+    }
     // The choice survives rotation — see `toPayload`. Re-deriving it here would make every
     // refreshed session persistent.
     const payload = toPayload(outcome.value, current.remembered);
@@ -227,7 +275,7 @@ async function exchangeRefreshToken(
     return { session: payload };
   }
   if (outcome.status === API_OUTCOME.Problem) {
-    // The API judged the session dead (expired bound, consumed token, revocation). The cookie
+    // The API judged the session dead (expired bound, a token spent past the race grace, revocation). The cookie
     // is now worthless: drop it so the next navigation redirects to sign-in instead of
     // presenting a dead token forever. `unreachable` deliberately keeps the cookie — a network
     // blip must not sign anyone out.
@@ -246,7 +294,7 @@ export async function refreshSession(input: {
   readonly jar: SessionJar;
 }): Promise<RefreshResult> {
   if (!accessTokenIsStale(input.current)) return { session: input.current };
-  return exchangeOnce(input);
+  return settle({ outcome: await exchangeOnce(input.current), ...input });
 }
 
 /**
@@ -254,24 +302,11 @@ export async function refreshSession(input: {
  * changed what the session's identity block says: an account completing its setup is `active`, with a
  * name and a language it did not have. The API answers a refresh with the account as it stands, so
  * rotation is the honest way to re-read it; patching the sealed payload here would be a second copy of
- * the account, free to disagree with the first.
+ * the account, free to disagree with the first. Where another request renewed with the same token a moment
+ * before (task 281), the cookie is the one that renewal writes, and its identity block is re-read at the next.
  */
-export function renewSession(current: SessionPayload): Promise<RefreshResult> {
-  return exchangeOnce({ current, jar: headerJar });
-}
-
-/** The single flight both rotations share, keyed on the token being spent. */
-function exchangeOnce(input: {
-  readonly current: SessionPayload;
-  readonly jar: SessionJar;
-}): Promise<RefreshResult> {
-  const existing = inflightRefreshes.get(input.current.refreshToken);
-  if (existing) return existing;
-  const flight = exchangeRefreshToken(input.current, input.jar).finally(() => {
-    inflightRefreshes.delete(input.current.refreshToken);
-  });
-  inflightRefreshes.set(input.current.refreshToken, flight);
-  return flight;
+export async function renewSession(current: SessionPayload): Promise<RefreshResult> {
+  return settle({ outcome: await exchangeOnce(current), current, jar: headerJar });
 }
 
 /** Refresh-on-expiry seam for Route Handlers and Server Actions — `refreshSession` with the jar

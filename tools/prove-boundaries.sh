@@ -170,9 +170,12 @@ prove admin-billing-not-to-platform \
 # Deliberately through the `~/*` alias, as `controllers-not-to-use-cases` is through `@api/*`: this is
 # also the proof that the console's alias resolves to a path the admin rules match on. The mapping
 # was missing until task 135, when this fixture imported relatively and every `~/` violation passed.
+# And it must name a module that exists: it named the metering domain's scaffold barrel until task 69 built A-06 and
+# the barrel went, and from then the import resolved to nothing and the rule matched nothing. It names the feature's
+# query now, a module that stays.
 prove admin-realm-is-a-leaf \
   "$ADMIN/realm/__boundary_fixture.ts" \
-  "export * from '~/features/platform/metering';"
+  "export * from '~/features/platform/metering/queries/adoption-metrics';"
 
 prove admin-shared-is-a-leaf \
   "$ADMIN/shared/__boundary_fixture.ts" \
@@ -203,3 +206,12 @@ fi
 
 echo
 echo 'All boundary rules reject their violations.'
+
+# ── And the script that decides which gates CI skips ─────────────────────────────────────────────
+#
+# Not a boundary rule, but the same question about a gate: `tools/ci-scope.sh` answers `confined` or `proven` and a
+# gate does not run, so an answer it gets wrong is a gate that passes by not existing. Its cases live in
+# `tools/ci-scope.test.sh`; they ride this proof (Stage 3's close) because a root script of their own would be a new
+# line in the gate set, and this one already runs in the hermetic job on every run that runs anything.
+echo
+./tools/ci-scope.test.sh || exit 1

@@ -1,5 +1,5 @@
 # Local development dependencies — PostgreSQL and Redis, and since task 44 the renderer and the object storage the
-# worker's PDF export calls. Since task 202, behind the `observability` profile, Prometheus and Grafana.
+# worker's PDF export calls, and since task 237 the malware scanner a support request's files are judged by. Since task 202, behind the `observability` profile, Prometheus and Grafana.
 #
 # architecture.md §12.5.10: the Compose stack IS the development environment. No service and
 # no service client is installed on a developer host, which needs Node, pnpm, Docker and git
@@ -151,6 +151,31 @@ services:
       - storagedata:/data
     healthcheck:
       test: ["CMD", "nc", "-z", "127.0.0.1", "7070"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - easyesg-net
+
+  # The malware scanner a support request's files are judged by before support is mailed (task 237; §12.5.6's task-237
+  # row (5)): ClamAV's `clamd`, which the worker streams each file to. **The base image with one signature, EICAR's**
+  # (`clamav/test-signatures.hdb`), never the full set: the full set takes about 40 s and 950 MB to load (measured,
+  # 2 Dec 2026), which a memory-limited host and every suite would pay for, and only staging and production need to
+  # catch real malware — here what is proven is the path, which the test file exercises end to end. Its own
+  # configuration (`clamav/clamd.test.conf`) and its own entrypoint, so the image's freshclam never runs.
+  scanner:
+    image: clamav/clamav:1.5.5_base
+    container_name: easyesg-scanner
+    restart: unless-stopped
+    entrypoint: ["clamd", "--config-file=/etc/clamav/clamd.test.conf"]
+    ports:
+      - 3310:3310
+    volumes:
+      - ./clamav/clamd.test.conf:/etc/clamav/clamd.test.conf:ro
+      - ./clamav/test-signatures.hdb:/signatures/test-signatures.hdb:ro
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
       interval: 10s
       timeout: 5s
       retries: 5

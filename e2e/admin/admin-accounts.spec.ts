@@ -200,7 +200,7 @@ test('an administrator narrows a colleague’s roles, the log says so, and the c
   await colleaguePage.waitForURL('**/content');
   await expect(
     colleaguePage.getByRole('navigation', { name: 'Secțiunile consolei' }).getByRole('link'),
-  ).toHaveText(['Conținut și traduceri']);
+  ).toHaveText(['Conținut și traduceri', 'Căutări în centrul de ajutor']);
   await colleagueContext.close();
 });
 

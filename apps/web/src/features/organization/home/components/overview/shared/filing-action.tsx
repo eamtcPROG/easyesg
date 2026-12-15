@@ -1,7 +1,9 @@
 import { TextLink } from '@easyesg/ui';
+import type { AccountMembership } from '@easyesg/contracts';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { ROUTES, reportRoute, withQuery } from '@/lib/routes';
+import { mayWrite } from '@/lib/membership';
+import { ROUTES, reportOpeningRoute, withQuery } from '@/lib/routes';
 import type { OverviewRow } from '../../../tools/overview';
 import { OVERVIEW_MESSAGES } from './overview-messages';
 import styles from '../../styles/home.module.css';
@@ -24,24 +26,24 @@ import styles from '../../styles/home.module.css';
  */
 export async function FilingAction({
   row,
-  canWrite,
+  membership,
 }: {
   readonly row: OverviewRow;
-  /** FR-25, as `mayWrite` answered it for the membership the section read. */
-  readonly canWrite: boolean;
+  /** The reader's standing, which FR-25's one predicate is asked of here. */
+  readonly membership: AccountMembership | null;
 }) {
   const t = await getTranslations(OVERVIEW_MESSAGES);
 
   if (row.reportId !== null) {
     return (
       <TextLink asChild>
-        {/* The report's own address, never a step: task 35.3's redirector resolves where work last happened. */}
-        <Link href={reportRoute(row.reportId)}>{t('open')}</Link>
+        {/* The step the period's row names, by task 35.3's rule — the report's own address is a redirect to the same. */}
+        <Link href={reportOpeningRoute({ reportId: row.reportId, module: row.resumeModule })}>{t('open')}</Link>
       </TextLink>
     );
   }
 
-  if (canWrite && !row.periodLocked && !row.entityArchived) {
+  if (mayWrite(membership) && !row.periodLocked && !row.entityArchived) {
     return (
       <TextLink asChild>
         {/* The creation flow's own address, with the entity already chosen — its decisions ride the query string

@@ -3,7 +3,7 @@ import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiObjectResponse } from '@api/app/decorators/api-envelope.decorator';
 import { NO_SUCH_REPORT } from '@api/modules/core/disclosure/errors/report.errors';
 import { RequiresRole } from '@api/modules/identity/membership/decorators/requires-role.decorator';
-import { MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
+import { ACTING_ROLE, MEMBERSHIP_ROLE } from '@api/modules/identity/membership/models/membership.model';
 import { ValidationDto, ValidationRulesDto } from '../dto/validation.dto';
 import { ValidationService } from '../services/validation.service';
 
@@ -37,7 +37,7 @@ export class ValidationController {
   constructor(private readonly validation: ValidationService) {}
 
   @Get(':id/validation')
-  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER)
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'What the last validation run found',
     description:
@@ -53,7 +53,7 @@ export class ValidationController {
   }
 
   @Get(':id/validation/rules')
-  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER)
+  @RequiresRole(MEMBERSHIP_ROLE.EDITOR, MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR, MEMBERSHIP_ROLE.VIEWER, ACTING_ROLE.MONITOR)
   @ApiOperation({
     summary: 'The rules the report is checked against',
     description:

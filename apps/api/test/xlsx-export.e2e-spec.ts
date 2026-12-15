@@ -14,6 +14,7 @@ import { DIGITAL_TEMPLATE_REGISTRY, type DigitalTemplateRegistry } from '../src/
 import { XlsxReportWorkbookWriter } from '../src/infrastructure/adapters/workbook/xlsx-report-workbook.writer';
 import { EntityIdentifiersRepository } from '../src/infrastructure/persistence/core/entity-identifiers.repository';
 import { ExportArtifactStoreRepository } from '../src/infrastructure/persistence/core/export-artifact-store.repository';
+import { MeteringStreamRepository } from '../src/infrastructure/persistence/platform/metering-stream.repository';
 import { WorkerTenantWork } from '../src/infrastructure/persistence/worker-tenant-work';
 import { DISCLOSURE_STATE } from '../src/modules/core/disclosure/models/disclosure-value.model';
 import { OMITTED_DISCLOSURES_ELEMENT } from '../src/modules/core/disclosure/models/omission.model';
@@ -73,6 +74,7 @@ describe('the Excel export (task 46)', () => {
         new XlsxReportWorkbookWriter(),
         exportStorage(),
         inertNotifications(),
+        new MeteringStreamRepository(),
         () => new Date(),
       ),
     );

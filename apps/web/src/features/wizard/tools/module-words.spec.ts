@@ -6,7 +6,7 @@ import { formats } from '@/i18n/formats';
 import en from '@/messages/en.json';
 import ro from '@/messages/ro.json';
 import ru from '@/messages/ru.json';
-import { NAMED_MODULES } from './module-names';
+import { NAMED_MODULES } from '@/lib/module-names';
 import {
   addedOpening,
   addedWords,

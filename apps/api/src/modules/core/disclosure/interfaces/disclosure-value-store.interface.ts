@@ -3,6 +3,7 @@ import type {
   DisclosureValue,
   DisclosureValueKey,
   DisclosureValueWrite,
+  StoredAnswer,
 } from '../models/disclosure-value.model';
 
 /**
@@ -21,6 +22,13 @@ export interface DisclosureValueStore {
    * one round trip for a screen instead of forty.
    */
   forReport(query: { readonly reportId: string }): Promise<DisclosureValue[]>;
+
+  /**
+   * What every stored value of several reports answers, in one statement (task 275.4) — what a list needs to say where
+   * each report it names was left, without a read per row. In no promised order: a reader groups by `reportId`. A report
+   * that is not the bound organization's answers nothing, as `forReport` does.
+   */
+  answersOf(query: { readonly reportIds: readonly string[] }): Promise<StoredAnswer[]>;
 
   /** One stored value, or `null` where the field has never been answered. */
   find(key: DisclosureValueKey): Promise<DisclosureValue | null>;

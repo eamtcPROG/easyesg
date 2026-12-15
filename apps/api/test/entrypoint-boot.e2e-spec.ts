@@ -18,12 +18,32 @@ import { OutboxConsumer } from '../src/infrastructure/queue/outbox-consumer';
 import { EXPORT_QUEUE, OUTBOX_QUEUE } from '../src/infrastructure/queue/queue.constants';
 import { DELIVERY_RETRY } from '../src/infrastructure/queue/retries-with';
 import { ScheduleTicker } from '../src/infrastructure/schedule/schedule-ticker.service';
+import { FACTOR_SET_CHANGED } from '../src/contracts/latest-factor-set.port';
 import { FACTOR_SET_REPLACED } from '../src/modules/core/calculator/constants/calculator.constants';
 import { APPLICABILITY_REPLACED } from '../src/modules/core/disclosure/constants/disclosure.constants';
 import { EXPORT_PDF_REQUESTED, EXPORT_XLSX_REQUESTED } from '../src/modules/core/export/constants/export.constants';
 import { REPORT_NOTICE_CHECK, REPORT_NOTICE_SWEEP } from '../src/modules/core/validation/constants/validation.constants';
 import { COOKIE_CHOICE_PURGE } from '../src/modules/platform/legal/constants/cookie-choice.constants';
+import { HELP_SEARCH_PURGE } from '../src/modules/platform/content/constants/help-search.constants';
+import { OUTBOX_PRUNE } from '../src/modules/platform/audit/constants/outbox-prune.constants';
+import { PARTITION_UPKEEP } from '../src/modules/platform/audit/constants/partition-upkeep.constants';
+import { RELATIONSHIP_CHANGED, RELATIONSHIP_EXPIRY } from '../src/modules/core/advisor/constants/advisor.constants';
+import { COPY_DISAGREEMENTS, SAVE_TO_COPY } from '../src/infrastructure/adapters/metrics/save-to-copy';
 import {
+  MONITORING_CHANGED,
+  MONITOR_CLIENT_INVITED,
+  MONITOR_REQUEST_DEADLINE_SWEEP,
+  MONITOR_SHARED_COPY_CHECK,
+  MONITOR_SHARED_COPY_STALE,
+} from '../src/modules/core/monitor/constants/monitor.constants';
+import {
+  SHARED_COPY_METRICS,
+  type SharedCopyMetrics,
+} from '../src/modules/core/monitor/interfaces/shared-copy-metrics.interface';
+import {
+  REQUESTER_ERASED,
+  SUPPORT_ATTACHMENTS_RECEIVED,
+  SUPPORT_REQUEST_COPY,
   SUPPORT_REQUEST_PURGE,
   SUPPORT_REQUEST_RECEIVED,
 } from '../src/modules/platform/support/constants/support.constants';
@@ -106,6 +126,12 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       await deleteScheduledRuns({ owner, eventType: SUPPORT_REQUEST_PURGE, since });
       await deleteScheduledRuns({ owner, eventType: NOTIFICATION_RETENTION_PURGE, since });
       await deleteScheduledRuns({ owner, eventType: LAPSED_ACCOUNT_SWEEP, since });
+      await deleteScheduledRuns({ owner, eventType: HELP_SEARCH_PURGE, since });
+      await deleteScheduledRuns({ owner, eventType: RELATIONSHIP_EXPIRY, since });
+      await deleteScheduledRuns({ owner, eventType: MONITOR_REQUEST_DEADLINE_SWEEP, since });
+      await deleteScheduledRuns({ owner, eventType: PARTITION_UPKEEP, since });
+      await deleteScheduledRuns({ owner, eventType: OUTBOX_PRUNE, since });
+      await deleteScheduledRuns({ owner, eventType: MONITOR_SHARED_COPY_CHECK, since });
       await owner.destroy();
     }
   });
@@ -145,6 +171,8 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       PUSH_HINT_EVENT,
       // Task 37.3's factor notice — routed since then, and missing from this list until task 51.2 found it.
       FACTOR_SET_REPLACED,
+      // Task 266: a factor set's schedule changed, and S-32's energy worksheet written again from the latest window.
+      FACTOR_SET_CHANGED,
       // Task 51.2: the day's sweep, and one period's check.
       REPORT_NOTICE_SWEEP,
       REPORT_NOTICE_CHECK,
@@ -153,6 +181,8 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       // Task 77: a support request's mail, and the night's purge of requests past 24 months.
       SUPPORT_REQUEST_RECEIVED,
       SUPPORT_REQUEST_PURGE,
+      // Task 236: the sender's copy of their request.
+      SUPPORT_REQUEST_COPY,
       // Tasks 67.23, 67.24: a taxonomy migration run started or retried, and reverted.
       TAXONOMY_MIGRATION_RUN_REQUESTED,
       TAXONOMY_MIGRATION_RUN_REVERTED,
@@ -162,12 +192,45 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       NOTIFICATION_RETENTION_PURGE,
       // Task 200: the night's sweep of accounts past OQ-52's seven days.
       LAPSED_ACCOUNT_SWEEP,
+      // Task 232: the night's purge of help-centre searches past twelve months.
+      HELP_SEARCH_PURGE,
+      // Task 116: the night's expiry of advisor relationships past their last day.
+      RELATIONSHIP_EXPIRY,
+      // Task 121.1: a change of an advisor relationship, told to each side.
+      RELATIONSHIP_CHANGED,
+      // Task 245.1: a monitor's invitation to register.
+      MONITOR_CLIENT_INVITED,
+      // Task 249.1: a relationship's shared copy made stale by a change the database saw.
+      MONITOR_SHARED_COPY_STALE,
+      // Task 251.1: a change of a monitoring relationship or a report request, told to the side FR-228 names.
+      MONITORING_CHANGED,
+      // Task 251.1: the morning's sweep of monitors' due dates.
+      MONITOR_REQUEST_DEADLINE_SWEEP,
+      // Task 262: the night's upkeep of the partitioned append-only stores.
+      PARTITION_UPKEEP,
+      // Task 279: the night's prune of dispatched outbox rows and their finished jobs.
+      OUTBOX_PRUNE,
+      // Tasks 237 and 197, routed since each and missing from this list until task 279 compared the two.
+      SUPPORT_ATTACHMENTS_RECEIVED,
+      REQUESTER_ERASED,
     ])('routes %s to its handler', async (name) => {
       const job = { id: 'boot-probe', name, data: {}, attemptsMade: 0, opts: {} } as unknown as Job<
         Record<string, unknown>
       >;
 
       await expect(app.get(OutboxConsumer, { strict: false }).process(job)).rejects.toThrow(/payload/);
+    });
+
+    /**
+     * The one handler the probe above cannot use (task 279): the shared copy's nightly check reads nothing from its
+     * payload, so a routed one has nothing to refuse and runs. It compares and reports and writes no row, so running it
+     * is the proof; unrouted, it would be refused as *"No handler is registered"*.
+     */
+    it(`routes ${MONITOR_SHARED_COPY_CHECK} to its handler, which needs no payload and so runs`, async () => {
+      const job = { id: 'boot-probe', name: MONITOR_SHARED_COPY_CHECK, data: {}, attemptsMade: 0, opts: {} } as unknown as Job<
+        Record<string, unknown>
+      >;
+      await expect(app.get(OutboxConsumer, { strict: false }).process(job)).resolves.toBeUndefined();
     });
 
     /**
@@ -198,14 +261,20 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
      * **Every daily job is scheduled** (task 51.2): the routing probe above proves a job reaches its handler once its
      * row exists, and this proves the row is written — a `@RunsDaily` line deleted resolves everything and starts nothing.
      */
-    it('schedules the notices’ sweep at 07:00, the purges of cookie answers at 03:00, support requests at 03:30 and expired notices at 04:00, and the lapsed accounts’ sweep at 04:30, daily in Chișinău', () => {
+    it('schedules the notices’ sweep at 07:00, the purges of cookie answers at 03:00, support requests at 03:30 and expired notices at 04:00, the lapsed accounts’ sweep at 04:30, the help-centre searches’ purge at 05:00, the advisor relationships’ expiry at 00:05, the shared copy’s check at 02:30, the monitors’ due dates’ sweep at 07:00 and the partitions’ upkeep at 05:30, daily in Chișinău', () => {
       // Sorted by name, since discovery order is the module graph's and says nothing about the schedule.
       const scheduled = [...app.get(ScheduleTicker, { strict: false }).scheduled()].sort((a, b) =>
         a.jobName.localeCompare(b.jobName),
       );
       expect(scheduled).toEqual([
+        { jobName: RELATIONSHIP_EXPIRY, slot: { at: '00:05', timezone: 'Europe/Chisinau' } },
+        { jobName: OUTBOX_PRUNE, slot: { at: '06:00', timezone: 'Europe/Chisinau' } },
+        { jobName: PARTITION_UPKEEP, slot: { at: '05:30', timezone: 'Europe/Chisinau' } },
+        { jobName: HELP_SEARCH_PURGE, slot: { at: '05:00', timezone: 'Europe/Chisinau' } },
         { jobName: LAPSED_ACCOUNT_SWEEP, slot: { at: '04:30', timezone: 'Europe/Chisinau' } },
         { jobName: COOKIE_CHOICE_PURGE, slot: { at: '03:00', timezone: 'Europe/Chisinau' } },
+        { jobName: MONITOR_REQUEST_DEADLINE_SWEEP, slot: { at: '07:00', timezone: 'Europe/Chisinau' } },
+        { jobName: MONITOR_SHARED_COPY_CHECK, slot: { at: '02:30', timezone: 'Europe/Chisinau' } },
         { jobName: NOTIFICATION_RETENTION_PURGE, slot: { at: '04:00', timezone: 'Europe/Chisinau' } },
         { jobName: SUPPORT_REQUEST_PURGE, slot: { at: '03:30', timezone: 'Europe/Chisinau' } },
         { jobName: REPORT_NOTICE_SWEEP, slot: { at: '07:00', timezone: 'Europe/Chisinau' } },
@@ -229,6 +298,21 @@ describe(`${workerMode ? 'worker' : 'http'} entrypoint boots (AD-1)`, () => {
       const response = await fetch(`http://127.0.0.1:${configuration().metrics.port}/metrics`);
       expect(response.status).toBe(200);
       expect(await response.text()).toContain(`${RAISE_TO_DISPATCH.name}_count{channel="in_app"} 1`);
+    });
+
+    /**
+     * **The worker serves the shared copy's two instruments too** (task 249; NFR-111, §12.5.6's task-249 row (6)): the
+     * monitor module's `SHARED_COPY_METRICS` writing to the same meter the exporter serves. One copy and one night
+     * reported, and both read back; wired to a no-op or to a meter nobody serves, neither line prints.
+     */
+    it('serves the save-to-copy histogram and the disagreement gauge on its metrics port', async () => {
+      const metrics = app.get<SharedCopyMetrics>(SHARED_COPY_METRICS, { strict: false });
+      metrics.copied({ staleSinceMicros: Date.now() * 1000 });
+      metrics.checked({ disagreeing: 3 });
+
+      const text = await (await fetch(`http://127.0.0.1:${configuration().metrics.port}/metrics`)).text();
+      expect(text).toContain(`${SAVE_TO_COPY.name}_count 1`);
+      expect(text).toMatch(new RegExp(`^${COPY_DISAGREEMENTS.name} 3$`, 'mu'));
     });
   } else {
     it('provides AuthGuard, which is what the pipeline binds by useExisting', () => {

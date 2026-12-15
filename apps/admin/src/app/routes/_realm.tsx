@@ -11,6 +11,12 @@ import { adminSessionQuery } from '~/realm/queries/session';
  * intended destination carried in `?redirect=`, the console's UX-38. The probe is server state
  * in the router's query client, so the chrome and any later screen read the same answer.
  *
+ * **What comes after the probe starts beside it** (task 277.1; §12.5.6's task-277 row (2)): the code of every screen the
+ * address enters and the reads its route declares, so a cold address waits on one round trip rather than three. Nothing
+ * is drawn until the guard answers, and a reader with no session has every one of those reads refused by the api. Two
+ * arrivals start nothing: a hover, which warms code alone (the row's (4)), and one this console already knows is signed
+ * out.
+ *
  * Two properties are stated once here rather than repeated on all eighteen screens, per
  * `design_spec.md` §5.2's own preamble: compact density, and a console designed for `wide` and
  * `extra` that **adapts below them** — UX-77 as amended 24 Sep 2026 (task 170), which replaced the
@@ -29,7 +35,10 @@ import { adminSessionQuery } from '~/realm/queries/session';
  * `AdminRealmGuard` (task 67.3) is what refuses a route to the wrong privilege level.
  */
 export const Route = createFileRoute('/_realm')({
-  beforeLoad: async ({ context, location }) => {
+  beforeLoad: async ({ context, location, matches, preload }) => {
+    const signedOut = context.queryClient.getQueryData(adminSessionQuery.queryKey) === null;
+    if (!preload && !signedOut) context.openScreen(matches);
+
     const account = await context.queryClient.ensureQueryData(adminSessionQuery);
     if (account === null) {
       throw redirect({ to: '/sign-in', search: { redirect: location.href } });

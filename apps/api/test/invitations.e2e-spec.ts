@@ -52,6 +52,13 @@ const INVITEE = 'colleague@invitations.test';
 /** Registered with `Accept-Language: ru` and never signed in — an account whose locale is not the inviter's. */
 const RUSSIAN_SPEAKER = 'coleg@invitations.test';
 
+/**
+ * **This suite's invitation events, and no other suite's** (task 268). The delete named the event type alone, which took
+ * `invitation-acceptance.e2e-spec.ts`'s rows too whenever the two ran side by side, and its emails read as never sent.
+ */
+const OWN_ADDRESSES = ['%@invitations.test', '%@invites.test'];
+const OWN_INVITATION_EVENTS = `DELETE FROM audit.outbox_event WHERE event_type = $1 AND payload->>'email' LIKE ANY($2)`;
+
 interface Actor extends SignedInAccount {
   membershipId: string;
 }
@@ -121,7 +128,7 @@ describe('invitations (UC-60, UC-61)', () => {
     await owner.query(`DELETE FROM identity.account WHERE email = ANY($1)`, [
       [...Object.values(EMAILS), INVITEE, RUSSIAN_SPEAKER],
     ]);
-    await owner.query(`DELETE FROM audit.outbox_event WHERE event_type = $1`, [INVITATION_ISSUED]);
+    await owner.query(OWN_INVITATION_EVENTS, [INVITATION_ISSUED, OWN_ADDRESSES]);
   };
 
   /**
@@ -149,7 +156,7 @@ describe('invitations (UC-60, UC-61)', () => {
         ),
       );
     }
-    await owner.query(`DELETE FROM audit.outbox_event WHERE event_type = $1`, [INVITATION_ISSUED]);
+    await owner.query(OWN_INVITATION_EVENTS, [INVITATION_ISSUED, OWN_ADDRESSES]);
     await owner.query(`DELETE FROM identity.account WHERE email = $1`, [RUSSIAN_SPEAKER]);
     // **Task 141's window, drained with the rows it counts.** This suite invites and resends
     // one fixed address far more often than the control admits — eight cases failed with `429` the
@@ -548,7 +555,7 @@ describe('invitations — the mail-amplifier throttle (task 141)', () => {
     // whenever jest's size sequencer put this file first. **The colour depended on jest's cache**,
     // which is the root `CLAUDE.md` rule about state a previous command leaves behind, one layer up.
     // The suite above has carried this line since task 26.1; this one was written without it.
-    await owner.query(`DELETE FROM audit.outbox_event WHERE event_type = $1`, [INVITATION_ISSUED]);
+    await owner.query(OWN_INVITATION_EVENTS, [INVITATION_ISSUED, OWN_ADDRESSES]);
     await drainWindow();
   };
 

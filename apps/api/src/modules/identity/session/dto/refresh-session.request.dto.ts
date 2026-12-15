@@ -5,8 +5,9 @@ import { IsString } from 'class-validator';
 export class RefreshSessionRequestDto {
   @ApiProperty({
     description:
-      'The refresh token exactly as issued. Single-use: a successful refresh replaces it, and ' +
-      'the replaced value is rejected from then on.',
+      'The refresh token exactly as issued. Single-use: a successful refresh replaces it. ' +
+      'Presented again within 30 seconds, it is answered with an access token alone; after ' +
+      'that it is refused and ends the session.',
   })
   @IsString()
   refreshToken!: string;

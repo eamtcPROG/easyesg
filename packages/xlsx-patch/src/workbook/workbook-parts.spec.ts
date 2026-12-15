@@ -28,9 +28,9 @@ describe('locating a workbook’s parts', () => {
   });
 
   it('resolves a target against its source’s directory, or from the root', () => {
-    expect(resolveTarget('xl', 'worksheets/sheet1.xml')).toBe('xl/worksheets/sheet1.xml');
-    expect(resolveTarget('xl', '../customXml/item1.xml')).toBe('customXml/item1.xml');
-    expect(resolveTarget('xl', '/xl/calcChain.xml')).toBe('xl/calcChain.xml');
+    expect(resolveTarget({ base: 'xl', target: 'worksheets/sheet1.xml' })).toBe('xl/worksheets/sheet1.xml');
+    expect(resolveTarget({ base: 'xl', target: '../customXml/item1.xml' })).toBe('customXml/item1.xml');
+    expect(resolveTarget({ base: 'xl', target: '/xl/calcChain.xml' })).toBe('xl/calcChain.xml');
     expect(relationshipsPartOf('xl/workbook.xml')).toBe('xl/_rels/workbook.xml.rels');
   });
 });

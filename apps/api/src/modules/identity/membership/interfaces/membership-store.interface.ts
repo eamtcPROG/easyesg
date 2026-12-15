@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import type { Membership, MembershipRole, OrganizationMember } from '../models/membership.model';
 
 /**
@@ -18,8 +19,11 @@ import type { Membership, MembershipRole, OrganizationMember } from '../models/m
  * it would look like defence in depth while quietly becoming the thing actually doing the scoping.
  */
 export interface MembershipStore {
-  /** UC-59 (FR-56). Active members only — a removed row is history, not access. */
-  listActiveMembers(): Promise<OrganizationMember[]>;
+  /**
+   * UC-59 (FR-56). Active members only — a removed row is history, not access. One window of them, in joining order,
+   * with how many there are (paged since task 54.2; §12.5.6's task-54.2 row (1)).
+   */
+  listActiveMembers(window: ListWindow): Promise<ListPage<OrganizationMember>>;
 
   /** By the membership's own id. Null when it is another tenant's, which RLS makes the same thing. */
   findMembership(membershipId: string): Promise<Membership | null>;

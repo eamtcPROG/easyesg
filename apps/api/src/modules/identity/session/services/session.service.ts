@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { requestContext } from '@api/infrastructure/persistence/request-context';
-import type { CompletedFactorChallenge, IssuedSession, SignInOutcome } from '../models/session.model';
+import type { CompletedFactorChallenge, RefreshAnswer, SignInOutcome } from '../models/session.model';
 import { RefreshSession, type RefreshSessionCommand } from '../use-cases/refresh-session.use-case';
 import { SignIn, type SignInCommand } from '../use-cases/sign-in.use-case';
 import {
@@ -58,7 +58,7 @@ export class SessionService {
     });
   }
 
-  refresh(input: SessionServiceInput<RefreshSessionCommand>): Promise<IssuedSession> {
+  refresh(input: SessionServiceInput<RefreshSessionCommand>): Promise<RefreshAnswer> {
     return this.refreshSessionUseCase.execute(input);
   }
 

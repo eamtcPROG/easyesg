@@ -27,6 +27,7 @@ import type {
   PeriodReport,
   ReportingPeriod,
 } from '../models/reporting-period.model';
+import type { ListedPeriod } from '../services/period.service';
 
 /**
  * OpenAPI can type an instant only as `integer`, so the unit has to be stated in prose on every one
@@ -365,5 +366,29 @@ export class PeriodReopeningResponseDto {
     this.reopenedAt = reopening.reopenedAt.getTime();
     this.reopenedBy = reopening.reopenedBy;
     this.reason = reopening.reason;
+  }
+}
+
+/**
+ * A period as the list names it (task 275.4): the period, and the module its report opens at.
+ *
+ * **On the row rather than inside `report`**, which every route here answers: a period just opened or locked is answered
+ * to a caller that links to nothing, and reading a report's answers to say where it was left would be theirs to pay.
+ */
+export class ListedReportingPeriodDto extends ReportingPeriodResponseDto {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'B3',
+    description:
+      'The module this period’s report opens at: the one answered last, or the first with anything left to answer, ' +
+      'among those its scope asks. Null where no report is opened against the period, or where the taxonomy version ' +
+      'the report is pinned to is no longer registered.',
+  })
+  readonly resumeModule: string | null;
+
+  constructor({ period, resumeModule }: ListedPeriod) {
+    super(period);
+    this.resumeModule = resumeModule;
   }
 }

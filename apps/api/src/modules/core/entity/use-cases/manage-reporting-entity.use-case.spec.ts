@@ -22,6 +22,7 @@ import {
   anOrganization,
 } from '@api/modules/core/organization/testing/organization.fakes';
 import { FakeEntitySnapshotRefresh } from '@api/modules/core/period/testing/period.fakes';
+import { OrganizationHoldsNoReportsError } from '@api/modules/core/organization/errors/organization.errors';
 
 /** UC-52, UC-53, UC-55 (FR-17, FR-18, FR-20). No database, no container. */
 describe('ManageReportingEntity', () => {
@@ -56,6 +57,22 @@ describe('ManageReportingEntity', () => {
     consolidationBasis: null,
     consolidationMembers: [],
   };
+
+  describe('the organization’s type (task 116.1, FR-190)', () => {
+    it('refuses an entity to an advisor organization, storing nothing', async () => {
+      const store = new FakeReportingEntityStore([]);
+      const useCase = new ManageReportingEntity(
+        store,
+        new FakeOrganizationStore(anOrganization({ type: 'advisor' })),
+        new FakeOrganizationVocabulary(),
+        new FakeEntitySnapshotRefresh(),
+        () => at,
+      );
+
+      await expect(useCase.create({ entity: NEW })).rejects.toBeInstanceOf(OrganizationHoldsNoReportsError);
+      expect(await store.listEntities()).toEqual([]);
+    });
+  });
 
   describe('the record following into the periods (FR-27 as amended 30 Sep 2026, task 180.2)', () => {
     it('asks, once a save is written, for the entity it wrote at the moment it wrote it', async () => {

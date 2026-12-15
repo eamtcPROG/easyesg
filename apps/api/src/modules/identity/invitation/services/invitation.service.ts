@@ -1,3 +1,4 @@
+import type { ListPage, ListWindow } from '@api/contracts/types/list-query';
 import { Inject, Injectable } from '@nestjs/common';
 import { PUSH_EVENT, PUSH_HINTS, type PushHints } from '@api/contracts/push.port';
 
@@ -72,8 +73,8 @@ export class InvitationService {
     return this.hints.hint({ event: PUSH_EVENT.ACCESS_CHANGED, organizationId });
   }
 
-  list(): Promise<PendingInvitation[]> {
-    return this.listInvitations.execute();
+  list(window: ListWindow): Promise<ListPage<PendingInvitation>> {
+    return this.listInvitations.execute(window);
   }
 
   /**

@@ -35,6 +35,8 @@ export interface ResolvedElement {
   readonly standing: LabelStanding | null;
   readonly help: DisclosureLabel | null;
   readonly options: readonly DisclosureOption[] | null;
+  /** What a row's answer names that `options` does not offer (task 260; `OptionResolver.heldFor`). */
+  readonly heldOf: (answer: string | null) => readonly DisclosureOption[] | null;
   readonly applicable: boolean;
   readonly applicabilityCause: DisclosureApplicabilityCause | null;
   /** Whether a rule over another field on this step reads this element (task 80.1). */
@@ -88,6 +90,8 @@ export function toField(element: TaxonomyElement, row: ResolvedRow, resolved: Re
     help: resolved.help?.text ?? null,
     helpStanding: resolved.help?.standing ?? null,
     options: resolved.options,
+    // The row's own answer, or the default it shows where nothing is stored — the pre-filled country is the case.
+    held: resolved.heldOf(value?.valueText ?? row.defaultValue?.valueText ?? null),
     defaultValue: row.defaultValue,
     valueNumeric: value?.valueNumeric ?? null,
     valueText: value?.valueText ?? null,

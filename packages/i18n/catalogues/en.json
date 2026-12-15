@@ -136,11 +136,11 @@
     "report-not-editable": {
       "title": "Report locked"
     },
+    "entitlement-not-granted": {
+      "title": "Not included in your plan"
+    },
     "entitlement-quota-exceeded": {
       "title": "Limit reached"
-    },
-    "seat-allowance-unavailable": {
-      "title": "Seats cannot be checked right now"
     },
     "validation-rules-unavailable": {
       "title": "Validation rules cannot be read right now"
@@ -186,6 +186,15 @@
     },
     "ticket-reference-unknown": {
       "title": "Unknown reference"
+    },
+    "organization-holds-no-reports": {
+      "title": "Organization holds no reports"
+    },
+    "advisor-requests-unavailable": {
+      "title": "Advisor requests unavailable"
+    },
+    "monitor-requests-unavailable": {
+      "title": "Requests to companies unavailable"
     }
   },
   "validation": {
@@ -299,8 +308,7 @@
     },
     "seats": {
       "allowance_reached": "{limit, plural, =1 {The organisation’s only seat is taken} other {All # of the organisation’s seats are taken}}, so the invitation was not sent. A pending invitation holds a seat until it is accepted or withdrawn, even once its link has expired — withdraw an invitation or remove someone’s access, then send the invitation again.",
-      "acceptance_refused": "The organisation has no free seats left, so you have not been added, and your invitation is still valid. Ask an administrator of the organisation to free a seat, then open the link from the email again.",
-      "unavailable": "We could not check how many of the organisation’s seats are in use just now, so nothing was sent or changed. Try again in a few minutes."
+      "acceptance_refused": "The organisation has no free seats left, so you have not been added, and your invitation is still valid. Ask an administrator of the organisation to free a seat, then open the link from the email again."
     },
     "totp": {
       "reauthentication_failed": "The current password is not right, so the change was not made. Enter the password you sign in with now and try again.",
@@ -340,7 +348,9 @@
   "core": {
     "organization": {
       "country_not_supported": "The platform does not operate in the country you chose yet, so the organization was not created. Choose one of the countries offered, or write to us if you need another one.",
-      "not_found": "The active organization could not be found, so its details were not shown. Refresh the page, and if it happens again choose another organization from the switcher."
+      "not_found": "The active organization could not be found, so its details were not shown. Refresh the page, and if it happens again choose another organization from the switcher.",
+      "type_not_registered": "The organization type chosen is not one the platform offers, so the organization was not created. Choose one of the types the form offers, then try again.",
+      "holds_no_reports": "This organization is an advisory firm, which reports inside its clients’ organizations, so it cannot hold reporting entities or periods of its own. Enter the client’s organization from the switcher and work there."
     },
     "entity": {
       "not_found": "That entity does not exist in this organization, so it could not be shown. Refresh the list to see the entities that do.",
@@ -410,7 +420,36 @@
       "no_sources": "There are no invoice lines to calculate from, so nothing was calculated. Add at least one line from your invoices first.",
       "run_not_found": "That calculation does not exist in this report, so it could not be shown. Refresh the page to load the report’s latest calculation.",
       "override_invalid": "A replacement figure needs the tonnes of CO₂e written as a number and the reason you are replacing the calculated one, so it could not be saved. Enter both, or keep the calculated figure.",
-      "unknown_figure": "That figure is not one the carbon calculator produces, so it cannot be explained or replaced here. Refresh the page and choose Scope 1 or Scope 2."
+      "unknown_figure": "That figure is not one the carbon calculator produces, so it cannot be explained or replaced here. Refresh the page and choose Scope 1 or Scope 2.",
+      "words": {
+        "sources": {
+          "natural_gas": "Natural gas",
+          "diesel": "Diesel for heating or generators",
+          "heating_oil": "Heating oil",
+          "residual_fuel_oil": "Heavy fuel oil",
+          "lpg": "Liquefied gas (LPG), bottled or tank",
+          "coal": "Coal",
+          "wood": "Firewood",
+          "diesel_road": "Diesel for vehicles",
+          "petrol_road": "Petrol for vehicles",
+          "lpg_road": "Liquefied gas (LPG) for vehicles",
+          "electricity_grid": "Electricity from the grid"
+        },
+        "units": {
+          "m3": "m³",
+          "l": "litres",
+          "t": "tonnes",
+          "kg": "kg",
+          "kWh": "kWh",
+          "MWh": "MWh",
+          "tCO2e": "t CO₂e"
+        },
+        "scopes": {
+          "scope_1": "Scope 1 · fuel you burn",
+          "scope_2_location_based": "Scope 2 · electricity you buy"
+        },
+        "other_source": "Other energy source"
+      }
     },
     "validation": {
       "rules_unavailable": "The rules the report is checked against cannot be read right now, so it was not checked and nothing was changed. This is resolved on our side; try again shortly, and contact support if it persists.",
@@ -637,6 +676,121 @@
         }
       },
       "activity": "{code} · {label}"
+    },
+    "advisor": {
+      "relationship_not_found": "Your organization is not part of that advisor relationship, so nothing was changed. Open the list of advisor firms again and choose from it.",
+      "state_conflict": "That advisor relationship has already moved on — it was answered, ended or has expired — so nothing was changed. Reload the page to see where it stands now.",
+      "expiry_before_today": "The last day you chose has already passed, so access was not granted. Choose today or a later day, or leave the end date empty.",
+      "grant_invalid": "One of the reporting entities you chose does not belong to your organization, or the end date is not a real day, so access was not granted. Choose again from your own entities and check the date.",
+      "relationship_open": "Your firm already has a waiting or granted request with that organization, so no new one was sent. Wait for its answer, or see it in your client list.",
+      "request_throttled": "Your firm asked that organization very recently, so this request was not sent. Try again after a day has passed.",
+      "requests_unavailable": "Requests to new clients cannot be checked right now, so nothing was sent. Try again later; if it keeps happening, contact support.",
+      "codes_unavailable": "Access codes cannot be generated right now, so no code was created. Try again later; if it keeps happening, contact support.",
+      "code_for_firm": "An advisory firm cannot generate access codes, because it holds no reports to give access to. Codes are generated by reporting organizations, on their Users & access page.",
+      "staff_scope_administrator": "This person administers your firm and can already work for every client, so no client list was set. Choose a colleague without the administrator role.",
+      "staff_scope_invalid": "One of the clients you chose has no waiting or granted request with your firm, so the list was not saved. Choose only from your current clients.",
+      "access_refused": {
+        "pending": "The organisation has not yet answered your firm's request, so you cannot work in its account. Wait until it grants access; you can enter then.",
+        "declined": "The organisation declined your firm's request, so you cannot work in its account. If you still need access, contact it and send a new request.",
+        "revoked": "The organisation withdrew your firm's access, so you can no longer work in its account and have been taken out of it. Choose another organisation; for new access, contact the organisation.",
+        "expired": "The access this organisation gave your firm has run out, so you can no longer work in its account. Choose another organisation; for new access, contact the organisation.",
+        "ended": "Your firm ended its engagement with this organisation, so you can no longer work in its account. Choose another organisation; to work together again, send a new request.",
+        "outside_staff_scope": "Your firm's administrator has not given you access to this organisation, so you cannot work in its account. Ask them to add it to your list of clients."
+      },
+      "board": {
+        "sheet": "Client board",
+        "column": {
+          "client": "Client",
+          "entity": "Reporting entity",
+          "period": "Reporting period",
+          "due_date": "Due date",
+          "days_remaining": "Days remaining",
+          "completion": "Completion (%)",
+          "validation": "Validation state"
+        },
+        "validation": {
+          "not_started": "Not started",
+          "in_progress": "In progress",
+          "complete": "Ready"
+        }
+      }
+    },
+    "monitor": {
+      "relationship_not_found": "Your organization has no relationship with that company, so nothing was changed. Open the client list again and choose from it.",
+      "state_conflict": "The relationship with that company has already closed — it was declined, ended or has expired — so nothing was changed. Reload the page to see where it stands now.",
+      "relationship_open": "You already have a waiting or granted request for that company, so no new one was sent. Wait for its answer, or see it in your client list.",
+      "request_throttled": "You asked that company very recently, so this request was not sent. Try again after a day has passed.",
+      "invitation_cap": "Your organization has sent today's maximum number of invitations, so no new one was sent. Try again tomorrow.",
+      "requests_unavailable": "Requests to companies cannot be checked right now, so nothing was sent. Try again later; if it keeps happening, contact support.",
+      "limit_administrator": "This person administers your organization and already sees every client, so no limit was set. Choose a colleague without the administrator role.",
+      "limit_invalid": "One of the clients you chose has no waiting or granted request with your organization, so the list was not saved. Choose only from your current clients.",
+      "expiry_before_today": "The last day you chose has already passed, so access was not granted. Choose today or a later day, or leave the end date empty.",
+      "grant_invalid": "The end date you chose is not a real day, so access was not granted. Choose the date again, or leave it empty.",
+      "report_request_not_found": "That report request is no longer open — it was withdrawn, or the access it was asked under has ended — so nothing was changed. Reload the page to see the requests that are open.",
+      "report_request_open": "One of the companies you chose already has an open request for that year, so no request was sent. Change that request instead, or leave the company out.",
+      "due_before_today": "The due date you chose has already passed, so the request was not saved. Choose today or a later day.",
+      "due_invalid": "The due date you chose is not a real day, so the request was not saved. Choose the date again.",
+      "named_report_not_found": "That report is not one of your organization's, or it has been deleted, so nothing was shared. Choose a report from the list again.",
+      "report_not_answering": "That report is of another year, or covers less than was asked, so it was not shared. Choose a report of the year asked, at the scope asked or wider.",
+      "access_refused": {
+        "pending": "The organisation has not yet given your organisation access, so you cannot read its report. You can enter once its administrator grants access.",
+        "declined": "The organisation declined your organisation's request, so you cannot read its report. If you still need it, contact the organisation and send a new request.",
+        "revoked": "The organisation withdrew your organisation's access, so you can no longer read its report and have been taken out of it. Choose another organisation; for new access, contact the organisation.",
+        "expired": "The access this organisation gave your organisation has run out, so you can no longer read its report. Choose another organisation; for new access, contact the organisation.",
+        "ended": "Your organisation stopped following this organisation, so you can no longer read its report. Choose another organisation; to follow it again, send a new request.",
+        "outside_assignment": "Your organisation's administrator has not assigned this organisation to you, so you cannot read its report. Ask them to add it to your clients.",
+        "no_report_named": "The organisation has not yet named a report for your organisation's requests, so there is nothing to read. You can enter once it names one."
+      },
+      "portfolio": {
+        "board": {
+          "sheet": "Portfolio progress",
+          "column": {
+            "client": "Client",
+            "year": "Year",
+            "scope": "Scope",
+            "due_date": "Due date",
+            "state": "State",
+            "completion": "Completion (%)",
+            "figures_from": "Completion from"
+          },
+          "state": {
+            "awaiting_answer": "Awaiting answer",
+            "not_started": "Not started",
+            "in_progress": "In progress",
+            "filed": "Filed",
+            "overdue": "Overdue"
+          },
+          "scope": {
+            "basic": "Basic Module",
+            "basic_and_comprehensive": "Basic and Comprehensive Modules"
+          }
+        },
+        "figures": {
+          "sheet": "Combined figures",
+          "column": {
+            "client": "Client",
+            "year": "Year",
+            "figures_from": "Figures from"
+          },
+          "unit_of": "{figure} — unit",
+          "total": {
+            "figure": "Figure",
+            "unit": "Unit",
+            "total": "Total",
+            "rows": "Clients covered",
+            "draft_rows": "Of which drafts",
+            "from_drafts": "Amount from drafts",
+            "not_added": "Not added up"
+          }
+        },
+        "from": {
+          "draft": "Draft",
+          "filed": "Filed report"
+        }
+      },
+      "reminder_not_overdue": "One of the requests you chose is not overdue — its due date has not passed, or the report has been filed — so no reminder was sent. Reload the page and choose overdue requests only.",
+      "reminder_throttled": "One of the companies you chose was reminded about this request in the last 24 hours, so no reminder was sent. Try again tomorrow, or leave it out of your selection.",
+      "reminder_invalid": "A reminder's note can be at most 500 characters, so no reminder was sent. Shorten the note and send it again."
     }
   },
   "notification": {
@@ -754,13 +908,58 @@
           "facts": {
             "reference": "Reference {reference}",
             "topic": "About: {topic, select, reporting {a figure or a module} findings {a finding that will not clear} exports {exports} access {users and access} billing {invoices and plan} other {something else}}",
+            "module": "{module, select, none {} other {Module: {module}}}",
+            "report": "{reportNamed, select, yes {Report: {reportEntity} · {reportYear}} other {}}",
+            "access": "{supportAccess, select, granted {Support access: {senderName} let you read this report, read-only, for 24 hours from sending — open it from Support access in the administration console} other {}}",
+            "versions": "{reportNamed, select, yes {Taxonomy {taxonomyVersion}{factorSet, select, none {} other { · factor set {factorSet}}}} other {}}",
+            "role": "{role, select, administrator {Role: Organisation administrator} editor {Role: Edit} viewer {Role: View only} other {}}",
+            "interface": "{interfaceLocale, select, ro {Interface in Romanian} en {Interface in English} ru {Interface in Russian} other {}}",
+            "browser": "{browser, select, none {} other {Browser: {browser}}}",
             "language": "Reply in {replyLocale, select, ro {Romanian} en {English} ru {Russian} other {{replyLocale}}}"
           },
           "note": {
             "lead": "To answer",
             "body": "Reply to this message: the answer reaches {senderEmail}. Keep the reference {reference} in the subject."
           },
-          "reason": "You receive this message because this address receives the requests sent to easyesg support from the help centre."
+          "reason": "You receive this message because this address receives the requests sent to easyesg support from the help centre.",
+          "files": {
+            "title": "Attached files — each link opens for 7 days",
+            "clean": "{name} · {amount, number} {unit, select, kb {KB} other {MB}}",
+            "infected": "{name} · refused: the check found malicious software, and the file was deleted",
+            "unchecked": "{name} · could not be checked, so it was deleted without being sent"
+          }
+        }
+      },
+      "support_request_copy": {
+        "name": "Copies of your support requests",
+        "email": {
+          "subject": "Your support request {reference}",
+          "preheader": "We have your question. Reply to this message to add to it.",
+          "heading": "We have your question",
+          "intro": "This is a copy of what you sent to easyesg support. A person will reply to {senderEmail}, {replyLocale, select, ro {in Romanian} en {in English} ru {in Russian} other {}}.\n\n{question}",
+          "action": "Open the help centre",
+          "facts": {
+            "reference": "Reference {reference}",
+            "topic": "About: {topic, select, reporting {a figure or a module} findings {a finding that will not clear} exports {exports} access {users and access} billing {invoices and plan} other {something else}}",
+            "module": "{module, select, none {} other {Module: {module}}}",
+            "report": "{reportNamed, select, yes {Report: {reportEntity} · {reportYear}} other {}}",
+            "access": "{supportAccess, select, granted {You let support read this report, read-only, for 24 hours from sending. You can end it sooner from Users & access} other {}}",
+            "versions": "{reportNamed, select, yes {Taxonomy {taxonomyVersion}{factorSet, select, none {} other { · factor set {factorSet}}}} other {}}",
+            "role": "{role, select, administrator {Role: Organisation administrator} editor {Role: Edit} viewer {Role: View only} other {}}",
+            "interface": "{interfaceLocale, select, ro {Interface in Romanian} en {Interface in English} ru {Interface in Russian} other {}}",
+            "browser": "{browser, select, none {} other {Browser: {browser}}}"
+          },
+          "note": {
+            "lead": "To add to it",
+            "body": "Reply to this message: your reply reaches support under the reference {reference}. Keep the reference in the subject."
+          },
+          "reason": "You receive this message because a request was sent to easyesg support from the help centre with this address.",
+          "files": {
+            "title": "Your files",
+            "clean": "{name} · {amount, number} {unit, select, kb {KB} other {MB}} · checked and sent to support",
+            "infected": "{name} · not sent: the check found malicious software in it",
+            "unchecked": "{name} · not sent, because it could not be checked. Attach it to a new request if support needs it."
+          }
         }
       }
     },
@@ -835,22 +1034,22 @@
       "report_deadline": {
         "name": "Filing deadlines",
         "email": {
-          "subject": "{daysRemaining, plural, one {# day} other {# days}} left to file the {entityName} report for {fiscalYear}",
-          "preheader": "The {entityName} report for {fiscalYear} is due on {dueDate}.",
-          "heading": "{daysRemaining, plural, one {# day} other {# days}} left to file",
+          "subject": "{source, select, monitor {{daysRemaining, plural, one {# day} other {# days}} left until {monitorName}’s due date for your report for {fiscalYear}} other {{daysRemaining, plural, one {# day} other {# days}} left to file the {entityName} report for {fiscalYear}}}",
+          "preheader": "{source, select, monitor {{monitorName} asked for the report for {fiscalYear} by {dueDate}.} other {The {entityName} report for {fiscalYear} is due on {dueDate}.}}",
+          "heading": "{source, select, monitor {{daysRemaining, plural, one {# day} other {# days}} left until the due date} other {{daysRemaining, plural, one {# day} other {# days}} left to file}}",
           "card": {
             "title": "{entityName}",
-            "caption": "Sustainability report · {fiscalYear}",
+            "caption": "{source, select, monitor {Asked for by {monitorName} · {fiscalYear}} other {Sustainability report · {fiscalYear}}}",
             "status": "Due on {dueDate}"
           },
-          "intro": "The sustainability report of {entityName} for {fiscalYear} is due on {dueDate} — {daysRemaining, plural, one {# day} other {# days}} from today.",
-          "outro": "{started, select, no {The report has not been started yet.} other {{outstanding, plural, one {# field is} other {# fields are}} still to complete or correct.}}",
+          "intro": "{source, select, monitor {{monitorName} asked for the sustainability report for {fiscalYear} by {dueDate} — {daysRemaining, plural, one {# day} other {# days}} from today.} other {The sustainability report of {entityName} for {fiscalYear} is due on {dueDate} — {daysRemaining, plural, one {# day} other {# days}} from today.}}",
+          "outro": "{source, select, monitor {{started, select, no {No report has been named in answer yet: an administrator names it from users and access.} other {The report named in answer is not filed yet.}}} other {{started, select, no {The report has not been started yet.} other {{outstanding, plural, one {# field is} other {# fields are}} still to complete or correct.}}}}",
           "action": "Open the report",
-          "reason": "You are receiving this because you can edit your organization’s reports."
+          "reason": "{source, select, monitor {You are receiving this because {monitorName} asked your organization for this report and you can act on it.} other {You are receiving this because you can edit your organization’s reports.}}"
         },
         "in_app": {
-          "title": "{daysRemaining, plural, one {# day} other {# days}} left to file the {entityName} report for {fiscalYear}",
-          "body": "It is due on {dueDate}. {started, select, no {The report has not been started yet.} other {{outstanding, plural, one {# field is} other {# fields are}} still to complete or correct.}}",
+          "title": "{source, select, monitor {{daysRemaining, plural, one {# day} other {# days}} left until {monitorName}’s due date for your report for {fiscalYear}} other {{daysRemaining, plural, one {# day} other {# days}} left to file the {entityName} report for {fiscalYear}}}",
+          "body": "{source, select, monitor {{monitorName} asked for it by {dueDate}. {started, select, no {No report has been named in answer yet.} other {The report named in answer is not filed yet.}}} other {It is due on {dueDate}. {started, select, no {The report has not been started yet.} other {{outstanding, plural, one {# field is} other {# fields are}} still to complete or correct.}}}}",
           "action": "Open the report"
         }
       },
@@ -877,6 +1076,29 @@
         }
       }
     },
+    "advisor": {
+      "relationship": {
+        "name": "Advisory firm access",
+        "email": {
+          "subject": "{notice, select, requested {{firmName} asks for access to the reports of {clientName}} granted {{clientName} granted you access to its reports} changed {{clientName} changed your access to its reports} declined {{clientName} declined your request for access} revoked {{clientName} revoked your access to its reports} ended {{firmName} ended its access to the reports of {clientName}} expiring {{side, select, client {Access by {firmName} to your reports ends in {daysRemaining, plural, one {# day} other {# days}}} other {Your access to {clientName} ends in {daysRemaining, plural, one {# day} other {# days}}}}} other {{side, select, client {Access by {firmName} to your reports has ended} other {Your access to {clientName} has ended}}}}",
+          "preheader": "{notice, select, requested {Nothing is shared until you grant it, and you choose what the firm may reach.} granted {{hasLastDay, select, yes {Access lasts until {lastDay}, that day included.} other {Access has no end date.}}} changed {The entities your people may work on, or the last day of access, are different now.} declined {No access was created.} revoked {Your people can no longer open the organization’s reports.} ended {The firm can no longer open your reports.} expiring {The last day of access is {lastDay}.} other {The last day of access was {lastDay}.}}",
+          "heading": "{notice, select, requested {An advisory firm asks for access} granted {Access granted} changed {Access changed} declined {Request declined} revoked {Access revoked} ended {An advisory firm ended its access} expiring {Access ends in {daysRemaining, plural, one {# day} other {# days}}} other {Access has ended}}",
+          "card": {
+            "title": "{side, select, client {{firmName}} other {{clientName}}}",
+            "caption": "{side, select, client {Advisory firm} other {Client organization}}"
+          },
+          "intro": "{notice, select, requested {{firmName}, an advisory firm, has asked to work on the sustainability reports of {clientName} on easyesg. Nothing is shared until an administrator grants the request: you choose which of your reporting entities the firm may reach and, if you wish, its last day of access.} granted {{clientName} has granted {firmName} access to its sustainability reports{hasLastDay, select, yes { until {lastDay}, that day included} other {, with no end date}}. The people you allow can now enter the organization from your client list.} changed {{clientName} has changed the access it granted {firmName}: the reporting entities your people may work on, or the last day of access, are different now. {hasLastDay, select, yes {Access lasts until {lastDay}, that day included.} other {Access has no end date.}}} declined {{clientName} has declined the request from {firmName} for access to its sustainability reports. No access was created.} revoked {{clientName} has revoked the access it granted {firmName}. Your people can no longer open the organization’s reports; nothing they entered is lost.} ended {{firmName} has ended its access to the sustainability reports of {clientName}, and any request it had made is withdrawn. The firm’s people can no longer open your reports; nothing they entered is lost.} expiring {{side, select, client {The access {firmName} holds to the sustainability reports of {clientName} ends after {lastDay}.} other {Your access to the sustainability reports of {clientName} ends after {lastDay}.}}} other {{side, select, client {The access {firmName} held to the sustainability reports of {clientName} ended after {lastDay}. The firm’s people can no longer open your reports.} other {Your access to the sustainability reports of {clientName} ended after {lastDay}. Your people can no longer open the organization’s reports.}}}}",
+          "outro": "{notice, select, requested {If you do not recognise this firm, decline the request.} expiring {{side, select, client {To keep working with the firm, change the last day of its access; otherwise there is nothing to do.} other {If you are still working together, ask {clientName} to change the last day.}}} other {}}",
+          "action": "{notice, select, requested {Review the request} other {{side, select, client {Open users and access} other {Open your clients}}}}",
+          "reason": "{side, select, client {You are receiving this because you administer {clientName} on easyesg.} other {You are receiving this because you administer {firmName} on easyesg.}}"
+        },
+        "in_app": {
+          "title": "{notice, select, requested {{firmName} asks for access to the reports of {clientName}} granted {{clientName} granted you access to its reports} changed {{clientName} changed your access to its reports} declined {{clientName} declined your request for access} revoked {{clientName} revoked your access to its reports} ended {{firmName} ended its access to the reports of {clientName}} expiring {{side, select, client {Access by {firmName} to your reports ends in {daysRemaining, plural, one {# day} other {# days}}} other {Your access to {clientName} ends in {daysRemaining, plural, one {# day} other {# days}}}}} other {{side, select, client {Access by {firmName} to your reports has ended} other {Your access to {clientName} has ended}}}}",
+          "body": "{notice, select, requested {Nothing is shared until you grant it, and you choose what the firm may reach.} granted {{hasLastDay, select, yes {Access lasts until {lastDay}, that day included.} other {Access has no end date.}}} changed {The entities your people may work on, or the last day of access, are different now.} declined {No access was created.} revoked {Your people can no longer open the organization’s reports.} ended {The firm can no longer open your reports.} expiring {The last day of access is {lastDay}.} other {The last day of access was {lastDay}.}}",
+          "action": "{notice, select, requested {Review the request} other {{side, select, client {Open users and access} other {Open your clients}}}}"
+        }
+      }
+    },
     "unsubscribe": {
       "footer": "To stop receiving emails like this one, open this link:\n\n{link}"
     },
@@ -886,6 +1108,53 @@
       "unsubscribe": "Stop emails like this",
       "product": "easyesg, the sustainability reporting platform",
       "operator": "{name} · {address}"
+    },
+    "monitoring": {
+      "client_invitation": {
+        "name": "Invitations from monitoring organizations",
+        "email": {
+          "subject": "{monitorName} invites you to easyesg",
+          "preheader": "{monitorName} would like to follow {clientName}'s sustainability reporting. Register to answer.",
+          "heading": "{monitorName} would like to follow {clientName}'s reporting",
+          "card": {
+            "title": "{monitorName}",
+            "caption": "invites you to register on easyesg"
+          },
+          "intro": "{monitorName} has added {clientName} to the companies it follows on easyesg, the sustainability reporting platform. To answer, register and create the company's organization with exactly this name, using this address. The request will be waiting there, and it is for you to decide whether to accept it.",
+          "action": "Register",
+          "facts": {
+            "name": "Organization name: {clientName}",
+            "address": "Only for this email address",
+            "access": "Nothing is shared until you accept"
+          },
+          "note": {
+            "lead": "Do not know this organization?",
+            "body": "Ignore this message: no access is created unless you register and accept."
+          },
+          "reason": "You are receiving this because an administrator of {monitorName} entered this address for {clientName}."
+        }
+      },
+      "relationship": {
+        "name": "Monitoring organizations",
+        "email": {
+          "subject": "{notice, select, access {{monitorName} asks to follow the reporting of {clientName}} granted {{clientName} granted you access to its reports} declined {{clientName} declined your request for access} revoked {{clientName} revoked your access to its reports} ended {{side, select, client {{monitorName} ended its access to your reports} other {Your organization ended its access to {clientName}}}} expiring {{side, select, client {Access by {monitorName} to your reports ends in {daysRemaining, plural, one {# day} other {# days}}} other {Your access to {clientName} ends in {daysRemaining, plural, one {# day} other {# days}}}}} expired {{side, select, client {Access by {monitorName} to your reports has ended} other {Your access to {clientName} has ended}}} requested {{monitorName} asks for your sustainability report for {fiscalYear}} changed {{monitorName} changed its request for your report for {fiscalYear}} withdrawn {{monitorName} withdrew its request for your report for {fiscalYear}} named {{clientName} named its report for {fiscalYear}} filed {{clientName} filed its report for {fiscalYear}} other {{monitorName} reminds you of its request for your report for {fiscalYear}}}",
+          "preheader": "{notice, select, access {Nothing is shared until you grant it, and then only the reports you name.} granted {Nothing can be read until the company names a report in answer to a request.} declined {No access was created.} revoked {Your people can no longer open the company’s reports, and the figures it shared are removed.} ended {{side, select, client {The organization can no longer open your reports, and nothing is shared with it.} other {The company’s figures are no longer shared with your organization.}}} expiring {{side, select, client {Until then it can read the reports you named; nothing is needed from you.} other {Once it ends, your people can no longer open the company’s reports, and the figures it shared are removed.}}} expired {{side, select, client {The organization can no longer open your reports, and nothing is shared with it.} other {The last day of access has passed, and the figures the company shared are removed.}}} requested {It covers {scope, select, comprehensive {the Basic and Comprehensive modules} other {the Basic module}} and is due on {dueDate}.} changed {It now covers {scope, select, comprehensive {the Basic and Comprehensive modules} other {the Basic module}} and is due on {dueDate}.} withdrawn {Nothing is shared against this request any longer.} named {You can follow it on your progress board and open it read-only.} filed {Its figures now read as those of a filed report.} other {It was due on {dueDate}. {hasNote, select, yes {Their note: {note}} other {Open it to see what is still missing.}}}}",
+          "heading": "{notice, select, access {{monitorName} asks to follow the reporting of {clientName}} granted {{clientName} granted you access to its reports} declined {{clientName} declined your request for access} revoked {{clientName} revoked your access to its reports} ended {{side, select, client {{monitorName} ended its access to your reports} other {Your organization ended its access to {clientName}}}} expiring {{side, select, client {Access by {monitorName} to your reports ends in {daysRemaining, plural, one {# day} other {# days}}} other {Your access to {clientName} ends in {daysRemaining, plural, one {# day} other {# days}}}}} expired {{side, select, client {Access by {monitorName} to your reports has ended} other {Your access to {clientName} has ended}}} requested {{monitorName} asks for your sustainability report for {fiscalYear}} changed {{monitorName} changed its request for your report for {fiscalYear}} withdrawn {{monitorName} withdrew its request for your report for {fiscalYear}} named {{clientName} named its report for {fiscalYear}} filed {{clientName} filed its report for {fiscalYear}} other {{monitorName} reminds you of its request for your report for {fiscalYear}}}",
+          "card": {
+            "title": "{side, select, client {{monitorName}} other {{clientName}}}",
+            "caption": "{side, select, client {Monitoring organization} other {Client company}}"
+          },
+          "intro": "{notice, select, access {{monitorName} has asked to follow the sustainability reporting of {clientName} on easyesg. Nothing is shared until an administrator grants the request, and even then the organization can read only the reports you name in answer to its requests, never your other data.} granted {{clientName} has granted your organization read-only access to its reporting. Nothing can be read until the company names a report in answer to one of your requests.} declined {{clientName} has declined your organization’s request to follow its reporting. No access was created.} revoked {{clientName} has revoked the access it granted your organization. Your people can no longer open its reports, and the figures it shared are removed from your board.} ended {{side, select, client {{monitorName} has ended its access to the sustainability reporting of {clientName}, or withdrawn its request for it. It can no longer open your reports, and nothing is shared with it.} other {An administrator of your organization has ended its access to the reporting of {clientName}, or withdrawn its request for it. The company’s figures are no longer shared with you.}}} expiring {{side, select, client {The read-only access {monitorName} holds to the sustainability reporting of {clientName} ends in {daysRemaining, plural, one {# day} other {# days}}. Until then it can read the reports you named in answer to its requests.} other {Your organization’s read-only access to the reporting of {clientName} ends in {daysRemaining, plural, one {# day} other {# days}}. Once it ends, your people can no longer open its reports, and the figures it shared are removed from your board.}}} expired {{side, select, client {The read-only access {monitorName} held to the sustainability reporting of {clientName} ended after its last day. It can no longer open your reports, and nothing is shared with it.} other {The access {clientName} granted your organization ended after its last day. Your people can no longer open its reports, and the figures it shared are removed from your board.}}} requested {{monitorName} asks {clientName} for its sustainability report for {fiscalYear}, covering {scope, select, comprehensive {the Basic and Comprehensive modules} other {the Basic module}}, by {dueDate}. To answer, name the report that answers it; the organization can then read that report as it is filled in.} changed {{monitorName} has changed its request for the sustainability report of {clientName} for {fiscalYear}. It now covers {scope, select, comprehensive {the Basic and Comprehensive modules} other {the Basic module}} and is due on {dueDate}. A report named earlier that no longer answers it is no longer shared.} withdrawn {{monitorName} has withdrawn its request for the sustainability report of {clientName} for {fiscalYear}. Nothing is shared against this request any longer.} named {{clientName} has named its sustainability report for {fiscalYear} in answer to your request. You can follow its progress on your board and open it read-only.} filed {{clientName} has marked its sustainability report for {fiscalYear}, named in answer to your request, as filed. Its figures on your board now read as those of a filed report.} other {{monitorName} reminds {clientName} of its request for the sustainability report for {fiscalYear}, which was due on {dueDate}.}}",
+          "outro": "{notice, select, access {If you do not recognise this organization, decline the request.} reminder {{hasNote, select, yes {Their note: {note}} other {}}} other {}}",
+          "action": "{notice, select, access {Review the request} other {{side, select, client {Open users and access} other {{notice, select, named {Open the progress board} filed {Open the progress board} other {Open your clients}}}}}}",
+          "reason": "{side, select, client {You are receiving this because you administer {clientName} on easyesg{notice, select, reminder { or can edit the report it asks for} other {}}.} other {You are receiving this because you work with {clientName} at {monitorName} on easyesg.}}"
+        },
+        "in_app": {
+          "title": "{notice, select, access {{monitorName} asks to follow the reporting of {clientName}} granted {{clientName} granted you access to its reports} declined {{clientName} declined your request for access} revoked {{clientName} revoked your access to its reports} ended {{side, select, client {{monitorName} ended its access to your reports} other {Your organization ended its access to {clientName}}}} expiring {{side, select, client {Access by {monitorName} to your reports ends in {daysRemaining, plural, one {# day} other {# days}}} other {Your access to {clientName} ends in {daysRemaining, plural, one {# day} other {# days}}}}} expired {{side, select, client {Access by {monitorName} to your reports has ended} other {Your access to {clientName} has ended}}} requested {{monitorName} asks for your sustainability report for {fiscalYear}} changed {{monitorName} changed its request for your report for {fiscalYear}} withdrawn {{monitorName} withdrew its request for your report for {fiscalYear}} named {{clientName} named its report for {fiscalYear}} filed {{clientName} filed its report for {fiscalYear}} other {{monitorName} reminds you of its request for your report for {fiscalYear}}}",
+          "body": "{notice, select, access {Nothing is shared until you grant it, and then only the reports you name.} granted {Nothing can be read until the company names a report in answer to a request.} declined {No access was created.} revoked {Your people can no longer open the company’s reports, and the figures it shared are removed.} ended {{side, select, client {The organization can no longer open your reports, and nothing is shared with it.} other {The company’s figures are no longer shared with your organization.}}} expiring {{side, select, client {Until then it can read the reports you named; nothing is needed from you.} other {Once it ends, your people can no longer open the company’s reports, and the figures it shared are removed.}}} expired {{side, select, client {The organization can no longer open your reports, and nothing is shared with it.} other {The last day of access has passed, and the figures the company shared are removed.}}} requested {It covers {scope, select, comprehensive {the Basic and Comprehensive modules} other {the Basic module}} and is due on {dueDate}.} changed {It now covers {scope, select, comprehensive {the Basic and Comprehensive modules} other {the Basic module}} and is due on {dueDate}.} withdrawn {Nothing is shared against this request any longer.} named {You can follow it on your progress board and open it read-only.} filed {Its figures now read as those of a filed report.} other {It was due on {dueDate}. {hasNote, select, yes {Their note: {note}} other {Open it to see what is still missing.}}}}",
+          "action": "{notice, select, access {Review the request} other {{side, select, client {{notice, select, ended {Open users and access} expiring {Open users and access} expired {Open users and access} other {Open the request}}} other {{notice, select, named {Open the progress board} filed {Open the progress board} other {Open your clients}}}}}}"
+        }
+      }
     }
   },
   "platform": {
@@ -951,6 +1220,15 @@
         "address_missing": "The registered address is missing, so the legal documents could not say where the operator is registered. Enter the address as it appears in the state register.",
         "email_missing": "The data-protection contact is missing, so nobody would know where to send a question about their data. Enter an email address.",
         "email_malformed": "The data-protection contact is not shaped like an email address, so questions would go nowhere. Check the address and correct it."
+      },
+      "platform_status_changed": "Another administrator published the platform’s status after you opened it, so your change was not applied. Check the status now in force and publish again if it is still needed.",
+      "platform_status_unchanged": "What you sent is the status in force, so nothing new was published. Change the state, a message or the maintenance before publishing.",
+      "platform_status_invalid": {
+        "state_unknown": "The state is not one the platform reports, so nothing was published. Choose operating normally, degraded or outage.",
+        "message_source_missing": "A message was written without its Romanian text, so readers in Romanian would have none. Write the Romanian message, or clear the others.",
+        "message_too_long": "A message is longer than 500 characters, so it would not fit the card readers see. Shorten it to a sentence or two.",
+        "maintenance_order": "The maintenance ends before it starts, so the window could not be stated. Set an end after the start.",
+        "maintenance_over": "The maintenance has already ended, so readers would be told of something past. Set a window still to come, or remove it."
       }
     },
     "support_access": {
@@ -965,7 +1243,64 @@
     "support": {
       "channel_unavailable": "The request cannot be sent right now because the support address is unavailable, so it was not recorded. Try again a little later.",
       "throttled": "You have already sent several requests in the last 15 minutes, so this one was not sent. Wait a little and send it again.",
-      "sender_required": "The request has no name or email address for us to reply to, so it was not sent. Fill them in and send it again."
+      "sender_required": "The request has no name or email address for us to reply to, so it was not sent. Fill them in and send it again.",
+      "module_unknown": "The module you chose is not part of the standard, so the request was not sent. Choose a module from the list, or leave the field empty.",
+      "access_without_report": "Support access is to one report, and the request named none, so it was not sent. Choose the report, or turn access off.",
+      "access_not_administrator": "Only an administrator of the organization can let support read a report, so the request was not sent. Send it without access, or ask an administrator.",
+      "report_unknown": "The report you chose is not one of your organisation’s, so the request was not sent. Choose a report from the list, or say it is not about a particular report.",
+      "status_unavailable": "The platform’s status cannot be read right now, so the help centre does not report it. Check again a little later.",
+      "attachments_not_admitted": "Files can be attached only when you are signed in, so the request was not sent. Sign in, or send the request without files.",
+      "attachments_too_many": "The request has more than five files, so it was not sent. Remove some and send it again.",
+      "attachments_too_large": "The files are larger than 20 MB together, so the request was not sent. Remove a file or make one smaller, and send it again.",
+      "attachment_refused": "The file {fileName} is not an accepted PDF, image or spreadsheet, so the request was not sent. Remove it, or save it as a PDF, and send it again.",
+      "attachment_unavailable": "The file can no longer be opened: the link has expired or the file is no longer kept. Ask the sender to send it again.",
+      "request_not_found": "No request to support has that reference any more — it was sent more than 24 months ago, or never. Reload the list and choose another.",
+      "status_unchanged": "The request already has that status, so nothing was changed. Choose another status, or leave it as it is.",
+      "data_request": {
+        "ticket_unknown": "No support request carries this reference, so nothing was recorded. Check the reference — it starts with SR- — and try again.",
+        "fulfilment_invalid": "The day given does not exist or has not come yet, so nothing was recorded. Choose the day the request was carried out, today at the latest.",
+        "fulfilled_before_received": "The day it was carried out is before the day the request arrived, so nothing was recorded. Check the day and the reference, then try again.",
+        "categories_unfit": "The categories chosen do not fit this type of request, so nothing was recorded. Choose at least one category and, for an erasure, say what was kept, without naming a category twice.",
+        "already_recorded": "A record of this type already exists for this reference, so another was not added. If the existing one has a mistake, correct it from the list.",
+        "not_found": "The record to correct is no longer kept, so nothing changed. Reload the list and choose another.",
+        "already_replaced": "This record was already corrected, so nothing changed. Reload the list and correct the record that replaced it.",
+        "correction_unchanged": "The correction says the same as the existing record, so nothing changed. Change what is wrong or close the form."
+      },
+      "erasure": {
+        "last_administrator": "This person is the only administrator of an organisation with other members, so nothing was erased. Ask them to promote a colleague to administrator first, then repeat the erasure.",
+        "already_recorded": "An erasure is already on record for this reference, so nothing was erased now. Find it in the list of data requests."
+      },
+      "member_export": {
+        "no_account": "There is no account on the platform for the sender of this request, so no file was made and nothing was recorded. Ask the person to write from the address they registered with, then try again.",
+        "roles": {
+          "organization_administrator": "Organisation administrator",
+          "editor": "Edit",
+          "viewer": "View only"
+        },
+        "records": {
+          "organization": "Organisation profile",
+          "membership": "A member’s access",
+          "invitation": "Invitation",
+          "relationship": "Relationship with another organisation",
+          "entity": "Reporting entity",
+          "site": "Site",
+          "subsidiary": "Subsidiary",
+          "period": "Reporting period",
+          "report": "Report",
+          "report_answer": "Answer in a report",
+          "derivation_input": "Value used in a report calculation",
+          "calculator_line": "Carbon calculator line",
+          "colleague_clients": "Clients a colleague can open",
+          "access_code": "Access code for an advisor",
+          "report_request": "Report request",
+          "other": "Other record"
+        },
+        "actions": {
+          "added": "Added",
+          "changed": "Changed",
+          "removed": "Removed"
+        }
+      }
     },
     "notification": {
       "not_found": "This notification is not among yours, so nothing changed. Reload the page to see your current notifications.",
@@ -990,6 +1325,7 @@
     },
     "content": {
       "article_not_found": "This help article is not published, so it cannot be shown. Open the help centre to find the articles that are.",
+      "download_not_found": "This file is not published, so it cannot be downloaded. Open the help centre to find the files that are.",
       "key_invalid": "The item's key is not written in lower case with hyphens, so the draft was not saved. Use only lower-case letters, digits and single hyphens between words, at most 80 characters.",
       "payload_refused": "An item of the set could not be read whole in the help centre — the Romanian text or a required field is missing — so nothing was published. Complete the draft and send it to review again.",
       "draft_missing": "The item has no draft in the state this step needs, so nothing changed. Reload the console to see where its draft stands.",
@@ -997,7 +1333,43 @@
       "nothing_to_revert": "The item has no earlier version to go back to, so nothing changed. To change it, save a new draft.",
       "locale_registration_invalid": "The list of languages leaves out Romanian or names a language this release has no interface translation for, so it was not saved. Keep Romanian and choose only among the languages available.",
       "locale_registration_changed": "A colleague changed the languages offered after you opened them, so your change was not saved. Reload the console and make your choice again.",
-      "kind_unknown": "There is no such kind of content, so nothing changed. Reload the console and choose an item from the list."
+      "kind_unknown": "There is no such kind of content, so nothing changed. Reload the console and choose an item from the list.",
+      "search_words_blank": "The words hold nothing to search for once spaces and accents are set aside, so nothing was recorded. Type at least one word.",
+      "search_not_listed": "Nobody searched for these words in this language in the last 30 days, so they cannot be shown to readers. Choose a search from the lists on this page.",
+      "search_chips_full": "Readers of this language are already shown five searches, so this one was not added. Remove one before choosing another.",
+      "search_chip_taken": "A search with these words is already shown to readers of this language, so it was not added again. If its wording should change, remove the one shown and choose it again.",
+      "search_chip_not_found": "This search is no longer shown to readers — it was removed already. Reload the page to see what is shown now.",
+      "worksheet": {
+        "title": "Energy figures worksheet",
+        "figures_sheet": "Figures",
+        "factors_sheet": "Factors",
+        "guide": "Enter each month's quantity as your invoice gives it, on the row of that source and of the invoice's unit — one row per source. Make a copy for each site, or one for the whole company. The year's total, the energy in MWh and the emissions are calculated for you.",
+        "factor_set": "Emission factors: set {label}, the one the platform’s calculator applies.",
+        "source": "Source",
+        "unit": "Unit",
+        "months": {
+          "jan": "Jan",
+          "feb": "Feb",
+          "mar": "Mar",
+          "apr": "Apr",
+          "may": "May",
+          "jun": "Jun",
+          "jul": "Jul",
+          "aug": "Aug",
+          "sep": "Sep",
+          "oct": "Oct",
+          "nov": "Nov",
+          "dec": "Dec"
+        },
+        "total": "Year total",
+        "energy": "Energy, MWh",
+        "emissions": "Emissions, t CO₂e",
+        "total_energy": "Total energy consumed, MWh",
+        "per_unit": "MWh per unit",
+        "per_mwh": "t CO₂e per MWh",
+        "scope": "Scope",
+        "reference": "Where the factor comes from"
+      }
     },
     "taxonomy": {
       "candidate_not_found": "That version is not among those the release carries and nobody has registered, so it was not registered. Reload the console for the versions available.",
@@ -1015,6 +1387,85 @@
       "payload_refused": "The platform cannot read the content — a rule or a factor has a shape the calculation or the check would not understand — so nothing was published. Correct the content and publish again.",
       "changed": "A colleague published a change after you opened it, so yours was not saved. Reload the console and make the change again.",
       "family_unknown": "There is no such family of rules, so nothing was published. Reload the console and choose one of the families shown."
+    },
+    "entitlement": {
+      "quota_exceeded": "Your organisation has reached its plan’s limit of {limit}, so nothing was created. Remove one you no longer need, or ask your organisation’s administrator about the plan.",
+      "not_granted": "Your organisation’s plan does not include this, so it was not carried out. Ask your organisation’s administrator about the plan."
+    },
+    "metrics": {
+      "period_invalid": "The period chosen is not a valid one, so the metrics were not read. Choose a start date and an end date, the start not after the end.",
+      "segment": {
+        "noPlan": "No plan",
+        "all": "All",
+        "locales": {
+          "ro": "Romanian",
+          "en": "English",
+          "ru": "Russian"
+        }
+      },
+      "rules": {
+        "name": "{field} — {check}",
+        "withdrawn": "A rule no longer in force",
+        "kinds": {
+          "required": "left unanswered",
+          "required_any": "none of the fields answered",
+          "row_complete": "a row started but not finished",
+          "sum": "the parts do not add up to the total",
+          "range": "outside the allowed range",
+          "url": "not a valid web address",
+          "exclusive": "filled in though published elsewhere",
+          "year_over_year": "a large change from last year"
+        }
+      },
+      "csv": {
+        "columns": {
+          "from": "From",
+          "to": "To",
+          "plan": "Plan",
+          "locale": "Interface language",
+          "legalForm": "Legal form",
+          "metric": "Metric",
+          "breakdown": "Breakdown",
+          "value": "Value",
+          "unit": "Unit",
+          "contributing": "Contributing organizations",
+          "confidence": "Confidence"
+        },
+        "metrics": {
+          "completing_organizations": "SMEs completing a full report",
+          "exports_by_format": "Exports by format",
+          "average_completion_time": "Average completion time",
+          "export_usage_rate": "Excel export usage rate",
+          "module_funnel": "Module funnel",
+          "rule_firings": "Top rule firings"
+        },
+        "formats": {
+          "pdf": "PDF",
+          "xlsx": "Excel"
+        },
+        "review": "Review → filed",
+        "funnelMeasure": "{step} · {measure}",
+        "measures": {
+          "reached": "reached",
+          "completed": "completed",
+          "stalled": "stalled here",
+          "median": "median time",
+          "tickets": "support requests"
+        },
+        "units": {
+          "organizations": "organizations",
+          "exports": "exports",
+          "hours": "hours",
+          "percent": "%",
+          "reports": "reports",
+          "requests": "requests",
+          "findings": "findings"
+        },
+        "confidence": {
+          "reliable": "enough organizations",
+          "low": "low confidence"
+        }
+      }
     }
   },
   "vocabulary": {

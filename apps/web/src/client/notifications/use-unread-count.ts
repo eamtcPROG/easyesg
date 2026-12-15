@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { EVENT_NAME } from '@easyesg/contracts';
-import { POLL_INTERVAL, nextPollDelay } from '@/client/polling/poll-schedule';
+import { POLL_INTERVAL, nextPollDelay, untilNextPoll } from '@/client/polling/poll-schedule';
 import { useFrame } from '@/client/push/use-frame';
 import { readUnreadCount } from './read-unread-count';
 import { panelScopeKey, unreadCountQueryKey } from './notifications-query-keys';
@@ -16,6 +16,10 @@ import { countMoved, settleUnreadCount, type UnreadCountState } from './unread-c
  * that makes OQ-36's budget hold rather than the interval itself. `null` until the first read answers — the badge
  * draws nothing rather than a zero it does not know — and again after an organization switch, whose count is a key
  * of its own (`notifications-query-keys.ts` says why).
+ *
+ * **Fresh for its own interval since task 276.4** (`architecture.md` §12.5.6's task-276 row (8)): a band mounting again —
+ * the help's, after the workspace's — draws the count the tab holds rather than reading it, and the next read keeps the
+ * time the last one set. What changes the count in between still invalidates it: a mark, or a frame.
  *
  * **Accelerated since task 149** (AD-15): a `notification.unread_changed` frame for this organization invalidates the
  * count, so the next read comes sooner than the minute. The poll is untouched by it (NFR-110). **`cancelRefetch:
@@ -41,8 +45,13 @@ export function useUnreadCount(organizationId: string): number | null {
       }
       return next;
     },
-    refetchInterval: (query) =>
-      nextPollDelay({ interval: POLL_INTERVAL.UNREAD_COUNT, failures: query.state.data?.failures ?? 0 }),
+    staleTime: POLL_INTERVAL.UNREAD_COUNT,
+    refetchInterval: ({ state }) =>
+      untilNextPoll({
+        wait: nextPollDelay({ interval: POLL_INTERVAL.UNREAD_COUNT, failures: state.data?.failures ?? 0 }),
+        readAt: Math.max(state.dataUpdatedAt, state.errorUpdatedAt),
+        now: Date.now(),
+      }),
     refetchIntervalInBackground: false,
   });
   useFrame({

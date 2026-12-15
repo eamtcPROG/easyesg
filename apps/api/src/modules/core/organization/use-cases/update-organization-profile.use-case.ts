@@ -3,6 +3,9 @@ import type { Organization, OrganizationProfilePatch } from '../models/organizat
 import type { OrganizationStore } from '../interfaces/organization-store.interface';
 import type { OrganizationVocabulary } from '../interfaces/organization-vocabulary.interface';
 import { CountryNotSupportedError, OrganizationNotFoundError } from '../errors/organization.errors';
+import type { WaitingRequestBinding } from '../interfaces/waiting-request-binding.interface';
+import { holdsReports } from '../domain/organization-type';
+import { organizationNameKey } from '../domain/organization-name-key';
 
 /** UC-50's command. One object, and the patch is nested so `patch.name` cannot be read as the org's. */
 export interface UpdateOrganizationProfileCommand {
@@ -21,12 +24,17 @@ export interface UpdateOrganizationProfileCommand {
  * change attributed and timestamped, and `core.capture_field_change` already writes one row per
  * column that moved, taking its actor from `app.current_user`. Building a second history here would
  * be a trail that can disagree with the one an assurance reviewer reads.
+ *
+ * **A rename binds what a monitor's request waits for** (task 245; FR-215 behaviour 3; §12.5.6's task-245 row (2)):
+ * where the name moved and the organization may be a client, a waiting request holding the new name's key and addressed
+ * to one of its administrators becomes a pending relationship to it, in this transaction.
  */
 export class UpdateOrganizationProfile {
   constructor(
     private readonly store: OrganizationStore,
     private readonly vocabulary: OrganizationVocabulary,
     private readonly now: Clock,
+    private readonly waiting: WaitingRequestBinding,
   ) {}
 
   async execute(command: UpdateOrganizationProfileCommand): Promise<Organization> {
@@ -43,6 +51,9 @@ export class UpdateOrganizationProfile {
 
     const updated = await this.store.updateProfile(patch, this.now());
     if (!updated) throw new OrganizationNotFoundError();
+    if (updated.name !== current.name && holdsReports(updated.type)) {
+      await this.waiting.bindTo({ nameKey: organizationNameKey(updated.name) });
+    }
     return updated;
   }
 }

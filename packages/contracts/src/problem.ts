@@ -92,6 +92,10 @@ export const PROBLEM_TYPE = {
   TicketReferenceUnknown: 'https://easyesg.md/problems/ticket-reference-unknown',
   /** Task 77: no support address is in force, so S-34 says to try later rather than drawing the form's failure. */
   SupportChannelUnavailable: 'https://easyesg.md/problems/support-channel-unavailable',
+  /** Task 233: no platform status is readable, so S-32 leaves its *Platform status* card out. */
+  PlatformStatusUnavailable: 'https://easyesg.md/problems/platform-status-unavailable',
+  /** Task 233: A-24 published against a revision no longer in force; the console redraws what is. */
+  PlatformStatusChanged: 'https://easyesg.md/problems/platform-status-changed',
   /** An account still completing its setup reached a route other than its setup routes (task 155). The web tier's proxy
    *  sends an account its session cookie calls in setup to S-36 before any route is asked; a cookie sealed before that
    *  task reads as active and meets this refusal on screen until its next rotation (architecture.md's web cookie row). */
@@ -117,6 +121,17 @@ export const PROBLEM_TYPE = {
   /** An export asked for while the report holds unresolved findings, without acknowledging them (FR-44; task 47.4). S-11
    *  draws the warning listing them — the refusal's `findings` extension — and asks again with the acknowledgement. */
   ExportFindingsUnacknowledged: 'https://easyesg.md/problems/export-findings-unacknowledged',
+  /** A plan switch the organization's plan does not hold (task 54.2's seam) — S-42 draws its gate where the board or its
+   *  export is refused it, rather than the permission state a role refusal gets (task 118). */
+  EntitlementNotGranted: 'https://easyesg.md/problems/entitlement-not-granted',
+  /** Entry into a client through a firm refused (task 117.1; FR-199, FR-197), its `standing` and `organizationName`
+   *  extensions saying why and which client. A firm's request inside a client it may no longer enter sends the reader
+   *  to S-37 with both (task 267); the switch's own refusal is the switcher's notice. */
+  AdvisorAccessRefused: 'https://easyesg.md/problems/advisor-access-refused',
+  /** Entry into a client through a monitoring organization refused (task 248; FR-225, FR-219), its `standing` and
+   *  `organizationName` extensions saying why and which client — `AdvisorAccessRefused`'s shape. A monitor's request
+   *  inside a client it may no longer read sends the reader to S-37 with both. */
+  MonitoringAccessRefused: 'https://easyesg.md/problems/monitoring-access-refused',
   /** The report's period is locked (FR-22). S-49 (task 67.20) branches on it: a migrated report cannot be put back until
    *  its period is reopened, so the screen points to S-14 rather than offering the decline again. */
   ReportNotEditable: 'https://easyesg.md/problems/report-not-editable',

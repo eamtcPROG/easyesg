@@ -78,15 +78,21 @@ const SURFACES: Record<EventName, { readonly mount: () => React.ReactNode; reado
   },
 };
 
+/** The reader signed in on the tab — another for each case, since a tab keeps what it holds for one (task 276.4). */
+let account = 0;
+
 const mountUnder = (input: { readonly event: EventName; readonly apiOrigin: string | null }) =>
   render(
-    <QueryProvider>
-      <PushProvider apiOrigin={input.apiOrigin}>{SURFACES[input.event].mount()}</PushProvider>
+    <QueryProvider accountId={`account-${account}`}>
+      <PushProvider accountId={`account-${account}`} apiOrigin={input.apiOrigin}>
+        {SURFACES[input.event].mount()}
+      </PushProvider>
     </QueryProvider>,
   );
 
 beforeEach(() => {
   vi.useFakeTimers();
+  account += 1;
   FakeWebSocket.opened.length = 0;
   vi.stubGlobal('WebSocket', FakeWebSocket);
   vi.stubGlobal(
@@ -162,6 +168,58 @@ describe('the poll floor under every accelerated surface', () => {
       act(() => socket.send({ event, organizationId: ORGANIZATION, since: 1 }));
       await act(() => vi.advanceTimersByTimeAsync(0));
       expect(SURFACES[event].readCount()).toBe(before + 1);
+    });
+  });
+
+  /**
+   * The frame drawn again (task 276.4; §12.5.6's task-276 rows (7) … (9)): `(app)` and `(help)` are two layouts, so
+   * crossing between them unmounts one band and mounts the other. What the tab held is there for the second, and the
+   * count's minute runs from the read rather than from the mount — or a reader who crosses often would see it less
+   * than once a minute, under the floor.
+   */
+  describe('a frame drawn again for the same reader', () => {
+    const UNREAD = EVENT_NAME.NOTIFICATION_UNREAD_CHANGED;
+    const interval = ACCELERATED_POLL_INTERVAL[UNREAD];
+
+    it('reads nothing it holds and opens no second socket, and keeps the poll’s own schedule', async () => {
+      FakeWebSocket.mode = 'open';
+      const first = mountUnder({ event: UNREAD, apiOrigin: API_ORIGIN });
+      await act(() => vi.advanceTimersByTimeAsync(interval / 2));
+      first.unmount();
+
+      mountUnder({ event: UNREAD, apiOrigin: API_ORIGIN });
+      await act(() => vi.advanceTimersByTimeAsync(interval / 2 - 1));
+      expect(readsOf(UNREAD_PATH)).toBe(1);
+      expect(readsOf(TICKET_PATH)).toBe(1);
+      expect(FakeWebSocket.opened).toHaveLength(1);
+
+      await act(() => vi.advanceTimersByTimeAsync(1));
+      expect(readsOf(UNREAD_PATH)).toBe(2);
+    });
+
+    it('still hears its frames, through the socket the first one opened', async () => {
+      FakeWebSocket.mode = 'open';
+      mountUnder({ event: UNREAD, apiOrigin: API_ORIGIN }).unmount();
+      mountUnder({ event: UNREAD, apiOrigin: API_ORIGIN });
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      const before = readsOf(UNREAD_PATH);
+
+      act(() => FakeWebSocket.opened[0]?.send({ event: UNREAD, organizationId: ORGANIZATION, since: 1 }));
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(readsOf(UNREAD_PATH)).toBe(before + 1);
+    });
+
+    it('reads everything again for another reader of the tab', async () => {
+      FakeWebSocket.mode = 'open';
+      const first = mountUnder({ event: UNREAD, apiOrigin: API_ORIGIN });
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      first.unmount();
+
+      account += 1;
+      mountUnder({ event: UNREAD, apiOrigin: API_ORIGIN });
+      await act(() => vi.advanceTimersByTimeAsync(0));
+      expect(readsOf(UNREAD_PATH)).toBe(2);
+      expect(FakeWebSocket.opened).toHaveLength(2);
     });
   });
 });

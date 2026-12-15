@@ -5,6 +5,7 @@ import {
   LEGAL_CONTROLLER_NOTICE,
   type LegalControllerNotice as Notice,
 } from '../../../tools/legal-controller-save-state';
+import { LEGAL_CONTROLLER_MESSAGES } from '../shared/legal-controller-messages';
 
 /**
  * A-21's *success* state, its *conflict* state and its refusals (task 75), above the form. **The conflict is worded
@@ -19,7 +20,7 @@ export function LegalControllerNotice({
   readonly notice: Notice | null;
   readonly onDismiss: () => void;
 }) {
-  const t = useTranslations('platform.legalController.notice');
+  const t = useTranslations(`${LEGAL_CONTROLLER_MESSAGES}.notice`);
   const tChrome = useTranslations('chrome');
   if (notice === null) return null;
 

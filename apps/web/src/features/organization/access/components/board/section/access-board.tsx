@@ -4,7 +4,8 @@ import { AccessConfirmation } from '../regions/access-confirmation';
 import { AccessFilters } from '../regions/access-filters';
 import { AccessSearch } from '../regions/access-search';
 import { AccessList } from '../list/access-list';
-import { AccessNotice } from '../regions/access-notice';
+import { AccessNotice } from '../../shared/access-notice';
+import { NOTICE_REGION } from '../../../tools/access-state';
 import { InviteButton } from '../regions/invite-button';
 import { RemindButton } from '../regions/remind-button';
 import { useAccess } from '../../shared/access-context';
@@ -34,7 +35,7 @@ export function AccessBoard() {
 
   return (
     <div className={styles.board} aria-busy={navigating}>
-      <AccessNotice />
+      <AccessNotice region={NOTICE_REGION.LIST} />
       <AccessSearch />
       <div className={styles.toolbar}>
         <AccessFilters />

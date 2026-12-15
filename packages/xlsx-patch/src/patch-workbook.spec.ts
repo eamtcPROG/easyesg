@@ -1,9 +1,11 @@
 import { Buffer } from 'node:buffer';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CELL_TARGET } from './cell-target.js';
 import { PATCH_REFUSAL } from './patch-refusal.js';
 import { type CellWrite, patchWorkbook } from './patch-workbook.js';
-import { COMMITTED_TEMPLATE, committedTemplate } from './testing/committed-templates.js';
+import { COMMITTED_TEMPLATE, EVERY_COMMITTED_TEMPLATE, committedTemplate } from './testing/committed-templates.js';
 import { refusalOf } from './testing/refusal-of.js';
 import { resolveCellTarget } from './cell-target.js';
 import { formatCell } from './workbook/cell-reference.js';
@@ -45,7 +47,24 @@ const writes: readonly CellWrite[] = [
 
 describe('patching the EFRAG Digital Template', () => {
   describe('a no-op patch (45.1)', () => {
-    it.each(Object.values(COMMITTED_TEMPLATE))('returns %s byte for byte', (file) => {
+    /**
+     * **What "every binary" ranges over, held to the repository rather than to a list.** The cases below iterate the
+     * directory's own listing; this is what makes that listing mean something — not empty, so an emptied or moved
+     * `config/efrag/` cannot pass by proving nothing, and holding every binary a registration in `config/seed` names, so
+     * the templates an export actually writes into are among those proven.
+     */
+    it('ranges over every binary config/efrag/ holds, the registered ones among them', () => {
+      const seed = resolve(import.meta.dirname, '../../../config/seed');
+      const registered = readdirSync(seed)
+        .map((name) => /^vsme-digital-template\.(.+)\.json$/.exec(name))
+        .filter((match) => match !== null)
+        .map((match) => `${match[1]}/${(JSON.parse(readFileSync(resolve(seed, match[0]), 'utf8')) as { file: string }).file}`);
+
+      expect(registered.length).toBeGreaterThan(0);
+      expect(EVERY_COMMITTED_TEMPLATE).toEqual(expect.arrayContaining([...registered, ...Object.values(COMMITTED_TEMPLATE)]));
+    });
+
+    it.each(EVERY_COMMITTED_TEMPLATE)('returns %s byte for byte', (file) => {
       const template = committedTemplate(file);
       expect(Buffer.from(patchWorkbook({ template, writes: [] })).equals(Buffer.from(template))).toBe(true);
     });
@@ -81,7 +100,7 @@ describe('patching the EFRAG Digital Template', () => {
         expect(rebuilt).toBe(patched);
         // Every written cell kept its style.
         for (const reference of references) {
-          expect(attributeOf(cellElement(patched, reference), 's')).toBe(attributeOf(cellElement(original, reference), 's'));
+          expect(attributeOf({ tag: cellElement(patched, reference), name: 's' })).toBe(attributeOf({ tag: cellElement(original, reference), name: 's' }));
         }
       }
     });
@@ -264,7 +283,7 @@ describe('patching the EFRAG Digital Template', () => {
           continue;
         }
         const part = workbook.parts.sheets.get(named.sheet) ?? '';
-        const cells = present.get(part) ?? new Set(startTags(workbook.text(part) ?? '', 'c').map(({ tag }) => attributeOf(tag, 'r') ?? ''));
+        const cells = present.get(part) ?? new Set(startTags(workbook.text(part) ?? '', 'c').map(({ tag }) => attributeOf({ tag, name: 'r' }) ?? ''));
         present.set(part, cells);
         for (let row = named.range.start.row; row <= named.range.end.row; row += 1) {
           for (let column = named.range.start.column; column <= named.range.end.column; column += 1) {

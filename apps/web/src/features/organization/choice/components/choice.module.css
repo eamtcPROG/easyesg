@@ -6,6 +6,10 @@
   color: var(--text-default);
 }
 
+.refusal {
+  margin: 0 0 var(--space-6);
+}
+
 .subtitle {
   margin: 0 0 var(--space-6);
   color: var(--text-body);
@@ -21,8 +25,9 @@
 }
 
 /* The row is the choice, so the button fills it and its two lines stack at the start — a name that
-   wraps under +40% pushes the role down rather than off the row (UX-94). */
-.choice {
+   wraps under +40% pushes the role down rather than off the row (UX-94). Under `.choices`, so it outranks `Button`'s
+   own box by specificity rather than by which stylesheet loaded last. */
+.choices .choice {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-1);

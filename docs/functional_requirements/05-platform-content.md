@@ -19,7 +19,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 
 ### FR-61 — Help-centre articles and plan copy as versioned data
 
-**Status.** Partial — delivered 76 (the published read path, its shape, and a starter help library seeded), 67.5 (A-03's editor) · remaining 53.3 (plan presentation copy seeded against 53.1's plans), 71.1 (the edge enforcing AC-5), 229 (an article's modules, fields, taxonomy version and reading time; §12.5.6's task-227 row (6)). The substrate is task 16's generic store, with immutable versions, publish and revert.
+**Status.** Partial — delivered 76 (the published read path, its shape, and a starter help library seeded), 67.5 (A-03's editor), 229 (an article's modules, fields, taxonomy version, reading time and published day, and the starter library rewritten to that shape; §12.5.6's task-229 row) · remaining 53.3 (plan presentation copy seeded against 53.1's plans), 71.1 (the edge enforcing AC-5). The substrate is task 16's generic store, with immutable versions, publish and revert.
 
 **Obligation.** The system shall hold help-centre articles and plan presentation copy, the text edited by people who cannot deploy, as versioned data editable through an administrative console, so that a wording correction by support or marketing reaches users without a release.
 
@@ -38,8 +38,8 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 4. Readers reach published content through the public API. `apps/web` does not read the store around it (DR-11, AD-9; task 76.3).
 5. The read side is a module of its own, `platform/content`, apart from `platform/configuration`, which owns the store mechanism and knows nothing of any artefact's meaning (OQ-44).
 6. The unauthenticated read of published content is limited as generic unauthenticated traffic: the unauthenticated budget of 60 requests a minute per IP at the edge, with 429 beyond it, named for the route in `architecture.md` §12.5.6's limits table. It is not an authentication path (the window of 5 attempts in 15 minutes), and it does not take the webhook bucket (182/45). The edge enforces it (task 71.1); the api does not, since it sees the proxy's address until task 71 (§12.5.6's task-76 row (6)).
-7. Three kinds of item are held, one slot each: a help topic, a help article and a plan's presentation copy. Each holds once what does not vary by language and a block per locale; Romanian is required, and English and Russian are each present whole or absent. An article is a title, a summary, the module it belongs to and ordered sections, each a heading, a body in a small Markdown subset and whether it is disclosed rather than shown. Plan copy is a name, a summary, highlights and an optional badge, and never a price (§12.5.6's task-76 row (2), 182/118).
-8. The store refuses an item with no Romanian, with a locale the build does not register, with a locale missing a field, or carrying an internal identifier or an HTML tag in its text (§12.5.6's task-76 row (3); UC-181).
+7. Three kinds of item are held, one slot each: a help topic, a help article and a plan's presentation copy. Each holds once what does not vary by language and a block per locale; Romanian is required, and English and Russian are each present whole or absent. An article is a title, a summary, the module it belongs to and ordered sections, each a heading, a body in a small Markdown subset and whether it is disclosed rather than shown. It may also name the standard's modules it is about as codes, the taxonomy version it was written for and that version's fields it is about, and a disclosed section a one-line summary; the read serves each field's label, the article's reading time and the day its revision was published (§12.5.6's task-229 row (1), (2)). Plan copy is a name, a summary, highlights and an optional badge, and never a price (§12.5.6's task-76 row (2), 182/118).
+8. The store refuses an item with no Romanian, with a locale the build does not register, with a locale missing a field, or carrying an internal identifier or an HTML tag in its text (§12.5.6's task-76 row (3); UC-181), and an article naming a module code outside the standard's, a taxonomy version the release does not label, a field that version's labels do not name, or a summary on a section that is shown (§12.5.6's task-229 row (1)).
 
 **Effects.** A content publication is a platform event for the system audit log (FR-81).
 
@@ -59,6 +59,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 - 24 Aug 2026 · project owner · the read side is `platform/content`, a module of its own · `architecture.md` OQ-44
 - 5 Oct 2026 · project owner · the public read is limited as generic unauthenticated traffic, 60 a minute per IP · §12.5.6 task-182 content row (182/45)
 - 30 Oct 2026 · project owner · the read's routes and the three kinds' shape — an article's sections in a Markdown subset, plan copy without a price; the store refuses what the reader would not read; a starter help library seeded, no plan copy; the rate limit enforced at the edge by 71.1 · §12.5.6's task-76 row
+- 1 Dec 2026 · project owner · an article gains its modules as codes, its taxonomy version and fields, a disclosed section's summary, a table, a warning and a quotation in its Markdown, and its reading time and published day on the read; A-03 edits them · §12.5.6's task-229 row
 
 ### FR-62 — Publish a reviewed content set, all tenants at once
 
@@ -103,7 +104,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 
 ### FR-63 — A locale is registered by authoring its catalogue
 
-**Status.** Partial — delivered 6 (the registry, the three catalogues, the +40% harness), 67.5 (A-03's registration control), 67.16 (the offer reads the registration; the export dialogue honours it) · remaining 252 (the interface's language choices honour it), 73.8 (the fourth-locale rehearsal)
+**Status.** Partial — delivered 6 (the registry, the three catalogues, the +40% harness), 67.5 (A-03's registration control), 67.16 (the offer reads the registration; the export dialogue honours it), 252 (the interface's language choices and addresses honour it) · remaining 73.8 (the fourth-locale rehearsal)
 
 **Obligation.** The system shall allow an additional interface and export locale to be registered and populated without redesigning any screen, route or schema, with **Romanian (source), English and Russian live at MVP**, each separately authored and never machine-translated, and no architectural limit. A new locale is a catalogue file plus a build.
 
@@ -111,7 +112,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 |---|---|
 | **Actors** | PA registers (A-03). A translator authors the catalogue. |
 | **Traces** | UC-73, UC-14, UC-48 · NFR-4, NFR-23, NFR-25 · OQ-42, OQ-43 · entity *Locale registration* |
-| **Surfaces** | A-03 · `apps/web`'s `[locale]` segment · `packages/i18n`'s registry (`LOCALES`) · the `locale_registration` artefact |
+| **Surfaces** | A-03 · `apps/web`'s `[locale]` segment and its language choices · `GET /locales` · `packages/i18n`'s registry (`LOCALES`) · the `locale_registration` artefact |
 
 **Behaviour.**
 1. Three locales are live: `ro` (the source), `en` and `ru` (NFR-23, ratified 18 Aug 2026).
@@ -120,6 +121,7 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 4. A registration records which locales are offered for interface and export. The registry itself is `packages/i18n` (§6, *Locale registration*; AD-4's artefact table).
 5. Whether EFRAG publishes a translation of a VSME label is a property of each `(taxonomy version, locale)` and not of a locale alone (task-33.2 rows).
 6. A locale is offered only when both hold: its catalogue is in the build (`packages/i18n`'s registry) and its registration is published in the store. A built locale with no published registration is not offered, and a registration with no catalogue behind it is not offered either (the parity suite also fails, AC-5). Whether EFRAG translates a VSME label is `standing.json`'s, per taxonomy version and locale (item 5), so the registration carries no flag for it (182/46).
+7. The tenant interface reads the offer through `GET /locales`, with no session. An address in a built locale that is not offered is the same address in the source locale, and the language choices of every screen rendered per request list the offered locales; the prerendered marketing home and the legal pages that share its layout list every built locale, and a choice not offered lands on the source locale. The last answer read stays in force while the next is fetched and when that fetch fails, so a publication reaches the first page opened after it, and no page waits for one. Where none was ever read, the web routes over every built locale, departing on purpose from the api's own fallback to the source locale alone, so a network failure never shrinks the interface (§12.5.6's task-252 and task-274 rows).
 
 **Configuration-held values.** `locale-registration.global.json`: `ro` (source), `en` and `ru`, each `{ code, source }` — the `efragTranslation` flag that duplicated `standing.json` was removed by 67.16. `LOCALE_OFFER` reads it; publication refuses a registration it could not read.
 
@@ -131,13 +133,15 @@ Business rules held here: BR-VER-1, BR-VER-3, BR-ID-6, BR-ACC-6 (§5). Entities 
 - **AC-3** Given the English or Russian text of any publication, then it is separately authored and signed off, not machine-translated. *(source: FR text; NFR-23)*
 - **AC-4** Given the console, then it renders in Romanian with no locale in its URLs. *(source: OQ-42)*
 - **AC-5** Given a locale added to the registry with no catalogue behind it, then the parity suite fails. *(source: FR-64; OQ-43)*
-- **AC-6** Given a locale whose catalogue is in the build and whose registration is published, then it is offered. Given either one missing, then it is not. *(source: §12.5.6 task-182 content row, 182/46)* Met for the export dialogue's languages by 67.16; for the interface's own language choices, unmet until 252.
+- **AC-6** Given a locale whose catalogue is in the build and whose registration is published, then it is offered. Given either one missing, then it is not. *(source: §12.5.6 task-182 content row, 182/46)* Met for the export dialogue's languages by 67.16, and by 252 for the interface's language choices on every screen rendered per request and for its addresses; the prerendered public zone lists every built locale by decision (§12.5.6's task-252 row (3)).
 
 **History.**
 - 18 Aug 2026 · project owner · Romanian, English and Russian live at MVP, Russian separately authored · `architecture.md` §17.1 and OQ-3; NFR-23; `actors.md` OQ-9
 - 19 Aug 2026 · architecture.md OQ-43 · a new locale is a catalogue file plus a build, not a pure configuration task; the property NFR-4 protects is kept · `architecture.md` OQ-43; FR-63 row; NFR-25 amended
 - 19 Aug 2026 · architecture.md OQ-42 · the console ships Romanian only, i18n-ready · `architecture.md` OQ-42
 - 5 Oct 2026 · project owner · a locale is offered when its catalogue is built and its registration published; the `efragTranslation` flag is dropped; the fourth-locale rehearsal gets a task row · §12.5.6 task-182 content row (182/46)
+- 30 Nov 2026 · project owner · the offer is read with no session at `GET /locales`; the proxy keeps addresses inside it; the dynamic groups' language choices and S-27's three list it; the public zone keeps every built locale · §12.5.6 task-252 row
+- 14 Dec 2026 · project owner · the web serves the last offer it read, whatever its age, while it refreshes, keeps it when the refresh fails, and gives the read one second · §12.5.6 task-274 row
 - 18 Nov 2026 · project owner · one function decides the offer and reads the registration; it fails to the source locale alone; the interface's language choices are a task of their own (252) · §12.5.6 task-67.16 row
 
 ### FR-64 — No untranslated key reaches a user
@@ -181,7 +185,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 
 ### FR-65 — Register a template and taxonomy version
 
-**Status.** Built — delivered 31.1, 33.1, 33.3, 67.17 (the determination held per pair), 67.21 (the api), 67.6 (the console's registration)
+**Status.** Partial — delivered 31.1, 33.1, 33.3, 67.17 (the determination held per pair), 67.21 (the api), 67.6 (the console's registration), 263 (AC-7 exercised in a browser) · remaining 73.6 (the rehearsal AC-5 waits on)
 
 **Obligation.** The system shall allow a new VSME Digital Template or XBRL taxonomy version to be registered from its committed artefact, with an explicit backwards-compatibility determination recorded for the pair it forms with the version before it, and pinned by periods opened from that point forward.
 
@@ -191,7 +195,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 | **Traces** | UC-75 · NFR-3, NFR-86 · DR-4, AD-3, AD-4 · R-7 · OQ-45 · BR-VER-1 · entity *Template / taxonomy version* |
 | **Surfaces** | A-04 · the `vsme_taxonomy`, `vsme_*_classification` and `reporting_taxonomy` artefacts · `TAXONOMY_REGISTRY` |
 
-**Inputs.** The version's identifier, EFRAG's own release identifier verbatim (`YYYY-MM-DD`; OQ-45). The artefact (UC-75 step 2), which is **committed in the release under `config/efrag/` and registered, not uploaded** (182/48). The compatibility determination (UC-75 step 3), which is **not a property of the version but of a pair of versions**: it is recorded with the FR-67 mapping for that pair, and FR-69 reads it to choose bulk or report-by-report (182/39).
+**Inputs.** The version's identifier, EFRAG's own release identifier verbatim (`YYYY-MM-DD`; OQ-45). The artefact (UC-75 step 2), which is **committed in the release under `config/taxonomy-candidates/<version>/` — extracted offline, the template binary beside it under `config/efrag/<release>/` — and registered, not uploaded** (182/48; §12.5.6's task-67.21 row). The compatibility determination (UC-75 step 3), which is **not a property of the version but of a pair of versions**: it is recorded with the FR-67 mapping for that pair, and FR-69 reads it to choose bulk or report-by-report (182/39).
 
 **Behaviour.**
 1. The identifier is EFRAG's release identifier and not a platform sequence. It sorts chronologically as text, and it is the configuration scope of the registered version, so every registered version stays readable by name (OQ-45; DR-4).
@@ -212,12 +216,12 @@ Registering a version and authoring a mapping write configuration. A migration r
 **Acceptance criteria.**
 - **AC-1** Given a registered version, then it is readable by its identifier for as long as the platform runs. *(source: OQ-45; DR-4)*
 - **AC-2** Given the two shipped windows, then a period starting before 1 Jan 2026 pins `2026-02-01`, and one starting on or after it pins `2026-05-01`. *(source: §12.5.6 task-33.3 row)*
-- **AC-3** Given a version registered and adopted, when a period is opened afterwards, then it pins that version. A period already open keeps its own. *(source: FR text; §12.5.6 task-31.3 row)* Registration through the console is unmet until 67.6.
-- **AC-4** Given two registered versions, then the pair carries an explicit backwards-compatibility determination, recorded with its mapping, and the adoption artefact carries none. *(source: FR text; UC-75 step 3; §12.5.6 task-182 content row, 182/39)* Met in the store by 67.17; on the console, unmet until 67.6.
+- **AC-3** Given a version registered and adopted, when a period is opened afterwards, then it pins that version. A period already open keeps its own. *(source: FR text; §12.5.6 task-31.3 row)* Registration through the console is met by 67.6.
+- **AC-4** Given two registered versions, then the pair carries an explicit backwards-compatibility determination, recorded with its mapping, and the adoption artefact carries none. *(source: FR text; UC-75 step 3; §12.5.6 task-182 content row, 182/39)* Met in the store by 67.17, and on the console by 67.6.
 - **AC-5** Given a backwards-compatible version, then it is registered and rolled out with no change to application code, its labels and typed facade shipping in a content release. *(source: NFR-86 as amended; §12.5.6 task-182 content row, 182/47)* Unmet until 73.6's rehearsal.
 - **AC-6** Given no registered version, when a period is opened, then it is refused with 409. *(source: §12.5.6 task-89 row)*
-- **AC-7** Given an artefact committed under `config/efrag/` and not yet registered, when an operator registers it in A-04, then the version is registered and nothing is uploaded. *(source: §12.5.6 task-182 content row, 182/48)* Unmet until 67.6.
-- **AC-8** Given a version registered and, separately, the adoption schedule changed, then the system audit log holds two different actions. *(source: §12.5.6 task-182 content row, 182/52)* Unmet until 67.6.
+- **AC-7** Given an artefact committed under `config/taxonomy-candidates/<version>/` and not yet registered, when an operator registers it in A-04, then the version is registered and nothing is uploaded. *(source: §12.5.6 task-182 content row, 182/48; the task-67.21 row)* Built by 67.6 (`POST /admin/taxonomy/versions`) and exercised end to end by task 263: the browser suite places a fixture candidate under `config/taxonomy-candidates/`, registers it through A-04's button over HTTP, and reads the registration in A-08's log apart from the adoption (`e2e/admin/taxonomy-console.spec.ts`).
+- **AC-8** Given a version registered and, separately, the adoption schedule changed, then the system audit log holds two different actions. *(source: §12.5.6 task-182 content row, 182/52)* Met by 67.6.
 
 **History.**
 - 29 Aug 2026 · project owner · the identifier is EFRAG's own release identifier; adoption is a separate effective-dated artefact · `architecture.md` OQ-45
@@ -263,7 +267,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 
 ### FR-67 — Author the field mapping between two versions
 
-**Status.** Built — delivered 67.17 (the mapping and its determination as a store artefact), 67.21 (the api), 67.6 (the console's editor)
+**Status.** Built — delivered 67.17 (the mapping and its determination as a store artefact), 67.21 (the api), 67.6 (the console's editor), 263 (its browser journey)
 
 **Obligation.** The system shall allow the field mapping between an outgoing and an incoming version to be authored deliberately, covering added, removed and semantically altered fields.
 
@@ -285,11 +289,11 @@ Registering a version and authoring a mapping write configuration. A migration r
 7. The mapping for a pair carries the pair's backwards-compatibility determination, compatible or breaking, which FR-69 reads to choose its mode (182/39). The api half is 67.21 (§12.5.6 task-182 tracking row, 182/160).
 
 **Acceptance criteria.**
-- **AC-1** Given two registered versions, then a mapping for the pair can be authored per field pair, marking each as added, removed or semantically altered. *(source: FR text; UC-76)* Unmet until 67.6.
+- **AC-1** Given two registered versions, then a mapping for the pair can be authored per field pair, marking each as added, removed or semantically altered. *(source: FR text; UC-76)* Met by 67.6.
 - **AC-2** Given a mapping, then publishing it needs no change to application code and no schema change. *(source: NFR-86 as amended; §12.5.6 task-182 content row, 182/47)* Unmet until 73.6's rehearsal.
-- **AC-3** Given a mapping, then FR-69's run takes it as input. *(source: FR text)* Unmet until 67.7.
-- **AC-4** Given a mapping, then each field is recorded as added, removed or semantically altered and nothing more, and the pair carries an explicit determination. *(source: §12.5.6 task-182 content row, 182/39, 182/40)* Met in the store by 67.17; on the console, unmet until 67.6.
-- **AC-5** Given a field marked altered, then a run does not carry it without review. *(source: §12.5.6 task-182 content row, 182/40)* Unmet until 67.7.
+- **AC-3** Given a mapping, then FR-69's run takes it as input. *(source: FR text)* Met by 67.7.
+- **AC-4** Given a mapping, then each field is recorded as added, removed or semantically altered and nothing more, and the pair carries an explicit determination. *(source: §12.5.6 task-182 content row, 182/39, 182/40)* Met in the store by 67.17, and on the console by 67.6.
+- **AC-5** Given a field marked altered, then a run does not carry it without review. *(source: §12.5.6 task-182 content row, 182/40)* Met by 67.7.
 
 **History.**
 - 5 Oct 2026 · project owner · the mapping records a field's kind alone and every altered field goes to manual review; the determination is held per pair · §12.5.6 task-182 content row (182/39, 182/40)
@@ -297,7 +301,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 
 ### FR-68 — The exposure view
 
-**Status.** Built — delivered 67.22 (the exposure read), 67.6 (UC-77's view), 67.7 (the run's blast radius)
+**Status.** Built — delivered 67.22 (the exposure read), 67.6 (UC-77's view), 67.7 (the run's blast radius), 263 (its browser journey)
 
 **Obligation.** The system shall list every report still pinned to a superseded version, grouped by organization and by version, as the exposure view preceding any migration.
 
@@ -317,10 +321,10 @@ Registering a version and authoring a mapping write configuration. A migration r
 5. **Superseded** means older than the newest registered version. A report pinned to any registered version other than the newest is listed, so a report of FY2025 pinned to `2026-02-01` appears once `2026-05-01` is registered, which is what lets the view size a migration before it is chosen (182/49).
 
 **Acceptance criteria.**
-- **AC-1** Given reports on a superseded version, then the list shows all of them, grouped by organization and by version. *(source: FR text; UC-77)* Unmet until 67.6 and 67.7.
-- **AC-2** Given the list, then it shows no report value. *(source: FR-77; D-5)* Unmet until 67.6 and 67.7.
-- **AC-3** Given the list, then it states how many organizations and reports it covers. *(source: UX-123; A-04)* Unmet until 67.6 and 67.7.
-- **AC-4** Given a report pinned to a registered version other than the newest, then it is listed. Given a report pinned to the newest, then it is not. *(source: §12.5.6 task-182 content row, 182/49)* Unmet until 67.6 and 67.7.
+- **AC-1** Given reports on a superseded version, then the list shows all of them, grouped by organization and by version. *(source: FR text; UC-77)* Met by 67.6 and 67.7.
+- **AC-2** Given the list, then it shows no report value. *(source: FR-77; D-5)* Met by 67.6 and 67.7.
+- **AC-3** Given the list, then it states how many organizations and reports it covers. *(source: UX-123; A-04)* Met by 67.6 and 67.7.
+- **AC-4** Given a report pinned to a registered version other than the newest, then it is listed. Given a report pinned to the newest, then it is not. *(source: §12.5.6 task-182 content row, 182/49)* Met by 67.6 and 67.7.
 
 **History.**
 - 5 Oct 2026 · project owner · a version is superseded when it is older than the newest registered one · §12.5.6 task-182 content row (182/49)
@@ -328,7 +332,7 @@ Registering a version and authoring a mapping write configuration. A migration r
 
 ### FR-69 — Execute a migration run
 
-**Status.** Built — delivered 67.18 (the worker's right to move a pin), 67.19 (the retained pre-migration state), 67.20 (the organization's acceptance), 67.23 (the run's route), 67.24 (the run's worker job), 67.7 (the console's run)
+**Status.** Partial — delivered 67.18 (the worker's right to move a pin), 67.19 (the retained pre-migration state), 67.20 (the organization's acceptance), 67.23 (the run's route), 67.24 (the run's worker job), 67.7 (the console's run), 263 (a run started, retried and reverted in a browser, and S-49's two decisions) · remaining 73.6 (the rehearsal AC-6 waits on)
 
 **Obligation.** The system shall execute a migration run against a selected set of reports, in bulk for a compatible change or report-by-report with manual review for a breaking one, preserving the pre-migration state rather than overwriting in place.
 
@@ -355,15 +359,15 @@ Registering a version and authoring a mapping write configuration. A migration r
 **Effects.** A migration run is a platform event for the system audit log (FR-81). The affected organizations are told (FR-70).
 
 **Acceptance criteria.**
-- **AC-1** Given a selected set and a mapping, when a run executes, then each report moves to the incoming version by the mapping. *(source: FR text; UC-78)* Unmet until 67.7.
-- **AC-2** Given a compatible change, then the run proceeds in bulk. Given a breaking one, then each report is migrated after its own review. *(source: UC-78 step 2; BR-VER-3)* Unmet until 67.7.
-- **AC-3** Given a completed run, then each migrated report's pre-migration state is still retrievable. *(source: FR text; UC-78 step 3)* Unmet until 67.7.
-- **AC-4** Given a report outside the selected set, then it keeps its pin and still exports and validates against it. *(source: NFR-3; §11.5 step 6)* Unmet until 67.7.
-- **AC-5** Given a run in which some reports fail, then the others stay migrated and the failures are listed with a retry for each. *(source: A-04's states)* Unmet until 67.7.
+- **AC-1** Given a selected set and a mapping, when a run executes, then each report moves to the incoming version by the mapping. *(source: FR text; UC-78)* Met by 67.7.
+- **AC-2** Given a compatible change, then the run proceeds in bulk. Given a breaking one, then each report is migrated after its own review. *(source: UC-78 step 2; BR-VER-3)* Met by 67.7.
+- **AC-3** Given a completed run, then each migrated report's pre-migration state is still retrievable. *(source: FR text; UC-78 step 3)* Met by 67.7.
+- **AC-4** Given a report outside the selected set, then it keeps its pin and still exports and validates against it. *(source: NFR-3; §11.5 step 6)* Met by 67.7.
+- **AC-5** Given a run in which some reports fail, then the others stay migrated, the failures are listed, and one retry re-runs the reports that failed. *(source: A-04's states, as amended 30 Nov 2026; §12.5.6's task-67.23 row)* Met by 67.7 and 67.23.
 - **AC-6** Given a compatible and a breaking rollout, then both are executed with no change to application code and no schema change. *(source: NFR-86 as amended; §12.5.6 task-182 content row, 182/47)* Unmet until 73.6's rehearsal.
-- **AC-7** Given a run, then each report is moved in its own transaction, under its own organization, by `esg_worker`, and the request tier still cannot move a pin. *(source: §12.5.6 task-182 content row, 182/42)* Unmet until 67.18 and 67.7.
-- **AC-8** Given a migrated report, then it is the same report in the same period, pinned to the incoming version, and its prior values are retained and retrievable. *(source: §12.5.6 task-182 content row, 182/41)* Unmet until 67.19 and 67.7.
-- **AC-9** Given a breaking change, when a report is migrated, then its Organization Administrator is told and may accept or decline it, declining restores the pre-migration state, and the PA sees no value. *(source: §12.5.6 task-182 content row, 182/43)* Unmet until 67.20 and 67.7.
+- **AC-7** Given a run, then each report is moved in its own transaction, under its own organization, by `esg_worker`, and the request tier still cannot move a pin. *(source: §12.5.6 task-182 content row, 182/42)* Met by 67.18 and 67.7.
+- **AC-8** Given a migrated report, then it is the same report in the same period, pinned to the incoming version, and its prior values are retained and retrievable. *(source: §12.5.6 task-182 content row, 182/41)* Met by 67.19 and 67.7.
+- **AC-9** Given a breaking change, when a report is migrated, then its Organization Administrator is told and may accept or decline it, declining restores the pre-migration state, and the PA sees no value. *(source: §12.5.6 task-182 content row, 182/43)* Met by 67.20 and 67.7.
 
 **History.**
 - 5 Oct 2026 · project owner · the run is `esg_worker`'s, migrates in place and retains prior values, and a breaking change is reviewed by each organization's administrator · §12.5.6 task-182 content row (182/41, 182/42, 182/43)
@@ -391,10 +395,10 @@ Registering a version and authoring a mapping write configuration. A migration r
 **Boundaries.** The notification mechanism is built (49, 50, 51, 52). Only the producer is not.
 
 **Acceptance criteria.**
-- **AC-1** Given a migration run, then each organization it reaches receives a notice naming the change. *(source: FR text; task-67.7 row)* Unmet until 67.7.
-- **AC-2** Given a registered version that obliges a re-export, then affected organizations receive the notice. *(source: UC-79; task-67.6 row)* Unmet until 67.6.
-- **AC-3** Given the notice, then it reaches the Organization Administrator in-app and by email. *(source: UC-79)* Unmet until 67.6 and 67.7.
-- **AC-4** Given a breaking migration of a report, then the notice leads the Organization Administrator to the review of that report. *(source: §12.5.6 task-182 content row, 182/43)* Unmet until 67.7 and 67.20.
+- **AC-1** Given a migration run, then each organization it reaches receives a notice naming the change. *(source: FR text; task-67.7 row)* Met by 67.7.
+- **AC-2** Given a registered version that obliges a re-export, then affected organizations receive the notice. *(source: UC-79; task-67.6 row)* Met by 67.6.
+- **AC-3** Given the notice, then it reaches the Organization Administrator in-app and by email. *(source: UC-79)* Met by 67.6 and 67.7.
+- **AC-4** Given a breaking migration of a report, then the notice leads the Organization Administrator to the review of that report. *(source: §12.5.6 task-182 content row, 182/43)* Met by 67.7 and 67.20.
 
 **History.**
 - 21 Sep 2026 · project owner · the notice is dispatched per FR-166 by the task that makes the change · `task.md` 67.6, 67.7 (task 49.1)
@@ -407,7 +411,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 
 ### FR-71 — Emission and conversion factor sets as data
 
-**Status.** Built — delivered 16, 37.1, 37.2, 37.3, 37.4, 201 (the version-pinned regression suite), 67.8 (A-05's editor, and its 400)
+**Status.** Built — delivered 16, 37.1, 37.2, 37.3, 37.4, 201 (the version-pinned regression suite), 67.8 (A-05's editor, and its 400), 263 (A-05's publication in a browser)
 
 **Obligation.** The system shall maintain versioned, effective-dated emission and conversion factor sets as data, one artefact per country, so that a set serves the periods that start within its window and no two sets are in force for one period.
 
@@ -441,10 +445,10 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 - **AC-1** Given two sets whose windows overlap for one country, then the second is refused as a write by the store. *(source: §12.5.6 task-37 row (1); task 37.1 Expected result)*
 - **AC-2** Given a published set, then it cannot be edited. A correction is a successor revision. *(source: AD-4; task-37 row (3))*
 - **AC-3** Given a correction published for the 2026 window, when it is reverted, then the 2026 slot returns to the earlier revision and no other window of the scope moves. *(source: §12.5.6 task-37 row (4); task 37.2 Expected result)*
-- **AC-4** Given a new set with a version and an effective date, then the calculator applies the set in force on the period's start with no deployment. *(source: FR text; task 37.2 Expected result)* Publication by PA through the console is unmet until 67.8.
+- **AC-4** Given a new set with a version and an effective date, then the calculator applies the set in force on the period's start with no deployment. *(source: FR text; task 37.2 Expected result)* Publication by PA through the console is met by 67.8.
 - **AC-5** Given a factor update that supersedes a set a stored calculation used, then each affected organization receives a notice that the figure must be recalculated, and an organization no run of which used the set receives none. *(source: UC-80; UC-171; task 37.3 Expected result)*
 - **AC-6** Given a set that cannot be read whole, when a run is requested, then it is refused and no figure is filed. *(source: `FactorSetCatalog`; FR-34)*
-- **AC-7** Given a factor-set payload the reader could not parse, when it is published, then it is refused with 400 and the set in force is unchanged. *(source: §12.5.6 task-182 content row, 182/50)* The refusal and the unchanged set are met (task 37.4); the 400 is A-05's route's, unmet until 67.8.
+- **AC-7** Given a factor-set payload the reader could not parse, when it is published, then it is refused with 400 and the set in force is unchanged. *(source: §12.5.6 task-182 content row, 182/50)* The refusal and the unchanged set are met (task 37.4); the 400 is A-05's route's, met by 67.8.
 
 **History.**
 - 1 Oct 2026 · project owner · one effective-dated artefact per country, chosen by the period's start; the revert stays in its window; the starting values reviewed source by source · §12.5.6 task-37 row; §9.9 amended
@@ -455,7 +459,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 
 ### FR-72 — Applicability thresholds as configuration
 
-**Status.** Built — delivered 16, 91.3, 67.8 (A-05's editor, and the publication rule)
+**Status.** Built — delivered 16, 91.3, 67.8 (A-05's editor, and the publication rule), 263 (A-05's publication in a browser)
 
 **Obligation.** The system shall maintain conditional-applicability thresholds as effective-dated configuration rather than code, read as of today so that a published change reaches reports already in progress.
 
@@ -481,11 +485,11 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 **Boundaries.** Evaluation, display and retained values are FR-28's. Validation rules are FR-73's, separate from thresholds. The notice is FR-166's.
 
 **Acceptance criteria.**
-- **AC-1** Given a threshold changed in the store, then the next read of a step applies the new value with no deployment. *(source: FR text; UC-81; FR-28/AC-7)* Publication by PA through the console is unmet until 67.8.
+- **AC-1** Given a threshold changed in the store, then the next read of a step applies the new value with no deployment. *(source: FR text; UC-81; FR-28/AC-7)* Publication by PA through the console is met by 67.8.
 - **AC-2** Given a change published while a report is in progress, then that report's next read applies it. *(source: §12.5.6 task-91.3 row)*
 - **AC-3** Given a payload that will not parse, then every field applies. *(source: §12.5.6 task-91.3 row)*
 - **AC-4** Given a taxonomy version that adds elements no rule names, then they apply with no change to the artefact. *(source: `config/seed/README.md`; AD-4)*
-- **AC-5** Given a threshold change that obliges review of an existing report, then each organization it reaches receives a notice. *(source: UC-81; task-67.8 row)* Unmet until 67.8.
+- **AC-5** Given a threshold change that obliges review of an existing report, then each organization it reaches receives a notice. *(source: UC-81; task-67.8 row)* Met by 67.8.
 
 **History.**
 - 2–3 Sep 2026 · project owner · the rules are an effective-dated artefact scoped by the standard, resolved as at today, failing open · §12.5.6 task-91.3 rows
@@ -494,7 +498,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 
 ### FR-73 — Validation rule definitions as configuration
 
-**Status.** Built — delivered 40 (the rule definition, its reader and the interpreter, run identically in both runtimes), 41.1 (the rule set from the store, read as at a date, refused at publication without wording), 201 (the version-pinned regression suite), 67.8 (A-05's editor, and the 400 its publication answers)
+**Status.** Built — delivered 40 (the rule definition, its reader and the interpreter, run identically in both runtimes), 41.1 (the rule set from the store, read as at a date, refused at publication without wording), 201 (the version-pinned regression suite), 67.8 (A-05's editor, and the 400 its publication answers), 263 (A-05's publication in a browser)
 
 **Obligation.** The system shall maintain validation rule definitions as configuration, each naming the message it fires by a key whose wording is committed in the catalogues, separately from applicability thresholds.
 
@@ -520,11 +524,11 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 
 **Acceptance criteria.**
 - **AC-1** Given the same rule set and the same values, then `apps/api` and `apps/web` return identical verdicts. *(source: §9.8; task 40.3 Expected result)*
-- **AC-2** Given a rule or its message key edited in configuration, then it takes effect with no deployment, independently of the thresholds. *(source: FR text; UC-82)* A published rule is read within the store's poll since 41.1; the edit is unmet until 67.8.
+- **AC-2** Given a rule or its message key edited in configuration, then it takes effect with no deployment, independently of the thresholds. *(source: FR text; UC-82)* A published rule is read within the store's poll since 41.1; the edit is met by 67.8.
 - **AC-3** Given a rule change, then it reverts in one step. *(source: NFR-85; task 41.1 Expected result)*
 - **AC-4** Given a change to the wording of a finding, then it ships with a release and is not a publication. *(source: OQ-43; NFR-85 as amended)*
 - **AC-5** Given a rule or factor change, then the version-pinned regression suite runs and no previously reported figure is silently restated. *(source: NFR-87)* By task 201 (§12.5.6's task-201 row): a seed change lands only with its version kept in `config/version-pinned/`, and every kept version's recorded findings and run results are re-evaluated on every unit run. A publication through A-05 is held by the pin and by NFR-19's replay (46.4), not by CI (the row's (c)).
-- **AC-6** Given a rule whose message key has no wording in some locale's catalogue, when it is published, then it is refused with 400 and nothing is published. *(source: §12.5.6 task-182 content row, 182/51)* The refusal is the store's since 41.1; the 400 is unmet until 67.8.
+- **AC-6** Given a rule whose message key has no wording in some locale's catalogue, when it is published, then it is refused with 400 and nothing is published. *(source: §12.5.6 task-182 content row, 182/51)* The refusal is the store's since 41.1; the 400 is met by 67.8.
 - **AC-7** Given a rule published after a period was locked, then the locked report's findings are those of the rule set in force on the date of the lock. Given a rule published while the period is open, then the next validation applies it. *(source: §12.5.6 task-182 content row, 182/44)* By the lock's pin (§12.5.6's task-41 row (5)), proven over real HTTP by 41.2's e2e.
 
 **History.**
@@ -538,7 +542,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 
 ### FR-74 — Content-only and rule-only changes without a redeploy
 
-**Status.** Partial — delivered 16, 67.5, 67.10, 67.11, 172, 67.8 (the editors) · remaining 73.5 (the timed rehearsal)
+**Status.** Partial — delivered 16, 67.5, 67.10, 67.11, 172, 67.8 (the editors), 263 (A-05's three families published on a running stack in a browser) · remaining 73.5 (the timed rehearsal)
 
 **Obligation.** The system shall apply content-only and rule-only changes without a redeploy, supporting a quarterly regulatory-watch cadence. Content is FR-61's. A rule is a threshold, a factor set, a validation rule, an effective date or a notification behaviour.
 
@@ -561,7 +565,7 @@ All four requirements ride on task 16's configuration store (AD-4, DR-3): immuta
 **Acceptance criteria.**
 - **AC-1** Given a notification category or an identity provider published from the console, then the next read applies it with no deployment. *(source: FR text; NFR-12)*
 - **AC-2** Given a content change, then it reaches users with no deployment. *(source: FR text)*
-- **AC-3** Given a threshold, a factor-set or a validation-rule change, then it reaches users with no deployment. *(source: FR text)* A published validation rule set has been read from the store, with no deployment, since 41.1; publication through the console is unmet until 67.8 for all three (thresholds, factor sets, validation rules).
+- **AC-3** Given a threshold, a factor-set or a validation-rule change, then it reaches users with no deployment. *(source: FR text)* A published validation rule set has been read from the store, with no deployment, since 41.1; publication through the console is met by 67.8 for all three (thresholds, factor sets, validation rules).
 - **AC-4** Given a seed run after an operator edited a slot, then the operator's version stays in force. *(source: `config/seed/README.md`; task 172)*
 - **AC-5** Given a configuration-only change approved, then it is in production within one working day and can be reverted in a single step. *(source: NFR-85)* Unmet until 73.5's rehearsal.
 
@@ -672,7 +676,7 @@ The administrative console is a separate application on a separate host, a clien
 
 ### FR-77 — No standing access to report data
 
-**Status.** Built — delivered 67.3, 67.9
+**Status.** Built — delivered 67.3, 67.9, 238
 
 **Obligation.** The system shall grant no standing Platform Administrator access to any organization's report data at any point.
 
@@ -687,9 +691,9 @@ The administrative console is a separate application on a separate host, a clien
 2. The cross-tenant role `esg_admin_ro` (`BYPASSRLS`, read-only) is used through one path. Each acquisition is logged before the read, and a read that cannot be logged is refused (§12.5.6 task-67.3 row; §7.6).
 3. A read under a grant does not use `esg_admin_ro`. It runs as `esg_app` in a `READ ONLY` transaction under the granted organization's tenant binding, so the same policies scope it as scope a member's read (§12.5.6 task-67.9 row (2)).
 4. Each read under a grant is logged before it runs (FR-79).
-5. A grant is the asking operator's alone to read under. Another operator holding no grant of their own is refused (task-67.9 row).
+5. A grant is the asking operator's alone to read under. Another operator holding no grant of their own is refused (task-67.9 row). **A grant an Organization Administrator gave with a support request** (FR-212; task 238) is support's: any Platform Administrator holding the permission that gates a read under a grant reads under it, and only the one report it names — the report list shows that report alone, and any other is refused (§12.5.6's task-238 row (1), (7)).
 
-**Refusals.** A read under a grant that does not permit it (not this operator's, or not active, or ended or expired) → 403 `support-access-required`, one answer for every reason.
+**Refusals.** A read under a grant that does not permit it (not this operator's, or not active, or ended or expired, or, under a grant made with a request, another report) → 403 `support-access-required`, one answer for every reason.
 
 **Acceptance criteria.**
 - **AC-1** Given a Platform Administrator with no live grant, then no admin route returns a report, a module or a value. *(source: FR text; D-5)*
@@ -697,14 +701,16 @@ The administrative console is a separate application on a separate host, a clien
 - **AC-3** Given another operator's grant, then a read under it is refused with 403. *(source: §12.5.6 task-67.9 row)*
 - **AC-4** Given a grant that has ended or expired, then a read under it is refused with 403. *(source: FR-78; §12.5.6 task-67.9 row)*
 - **AC-5** Given a read under a grant, then it is scoped by row-level security to the granted organization alone. *(source: §12.5.6 task-67.9 row (2))*
+- **AC-6** Given a live grant made with a support request, then any Platform Administrator holding the support-access permission reads the report it names, and a read of any other report of the organization is refused with 403. *(source: §12.5.6's task-238 row (1), (7))*
 
 **History.**
 - 13 Sep 2026 · project owner · the cross-tenant read path is logged first and fails closed · §12.5.6 task-67.3 row
 - 14 Sep 2026 · project owner · a live grant reads under the tenant binding as `esg_app`, not through `esg_admin_ro` · §12.5.6 task-67.9 row (2)
+- 2 Dec 2026 · project owner (task 238) · a grant made with a support request is support's, any operator's to read under, and opens its one report · §12.5.6's task-238 row
 
 ### FR-78 — Support access that the organization grants
 
-**Status.** Built — delivered 67.9, 170, 77
+**Status.** Built — delivered 67.9, 170, 77, 238
 
 **Obligation.** The system shall issue scoped, time-limited support-access grants only on a request stating a reason and a ticket reference **and granted by an Organization Administrator of the named organization**, expiring automatically without administrator action.
 
@@ -726,6 +732,7 @@ The administrative console is a separate application on a separate host, a clien
 7. **Consent is enforced by the log's own policies and not by the api.** The insert policy an unbound connection meets never admits a grant or a decline, and the organization's policy admits one only for the bound organization, in the organization's realm, with the bound member as actor (task-67.9 row).
 8. Every active Organization Administrator sees a pending request, from a banner across the signed-in tenant screens, with *Grant* and *Decline*. While access lasts every member sees the operator, the ticket, the reason and the time left, and any Organization Administrator can end it (A-07; UX-124).
 9. There is no email until the notification tasks reach it, so a request is seen when an administrator next opens the application (task-67.9 row (5)).
+10. **Beside the operator's request, an Organization Administrator may give support access with a support request** (FR-212; task 238): read-only, for **24 hours**, to the one report the request names, granted as it is sent and citing its reference. There is nothing to answer, since the grant is the organization's own; it shows on the banner and on S-16 as an operator's grant does, and any Organization Administrator or any Platform Administrator may end it (§12.5.6's task-227 row (15), task-238 row).
 
 **Refusals.**
 - No reason or ticket, or one over its length → 400 `validation-failed`
@@ -737,7 +744,7 @@ The administrative console is a separate application on a separate host, a clien
 - A non-administrator member answering → 403 `insufficient-role`
 - An unknown request → 404 `not-found`
 
-**Configuration-held values.** None. The 60 minutes and the 24 hours are code constants fixed by the owner on 14 Sep 2026.
+**Configuration-held values.** None. The 60 minutes and the 24 hours are code constants fixed by the owner on 14 Sep 2026, and a grant made with a request's 24 hours one fixed on 31 Oct 2026.
 
 **Boundaries.** The log is FR-79's. What a grant opens is FR-77's. The count of requests per operator in the last 30 days is a column on A-08 (FR-80).
 
@@ -755,10 +762,11 @@ The administrative console is a separate application on a separate host, a clien
 - 14 Sep 2026 · project owner (task 67.9) · **consent is the organization's**: a request is only a request, a grant is read-only and lasts 60 minutes, an unanswered request lapses after 24 hours, and any Organization Administrator or any PA may end a grant · §12.5.6 task-67.9 row; UC-85, UX-124, A-07 amended
 - 5 Oct 2026 · project owner · the ticket reference stays free text until the support channel is decided (task 77.1) · §12.5.6 task-182 identity and organization row (182/7)
 - 30 Oct 2026 · project owner (task 77) · the ticket reference must name a support request on record · §12.5.6's task-77 row (9)
+- 2 Dec 2026 · project owner (task 238) · an Organization Administrator may grant support 24 hours on one report with a support request · §12.5.6's task-238 row
 
 ### FR-79 — The support-access log
 
-**Status.** Built — delivered 13, 67.3, 67.9, 170
+**Status.** Built — delivered 13, 67.3, 67.9, 170, 238
 
 **Obligation.** The system shall maintain a support-access audit log recording the requester, the organization, the reason and what was accessed, together with what the organization decided and who decided it and how the grant ended, reviewable but not editable from within the administrative console.
 
@@ -770,22 +778,23 @@ The administrative console is a separate application on a separate host, a clien
 
 **Behaviour.**
 1. The log is `audit.support_access_log`, append-only at database privilege level through `audit.enforce_append_only`. No console route edits or deletes an entry (task 13; task-67.3 row; NFR-33).
-2. A row has one of six kinds: an `acquisition` of the cross-tenant role, a `request`, a `grant`, a `decline`, an `end` and an `access` (a read under a grant). A request and every decision against it are rows carrying the request's id, and the state is folded from them. *Lapsed* and *expired* are derived states (task-67.9 row).
+2. A row has one of seven kinds: an `acquisition` of the cross-tenant role, a `request`, a `grant`, a `decline`, an `end`, an `access` (a read under a grant) and, since task 238, a `report_grant` — an Organization Administrator's grant with a support request, which is its own request (§12.5.6's task-238 row (4)). A request and every decision against it are rows carrying the request's id, and the state is folded from them. *Lapsed* and *expired* are derived states (task-67.9 row).
 3. An `access` row names what was read: the report list, a report's modules, or one module of one report. It is written before the read runs (task-67.9 row (2)).
 4. The list is newest first and paged, and carries the requester, the organization, the ticket, the reason, what the organization decided and who decided it, how the grant ended, and every read made under it (`GET /admin/support-access`).
 5. **Every Platform Administrator reads the whole log**, so a privilege that needs restraining is restrained by peers (task-67.9 row (4)). Reading it is itself recorded as an acquisition.
-6. The organization sees only its own requests and answers, and never an acquisition or an access (task-67.9 row).
+6. The organization sees only its own rows, and never an acquisition. **Amended 2 Dec 2026** (project owner, task 238; §12.5.6's task-238 row (2)): it sees every read made under its grants — which operator, what was opened, when — on S-16, where until then it saw no access.
 
 **Acceptance criteria.**
 - **AC-1** Given a request, a grant, a decline, an end and a read under a grant, then each is a row naming who, which organization and when. *(source: FR text; UC-86)*
 - **AC-2** Given the log, then no route or database privilege available to the application edits or deletes a row. *(source: FR text; NFR-33; P-4)*
 - **AC-3** Given a read under a grant, then its `access` row exists before the read returns and names what was opened. *(source: FR text; §12.5.6 task-67.9 row (2))*
 - **AC-4** Given a request that lapsed or a grant that expired, then the log shows it as lapsed or expired with no row written at that moment. *(source: §12.5.6 task-67.9 row)*
-- **AC-5** Given an organization's own read, then it shows its requests and answers and no acquisition or access. *(source: §12.5.6 task-67.9 row)*
+- **AC-5** Given an organization's own read, then it shows its requests, its answers and the reads made under its grants, and no acquisition. *(source: §12.5.6 task-67.9 row; task-238 row (2))*
 
 **History.**
 - 13 Sep 2026 · project owner · the table is created with its acquisition half · §12.5.6 task-67.3 row
 - 14 Sep 2026 · project owner · the grant half: decisions, ends and accesses, with the state folded from rows · §12.5.6 task-67.9 row; UC-86 amended
+- 2 Dec 2026 · project owner (task 238) · a grant made with a request is a row of its own kind, and the organization reads every access under its grants · §12.5.6's task-238 row
 
 ### FR-80 — Administrator accounts and their own credentials
 
@@ -852,7 +861,7 @@ The administrative console is a separate application on a separate host, a clien
 
 ### FR-81 — The platform-wide system audit log
 
-**Status.** Partial — delivered 13, 28.4, 67.4, 67.5, 67.9, 67.10, 67.11, 67.12, 67.13, 167 · remaining 67.5, 67.6, 67.7, 67.8 (the rollout, publication, migration and factor-set events join with their screens), 69.1 (the metrics export)
+**Status.** Built — delivered 13, 28.4, 67.4, 67.5, 67.6, 67.7, 67.8 (the rollout, publication, migration and factor-set events, with their screens), 67.9, 67.10, 67.11, 67.12, 67.13, 69.1 (the metrics export), 167, 232 (a search offered and withdrawn), 233 (the status published), 239 (a request marked), 196 (a data-subject request recorded)
 
 **Obligation.** The system shall maintain a platform-wide system audit log of version rollouts, content publications, migration runs, factor-set updates and administrator account changes, each attributed and timestamped.
 
@@ -867,7 +876,7 @@ The administrative console is a separate application on a separate host, a clien
 2. **`AuditInterceptor` records every successful state-changing admin-realm request**, one row each, under the action its route declares (`@AuditAction`). A route that declares none is refused by the route-permission spec. The row holds the operator, the action, the target and the time (§12.5.6 task-67.4 row (5)).
 3. A use case writes explicitly only where no session-bearing request carries the event: every sign-in attempt (task 28.4), an invitation's acceptance, and the provisioning CLI (task-67.4 row (5)).
 4. **Both outcomes of a sign-in are recorded**, so the log answers who tried as well as who got in. A row carries a `subject`, the SHA-256 of the normalised presented address and never the address (§12.5.6 task-28.4 row).
-5. The actions recorded today: sign-in (succeeded, credential refused, factor refused, blocked, throttled, recovered, recovery refused), invitation (issued, resent, revoked, accepted), account (suspended, reactivated, removed, lockout released, provisioned), credentials (password changed, re-enrolment started, re-enrolled, recovery codes issued), support access (requested, ended), identity provider (configured, enabled, disabled), notification category (published, reverted), legal controller (published), a member's phone disclosed, an account's console roles changed (task 67.13), content drafted, sent to review, discarded, published, reverted and the locale registration changed (task 67.5), and a member's lockout released, the row carrying the operator's reason (task 67.12) (`SYSTEM_AUDIT_ACTION`).
+5. The actions recorded today: sign-in (succeeded, credential refused, factor refused, blocked, throttled, recovered, recovery refused), invitation (issued, resent, revoked, accepted), account (suspended, reactivated, removed, lockout released, provisioned), credentials (password changed, re-enrolment started, re-enrolled, recovery codes issued), support access (requested, ended), identity provider (configured, enabled, disabled), notification category (published, reverted), legal controller (published), a member's phone disclosed, an account's console roles changed (task 67.13), content drafted, sent to review, discarded, published, reverted and the locale registration changed (task 67.5), a member's lockout released, the row carrying the operator's reason (task 67.12), a taxonomy version registered, a mapping published, an adoption changed and a migration run started, retried or reverted (tasks 67.6, 67.7), a factor set, threshold or rule set published (task 67.8), the metrics exported (task 69.1), a search offered to members and withdrawn (task 232), the platform's status published (task 233), a request to support marked (task 239), a data-subject request recorded (task 196), a requester's account data erased (task 197) and a member's data exported (task 198) (`SYSTEM_AUDIT_ACTION`).
 6. Reading it is an acquisition of the cross-tenant role, logged before the read (task-67.4 row (6)).
 7. Tenant mutations are not this log's. `core.field_change` attributes them per field (FR-54) and billing's ledger its own (DR-6) (task-67.4 row (5)).
 8. A version rollout is **two actions**: a taxonomy version registered, and the adoption schedule changed. Registering is not adopting (OQ-45), and either can be what an operator is asked about (182/52).
@@ -878,10 +887,10 @@ The administrative console is a separate application on a separate host, a clien
 - **AC-2** Given an admin sign-in that fails or succeeds, then it appears in the log. *(source: §12.5.6 task-28.4 row)*
 - **AC-3** Given a state-changing admin route that declares no audit action, then the route-permission spec fails. *(source: §12.5.6 task-67.4 row (5))*
 - **AC-4** Given a sign-in against an address that matches no account, then its row groups with other attempts against the same address and holds no address. *(source: §12.5.6 task-28.4 row)*
-- **AC-5** Given a content publication, a version rollout, a migration run and a factor-set update, then each appears in the log. *(source: FR text; UC-88)* Met for a content publication by 67.5; unmet until 67.6, 67.7 and 67.8.
+- **AC-5** Given a content publication, a version rollout, a migration run and a factor-set update, then each appears in the log. *(source: FR text; UC-88)* Met for a content publication by 67.5, and by 67.6, 67.7 and 67.8 for the rest.
 - **AC-6** Given the log, then no console route edits or deletes an entry. *(source: A-08; NFR-33)*
-- **AC-7** Given a taxonomy version registered and, separately, an adoption schedule changed, then the log holds two different actions. *(source: §12.5.6 task-182 content row, 182/52)* Unmet until 67.6.
-- **AC-8** Given the platform metrics exported, then the log records the operator and the time. *(source: §12.5.6 task-182 content row, 182/56)* Unmet until 69.1.
+- **AC-7** Given a taxonomy version registered and, separately, an adoption schedule changed, then the log holds two different actions. *(source: §12.5.6 task-182 content row, 182/52)* Met by 67.6.
+- **AC-8** Given the platform metrics exported, then the log records the operator and the time. *(source: §12.5.6 task-182 content row, 182/56)* Met by 69.1.
 
 **History.**
 - 27 Aug 2026 · project owner · admin sign-in attempts are logged, both outcomes, with a pseudonymous subject · §12.5.6 task-28.4 row
@@ -939,7 +948,7 @@ The administrative console is a separate application on a separate host, a clien
 
 ### FR-83 — The adoption and usage dashboard
 
-**Status.** Not started — remaining 62.1 (the metering substrate), 62.4 (the events the metrics read), 69.1, 69.2
+**Status.** Built — delivered 62.1 (the metering substrate), 62.4 (the events the metrics read), 62.5 (the funnel's and the rule firings' events), 69.1 (the metrics, their thresholds and the CSV), 69.2 (A-06), 69.3 (the module funnel), 69.4 (the top rule firings)
 
 **Obligation.** The system shall provide an adoption and usage dashboard covering the defined MVP success metrics (SMEs completing a full report, exports by format, average completion time, export-usage rate), filterable by period and segment, marking low-volume figures as low-confidence, and exportable for stakeholder reporting.
 
@@ -947,18 +956,20 @@ The administrative console is a separate application on a separate host, a clien
 |---|---|
 | **Actors** | PA reads and exports (A-06). |
 | **Traces** | UC-83, UC-84, UC-152, UC-161 · `problem_overview.md` §9.1 (M1 … M5) and D-I · `architecture.md` §12.5.7 · entity: none named |
-| **Surfaces** | A-06 · no route exists yet |
+| **Surfaces** | A-06 · `GET /admin/metrics` · `GET /admin/metrics/export` |
 
 **Preconditions.** Metering events exist (UC-83; FR-105).
 
 **Behaviour.**
 1. The metrics are computed from the metering substrate and not from a second counter kept beside it (task 69.1).
-2. The four are SMEs completing a full report, exports by format, average completion time and export-usage rate (FR text; UC-83), each defined over metering events (182/54):
+2. The six are SMEs completing a full report, exports by format, average completion time and export-usage rate (FR text; UC-83), and since 30 Nov 2026 the module funnel and the top rule firings the artboard draws (§12.5.6's task-69 row (1)), each defined over metering events (182/54):
    - **SMEs completing a full report**: the number of organizations with a Basic report that has had a first successful export. A report is complete at its first successful export, and counts once. A report carrying the Basic Module counts whether or not the Comprehensive Module is added over it (FR-177).
    - **Exports by format**: successful exports, counted per format, PDF and Excel.
    - **Average completion time**: from a report's first value saved to its first successful export, averaged over the reports completed in the period. The first value saved is not a billable-shaped action, so it is metered for this purpose (FR-105).
    - **Export-usage rate**: Excel exports as a share of all successful exports.
-3. They are filterable by period and segment (UC-83). A **segment** is account-level data only: the plan once billing exists, the interface locale, and the legal form. No segment is drawn from report content (FR-77; DD-5). Sector (NACE) is not a segment at MVP (182/54).
+   - **The module funnel** (from 30 Nov 2026, §12.5.6's task-69 row (1), (2)): a row per Basic module, B1 … B11, then *Review → filed*. *Reached* counts the reports whose first answer in the module was saved in the period; *Completed* those of them a validation run read with nothing outstanding by the period's end — for *Review → filed*, reached when a run first read the report ready to file and completed at its first successful export; *Stalled here* the rest; *Median time* runs from reached to completed over the completed; *Support tickets* counts the support requests naming the module in the period (FR-212).
+   - **Top rule firings** (§12.5.6's task-69 row (4)): the rules whose findings were raised most in the period by checks a person asked for, most first, each named by the field it sits on and the kind of check it makes.
+3. They are filterable by period — two calendar dates, days in Chișinău, the rolling 90 days ending today by default — and segment (UC-83; §12.5.6's task-69 row (5)). A **segment** is account-level data only: the plan once billing exists, the interface locale, and the legal form. No segment is drawn from report content (FR-77; DD-5). Sector (NACE) is not a segment at MVP (182/54). With billing off the plan filter offers *no plan* alone (§12.5.6's task-69 row (7)). A module or a rule is not a segment: it is the standard's or the platform's, not report content.
 4. Where volume is too low to be meaningful, a figure is marked low-confidence and not presented as reliable. The marking is a required presentation (UC-83; A-06). **Each metric has its own volume threshold, held in configuration (AD-4)**, below which its figures are low-confidence. Every threshold starts at 10 contributing organizations, each adjustable on its own (§12.5.6 task-182 starting-values row); a metric with no threshold set marks every figure low-confidence (182/55).
 5. The metrics can be exported, which is the evidence the Phase 2 decision rests on (UC-84). The export is a **CSV of the filtered figures with their confidence marks**, and it is recorded in the system audit log (FR-81; 182/56).
 6. Metering events are retained 24 months (§12.5.7).
@@ -969,17 +980,19 @@ The administrative console is a separate application on a separate host, a clien
 **Configuration-held values.** **Starting value: each metric's threshold is 10 contributing organizations**; below it the metric's figure is low-confidence, and each threshold is adjustable on its own (§12.5.6 task-182 starting-values row).
 
 **Acceptance criteria.**
-- **AC-1** Given metering events, then the dashboard shows the four metrics. *(source: FR text; UC-83)* Unmet until 69.
-- **AC-2** Given a period or a segment, then the figures narrow to it. *(source: FR text; UC-83)* Unmet until 69.
-- **AC-3** Given a figure below its metric's volume threshold, then it is marked low-confidence. Given a metric with no threshold set, then every figure of it is marked low-confidence. *(source: FR text; UC-83; §12.5.6 task-182 content row, 182/55)* Unmet until 69.
-- **AC-4** Given the dashboard, then the filtered figures export as a CSV that carries their confidence marks, and the export is recorded in the system audit log. *(source: FR text; UC-84; §12.5.6 task-182 content row, 182/56)* Unmet until 69.2.
-- **AC-5** Given the dashboard, then each figure derives from metering events and from no second counter. *(source: task 69.1 row)* Unmet until 69.1.
-- **AC-6** Given a Basic report with a first successful export in the period, then its organization counts once among the SMEs completing a full report, and a second export of the same report does not count again. *(source: §12.5.6 task-182 content row, 182/54)* Unmet until 62.4 and 69.1.
-- **AC-7** Given a segment filter, then it offers the plan, the interface locale and the legal form, and nothing read from report content. *(source: §12.5.6 task-182 content row, 182/54)* Unmet until 69.
+- **AC-1** Given metering events, then the dashboard shows the four metrics. *(source: FR text; UC-83)*
+- **AC-2** Given a period or a segment, then the figures narrow to it. *(source: FR text; UC-83)*
+- **AC-3** Given a figure below its metric's volume threshold, then it is marked low-confidence. Given a metric with no threshold set, then every figure of it is marked low-confidence. *(source: FR text; UC-83; §12.5.6 task-182 content row, 182/55)*
+- **AC-4** Given the dashboard, then the filtered figures export as a CSV that carries their confidence marks, and the export is recorded in the system audit log. *(source: FR text; UC-84; §12.5.6 task-182 content row, 182/56)*
+- **AC-5** Given the dashboard, then each figure derives from metering events and from no second counter. *(source: task 69.1 row)*
+- **AC-6** Given a Basic report with a first successful export in the period, then its organization counts once among the SMEs completing a full report, and a second export of the same report does not count again. *(source: §12.5.6 task-182 content row, 182/54)*
+- **AC-7** Given a segment filter, then it offers the plan, the interface locale and the legal form, and nothing read from report content. *(source: §12.5.6 task-182 content row, 182/54)*
 
 **History.**
 - 5 Oct 2026 · project owner · the four metrics are defined over metering events; a segment is account-level data; each metric has its own low-confidence threshold in configuration, each starting at 10 contributing organizations; the export is a CSV recorded in the audit log · §12.5.6 task-182 content row (182/54, 182/55, 182/56)
 - 5 Oct 2026 · project owner · every metric's threshold starts at 10 contributing organizations (182/55) · §12.5.6 task-182 starting-values row
+- 30 Nov 2026 · project owner · A-06 adds the artboard's module funnel and top rule firings, as two more metrics over metering events; the period is two dates; `metrics.read` in the Operations role; the plan filter shown, answering none · §12.5.6's task-69 row
+- 30 Nov 2026 · project owner · the first value saved is a write through S-07, its disclosure write or its derivation inputs, and a calculator line does not start the clock; the legal form is recorded on the event as it stood · §12.5.6's task-62 row
 
 ## 5. Business rules held in this part
 

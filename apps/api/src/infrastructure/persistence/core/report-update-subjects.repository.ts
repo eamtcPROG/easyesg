@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { ReportUpdateSubjects } from '@api/modules/core/disclosure/interfaces/applicability-notice.interface';
 import { TenantRepository } from '../tenant-repository';
-import { editAudience } from './edit-audience';
+import { editAudience, entitiesOfReports } from './edit-audience';
 
 /**
  * `REPORT_UPDATE_SUBJECTS` (task 67.8) — one organization's reports as a notice names them, and its editors, **on the
@@ -26,7 +26,7 @@ export class ReportUpdateSubjectsRepository extends TenantRepository<never> impl
     return rows.map((row) => ({ reportId: row.id, entityName: row.name, fiscalYear: row.fiscal_year }));
   }
 
-  editors(): Promise<readonly string[]> {
-    return editAudience(this.manager);
+  async editors(query: { readonly reportIds: readonly string[] }): Promise<readonly string[]> {
+    return editAudience(this.manager, { entityIds: await entitiesOfReports(this.manager, query.reportIds) });
   }
 }

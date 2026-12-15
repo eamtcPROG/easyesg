@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { DataSource, QueryRunner } from 'typeorm';
 import { deleteGrantHalfRows } from '../src/infrastructure/persistence/migrations/1790294400000-support-access-grants';
+import { deleteReportGrantRows } from '../src/infrastructure/persistence/migrations/1795219200000-support-access-with-request';
 import { backfillLastRaisedAt } from '../src/infrastructure/persistence/migrations/1790640000000-notification-cancellation';
 import { deleteAddressDeliveries } from '../src/infrastructure/persistence/migrations/1790726400000-address-notices';
 import { backfillNoticeApplication } from '../src/infrastructure/persistence/migrations/1790812800000-notice-application';
@@ -22,6 +23,9 @@ import {
 } from '../src/infrastructure/persistence/migrations/1792886400000-template-release-pins';
 import { CONSOLE_ROLES, grantEveryConsoleRole } from '../src/infrastructure/persistence/migrations/1793750400000-console-roles';
 import { backfillReportUpdateCause } from '../src/infrastructure/persistence/migrations/1794182400000-report-update-cause';
+import { backfillOrganizationType } from '../src/infrastructure/persistence/migrations/1795392000000-organization-type';
+import { backfillReportingEntity } from '../src/infrastructure/persistence/migrations/1795651200000-entity-dimension';
+import { deleteWaitingRequests } from '../src/infrastructure/persistence/migrations/1795996800000-monitor-relationship';
 import { connectAs } from './support/database';
 
 /**
@@ -165,6 +169,160 @@ describe('the migrations’ data steps, against rows (task 164)', () => {
     });
   });
 
+  it('task 116.4’s backfill makes every existing organization a direct SME, and keeps a type already set', async () => {
+    await inRolledBack(async (runner) => {
+      const [untyped, typed] = [randomUUID(), randomUUID()];
+      // The state `up` leaves between adding the column and constraining it: every existing row untyped.
+      await runner.query(`ALTER TABLE core.organization ALTER COLUMN type DROP NOT NULL`);
+      await unforced(runner, 'core.organization', async () => {
+        await runner.query(
+          `INSERT INTO core.organization (id, name, type, country_code) VALUES ($1, 'Untyped', NULL, 'MD'), ($2, 'Typed', 'advisor', 'MD')`,
+          [untyped, typed],
+        );
+      });
+
+      await backfillOrganizationType(runner);
+
+      const rows = await unforced(
+        runner,
+        'core.organization',
+        () =>
+          runner.query(`SELECT id, type FROM core.organization WHERE id = ANY($1::uuid[])`, [[untyped, typed]]) as Promise<
+            { id: string; type: string }[]
+          >,
+      );
+      expect(Object.fromEntries(rows.map((row) => [row.id, row.type]))).toEqual({
+        [untyped]: 'direct_sme',
+        [typed]: 'advisor',
+      });
+    });
+  });
+
+  it('task 245.1’s revert removes a monitor’s waiting requests, and keeps every relationship that names a client', async () => {
+    await inRolledBack(async (runner) => {
+      const [monitor, client] = [randomUUID(), randomUUID()];
+      const relationships = 'core.org_relationship';
+      await unforced(runner, 'core.organization', () =>
+        runner.query(
+          `INSERT INTO core.organization (id, name, type, country_code) VALUES ($1, 'Banca Verde', 'monitor', 'MD'), ($2, 'Cașcaval', 'direct_sme', 'MD')`,
+          [monitor, client],
+        ),
+      );
+      await unforced(runner, relationships, () =>
+        runner.query(
+          `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, client_name, invited_email, invited_name_key)
+           VALUES ($1, $2, 'peer', 'monitor', 'Cașcaval', NULL, NULL),
+                  ($1, NULL, 'peer', 'monitor', 'Lactate', 'ana@data-steps.test', 'lactate')`,
+          [monitor, client],
+        ),
+      );
+
+      await deleteWaitingRequests(runner);
+
+      const rows = (await unforced(runner, relationships, () =>
+        runner.query(`SELECT related_organization_id FROM core.org_relationship WHERE organization_id = $1`, [monitor]),
+      )) as { related_organization_id: string | null }[];
+      expect(rows).toEqual([{ related_organization_id: client }]);
+    });
+  });
+
+  /**
+   * Task 117.3's backfill, against a locked filing: the derived column is emptied the way the expand half leaves it —
+   * nullable, no trigger to fill it — and the step must fill the report from its period and the value from its report,
+   * through the lock's guard and without a trail row, and put `FORCE` and every trigger back.
+   */
+  it('task 117.3’s backfill files every row under its parent’s entity, a locked period’s included, and records nothing', async () => {
+    await inRolledBack(async (runner) => {
+      const [{ id: organizationId }] = (await unforced(runner, 'core.organization', () =>
+        runner.query(`INSERT INTO core.organization (name, country_code) VALUES ('Livada SRL', 'MD') RETURNING id`),
+      )) as { id: string }[];
+      const [{ id: entityId }] = (await unforced(runner, 'core.reporting_entity', () =>
+        runner.query(`INSERT INTO core.reporting_entity (organization_id, name) VALUES ($1, 'Livada') RETURNING id`, [
+          organizationId,
+        ]),
+      )) as { id: string }[];
+      const [{ id: periodId }] = (await unforced(runner, 'core.reporting_period', () =>
+        runner.query(
+          `INSERT INTO core.reporting_period (organization_id, reporting_entity_id, fiscal_year, period_start,
+                  period_start_tz, period_end, period_end_tz, template_version, taxonomy_version)
+           VALUES ($1, $2, 2026, '2026-01-01', 'Europe/Chisinau', '2026-12-31', 'Europe/Chisinau', '1.3.0', '2026-05-01')
+           RETURNING id`,
+          [organizationId, entityId],
+        ),
+      )) as { id: string }[];
+      const [{ id: reportId }] = (await unforced(runner, 'core.reporting_period', () =>
+        unforced(runner, 'core.report', () =>
+          runner.query(
+            `INSERT INTO core.report (organization_id, reporting_period_id, scope, status, template_version, taxonomy_version)
+             VALUES ($1, $2, 'basic', 'open', '1.3.0', '2026-05-01') RETURNING id`,
+            [organizationId, periodId],
+          ),
+        ),
+      )) as { id: string }[];
+      await unforced(runner, 'core.report', () =>
+        unforced(runner, 'core.report_disclosure_value', () =>
+          runner.query(
+            `INSERT INTO core.report_disclosure_value (organization_id, report_id, element_key, state)
+             VALUES ($1, $2, 'Turnover', 'ok')`,
+            [organizationId, reportId],
+          ),
+        ),
+      );
+      await unforced(runner, 'core.reporting_period', () =>
+        runner.query(`UPDATE core.reporting_period SET locked_at = now() WHERE id = $1`, [periodId]),
+      );
+
+      // The expand half's state: the column nullable, nothing filling it, every row without it.
+      for (const table of ['core.report', 'core.report_disclosure_value']) {
+        await runner.query(`ALTER TABLE ${table} ALTER COLUMN reporting_entity_id DROP NOT NULL`);
+        await unforced(runner, table, async () => {
+          await runner.query(`ALTER TABLE ${table} DISABLE TRIGGER USER`);
+          await runner.query(`UPDATE ${table} SET reporting_entity_id = NULL WHERE organization_id = $1`, [organizationId]);
+          await runner.query(`ALTER TABLE ${table} ENABLE TRIGGER USER`);
+        });
+      }
+      const trailBefore = (await unforced(runner, 'core.field_change', () =>
+        runner.query(`SELECT count(*)::int AS n FROM core.field_change WHERE organization_id = $1`, [organizationId]),
+      )) as { n: number }[];
+
+      await backfillReportingEntity(runner);
+
+      const guarantees = (await runner.query(
+        `SELECT c.relname, c.relforcerowsecurity AS forced,
+                (SELECT string_agg(DISTINCT t.tgenabled::text, '') FROM pg_trigger t
+                  WHERE t.tgrelid = c.oid AND NOT t.tgisinternal) AS triggers
+           FROM pg_class c WHERE c.oid IN ('core.reporting_period'::regclass, 'core.report'::regclass,
+                                           'core.report_disclosure_value'::regclass) ORDER BY 1`,
+      )) as { relname: string; forced: boolean; triggers: string }[];
+      expect(guarantees).toEqual([
+        { relname: 'report', forced: true, triggers: 'O' },
+        { relname: 'report_disclosure_value', forced: true, triggers: 'O' },
+        { relname: 'reporting_period', forced: true, triggers: 'O' },
+      ]);
+
+      const filed = (await unforced(runner, 'core.report', () =>
+        unforced(runner, 'core.report_disclosure_value', () =>
+          runner.query(
+            `SELECT 'report' AS kind, reporting_entity_id FROM core.report WHERE organization_id = $1
+             UNION ALL
+             SELECT 'value', reporting_entity_id FROM core.report_disclosure_value WHERE organization_id = $1
+             ORDER BY 1`,
+            [organizationId],
+          ),
+        ),
+      )) as { kind: string; reporting_entity_id: string | null }[];
+      expect(filed).toEqual([
+        { kind: 'report', reporting_entity_id: entityId },
+        { kind: 'value', reporting_entity_id: entityId },
+      ]);
+
+      const trailAfter = (await unforced(runner, 'core.field_change', () =>
+        runner.query(`SELECT count(*)::int AS n FROM core.field_change WHERE organization_id = $1`, [organizationId]),
+      )) as { n: number }[];
+      expect(trailAfter).toEqual(trailBefore);
+    });
+  });
+
   it('task 169’s backfill dates each password by its row’s last write, and keeps a date already set', async () => {
     await inRolledBack(async (runner) => {
       // `identity.credential` carries no row-level security, so nothing is lifted around the seed or the read.
@@ -263,6 +421,46 @@ describe('the migrations’ data steps, against rows (task 164)', () => {
         runner.query(`SELECT id FROM audit.support_access_log WHERE id = ANY($1::uuid[])`, [[request, acquisition]]),
       )) as { id: string }[];
       expect(rows).toEqual([{ id: acquisition }]);
+    });
+  });
+
+  it('task 238’s revert removes a grant given with a request and the rows against it, and nothing else', async () => {
+    await inRolledBack(async (runner) => {
+      const log = 'audit.support_access_log';
+      const [grant, grantRead, request, requestRead] = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+      const organizationId = randomUUID();
+      const memberId = randomUUID();
+      const operatorId = randomUUID();
+      await unforced(runner, log, async () => {
+        await runner.query(
+          `INSERT INTO audit.support_access_log
+                  (id, entry_kind, requester_id, organization_id, actor_id, actor_realm, ticket_reference, report_id)
+           VALUES ($1, 'report_grant', $2, $3, $2, 'organization', 'SR-000238', $4)`,
+          [grant, memberId, organizationId, randomUUID()],
+        );
+        await runner.query(
+          `INSERT INTO audit.support_access_log
+                  (id, entry_kind, requester_id, organization_id, ticket_reference, reason)
+           VALUES ($1, 'request', $2, $3, 'SR-000164', 'A migration data step, exercised')`,
+          [request, operatorId, organizationId],
+        );
+        for (const [id, under] of [[grantRead, grant], [requestRead, request]]) {
+          await runner.query(
+            `INSERT INTO audit.support_access_log (id, entry_kind, request_id, requester_id, organization_id, purpose)
+             VALUES ($1, 'access', $2, $3, $4, 'reports')`,
+            [id, under, operatorId, organizationId],
+          );
+        }
+      });
+
+      await deleteReportGrantRows(runner);
+
+      const rows = (await unforced(runner, log, () =>
+        runner.query(`SELECT id FROM audit.support_access_log WHERE id = ANY($1::uuid[]) ORDER BY id`, [
+          [grant, grantRead, request, requestRead],
+        ]),
+      )) as { id: string }[];
+      expect(rows.map((row) => row.id).sort()).toEqual([request, requestRead].sort());
     });
   });
 
@@ -698,11 +896,14 @@ describe('the migrations’ data steps, against rows (task 164)', () => {
         ) as Promise<{ id: string }[]>;
       await period(2025, '2026-02-01', true);
       const [{ id: periodId }] = await period(2026, '2026-05-01', false);
-      const [{ id: reportId }] = (await unforced(runner, 'core.report', () =>
-        runner.query(
-          `INSERT INTO core.report (organization_id, reporting_period_id, scope, status, template_version, taxonomy_version)
-           VALUES ($1, $2, 'basic', 'locked', '2026-05-01', '2026-05-01') RETURNING id`,
-          [organizationId, periodId],
+      // The report's entity is derived from its period (task 117.3), so the period's policy is lifted while it reads.
+      const [{ id: reportId }] = (await unforced(runner, 'core.reporting_period', () =>
+        unforced(runner, 'core.report', () =>
+          runner.query(
+            `INSERT INTO core.report (organization_id, reporting_period_id, scope, status, template_version, taxonomy_version)
+             VALUES ($1, $2, 'basic', 'locked', '2026-05-01', '2026-05-01') RETURNING id`,
+            [organizationId, periodId],
+          ),
         ),
       )) as { id: string }[];
       // The export's insert stamps its pins from the report, so the report's policy is lifted while it reads.

@@ -19,8 +19,8 @@ export function PanelGroups({ reportId, groups }: { readonly reportId: string; r
       heading={moduleLabel(tWizard, group.module)}
       count={t('groupCount', { count: group.findings.length })}
     >
-      {group.findings.map((entry) => (
-        <FindingRow key={entry.key} reportId={reportId} module={group.module} entry={entry} />
+      {group.findings.map(({ key, finding, weight }) => (
+        <FindingRow key={key} reportId={reportId} module={group.module} finding={finding} weight={weight} />
       ))}
     </ValidationGroup>
   ));

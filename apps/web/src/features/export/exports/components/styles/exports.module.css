@@ -69,8 +69,9 @@
   color: var(--text-default);
 }
 
-/* The dialogue's panel and the filing panel: one surface, its decisions stacked, the commit at its foot. */
-.panel {
+/* The dialogue's panel and the filing panel: one surface, its decisions stacked, the commit at its foot. Twice, so the
+   padding outranks `Panel`'s own by specificity rather than by which stylesheet loaded last. */
+.panel.panel {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);

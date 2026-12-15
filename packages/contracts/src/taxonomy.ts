@@ -21,6 +21,10 @@ export const REVIEWED_FIELD_CHANGE_MIRRORS_WIRE: SameSet<
   components['schemas']['ReviewedFieldResponseDto']['change']
 > = true;
 
+/** Is this unvalidated value one of the kinds of change? Beside the set — A-04's select answers a string. */
+export const isTaxonomyFieldChange = (value: unknown): value is TaxonomyFieldChange =>
+  (Object.values(TAXONOMY_FIELD_CHANGE) as readonly unknown[]).includes(value);
+
 export const TAXONOMY_COMPATIBILITY = {
   COMPATIBLE: 'compatible',
   BREAKING: 'breaking',
@@ -32,6 +36,10 @@ export const TAXONOMY_COMPATIBILITY_MIRRORS_WIRE: SameSet<
   TaxonomyCompatibility,
   components['schemas']['VersionMappingResponseDto']['determination']
 > = true;
+
+/** Is this unvalidated value one of the determinations? Beside the set — A-04's radio group answers a string. */
+export const isTaxonomyCompatibility = (value: unknown): value is TaxonomyCompatibility =>
+  (Object.values(TAXONOMY_COMPATIBILITY) as readonly unknown[]).includes(value);
 
 export const LABEL_CHANGE = {
   ADDED: 'added',

@@ -25,7 +25,7 @@ const RO = { 'Accept-Language': 'ro' };
 
 interface Entry {
   at: number;
-  actor: { accountId: string; name: string | null; removed: boolean } | null;
+  actor: { accountId: string; name: string | null; removed: boolean; through: string[] } | null;
   source: string | null;
   changes: { field: string | null; from: string | null; to: string | null }[];
 }
@@ -145,7 +145,7 @@ describe('change history (task 84)', () => {
       to: 'Registrul se reface.',
     });
     expect(entries.map((entry) => entry.source)).toEqual(['typed', 'typed', 'typed']);
-    expect(entries[2]?.actor).toEqual({ accountId: leaver.accountId, name: 'Dorin Mardari', removed: true });
+    expect(entries[2]?.actor).toEqual({ accountId: leaver.accountId, name: 'Dorin Mardari', removed: true, through: [] });
     expect(entries[1]?.actor).toMatchObject({ accountId: editor.accountId, removed: false });
     expect(entries[0]?.at).toBeGreaterThanOrEqual(entries[1]?.at ?? Number.POSITIVE_INFINITY);
 
@@ -166,7 +166,7 @@ describe('change history (task 84)', () => {
     await owner.query(`DELETE FROM identity.account WHERE id = $1`, [leaver.accountId]);
     const read = await http().get(valueHistory('NumberOfEmployees')).set(editor.authorization).set(RO).expect(200);
     const oldest = entriesOf(read.body).at(-1);
-    expect(oldest?.actor).toEqual({ accountId: leaver.accountId, name: null, removed: true });
+    expect(oldest?.actor).toEqual({ accountId: leaver.accountId, name: null, removed: true, through: [] });
     expect(oldest?.changes[0]).toEqual({ field: null, from: null, to: '44' });
     expect(typeof oldest?.at).toBe('number');
   });

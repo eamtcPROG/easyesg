@@ -37,6 +37,26 @@ describe('the seeded help library (FR-61; task 76)', () => {
     }
   });
 
+  it('gives every disclosed section its one line, in every locale, so no row S-33 draws is a bare heading (task 229)', () => {
+    const bare = articles.flatMap((entry) => {
+      const article = readHelpArticle(entry.payload);
+      return LOCALES.flatMap((locale) =>
+        (article?.text.byLocale[locale]?.sections ?? [])
+          .filter((section) => section.disclosed && section.summary === null)
+          .map((section) => `${entry.scope} (${locale}): ${section.heading}`),
+      );
+    });
+    expect(bare).toEqual([]);
+  });
+
+  it('names its place where it has one — modules, a taxonomy version, fields — as task 229 rewrote it', () => {
+    const read = articles.map((entry) => readHelpArticle(entry.payload));
+    expect(read.filter((article) => (article?.modules.length ?? 0) > 0)).not.toHaveLength(0);
+    expect(read.filter((article) => (article?.fields.length ?? 0) > 0)).not.toHaveLength(0);
+    // A field is of a version, so an article naming one names its version (the reader refuses otherwise).
+    expect(read.every((article) => article?.fields.length === 0 || article?.taxonomyVersion !== null)).toBe(true);
+  });
+
   it('ships no plan copy: which plans exist is 53.1’s, and their copy 53.3’s', () => {
     expect(entries.filter((entry) => entry.kind === CONTENT_KIND.PLAN_COPY)).toEqual([]);
   });

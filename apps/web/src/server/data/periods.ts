@@ -1,5 +1,5 @@
 import 'server-only';
-import type { PeriodReopening, ReportingEntity, ReportingPeriod } from '@easyesg/contracts';
+import type { ListedReportingPeriod, PeriodReopening, ReportingEntity, ReportingPeriod } from '@easyesg/contracts';
 import { API_OUTCOME, type ApiOutcome, type ListResult } from '@/lib/api-outcome';
 import { api } from '../api/api-client';
 import { TENANT_READ, isPermissionRefusal, type TenantReadRefusal } from './tenant-read';
@@ -59,11 +59,11 @@ export async function readPeriodList(entityId: string): Promise<PeriodListRead> 
  * resolves none, and `@RequiresRole` answers `membership-required` for them (`tenant-read.ts`).
  */
 export type OverviewRead =
-  | { readonly status: typeof TENANT_READ.READY; readonly periods: readonly ReportingPeriod[] }
+  | { readonly status: typeof TENANT_READ.READY; readonly periods: readonly ListedReportingPeriod[] }
   | TenantReadRefusal;
 
 export async function readOrganizationPeriods(): Promise<OverviewRead> {
-  const periods = await api.getList<ReportingPeriod>('/periods');
+  const periods = await api.getList<ListedReportingPeriod>('/periods');
 
   if (isPermissionRefusal(periods)) return { status: TENANT_READ.FORBIDDEN };
   if (periods.status !== API_OUTCOME.Ok) return { status: TENANT_READ.UNREACHABLE };

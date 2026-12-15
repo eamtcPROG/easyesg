@@ -1,4 +1,4 @@
-import { ENTITY_STATUS, REPORT_STATUS, type ReportingPeriod } from '@easyesg/contracts';
+import { ENTITY_STATUS, REPORT_STATUS, type ListedReportingPeriod } from '@easyesg/contracts';
 import { todayIn } from '@/lib/legal-date';
 import { compareText } from '@/lib/collation';
 
@@ -111,6 +111,8 @@ export interface OverviewRow {
   readonly entityArchived: boolean;
   /** Null where no report has been opened, which is what makes the row's action a *create*. */
   readonly reportId: string | null;
+  /** The module its report opens at, which the row's link leads to (task 275.4) — `null` where there is none to name. */
+  readonly resumeModule: string | null;
   /**
    * Epoch-ms (OQ-50). When the report was last worked on — its answers included, which the report row's own time never
    * counted (task 256) — and how *where did I leave off* is chosen.
@@ -120,10 +122,10 @@ export interface OverviewRow {
    * What the report's last validation run came to (task 42.2; FR-23 AC-7) — `null` where no report was opened or none
    * has checked it, which the row tells apart by `reportId`.
    */
-  readonly validation: NonNullable<ReportingPeriod['report']>['validation'];
+  readonly validation: NonNullable<ListedReportingPeriod['report']>['validation'];
 }
 
-const standingOf = (period: ReportingPeriod): OverviewStanding =>
+const standingOf = (period: ListedReportingPeriod): OverviewStanding =>
   period.report === null ? OVERVIEW_STANDING.NOT_STARTED : period.report.status;
 
 const DAY_MS = 86_400_000;
@@ -142,7 +144,7 @@ const calendarDaysBetween = (input: { readonly from: string; readonly to: string
  * of a test that has to wait for a date to arrive.
  */
 export const toOverviewRows = (input: {
-  readonly periods: readonly ReportingPeriod[];
+  readonly periods: readonly ListedReportingPeriod[];
   readonly now: Date;
 }): OverviewRow[] =>
   input.periods.map((period) => {
@@ -178,6 +180,7 @@ export const toOverviewRows = (input: {
       periodLocked,
       entityArchived,
       reportId: period.report?.id ?? null,
+      resumeModule: period.resumeModule,
       lastActivity: period.report?.lastActivityAt ?? null,
       validation: period.report?.validation ?? null,
     };
@@ -217,9 +220,9 @@ export type ResumableRow = OverviewRow & { readonly reportId: string };
 /**
  * *Where did I leave off* — UX-6's second question, as at most one report.
  *
- * **The most recently touched, and the screen never picks a step.** Task 35.3's redirector resolves
- * where work last happened inside a report from the module summaries; this only decides *which*
- * report, so the two cannot disagree about the position.
+ * **The most recently touched, and this picks no step.** Where work last happened inside a report is task 35.3's rule,
+ * applied by the resume card to the modules it reads and by the api to each row's `resumeModule`; this only decides
+ * *which* report, so it cannot disagree with either about the position.
  */
 export const resumableRow = (rows: readonly OverviewRow[]): ResumableRow | null =>
   rows

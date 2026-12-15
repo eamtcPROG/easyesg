@@ -46,7 +46,7 @@ export function useCategoryColumns({
 }): readonly DataTableColumn<ConsoleCategory, CategoryColumn>[] {
   const t = useTranslations('platform.notificationCategories.table');
   const tMenu = useTranslations('platform.notificationCategories.menu');
-  const tCategories = useTranslations('platform.notificationCategories.categories');
+  const tCategories = useTranslations('platform.names.categories');
   const tChrome = useTranslations('chrome.rowActions');
   const format = useFormatter();
 
