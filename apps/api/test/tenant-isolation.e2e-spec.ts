@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { DataSource, QueryRunner } from 'typeorm';
-import { asOrganization, refusedByGrant, refusedByPolicy } from './support/database';
+import { asOrganization, MOVED_NOW, refusedByGrant, refusedByPolicy } from './support/database';
 
 /**
  * AD-2's cross-tenant probe suite, at the database boundary (DR-5, NFR-63).
@@ -935,9 +935,9 @@ describe.each([
     });
     await asOrganization(owner, FIRM, async (run) => {
       await run(
-        `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, state, entity_scope)
-              VALUES ($1, $2, 'peer', 'advisor', 'active', ARRAY[$3]::uuid[])`,
-        [FIRM, CLIENT, ENTITIES[0]],
+        `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type)
+              VALUES ($1, $2, 'peer', 'advisor')`,
+        [FIRM, CLIENT],
       );
       await run(`INSERT INTO core.advisor_staff_scope (organization_id, account_id, client_organization_id) VALUES ($1, $2, $3)`, [
         FIRM,
@@ -945,6 +945,13 @@ describe.each([
         CLIENT,
       ]);
     });
+    // The grant is the client's own write (task 283).
+    await asOrganization(owner, CLIENT, (run) =>
+      run(`UPDATE core.org_relationship SET state = 'active', ${MOVED_NOW}, entity_scope = ARRAY[$2]::uuid[] WHERE organization_id = $1`, [
+        FIRM,
+        ENTITIES[0],
+      ]),
+    );
     dataSource = await connect(required(userKey), required(passwordKey), applicationName);
   }, 30_000);
 
@@ -1119,11 +1126,17 @@ describe.each([
     await asOrganization(owner, MONITOR, async (run) => {
       await run(`INSERT INTO core.organization (id, name, country_code, type) VALUES ($1, 'Banca SA', 'MD', 'monitor')`, [MONITOR]);
       const [relationship] = (await run(
-        `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, state, entity_scope)
-              VALUES ($1, $2, 'peer', 'monitor', 'active', '{}') RETURNING id`,
+        `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type)
+              VALUES ($1, $2, 'peer', 'monitor') RETURNING id`,
         [MONITOR, CLIENT],
       )) as { id: string }[];
       relationshipId = relationship.id;
+    });
+    // The grant is the client's own write (task 283).
+    await asOrganization(owner, CLIENT, (run) =>
+      run(`UPDATE core.org_relationship SET state = 'active', ${MOVED_NOW} WHERE id = $1`, [relationshipId]),
+    );
+    await asOrganization(owner, MONITOR, async (run) => {
       const [asked] = (await run(
         `INSERT INTO core.monitor_report_request (organization_id, relationship_id, client_organization_id,
                                                   fiscal_year, scope, due_date, due_date_tz)

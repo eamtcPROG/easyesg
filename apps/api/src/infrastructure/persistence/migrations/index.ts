@@ -116,6 +116,9 @@ import { WorkerPublishesDownloads1796688000000 } from './1796688000000-worker-pu
 import { DataSubjectRequest1796774400000 } from './1796774400000-data-subject-request';
 import { RequesterErasure1796860800000 } from './1796860800000-requester-erasure';
 import { OutboxPrune1796947200000 } from './1796947200000-outbox-prune';
+import { WritesBelowTheApi1797033600000 } from './1797033600000-writes-below-the-api';
+import { OwnerSideWrites1797120000000 } from './1797120000000-owner-side-writes';
+import { RelationshipStateDates1797206400000 } from './1797206400000-relationship-state-dates';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -252,4 +255,7 @@ export const migrations = [
   DataSubjectRequest1796774400000,
   RequesterErasure1796860800000,
   OutboxPrune1796947200000,
+  WritesBelowTheApi1797033600000,
+  OwnerSideWrites1797120000000,
+  RelationshipStateDates1797206400000,
 ];

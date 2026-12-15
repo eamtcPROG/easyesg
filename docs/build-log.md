@@ -41504,3 +41504,131 @@ abandoned-stream message, and the console's `taxonomy-console` spec, which decid
 readings, each with one `<h1>` and one `<main>`, and five of the screens looked at. Skipped: the api's suites and the rest of
 the console's, nothing of theirs having changed. **Not crawled**: an advisor firm's and a monitoring organization's accounts,
 whose sections draw their heading above every arm by reading, and S-36, S-38 and S-43.
+
+## Writes only the api refused, refused below it · 2026-12-15
+
+Task 282, from an automated review of the release's diff. Four of its findings were places where PostgreSQL admits more than
+the migrations' own comments say. None is reachable over HTTP, so nothing a reader sees changes. The decisions are the
+§12.5.6 task-282 row's; no open question was met on the way in.
+
+**One migration, `1797033600000-writes-below-the-api.ts`, for three of the four; the fourth is a check.** The trail's policy
+could have been closed instead, with `ELSE false`, but the failure would then be a new table's history missing for
+everyone bound to a report, with nothing said to whoever audited it. The schema gate says it on the day it is added.
+
+**What the client's statements set was read from the repositories, not from the columns.** A grant, a decline, a change
+and a revocation set eight of its seventeen columns between them. A waiting request has a list of its own: the binding
+sets the client, its name and the time, and a state written in the same statement would have been a grant nobody gave.
+
+**Existing rows.** No report request on the development or the test database was withdrawn with its naming kept. The
+migration still clears one before adding the `CHECK`, since it cannot know what another database holds, and the step has
+its case (task 164's rule): the naming goes, an open request's stays, and the trail records the loss.
+
+**Failing first.** Run before the migration existed, the 18 refusals failed, each because the write was admitted, and every
+control passed. Each control stays inside what the api's own statements write, so a refusal departs from something the
+database allows. The first draft of the cases did not hold to that: two wrote values another constraint refuses (`kind`,
+and an organization related to itself), so without the guard they would have shown that constraint's refusal and not the
+write admitted. They write admissible values now.
+The trail check needs no migration to be proven: it is shown a table audited later, a policy that stops naming two, a
+policy gone, a policy made permissive, and a declared table a report comes to reach.
+
+**The first full `pnpm e2e` failed on two of task 270's cases**, in `monitor-entry` and `monitor-notices`. Each withdrew a
+request with its naming kept, to show that a reader's `withdrawn_at IS NULL` is what refuses it: the openings' insert
+policy, and who a filing is told to. No row can be in that state now, so each withdraws as the monitor's act does, and
+proves that a withdrawal ends the opening and the notice rather than which condition ends it. The conditions stay. The
+suites this change names had been run and were green; only the full run reached these.
+
+**After an automated review of the pull request**, two of its four findings changed the tests, and no migration. The trail
+check took a table as named wherever its name stood in a branch, so `THEN true` passed; a branch now counts only where it
+reads the recorded row, and a case shows three such branches caught. And nothing showed that a company cannot bind a waiting
+request to another company: the trigger admits the column, the binding policy refuses the value, and a case holds it. The other
+two stand as they were. The withdrawn opening cannot keep its naming, since the `CHECK` refuses the row that would isolate
+the one condition; and the client taking a revoked relationship back to active is the value the decision row leaves to the
+use case, the client being the side whose consent it is.
+
+**Found and not changed: the owner's side of the same two tables.** Tried as `esg_app` in rolled-back transactions and
+admitted: a firm setting its own pending request `active` with an entity scope, a firm inserting a relationship already
+`active`, and a monitor inserting a request that already names a report. Task 270 recorded the last; the first two are
+new. No route does any of them. They are the consent itself (the task-116 row (1), the task-247 row (a)), so they ask
+which of the owner's writes are its own, a decision of its own rather than a line in this migration.
+
+**Verified**, by the close table's `apps/api` row, one suite at a time with no dev server running: `pnpm migrations:check`,
+which applied, reverted and re-applied the migration on the test stack and then applied it to the development database,
+the 96 invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api typecheck`; `@easyesg/api`'s unit suite (493
+suites, 3,881 tests); `pnpm e2e`, red once as above and then green whole, 64 suites two at a time and 56 alone, 3,374 tests;
+`pnpm boundaries`; and `pnpm docs:check`. Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or
+consumer having changed, and every front-end suite. Staging's rows were not looked at.
+
+
+## The owner's side of a relationship and a report request, held to its own writes · 2026-12-15
+
+Task 283, from what task 282 found and left. The project owner approved it as a change of its own, so it is a second
+migration, `1797120000000-owner-side-writes.ts`, over the first. The decisions are the §12.5.6 task-283 row's. No route
+makes any of the writes refused here, so nothing a reader sees changes.
+
+**Tried before anything was written**, as `esg_app` in a rolled-back transaction bound to the firm or the monitor, each
+with its row count read. All of these were admitted: a firm granting its own request, a relationship inserted already
+active, the entities widened, the last day moved and lifted, the grant pointed at another company, a decline overwritten
+as an ending, and an ask that names a report already. The first read of the results hid the counts, and a statement that matched
+no row would have looked the same as one admitted, so it was run again with them shown.
+
+**Every owner-side statement was read first, and none needed an exception.** The firm and the monitor write three things
+to a relationship between them: a request, with an access code's the same insert; a monitor's request to a company not yet
+here; and the ending, which is also the withdrawal. The night's expiry and the erasure of a requester bind no organization and
+pass both triggers. Organizations are deleted by cascade, which row security and these triggers do not see.
+
+**What needed changing was the suites.** Eight of them wrote a grant, a last day or a revocation while bound to the firm
+or the monitor, or backdated a request the same way, which the rules now refuse. Each acts as the side whose write it is:
+the owner asks and the client answers, with one helper, `grantedRelationship`, where a suite wanted the pair whole. One,
+which moves a request's own date so the throttle will let it pass, does it as the migration owner with row security
+lifted. Task 282 learned this from a red full run, so every suite's direct writes to the two tables were listed before the
+rule was written.
+
+**Failing first.** Run before the migration was registered, the 26 refusals failed and every control and every changed
+fixture passed. Counting the admissions gave 25, not 26: a monitor naming the company on its waiting request itself had been
+refused by the key that allows one open relationship with a company, which it already held. The case was red, and said
+nothing of whether the write was let through. It ends that relationship first now, and with the trigger switched off on the
+test stack all four of the waiting request's refusals are admitted.
+
+**Found and not changed.** Two more of the owner's writes are admitted and no statement makes them: a firm or a monitor
+may delete its own relationship, a declined request among them, and a request it inserts may say when it was made and
+who asked. The request throttle reads the latest request's date, so either gets around it below the api; neither
+gives the owner access a client did not grant.
+
+**Verified**, by the close table's `apps/api` row, one suite at a time with no dev server running: `pnpm migrations:check`,
+which applied, reverted and re-applied the migration on the test stack and then applied it to the development database, the 97
+invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api typecheck`; `@easyesg/api`'s unit suite (493 suites,
+3,881 tests); `pnpm boundaries`; `pnpm docs:check`; and `pnpm e2e`, 64 suites two at a time and 56 alone, 3,404 tests.
+Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or consumer having changed, and every front-end
+suite. Staging's rows were not looked at.
+
+## A relationship's state dated when it moves, and only then · 2026-12-15
+
+Task 284, from an automated review of task 283's pull request. That review said an owner could end a relationship and leave
+or invent its date, which was true, and which task 283's own migration had described as if it were refused. The project owner
+put the fix after the merges, so it is a third migration, `1797206400000-relationship-state-dates.ts`. The decisions are the
+§12.5.6 task-284 row's.
+
+**The client's side had it too**, which the review did not say. Tried as `esg_app` in a rolled-back transaction: a grant, a
+decline and a revocation each dated 2020, and an active grant dated again with its state unmoved, all admitted. Every
+statement the api, the worker and the erasure make already keeps the rule, `settle`'s change of an active grant
+included, so none changed.
+
+**The cases had to be rewritten as well as added.** Once a date is judged, a case that moves a state and leaves the date alone
+is refused for two reasons and shows neither. Task 283's write it properly now, and its refusals of a column are each
+tried alone and as part of an ending. Every fixture that moved a state without dating it, across nine files,
+does so now, most by one shared fragment, `MOVED_NOW`.
+
+**Failing first.** Run before the migration was registered, the nine refusals failed, each because the write was admitted,
+and the other 453 cases of the fourteen suites that write or read a relationship passed. The migration's first draft did not
+apply: PL/pgSQL ends an `IF` at the first `THEN` it reads, which was a `CASE`'s, so the date is a declared variable.
+
+**With it, the rest of that review**: a case that expired a shared relationship put it back only if its assertions passed, and
+puts it back whatever they say now; and the comments it found unclear were reworded. Its fourth finding did not hold: the guard it named runs on an
+update and the case inserts.
+
+**Verified**, by the close table's `apps/api` row, one suite at a time with no dev server running: `pnpm migrations:check`,
+which applied, reverted and re-applied the migration on the test stack and then applied it to the development database, the 97
+invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api typecheck`; `@easyesg/api`'s unit suite (493 suites,
+3,881 tests); `pnpm boundaries`; `pnpm docs:check`; and `pnpm e2e`, 64 suites two at a time and 56 alone, 3,415 tests.
+Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or consumer having changed, and every front-end
+suite. Staging's rows were not looked at.

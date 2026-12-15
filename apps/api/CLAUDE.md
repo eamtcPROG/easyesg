@@ -22,7 +22,7 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   committed catalogues (OQ-43); the api resolves wording because the worker has no client.
 - **The migration runner**: §7.1's schemas — five from the baseline, `notification` since task
   50.1.1 — plus `btree_gist`, `core.organization` as the tenant root, applying and reverting
-  cleanly from an empty database, with twenty §7 invariants each proving its own rule bites (77 cases),
+  cleanly from an empty database, with 21 §7 invariants each proving its own rule bites (82 cases),
   asserted by `migrations:check`.
 - **RLS `ENABLED` and `FORCED`** from `core.organization` down, proven isolated as both `esg_app`
   and the owning role, with a test that drops `FORCE` in a rolled-back transaction and watches
@@ -268,7 +268,16 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   periods or entities. **A relationship is one row both sides read** — `core.org_relationship`, owned by the firm, its
   SELECT and UPDATE policies admitting either side and its INSERT and DELETE the firm's alone — carrying the six states
   (`RELATIONSHIP_STATE`), the client's entity scope, the expiry as a date with its zone, and the client's name copied
-  onto it (row (9)); one open relationship per firm and client is `org_relationship_open_key`. The firm's routes are
+  onto it (row (9)); one open relationship per firm and client is `org_relationship_open_key`. **Since task 282 a trigger
+  says which columns the client's side may change** (`core.guard_relationship_client_side`; §12.5.6's task-282 row (1)):
+  its answer on a row that names it, the binding on a row still waiting — so **a column a client statement newly sets is
+  added to the trigger's list in the same migration**, or the write is refused `42501`. **Since task 283 the owner's side
+  is held too** (§12.5.6's task-283 row): it inserts a `pending` row carrying no answer, by its insert policy, and updates
+  one only to `ended`, by `core.guard_relationship_owner_side` — so **a fixture bound to the firm or the monitor cannot
+  write a grant**: it asks as the owner and answers as the client (`grantedRelationship`, `test/support/database.ts`), and
+  a last day is backdated bound to the client. **Since task 284 a bound statement that moves the state dates it `now()`, and
+  one that does not leaves the date alone** (`core.guard_relationship_state_date`; §12.5.6's task-284 row), so a fixture
+  moving a state writes that module's `MOVED_NOW`. The firm's routes are
   `GET`/`POST /advisor/clients` — the request by an administrator's address, 202 with no body whatever it matched, judged
   per administered organization for the open relationship, the throttle (`advisor_request_throttle`) and the quota — and
   `POST /advisor/clients/{id}/end`; the client's are `POST /advisor-access/{id}/{grant,decline,revoke}`; a staff
@@ -332,7 +341,8 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   (`monitor_invitation_cap`) 429. **The binding is a policy, not a function**: `org_relationship_waiting_select` and
   `…_bind`, `TO esg_app`, let an organization bound at its founding or a rename read and claim a waiting row addressed to
   one of its active administrators, writing only itself as the client (`WaitingRequestBindingRepository`, called from
-  the founding store and the profile update). `GET /monitor/clients` is every member's — the Administrator's whole, an
+  the founding store and the profile update) — and since task 282 its name beside it and no other column, by the trigger
+  above. `GET /monitor/clients` is every member's — the Administrator's whole, an
   officer's cut by `domain/officer-view.ts` — and `POST /monitor/clients/{id}/end` ends or withdraws. **An officer's limit
   is `core.monitor_officer_limit`**, a row per limited officer holding a `uuid[]`: no row is every client, `{}` none;
   `GET /monitor/officers` and `PUT /monitor/officers/{accountId}/clients` (`null` lifts it) are the Administrator's, and
@@ -354,9 +364,11 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   the Organization Administrator's. **The due date is a day in Chișinău** (`MONITOR_DAY_TIMEZONE`), refused before its today.
   **The naming's match is the database's**: the client's update policy admits a named report only of the request's year
   at its scope or wider, a guard trigger keeps each side to its own columns (the monitor what it asked, the client the
-  naming), and triggers on `core.report` and `core.reporting_period` un-name it when the
+  naming) and since task 283 the insert policy refuses an ask that names one, and triggers on `core.report` and
+  `core.reporting_period` un-name it when the
   report's scope narrows, the report is deleted or its period's year moves; a change the report no longer meets clears it
-  in the same statement, and a withdrawal always does. A partial unique index holds one open request per relationship
+  in the same statement, and a withdrawal always does, which `monitor_report_request_withdrawn_unnamed` holds since task
+  282. A partial unique index holds one open request per relationship
   and year, an ask over several clients refused whole, 409. `GET /reports/{id}/monitoring` names, to every member, the
   organizations whose active access and open request name the report — S-07's notice — and answers an empty list for a
   report none names.
@@ -485,7 +497,8 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   `audit.support_access_log`, and a request's state — awaiting, active, declined, lapsed, ended, expired — is computed
   from those rows against the clock, so nothing expires by a job. **The platform insert policy never admits a grant or
   a decline**, and the organization insert policy admits one only for the bound organization with the bound member as
-  actor, so no defect above the database can grant on an organization's behalf. **A read under a grant runs the
+  actor, so no defect above the database can grant on an organization's behalf — and, since task 282, a row naming a report
+  only where the report is that organization's. **A read under a grant runs the
   organization's own `ReportService` and `WizardService`** inside a READ ONLY transaction bound to that organization,
   which `SupportAccessGrantedReads` lends to the request context — an admin-realm request has none — after writing the
   access row on its own connection; a failed access write refuses the read. **A guard named in `@UseGuards` is built in
@@ -2016,6 +2029,11 @@ Attach the capture trigger in the same migration and add the table to
 `FIELD_AUDITED_TABLES` in `test/schema-invariants.e2e-spec.ts` — or to `UNAUDITED_TABLES` with a
 reason. The gate fails a table that is in neither, because an unaudited table produces no error,
 just a gap nobody can see later.
+
+**And say whose its trail is** (task 282; §12.5.6's task-282 row (4)). `field_change_report_scope` is the one policy that
+narrows the trail for a monitor's officer, and a table it does not name is shown to them whole. So a table a report
+reaches is given an arm in that policy, and any other is added to `TRAIL_OUTSIDE_REPORTS` in the same suite; the gate
+fails a captured table in neither, and one in the list that a foreign key joins to the report.
 
 **"A table" means a tenant table anywhere, not a `core` table** (25 Aug 2026, task 25.1). It uses the same two clauses the RLS rule does: in `core`, **or** carrying `organization_id` — `identity.membership` is the first tenant table outside `core`.
 

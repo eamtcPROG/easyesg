@@ -318,10 +318,16 @@ describe('the advisor domain’s notices (task 121)', () => {
     });
 
     it('announces an expiry with its move, once however often the night runs, and tells both sides', async () => {
-      // Backdated as the owner, bound to the firm: the grant's last day long past. Put back afterwards for 121.2.
+      // Backdated as the client, since the firm's side may not move a last day (task 283): the grant's long past. Put
+      // back afterwards for 121.2.
       const setLastDay = (state: string, date: string) =>
-        asOrganization(owner, firmId, (run) =>
-          run(`UPDATE core.org_relationship SET state = $2, expires_on = $3 WHERE id = $1`, [relationshipId, state, date]),
+        asOrganization(owner, clientId, (run) =>
+          run(
+            `UPDATE core.org_relationship
+                SET state = $2, state_changed_at = CASE WHEN state = $2 THEN state_changed_at ELSE now() END, expires_on = $3
+              WHERE id = $1`,
+            [relationshipId, state, date],
+          ),
         );
       await setLastDay('active', '2020-01-01');
       try {

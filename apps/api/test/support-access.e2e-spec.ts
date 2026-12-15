@@ -9,7 +9,7 @@ import { ProblemType, problemTypeUri } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { ADMIN_ROLE } from '../src/modules/platform/admin/models/admin-session.model';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, databaseNow } from './support/database';
+import { asOrganization, connectAs, databaseNow, refusedByPolicy, rolledBack } from './support/database';
 import {
   cleanupSignedInAccounts,
   signInFreshAccount,
@@ -697,6 +697,24 @@ describe('support access by the organization’s consent (UC-85, UC-86; task 67.
       const unnamed = await sendRequest(administrator, { grantSupportAccess: true }).expect(400);
       expect(typeOf(unnamed)).toBe(problemTypeUri(ProblemType.ValidationFailed));
       expect(await grantRows()).toEqual([{ n: 0 }]);
+    });
+
+    it('is refused by the database over another organization’s report, whoever asks for it (task 282)', async () => {
+      /** The grant's row over one report, as the member bound to the organization that gives it. */
+      const giveOver = (organizationId: string, member: SignedInAccount) =>
+        rolledBack(application, async ({ bind, run }) => {
+          await bind({ organizationId, accountId: member.accountId });
+          return run(
+            `INSERT INTO audit.support_access_log
+               (id, entry_kind, requester_id, organization_id, actor_id, actor_realm, ticket_reference, report_id)
+             VALUES ($1, 'report_grant', $2, $3, $2, 'organization', $4, $5)`,
+            [randomUUID(), member.accountId, organizationId, TICKET, reportId],
+          );
+        });
+
+      // One statement and one report, from the organization that holds it and from one that does not.
+      await expect(giveOver(alfaId, administrator)).resolves.toEqual([]);
+      await expect(giveOver(betaId, stranger)).rejects.toMatchObject(refusedByPolicy('support_access_log'));
     });
 
     it('runs for 24 hours from sending, under the request’s reference, shown to every member', async () => {

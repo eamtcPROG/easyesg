@@ -32,6 +32,8 @@ import {
   connectAs,
   deleteMonitorEventsOf,
   deleteNoticeWithdrawalsOf,
+  grantedRelationship,
+  MOVED_NOW,
   refusedByGrant,
   refusedByPolicy,
   rolledBack,
@@ -414,21 +416,18 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
     it.each<[string, (sides: SeveralSides) => Promise<unknown>]>([
       [
         'about another monitor’s request',
-        async ({ bind, run }) => {
+        async (sides) => {
+          const { bind, run } = sides;
           const rivalId = randomUUID();
           await bind({ organizationId: rivalId });
           await run(`INSERT INTO core.organization (id, name, country_code, type) VALUES ($1, 'Fondul Rival SA', 'MD', 'monitor')`, [
             rivalId,
           ]);
-          const [relationship] = (await run(
-            `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, state)
-             VALUES ($1, $2, 'peer', 'monitor', 'active') RETURNING id`,
-            [rivalId, clientId],
-          )) as { id: string }[];
+          const relationship = await grantedRelationship(sides, { ownerId: rivalId, clientId, organizationType: 'monitor' });
           const [theirs] = (await run(
             `INSERT INTO core.monitor_report_request (organization_id, relationship_id, client_organization_id, fiscal_year, scope, due_date, due_date_tz)
              VALUES ($1, $2, $3, 2026, 'basic', '2027-06-30', '${CHISINAU}') RETURNING id`,
-            [rivalId, relationship.id, clientId],
+            [rivalId, relationship, clientId],
           )) as { id: string }[];
           await bind({ organizationId: monitorId });
           return record(run, { organizationId: monitorId, requestId: theirs.id });
@@ -495,7 +494,7 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
       [
         'none whose access the company revoked',
         0,
-        ({ run }) => run(`UPDATE core.org_relationship SET state = 'revoked' WHERE id = $1`, [relationshipId]),
+        ({ run }) => run(`UPDATE core.org_relationship SET state = 'revoked', ${MOVED_NOW} WHERE id = $1`, [relationshipId]),
       ],
       [
         'none whose last day has passed, before the night expires it',
@@ -503,12 +502,18 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
         ({ run }) =>
           run(`UPDATE core.org_relationship SET expires_on = $2, expires_on_tz = '${CHISINAU}' WHERE id = $1`, [relationshipId, day(-1)]),
       ],
+      // Withdrawn as the monitor's act does it: the row may not keep the naming (task 282).
       [
-        'none whose request was withdrawn, its naming still on the row',
+        'none whose request was withdrawn',
         0,
         async ({ bind, run }) => {
           await bind({ organizationId: monitorId });
-          await run(`UPDATE core.monitor_report_request SET withdrawn_at = now() WHERE id = $1`, [requestId]);
+          await run(
+            `UPDATE core.monitor_report_request
+                SET withdrawn_at = now(), named_report_id = NULL, named_scope = NULL, named_at = NULL
+              WHERE id = $1`,
+            [requestId],
+          );
           await bind({ organizationId: clientId });
         },
       ],

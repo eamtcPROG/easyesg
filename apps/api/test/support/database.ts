@@ -109,6 +109,32 @@ export const rolledBack = async <T>(dataSource: DataSource, work: (sides: Severa
   }
 };
 
+/** A relationship's two times as a statement that moves its state writes them; the database refuses another (task 284). */
+export const MOVED_NOW = 'state_changed_at = now(), updated_at = now()';
+
+/** An owner's ending, whole. */
+export const ENDING = `state = 'ended', ${MOVED_NOW}`;
+
+/**
+ * A relationship its client has granted, made as its two sides make one: the owner asks and the client answers, since
+ * the owner may write neither an active row nor an answer (task 283). Leaves the owner bound.
+ */
+export const grantedRelationship = async (
+  { bind, run }: SeveralSides,
+  relationship: { readonly ownerId: string; readonly clientId: string; readonly organizationType: string },
+): Promise<string> => {
+  await bind({ organizationId: relationship.ownerId });
+  const [asked] = (await run(
+    `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type)
+     VALUES ($1, $2, 'peer', $3) RETURNING id`,
+    [relationship.ownerId, relationship.clientId, relationship.organizationType],
+  )) as { id: string }[];
+  await bind({ organizationId: relationship.clientId });
+  await run(`UPDATE core.org_relationship SET state = 'active', ${MOVED_NOW} WHERE id = $1`, [asked.id]);
+  await bind({ organizationId: relationship.ownerId });
+  return asked.id;
+};
+
 /**
  * A statement row security refuses on its row — the policy's own words, because the same SQLSTATE answers a missing
  * grant and a guard trigger's refusal, and a case that cannot tell them apart passes on the wrong one.
