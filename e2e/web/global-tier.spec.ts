@@ -49,11 +49,15 @@ async function registerAndVerify(page: Page, email: string): Promise<void> {
   await expect(page.getByText('Adresa este confirmată')).toBeVisible();
 }
 
-async function signIn(page: Page, email: string): Promise<void> {
+async function submitSignIn(page: Page, email: string): Promise<void> {
   await page.goto('/sign-in');
   await page.getByLabel('Adresa de e-mail').fill(email);
   await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Intrați în cont' }).click();
+}
+
+async function signIn(page: Page, email: string): Promise<void> {
+  await submitSignIn(page, email);
   await page.waitForURL('**/home');
 }
 
@@ -253,21 +257,46 @@ test('the user menu carries S-28 and the language choice, and signs out (§4.2, 
  * Task 203.3 (UX-99): the first thing a keyboard reaches on every page is the skip link, and following it puts focus
  * in `<main>` — on a signed-out Focus screen, a workspace screen and the account rail's.
  */
-test('every page opens on a skip link that moves focus to the main content (UX-99)', async ({ page }) => {
-  const skipToMain = async (address: string) => {
-    await page.goto(address);
-    await page.keyboard.press('Tab');
-    const link = page.getByRole('link', { name: 'Treceți la conținutul principal' });
-    await expect(link).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('main#main-content')).toBeFocused();
-  };
+const skipToMain = async (page: Page, address: string): Promise<void> => {
+  await page.goto(address);
+  await page.keyboard.press('Tab');
+  const link = page.getByRole('link', { name: 'Treceți la conținutul principal' });
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main#main-content')).toBeFocused();
+};
 
-  await skipToMain('/sign-in');
+test('every page opens on a skip link that moves focus to the main content (UX-99)', async ({ page }) => {
+  await skipToMain(page, '/sign-in');
   const email = addressFor('skip');
   await registerAndVerify(page, email);
   organizations.push(await grantMembership({ email, organizationName: `${RUN_PREFIX}-skip` }));
   await signIn(page, email);
-  await skipToMain('/home');
-  await skipToMain('/account/credentials');
+  await skipToMain(page, '/home');
+  await skipToMain(page, '/account/credentials');
+});
+
+/**
+ * The same on the five screens inside a report when the report is refused: each draws its answer in place of the shell
+ * that otherwise brings `<main>`, and the `(wizard)` routes have no layout that would. An account in no organization is
+ * refused every report; the failed reads, which no journey here can cause, are `apps/web`'s
+ * `report-screen-landmark.spec.tsx`.
+ */
+test('a refused report screen opens on a skip link that reaches its answer (UX-99)', async ({ page }) => {
+  const email = addressFor('refused');
+  await registerAndVerify(page, email);
+  await submitSignIn(page, email);
+  await page.waitForURL('**/create-organization');
+
+  const report = '/reports/00000000-0000-7000-8000-000000000000';
+  for (const [screen, answer] of [
+    ['B1', 'Nu aveți acces la acest raport'],
+    ['calculator', 'Acest calculator nu vă este deschis'],
+    ['preview', 'Nu aveți acces la acest raport'],
+    ['export', 'Nu aveți acces la acest raport'],
+    ['migration', 'Doar administratorul organizației decide'],
+  ] as const) {
+    await skipToMain(page, `${report}/${screen}`);
+    await expect(page.getByRole('main')).toContainText(answer);
+  }
 });

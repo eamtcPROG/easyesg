@@ -41433,3 +41433,36 @@ review agents run at the Stage's end, which this row does not bring.
 S-49 have no `<main>`. The `(wizard)` group has no layout to give one and each shell brings its own, so an arm that replaces
 the shell has neither the landmark nor the target *Treceți la conținutul principal* leads to. Put to the project owner at
 this close.
+
+## A refused or unread report screen brings its own main · 2026-12-15
+
+Not a row of the plan: task 280's run found it and the project owner asked for it. S-07, S-09, S-10, S-11 and S-49 get their
+`<main>` from their own shell or frame, the `(wizard)` group having no layout that brings one, so the two arms drawn in the
+shell's place, *refused* and *could not be read*, had none: a page with a band and nothing to skip to, and a skip link whose
+target did not exist (UX-99). Each of the ten now draws its callout inside `FocusColumn`, as S-35 draws the same shape.
+
+**What a reader sees change**: the message was flush against the page's edge and as wide as the window; it is the Focus
+archetype's centred column now, 440px, with that column's inset. Its words and its way on are the same.
+
+**Declined: giving the `(wizard)` layout a `<main>`.** Every shell and frame beneath it brings one, so the working screens
+would have two, and the module rail would be inside the outer one, which task 101 ruled against.
+
+**Searched for the shape**: every page outside `(workspace)` and `(account)`, the two groups whose layout brings the landmark.
+S-04, S-35, S-37 and the 404 draw `FocusColumn`, `(identity)` its shell, and the help centre, the legal set and the home
+bring their own; S-07's entry only redirects or answers 404. The ten were all there were.
+
+**Failing first**: `src/test/report-screen-landmark.spec.tsx` over the ten arms, ten red on *no element with the role main*;
+and `global-tier.spec.ts`'s new journey, the skip link followed by keyboard on the five refused screens, red against the
+bundle built before the change. The failed reads are the unit spec's alone, since no journey may stop the api the rest of
+the suite is using.
+
+**Verified**: `pnpm lint`, `@easyesg/web`'s typecheck and unit suite (328 files, 2,910 tests), `pnpm docs:check`, and `pnpm
+e2e:web --project identity --project expansion`, 311 and 115 passed, the server's only `⨯` lines the abandoned-stream
+message. Then once by hand, with a throwaway spec since deleted: the ten arms by keyboard at 1280px, the five unread ones with
+that run's api stopped, each focusing its one `<main>`, and S-07's and S-49's looked at there and at 390px. Skipped: the
+api's suites and the console's, nothing of theirs having changed.
+
+**Found by that look and not changed**: axe's `page-has-heading-one` on all ten. A callout's title is a paragraph, so a screen
+that is only a callout has no `<h1>`, and UX-99 asks for a heading hierarchy too. S-35 is the same shape, and so are other
+arms that replace a whole screen, S-13's record and S-15's among them by reading rather than by measurement. Put to the
+project owner at this close.

@@ -507,7 +507,7 @@ issues a session and is never gated:
 | `(app)` | Global tier | S-04, S-35 and S-37 — the three authenticated screens in no inner group |
 | `(app)/(workspace)` | Global tier + workspace tier | S-05, S-06, S-13…S-26 |
 | `(app)/(account)` | Global tier + the account rail — the workspace sections, a rule, *Profile* and *Credentials* — which replaces the band (§4.2, amended 24 Sep 2026) | S-27, S-28 |
-| `(app)/(wizard)` | Global tier only; module rail replaces the workspace tier | S-07…S-12 |
+| `(app)/(wizard)` | Global tier only; module rail replaces the workspace tier. No `<main>`: each screen's shell or frame brings it, so a state drawn in the shell's place wraps itself in `FocusColumn` (15 Dec 2026; `src/test/report-screen-landmark.spec.tsx`) | S-07…S-12 |
 
 `(workspace)` and `(wizard)` are siblings, not parent and child, because **UX-5** says the wizard
 *suppresses* the workspace tier. `/reports` and `/reports/:id/:module` therefore sit under
