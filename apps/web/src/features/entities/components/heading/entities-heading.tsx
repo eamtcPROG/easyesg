@@ -2,7 +2,10 @@ import { getTranslations } from 'next-intl/server';
 import { ENTITIES_MESSAGES } from '../shared/entity-messages';
 import styles from '../styles/entities.module.css';
 
-/** S-13's list's heading: the title and the lede, over every arm. It carries no action — *add an entity* ends the filter row. */
+/**
+ * S-13's list's heading: the title and the lede, over every arm — and over a record's two arms with no entity to show.
+ * It carries no action: *add an entity* ends the filter row.
+ */
 export async function EntitiesHeading() {
   const t = await getTranslations(ENTITIES_MESSAGES);
   return (

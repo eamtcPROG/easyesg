@@ -2,6 +2,7 @@ import { Callout, CALLOUT_INTENT } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { DECISION, type Decision } from '../../tools/migration-decision';
 import type { MigrationWords } from '../../tools/migration-words';
+import { MigrationHeading } from '../shared/migration-heading';
 import { MIGRATION_MESSAGES } from '../shared/migration-messages';
 import { OpenReportLink } from '../shared/open-report-link';
 
@@ -20,8 +21,11 @@ export function MigrationDecided({
 }) {
   const t = useTranslations(`${MIGRATION_MESSAGES}.outcome.${DECIDED[decision]}`);
   return (
-    <Callout intent={CALLOUT_INTENT.SUCCESS} title={t('title')} action={<OpenReportLink reportId={reportId} />}>
-      {t('body', words)}
-    </Callout>
+    <>
+      <MigrationHeading />
+      <Callout intent={CALLOUT_INTENT.SUCCESS} title={t('title')} action={<OpenReportLink reportId={reportId} />}>
+        {t('body', words)}
+      </Callout>
+    </>
   );
 }

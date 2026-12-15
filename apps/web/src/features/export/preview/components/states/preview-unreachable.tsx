@@ -1,18 +1,19 @@
-import { Callout, CALLOUT_INTENT, FocusColumn } from '@easyesg/ui';
+import { Callout, CALLOUT_INTENT } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
+import { StandInScreen } from '@/shared/stand-in-screen';
 import { PREVIEW_MESSAGES } from '../shared/preview-messages';
 
 /**
  * S-10 while its read failed (§8.1's *error — recoverable*): the body says to reload, the whole of the remedy. In place
- * of the whole screen, so `FocusColumn` brings the page's `<main>` (UX-99).
+ * of the whole screen, so `StandInScreen` brings its heading and its `<main>` (UX-99).
  */
 export async function PreviewUnreachable() {
-  const t = await getTranslations(`${PREVIEW_MESSAGES}.unreachable`);
+  const t = await getTranslations(PREVIEW_MESSAGES);
   return (
-    <FocusColumn>
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('title')} action={null}>
-        {t('body')}
+    <StandInScreen title={t('title')}>
+      <Callout intent={CALLOUT_INTENT.ERROR} title={t('unreachable.title')} action={null}>
+        {t('unreachable.body')}
       </Callout>
-    </FocusColumn>
+    </StandInScreen>
   );
 }

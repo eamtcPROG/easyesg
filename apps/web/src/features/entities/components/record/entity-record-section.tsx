@@ -6,6 +6,7 @@ import { HistoryScope } from '@/features/history/components/provider/history-sco
 import { countryOptions } from '../../tools/countries';
 import { legalFormOptions } from '../../tools/legal-forms';
 import { EntityRecordForm } from '../form/entity-record-form';
+import { EntitiesHeading } from '../heading/entities-heading';
 import { EntitiesNotPermitted } from '../states/entities-not-permitted';
 import { EntityNotFound } from '../states/entity-not-found';
 import styles from '../styles/entities.module.css';
@@ -13,7 +14,8 @@ import styles from '../styles/entities.module.css';
 /**
  * S-13's record in its **edit** mode (UC-52 … UC-55; cut out of the route by task 137, `shell-composes-only`): the read,
  * and which of §8.1's arms applies — refused, not found, or the record's form. A failed read is the second
- * (`EntityNotFound` says why).
+ * (`EntityNotFound` says why). **The first two stand under the list's heading**, there being no entity to name the page
+ * by.
  */
 export async function EntityRecordSection({ entityId }: { readonly entityId: string }) {
   const [read, messages] = await Promise.all([readEntityRecord(entityId), getMessages()]);
@@ -23,6 +25,7 @@ export async function EntityRecordSection({ entityId }: { readonly entityId: str
     await redirectToChoiceIfOwed();
     return (
       <div className={styles.screen}>
+        <EntitiesHeading />
         <EntitiesNotPermitted />
       </div>
     );
@@ -31,6 +34,7 @@ export async function EntityRecordSection({ entityId }: { readonly entityId: str
   if (read.status === TENANT_READ.UNREACHABLE) {
     return (
       <div className={styles.screen}>
+        <EntitiesHeading />
         <EntityNotFound />
       </div>
     );

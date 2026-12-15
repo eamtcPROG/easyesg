@@ -21,7 +21,8 @@ const BACK_LABEL = {
  * report, as the link that opened this page said, and up to the entity when nothing said (`tools/periods-back.ts`).
  *
  * **Both wait on the read, since both name what it answers**, so `entity` is `null` where it was refused or failed and the
- * heading stands alone, as S-13's record's does.
+ * heading stands alone, as S-13's record's does — over the list's two arms and, with no period to name either, the
+ * record's and the create form's.
  */
 export async function PeriodsHeading({
   entity,

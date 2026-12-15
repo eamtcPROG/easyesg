@@ -1,8 +1,9 @@
 import { getTranslations } from 'next-intl/server';
-import { Callout, CALLOUT_INTENT, FocusColumn, TextLink } from '@easyesg/ui';
+import { FocusColumn, TextLink } from '@easyesg/ui';
 import type { Locale } from 'next-intl';
 import { redirect } from '@/i18n/navigation';
 import { destinationForHeldSession } from '@/server/session/post-sign-in';
+import { AddressNotice } from '@/shared/address-notice';
 import { POST_SIGN_IN, targetLocale } from '../../shared/tools/post-sign-in';
 
 /** S-35's namespace, declared once for the section, its loading state and the route's title. */
@@ -26,16 +27,15 @@ export async function OrganizationUnavailableSection({ locale }: { readonly loca
   const t = await getTranslations(ORGANIZATION_UNAVAILABLE_MESSAGES);
 
   // `FocusColumn` since task 30.2: §4.4 lists S-35 as a Focus screen, and its header would be `(identity)`'s chrome
-  // where this screen already has the tier's.
+  // where this screen already has the tier's. `AddressNotice` inside it since 15 Dec 2026 (UX-99): the screen is its
+  // message and nothing else, so the message is its heading, which a `Callout`'s title is not.
   return (
     <FocusColumn>
-      <Callout
-        intent={CALLOUT_INTENT.ERROR}
+      <AddressNotice
         title={t('title')}
+        body={t('body')}
         action={<TextLink href={POST_SIGN_IN.ORGANIZATION_UNAVAILABLE}>{t('retry')}</TextLink>}
-      >
-        {t('body')}
-      </Callout>
+      />
     </FocusColumn>
   );
 }

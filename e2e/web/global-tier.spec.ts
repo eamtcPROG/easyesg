@@ -3,6 +3,7 @@ import {
   cleanupAccounts,
   cleanupOrganizations,
   grantMembership,
+  seedReport,
   verificationTokenFor,
 } from './support/db';
 import { accountTrigger } from './support/session';
@@ -276,27 +277,72 @@ test('every page opens on a skip link that moves focus to the main content (UX-9
   await skipToMain(page, '/account/credentials');
 });
 
+/** A state that is the whole screen: the skip link reaches it, and it stands under the page's one heading. */
+const reachesAnswer = async (
+  page: Page,
+  at: { readonly address: string; readonly heading: string; readonly says: string },
+): Promise<void> => {
+  await skipToMain(page, at.address);
+  await expect(page.getByRole('main')).toContainText(at.says);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText([at.heading]);
+};
+
 /**
- * The same on the five screens inside a report when the report is refused: each draws its answer in place of the shell
- * that otherwise brings `<main>`, and the `(wizard)` routes have no layout that would. An account in no organization is
- * refused every report; the failed reads, which no journey here can cause, are `apps/web`'s
- * `report-screen-landmark.spec.tsx`.
+ * The same where a screen has only an answer to draw, in place of the shell or the form that otherwise brings its
+ * heading — and, on the five inside a report, its `<main>`, the `(wizard)` routes having no layout that would. An
+ * account in no organization is refused every record; the failed reads, which no journey here can cause, are
+ * `apps/web`'s `stand-in-screens.spec.tsx`.
  */
-test('a refused report screen opens on a skip link that reaches its answer (UX-99)', async ({ page }) => {
+test('a refused screen opens on a skip link that reaches its answer, under one heading (UX-99)', async ({ page }) => {
   const email = addressFor('refused');
   await registerAndVerify(page, email);
   await submitSignIn(page, email);
   await page.waitForURL('**/create-organization');
 
-  const report = '/reports/00000000-0000-7000-8000-000000000000';
-  for (const [screen, answer] of [
-    ['B1', 'Nu aveți acces la acest raport'],
-    ['calculator', 'Acest calculator nu vă este deschis'],
-    ['preview', 'Nu aveți acces la acest raport'],
-    ['export', 'Nu aveți acces la acest raport'],
-    ['migration', 'Doar administratorul organizației decide'],
-  ] as const) {
-    await skipToMain(page, `${report}/${screen}`);
-    await expect(page.getByRole('main')).toContainText(answer);
+  const none = '00000000-0000-7000-8000-000000000000';
+  const inside = `/reports/${none}`;
+  const report = 'Nu aveți acces la acest raport';
+  const periods = { heading: 'Perioade de raportare', says: 'Nu aveți acces la perioade' };
+  for (const at of [
+    { address: `${inside}/B1`, heading: 'Raport', says: report },
+    { address: `${inside}/calculator`, heading: 'Calculator de carbon', says: 'Acest calculator nu vă este deschis' },
+    { address: `${inside}/preview`, heading: 'Previzualizarea raportului', says: report },
+    { address: `${inside}/export`, heading: 'Exportul raportului', says: report },
+    {
+      address: `${inside}/migration`,
+      heading: 'Noua versiune a standardului',
+      says: 'Doar administratorul organizației decide',
+    },
+    { address: `/entities/${none}`, heading: 'Entități raportoare', says: 'Nu aveți acces la entități' },
+    { address: `/entities/${none}/periods/new`, ...periods },
+    { address: `/entities/${none}/periods/${none}`, ...periods },
+    { address: '/organization', heading: 'Profilul organizației', says: 'Nu aveți acces la profilul organizației' },
+  ]) {
+    await reachesAnswer(page, at);
+  }
+});
+
+/** And where the record is not there, or there is nothing to decide about it — an administrator's, so no refusal. */
+test('a screen with no record to show says so under one heading (UX-99)', async ({ page }) => {
+  const email = addressFor('absent');
+  await registerAndVerify(page, email);
+  const organizationId = await grantMembership({ email, organizationName: `${RUN_PREFIX}-absent` });
+  organizations.push(organizationId);
+  const reportId = await seedReport({ organizationId, name: `${RUN_PREFIX}-absent` });
+  await signIn(page, email);
+
+  const none = '00000000-0000-7000-8000-000000000000';
+  const periods = { heading: 'Perioade de raportare', says: 'Perioadele nu au putut fi încărcate' };
+  for (const at of [
+    { address: `/entities/${none}`, heading: 'Entități raportoare', says: 'Entitatea nu a fost găsită' },
+    { address: `/entities/${none}/periods/new`, ...periods },
+    { address: `/entities/${none}/periods/${none}`, ...periods },
+    {
+      address: `/reports/${reportId}/migration`,
+      heading: 'Noua versiune a standardului',
+      says: 'Nu este nimic de decis',
+    },
+  ]) {
+    await reachesAnswer(page, at);
   }
 });

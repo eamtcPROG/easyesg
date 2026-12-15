@@ -1,5 +1,6 @@
 import { Callout, CALLOUT_INTENT } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
+import { MigrationHeading } from '../shared/migration-heading';
 import { MIGRATION_MESSAGES } from '../shared/migration-messages';
 import { OpenReportLink } from '../shared/open-report-link';
 
@@ -11,8 +12,11 @@ import { OpenReportLink } from '../shared/open-report-link';
 export function MigrationNothingToDecide({ reportId }: { readonly reportId: string }) {
   const t = useTranslations(`${MIGRATION_MESSAGES}.outcome.nothing`);
   return (
-    <Callout intent={CALLOUT_INTENT.INFO} title={t('title')} action={<OpenReportLink reportId={reportId} />}>
-      {t('body')}
-    </Callout>
+    <>
+      <MigrationHeading />
+      <Callout intent={CALLOUT_INTENT.INFO} title={t('title')} action={<OpenReportLink reportId={reportId} />}>
+        {t('body')}
+      </Callout>
+    </>
   );
 }

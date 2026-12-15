@@ -384,8 +384,10 @@ compact bar keeps it beside the drawer's trigger, as all three 390 artboards dra
 address states, `not-yet-available.tsx` and `address-not-found.tsx` — `error — not yet available` for the nine routes whose screens have not
 shipped, and `error — not found` for an address that does not exist. `design_spec.md` §4.5
 records them as **patterns, not screens**: UX-7 governs destinations serving a use case, and
-these are the answer when none applies, so neither is in §4.4's screen count or has an `S-nn`. Three things to know before touching them:
+these are the answer when none applies, so neither is in §4.4's screen count or has an `S-nn`. Four things to know before touching them:
 
+- **S-35 and an unread S-33 draw this anatomy too** (15 Dec 2026, UX-99): a screen with no name but what happened has it
+  as its `<h1>`. A screen that has a name keeps it above the `Callout`, whose title is a paragraph.
 - **Neither renders a landmark.** `(workspace)`'s layout already emits `<main>`; `(public)`'s
   emits none, so a public caller wraps the notice in `FocusColumn`. Getting this wrong
   duplicates the landmark in one group and drops it in the other, and nothing but an axe scan
@@ -507,7 +509,7 @@ issues a session and is never gated:
 | `(app)` | Global tier | S-04, S-35 and S-37 — the three authenticated screens in no inner group |
 | `(app)/(workspace)` | Global tier + workspace tier | S-05, S-06, S-13…S-26 |
 | `(app)/(account)` | Global tier + the account rail — the workspace sections, a rule, *Profile* and *Credentials* — which replaces the band (§4.2, amended 24 Sep 2026) | S-27, S-28 |
-| `(app)/(wizard)` | Global tier only; module rail replaces the workspace tier. No `<main>`: each screen's shell or frame brings it, so a state drawn in the shell's place wraps itself in `FocusColumn` (15 Dec 2026; `src/test/report-screen-landmark.spec.tsx`) | S-07…S-12 |
+| `(app)/(wizard)` | Global tier only; module rail replaces the workspace tier. No `<main>`: each screen's shell or frame brings it and the page's `<h1>`, so a state drawn in the shell's place is a `shared/stand-in-screen.tsx`, which brings both (15 Dec 2026; `src/test/stand-in-screens.spec.tsx`) | S-07…S-12 |
 
 `(workspace)` and `(wizard)` are siblings, not parent and child, because **UX-5** says the wizard
 *suppresses* the workspace tier. `/reports` and `/reports/:id/:module` therefore sit under

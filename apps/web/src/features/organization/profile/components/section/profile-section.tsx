@@ -5,7 +5,7 @@ import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { HistoryScope } from '@/features/history/components/provider/history-scope';
 import { OrganizationProfileForm } from '../form/organization-profile-form';
-import { ProfileFootnote } from '../states/profile-footnote';
+import { ProfileHeading } from '../heading/profile-heading';
 import { ProfileNotPermitted } from '../states/profile-not-permitted';
 import { ProfileUnreachable } from '../states/profile-unreachable';
 import styles from '../styles/organization-profile.module.css';
@@ -44,8 +44,8 @@ export async function ProfileSection() {
 
   return (
     <div className={styles.screen}>
+      {read.status === TENANT_READ.READY ? null : <ProfileHeading />}
       {body}
-      {read.status === TENANT_READ.READY ? null : <ProfileFootnote />}
     </div>
   );
 }

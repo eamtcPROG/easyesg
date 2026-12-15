@@ -41466,3 +41466,41 @@ api's suites and the console's, nothing of theirs having changed.
 that is only a callout has no `<h1>`, and UX-99 asks for a heading hierarchy too. S-35 is the same shape, and so are other
 arms that replace a whole screen, S-13's record and S-15's among them by reading rather than by measurement. Put to the
 project owner at this close.
+
+## A screen that is only a message has a heading · 2026-12-15
+
+Not a row of the plan: the entry above put it to the project owner, who asked for it. A `Callout`'s title is a paragraph, so a
+screen with nothing but a callout had no `<h1>`, and a reader moving by headings found nothing on it (UX-99).
+
+**Measured before anything was designed**, by a throwaway crawl since deleted: every signed-in address as an account in no
+organization, an administrator, a view-only member, and an administrator with that run's api stopped. Of 155 readings, 30 had
+no `<h1>`. They were the ten arms of the entry above; S-13's record, S-14's record and create form, and S-15, each refused or
+unread; S-27 and S-33 unread; S-35; S-49 with nothing to decide; and S-11 for a view-only member. Reading the code added one the
+crawl could not reach: S-49 once decided, where the outcome replaces the card that carries the heading.
+
+**Two shapes, by whether the screen has a name of its own.** One that has keeps it above the callout: the title its browser
+tab and its loading skeleton already show, or, where a record could not be named, its list's heading. One whose only name
+is what happened, S-35 and an unread S-33, has the message as its heading, through `AddressNotice`, which draws the 404 that
+way. No wording was written: every title was in the three catalogues already.
+
+**`shared/stand-in-screen.tsx` is new**, the landmark and the heading together, for the ten that bring both. It is the web
+app's own rather than `packages/ui`'s, since only this app needs it (UX-89). S-15's `ProfileFootnote` is gone: it printed the
+summary beneath the message, and the summary is in the heading now.
+
+**What a reader sees change**: a title above the message on those screens; S-15's summary above its message instead of
+below; and S-35 and the unread article as a heading, a paragraph and a link, with no coloured box.
+
+**Declined: making the `Callout`'s title a heading.** It is a message inside a screen, and most screens that draw one have an
+`<h1>` already. And on S-11 for a view-only member the heading is the screen's name, not the working screen's
+*Exportați raportul*, an instruction to somebody who may not.
+
+**Failing first**: `src/test/stand-in-screens.spec.tsx`, the landmark spec above renamed and widened, 17 states red on no
+heading found, its 12 landmark cases green throughout; and two journeys in `global-tier.spec.ts`, nine refused addresses and
+four with no record to show, both red against the bundle built before the change.
+
+**Verified**: `pnpm lint`, `pnpm boundaries`, `@easyesg/web`'s typecheck and unit suite (328 files, 2,930 tests), `pnpm
+docs:check`, `pnpm e2e:web --project identity --project expansion`, 312 and 115 passed, the server's only `⨯` lines the
+abandoned-stream message, and the console's `taxonomy-console` spec, which decides on S-49, 3 passed. The crawl again: 155
+readings, each with one `<h1>` and one `<main>`, and five of the screens looked at. Skipped: the api's suites and the rest of
+the console's, nothing of theirs having changed. **Not crawled**: an advisor firm's and a monitoring organization's accounts,
+whose sections draw their heading above every arm by reading, and S-36, S-38 and S-43.
