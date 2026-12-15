@@ -1,4 +1,4 @@
-import { CALLOUT_INTENT, Callout, WizardShell } from '@easyesg/ui';
+import { WizardShell } from '@easyesg/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { getPathname } from '@/i18n/navigation';
@@ -29,6 +29,8 @@ import { shownSite } from '../../tools/shown-site';
 import { CalculatorBoard } from '../board/calculator-board';
 import { CalculatorSummary } from '../summary/calculator-summary';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
+import { CalculatorNotPermitted } from '../states/calculator-not-permitted';
+import { CalculatorUnreachable } from '../states/calculator-unreachable';
 import { NoFactorSet } from '../states/no-factor-set';
 import { NoSites } from '../states/no-sites';
 import { CalculatorCrumb } from './calculator-crumb';
@@ -76,20 +78,10 @@ export async function CalculatorStep({
 
   if (read.status === TENANT_READ.FORBIDDEN) {
     await redirectToChoiceIfOwed();
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('forbidden.title')} action={null}>
-        {t('forbidden.body')}
-      </Callout>
-    );
+    return <CalculatorNotPermitted />;
   }
   if (read.status === TENANT_READ.NOT_FOUND) notFound();
-  if (read.status === TENANT_READ.UNREACHABLE || session === null) {
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('unreachable.title')} action={null}>
-        {t('unreachable.body')}
-      </Callout>
-    );
-  }
+  if (read.status === TENANT_READ.UNREACHABLE || session === null) return <CalculatorUnreachable />;
 
   const modules = modulesInScope({ modules: read.modules, scope: read.report.scope });
   // A report whose taxonomy carries no B3 has no calculator to open — the 404 a stale link to one deserves.

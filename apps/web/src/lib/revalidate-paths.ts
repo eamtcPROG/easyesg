@@ -8,8 +8,8 @@
  * invite one to be passed to a `Link`, which would 404.
  *
  * **They live here rather than in the actions that use them because a `'use server'` module may
- * export only async functions.** Task 32.3 moved `PERIODS_PATH` from `features/periods/actions.ts`
- * so `features/reports/actions.ts` could revalidate the same family — and exporting a `const` from
+ * export only async functions.** Task 32.3 moved `PERIODS_PATH` from the periods' actions
+ * so report creation's could revalidate the same family — and exporting a `const` from
  * a file carrying that directive fails the **build** with *"Only async functions are allowed to be
  * exported in a 'use server' file"*, while `typecheck`, `lint` and 286 unit tests all pass. That is
  * the constraint this module exists to keep out of the actions, and it is why a shared constant

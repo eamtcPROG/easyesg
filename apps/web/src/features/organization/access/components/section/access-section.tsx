@@ -1,5 +1,3 @@
-import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
-import { getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
 import { readFirmStaff } from '@/server/data/firm-staff';
 import { isFirm, isMonitor } from '@/lib/membership';
@@ -8,19 +6,19 @@ import { readMonitorStaff } from '@/server/data/monitor';
 import { readSession } from '@/server/session/session';
 import { ACCESS_READ, readOrganizationAccess } from '@/server/data/organization-access';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
-import { Link } from '@/i18n/navigation';
-import { ROUTES } from '@/lib/routes';
 import { readAccessView } from '../../tools/access';
 import { FIRM_ARM, firmRegion, monitorRegion, type FirmRegion } from '../../tools/firm-staff';
 import { usageRegion } from '@/lib/usage-region';
 import { AccessBoard } from '../board/section/access-board';
 import { AccessProvider } from '../shared/access-context';
-import { ACCESS_MESSAGES } from '../shared/access-messages';
 import { ClientsMember } from '../clients/section/clients-member';
 import { InviteMember } from '../invite/section/invite-member';
 import { RemindSection } from '../remind/section/remind-section';
 import { RemindLoading } from '../remind/section/remind-loading';
+import { AccessHeading } from '../heading/access-heading';
 import { SeatCounter } from '../heading/seat-counter';
+import { AccessNotPermitted } from '../states/access-not-permitted';
+import { AccessUnreachable } from '../states/access-unreachable';
 import { SupportGrantsSection } from '../support/section/support-grants-section';
 import { SupportGrantsLoading } from '../support/section/support-grants-loading';
 import { AdvisorAccessSection } from '../advisor/section/advisor-access-section';
@@ -66,12 +64,11 @@ export async function AccessSection({
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const view = readAccessView(await searchParams);
-  const [read, membership, session, firm, t] = await Promise.all([
+  const [read, membership, session, firm] = await Promise.all([
     readOrganizationAccess(view),
     readActiveMembership(),
     readSession(),
     readFirm(),
-    getTranslations(ACCESS_MESSAGES),
   ]);
 
   let body: ReactNode;
@@ -79,30 +76,9 @@ export async function AccessSection({
   if (read.status === ACCESS_READ.FORBIDDEN) {
     // A choice not made is S-37's to answer, and this arm renders on every navigation (the gate says why).
     await redirectToChoiceIfOwed();
-    body = (
-      <Callout
-        intent={CALLOUT_INTENT.WARNING}
-        title={t('error.permission.title')}
-        action={
-          <TextLink asChild>
-            <Link href={ROUTES.HOME}>{t('error.permission.action')}</Link>
-          </TextLink>
-        }
-      >
-        {t('error.permission.body')}
-      </Callout>
-    );
+    body = <AccessNotPermitted />;
   } else if (read.status === ACCESS_READ.UNREACHABLE) {
-    body = (
-      <Callout
-        intent={CALLOUT_INTENT.ERROR}
-        title={t('error.unreachable.title')}
-        // The body already says to reload, which is this screen's whole remedy.
-        action={null}
-      >
-        {t('error.unreachable.body')}
-      </Callout>
-    );
+    body = <AccessUnreachable />;
   } else {
     const seats = usageRegion(read.seats);
     counter = <SeatCounter region={seats} />;
@@ -157,13 +133,7 @@ export async function AccessSection({
           readFailed={read.status === ACCESS_READ.UNREACHABLE}
         />
       ) : null}
-      <div className={styles.header}>
-        <hgroup>
-          <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-          <p className={`t-body ${styles.lede}`}>{t('lede')}</p>
-        </hgroup>
-        {counter}
-      </div>
+      <AccessHeading>{counter}</AccessHeading>
       {body}
     </div>
   );

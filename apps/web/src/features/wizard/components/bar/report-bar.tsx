@@ -46,14 +46,14 @@ export async function ReportBar({
     readActiveMembership(),
   ]);
   const { title, meta } = reportIdentity({ report, t, tReports, format });
-  // UC-213's deletion is the administrator's alone (task 192); UC-192's lowering is any writer's on a report carrying
-  // the Comprehensive Module (task 78.3). A reader offered neither is drawn no ⋯ at `medium`, which would hold nothing.
-  const mayDelete = mayAdminister(membership);
   // S-10 renders the report as its document, which the api does not open to a monitor's officer (task 248.2): they read
   // the steps and download the files the company exported.
   const reviewable = readOnly !== READ_ONLY_CAUSE.MONITOR;
   const lowerable =
     scopeChangeOffered({ scope: report.scope, writable: readOnly === null }) === SCOPE_CHANGE.LOWER;
+  // UC-213's deletion is the administrator's alone (task 192); UC-192's lowering is any writer's on a report carrying
+  // the Comprehensive Module (task 78.3). A reader offered neither is drawn no ⋯ at `medium`, which would hold nothing.
+  const offersMenu = mayAdminister(membership) || lowerable;
   // What lowering's dialogue names — the list here is the scope's, which on a report carrying the module is every one.
   const held = lowerable ? comprehensiveWithAnswers(modules) : NOTHING_HELD;
 
@@ -76,12 +76,20 @@ export async function ReportBar({
               <ExitLink href={reportPreviewRoute({ reportId: report.id })}>{t('bar.review')}</ExitLink>
             </Button>
           ) : null}
-          {mayDelete || lowerable ? (
-            <ReportMenu report={report} mayDelete={mayDelete} lowerable={lowerable} held={held} />
+          {offersMenu ? (
+            <ReportMenu report={report} membership={membership} lowerable={lowerable} held={held} />
           ) : null}
         </>
       }
-      overflow={<ReportOverflow report={report} reviewable={reviewable} mayDelete={mayDelete} lowerable={lowerable} held={held} />}
+      overflow={
+        <ReportOverflow
+          report={report}
+          reviewable={reviewable}
+          membership={membership}
+          lowerable={lowerable}
+          held={held}
+        />
+      }
     />
   );
 }

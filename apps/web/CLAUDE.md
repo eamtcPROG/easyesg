@@ -631,7 +631,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   **A domain serving ONE screen does not split per screen** — there is no second screen to split
   by — **but its root is a directory like any other** (task 132), so it holds `components/ ·
   tools/ · actions/` directly rather than files beside `components/`. Task 134 gave `periods/`,
-  `entities/`, `reports/`, `credentials/` and `wizard/` that shape, task 75 gave it `public/`, and task 43.2 `export/` — per screen, S-10's `preview/` its first; `monitor/` and `advisor/` are per screen too, each one's `components/` cut into its regions by task 269; the three unbuilt scaffolds — `commerce/`, `reporting/`, `validation/` — are one `index.ts` each, their empty folders gone. What this rule answers is the shape a domain grows
+  `entities/`, `credentials/` and `wizard/` that shape, task 75 gave it `public/`, and task 43.2 `export/` — per screen, S-10's `preview/` its first; `monitor/` and `advisor/` are per screen too, each one's `components/` cut into its regions by task 269, and since task 280 `reports/` — S-06's `index/`, S-39's `creation/` — with `periods/` and `report-migration/` cut the same way; the three unbuilt scaffolds — `commerce/`, `reporting/`, `validation/` — are one `index.ts` each, their empty folders gone. What this rule answers is the shape a domain grows
   into, not a shape to impose on arrival.
 
   **`identity/` was the outstanding case for both halves and is split per journey, not per
@@ -1033,7 +1033,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **360 files here are Client Components**, so the three
+  **370 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

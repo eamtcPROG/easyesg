@@ -1,6 +1,7 @@
-import { SUPPORT_ACCESS_ORIGIN, type SupportAccessRequest } from '@easyesg/contracts';
+import { SUPPORT_ACCESS_ORIGIN, type AccountMembership, type SupportAccessRequest } from '@easyesg/contracts';
 import { Banner, CALLOUT_INTENT } from '@easyesg/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
+import { mayAdminister } from '@/lib/membership';
 import { RequestDetails } from '../../shared/request-details';
 import { SUPPORT_ACCESS_MESSAGES } from '../../shared/support-access-messages';
 import { EndControl } from '../controls/end-control';
@@ -20,11 +21,12 @@ import { EndControl } from '../controls/end-control';
 export async function ActiveBanner({
   request,
   now,
-  mayEnd,
+  membership,
 }: {
   readonly request: SupportAccessRequest;
   readonly now: Date;
-  readonly mayEnd: boolean;
+  /** The reader's standing: ending is the administrator's (FR-78). */
+  readonly membership: AccountMembership | null;
 }) {
   // Only a granted request is running, and the API sends a granted request's expiry; a running request without
   // one is not a state this banner can describe honestly, so it says nothing rather than guessing a time.
@@ -32,6 +34,7 @@ export async function ActiveBanner({
 
   const [t, format] = await Promise.all([getTranslations(SUPPORT_ACCESS_MESSAGES), getFormatter()]);
   const report = request.report;
+  const ends = mayAdminister(membership);
   const title =
     request.origin === SUPPORT_ACCESS_ORIGIN.SUPPORT_REQUEST
       ? report === null || report.entityName === null || report.fiscalYear === null
@@ -43,7 +46,7 @@ export async function ActiveBanner({
     <Banner
       intent={CALLOUT_INTENT.WARNING}
       title={title}
-      action={mayEnd ? <EndControl requestId={request.id} /> : null}
+      action={ends ? <EndControl requestId={request.id} /> : null}
     >
       <p>
         {t('active.body', {
@@ -52,7 +55,7 @@ export async function ActiveBanner({
         })}
       </p>
       <RequestDetails request={request} labels={{ ticket: t('ticket'), reason: t('reason') }} />
-      {mayEnd ? null : <p>{t('active.endNote')}</p>}
+      {ends ? null : <p>{t('active.endNote')}</p>}
     </Banner>
   );
 }

@@ -1,8 +1,8 @@
 import 'server-only';
 import type { ListedReport, Report, ReportingEntity, ReportingPeriod } from '@easyesg/contracts';
 import { API_OUTCOME } from '@/lib/api-outcome';
-import { creationEntities, type OfferedEntity } from '@/features/reports/tools/report-creation';
-import { toReportRows, type ReportRow } from '@/features/reports/tools/reports';
+import { creationEntities, type OfferedEntity } from '@/features/reports/creation/tools/report-creation';
+import { toReportRows, type ReportRow } from '@/features/reports/index/tools/reports';
 import { api } from '../api/api-client';
 import { TENANT_READ, isPermissionRefusal, type TenantReadRefusal } from './tenant-read';
 

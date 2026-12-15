@@ -1,4 +1,14 @@
-import { COMPLETION_STATUS, DISCLOSURE_STATE, type FindingField, type Validation, type ValidationFinding } from '@easyesg/contracts';
+import {
+  ACTING_ROLE,
+  COMPLETION_STATUS,
+  DISCLOSURE_STATE,
+  ORGANIZATION_TYPE,
+  type AccountMembership,
+  type ActingRole,
+  type FindingField,
+  type Validation,
+  type ValidationFinding,
+} from '@easyesg/contracts';
 import type { RuleSet } from '@easyesg/validation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
@@ -90,6 +100,20 @@ const VALIDATION: Validation = {
   ],
 };
 
+/** A report nobody has checked: no run, so no counts and no findings. */
+const UNCHECKED: Validation = { run: null, rollUp: null, findings: [] };
+
+const holding = (role: ActingRole): AccountMembership => ({
+  id: 'membership-1',
+  organizationId: 'organization-1',
+  organizationName: 'Brutăria Lina SRL',
+  organizationType: ORGANIZATION_TYPE.DIRECT_SME,
+  role,
+  joinedAt: 1,
+  active: true,
+  firms: [],
+});
+
 /** The step's own control, reduced to what it does: hand the queue an answer. */
 const step = { change: vi.fn<ReturnType<typeof useAutosaveActions>['change']>() };
 function Step() {
@@ -100,7 +124,7 @@ function Step() {
   return null;
 }
 
-const draw = () =>
+const draw = ({ role = ACTING_ROLE.EDITOR, validation = VALIDATION }: { role?: ActingRole; validation?: Validation } = {}) =>
   render(
     <NextIntlClientProvider locale="ro" messages={MESSAGES} formats={formats} timeZone="Europe/Chisinau">
       <QueryClientProvider client={new QueryClient()}>
@@ -108,12 +132,18 @@ const draw = () =>
           <ValidationProvider
             served={[{ elementKey: 'Turnover' }, { elementKey: 'TotalAssets' }, { elementKey: 'Currency' }]}
             rules={{ ruleSet: RULES, scope: ['Turnover', 'TotalAssets'] }}
-            validation={VALIDATION}
+            validation={validation}
             prior={[]}
             readOnly={null}
           >
             <Step />
-            <ValidationSection reportId="r-1" entityId="e-1" module="B1" moduleOrder={['B1', 'B8']} mayRun />
+            <ValidationSection
+              reportId="r-1"
+              entityId="e-1"
+              module="B1"
+              moduleOrder={['B1', 'B8']}
+              membership={holding(role)}
+            />
           </ValidationProvider>
         </AutosaveProvider>
       </QueryClientProvider>
@@ -183,5 +213,21 @@ describe('ValidationSection', () => {
     await waitFor(() => expect(check).toBeEnabled());
     await settled(() => check.click());
     expect(runValidationAction).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([ACTING_ROLE.VIEWER, ACTING_ROLE.MONITOR])('offers no check to a %s, and says who runs one', async (role) => {
+    draw({ role, validation: UNCHECKED });
+    await settled();
+
+    expect(screen.queryByRole('button', { name: ro.organization.wizard.panel.run })).not.toBeInTheDocument();
+    expect(screen.getByText(ro.organization.wizard.panel.empty.unchecked.reader)).toBeInTheDocument();
+  });
+
+  it.each([ACTING_ROLE.EDITOR, ACTING_ROLE.ORGANIZATION_ADMINISTRATOR])('offers the check to an %s', async (role) => {
+    draw({ role, validation: UNCHECKED });
+    await settled();
+
+    expect(screen.getByRole('button', { name: ro.organization.wizard.panel.run })).toBeEnabled();
+    expect(screen.getByText(ro.organization.wizard.panel.empty.unchecked.body)).toBeInTheDocument();
   });
 });

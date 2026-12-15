@@ -1,5 +1,6 @@
 'use client';
 
+import type { AccountMembership } from '@easyesg/contracts';
 import { DIALOG_SIZE, Dialog, ValidationCountBar, ValidationDock } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef, useState } from 'react';
@@ -36,7 +37,7 @@ export function ValidationSection({
   entityId,
   module,
   moduleOrder,
-  mayRun,
+  membership,
 }: {
   readonly reportId: string;
   /** The report's entity, whose record a finding on its IDNO leads to (task 210). */
@@ -45,7 +46,8 @@ export function ValidationSection({
   readonly module: string;
   /** The modules the report's scope asks, in the list's order — the order the panel groups by. */
   readonly moduleOrder: readonly string[];
-  readonly mayRun: boolean;
+  /** The reader's standing, for the run's control and the words of a report never checked. */
+  readonly membership: AccountMembership | null;
 }) {
   const t = useTranslations(PANEL_MESSAGES);
   // The run the step was read with, from the provider that verdicts the fields with it — one copy across the boundary.
@@ -84,7 +86,7 @@ export function ValidationSection({
       filter={filter}
       onFilterChange={setFilter}
       check={check}
-      mayRun={mayRun}
+      membership={membership}
     />
   );
   const count =

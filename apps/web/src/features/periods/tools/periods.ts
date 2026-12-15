@@ -6,7 +6,7 @@ import {
   type PageSize,
   type StatusTone,
 } from '@easyesg/ui';
-import type { ReportingPeriod } from '@easyesg/contracts';
+import { ENTITY_STATUS, type ReportingEntity, type ReportingPeriod } from '@easyesg/contracts';
 import { PERIODS_FROM_PARAM, readPeriodsFrom, type PeriodsFrom } from '@/lib/periods-from';
 
 /**
@@ -50,6 +50,14 @@ export const PERIOD_STANDING_TONE: Record<PeriodStanding, StatusTone> = {
   [PERIOD_STANDING.OPEN]: STATUS_TONE.POSITIVE,
   [PERIOD_STANDING.LOCKED]: STATUS_TONE.NEUTRAL,
 };
+
+/**
+ * Whether an entity takes a new period — not once archived (FR-20; task 187), which the api refuses with
+ * `entity-archived`. **One predicate over the entity rather than a flag handed down**: the list's address, the create
+ * form's, the filter row and the first-use state each offer *open a period* or say why not, and each asks this.
+ */
+export const takesNewPeriod = (entity: Pick<ReportingEntity, 'status'>): boolean =>
+  entity.status !== ENTITY_STATUS.ARCHIVED;
 
 /** The filter's "no filter" member. A real value, because the URL has to be able to say it. */
 export const PERIOD_FILTER_ANY = 'any';

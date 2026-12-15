@@ -251,7 +251,7 @@ test('the screen is live in all three locales', async ({ page }) => {
  * §5's S-06 States row calls it `read-only (view-only membership)`.
  *
  * **Written because the refusal had no failing state**: every other journey here signs in as an
- * administrator, so deleting both `canCreate` branches changed nothing any test observed. The
+ * administrator, so deleting the *new report* button's check of the role changed nothing any test observed. The
  * entries are the assertion's other half — hiding the row as well as the button would be a
  * different defect satisfying the same "no button" check.
  */

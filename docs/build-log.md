@@ -41353,3 +41353,83 @@ sent, and nothing is typed on either screen. With scripting off these two button
 --project expansion`, 310 in the two-worker pass and 115 alone, the only `⨯` lines the known abandoned stream's. The
 comments were reworded after those runs, and lint and `typecheck` were run again. **Not run**: the api's suites and the
 console's, which nothing here reaches.
+
+## The report, period, entity and migration screens cut to the folder skills · 2026-12-15
+
+Task 280, appended by task 269 for what its search found outside its own row. S-06's, S-14's and S-49's `components/` were
+flat folders; their sections and S-13's, S-15's and S-16's drew the refused and unreachable arms inline; and six places
+handed a part a boolean made from what was read. **Nothing a reader sees changes**; no open question was met, and no
+§12.5.6 row is owed.
+
+**What each tree looks like now.**
+
+- **`reports/` is two screens, so it is per screen**: `index/` is S-06, `creation/` is S-39, each with its own `tools/`
+  and, for S-39, its action. They shared one stylesheet and two namespaces; the one namespace both read is the feature's
+  `shared/`, and the stylesheet is two.
+- **`periods/` stays one screen**, S-14's index and record, with `section/`, `heading/`, `list/`, `form/`, `states/` and
+  `shared/`.
+- **`report-migration/`** holds `section/`, `bar/`, `frame/`, `review/`, `states/` and `shared/`. Its review took nine
+  props the section had made from the report and the review; it takes those two now and words them itself, through
+  `migrationWords` in `tools/`, so the review, its dialogue and the outcome cannot name the move differently.
+- **S-13, S-15 and S-16** gained `states/`, and S-13 and S-16 a heading of their own, which leaves their sections as task
+  269 left the monitor's: the reads and one choice of arm. S-13's record and its list share the refusal, which was the
+  same words in two copies.
+
+**What each part is handed.** The membership, whole, in S-05's regions down to the action each filing ends in, S-06's list,
+toolbar, row menu and first use, the wizard's ⋯ at both widths, its validation panel, and the support banner. S-14's
+`canOpen` was a property of the entity and not of the reader, so the parts take the entity and ask `takesNewPeriod`, a
+predicate in `tools/periods.ts` with a case of its own.
+
+**Searched for the shape, and what it found that the row did not name.** Over every `.tsx` in `apps/web/src`: a read's arm
+and a `Callout` in one file; an `EmptyState` outside a `states/` folder; a `may…` or `can…` boolean prop; a role predicate
+called in a prop. **Four more sections drew the same two arms inline** — S-07's step, S-09's calculator, S-10's preview and
+S-11's exports — and three lists their two empty states: S-13's, S-16's, which task 269 had noted and left, and S-11's
+history. All are `states/` files now. What is left, each on purpose:
+
+- `attention-region.tsx`'s empty state, which is that region's own answer (*nothing needs you*) rather than an arm that
+  replaces it; its docblock says so.
+- `identity/`'s and `notifications/`'s small flat folders, by task 134's decision, as task 269 left them.
+- The bar's `reviewable` and `lowerable`, the step's `readOnly` and the entity form's `archived`. Each is one answer
+  computed from several facts for parts that must agree, which is `section-compute-once`, not one field of one object.
+- S-10's `mayPreview`, which is the read's answer and picks the arm in the section; no part is handed it.
+
+**And in the console, recorded and not changed**, this row being the web's: A-07's `mayRead`, A-23's `canRemove` and A-03's
+`canPublish` are the same projection, of the operator. A-07's compares the requester with the operator in the section, where
+`mayReadUnder` already states that rule for the read itself.
+
+**Declined: cutting `period-record-form.tsx`**, the longest file moved. `file-one-idea` counts ideas, and it is one form.
+
+**Paths a move can break, and what saw each**: imports, by the compiler; one `vi.mock` string, by hand and by its spec
+running; `tools/`, `e2e/`, the boundary config and ESLint's, searched, none naming a moved file; every class the touched
+files ask of a stylesheet, looked up in it and the other way round, which found one dead class in `periods.module.css`; and
+the 369 literal message keys they ask for, each looked up in the three catalogues.
+
+**Read against the skills**: both folder skills over the diff. `vercel-react-best-practices`: the membership crossing to a
+client part is one small object the payload carries once however many parts name it (`server-dedup-props`), and a state's
+words are now asked for in the arm that draws it (`async-defer-await`). The client modules went from 360 to 370, the
+empty states being clicked; each is a file cut out of a module that was already one.
+
+**Measured to bite**, each line broken once and restored: the panel's run control and its *never checked* words given to
+any member, the row menu's deletion and its download given to any member, `takesNewPeriod` true of an archived entity, the
+move's year and its *from* version worded wrongly, and S-49's *already decided*, *locked* and *no answer* outcomes. The
+panel had no case for a reader who may not run a check, and S-49's review had no spec; both have one now.
+
+**Verified**, by the close table's `apps/web` row, one suite at a time with the dev servers stopped: `pnpm --filter
+@easyesg/web typecheck`; `pnpm lint`, red once on a needless assertion in the new spec; `@easyesg/web`'s unit suite (327
+files, 2,900 tests, `folder-shape.spec.ts` among them); `pnpm boundaries`; `pnpm docs:check`, red once on the count of
+client modules; `pnpm e2e:web --project identity --project expansion`, 310 in the two-worker pass and 115 alone, the
+server's only `⨯` lines the abandoned-stream message; and `taxonomy-console.spec.ts` of the `admin` project, the one
+browser journey that opens S-49, where a report is kept and another put back.
+
+**And once by hand**, because no journey opens most of the moved arms: a throwaway spec against the same built bundle read
+every one of these screens as an account in no organization, then S-13's, S-14's, S-15's and S-05's as a viewer, then the
+first uses, filters matching nothing, archived and not-found states as an administrator, and then every screen again with
+the run's api stopped, which is the unreachable arm. Fifty readings, each a 200 in its own words with its own way on,
+and the spec was deleted. Not driven: S-14's first use and S-16's, which are moved markup whose keys were looked up.
+Skipped, by the close table: every api suite and the console's unit suite, nothing of theirs having changed. The three
+review agents run at the Stage's end, which this row does not bring.
+
+**Found by that run, older than this row and not changed**: the refused and unreachable arms of S-07, S-09, S-10, S-11 and
+S-49 have no `<main>`. The `(wizard)` group has no layout to give one and each shell brings its own, so an arm that replaces
+the shell has neither the landmark nor the target *Treceți la conținutul principal* leads to. Put to the project owner at
+this close.

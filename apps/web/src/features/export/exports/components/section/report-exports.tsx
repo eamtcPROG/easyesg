@@ -1,4 +1,3 @@
-import { CALLOUT_INTENT, Callout } from '@easyesg/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { todayIn } from '@/lib/legal-date';
@@ -18,7 +17,9 @@ import { ExportsFrame } from '../frame/exports-frame';
 import { ExportHistory } from '../history/export-history';
 import { SupersededNotice } from '../notices/superseded-notice';
 import { EXPORTS_MESSAGES } from '../shared/exports-messages';
+import { ExportsNotPermitted } from '../states/exports-not-permitted';
 import { ExportsRefused } from '../states/exports-refused';
+import { ExportsUnreachable } from '../states/exports-unreachable';
 import styles from '../styles/exports.module.css';
 
 /**
@@ -53,19 +54,9 @@ export async function ReportExports({
   if (read.status === TENANT_READ.NOT_FOUND) notFound();
   if (read.status === TENANT_READ.FORBIDDEN) {
     await redirectToChoiceIfOwed();
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('forbidden.title')} action={null}>
-        {t('forbidden.body')}
-      </Callout>
-    );
+    return <ExportsNotPermitted />;
   }
-  if (read.status === TENANT_READ.UNREACHABLE) {
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('unreachable.title')} action={null}>
-        {t('unreachable.body')}
-      </Callout>
-    );
-  }
+  if (read.status === TENANT_READ.UNREACHABLE) return <ExportsUnreachable />;
   if (read.status === EXPORTS_READ.REFUSED) {
     return (
       <ExportsFrame bar={<ExportsBar report={read.report} reviewable />}>

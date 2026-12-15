@@ -1,8 +1,9 @@
 'use client';
 
-import { ENTITY_STATUS, type Report } from '@easyesg/contracts';
+import { ENTITY_STATUS, type AccountMembership, type Report } from '@easyesg/contracts';
 import { OverflowMenu } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
+import { mayAdminister } from '@/lib/membership';
 import { reportExportRoute, reportPreviewRoute } from '@/lib/routes';
 import { useReportDeletion } from '@/shared/report-deletion';
 import { BAR_ACTION } from '../../tools/bar-actions';
@@ -23,14 +24,15 @@ import { useScopeLowering } from './use-scope-lowering';
 export function ReportOverflow({
   report,
   reviewable,
-  mayDelete,
+  membership,
   lowerable,
   held,
 }: {
   readonly report: Report;
   /** The reader may open S-10 — not a monitor's officer, whom the api refuses the preview (task 248.2). */
   readonly reviewable: boolean;
-  readonly mayDelete: boolean;
+  /** The reader's standing: the deletion is the administrator's alone. */
+  readonly membership: AccountMembership | null;
   /** The reader may remove the Comprehensive Module (`scopeChangeOffered`). */
   readonly lowerable: boolean;
   /** The Comprehensive modules holding answers, which the lowering's dialogue names. */
@@ -39,6 +41,7 @@ export function ReportOverflow({
   const t = useTranslations(WIZARD_MESSAGES);
   const { leave, guard } = useLeaveGuard();
   const reportId = report.id;
+  const deletes = mayAdminister(membership);
   // The administrator's *Delete this report*, last and set apart (task 192) — drawn only where it may be offered.
   const deletion = useReportDeletion({
     id: report.id,
@@ -78,12 +81,12 @@ export function ReportOverflow({
             onSelect: () => leave(reportExportRoute({ reportId })),
           },
           ...(lowerable ? [lowering.item] : []),
-          ...(mayDelete ? [deletion.item] : []),
+          ...(deletes ? [deletion.item] : []),
         ]}
       />
       {guard}
       {lowerable ? lowering.dialogue : null}
-      {mayDelete ? deletion.dialogue : null}
+      {deletes ? deletion.dialogue : null}
     </>
   );
 }

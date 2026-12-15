@@ -36,7 +36,8 @@ const NO_INVITATIONS: readonly Invitation[] = [];
  * **`canWrite` was a prop in the first draft and `membership` replaced it**, which is the same
  * move and the better one: a boolean is a lossy projection of the object, so a region that later
  * needs the role it holds or the organization it names would have had to be re-threaded from here.
- * Three call sites of `mayWrite` are three uses of **one** predicate, not three spellings of a rule
+ * Since task 280 the regions pass it on whole too, to the action each filing ends in.
+ * Several call sites of `mayWrite` are several uses of **one** predicate, not several spellings of a rule
  * — the drift task 32.4 recorded was two *different* expressions of it, `membership?.role !== VIEWER
  * && membership !== null` on one screen against the opposite conjunct order on another, which is
  * exactly what having a shared predicate prevents.

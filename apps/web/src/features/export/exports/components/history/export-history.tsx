@@ -1,7 +1,7 @@
 'use client';
 
 import type { Export } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, EmptyState, toPageSize, type IndexPage } from '@easyesg/ui';
+import { toPageSize, type IndexPage } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useId, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -15,6 +15,8 @@ import {
   type ExportsView,
 } from '../../tools/exports-view';
 import { EXPORTS_MESSAGES } from '../shared/exports-messages';
+import { ExportsFirstUse } from '../states/exports-first-use';
+import { ExportsNoMatch } from '../states/exports-no-match';
 import styles from '../styles/exports.module.css';
 import { HistoryFilters } from './history-filters';
 import { useHistoryColumns } from './history-columns';
@@ -66,24 +68,8 @@ export function ExportHistory({
         onPageChange={(next) => setView({ page: next })}
         onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
         empty={{
-          // The dialogue above is the first use's way on, so this one teaches and points nowhere else.
-          firstUse: (
-            <EmptyState title={t('history.empty.firstUse.title')} action={null}>
-              {t('history.empty.firstUse.body')}
-            </EmptyState>
-          ),
-          filtered: (
-            <EmptyState
-              title={t('history.empty.filtered.title')}
-              action={
-                <Button variant={BUTTON_VARIANT.SUBTLE} onClick={clearFilters}>
-                  {t('history.empty.filtered.action')}
-                </Button>
-              }
-            >
-              {t('history.empty.filtered.body')}
-            </EmptyState>
-          ),
+          firstUse: <ExportsFirstUse />,
+          filtered: <ExportsNoMatch onClearAction={clearFilters} />,
         }}
       />
     </section>

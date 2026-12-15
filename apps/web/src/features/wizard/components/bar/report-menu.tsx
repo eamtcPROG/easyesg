@@ -1,8 +1,9 @@
 'use client';
 
-import { ENTITY_STATUS, type Report } from '@easyesg/contracts';
+import { ENTITY_STATUS, type AccountMembership, type Report } from '@easyesg/contracts';
 import { OverflowMenu } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
+import { mayAdminister } from '@/lib/membership';
 import { useReportDeletion } from '@/shared/report-deletion';
 import { WIZARD_MESSAGES } from '../shared/wizard-messages';
 import { useScopeLowering } from './use-scope-lowering';
@@ -19,18 +20,20 @@ import { useScopeLowering } from './use-scope-lowering';
  */
 export function ReportMenu({
   report,
-  mayDelete,
+  membership,
   lowerable,
   held,
 }: {
   readonly report: Report;
-  readonly mayDelete: boolean;
+  /** The reader's standing: the deletion is the administrator's alone. */
+  readonly membership: AccountMembership | null;
   /** The reader may remove the Comprehensive Module (`scopeChangeOffered`). */
   readonly lowerable: boolean;
   /** The Comprehensive modules holding answers, which the lowering's dialogue names. */
   readonly held: readonly string[];
 }) {
   const t = useTranslations(WIZARD_MESSAGES);
+  const deletes = mayAdminister(membership);
   const deletion = useReportDeletion({
     id: report.id,
     entityName: report.subject.entityName,
@@ -49,10 +52,10 @@ export function ReportMenu({
     <>
       <OverflowMenu
         label={t('bar.more')}
-        items={[...(lowerable ? [lowering.item] : []), ...(mayDelete ? [deletion.item] : [])]}
+        items={[...(lowerable ? [lowering.item] : []), ...(deletes ? [deletion.item] : [])]}
       />
       {lowerable ? lowering.dialogue : null}
-      {mayDelete ? deletion.dialogue : null}
+      {deletes ? deletion.dialogue : null}
     </>
   );
 }

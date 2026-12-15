@@ -3,7 +3,6 @@ import type { AccountMembership } from '@easyesg/contracts';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import { mayWrite } from '@/lib/membership';
 import { everythingRows, type OverviewRow } from '../../../tools/overview';
 import { OverviewRegion } from '../shared/overview-region';
 import { OVERVIEW_MESSAGES } from '../shared/overview-messages';
@@ -27,7 +26,7 @@ export async function EverythingRegion({
 }: {
   /** Every row the screen has. The order is this region's own. */
   readonly rows: readonly OverviewRow[];
-  /** What the section read. `canWrite` is derived here, through FR-25's one predicate. */
+  /** What the section read, for the action each row ends in. */
   readonly membership: AccountMembership | null;
 }) {
   const t = await getTranslations(OVERVIEW_MESSAGES);
@@ -43,7 +42,7 @@ export async function EverythingRegion({
       place={styles.everythingRegion}
     >
       <div className={styles.card}>
-        <FilingTable rows={everythingRows(rows)} canWrite={mayWrite(membership)} />
+        <FilingTable rows={everythingRows(rows)} membership={membership} />
       </div>
     </OverviewRegion>
   );

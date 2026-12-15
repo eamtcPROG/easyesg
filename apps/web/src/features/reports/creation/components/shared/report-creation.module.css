@@ -1,0 +1,19 @@
+/* S-39, the creation flow (task 32.3). Spacing and column rhythm only — anything with its own anatomy is an inventory
+   component in `@easyesg/ui` (UX-89); these classes arrange them. */
+
+.screen { display: flex; flex-direction: column; gap: var(--space-6); }
+
+/* The creation flow's decisions, each a titled block so the reader can see how many there are —
+   the artboard's "three decisions, one of which matters". */
+.decisions { display: flex; flex-direction: column; gap: var(--space-7); }
+.decision { display: flex; flex-direction: column; gap: var(--space-4); }
+.decisionTitle { margin: 0; }
+.decisionHint { margin: 0; color: var(--text-body); max-width: var(--measure-text); }
+
+/* The year buttons: the artboard draws the choice as buttons rather than a picker, because a
+   handful of open periods is a set to see rather than a list to search. */
+.periods { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+
+.pins { display: flex; gap: var(--space-6); flex-wrap: wrap; }
+
+.submit { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }

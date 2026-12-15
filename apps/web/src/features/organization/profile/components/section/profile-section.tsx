@@ -1,14 +1,13 @@
-import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
-import { getMessages, getTranslations } from 'next-intl/server';
+import { getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { readOrganizationProfile } from '@/server/data/organization-profile';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { HistoryScope } from '@/features/history/components/provider/history-scope';
-import { Link } from '@/i18n/navigation';
-import { ROUTES } from '@/lib/routes';
 import { OrganizationProfileForm } from '../form/organization-profile-form';
-import { PROFILE_MESSAGES } from '../shared/profile-messages';
+import { ProfileFootnote } from '../states/profile-footnote';
+import { ProfileNotPermitted } from '../states/profile-not-permitted';
+import { ProfileUnreachable } from '../states/profile-unreachable';
 import styles from '../styles/organization-profile.module.css';
 
 /**
@@ -20,39 +19,15 @@ import styles from '../styles/organization-profile.module.css';
  * `VocabularyOption`'s docblock for why a translator call cannot take these values.
  */
 export async function ProfileSection() {
-  const [read, t, messages] = await Promise.all([
-    readOrganizationProfile(),
-    getTranslations(PROFILE_MESSAGES),
-    getMessages(),
-  ]);
+  const [read, messages] = await Promise.all([readOrganizationProfile(), getMessages()]);
 
   let body: ReactNode;
   if (read.status === TENANT_READ.FORBIDDEN) {
     // A choice not made is S-37's to answer, and this arm renders on every navigation (the gate says why).
     await redirectToChoiceIfOwed();
-    body = (
-      <Callout
-        intent={CALLOUT_INTENT.WARNING}
-        title={t('error.permission.title')}
-        action={
-          <TextLink asChild>
-            <Link href={ROUTES.HOME}>{t('error.permission.action')}</Link>
-          </TextLink>
-        }
-      >
-        {t('error.permission.body')}
-      </Callout>
-    );
+    body = <ProfileNotPermitted />;
   } else if (read.status === TENANT_READ.UNREACHABLE) {
-    body = (
-      <Callout
-        intent={CALLOUT_INTENT.ERROR}
-        title={t('error.unreachable.title')}
-        action={t('error.unreachable.action')}
-      >
-        {t('error.unreachable.body')}
-      </Callout>
-    );
+    body = <ProfileUnreachable />;
   } else {
     const countryLabels: Readonly<Record<string, string>> = messages.vocabulary.countries;
     const countries = read.countries.map((country) => ({
@@ -70,9 +45,7 @@ export async function ProfileSection() {
   return (
     <div className={styles.screen}>
       {body}
-      {read.status === TENANT_READ.READY ? null : (
-        <p className={`t-caption ${styles.footnote}`}>{t('lede')}</p>
-      )}
+      {read.status === TENANT_READ.READY ? null : <ProfileFootnote />}
     </div>
   );
 }

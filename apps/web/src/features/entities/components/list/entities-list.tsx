@@ -1,16 +1,6 @@
 'use client';
 
-import {
-  Button,
-  BUTTON_VARIANT,
-  COLUMN_ALIGN,
-  COLUMN_SIZE,
-  EmptyState,
-  toPageSize,
-  STATUS_TONE,
-  StatusChip,
-  TextLink,
-} from '@easyesg/ui';
+import { COLUMN_ALIGN, COLUMN_SIZE, toPageSize, STATUS_TONE, StatusChip, TextLink } from '@easyesg/ui';
 import type { DataTableColumn, StatusTone } from '@easyesg/ui';
 import { ENTITY_STATUS, type EntityStatus } from '@easyesg/contracts';
 import { useTranslations } from 'next-intl';
@@ -29,6 +19,8 @@ import {
   type EntityView,
 } from '../../tools/entities';
 import { ENTITIES_MESSAGES } from '../shared/entity-messages';
+import { EntitiesFirstUse } from '../states/entities-first-use';
+import { EntitiesNoMatch } from '../states/entities-no-match';
 import styles from '../styles/entities.module.css';
 import { EntitiesToolbar } from './entities-toolbar';
 import { EntityPeriodsCell } from './entity-periods-cell';
@@ -39,8 +31,8 @@ import { EntityRowMenu } from './entity-row-menu';
  *
  * Everything that is not about *this* screen is `IndexShell` and the app's `IndexView` binding —
  * the empty-state choice and its rule, the table-and-pager composition, and the seven chrome
- * strings every Index needs. What is left is what only S-13 knows: its columns, its caption, its
- * filter row (`EntitiesToolbar`), and two empty states that teach something specific.
+ * strings every Index needs. What is left is what only S-13 knows: its columns, its caption, and which
+ * filter row and empty states go with them.
  *
  * **No context provider, unlike S-16.** That screen's rows act — a role change, a removal, a resend
  * — so its state is several values moving on named events and belongs in a reducer. Here a row
@@ -209,35 +201,8 @@ export function EntitiesList({ page, view, legalForms }: EntitiesListProps) {
         // UX-141's size, which resets the page as every other change of view does (task 203.1).
         onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
         empty={{
-          firstUse: (
-            // §4.6: an Index "always has an empty state that teaches", and teaching means naming
-            // the object and offering the one action that creates it.
-            <EmptyState
-              title={t('empty.firstUse.title')}
-              action={
-                <Button asChild>
-                  <Link href={ROUTES.ENTITY_NEW}>{t('empty.firstUse.action')}</Link>
-                </Button>
-              }
-            >
-              {t('empty.firstUse.body')}
-            </EmptyState>
-          ),
-          filtered: (
-            <EmptyState
-              title={t('empty.filtered.title')}
-              action={
-                <Button
-                  variant={BUTTON_VARIANT.SUBTLE}
-                  onClick={() => setView({ standing: ENTITY_FILTER_ANY })}
-                >
-                  {t('empty.filtered.action')}
-                </Button>
-              }
-            >
-              {t('empty.filtered.body')}
-            </EmptyState>
-          ),
+          firstUse: <EntitiesFirstUse />,
+          filtered: <EntitiesNoMatch onClearAction={() => setView({ standing: ENTITY_FILTER_ANY })} />,
         }}
       />
     </>

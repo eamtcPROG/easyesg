@@ -1,9 +1,8 @@
-import { CALLOUT_INTENT, Callout, WizardShell } from '@easyesg/ui';
+import { WizardShell } from '@easyesg/ui';
 import { Suspense } from 'react';
 import { getFormatter, getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { getPathname } from '@/i18n/navigation';
-import { mayWrite } from '@/lib/membership';
 import { readActiveMembership } from '@/server/data/memberships';
 import { READ_ONLY_CAUSE } from '@/lib/read-only-cause';
 import { WIZARD_READ, readWizardStep } from '@/server/data/wizard';
@@ -26,6 +25,8 @@ import { ValidationProvider } from '../providers/validation-context';
 import { StepBody } from './step-body';
 import { ValidationSection } from '../panel/section/validation-section';
 import { WizardReauthentication } from '../session/wizard-reauthentication';
+import { StepNotPermitted } from '../states/step-not-permitted';
+import { StepUnreachable } from '../states/step-unreachable';
 import {
   checkOf,
   comprehensiveAddedAt,
@@ -92,22 +93,12 @@ export async function WizardStep({
   if (read.status === TENANT_READ.FORBIDDEN) {
     // A choice not made is S-37's to answer, and this arm renders on every navigation (the gate says why).
     await redirectToChoiceIfOwed();
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('forbidden.title')} action={null}>
-        {t('forbidden.body')}
-      </Callout>
-    );
+    return <StepNotPermitted />;
   }
   // A module the pinned taxonomy does not carry — the api's 404 since task 183 — is the same screen as one outside the
   // report's scope, below.
   if (read.status === WIZARD_READ.MODULE_NOT_FOUND || read.status === TENANT_READ.NOT_FOUND) notFound();
-  if (read.status === TENANT_READ.UNREACHABLE || session === null) {
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('unreachable.title')} action={null}>
-        {t('unreachable.body')}
-      </Callout>
-    );
-  }
+  if (read.status === TENANT_READ.UNREACHABLE || session === null) return <StepUnreachable />;
   // **The modules the report's scope asks, and nothing else** (task 179.3; FR-177, UX-9): a Basic report's list stops
   // at B11, and a C module's address on one is a module this report does not carry — the same 404 as one the pinned
   // taxonomy does not. Every part below reads this one list.
@@ -198,7 +189,7 @@ export async function WizardStep({
                 entityId={read.report.subject.reportingEntityId}
                 module={module}
                 moduleOrder={modules.map((summary) => summary.module)}
-                mayRun={mayWrite(membership)}
+                membership={membership}
               />
             }
           >

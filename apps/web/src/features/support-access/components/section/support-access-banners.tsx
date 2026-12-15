@@ -1,5 +1,5 @@
 import { getNow } from 'next-intl/server';
-import { mayAdminister, readsThroughMonitor } from '@/lib/membership';
+import { readsThroughMonitor } from '@/lib/membership';
 import { readActiveMembership } from '@/server/data/memberships';
 import { readSupportAccess } from '@/server/data/support-access';
 import { ActiveBanner } from '../active/section/active-banner';
@@ -17,8 +17,8 @@ import styles from '../styles/support-access.module.css';
  * one report each — so each running grant is a banner of its own.
  *
  * **The read is this section's; the banners take what was read.** Access running now comes first, because it is
- * happening; requests waiting for an answer follow. The one decision made here rather than by the API is whether
- * to offer *End access*, from the membership the global tier already read in this request — presentation only.
+ * happening; requests waiting for an answer follow. A running grant's banner is handed the membership the global tier
+ * already read in this request, which is what decides whether it offers *End access* — presentation only.
  *
  * **Read only where a membership is active** (task 267, §12.5.6's row (5)): the grants are an organization's, and a
  * session acting for none has none to show. It is also what keeps S-37 from sending itself to S-37 — a firm's person
@@ -36,7 +36,7 @@ export async function SupportAccessBanners() {
   return (
     <div className={styles.banners}>
       {shown.active.map((request) => (
-        <ActiveBanner key={request.id} request={request} now={now} mayEnd={mayAdminister(membership)} />
+        <ActiveBanner key={request.id} request={request} now={now} membership={membership} />
       ))}
       {shown.awaiting.map((request) => (
         <AwaitingBanner key={request.id} request={request} />

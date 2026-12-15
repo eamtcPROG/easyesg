@@ -1,4 +1,4 @@
-import { CALLOUT_INTENT, Callout, DocumentFrame, DocumentPages, DocumentShell } from '@easyesg/ui';
+import { DocumentFrame, DocumentPages, DocumentShell } from '@easyesg/ui';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { WIZARD_MESSAGES } from '@/features/wizard/components/shared/wizard-messages';
@@ -11,7 +11,9 @@ import { PREVIEW_FRAME, documentAddress, documentPages, previewLanguage } from '
 import { PreviewBar } from '../bar/preview-bar';
 import { PreviewHeading } from '../heading/preview-heading';
 import { PREVIEW_MESSAGES } from '../shared/preview-messages';
+import { PreviewNotPermitted } from '../states/preview-not-permitted';
 import { PreviewRefused } from '../states/preview-refused';
+import { PreviewUnreachable } from '../states/preview-unreachable';
 
 /**
  * S-10 — the report as its document (task 43.2; UC-41, FR-48), on the Document archetype. **It reads the frame around
@@ -41,19 +43,9 @@ export async function ReportPreview({
   if (read.status === TENANT_READ.NOT_FOUND) notFound();
   if (read.status === TENANT_READ.FORBIDDEN) {
     await redirectToChoiceIfOwed();
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('forbidden.title')} action={null}>
-        {t('forbidden.body')}
-      </Callout>
-    );
+    return <PreviewNotPermitted />;
   }
-  if (read.status === TENANT_READ.UNREACHABLE) {
-    return (
-      <Callout intent={CALLOUT_INTENT.ERROR} title={t('unreachable.title')} action={null}>
-        {t('unreachable.body')}
-      </Callout>
-    );
-  }
+  if (read.status === TENANT_READ.UNREACHABLE) return <PreviewUnreachable />;
 
   const language = previewLanguage({
     asked: query[PREVIEW_LANGUAGE_PARAM],
