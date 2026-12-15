@@ -41557,3 +41557,46 @@ the 96 invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api t
 suites, 3,881 tests); `pnpm e2e`, red once as above and then green whole, 64 suites two at a time and 56 alone, 3,374 tests;
 `pnpm boundaries`; and `pnpm docs:check`. Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or
 consumer having changed, and every front-end suite. Staging's rows were not looked at.
+
+
+## The owner's side of a relationship and a report request, held to its own writes · 2026-12-15
+
+Task 283, from what task 282 found and left. The project owner approved it as a change of its own, so it is a second
+migration, `1797120000000-owner-side-writes.ts`, over the first. The decisions are the §12.5.6 task-283 row's. No route
+makes any of the writes refused here, so nothing a reader sees changes.
+
+**Tried before anything was written**, as `esg_app` in a rolled-back transaction bound to the firm or the monitor, each
+with its row count read. All of these were admitted: a firm granting its own request, a relationship inserted already
+active, the entities widened, the last day moved and lifted, the grant pointed at another company, a decline overwritten
+as an ending, and an ask that names a report already. The first read of the results hid the counts, and a statement that matched
+no row would have looked the same as one admitted, so it was run again with them shown.
+
+**Every owner-side statement was read first, and none needed an exception.** The firm and the monitor write three things
+to a relationship between them: a request, with an access code's the same insert; a monitor's request to a company not yet
+here; and the ending, which is also the withdrawal. The night's expiry and the erasure of a requester bind no organization and
+pass both triggers. Organizations are deleted by cascade, which row security and these triggers do not see.
+
+**What needed changing was the suites.** Eight of them wrote a grant, a last day or a revocation while bound to the firm
+or the monitor, or backdated a request the same way, which the rules now refuse. Each acts as the side whose write it is:
+the owner asks and the client answers, with one helper, `grantedRelationship`, where a suite wanted the pair whole. One,
+which moves a request's own date so the throttle will let it pass, does it as the migration owner with row security
+lifted. Task 282 learned this from a red full run, so every suite's direct writes to the two tables were listed before the
+rule was written.
+
+**Failing first.** Run before the migration was registered, the 26 refusals failed and every control and every changed
+fixture passed. Counting the admissions gave 25, not 26: a monitor naming the company on its waiting request itself had been
+refused by the key that allows one open relationship with a company, which it already held. The case was red, and said
+nothing of whether the write was let through. It ends that relationship first now, and with the trigger switched off on the
+test stack all four of the waiting request's refusals are admitted.
+
+**Found and not changed.** Two more of the owner's writes are admitted and no statement makes them: a firm or a monitor
+may delete its own relationship, a declined request among them, and a request it inserts may say when it was made and
+who asked. The request throttle reads the latest request's date, so either gets around it below the api; neither
+gives the owner access a client did not grant.
+
+**Verified**, by the close table's `apps/api` row, one suite at a time with no dev server running: `pnpm migrations:check`,
+which applied, reverted and re-applied the migration on the test stack and then applied it to the development database, the 97
+invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api typecheck`; `@easyesg/api`'s unit suite (493 suites,
+3,881 tests); `pnpm boundaries`; `pnpm docs:check`; and `pnpm e2e`, 64 suites two at a time and 56 alone, 3,404 tests.
+Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or consumer having changed, and every front-end
+suite. Staging's rows were not looked at.

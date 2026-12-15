@@ -312,11 +312,22 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
   });
 
   describe('the expiry (FR-219 behaviour 5)', () => {
+    /** As the owner, with `FORCE` lifted inside the transaction that writes — an unbound write meets no policy. */
+    const rewindRequests = async (): Promise<void> => {
+      await owner.transaction(async (manager) => {
+        await manager.query(`ALTER TABLE core.org_relationship NO FORCE ROW LEVEL SECURITY`);
+        await manager.query(
+          `UPDATE core.org_relationship SET created_at = created_at - interval '48 hours' WHERE organization_id = $1`,
+          [monitorId],
+        );
+        await manager.query(`ALTER TABLE core.org_relationship FORCE ROW LEVEL SECURITY`);
+      });
+    };
+
     it('is the night’s, with no human act, and announced as FR-228’s notice (AC-4; task 251.1)', async () => {
-      // The monitor may ask again: the throttle's day is measured from its latest request, so start it a day back.
-      await asOrganization(owner, monitorId, (run) =>
-        run(`UPDATE core.org_relationship SET created_at = created_at - interval '48 hours' WHERE organization_id = $1`, [monitorId]),
-      );
+      // The monitor may ask again: the throttle's day is measured from its latest request, so start it a day back. When a
+      // request was made is neither side's to move (tasks 282, 283), so the owner writes it bound to nobody.
+      await rewindRequests();
       const relationshipId = await ask(monitor);
       await http()
         .post(`/api/v1/monitoring-access/${relationshipId}/grant`)

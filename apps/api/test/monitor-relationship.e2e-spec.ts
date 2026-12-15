@@ -356,6 +356,40 @@ describe('the monitoring organization and its relationships (task 245)', () => {
           ).rejects.toMatchObject(refusedByPolicy('org_relationship'));
         });
       });
+
+      /** The monitor's side of the same waiting row: withdrawing it is its one write (task 283). */
+      describe('what the database lets the monitor change of a request still waiting', () => {
+        const change = (assignment: string) =>
+          rolledBack(application, async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            // What it already holds with a company would refuse a second by its key, not by the guard.
+            await run(`UPDATE core.org_relationship SET state = 'ended' WHERE related_organization_id = $1 AND state IN ('pending', 'active')`, [
+              clientId,
+            ]);
+            return run(
+              `UPDATE core.org_relationship SET ${assignment} WHERE related_organization_id IS NULL AND invited_email = $1`,
+              [EMAILS.baker],
+            );
+          });
+
+        it('admits its withdrawal', async () => {
+          await expect(
+            change(`state = 'ended', state_changed_at = now(), updated_at = now()`),
+          ).resolves.toEqual([[], 1]);
+        });
+
+        it.each<[string, () => string]>([
+          ['naming the company itself', () => `related_organization_id = '${clientId}', client_name = 'Brutăria de Aur'`],
+          ['granting it', () => `state = 'active'`],
+          ['sending it to another address', () => `invited_email = 'nimeni@monitor-relationship.test'`],
+          ['waiting for another name', () => `invited_name_key = 'nimeni'`],
+        ])('refuses the monitor %s', async (_what, assignment) => {
+          await expect(change(assignment())).rejects.toMatchObject({
+            code: '42501',
+            message: 'the owner of a relationship ends it and changes nothing else of it',
+          });
+        });
+      });
     });
 
     it('refuses an organization that is not a monitor (403)', async () => {

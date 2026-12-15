@@ -13,6 +13,7 @@ import {
   connectAs,
   deleteMonitorEventsOf,
   deleteNoticeWithdrawalsOf,
+  grantedRelationship,
   refusedByPolicy,
   rolledBack,
   type SeveralSides,
@@ -424,14 +425,6 @@ describe('report requests and the report named in answer (task 247.1)', () => {
            VALUES ($1, $2, $3, 2031, '${BASIC}', '2032-06-30', '${CHISINAU}')`,
           [organizationId, over, asked],
         );
-      const relate = async (run: SeveralSides['run'], input: { clientId: string; type: string }): Promise<string> =>
-        (
-          (await run(
-            `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, state)
-             VALUES ($1, $2, 'peer', $3, 'active') RETURNING id`,
-            [monitorId, input.clientId, input.type],
-          )) as { id: string }[]
-        )[0].id;
       const mine = (): Ask => ({ organizationId: monitorId, relationshipId, clientId });
 
       it('admits the monitor’s ask over its own active relationship — the statement every case below varies', async () => {
@@ -468,22 +461,36 @@ describe('report requests and the report named in answer (task 247.1)', () => {
         ],
         [
           'an ask over the ended relationship while a later one with the company is active',
-          async ({ bind, run }) => {
-            await bind({ organizationId: monitorId });
-            await run(`UPDATE core.org_relationship SET state = 'ended' WHERE id = $1`, [relationshipId]);
-            await relate(run, { clientId, type: 'monitor' });
-            return ask(run, mine());
+          async (sides) => {
+            await sides.bind({ organizationId: monitorId });
+            await sides.run(`UPDATE core.org_relationship SET state = 'ended' WHERE id = $1`, [relationshipId]);
+            await grantedRelationship(sides, { ownerId: monitorId, clientId, organizationType: 'monitor' });
+            return ask(sides.run, mine());
           },
         ],
         [
           'an ask over a relationship that is an advisor’s',
-          async ({ bind, run }) => {
-            await bind({ organizationId: monitorId });
-            return ask(run, {
+          async (sides) => {
+            const theirs = { ownerId: monitorId, clientId: strangerId, organizationType: 'advisor' };
+            return ask(sides.run, {
               ...mine(),
-              relationshipId: await relate(run, { clientId: strangerId, type: 'advisor' }),
+              relationshipId: await grantedRelationship(sides, theirs),
               clientId: strangerId,
             });
+          },
+        ],
+        [
+          // The control's ask with a naming beside it, which is the client's to write (task 283).
+          'an ask that names a report already',
+          async ({ bind, run }) => {
+            await bind({ organizationId: monitorId });
+            return run(
+              `INSERT INTO core.monitor_report_request
+                 (organization_id, relationship_id, client_organization_id, fiscal_year, scope, due_date, due_date_tz,
+                  named_report_id, named_scope, named_at)
+               VALUES ($1, $2, $3, 2031, '${BASIC}', '2032-06-30', '${CHISINAU}', $4, '${BASIC}', now())`,
+              [monitorId, relationshipId, clientId, basicReport],
+            );
           },
         ],
         [

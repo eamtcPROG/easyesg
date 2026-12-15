@@ -32,6 +32,7 @@ import {
   connectAs,
   deleteMonitorEventsOf,
   deleteNoticeWithdrawalsOf,
+  grantedRelationship,
   refusedByGrant,
   refusedByPolicy,
   rolledBack,
@@ -414,21 +415,18 @@ describe('the monitoring domain’s notices and reminders (task 251)', () => {
     it.each<[string, (sides: SeveralSides) => Promise<unknown>]>([
       [
         'about another monitor’s request',
-        async ({ bind, run }) => {
+        async (sides) => {
+          const { bind, run } = sides;
           const rivalId = randomUUID();
           await bind({ organizationId: rivalId });
           await run(`INSERT INTO core.organization (id, name, country_code, type) VALUES ($1, 'Fondul Rival SA', 'MD', 'monitor')`, [
             rivalId,
           ]);
-          const [relationship] = (await run(
-            `INSERT INTO core.org_relationship (organization_id, related_organization_id, kind, organization_type, state)
-             VALUES ($1, $2, 'peer', 'monitor', 'active') RETURNING id`,
-            [rivalId, clientId],
-          )) as { id: string }[];
+          const relationship = await grantedRelationship(sides, { ownerId: rivalId, clientId, organizationType: 'monitor' });
           const [theirs] = (await run(
             `INSERT INTO core.monitor_report_request (organization_id, relationship_id, client_organization_id, fiscal_year, scope, due_date, due_date_tz)
              VALUES ($1, $2, $3, 2026, 'basic', '2027-06-30', '${CHISINAU}') RETURNING id`,
-            [rivalId, relationship.id, clientId],
+            [rivalId, relationship, clientId],
           )) as { id: string }[];
           await bind({ organizationId: monitorId });
           return record(run, { organizationId: monitorId, requestId: theirs.id });
