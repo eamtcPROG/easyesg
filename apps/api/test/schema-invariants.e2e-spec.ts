@@ -1197,6 +1197,10 @@ const reportOwnedTablesUnscoped = (x: Executor) =>
  * **Read from the catalogue on both sides**: the audited tables are those carrying the capture trigger, whichever list
  * above they were added to, and the named ones are read out of the policy's own expression. A table in neither is
  * refused, and so is one declared here while a walk from the report reaches it, since the declaration says none does.
+ *
+ * **Named means judged by the recorded row**: a branch counts only where it reads `record_id`, so `THEN true` is a table
+ * left open and not one named. That the judgement is the right one is `monitor-entry.e2e-spec.ts`'s to show, table by
+ * table over real changes; this says a table added later has a branch that could narrow anything.
  */
 const TRAIL_POLICY = { table: 'core.field_change', name: 'field_change_report_scope' };
 
@@ -1241,8 +1245,11 @@ const auditedTrailUnclassified = (x: Executor) =>
      )
      SELECT a.location
        FROM audited a
-      -- The closing quote is in the match, so a table whose name another's begins with is not taken for it.
-      WHERE NOT EXISTS (SELECT 1 FROM trail WHERE position('WHEN ' || quote_literal(a.location) || '::text' IN expression) > 0)
+      -- The closing quote is in the match, so a table whose name another's begins with is not taken for it; and the
+      -- branch is read up to the next quote, which opens the next branch, so no table borrows the one after its own.
+      WHERE NOT EXISTS (
+              SELECT 1 FROM trail
+               WHERE expression ~ ('WHEN ' || replace(quote_literal(a.location), '.', '\\.') || '::text THEN [^'']*\\mrecord_id\\M'))
         AND (a.location <> ALL($4) OR a.oid IN (SELECT rel FROM owned))
       ORDER BY 1`,
     [REPORT_ROOT, TRAIL_POLICY.table, TRAIL_POLICY.name, TRAIL_OUTSIDE_REPORTS],
@@ -1932,11 +1939,27 @@ describe('schema invariants (§7)', () => {
          CREATE POLICY field_change_report_scope ON core.field_change AS RESTRICTIVE FOR SELECT USING (
            CASE table_name WHEN 'core.report' THEN core.report_in_scope(record_id)
                            WHEN 'core.reporting_period' THEN core.period_in_report_scope(record_id)
-                           WHEN 'core.calc_source' THEN false
+                           WHEN 'core.calc_source' THEN core.report_in_scope(record_id)
                            ELSE true END)`,
         auditedTrailUnclassified,
       );
       expect(caught.map((r) => r.location)).toEqual(['core.report_derivation_input', 'core.report_disclosure_value']);
+    });
+
+    // First, between two branches that do judge the row, and last: the text a branch is read from ends at the next one.
+    it('catches a table the policy names and lets through whole', async () => {
+      const caught = await provingViolation(
+        `DROP POLICY field_change_report_scope ON core.field_change;
+         CREATE POLICY field_change_report_scope ON core.field_change AS RESTRICTIVE FOR SELECT USING (
+           CASE table_name WHEN 'core.report' THEN true
+                           WHEN 'core.reporting_period' THEN core.period_in_report_scope(record_id)
+                           WHEN 'core.report_disclosure_value' THEN true
+                           WHEN 'core.report_derivation_input' THEN core.report_in_scope(record_id)
+                           WHEN 'core.calc_source' THEN true
+                           ELSE true END)`,
+        auditedTrailUnclassified,
+      );
+      expect(caught.map((r) => r.location)).toEqual(['core.calc_source', 'core.report', 'core.report_disclosure_value']);
     });
 
     it.each([

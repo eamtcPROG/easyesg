@@ -8,7 +8,7 @@ import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { PROBLEM_BASE_URI } from '../src/app/filters/problem-types';
 import { configureHttpApp } from '../src/main.http';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
-import { asOrganization, connectAs, deleteMonitorEventsOf, rolledBack } from './support/database';
+import { asOrganization, connectAs, deleteMonitorEventsOf, refusedByPolicy, rolledBack } from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
@@ -314,10 +314,10 @@ describe('the monitoring organization and its relationships (task 245)', () => {
         const bindWith = (assignment: string) =>
           rolledBack(application, async ({ bind, run }) => {
             await bind({ organizationId: monitorId });
-            // The monitor's open request to the bakery would refuse a second by its key, not by the guard.
+            // What the monitor holds open with a company would refuse a second by its key, not by the guard or the policy.
             await run(
-              `UPDATE core.org_relationship SET state = 'ended' WHERE related_organization_id = $1 AND state = 'pending'`,
-              [bakeryId],
+              `UPDATE core.org_relationship SET state = 'ended'
+                WHERE related_organization_id IS NOT NULL AND state IN ('pending', 'active')`,
             );
             await bind({ organizationId: bakeryId });
             return run(
@@ -347,6 +347,13 @@ describe('the monitoring organization and its relationships (task 245)', () => {
             code: '42501',
             message: 'a waiting request is bound to its company and nothing else of it changes',
           });
+        });
+
+        // The guard admits the column, so whom it names is the binding policy's to refuse: the bound company alone.
+        it('refuses the request bound to a company other than the one binding it', async () => {
+          await expect(
+            bindWith(`related_organization_id = '${clientId}', client_name = 'Brutăria de Aur', updated_at = now()`),
+          ).rejects.toMatchObject(refusedByPolicy('org_relationship'));
         });
       });
     });

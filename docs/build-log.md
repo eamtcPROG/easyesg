@@ -41537,6 +41537,14 @@ policy, and who a filing is told to. No row can be in that state now, so each wi
 proves that a withdrawal ends the opening and the notice rather than which condition ends it. The conditions stay. The
 suites this change names had been run and were green; only the full run reached these.
 
+**After an automated review of the pull request**, two of its four findings changed the tests, and no migration. The trail
+check took a table as named wherever its name stood in a branch, so `THEN true` passed; a branch now counts only where it
+reads the recorded row, and a case shows three such branches caught. And nothing showed that a company cannot bind a waiting
+request to another company: the trigger admits the column, the binding policy refuses the value, and a case holds it. The other
+two stand as they were. The withdrawn opening cannot keep its naming, since the `CHECK` refuses the row that would isolate
+the one condition; and the client taking a revoked relationship back to active is the value the decision row leaves to the
+use case, the client being the side whose consent it is.
+
 **Found and not changed: the owner's side of the same two tables.** Tried as `esg_app` in rolled-back transactions and
 admitted: a firm setting its own pending request `active` with an entity scope, a firm inserting a relationship already
 `active`, and a monitor inserting a request that already names a report. Task 270 recorded the last; the first two are
