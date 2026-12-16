@@ -1,0 +1,14 @@
+/* Self-hosted type (§11.6, UX-82, UX-84), the faces `apps/web` imports: Onest 400/500/600/700 and IBM Plex Mono
+   400/500, each in Latin, extended Latin (ș, ț) and Cyrillic. The cascade names both families and delivers neither,
+   so each app imports the files; this one did not until task 285 and drew in the operating system's font.
+
+   **A file of its own, where `apps/web` has them in `globals.css`.** Vite inlines an `@import` before Tailwind's
+   PostCSS plugin runs, and that plugin rebuilds every rule without the file it came from — so in `globals.css` these
+   built with a warning, kept `./files/…` as their address and shipped no font. A stylesheet holding nothing of
+   Tailwind's it passes over, and Vite then finds each file. `e2e/admin/typefaces.spec.ts` asks the built bundle. */
+@import '@fontsource/onest/400.css';
+@import '@fontsource/onest/500.css';
+@import '@fontsource/onest/600.css';
+@import '@fontsource/onest/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';

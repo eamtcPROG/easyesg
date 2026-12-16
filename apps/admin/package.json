@@ -18,6 +18,8 @@
     "@easyesg/i18n": "workspace:*",
     "@easyesg/ui": "workspace:*",
     "@easyesg/validation": "workspace:*",
+    "@fontsource/ibm-plex-mono": "catalog:",
+    "@fontsource/onest": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "lucide-react": "catalog:",

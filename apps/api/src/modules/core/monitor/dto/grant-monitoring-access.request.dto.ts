@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ValidateIf, ValidateNested } from 'class-validator';
+import { IsObject, ValidateIf, ValidateNested } from 'class-validator';
 import { LegalDateDto } from '@api/modules/core/period/dto/reporting-period.dto';
 
 /**
@@ -13,7 +13,9 @@ export class GrantMonitoringAccessRequestDto {
     nullable: true,
     description: 'The last day the organization may follow the report, included; null for no end. Not before today.',
   })
+  // `@ValidateNested` passes a missing value over; this is what refuses one, an explicit `null` being no end (task 285).
   @ValidateIf((_, value) => value !== null)
+  @IsObject()
   @ValidateNested()
   @Type(() => LegalDateDto)
   expiresOn!: LegalDateDto | null;

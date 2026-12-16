@@ -14,7 +14,9 @@
   border-radius: var(--radius-1);
   background: transparent;
   color: var(--globalbar-text);
-  font: 400 14.5px/1 var(--font-text);
+  /* A line taller than the letters, because `.triggerName` hides what leaves it: at a height of 1 Onest's *g* and *y* lost
+     their tails (task 285). The trigger's 40px holds either, so nothing around it moves. */
+  font: 400 14.5px/20px var(--font-text);
   cursor: pointer;
 }
 

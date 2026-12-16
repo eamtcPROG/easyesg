@@ -41632,3 +41632,45 @@ invariant cases green on both; `pnpm lint`; `pnpm --filter @easyesg/api typechec
 3,881 tests); `pnpm boundaries`; `pnpm docs:check`; and `pnpm e2e`, 64 suites two at a time and 56 alone, 3,415 tests.
 Skipped, by the same table: `openapi:check` and `e2e:worker`, no controller or consumer having changed, and every front-end
 suite. Staging's rows were not looked at.
+
+## Three defects a drawing of every screen found · 2026-12-16
+
+Task 285, asked for by the project owner. Every screen of both applications was captured from the built bundles for a
+design review, and three things were wrong that no gate had said. A fourth came out of repairing the first.
+
+**The console's typefaces took two repairs, and the first passed everything but its own test.** The faces were imported
+where `apps/web` imports them, in `globals.css`. The build succeeded, the lint and the unit suite passed, and 64 of the
+console's 65 journeys passed with the operating system's font still on the screen. The new test asks the built bundle to load
+each face, and it failed on the first. Vite inlines an `@import` before PostCSS runs, then `@tailwindcss/postcss` rebuilds
+every rule without the file it came from, so Vite could not place `./files/…`, warned, and shipped no font. Next.js's loader
+does it in an order that works, which is why the same lines are right in `apps/web`. In a stylesheet with nothing of
+Tailwind's in it the plugin does nothing, so the faces have their own, `typefaces.css`. Moving the console to
+`@tailwindcss/vite` would also do it, and is a pin and a pipeline changed for six lines.
+
+**The fourth defect was there already and the font showed it.** The account button sets its text on a line of height 1
+and hides what overflows, so Onest's *g* and *y* lost their tails. It is `packages/ui`'s, so the tenant's band did the same
+to a name. An address at easyesg.md holds both letters, and it was seen in a screenshot taken to check the margin. A line
+of 20px inside the same 40px button moves nothing.
+
+**The missing end date was the advisor's too.** The capture met it on a monitoring grant. The advisor's grant, which a change
+of an active one also sends, has the same two lines. `@ValidateNested()` passes a missing value over, and the use case asked
+it for its date. Both applications' forms always send the field, so no screen reached it. `@IsObject()` is what every
+other required nested field in the api carries. The contract had always marked the field required and does not change.
+
+**Searched for.** Every `@ValidateNested` in the api: the two grants were the only ones with no presence rule. The inset of
+each of the console's captured screens: A-19 was the only one without it. Every stylesheet's relative `url()`: the typefaces
+are the only ones. Every label in either application and in `packages/ui` that hides its overflow: the account button's is
+the only one on a line of height 1.
+
+**Failing first.** Both grants answered 500 for a 400, A-19's inset differed from A-02's, the faces did not load, and the
+address overflowed its line, each before its change. The typeface test was also red on the first repair, as above.
+
+**Found and not changed.** The drawing also showed unrounded figures (34.9168437216) and stored codes in some of the wizard's
+prior-period lines. The owner has been told, and no row was opened.
+
+**Verified**, by the close table's rows for the three workspaces, one suite at a time with no dev server running: `pnpm lint`;
+`pnpm typecheck`; the unit suites of `@easyesg/api` (493 suites, 3,881 tests), `@easyesg/ui` (535), `@easyesg/web` (2,930) and
+`@easyesg/admin` (665); `pnpm openapi:check`; `pnpm routes:check`; `pnpm boundaries`; `pnpm image:check`; `pnpm docs:check`;
+`pnpm e2e`, 64 suites two at a time and 56 alone, 3,417 tests; and `pnpm e2e:web` whole, 312 journeys two at a time and 181
+alone. `pnpm e2e` ran before the changes to the stylesheets, which it does not read. Skipped, by the same table:
+`e2e:worker` and `migrations:check`, no consumer or migration having changed.

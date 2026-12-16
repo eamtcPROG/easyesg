@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '../support/test';
+import { expect, test, type Locator, type Page } from '../support/test';
 import { settleAnimations } from '../web/support/animations';
 import {
   OPERATOR_ROLE,
@@ -97,6 +97,45 @@ async function issueCodes(page: Page): Promise<string[]> {
   await expect(codes.getByText(/^10 coduri nefolosite/)).toBeVisible();
   return issued;
 }
+
+/** How far an element stands from the top left of the region a screen scrolls in. */
+async function insetInMain(page: Page, element: Locator) {
+  // Drawn first: the sign-in screen has a `<main>` of its own, which would otherwise be the one measured.
+  await expect(element).toBeVisible();
+  const [main, box] = await Promise.all([page.getByRole('main').boundingBox(), element.boundingBox()]);
+  if (main === null || box === null) throw new Error('Nothing drawn to measure.');
+  return { left: box.x - main.x, top: box.y - main.y };
+}
+
+/** The frame sets no margin and each screen sets its own, so a screen that forgets reads as any other until it is drawn. */
+test('A-19 stands off the navigation and the bar as the screen beside it does (task 285)', async ({ page }) => {
+  const email = emailFor('margin');
+  provision(email);
+  await signIn(page, email);
+  await page.waitForURL('**/organizations');
+  const register = await insetInMain(page, page.getByRole('heading', { level: 1, name: 'Organizații' }));
+  expect(register.left).toBeGreaterThan(0);
+
+  await openCredentials(page, email);
+  expect((await insetInMain(page, section(page, 'Parolă'))).left).toBe(register.left);
+  const title = page.getByRole('heading', { level: 1, name: 'Datele de autentificare' });
+  expect((await insetInMain(page, title)).top).toBe(register.top);
+});
+
+/** The bar cuts a long address short at its end, and a line no taller than its letters cut every address at the foot. */
+test('the account’s address in the bar is drawn to the foot of its letters (task 285)', async ({ page }) => {
+  const email = emailFor('bar');
+  provision(email);
+  await signIn(page, email);
+  await page.waitForURL('**/organizations');
+  const address = accountMenu(page, email).getByText(email);
+  await expect(address).toBeVisible();
+  const cut = await address.evaluate(async (element) => {
+    await document.fonts.ready;
+    return element.scrollHeight - element.clientHeight;
+  });
+  expect(cut).toBe(0);
+});
 
 test('codes issued on A-19 sign the operator in from the factor step, back on A-19 with the count (UC-212)', async ({
   page,

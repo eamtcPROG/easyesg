@@ -240,6 +240,16 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
       expect((await region())[0].state).toBe('pending');
     });
 
+    it('refuses a grant that leaves the last day out, granting nothing — no end is said with null (task 285)', async () => {
+      const refused = await http()
+        .post(`/api/v1/monitoring-access/${relationshipId}/grant`)
+        .set(client.authorization)
+        .send({})
+        .expect(400);
+      expect(problemOf(refused.body)).toBe(`${PROBLEM_BASE_URI}/validation-failed`);
+      expect((await region())[0].state).toBe('pending');
+    });
+
     it('grants read-only access with its last day and no entity (AC-1, AC-2)', async () => {
       const lastDay = { date: day(30), timezone: CHISINAU };
       const granted = await http()

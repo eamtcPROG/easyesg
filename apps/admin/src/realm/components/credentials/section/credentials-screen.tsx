@@ -25,6 +25,9 @@ import { ConsoleLink } from '../../chrome/console-link';
  * it differs — the context says why the password is required and one write runs at a time, the state
  * module why a notice names its section and the password outlives one kind of write.
  *
+ * The margin is this file's: the frame's `<main>` sets none and `RecordShell` is a column with no inset, so the screen
+ * stands off both as every console screen does (task 285).
+ *
  * The identity header names the account by its address, the only name an operator account holds
  * (UX-137). There is no change attribution, S-28's reason: a credential has none worth showing.
  */
@@ -48,18 +51,20 @@ export function CredentialsScreen({
 
   return (
     <CredentialsProvider arrival={arrival}>
-      <RecordShell
-        title={t('title')}
-        summary={t('summary', { email: account.email })}
-        back={back}
-        linkComponent={ConsoleLink}
-      >
-        <CredentialsArrivalNotice />
-        <PasswordSection />
-        <FactorSection />
-        <RecoveryCodesSection />
-        <ReauthGate />
-      </RecordShell>
+      <div className="p-[var(--space-6)]">
+        <RecordShell
+          title={t('title')}
+          summary={t('summary', { email: account.email })}
+          back={back}
+          linkComponent={ConsoleLink}
+        >
+          <CredentialsArrivalNotice />
+          <PasswordSection />
+          <FactorSection />
+          <RecoveryCodesSection />
+          <ReauthGate />
+        </RecordShell>
+      </div>
     </CredentialsProvider>
   );
 }

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { ArrayMaxSize, IsArray, IsUUID, ValidateIf, ValidateNested } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsObject, IsUUID, ValidateIf, ValidateNested } from 'class-validator';
 import { LegalDateDto } from '@api/modules/core/period/dto/reporting-period.dto';
 
 /** The most reporting entities one grant may name — a cost bound, far above what an SME holds. */
@@ -27,7 +27,9 @@ export class GrantAdvisorAccessRequestDto {
     nullable: true,
     description: 'The last day the firm may work in the organization, included; null for no end. Not before today.',
   })
+  // `@ValidateNested` passes a missing value over; this is what refuses one, an explicit `null` being no end (task 285).
   @ValidateIf((_, value) => value !== null)
+  @IsObject()
   @ValidateNested()
   @Type(() => LegalDateDto)
   expiresOn!: LegalDateDto | null;

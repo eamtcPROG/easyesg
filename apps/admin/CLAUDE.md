@@ -64,7 +64,7 @@ The differences that change what you write:
 | Runtime | Next.js, server tier | **Vite SPA, no server tier** — nothing in `vite.config.ts` may grow one |
 | Router | file routes + `proxy.ts` | TanStack Router, `beforeLoad` guards, generated `route-tree.gen.ts` |
 | Data | Server Actions through a server seam | **TanStack Query everywhere**, straight to the API, cross-origin |
-| Styling | CSS modules | **Tailwind** (`src/app/styles/globals.css`), over the same tier 1/2/3 tokens |
+| Styling | CSS modules | **Tailwind** (`src/app/styles/globals.css`), over the same tier 1/2/3 tokens — and the typefaces in `typefaces.css` beside it, since a relative `url()` reached through `globals.css` ships no file (task 285) |
 | i18n | `next-intl` | **`use-intl`** — the same core at the same pin, so one ICU dialect |
 | Locales | RO / EN / RU | **Romanian only** (architecture.md OQ-42, closed 19 Aug 2026) |
 | Path alias | `@/` | **`~/`** |
