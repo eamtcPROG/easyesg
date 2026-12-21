@@ -1,6 +1,7 @@
 import { createFormatter } from 'next-intl';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { formats } from '@/i18n/formats';
+import { dateRange } from './date-range';
 import { calendarDay, calendarDayOf } from './legal-date';
 
 describe('calendarDay', () => {
@@ -37,14 +38,14 @@ describe('calendarDay', () => {
   it('formats a period as the bar does — a range, its shared year said once', () => {
     const west = createFormatter({ locale: 'en', formats, timeZone: 'America/Los_Angeles' });
 
-    const range = west.dateTimeRange(
-      calendarDay({ date: '2025-01-01', timezone: 'Europe/Chisinau' }),
-      calendarDay({ date: '2025-12-31', timezone: 'Europe/Chisinau' }),
-      'calendar',
-    );
+    const range = dateRange({
+      format: west,
+      from: calendarDay({ date: '2025-01-01', timezone: 'Europe/Chisinau' }),
+      to: calendarDay({ date: '2025-12-31', timezone: 'Europe/Chisinau' }),
+      as: 'calendar',
+    });
 
-    // ICU sets the dash between thin spaces; the words and the day are the subject, not the spacing.
-    expect(range.replace(/\s/gu, ' ')).toBe('January 1 – December 31, 2025');
+    expect(range).toBe('January 1 – December 31, 2025');
   });
 });
 

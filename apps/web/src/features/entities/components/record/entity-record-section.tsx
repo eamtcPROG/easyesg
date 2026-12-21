@@ -24,7 +24,7 @@ export async function EntityRecordSection({ entityId }: { readonly entityId: str
     // A choice not made is S-37's to answer, and this arm renders on every navigation (the gate says why).
     await redirectToChoiceIfOwed();
     return (
-      <div className={styles.screen}>
+      <div className={styles.screen} data-sunken-ground>
         <EntitiesHeading />
         <EntitiesNotPermitted />
       </div>
@@ -33,7 +33,7 @@ export async function EntityRecordSection({ entityId }: { readonly entityId: str
 
   if (read.status === TENANT_READ.UNREACHABLE) {
     return (
-      <div className={styles.screen}>
+      <div className={styles.screen} data-sunken-ground>
         <EntitiesHeading />
         <EntityNotFound />
       </div>
@@ -50,7 +50,7 @@ export async function EntityRecordSection({ entityId }: { readonly entityId: str
   const countries = countryOptions({ vocabulary: read.countries, labels: messages.vocabulary.countries });
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-sunken-ground>
       {/* The record's change history (S-12; task 84), offered in its side column to a member who may read the trail. */}
       <HistoryScope>
         <EntityRecordForm

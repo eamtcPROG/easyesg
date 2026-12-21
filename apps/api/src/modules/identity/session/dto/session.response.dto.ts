@@ -2,7 +2,12 @@ import { ApiProperty } from '@nestjs/swagger';
 import { displayName, monogram } from '@api/modules/identity/account/domain/display-name';
 import { LOCALES, type Locale } from '@easyesg/i18n';
 import type { EpochMillis } from '@api/contracts/types/time';
-import { ACCOUNT_STATUS, type AccountStatus } from '@api/modules/identity/account/models/account.model';
+import {
+  ACCOUNT_STATUS,
+  APPEARANCE,
+  type AccountStatus,
+  type Appearance,
+} from '@api/modules/identity/account/models/account.model';
 import {
   SECOND_FACTOR_ANSWER,
   type SecondFactorAnswer,
@@ -46,6 +51,16 @@ export class SessionAccountDto {
   })
   readonly locale: Locale;
 
+  /**
+   * Light, dark or the device's own (task 288) — admitted on this block's criterion: the signed-in screens are drawn in
+   * it from their first paint, before anything is read.
+   */
+  @ApiProperty({
+    enum: Object.values(APPEARANCE),
+    description: 'How the person chose to have the signed-in screens drawn; `automatic` follows the device (FR-9).',
+  })
+  readonly appearance: Appearance;
+
   /** UX-137's derived presentation string — the chrome's "signed in as" line. */
   @ApiProperty({ example: 'Ana Popescu' })
   readonly displayName: string;
@@ -73,6 +88,7 @@ export class SessionAccountDto {
     this.displayName = displayName(account, account.email);
     this.monogram = monogram(account);
     this.locale = account.locale;
+    this.appearance = account.appearance;
   }
 }
 

@@ -10,6 +10,9 @@
   /* Less S-31's banner while it shows (task 223), which the body reserves beneath this column — so the column and the
      banner together are the viewport, and the region below the tier scrolls clear of it. */
   block-size: calc(100dvh - var(--cookie-banner-block-size, 0px));
+  /* What the page lifts — a sticky bar, the support request's card — is lifted within the frame, so a dialogue, which is
+     drawn after it, always covers it (task 288). */
+  isolation: isolate;
 }
 
 /* The scroll region every screen renders into. The wizard and the three organization-free screens scroll here

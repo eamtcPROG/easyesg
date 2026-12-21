@@ -1,12 +1,20 @@
 .chip {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   /* The pill radius the token set reserves for this component and nothing else. */
   border-radius: var(--radius-pill);
   padding: var(--space-1) var(--space-4);
   border: 1px solid;
   font: 500 12px/18px var(--font-text);
   white-space: nowrap;
+}
+
+/* A state's own glyph before its word — a lock. */
+.chip svg {
+  inline-size: 12px;
+  block-size: 12px;
+  flex: none;
 }
 
 /* Every meaning carries a border as well as a fill, following Callout's arrangement: at the contrast

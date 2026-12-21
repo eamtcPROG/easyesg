@@ -8,7 +8,7 @@ import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { NotificationRecipientsRepository } from '../src/infrastructure/persistence/identity/notification-recipients.repository';
 import { configureHttpApp } from '../src/main.http';
 import { connectAs } from './support/database';
-import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
+import { cleanupSignedInAccounts, PASSWORD, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
  * UC-13 and UC-14 over real HTTP and the real table (task 52.3; FR-9, FR-10, FR-52, FR-169; §12.5.6's task-52.3 row).
@@ -22,6 +22,7 @@ const EMAIL = 'ana@profile.test';
 /** Accounts the trigger cases insert directly, removed with the suite's own. */
 const SEEDED = ['ru@profile.test', 'named@profile.test'];
 const PATH = '/api/v1/account/profile';
+const APPEARANCE_PATH = '/api/v1/account/appearance';
 
 interface Profile {
   email: string;
@@ -168,6 +169,41 @@ describe('the profile (UC-13, UC-14)', () => {
     await expect(
       owner.query(`UPDATE identity.account SET phone = '+373 69 123 456' WHERE email = $1`, [EMAIL]),
     ).rejects.toThrow('account_phone_international');
+  });
+
+  /**
+   * The account menu's *Appearance* (task 288; FR-9 AC-9, AC-10): kept on the account, carried by the session, and
+   * untouched by a save of the profile, which does not draw it.
+   */
+  it('keeps the appearance a person chose, tells the next session, and leaves it alone when the profile is saved', async () => {
+    const renewed = (): Promise<string> =>
+      http()
+        .post('/api/v1/auth/session')
+        .send({ email: EMAIL, password: PASSWORD, remember: false })
+        .then((res) => (res.body as { object: { account: { appearance: string } } }).object.account.appearance);
+    expect(await renewed()).toBe('automatic');
+
+    const chosen = await http().put(APPEARANCE_PATH).set(ana.authorization).send({ appearance: 'dark' }).expect(200);
+    expect((chosen.body as { object: unknown }).object).toEqual({ appearance: 'dark' });
+
+    await http().put(PATH).set(ana.authorization).send(SAVE).expect(200);
+    expect(await renewed()).toBe('dark');
+  });
+
+  it('refuses an appearance that is not one of the three, and one sent with no session', async () => {
+    const refused = await http()
+      .put(APPEARANCE_PATH)
+      .set(ana.authorization)
+      .send({ appearance: 'sepia' })
+      .expect(400);
+    expect((refused.body as { type: string }).type).toBe(`${PROBLEM_BASE_URI}/validation-failed`);
+    await http().put(APPEARANCE_PATH).send({ appearance: 'dark' }).expect(401);
+  });
+
+  it('holds the appearance to its three words in the database, whoever writes it', async () => {
+    await expect(
+      owner.query(`UPDATE identity.account SET appearance = 'sepia' WHERE email = $1`, [EMAIL]),
+    ).rejects.toThrow('account_appearance_known');
   });
 
   it('asks for a session', async () => {

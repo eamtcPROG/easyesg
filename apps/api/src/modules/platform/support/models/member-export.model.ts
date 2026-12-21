@@ -1,4 +1,5 @@
 import type { Locale } from '@easyesg/i18n';
+import type { Appearance } from '@api/modules/identity/account/models/account.model';
 import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
 
 /**
@@ -63,6 +64,7 @@ export interface MemberData {
     /** The language every message to this person is written in (FR-169), which the file's words follow. */
     readonly emailLocale: Locale;
     readonly exportLocale: Locale;
+    readonly appearance: Appearance;
     readonly registeredAt: Date;
     readonly emailConfirmedAt: Date | null;
   };
@@ -89,6 +91,7 @@ export interface MemberExportFile {
     readonly interfaceLanguage: Locale;
     readonly messageLanguage: Locale;
     readonly exportLanguage: Locale;
+    readonly appearance: string;
     readonly registeredAt: string;
     readonly emailConfirmedAt: string | null;
   };

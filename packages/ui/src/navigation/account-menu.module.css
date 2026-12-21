@@ -83,9 +83,10 @@
   }
 }
 
-.menu {
-  min-inline-size: 240px;
-  max-inline-size: 320px;
+/* 304px, the board's, and wider where a language needs it (task 288): a row's name and its value stand on one line, and
+   the longest pair of the three languages does not fit in 304. */
+.menu,
+.submenu {
   padding: var(--space-2);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-2);
@@ -94,10 +95,38 @@
   z-index: 10;
 }
 
+.menu {
+  inline-size: max-content;
+  min-inline-size: 304px;
+  max-inline-size: min(360px, calc(100vw - 2 * var(--space-4)));
+}
+
+.submenu {
+  min-inline-size: 200px;
+  max-inline-size: 320px;
+}
+
+/* As wide as the menu and never what widens it: a name and an address have no bound, and both are cut at its edge. */
 .identity {
-  display: block;
-  overflow: hidden;
-  padding: var(--space-3) var(--space-4);
+  box-sizing: border-box;
+  inline-size: 0;
+  min-inline-size: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+/* On the menu's own surface the initials take the accent's tint: the band's pair is for the band. */
+.identity .avatar {
+  inline-size: 36px;
+  block-size: 36px;
+  background: var(--accent-tint);
+  color: var(--accent-hover);
+}
+
+.identityText {
+  min-inline-size: 0;
 }
 
 /* The name leads and the address follows it, because the name is what a reader recognises and the
@@ -106,7 +135,7 @@
 .identityName {
   display: block;
   overflow: hidden;
-  font: 600 14px/20px var(--font-text);
+  font: 600 15px/20px var(--font-text);
   color: var(--text-default);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -130,15 +159,14 @@
 .item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-4);
   inline-size: 100%;
-  min-block-size: 40px;
+  min-block-size: 44px;
   padding: var(--space-3) var(--space-4);
   border: 0;
   border-radius: var(--radius-1);
   background: transparent;
-  font: 400 14px/20px var(--font-text);
+  font: 400 15px/20px var(--font-text);
   color: var(--text-default);
   text-align: start;
   text-decoration: none;
@@ -156,18 +184,36 @@
   color: var(--accent-hover);
 }
 
+/* The icon stands under the identity's initials, so every row's name starts where the person's does. */
+.rowIcon {
+  inline-size: 18px;
+  block-size: 18px;
+  flex-shrink: 0;
+  margin-inline: 9px;
+  color: var(--text-muted);
+}
+
+.rowName {
+  min-inline-size: 0;
+}
+
 .itemValue {
   display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+  margin-inline-start: auto;
   color: var(--text-muted);
+  font: 400 14px/20px var(--font-text);
+  white-space: nowrap;
 }
 /* **Secondary text on a highlighted row takes `--text-body`, not `--text-muted`.** Measured, not
    guessed: `--text-muted` is 5.1:1 on `--surface-default` and 4.36:1 on `--accent-tint`, which is
    below WCAG's 4.5:1 — a 0.6 margin that any tinted surface spends. `tokens.css` states the rule
    beside the token; this is one of the three sites it was found at. */
 .item[data-highlighted] .itemValue,
-.item[data-state='open'] .itemValue {
+.item[data-highlighted] .rowIcon,
+.item[data-state='open'] .itemValue,
+.item[data-state='open'] .rowIcon {
   color: var(--text-body);
 }
 

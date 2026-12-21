@@ -18,9 +18,11 @@ import { AccountService } from './services/account.service';
 import { PasswordService } from './services/password.service';
 import { ProfileService } from './services/profile.service';
 import { ProfileController } from './controllers/profile.controller';
+import { AppearanceController } from './controllers/appearance.controller';
 import { ACCOUNT_PROFILE_STORE, type AccountProfileStore } from './interfaces/account-profile-store.interface';
 import { ReadAccountProfile } from './use-cases/read-account-profile.use-case';
 import { SaveAccountProfile } from './use-cases/save-account-profile.use-case';
+import { ChooseAppearance } from './use-cases/choose-appearance.use-case';
 import { AccountProfileStoreRepository } from '@api/infrastructure/persistence/identity/account-profile-store.repository';
 import { TotpService } from './services/totp.service';
 import { PASSWORD_HASHER, type PasswordHasher } from './interfaces/password-hasher.interface';
@@ -97,6 +99,11 @@ const httpProviders: Provider[] = [
     provide: SaveAccountProfile,
     inject: [ACCOUNT_PROFILE_STORE],
     useFactory: (store: AccountProfileStore) => new SaveAccountProfile(store),
+  },
+  {
+    provide: ChooseAppearance,
+    inject: [ACCOUNT_PROFILE_STORE],
+    useFactory: (store: AccountProfileStore) => new ChooseAppearance(store),
   },
   // S-43's acceptance of the terms and the privacy notice (task 195): its own narrow store, as the profile's is.
   LegalAcceptanceService,
@@ -247,7 +254,14 @@ const workerProviders: Provider[] = [
   controllers:
     mode === APP_MODE.WORKER
       ? []
-      : [AuthController, TotpController, PasswordController, ProfileController, LegalAcceptanceController],
+      : [
+          AuthController,
+          TotpController,
+          PasswordController,
+          ProfileController,
+          AppearanceController,
+          LegalAcceptanceController,
+        ],
   providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,
 })
 export class AccountModule {}

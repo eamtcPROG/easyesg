@@ -1,4 +1,5 @@
 import { ENTITY_STATUS, type ReportingEntity } from '@easyesg/contracts';
+import { ROUTES, withQuery } from '@/lib/routes';
 
 /**
  * The two choices the creation screen carries in its address (UX-4): the entity and, once one is
@@ -23,6 +24,14 @@ const single = (
 export const creationChoice = (
   query: Record<string, string | string[] | undefined>,
 ): CreationChoice => ({ entityId: single(query, 'entity'), periodId: single(query, 'period') });
+
+/** The address that carries a choice — `creationChoice`'s inverse, so what a press writes is what a reload reads. */
+export const creationAddress = ({ entityId, periodId }: CreationChoice): string => {
+  const query = new URLSearchParams();
+  if (entityId !== undefined) query.set('entity', entityId);
+  if (periodId !== undefined) query.set('period', periodId);
+  return withQuery(ROUTES.REPORT_NEW, query.toString());
+};
 
 /** An entity the screen offers to start a report for — the two fields its list draws. */
 export interface OfferedEntity {

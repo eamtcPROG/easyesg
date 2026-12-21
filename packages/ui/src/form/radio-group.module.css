@@ -29,7 +29,9 @@
    so the grid falls to one column on its own, with no breakpoint to keep in step with the frame. */
 .options {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  /* A container that wants another arrangement says so (task 288): a form card draws two to a row and leaves a lone
+     answer at half the width, where a question's own short answers share the row out. */
+  grid-template-columns: var(--radio-group-columns, repeat(auto-fit, minmax(min(100%, 11rem), 1fr)));
   gap: var(--space-4);
 }
 

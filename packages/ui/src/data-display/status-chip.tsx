@@ -23,7 +23,8 @@ import styles from './status-chip.module.css';
  */
 export interface StatusChipProps {
   readonly meaning: StatusMeaning;
-  /** The state, in words. Localized by the caller, like every string in this package. */
+  /** The state, in words, after a decorative glyph where the state has one of its own. Localized by the caller, like
+   *  every string in this package. */
   readonly children: ReactNode;
 }
 

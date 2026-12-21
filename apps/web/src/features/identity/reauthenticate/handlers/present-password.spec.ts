@@ -51,7 +51,7 @@ const sessionFor = (accountId: string) => ({
   accessTokenExpiresAt: 1,
   refreshToken: `refresh-${accountId}`,
   refreshTokenExpiresAt: 2,
-  account: { id: accountId, email: 'ana@example.md', displayName: 'Ana', monogram: null, locale: 'ro', status: 'active' },
+  account: { id: accountId, email: 'ana@example.md', displayName: 'Ana', monogram: null, locale: 'ro', status: 'active', appearance: 'automatic' },
 });
 
 const answered = (value: unknown) => ({ status: API_OUTCOME.Ok, value, messages: [] });

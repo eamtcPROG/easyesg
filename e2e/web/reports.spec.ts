@@ -86,11 +86,12 @@ test('the index lists a report and its row opens the wizard (UC-17, and the exit
   await expect(row).toHaveCount(1);
   // The row names its entity and its year — task 32.2.1's whole reason, and the parent row's
   // deliverable in one assertion.
-  // **Exact cells, not `toContainText`.** The row also renders `2026-01-01 – 2026-12-31` and
-  // `2026-05-01`, so a substring assertion for the year holds even with an empty year cell — and
+  // **Exact text, not `toContainText`.** The row also renders `1 ian. – 31 dec. 2026` and
+  // `2026-05-01`, so a substring assertion for the year holds even with no year in the row — and
   // `scope.basic_and_comprehensive` *contains* "VSME Basic", so the loose form could not tell the
   // two scopes apart either. Both were true of the first draft.
-  await expect(row.getByRole('cell', { name: '2026', exact: true })).toHaveCount(1);
+  await expect(row.getByText('2026', { exact: true })).toHaveCount(1);
+  await expect(row.getByText('1 ian. – 31 dec. 2026', { exact: true })).toHaveCount(1);
   await expect(row.getByText('VSME Basic', { exact: true })).toHaveCount(1);
   // DR-4's pins on the screen rather than implied — **both**, which is what task 32.3's
   // "displays its pinned versions" asks for and what `.first()` would have hidden. Two values since
@@ -98,9 +99,9 @@ test('the index lists a report and its row opens the wizard (UC-17, and the exit
   await expect(row.getByText('1.3.0', { exact: true })).toHaveCount(1);
   await expect(row.getByText('2026-05-01', { exact: true })).toHaveCount(1);
 
-  // **The claim the block was about.** The row's link goes to the report, and the report resolves
-  // to a step — two screens and a redirect, which is exactly what did not exist before task 36.
-  await row.getByRole('link', { name: `${RUN_PREFIX}-Brutăria` }).click();
+  // **The claim the block was about.** The row's *Open*, named for its report since task 288, goes to the report, and
+  // the report resolves to a step — two screens and a redirect, which is exactly what did not exist before task 36.
+  await row.getByRole('link', { name: `Deschideți raportul ${RUN_PREFIX}-Brutăria pentru 2026`, exact: true }).click();
   await page.waitForURL(`**/reports/${reportId}/B1`);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('B1');
 });
@@ -120,13 +121,22 @@ test('the teaching empty state offers the first report, and the creation flow ma
   await page.getByRole('link', { name: 'Creați primul raport' }).click();
   await page.waitForURL('**/reports/new');
 
-  // The two choices are links, so each one is an address (UX-4) — asserted by reloading on the
-  // half-made choice rather than by trusting the component to have kept it.
-  await page.getByRole('link', { name: `${RUN_PREFIX}-Aurora` }).click();
+  // All three questions from the start (task 288): the period says what it waits on, and a create pressed too early
+  // says which answer is missing rather than doing nothing.
+  await expect(page.getByText('Alegeți întâi entitatea. Perioadele ei apar aici.', { exact: true })).toBeVisible();
+  const submit = page.getByRole('button', { name: 'Creați raportul' });
+  await submit.click();
+  await expect(page.getByText('Alegeți întâi entitatea pentru care se face raportul.', { exact: true })).toHaveCount(1);
+  await expect(page).toHaveURL(/\/reports\/new$/u);
+
+  // The first two choices are kept in the address (UX-4) — asserted by reloading on the half-made choice rather than by
+  // trusting the component to have kept it.
+  await page.getByRole('radio', { name: `${RUN_PREFIX}-Aurora` }).check();
   await page.waitForURL(/\/reports\/new\?entity=/u);
-  await page.getByRole('link', { name: '2026', exact: true }).click();
+  await page.getByRole('radio', { name: /^2026/u }).check();
   await page.waitForURL(/period=/u);
   await page.reload();
+  await expect(page.getByRole('radio', { name: /^2026/u })).toBeChecked();
 
   // **Task 32.3's deliverable: the pin is on the screen before the report exists.** DR-4 is only
   // checkable by a reader if it is shown, and this is the moment it decides what the report becomes.
@@ -139,16 +149,18 @@ test('the teaching empty state offers the first report, and the creation flow ma
   await expect(page.getByText('2026-05-01', { exact: true })).toHaveCount(1);
 
   // A period id that names nothing must not reach the write — a stale link, or a period that
-  // gained a report since the page was opened. The confirm disappears rather than 409-ing.
+  // gained a report since the page was opened. No period is chosen, and the create asks for one rather than 409-ing.
   const chosen = new URL(page.url());
   const entityParam = chosen.searchParams.get('entity') ?? '';
   await page.goto(`/reports/new?entity=${entityParam}&period=00000000-0000-7000-8000-000000000000`);
-  await expect(page.getByRole('button', { name: 'Creați raportul' })).toHaveCount(0);
+  await expect(page.getByRole('radio', { name: /^2026/u })).not.toBeChecked();
+  await submit.click();
+  await expect(page.getByText('Alegeți perioada pe care o acoperă raportul.', { exact: true })).toHaveCount(1);
   await page.goBack();
 
-  // Back is a document load of its own, so this press may come before React has the button. No wait here: the button is
-  // disabled until it can act, and Playwright's press waits for a button to be enabled (15 Dec 2026).
-  await page.getByRole('button', { name: 'Creați raportul' }).click();
+  // Back is a document load of its own, so this press may come before React has the button.
+  await untilHydrated(submit);
+  await submit.click();
   // Straight into the wizard at the step work should start on — the created report carries the
   // period's pins, which the API copies rather than re-resolving (task 31.3).
   await page.waitForURL(/\/reports\/[0-9a-f-]+\/B1$/u);
@@ -169,16 +181,16 @@ test('the creation flow offers no archived entity, and an address naming one cho
   const { entityId: archivedId } = await seedOpenPeriod({ organizationId, name: `${RUN_PREFIX}-Veche`, archived: true });
 
   await page.goto('/reports/new');
-  await expect(page.getByRole('link', { name: `${RUN_PREFIX}-Activa` })).toHaveCount(1);
+  await expect(page.getByRole('radio', { name: `${RUN_PREFIX}-Activa` })).toHaveCount(1);
   await expect(page.getByText(`${RUN_PREFIX}-Veche`)).toHaveCount(0);
 
   await page.goto(`/reports/new?entity=${archivedId}`);
   // The active entity still offered, so the absences below are the page's answer and not an empty one.
-  await expect(page.getByRole('link', { name: `${RUN_PREFIX}-Activa` })).toHaveCount(1);
+  await expect(page.getByRole('radio', { name: `${RUN_PREFIX}-Activa` })).toHaveCount(1);
   await expect(page.getByText(`${RUN_PREFIX}-Veche`)).toHaveCount(0);
-  // No period is offered, since no entity is chosen — the year its period holds is not a link.
-  await expect(page.getByRole('link', { name: '2026', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Creați raportul' })).toHaveCount(0);
+  // No period is offered, since no entity is chosen.
+  await expect(page.getByRole('radio', { name: /^2026/u })).toHaveCount(0);
+  await expect(page.getByText('Alegeți întâi entitatea. Perioadele ei apar aici.', { exact: true })).toBeVisible();
 });
 
 test('a filtered-to-nothing list offers the filter back, not the teaching state', async ({ page }) => {
@@ -197,7 +209,7 @@ test('a filtered-to-nothing list offers the filter back, not the teaching state'
   await expect(page.getByRole('row').filter({ hasText: `${RUN_PREFIX}-Lina` })).toHaveCount(1);
 });
 
-test('S-06 takes S-13’s conventions — *new report* in the filter row, and a trail and an arrow up from the creation flow', async ({
+test('S-06 takes S-13’s conventions — *new report* in the filter row, and a trail and a way back up from the creation flow', async ({
   page,
 }) => {
   // 30 Sep 2026, project owner: the action stands where S-13's and S-14's do, and the creation flow had no way back
@@ -224,8 +236,8 @@ test('S-06 takes S-13’s conventions — *new report* in the filter row, and a 
   await expect(trail.getByRole('link', { name: 'Rapoarte' })).toHaveAttribute('href', /\/reports$/u);
   await expect(trail.locator('[aria-current="page"]')).toHaveText('Raport nou');
 
-  // The arrow leads up to S-06, from a half-made choice as well — the owner's choice over following the origin.
-  await page.getByRole('link', { name: `${RUN_PREFIX}-Tipografia` }).click();
+  // *Back* leads up to S-06, from a half-made choice as well — the owner's choice over following the origin.
+  await page.getByRole('radio', { name: `${RUN_PREFIX}-Tipografia` }).check();
   await page.waitForURL(/\/reports\/new\?entity=/u);
   await page.getByRole('link', { name: 'Înapoi la rapoarte' }).click();
   await page.waitForURL('**/reports');
@@ -368,12 +380,10 @@ test('an editor is offered no deletion, on the list or in the bar (task 192)', a
   const reportId = await seedReport({ organizationId, name: `${RUN_PREFIX}-Neatinsă` });
   await page.goto('/reports');
   await expect(page.getByRole('table').getByRole('row')).toHaveCount(2);
-  // Since 19 Oct 2026 the row's ⋯ is an editor's too — it opens the report, and saves a filed row's latest file — but
-  // deleting stays the Organization Administrator's alone.
-  await page.getByRole('button', { name: /^Mai multe acțiuni pentru raportul/u }).click();
-  await expect(page.getByRole('menuitem', { name: 'Deschideți raportul', exact: true })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: /^Ștergeți acest raport/u })).toHaveCount(0);
-  await page.keyboard.press('Escape');
+  // Opening is the row's own button (task 288), and what the ⋯ held besides is a filed row's file and the deletion,
+  // which stays the Organization Administrator's alone — so an editor's row under way has no ⋯ at all.
+  await expect(page.getByRole('link', { name: /^Deschideți raportul/u })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: /^Mai multe acțiuni pentru raportul/u })).toHaveCount(0);
   await page.goto(`/reports/${reportId}/B1`);
   await expect(page.getByRole('link', { name: 'Exportați', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mai multe acțiuni pentru acest raport' })).toHaveCount(0);
@@ -426,12 +436,12 @@ test('the creation flow asks the scope, Basic chosen, and a report made with the
   await seedOpenPeriod({ organizationId, name: `${RUN_PREFIX}-Cuprinzătoare` });
 
   await page.goto('/reports/new');
-  await page.getByRole('link', { name: `${RUN_PREFIX}-Cuprinzătoare` }).click();
+  await page.getByRole('radio', { name: `${RUN_PREFIX}-Cuprinzătoare` }).check();
   await page.waitForURL(/\/reports\/new\?entity=/u);
-  await page.getByRole('link', { name: '2026', exact: true }).click();
+  await page.getByRole('radio', { name: /^2026/u }).check();
   await page.waitForURL(/period=/u);
 
-  // Its own region after the pins, two answers, Basic chosen until the reader chooses otherwise (FR-177's default).
+  // The third question, two answers, Basic chosen until the reader chooses otherwise (FR-177's default).
   const scope = page.getByRole('radiogroup', { name: 'Ce cuprinde raportul' });
   await expect(scope.getByRole('radio')).toHaveCount(2);
   await expect(scope.getByRole('radio', { name: /^Modulul de bază Cele unsprezece/u })).toBeChecked();

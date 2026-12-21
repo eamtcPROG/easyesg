@@ -119,6 +119,7 @@ import { OutboxPrune1796947200000 } from './1796947200000-outbox-prune';
 import { WritesBelowTheApi1797033600000 } from './1797033600000-writes-below-the-api';
 import { OwnerSideWrites1797120000000 } from './1797120000000-owner-side-writes';
 import { RelationshipStateDates1797206400000 } from './1797206400000-relationship-state-dates';
+import { AccountAppearance1797292800000 } from './1797292800000-account-appearance';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -258,4 +259,5 @@ export const migrations = [
   WritesBelowTheApi1797033600000,
   OwnerSideWrites1797120000000,
   RelationshipStateDates1797206400000,
+  AccountAppearance1797292800000,
 ];

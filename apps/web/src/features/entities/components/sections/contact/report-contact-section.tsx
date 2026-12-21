@@ -1,13 +1,13 @@
 'use client';
 
-import { RecordSection } from '@easyesg/ui';
+import { RecordFields, RecordSection } from '@easyesg/ui';
 import { FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
 import { EMAIL_SHAPE } from '@/lib/email-shape';
 import type { EntityFields } from '../../../tools/entity-fields';
 import { ENTITY_RECORD_MESSAGES } from '../../shared/entity-messages';
-import styles from '../../styles/entities.module.css';
+import { ENTITY_PART, ENTITY_PART_HEADING } from '../../shared/entity-parts';
 
 /**
  * The person a reader of this company's report writes to about its content, printed on the report's cover — FR-15's
@@ -25,8 +25,12 @@ export function ReportContactSection({
   const t = useTranslations(ENTITY_RECORD_MESSAGES);
 
   return (
-    <RecordSection id="report-contact" heading={t('reportContact.heading')} description={t('reportContact.lede')}>
-      <div className={styles.fieldPair}>
+    <RecordSection
+      id={ENTITY_PART.REPORT_CONTACT}
+      heading={t(ENTITY_PART_HEADING[ENTITY_PART.REPORT_CONTACT])}
+      description={t('reportContact.lede')}
+    >
+      <RecordFields>
         <FormTextField
           control={control}
           name="reportContactName"
@@ -47,7 +51,7 @@ export function ReportContactSection({
           disabled={archived}
           rules={{ pattern: { value: EMAIL_SHAPE, message: t('reportContact.emailInvalid') } }}
         />
-      </div>
+      </RecordFields>
     </RecordSection>
   );
 }

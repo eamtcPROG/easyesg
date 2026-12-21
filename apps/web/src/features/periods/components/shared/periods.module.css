@@ -1,42 +1,83 @@
-.screen { display: flex; flex-direction: column; gap: var(--space-6); }
+/* S-14 (task 32.1; the design review's cards since task 288). The Index and the Record archetypes own their composition
+   and are not restated here; these classes arrange what only this screen draws. */
 
-.title { margin: 0; }
-.lede { margin: var(--space-2) 0 0; color: var(--text-body); max-width: var(--measure-text); }
-.record { display: flex; flex-direction: column; gap: var(--space-6); }
-.actions { display: flex; gap: var(--space-4); flex-wrap: wrap; }
-.pins { display: flex; gap: var(--space-6); flex-wrap: wrap; }
-.amendments { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
-.amendment { border-left: 2px solid var(--border-default); padding-left: var(--space-4); }
-.amendmentReason { margin: var(--space-2) 0 0; color: var(--text-body); }
-
-/* The filter row (30 Sep 2026, project owner): S-13's, rule for rule — the facet at the start and *open a period* at
-   the end, on the field's baseline. **Below `wide` one column**, the facet and then the button, each the row's full
-   width; **from `wide` one row**. `wide` because it is the one boundary with a stated value (§3.3's 1024px). */
-.toolbar {
+/* The list's, the record's and the create form's column alike. */
+.screen {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
-/* The button's edges meet the select's rather than sitting a few pixels short on the shared baseline. */
-.toolbar .toolbarButton {
-  min-block-size: var(--field-block-size);
+/* ── The list ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* What a period is known by, in body type: a year is a name here, not a figure (§4.6). */
+.year {
+  font-weight: 500;
 }
 
-@media (min-width: 64rem) {
-  .toolbar {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
+/* A date never breaks across lines. */
+.unbroken {
+  white-space: nowrap;
+}
 
-  /* One facet, at S-13's width for its one, so it reads as a filter rather than a form field. */
-  .filters {
-    flex: 0 1 17rem;
-  }
+.quiet {
+  color: var(--text-muted);
+}
 
-  .toolbar .toolbarButton {
-    flex-shrink: 0;
+/* ── The record ───────────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* A locked period's values as text (UX-13), two to a row where the card has the room, as its fields were. */
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-6);
+}
+
+@container (min-width: 36rem) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-.reopen { display: flex; flex-direction: column; gap: var(--space-4); border: 1px solid var(--border-default); border-radius: var(--radius-2); padding: var(--space-5); }
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fact dt {
+  color: var(--text-muted);
+  font: 400 14px/20px var(--font-text);
+}
+
+.fact dd {
+  margin: 0;
+  font: 500 16px/24px var(--font-text);
+}
+
+/* ── The side column's reopenings ─────────────────────────────────────────────────────────────────────────────── */
+
+.amendments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The change trail's mark: an amendment must look like one (UX-72). */
+.amendment {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 2px solid var(--border-strong);
+  overflow-wrap: anywhere;
+}
+
+.amendment p {
+  margin: 0;
+}
+
+.amendmentMoment {
+  color: var(--text-default);
+  font-weight: 500;
+}

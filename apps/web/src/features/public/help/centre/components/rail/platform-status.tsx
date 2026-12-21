@@ -1,6 +1,7 @@
 import type { PlatformStatus as PublishedStatus } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { getFormatter, getNow, getTranslations } from 'next-intl/server';
+import { dateRange } from '@/lib/date-range';
 import pageStyles from '../../../shared/help-page.module.css';
 import { maintenancePhaseOf, publishedDayOf } from '../../tools/platform-status';
 import { HELP_CENTRE_MESSAGES } from '../shared/help-centre-messages';
@@ -30,7 +31,12 @@ export async function PlatformStatus({ status, page }: { readonly status: Publis
       : t('status.maintenance', {
           phase: maintenancePhaseOf({ startsAt: new Date(window.startsAt), now }),
           end: format.dateTime(new Date(window.endsAt), 'supportClock'),
-          window: format.dateTimeRange(new Date(window.startsAt), new Date(window.endsAt), 'statusWindow'),
+          window: dateRange({
+            format,
+            from: new Date(window.startsAt),
+            to: new Date(window.endsAt),
+            as: 'statusWindow',
+          }),
         });
 
   return (

@@ -66,6 +66,9 @@
   min-inline-size: 0;
   overflow-y: auto;
   scroll-padding-block-start: var(--page-block);
+  /* What an application floats at the window's foot, by the height it publishes (UX-86) — nothing where it publishes none. */
+  scroll-padding-block-end: var(--floating-block-size, 0px);
+  padding-block-end: var(--floating-block-size, 0px);
 }
 
 .main {

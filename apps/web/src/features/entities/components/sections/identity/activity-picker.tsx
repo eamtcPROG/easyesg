@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, BUTTON_VARIANT, Combobox, type ComboboxOption } from '@easyesg/ui';
+import { Combobox, type ComboboxOption } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useEffect, useReducer, useRef, useTransition } from 'react';
 import type { NaceCodeMatch } from '@easyesg/contracts';
@@ -13,6 +13,7 @@ import {
 } from '../../../tools/activity-search-state';
 import { ENTITY_RECORD_MESSAGES } from '../../shared/entity-messages';
 import styles from '../../styles/entities.module.css';
+import { RemoveButton } from '../shared/remove-button';
 
 /**
  * FR-17's *NACE code(s)* — the classifier's Combobox composed into a list (task 30.4.3).
@@ -120,24 +121,20 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
       />
 
       {chosen.length === 0 ? (
-        <p className={`t-caption ${styles.sub}`}>{t('activityNone')}</p>
+        <p className={styles.activitiesNone}>{t('activityNone')}</p>
       ) : (
-        <ul className={styles.chips}>
+        <ul className={styles.activities}>
           {chosen.map((match) => (
-            <li key={match.code} className={styles.chip}>
-              <span className={styles.chipCode} translate="no">{match.code}</span>
-              <span>{match.label}</span>
-              <Button
-                type="button"
-                variant={BUTTON_VARIANT.SUBTLE}
-                aria-label={t('activityRemove', { activity: match.label })}
-                onClick={() => onChange(chosen.filter((held) => held.code !== match.code))}
-              >
-                {/* A word, not a glyph: the catalogue already says it. The visible word is short and the
-                    accessible name carries the activity, so a screen reader hears "remove Manufacture of
-                    bread" rather than "remove" three times. */}
-                {t('activityRemoveShort')}
-              </Button>
+            <li key={match.code} className={styles.activityRow}>
+              <span className={styles.activityCode} translate="no">
+                {match.code}
+              </span>
+              <span className={styles.activityName}>{match.label}</span>
+              <RemoveButton
+                word={t('activityRemoveShort')}
+                name={t('activityRemove', { activity: match.label })}
+                onRemoveAction={() => onChange(chosen.filter((held) => held.code !== match.code))}
+              />
             </li>
           ))}
         </ul>

@@ -13,7 +13,6 @@
   inline-size: min(32rem, calc(100vw - var(--space-7)));
   max-block-size: calc(100vh - var(--space-7));
   overflow-y: auto;
-  padding: var(--space-6);
   border: 1px solid var(--border-default);
   /* §11's largest radius: "dialogues — nothing is rounder". */
   border-radius: var(--radius-3);
@@ -22,36 +21,71 @@
 }
 
 .title {
-  margin: 0 0 var(--space-4);
+  margin: 0;
+  padding: var(--space-6) var(--space-6) 0;
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6) var(--space-6);
 }
 
 .object {
-  margin: 0 0 var(--space-4);
-  padding: var(--space-4);
-  background: var(--surface-sunken);
+  margin-block-end: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-1);
+  background: var(--surface-sunken);
   overflow-wrap: anywhere;
 }
 
-.consequence {
+.objectName {
   margin: 0;
-  color: var(--text-body);
+  font: 600 14.5px/21px var(--font-text);
 }
 
-/* The retained fact is quieter than the consequence but not hidden: it is reassurance, and a
-   reader who is hesitating is the one who needs it. */
-.retained {
-  margin: var(--space-4) 0 0;
+.objectDetail {
+  margin: 0;
+  color: var(--text-body);
+  font: 400 13.5px/20px var(--font-text);
+}
+
+/* One fact: its mark on the first line's height, and the sentence beside it. */
+.point {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--text-body);
+  font: 400 14.5px/22px var(--font-text);
+}
+
+.mark {
+  inline-size: 18px;
+  block-size: 18px;
+  margin-block-start: 2px;
   color: var(--text-muted);
 }
 
+.stops {
+  color: var(--state-error);
+}
+
+.stays {
+  color: var(--state-ok);
+}
+
 .failure {
-  margin-block-start: var(--space-5);
+  padding: 0 var(--space-6) var(--space-6);
 }
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--space-3);
-  margin-block-start: var(--space-6);
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-6);
+  border-block-start: 1px solid var(--border-default);
 }

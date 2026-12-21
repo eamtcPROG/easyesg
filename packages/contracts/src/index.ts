@@ -829,6 +829,11 @@ export type UnreadCount = components['schemas']['UnreadCountResponseDto'];
 export type AccountProfile = components['schemas']['AccountProfileResponseDto'];
 export type SaveAccountProfileRequest = components['schemas']['SaveAccountProfileRequestDto'];
 
+// identity — the account menu's *Appearance* (FR-9; task 288): how the interface is drawn for the account, on every device.
+export { APPEARANCE, isAppearance, type Appearance } from './appearance';
+export type ChooseAppearanceRequest = components['schemas']['ChooseAppearanceRequestDto'];
+export type AccountAppearance = components['schemas']['AppearanceResponseDto'];
+
 // platform — S-27's notification preferences (FR-163; task 52.1): every category the account can receive, each on the
 // channels it travels on, and the write that replaces the set switched off.
 export type NotificationPreferences = components['schemas']['NotificationPreferencesResponseDto'];

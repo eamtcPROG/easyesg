@@ -1277,6 +1277,11 @@
           "editor": "Editare",
           "viewer": "Doar vizualizare"
         },
+        "appearances": {
+          "light": "Luminos",
+          "dark": "Întunecat",
+          "automatic": "Automat, ca dispozitivul"
+        },
         "records": {
           "organization": "Profilul organizației",
           "membership": "Accesul unui membru",

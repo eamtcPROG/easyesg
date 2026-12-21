@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { IndexShell, type IndexPage } from './index-shell';
 
 /**
@@ -34,7 +35,7 @@ const LABELS = {
   },
 };
 
-const shell = (page: IndexPage<Row>) => (
+const shell = (page: IndexPage<Row>, toolbar?: ReactNode) => (
   <IndexShell<Row, 'name'>
     page={page}
     caption="People"
@@ -43,6 +44,7 @@ const shell = (page: IndexPage<Row>) => (
     sort={{ column: 'name', direction: 'asc' }}
     onSortChange={vi.fn()}
     onPageChange={vi.fn()}
+    toolbar={toolbar}
     empty={{ firstUse: <p>Nobody yet</p>, filtered: <p>Nothing matches</p> }}
     labels={LABELS}
   />
@@ -93,5 +95,17 @@ describe('IndexShell (§4.6)', () => {
   it('renders no pager for a single page', () => {
     render(shell(page()));
     expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();
+  });
+
+  /** A filter that emptied the list is undone from the toolbar, so the toolbar outlives the rows (task 288). */
+  it('keeps the toolbar beside the rows and beside an empty result alike', () => {
+    const toolbar = <p>Filters</p>;
+    const { rerender } = render(shell(page(), toolbar));
+    expect(screen.getByText('Filters')).toBeInTheDocument();
+    expect(screen.getByRole('table', { name: 'People' })).toBeInTheDocument();
+
+    rerender(shell(page({ rows: [], matched: 0, total: 9 }), toolbar));
+    expect(screen.getByText('Filters')).toBeInTheDocument();
+    expect(screen.getByText('Nothing matches')).toBeInTheDocument();
   });
 });

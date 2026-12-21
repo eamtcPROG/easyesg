@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { useAutosaveActions, useAutosaveSelector } from '@/features/wizard/components/providers/autosave-context';
 import { syncStateOf, writeKey } from '@/features/wizard/tools/autosave-state';
 import type { Computation } from '../../tools/computation';
+import { dateRange } from '@/lib/date-range';
 import { formatFigure } from '@/lib/figure-format';
 import { FIGURE_UNIT } from '../../tools/figure-unit';
 import { LINE_DISPLAY, lineDisplay } from '../../tools/line-display';
@@ -163,11 +164,12 @@ export function LineRow({
           total: months.length,
         })
       : months !== null
-        ? format.dateTimeRange(
-            new Date(`${months[0]}-01T00:00:00Z`),
-            new Date(`${months[months.length - 1]}-01T00:00:00Z`),
-            'calendarMonth',
-          )
+        ? dateRange({
+            format,
+            from: new Date(`${months[0]}-01T00:00:00Z`),
+            to: new Date(`${months[months.length - 1]}-01T00:00:00Z`),
+            as: 'calendarMonth',
+          })
         : t('line.wholePeriod');
 
   return (

@@ -190,6 +190,25 @@
   color: var(--accent-hover);
 }
 
+/* Standing under a side column's words, it leads on by a chevron, as `OnwardLink` does (task 288). */
+.link.onward {
+  justify-self: start;
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+.link.onward:hover {
+  text-decoration: underline;
+}
+
+.chevron {
+  display: inline-block;
+  inline-size: 0.95em;
+  block-size: 0.95em;
+  margin-inline-start: var(--space-2);
+  vertical-align: -0.12em;
+}
+
 .assistive {
   position: absolute;
   width: 1px;

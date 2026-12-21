@@ -9,11 +9,11 @@ import { useSupportAccessAction } from '../../shared/use-support-access-action';
 import styles from '../../styles/support-access.module.css';
 
 /**
- * *Grant* and *Decline* (task 67.9). No confirmation dialogue: the banner above the buttons already states what a
+ * *Decline* and *Grant* (task 67.9). No confirmation dialogue: the card above the buttons already states what a
  * grant does, and the grant's own label carries its length. **Both buttons wait on either answer**, because the
  * two cannot both be sent — the second would be refused as no longer waiting.
  *
- * **Its words are its own** (task 158), from the waiting request's keys; the banner passes only which request.
+ * **Its words are its own** (task 158), from the waiting request's keys; the card passes only which request.
  */
 export function AnswerControls({ requestId }: { readonly requestId: string }) {
   const t = useTranslations(`${SUPPORT_ACCESS_MESSAGES}.awaiting`);
@@ -24,18 +24,18 @@ export function AnswerControls({ requestId }: { readonly requestId: string }) {
       <div className={styles.buttons}>
         <Button
           type="button"
-          disabled={pending}
-          onClick={() => run(() => grantSupportAccessAction({ requestId }))}
-        >
-          {t('grant')}
-        </Button>
-        <Button
-          type="button"
           variant={BUTTON_VARIANT.SECONDARY}
           disabled={pending}
           onClick={() => run(() => declineSupportAccessAction({ requestId }))}
         >
           {t('decline')}
+        </Button>
+        <Button
+          type="button"
+          disabled={pending}
+          onClick={() => run(() => grantSupportAccessAction({ requestId }))}
+        >
+          {t('grant')}
         </Button>
       </div>
       <RecordNotice notice={refusal} />

@@ -1,5 +1,6 @@
 import {
   ACCOUNT_STATUS,
+  APPEARANCE,
   type Account,
 } from '@api/modules/identity/account/models/account.model';
 import { REFRESH_REUSE_GRACE_MS, hashRefreshToken } from '../domain/refresh-token';
@@ -26,6 +27,7 @@ describe('RefreshSession (AD-12)', () => {
     email: 'ana.popescu@example.md',
     status: ACCOUNT_STATUS.ACTIVE,
     locale: 'ro',
+    appearance: APPEARANCE.AUTOMATIC,
     givenName: null,
     familyName: null,
     verifiedAt: new Date('2026-08-01T00:00:00Z'),

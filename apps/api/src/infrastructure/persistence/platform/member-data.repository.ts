@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { toLocale } from '@easyesg/i18n';
 import type { QueryRunner } from 'typeorm';
+import type { Appearance } from '@api/modules/identity/account/models/account.model';
 import type { MembershipRole } from '@api/modules/identity/membership/models/membership.model';
 import { ACQUISITION_PURPOSE } from '@api/modules/platform/support-access/models/support-access-log.model';
 import { changeActionOf, changedRecordOf } from '@api/modules/platform/support/domain/changed-record';
@@ -18,6 +19,7 @@ interface ProfileRow {
   readonly locale: string;
   readonly email_locale: string;
   readonly export_locale: string;
+  readonly appearance: string;
   readonly created_at: Date;
   readonly verified_at: Date | null;
 }
@@ -37,7 +39,8 @@ interface ChangeRow {
 }
 
 const PROFILE = `
-  SELECT email, given_name, family_name, job_title, phone, locale, email_locale, export_locale, created_at, verified_at
+  SELECT email, given_name, family_name, job_title, phone, locale, email_locale, export_locale, appearance,
+         created_at, verified_at
     FROM identity.account WHERE id = $1`;
 
 /** Every membership ever held: one that ended stays on its row, removed. */
@@ -100,6 +103,8 @@ const memberOf = async (runner: QueryRunner, accountId: string): Promise<MemberD
       locale: toLocale(profile.locale),
       emailLocale: toLocale(profile.email_locale),
       exportLocale: toLocale(profile.export_locale),
+      // `account_appearance_known` makes it safe, as `account-row.ts` says.
+      appearance: profile.appearance as Appearance,
       registeredAt: profile.created_at,
       emailConfirmedAt: profile.verified_at,
     },

@@ -1,9 +1,12 @@
+import { APPEARANCE } from '@easyesg/contracts';
 import { Suspense, type ReactNode } from 'react';
 import { PushProvider } from '@/client/push/push-provider';
 import { QueryProvider } from '@/client/query/query-provider';
 import { env } from '@/lib/env';
 import { readSession } from '@/server/session/session';
 import { UnsentWorkProvider } from '@/client/unsent-work/unsent-work';
+import { AppearanceNotice } from '@/features/appearance/components/appearance-notice';
+import { AppearanceProvider } from '@/features/appearance/components/appearance-provider';
 import { OrganizationSwitchNotice } from '@/features/organization/switcher/components/organization-switch-notice';
 import { OrganizationSwitchProvider } from '@/features/organization/switcher/components/organization-switch-provider';
 import { SignOutProvider } from '@/features/identity/shared/components/sign-out-provider';
@@ -48,23 +51,30 @@ export async function AppFrame({ children }: { readonly children: ReactNode }) {
   //
   // **Both are told whose they are since task 276.4**, because the browser keeps them for the account across a crossing
   // between the two layouts that draw this frame. The sealed cookie says it, so no request waits on it.
-  const accountId = (await readSession())?.account.id ?? null;
+  //
+  // **The appearance the person chose is the frame's own since task 288**: the same cookie says it, so the first paint is
+  // in it, and a refusal to keep one is said where a refused switch is.
+  const account = (await readSession())?.account ?? null;
+  const accountId = account?.id ?? null;
   return (
     <QueryProvider accountId={accountId}>
       <PushProvider accountId={accountId} apiOrigin={env.publicApiOrigin}>
         <UnsentWorkProvider>
           <SignOutProvider>
             <OrganizationSwitchProvider>
+              <AppearanceProvider kept={account?.appearance ?? APPEARANCE.AUTOMATIC}>
               {/* One column the height of the viewport: the tier stays in place and the region below it scrolls
                   (28 Sep 2026, project owner — layout.module.css). */}
               <div className={styles.app}>
                 <GlobalTier />
                 <OrganizationSwitchNotice />
+                <AppearanceNotice />
                 <Suspense fallback={null}>
                   <SupportAccessBanners />
                 </Suspense>
                 <div className={styles.body}>{children}</div>
               </div>
+              </AppearanceProvider>
             </OrganizationSwitchProvider>
           </SignOutProvider>
         </UnsentWorkProvider>

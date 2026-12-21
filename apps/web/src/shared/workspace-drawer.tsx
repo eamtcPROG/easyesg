@@ -3,12 +3,15 @@
 import { ARIA_CURRENT, BrandMark, ChromeDrawer } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
+import { useAppearance } from '@/features/appearance/components/appearance-provider';
 import { useSignOut } from '@/features/identity/shared/components/sign-out-provider';
 import { NotificationsEntry } from '@/features/notifications/count/components/notifications-entry';
 import { ACCOUNT_SECTIONS } from './account-sections';
+import { SupportLink } from './support-link';
+import { useAppearanceChoices } from './use-appearance-choices';
 import { useLocaleNames } from './use-locale-names';
 import { useWorkspaceItems } from './use-workspace-items';
 import { currentSectionKey, type WorkspaceSection } from './workspace-sections';
@@ -35,7 +38,8 @@ import styles from './workspace-drawer.module.css';
  * as drawn. The **language choice is here although the
  * specimen omits it**, and that is UX-76 rather than a preference: the compact bar drops the
  * account menu, so a locale switch omitted here would be a task made unavailable by viewport, which
- * UX-76 prohibits without an explicit statement of why and what device to use.
+ * UX-76 prohibits without an explicit statement of why and what device to use. The appearance and *Write to support* are
+ * here since task 288 for the same reason.
  */
 export interface WorkspaceDrawerProps {
   /**
@@ -59,6 +63,9 @@ export function WorkspaceDrawer({ organization, sections }: WorkspaceDrawerProps
   const items = useWorkspaceItems(sections);
   const { formId, requestSignOut } = useSignOut();
   const { locale, locales } = useLocaleNames();
+  const { appearance, choose } = useAppearance();
+  const appearances = useAppearanceChoices();
+  const appearanceId = useId();
   const pathname = usePathname();
   const current = currentSectionKey(sections, pathname);
   const searchParams = useSearchParams();
@@ -114,6 +121,23 @@ export function WorkspaceDrawer({ organization, sections }: WorkspaceDrawerProps
                 {entry.label}
               </Link>
             ))}
+            <p className={styles.group} id={appearanceId}>
+              {t('appearance.label')}
+            </p>
+            <div role="group" aria-labelledby={appearanceId} className={styles.choices}>
+              {appearances.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={styles.action}
+                  aria-pressed={option.value === appearance}
+                  onClick={() => choose(option.value)}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            <SupportLink className={styles.action}>{t('accountMenu.support')}</SupportLink>
             <button
               className={styles.action}
               type="submit"

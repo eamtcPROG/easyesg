@@ -1,6 +1,6 @@
 'use client';
 
-import { RecordSection } from '@easyesg/ui';
+import { RecordFieldHelp, RecordFields, RecordSection } from '@easyesg/ui';
 import { FormSelect, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useWatch, type Control } from 'react-hook-form';
@@ -8,11 +8,14 @@ import { CONSOLIDATION_BASIS } from '../../../tools/entities';
 import { EMPTY_MEMBER, type EntityFields } from '../../../tools/entity-fields';
 import { IDENTIFIER_FAULT, idnoFault } from '../../../tools/identifiers';
 import { ENTITY_RECORD_MESSAGES } from '../../shared/entity-messages';
+import { ENTITY_PART } from '../../shared/entity-parts';
 import { EditableRow } from '../shared/editable-row';
 import { RemovedRow } from '../shared/removed-row';
 import { RowList } from '../shared/row-list';
 import { ROW_COLLECTION, useRemovableRows } from '../shared/use-removable-rows';
-import styles from '../../styles/entities.module.css';
+
+/** What the basis asks, beside its select: the select names it, so a screen reader hears it with the control. */
+const BASIS_HELP_ID = 'consolidation-basis-help';
 
 /**
  * The reporting boundary (FR-19): the consolidation basis, null until stated, and the members a consolidated boundary
@@ -45,13 +48,13 @@ export function BoundarySection({
   const offersMembers = basis === CONSOLIDATION_BASIS.CONSOLIDATED || members.entries.length > 0;
 
   return (
-    <RecordSection id="boundary" heading={t('heading')} description={t('lede')}>
-      <div className={styles.fieldPair}>
+    <RecordSection id={ENTITY_PART.BOUNDARY} heading={t('heading')} description={t('lede')}>
+      <RecordFields>
         <FormSelect
           control={control}
           name="consolidationBasis"
           label={t('basis')}
-          help={t('basisHelp')}
+          describedBy={BASIS_HELP_ID}
           placeholder={t('basisPlaceholder')}
           disabled={archived}
           options={Object.values(CONSOLIDATION_BASIS).map((option) => ({
@@ -59,7 +62,8 @@ export function BoundarySection({
             label: tBasis(option),
           }))}
         />
-      </div>
+        <RecordFieldHelp id={BASIS_HELP_ID}>{t('basisHelp')}</RecordFieldHelp>
+      </RecordFields>
 
       {offersMembers ? (
         <RowList
@@ -87,26 +91,28 @@ export function BoundarySection({
                 readOnly={archived}
                 onRemoveAction={() => members.removeAt(index)}
               >
-                <FormTextField
-                  control={control}
-                  name={`consolidationMembers.${index}.name`}
-                  label={t('memberName')}
-                  disabled={archived}
-                  rules={{ required: t('memberNameRequired') }}
-                />
-                <FormTextField
-                  control={control}
-                  name={`consolidationMembers.${index}.idno`}
-                  label={t('memberIdno')}
-                  disabled={archived}
-                  rules={{
-                    validate: (value: string) => {
-                      const fault = idnoFault(value);
-                      if (fault === null) return true;
-                      return fault === IDENTIFIER_FAULT.MALFORMED ? t('memberIdnoMalformed') : t('memberIdnoCheckDigits');
-                    },
-                  }}
-                />
+                <RecordFields>
+                  <FormTextField
+                    control={control}
+                    name={`consolidationMembers.${index}.name`}
+                    label={t('memberName')}
+                    disabled={archived}
+                    rules={{ required: t('memberNameRequired') }}
+                  />
+                  <FormTextField
+                    control={control}
+                    name={`consolidationMembers.${index}.idno`}
+                    label={t('memberIdno')}
+                    disabled={archived}
+                    rules={{
+                      validate: (value: string) => {
+                        const fault = idnoFault(value);
+                        if (fault === null) return true;
+                        return fault === IDENTIFIER_FAULT.MALFORMED ? t('memberIdnoMalformed') : t('memberIdnoCheckDigits');
+                      },
+                    }}
+                  />
+                </RecordFields>
               </EditableRow>
             );
           })}

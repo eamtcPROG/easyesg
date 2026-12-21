@@ -5,14 +5,15 @@ import { FigureAndStepSpecimens } from './figures-and-steps';
 import { FormSpecimens } from './form-parts';
 import { ListSpecimens } from './lists';
 import { MeaningSpecimens } from './meanings';
+import { RecordSpecimens } from './records';
 import './specimens.css';
 
 /**
- * The parts task 286 adds, each in the states `design_spec.md` §11.5 gives it, on one page — what the browser suite
+ * The parts tasks 286 and 288 add, each in the states `design_spec.md` §11.5 gives it, on one page — what the browser suite
  * scans with axe in both schemes (`e2e/web/shared-parts.spec.ts`).
  *
  * **It is a test's page and nothing ships it**: no application imports this folder, and `build.ts` bundles it in
- * memory. It exists because these parts have no screen yet: each is adopted by the task that redraws its screens, and
+ * memory. It exists because a part may have no screen yet: each is adopted by the task that redraws its screens, and
  * until then a contrast or a name that is wrong would be nobody's to see.
  */
 function Specimens() {
@@ -30,6 +31,7 @@ function Specimens() {
         <ListSpecimens />
         <FormSpecimens />
         <FigureAndStepSpecimens />
+        <RecordSpecimens />
       </main>
     </div>
   );

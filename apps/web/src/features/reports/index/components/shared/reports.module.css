@@ -1,4 +1,4 @@
-/* S-06 (task 32.2.2). Spacing and column rhythm only — anything with
+/* S-06 (task 32.2.2; the design review's list card since task 288). Spacing and column rhythm only — anything with
    its own anatomy is an inventory component in `@easyesg/ui` (UX-89); these classes arrange them. */
 
 .screen { display: flex; flex-direction: column; gap: var(--space-6); }
@@ -6,52 +6,14 @@
 .title { margin: 0; }
 .lede { margin: var(--space-2) 0 0; color: var(--text-body); max-width: var(--measure-text); }
 
-/* The filter row (30 Sep 2026, project owner): S-13's, rule for rule, as S-14 took it — the facets at the start and
-   *new report* at the end, on their baseline. **Below `wide` one column**, each facet and then the button the row's
-   full width; **from `wide` one row**. `wide` because it is the one boundary with a stated value (§3.3's 1024px), and
-   because a middle state — facets beside each other with the button wrapping beneath — is what read as broken on
-   S-16. */
-.toolbar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
+/* Two facts read together: the one the row is known by, and the quieter one beneath it. */
+.pair { display: flex; flex-direction: column; gap: var(--space-1); }
 
-/* One field per row: a grid with no columns declared is one track, S-16's reason for not using `auto-fit`. */
-.filters {
-  display: grid;
-  gap: var(--space-5);
-}
+/* A width of its own: a name that may break anywhere asks the table for one letter's, and on a phone it was given little
+   more, while the columns beside it scrolled. */
+.name { min-inline-size: 11rem; font-weight: 500; overflow-wrap: anywhere; }
 
-/* The button's edges meet the selects' rather than sitting a few pixels short on the shared baseline. */
-.toolbar .toolbarButton {
-  min-block-size: var(--field-block-size);
-}
+.quiet { color: var(--text-muted); font: 400 13px/19px var(--font-text); }
 
-@media (min-width: 64rem) {
-  .toolbar {
-    flex-direction: row;
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-
-  /* The three facets side by side, equal, each at S-13's width for its one, so they read as filters rather than a
-     form; they give way before the button does. */
-  .filters {
-    flex: 0 1 51rem;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .toolbar .toolbarButton {
-    flex-shrink: 0;
-  }
-}
-
-/* The entity cell carries the scope beneath the name, as the artboard draws it. */
-.subject { display: flex; flex-direction: column; gap: var(--space-1); }
-
-/* A filed row's state carries its count of files beneath the chip, as the artboard draws it (task 216). */
-.state { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); }
-
-/* A report's two version pins, side by side. */
-.pins { display: flex; gap: var(--space-6); flex-wrap: wrap; }
+/* The state's cell at one width on every row, so every bar in the column is one length whatever its row's words are. */
+.state { display: block; min-inline-size: 15rem; }

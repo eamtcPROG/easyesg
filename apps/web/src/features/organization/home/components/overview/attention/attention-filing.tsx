@@ -3,9 +3,9 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import { calendarDayOf } from '@/lib/legal-date';
 import { ATTENTION_CONCERN, ATTENTION_TONE_OF, type FilingConcern } from '../../../tools/attention';
 import type { OverviewRow } from '../../../tools/overview';
-import { FilingAction } from '../shared/filing-action';
 import { OVERVIEW_MESSAGES } from '../shared/overview-messages';
 import { AttentionItem } from './attention-item';
+import { FilingWay } from './filing-way';
 
 /**
  * A filing on the attention list, worded for what it asks (task 255) — the artboard's *Two figures in B3 contradict
@@ -64,7 +64,7 @@ export async function AttentionFiling({
     <AttentionItem
       tone={ATTENTION_TONE_OF[concern]}
       title={words.title}
-      action={<FilingAction row={row} membership={membership} />}
+      action={<FilingWay row={row} membership={membership} />}
     >
       {words.body}
     </AttentionItem>

@@ -1277,6 +1277,11 @@
           "editor": "Edit",
           "viewer": "View only"
         },
+        "appearances": {
+          "light": "Light",
+          "dark": "Dark",
+          "automatic": "Automatic, as the device"
+        },
         "records": {
           "organization": "Organisation profile",
           "membership": "A member’s access",

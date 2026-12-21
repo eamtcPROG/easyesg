@@ -37,6 +37,18 @@ describe('ConsequenceDialogue (UX-70, UX-69)', () => {
     expect(screen.getByText(/stay in the change history/)).toBeInTheDocument();
   });
 
+  it('gives assistive technology which one it is and the way back with the rest, and draws neither unasked (UX-71)', () => {
+    const { rerender } = render(<ConsequenceDialogue {...props} />);
+    const described = () => screen.getByRole('alertdialog').getAttribute('aria-describedby') ?? '';
+    const points = () => document.getElementById(described())?.querySelectorAll('svg').length;
+    expect(points()).toBe(2);
+
+    rerender(<ConsequenceDialogue {...props} detail="Editor since 2025" undo="Invite them again to give it back." />);
+    expect(document.getElementById(described())).toHaveTextContent('Editor since 2025');
+    expect(document.getElementById(described())).toHaveTextContent('Invite them again to give it back.');
+    expect(points()).toBe(3);
+  });
+
   it('says why the last confirmation failed, above its buttons, and nothing when it has not (task 192)', () => {
     const { rerender } = render(<ConsequenceDialogue {...props} />);
     expect(screen.queryByText('The service could not be reached.')).not.toBeInTheDocument();

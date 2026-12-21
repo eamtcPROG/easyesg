@@ -33,3 +33,11 @@ body {
   display: grid;
   gap: var(--space-3);
 }
+
+/* The dark band the account menu's trigger stands on. */
+.band {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-5);
+  background: var(--globalbar-surface);
+}

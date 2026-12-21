@@ -22,6 +22,9 @@
   min-inline-size: 0;
   overflow-y: auto;
   scroll-padding-block-start: var(--page-block);
+  /* Kept clear of the support request that floats at the window's foot — the workspace layout's stylesheet says why. */
+  scroll-padding-block-end: var(--floating-block-size, 0px);
+  padding-block-end: var(--floating-block-size, 0px);
 }
 
 /* `(workspace)`'s insets. */

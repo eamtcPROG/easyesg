@@ -11,8 +11,8 @@ const COMPLETION_MESSAGES = 'organization.completion' as const;
  * *not checked yet* where no run has made a count. **Never a percentage** (182/18): the bar draws the share, the words
  * state the counts.
  *
- * **In `shared/` because two screens draw it** — S-06's completion column and S-05's filing row — and one wording of
- * one roll-up is what keeps the two lists from disagreeing. **No directive and no async**: S-06 draws it inside a
+ * **In `shared/` because two screens draw it**, through `report-standing.tsx` — S-06's list and S-05's table — and one
+ * wording of one roll-up is what keeps the two from disagreeing. **No directive and no async**: S-06 draws it inside a
  * Client Component's cell, S-05 inside a Server Component, and it reads its own words in either (task 158).
  */
 export function ReportCompletion({ validation }: { readonly validation: ReportValidationSummary | null }) {

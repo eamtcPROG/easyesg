@@ -1,6 +1,7 @@
 import { hashPasswordResetToken } from '@api/modules/identity/account/domain/password-reset-token';
 import {
   ACCOUNT_STATUS,
+  APPEARANCE,
   PASSWORD_RESET_TOKEN_PURPOSE,
   type Account,
   type PasswordResetTokenPurpose,
@@ -37,6 +38,7 @@ describe('SetFirstPasswordByGrant (task 155; UC-03, FR-3, FR-6)', () => {
       email: 'ana.popescu@example.md',
       status: ACCOUNT_STATUS.AWAITING_SETUP,
       locale: 'ro',
+      appearance: APPEARANCE.AUTOMATIC,
       givenName: 'Ana Popescu',
       familyName: null,
       verifiedAt: new Date(now.getTime() - 60_000),

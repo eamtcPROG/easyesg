@@ -1,17 +1,17 @@
 'use client';
 
-import { COLUMN_ALIGN, COLUMN_SIZE, toPageSize, STATUS_MEANING, StatusChip, TextLink } from '@easyesg/ui';
-import type { DataTableColumn, StatusMeaning } from '@easyesg/ui';
-import { ENTITY_STATUS, type EntityStatus } from '@easyesg/contracts';
+import { COLUMN_ALIGN, COLUMN_SIZE, toPageSize, StatusChip } from '@easyesg/ui';
+import type { DataTableColumn } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useTransition } from 'react';
 import { IndexView } from '@/shared/index-view';
 import { ListSearch } from '@/shared/list-search';
-import { Link, useRouter } from '@/i18n/navigation';
-import { ROUTES, entityRoute, withQuery } from '@/lib/routes';
+import { useRouter } from '@/i18n/navigation';
+import { ROUTES, withQuery } from '@/lib/routes';
 import {
   ENTITY_FILTER_ANY,
   ENTITY_SORT,
+  ENTITY_STANDING_MEANING,
   entityViewQuery,
   type EntityPage,
   type EntityRow,
@@ -24,26 +24,23 @@ import { EntitiesNoMatch } from '../states/entities-no-match';
 import styles from '../styles/entities.module.css';
 import { EntitiesToolbar } from './entities-toolbar';
 import { EntityPeriodsCell } from './entity-periods-cell';
-import { EntityRowMenu } from './entity-row-menu';
+import { EntityRowActions } from './entity-row-actions';
 
 /**
- * S-13's list, as an instance of the Index archetype (§4.6).
+ * S-13's list, as an instance of the Index archetype (§4.6), drawn as the design review's list card since task 288.
  *
  * Everything that is not about *this* screen is `IndexShell` and the app's `IndexView` binding —
  * the empty-state choice and its rule, the table-and-pager composition, and the seven chrome
  * strings every Index needs. What is left is what only S-13 knows: its columns, its caption, and which
- * filter row and empty states go with them.
+ * toolbar and empty states go with them.
  *
  * **No context provider, unlike S-16.** That screen's rows act — a role change, a removal, a resend
  * — so its state is several values moving on named events and belongs in a reducer. Here a row
- * *navigates*, so the only state is the view, and the view lives in the address (UX-4). Adding a
- * provider for one value would be the ceremony the reducer rule explicitly excludes.
+ * *navigates*, so the only state is the view, and the view lives in the address (UX-4).
  *
- * **Every row ends in a labelled action** (29 Sep 2026, project owner: *"to be clear for the user how to edit it"*) —
- * *edit* for an active entity and *view* for an archived one, whose record is read-only; the console's row button
- * (§5.2), named for its row. The name stays a link as well: it is where a reader who already knows looks, and the
- * button is where one who does not is told. **The periods cell and its *periods* button are the same pair** (30 Sep
- * 2026, project owner), for the same reason.
+ * **Every row ends in one labelled action, *Open*** (29 Sep 2026, project owner: *"to be clear for the user how to edit
+ * it"*) — `EntityRowActions`. **An entity's activity is its first, with how many more it holds**: a full list made a
+ * row as tall as its longest answer, and the record says them all.
  */
 /**
  * The columns that are not sort dimensions, declared rather than written into a union — the
@@ -53,13 +50,6 @@ import { EntityRowMenu } from './entity-row-menu';
 const ENTITY_COLUMN = { IDNO: 'idno', ACTIVITY: 'activity', PERIODS: 'periods', ACTIONS: 'actions' } as const;
 
 export type EntityColumnKey = EntitySort | (typeof ENTITY_COLUMN)[keyof typeof ENTITY_COLUMN];
-
-/** Active is positive; archived is neutral rather than an error — FR-20 makes it a deliberate,
- *  reversible-by-nobody state, not a fault the reader should be alarmed by. */
-const STANDING_MEANING: Record<EntityStatus, StatusMeaning> = {
-  [ENTITY_STATUS.ACTIVE]: STATUS_MEANING.DONE,
-  [ENTITY_STATUS.ARCHIVED]: STATUS_MEANING.INACTIVE,
-};
 
 export interface EntitiesListProps {
   readonly page: EntityPage;
@@ -95,24 +85,18 @@ export function EntitiesList({ page, view, legalForms }: EntitiesListProps) {
         key: ENTITY_SORT.NAME,
         header: t('columns.entity'),
         sortable: true,
-        // The two text columns share the width equally, and the short ones take only what they hold
-        // (29 Sep 2026, project owner: *"a better alignment of the columns for more symmetry"*).
         size: COLUMN_SIZE.FILL,
         cell: (row) => (
-          <span className={styles.identity}>
-            <TextLink asChild>
-              <Link href={entityRoute(row.id)}>{row.name}</Link>
-            </TextLink>
+          <span className={styles.pair}>
+            <span className={styles.name}>{row.name}</span>
             {row.legalForm ? (
-              <span className={`t-caption ${styles.sub}`}>
-                {legalForms[row.legalForm] ?? row.legalForm}
-              </span>
+              <span className={styles.quiet}>{legalForms[row.legalForm] ?? row.legalForm}</span>
             ) : null}
           </span>
         ),
       },
       {
-        // Beside the name, as the index artboard draws it: the IDNO is how an entity is told apart from a namesake, and
+        // Beside the name: the IDNO is how an entity is told apart from a namesake, and
         // the entity's since task 175 (FR-16 as amended).
         key: ENTITY_COLUMN.IDNO,
         header: t('columns.idno'),
@@ -120,7 +104,7 @@ export function EntitiesList({ page, view, legalForms }: EntitiesListProps) {
         cell: (row) =>
           row.idno === null ? (
             // Said rather than left blank, for `unclassified`'s reason: task 40's rules will ask for one at filing.
-            <span className={`t-caption ${styles.sub}`}>{t('columns.idnoMissing')}</span>
+            <span className={styles.quiet}>{t('columns.idnoMissing')}</span>
           ) : (
             <span className={styles.idno} translate="no">
               {row.idno}
@@ -133,23 +117,26 @@ export function EntitiesList({ page, view, legalForms }: EntitiesListProps) {
         size: COLUMN_SIZE.FILL,
         cell: (row) =>
           row.activity.length > 0 ? (
-            <span className={styles.activity}>{row.activity.join(' · ')}</span>
+            <span className={styles.pair}>
+              <span className={styles.activity}>{row.activity[0]}</span>
+              {row.activity.length > 1 ? (
+                <span className={styles.quiet}>{t('columns.activityMore', { count: row.activity.length - 1 })}</span>
+              ) : null}
+            </span>
           ) : (
             // Not an empty cell: an unclassified entity is a state FR-17 permits and task 40's
             // rules will refuse at filing time, so the row says so rather than looking like a
             // rendering failure.
-            <span className={`t-caption ${styles.sub}`}>{t('columns.unclassified')}</span>
+            <span className={styles.quiet}>{t('columns.unclassified')}</span>
           ),
       },
       {
         key: ENTITY_SORT.SITES,
         header: t('columns.sites'),
         sortable: true,
-        // Centred: a site count is a digit or two under a wider header, so there is no column of
-        // magnitudes for end alignment to line up.
-        align: COLUMN_ALIGN.CENTER,
+        align: COLUMN_ALIGN.END,
         size: COLUMN_SIZE.FIT,
-        cell: (row) => <span className="t-numeric">{row.siteCount}</span>,
+        cell: (row) => row.siteCount,
       },
       {
         // The way into S-14 for the row's entity, and one of the short columns: two years and their standing at most.
@@ -162,49 +149,43 @@ export function EntitiesList({ page, view, legalForms }: EntitiesListProps) {
         key: ENTITY_SORT.STANDING,
         header: t('columns.standing'),
         sortable: true,
-        align: COLUMN_ALIGN.CENTER,
         size: COLUMN_SIZE.FIT,
         cell: (row) => (
-          <StatusChip meaning={STANDING_MEANING[row.standing]}>{tStanding(row.standing)}</StatusChip>
+          <StatusChip meaning={ENTITY_STANDING_MEANING[row.standing]}>{tStanding(row.standing)}</StatusChip>
         ),
       },
       {
         key: ENTITY_COLUMN.ACTIONS,
         header: t('columns.actions'),
-        align: COLUMN_ALIGN.END,
         size: COLUMN_SIZE.FIT,
-        // One ⋯ per row since 19 Oct 2026 (project owner): the record to edit or view, and its periods — `EntityRowMenu`.
-        cell: (row) => <EntityRowMenu row={row} />,
+        cell: (row) => <EntityRowActions row={row} />,
       },
     ],
     [t, tStanding, legalForms],
   );
 
   return (
-    <>
-      <ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />
-      <EntitiesToolbar
-        standing={view.standing}
-        onStandingChangeAction={(standing) => setView({ standing })}
-      />
-
-      <IndexView<EntityRow, EntityColumnKey>
-        page={page}
-        caption={t('caption')}
-        columns={columns}
-        rowKey={(row) => row.id}
-        sort={{ column: view.sort, direction: view.direction }}
-        onSortChange={(sort) =>
-          setView({ sort: sort.column as EntitySort, direction: sort.direction })
-        }
-        onPageChange={(next) => setView({ page: next })}
-        // UX-141's size, which resets the page as every other change of view does (task 203.1).
-        onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
-        empty={{
-          firstUse: <EntitiesFirstUse />,
-          filtered: <EntitiesNoMatch onClearAction={() => setView({ standing: ENTITY_FILTER_ANY })} />,
-        }}
-      />
-    </>
+    <IndexView<EntityRow, EntityColumnKey>
+      page={page}
+      caption={t('caption')}
+      columns={columns}
+      rowKey={(row) => row.id}
+      toolbar={
+        <EntitiesToolbar
+          search={<ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />}
+          standing={view.standing}
+          onStandingChangeAction={(standing) => setView({ standing })}
+        />
+      }
+      sort={{ column: view.sort, direction: view.direction }}
+      onSortChange={(sort) => setView({ sort: sort.column as EntitySort, direction: sort.direction })}
+      onPageChange={(next) => setView({ page: next })}
+      // UX-141's size, which resets the page as every other change of view does (task 203.1).
+      onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
+      empty={{
+        firstUse: <EntitiesFirstUse />,
+        filtered: <EntitiesNoMatch onClearAction={() => setView({ standing: ENTITY_FILTER_ANY })} />,
+      }}
+    />
   );
 }

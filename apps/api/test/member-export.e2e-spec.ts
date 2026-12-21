@@ -230,6 +230,7 @@ describe('exporting a member’s data (task 198)', () => {
           interfaceLanguage: 'ro',
           messageLanguage: 'ro',
           exportLanguage: 'ro',
+          appearance: 'Automat, ca dispozitivul',
           registeredAt: account.created_at.toISOString(),
           emailConfirmedAt: account.verified_at.toISOString(),
         },

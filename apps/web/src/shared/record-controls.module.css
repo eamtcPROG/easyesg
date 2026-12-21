@@ -1,4 +1,4 @@
-/* A Record's save/discard pair, with the dirty-state line beside them (S-15, S-27). It wraps rather than
+/* A Record's save/discard pair, with the dirty-state line beside them (S-27). It wraps rather than
    compressing: at 390 the sentence is longer than the two buttons together, and a +40% catalogue makes that
    true at every width. */
 

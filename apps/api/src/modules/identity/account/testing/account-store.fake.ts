@@ -6,6 +6,7 @@ import type {
 } from '../interfaces/account-store.interface';
 import {
   ACCOUNT_STATUS,
+  APPEARANCE,
   type Account,
   type ClaimedPasswordResetToken,
   type ClaimedVerificationToken,
@@ -270,6 +271,7 @@ export class FakeAccountStore implements AccountStore {
           email: account.email,
           status: ACCOUNT_STATUS.UNVERIFIED,
           locale: account.locale,
+          appearance: APPEARANCE.AUTOMATIC,
           // Kept as given, as the column keeps them — a fake that dropped them could not show what
           // registration stores (task 185 found it holding nulls for every account).
           givenName: account.givenName,

@@ -20,6 +20,9 @@ import styles from './page-heading.module.css';
  * **It renders siblings, not a box**: the trail's margins place it midway in the page's top inset against the
  * parent's gap, so the caller's column is the frame.
  *
+ * **A record's state stands beside its title** (task 288), outside the `<h1>`: what the record is called does not change
+ * with what may be done to it.
+ *
  * States (§8.1, the applicable subset): rest · the arrow's hover and focus · without a way back, the title alone.
  */
 export interface PageBack {
@@ -38,15 +41,28 @@ export interface PageHeadingProps {
   linkComponent?: NavLinkComponent;
   /** What the page is — its one `<h1>`. */
   title: ReactNode;
+  /** The record's state beside its title — a `StatusChip`. Outside the `<h1>`, so the page's name stays its name. */
+  state?: ReactNode;
   /** One or two sentences under the title (UX-17). */
   summary?: ReactNode;
 }
 
-export function PageHeading({ breadcrumb, back, linkComponent, title, summary }: PageHeadingProps) {
-  const identity = (
+export function PageHeading({ breadcrumb, back, linkComponent, title, state, summary }: PageHeadingProps) {
+  const tagline = summary ? <p className={styles.summary}>{summary}</p> : null;
+  // An `hgroup` holds a heading and its paragraphs and nothing else, so a title with its state beside it is a plain
+  // block: the chip is neither.
+  const identity = state ? (
+    <div className={styles.identity}>
+      <div className={styles.titleWithState}>
+        <h1 className={styles.title}>{title}</h1>
+        {state}
+      </div>
+      {tagline}
+    </div>
+  ) : (
     <hgroup className={styles.identity}>
       <h1 className={styles.title}>{title}</h1>
-      {summary ? <p className={styles.summary}>{summary}</p> : null}
+      {tagline}
     </hgroup>
   );
 

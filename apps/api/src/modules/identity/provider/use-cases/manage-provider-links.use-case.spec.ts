@@ -4,7 +4,7 @@ import {
   ReauthenticationFailedError,
 } from '@api/modules/identity/account/errors/account.errors';
 import { FakePasswordHasher } from '@api/modules/identity/account/testing/account-store.fake';
-import { ACCOUNT_STATUS, type Account } from '@api/modules/identity/account/models/account.model';
+import { ACCOUNT_STATUS, APPEARANCE, type Account } from '@api/modules/identity/account/models/account.model';
 import {
   LastCredentialError,
   ProviderIdentityTakenError,
@@ -79,6 +79,7 @@ describe('ManageProviderLinks (UC-11, UC-12, FR-8)', () => {
     email: `${id}@example.md`,
     status: ACCOUNT_STATUS.ACTIVE,
     locale: 'ro',
+    appearance: APPEARANCE.AUTOMATIC,
     givenName: null,
     familyName: null,
     verifiedAt: now,

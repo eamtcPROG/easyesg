@@ -1,0 +1,17 @@
+/* Two classes over the Text link's own underline: the two sheets may load in either order (task 273). */
+.onward.onward {
+  text-decoration: none;
+}
+
+.onward.onward:hover {
+  text-decoration: underline;
+}
+
+/* On the last word's line, whatever the words wrap to: the app's reset draws an icon as a block of its own. */
+.chevron {
+  display: inline-block;
+  inline-size: 0.95em;
+  block-size: 0.95em;
+  margin-inline-start: var(--space-2);
+  vertical-align: -0.12em;
+}

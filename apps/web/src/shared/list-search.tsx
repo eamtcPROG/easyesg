@@ -1,6 +1,6 @@
 'use client';
 
-import { BUTTON_VARIANT, Button, TextField } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, SearchField } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import styles from './list-search.module.css';
 
@@ -13,7 +13,7 @@ import styles from './list-search.module.css';
  * **Keyed on the value the address holds**, so the field resets when the search changes from outside it — *clear the
  * filters*, a back navigation — rather than keeping a stale draft beside results for another term. What it searches
  * over is the screen's to say, so the label is the caller's (per-caller wording, `apps/web/CLAUDE.md`); the two buttons
- * are every list's.
+ * are every list's — the submit being the field's own glyph since task 288 (`SearchField`, §11.5), on every list alike.
  *
  * **In `shared/` on its admission test**: S-06, S-13 and S-16 draw it.
  */
@@ -41,11 +41,8 @@ export function ListSearch({
       }}
     >
       <div className={styles.field}>
-        <TextField name="q" type="search" label={label} defaultValue={value} />
+        <SearchField name="q" label={label} submitLabel={t('submit')} defaultValue={value} />
       </div>
-      <Button type="submit" variant={BUTTON_VARIANT.SECONDARY} className={styles.button}>
-        {t('submit')}
-      </Button>
       {value.length > 0 ? (
         <Button type="button" variant={BUTTON_VARIANT.SUBTLE} className={styles.button} onClick={() => onSearchAction('')}>
           {t('clear')}

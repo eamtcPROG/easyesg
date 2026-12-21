@@ -1,7 +1,7 @@
 import { PASSWORD_RESET_REQUESTED } from '../constants/account.constants';
 import { hashPasswordResetToken, PASSWORD_RESET_TOKEN_TTL_MS } from '../domain/password-reset-token';
 import { AuthRateLimitedError } from '../errors/account.errors';
-import { ACCOUNT_STATUS, type Account } from '../models/account.model';
+import { ACCOUNT_STATUS, APPEARANCE, type Account } from '../models/account.model';
 import { FakeAccountStore } from '../testing/account-store.fake';
 import { RequestPasswordReset } from './request-password-reset.use-case';
 
@@ -18,6 +18,7 @@ describe('RequestPasswordReset (UC-08, FR-6)', () => {
       email,
       status: ACCOUNT_STATUS.ACTIVE,
       locale: 'ro',
+      appearance: APPEARANCE.AUTOMATIC,
       givenName: null,
       familyName: null,
       verifiedAt: new Date('2026-08-01T00:00:00Z'),

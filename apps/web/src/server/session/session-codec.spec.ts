@@ -12,7 +12,7 @@ const payload: SessionPayload = {
   refreshToken: 'opaque-refresh-token',
   refreshTokenExpiresAt: 1_788_048_000_000,
   remembered: true,
-  account: { id: 'c0ffee00-0000-7000-8000-000000000001', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active' },
+  account: { id: 'c0ffee00-0000-7000-8000-000000000001', email: 'ana@example.md', displayName: 'Ana Popescu', monogram: 'AP', locale: 'ro', status: 'active', appearance: 'automatic' },
 };
 
 describe('the session cookie codec (OQ-33)', () => {
@@ -112,6 +112,16 @@ describe('the identity block sealed before task 140', () => {
     const opened = unsealSession({ sealed, secret: SECRET });
     expect(opened?.account.displayName).toBe(payload.account.email);
     expect(opened?.account.monogram).toBeNull();
+  });
+
+  it('reads a payload sealed before task 288, or one naming no appearance we draw, as following the device', () => {
+    const { appearance: _appearance, ...account } = payload.account;
+    for (const older of [account, { ...account, appearance: 'sepia' }]) {
+      const sealed = sealJson({ ...payload, account: older }, SECRET);
+      expect(unsealSession({ sealed, secret: SECRET })?.account.appearance).toBe('automatic');
+    }
+    const chosen = sealJson({ ...payload, account: { ...account, appearance: 'dark' } }, SECRET);
+    expect(unsealSession({ sealed: chosen, secret: SECRET })?.account.appearance).toBe('dark');
   });
 
   it('still refuses a payload whose identity block is missing something REQUIRED', () => {

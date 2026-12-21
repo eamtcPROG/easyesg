@@ -1,6 +1,7 @@
 import { AuthRateLimitedError } from '@api/modules/identity/account/errors/account.errors';
 import {
   ACCOUNT_STATUS,
+  APPEARANCE,
   type Account,
 } from '@api/modules/identity/account/models/account.model';
 import { FakeAccessTokenSigner } from '@api/modules/identity/session/testing/session-store.fake';
@@ -40,6 +41,7 @@ describe('CompleteSocialSignIn (UC-02, UC-05; FR-2, FR-4)', () => {
     email: 'Ana.Popescu@example.md',
     status: ACCOUNT_STATUS.ACTIVE,
     locale: 'ro',
+    appearance: APPEARANCE.AUTOMATIC,
     givenName: null,
     familyName: null,
     verifiedAt: new Date('2026-08-01T00:00:00Z'),

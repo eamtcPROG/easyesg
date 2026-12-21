@@ -50,6 +50,15 @@
   background: var(--accent-tint);
 }
 
+.destructiveOutlined {
+  background: var(--surface-default);
+  border-color: var(--state-error);
+  color: var(--state-error);
+}
+.destructiveOutlined:hover:not(:disabled) {
+  background: var(--state-error-tint);
+}
+
 .destructive {
   background: var(--state-error);
   color: var(--text-on-accent);

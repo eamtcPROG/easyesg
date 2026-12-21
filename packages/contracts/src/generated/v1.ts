@@ -272,6 +272,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/account/appearance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Choose how the signed-in screens are drawn
+         * @description Light, dark, or automatic, which follows the device. Kept on the account, so it applies on every device: at once in the session that chose it, once that session is renewed, and in any other at its next renewal.
+         */
+        put: operations["AppearanceController_choose"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/account/legal-acceptance": {
         parameters: {
             query?: never;
@@ -4953,6 +4973,20 @@ export interface components {
              */
             exportLocale: "ro" | "en" | "ru";
         };
+        AppearanceResponseDto: {
+            /**
+             * @description How the signed-in screens are drawn: `light`, `dark`, or `automatic`, which follows the device’s own scheme.
+             * @enum {string}
+             */
+            appearance: "light" | "dark" | "automatic";
+        };
+        ChooseAppearanceRequestDto: {
+            /**
+             * @description How the signed-in screens are drawn: `light`, `dark`, or `automatic`, which follows the device’s own scheme.
+             * @enum {string}
+             */
+            appearance: "light" | "dark" | "automatic";
+        };
         OwedLegalDocumentDto: {
             /** @enum {string} */
             document: "terms" | "privacy";
@@ -4987,6 +5021,11 @@ export interface components {
              * @enum {string}
              */
             locale: "ro" | "en" | "ru";
+            /**
+             * @description How the person chose to have the signed-in screens drawn; `automatic` follows the device (FR-9).
+             * @enum {string}
+             */
+            appearance: "light" | "dark" | "automatic";
             /** @example Ana Popescu */
             displayName: string;
             /** @example AP */
@@ -9210,6 +9249,8 @@ export interface components {
             messageLanguage: "ro" | "en" | "ru";
             /** @enum {string} */
             exportLanguage: "ro" | "en" | "ru";
+            /** @description Light, dark or as the device, as the person chose, worded in the file’s language. */
+            appearance: string;
             /**
              * Format: date-time
              * @description When the account was registered, UTC.
@@ -10477,6 +10518,41 @@ export interface operations {
                 };
             };
             /** @description A name part is missing, or the phone number is not in international form (problem type validation-failed). Nothing was saved. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AppearanceController_choose: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChooseAppearanceRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The appearance, as kept. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["AppearanceResponseDto"];
+                    };
+                };
+            };
+            /** @description Not one of the three (problem type validation-failed). Nothing was saved. */
             400: {
                 headers: {
                     [name: string]: unknown;

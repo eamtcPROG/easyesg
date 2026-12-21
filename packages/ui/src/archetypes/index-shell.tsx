@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { DataTable, type DataTableColumn, type DataTableProps, type DataTableSort } from '../data-display/data-table';
+import { ListCard, ListCardMessage } from '../data-display/list-card';
 import { Pagination, type PaginationProps } from '../navigation/pagination';
 import styles from './index-shell.module.css';
 
@@ -33,6 +34,11 @@ import styles from './index-shell.module.css';
  * component passes through untouched, which is what a caller's own markup already is. The row
  * action is absent for the same reason and one more: it is a column, and columns are the caller's.
  *
+ * **A caller that passes `toolbar` is drawn as the design review's list card** (task 288): the toolbar above, the table
+ * and its pager in one card, and either empty state in the table's place with the toolbar still there to undo a filter.
+ * A list whose screen has not been redrawn passes none and is drawn as it was. The rule between the two empties is the
+ * same in both, which is why it is one component.
+ *
  * **No text and no router**, per the package rule: every string arrives in `labels` or inside the
  * empty states the caller builds.
  */
@@ -56,6 +62,8 @@ export interface IndexShellProps<TRow, TColumnKey extends string> {
   readonly sort: DataTableSort<TColumnKey>;
   readonly onSortChange: (sort: DataTableSort<TColumnKey>) => void;
   readonly onPageChange: (page: number) => void;
+  /** A `ListToolbar` — and with it the list card. `null` is a list card with nothing above it. */
+  readonly toolbar?: ReactNode;
   /**
    * A rows-per-page choice, handed to `Pagination` as it is — and with it the pager stays when one page
    * holds everything (task 170; that component's note says why). The console's paged lists pass it.
@@ -91,35 +99,56 @@ export function IndexShell<TRow, TColumnKey extends string>({
   sort,
   onSortChange,
   onPageChange,
+  toolbar,
   sizes,
   empty,
   labels,
 }: IndexShellProps<TRow, TColumnKey>) {
+  const carded = toolbar !== undefined;
+
   if (page.matched === 0) {
-    return <>{page.total === 0 ? empty.firstUse : empty.filtered}</>;
+    const message = page.total === 0 ? empty.firstUse : empty.filtered;
+    return carded ? (
+      <ListCard toolbar={toolbar}>
+        <ListCardMessage>{message}</ListCardMessage>
+      </ListCard>
+    ) : (
+      <>{message}</>
+    );
   }
 
-  return (
+  const table = (
+    <DataTable
+      caption={caption}
+      columns={columns}
+      rows={page.rows}
+      rowKey={rowKey}
+      sort={sort}
+      onSortChange={onSortChange}
+      sortLabels={labels.sort}
+    />
+  );
+  // Renders nothing for a single page unless it offers a size — the pager is here so that finding one among many stays
+  // possible, not so that every instance carries the control.
+  const pager = (
+    <Pagination
+      page={page.page}
+      pageSize={page.pageSize}
+      total={page.matched}
+      onPageChange={onPageChange}
+      sizes={sizes}
+      labels={labels.pagination}
+    />
+  );
+
+  return carded ? (
+    <ListCard toolbar={toolbar} pager={pager}>
+      {table}
+    </ListCard>
+  ) : (
     <div className={styles.index}>
-      <DataTable
-        caption={caption}
-        columns={columns}
-        rows={page.rows}
-        rowKey={rowKey}
-        sort={sort}
-        onSortChange={onSortChange}
-        sortLabels={labels.sort}
-      />
-      {/* Renders nothing for a single page unless it offers a size — the pager is here so that finding
-          one among many stays possible, not so that every instance carries the control. */}
-      <Pagination
-        page={page.page}
-        pageSize={page.pageSize}
-        total={page.matched}
-        onPageChange={onPageChange}
-        sizes={sizes}
-        labels={labels.pagination}
-      />
+      {table}
+      {pager}
     </div>
   );
 }

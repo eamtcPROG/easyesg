@@ -1,10 +1,10 @@
-import { STATUS_MEANING, StatusChip, type StatusMeaning } from '@easyesg/ui';
 import { REPORT_STATUS, type ReportStatus } from '@easyesg/contracts';
+import { STATUS_MEANING, StatusChip, TextLink, type StatusMeaning } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { TextLink } from '@easyesg/ui';
 import { Link } from '@/i18n/navigation';
 import { calendarDay } from '@/lib/legal-date';
 import { reportMigrationRoute } from '@/lib/routes';
+import { ReportStanding } from '@/shared/report-standing';
 import { REPORTS_MESSAGES } from '../../../shared/reports-messages';
 import type { ReportRow } from '../../tools/reports';
 import styles from '../shared/reports.module.css';
@@ -30,39 +30,39 @@ const MEANING_OF: Record<ReportStatus, StatusMeaning> = {
 };
 
 /**
- * S-06's status cell. **A filed row says when, and how many files** (task 216; `architecture.md` §12.5.6's task-216 row
- * (2), (3)): its chip names the filed-on date the mark records, worded as S-11's filed mark is, and the count of
- * completed exports sits beneath it, as the artboard's *Filed 19 May 2026* over *2 exports*. Every other row is its
- * status's word alone. The count is every member's — a fact of the report, as `exported` is — and the file is not.
+ * S-06's state cell. **A filed row says when, and how many files** (task 216; `architecture.md` §12.5.6's task-216 row
+ * (2), (3)): its chip names the filed-on date the mark records, worded as S-11's filed mark is, with the count of
+ * completed exports beside it. Every other row's chip is its status's word. The count is every member's — a fact of the
+ * report, as `exported` is — and the file is not.
  *
- * **A report a breaking migration holds says so beneath its chip** (task 67.20; `design_spec.md` S-49's entry points),
+ * **A report a breaking migration holds says so beside its chip** (task 67.20; `design_spec.md` S-49's entry points),
  * a link to S-49 — the way to each report when the run's notice reached several, which opens this list.
+ *
+ * What stands beneath — the completion, or that nothing has been checked — is `ReportStanding`'s, S-05's cell too.
  */
 export function ReportState({ row }: { readonly row: ReportRow }) {
   const t = useTranslations(REPORTS_MESSAGES);
   const format = useFormatter();
-  const meaning = MEANING_OF[row.status];
-
-  if (row.filed === null && !row.migrationAwaiting) return <StatusChip meaning={meaning}>{t(`status.${row.status}`)}</StatusChip>;
-  if (row.filed === null) {
-    return (
-      <span className={styles.state}>
-        <StatusChip meaning={meaning}>{t(`status.${row.status}`)}</StatusChip>
-        <TextLink asChild>
-          <Link href={reportMigrationRoute(row.id)} className="t-caption">
-            {t('migration.awaiting')}
-          </Link>
-        </TextLink>
-      </span>
-    );
-  }
 
   return (
     <span className={styles.state}>
-      <StatusChip meaning={meaning}>
-        {t('filed.chip', { date: format.dateTime(calendarDay(row.filed.filedOn), 'calendar') })}
-      </StatusChip>
-      <span className="t-caption">{t('filed.files', { count: row.filed.files })}</span>
+      <ReportStanding validation={row.validation}>
+        <StatusChip meaning={MEANING_OF[row.status]}>
+          {row.filed === null
+            ? t(`status.${row.status}`)
+            : t('filed.chip', { date: format.dateTime(calendarDay(row.filed.filedOn), 'calendar') })}
+        </StatusChip>
+        {row.filed === null ? null : (
+          <span className={styles.quiet}>{t('filed.files', { count: row.filed.files })}</span>
+        )}
+        {row.filed === null && row.migrationAwaiting ? (
+          <TextLink asChild>
+            <Link href={reportMigrationRoute(row.id)} className="t-caption">
+              {t('migration.awaiting')}
+            </Link>
+          </TextLink>
+        ) : null}
+      </ReportStanding>
     </span>
   );
 }

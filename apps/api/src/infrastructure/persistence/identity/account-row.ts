@@ -17,6 +17,7 @@ export interface AccountRow {
   email: string;
   status: string;
   locale: string;
+  appearance: string;
   given_name: string | null;
   family_name: string | null;
   verified_at: Date | null;
@@ -26,7 +27,7 @@ export interface AccountRow {
 }
 
 export const ACCOUNT_COLUMNS =
-  'id, email, status, locale, given_name, family_name, verified_at, setup_expires_at, created_at, updated_at';
+  'id, email, status, locale, appearance, given_name, family_name, verified_at, setup_expires_at, created_at, updated_at';
 
 export const toAccount = (row: AccountRow): Account => ({
   id: row.id,
@@ -35,6 +36,8 @@ export const toAccount = (row: AccountRow): Account => ({
   // rather than re-validated because a status the database rejects cannot be in a row.
   status: row.status as Account['status'],
   locale: toLocale(row.locale),
+  // Asserted for `status`'s reason: `account_appearance_known` is what makes it safe.
+  appearance: row.appearance as Account['appearance'],
   givenName: row.given_name,
   familyName: row.family_name,
   verifiedAt: row.verified_at,

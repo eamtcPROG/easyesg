@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ENTITY_STATUS, type ReportingEntity } from '@easyesg/contracts';
-import { creationChoice, creationEntities } from './report-creation';
+import { creationAddress, creationChoice, creationEntities } from './report-creation';
 
 describe('creationChoice', () => {
   it('reads both choices from the address', () => {
@@ -13,6 +13,14 @@ describe('creationChoice', () => {
 
   it('takes the first value of a repeated key', () => {
     expect(creationChoice({ entity: ['e1', 'e2'] })).toEqual({ entityId: 'e1', periodId: undefined });
+  });
+});
+
+describe('creationAddress', () => {
+  it('writes what `creationChoice` reads, and the bare address for no choice', () => {
+    expect(creationAddress({ entityId: 'e1', periodId: 'p1' })).toBe('/reports/new?entity=e1&period=p1');
+    expect(creationAddress({ entityId: 'e1' })).toBe('/reports/new?entity=e1');
+    expect(creationAddress({})).toBe('/reports/new');
   });
 });
 

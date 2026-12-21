@@ -3,6 +3,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
 import { toLocale } from '@easyesg/i18n';
 import type { AccountProfileStore } from '@api/modules/identity/account/interfaces/account-profile-store.interface';
+import type { Appearance } from '@api/modules/identity/account/models/account.model';
 import type { AccountProfile, AccountProfileChange } from '@api/modules/identity/account/models/account-profile.model';
 import { CORE_DATA_SOURCE } from '../data-source';
 import { returnedRows } from '../returned-rows';
@@ -61,6 +62,19 @@ export class AccountProfileStoreRepository implements AccountProfileStore {
       ),
     );
     return rows[0] === undefined ? null : toProfile(rows[0]);
+  }
+
+  async chooseAppearance(command: {
+    readonly accountId: string;
+    readonly appearance: Appearance;
+  }): Promise<Appearance | null> {
+    const rows = returnedRows<{ appearance: Appearance }>(
+      await this.dataSource.query(
+        `UPDATE identity.account SET appearance = $2, updated_at = now() WHERE id = $1 RETURNING appearance`,
+        [command.accountId, command.appearance],
+      ),
+    );
+    return rows[0]?.appearance ?? null;
   }
 }
 

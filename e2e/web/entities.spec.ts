@@ -85,18 +85,17 @@ test('the first-use empty state teaches, and creating from it lands on the recor
 
   // And the list now shows it, with its activity in words rather than as `10.7`.
   await page.goto('/entities');
-  // `exact`, because the row's own action is a link too, named *Editați* and then the entity.
-  await expect(page.getByRole('link', { name: `${RUN_PREFIX} Brutăria`, exact: true })).toBeVisible();
-  await expect(page.getByText('Fabricarea produselor de brutărie')).toBeVisible();
+  const row = page.getByRole('row').filter({ hasText: `${RUN_PREFIX} Brutăria` });
+  await expect(row).toHaveCount(1);
+  await expect(row.getByText('Fabricarea produselor de brutărie')).toBeVisible();
 
   // An entity with no periods is the one whose reader most needs S-14, where the first is opened — so *none* is a link.
   await expect(
     page.getByRole('link', { name: `Nicio perioadă încă — perioadele de raportare ale entității ${RUN_PREFIX} Brutăria` }),
   ).toHaveAttribute('href', /\/entities\/[0-9a-f-]{36}\/periods\?from=entities$/);
 
-  // 29 Sep 2026, project owner: the row says how to change it — since 19 Oct 2026 from its ⋯, named for the row.
-  await page.getByRole('button', { name: `Mai multe acțiuni pentru ${RUN_PREFIX} Brutăria`, exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Editați', exact: true }).click();
+  // 29 Sep 2026, project owner: the row says how to reach it — since task 288 a button in words, *Open*, named for it.
+  await page.getByRole('link', { name: `Deschideți entitatea ${RUN_PREFIX} Brutăria`, exact: true }).click();
   await page.waitForURL(/\/entities\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText(`${RUN_PREFIX} Brutăria`);
 });
@@ -124,8 +123,7 @@ test('each entity leads to its reporting periods, from the list and from its rec
   await page.getByLabel('Filtrați după stare').click();
   await page.getByRole('option', { name: 'Doar deschise' }).click();
   await page.waitForURL(/[?&]from=entities/);
-  await page.getByRole('button', { name: 'Mai multe acțiuni pentru perioada 2026', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Editați', exact: true }).click();
+  await page.getByRole('link', { name: 'Vedeți perioada 2026', exact: true }).click();
   await page.waitForURL(`**/entities/${entityId}/periods/${periodId}?from=entities`);
   await page.getByRole('link', { name: 'Înapoi la perioadele de raportare' }).click();
   await page.waitForURL(`**/entities/${entityId}/periods?from=entities`);
@@ -138,7 +136,7 @@ test('each entity leads to its reporting periods, from the list and from its rec
   await page.getByRole('menuitem', { name: 'Perioade', exact: true }).click();
   await page.waitForURL(`**/entities/${entityId}/periods?from=entities`);
 
-  // The record's side panel: the year leads to its period, and the link beneath to the entity's whole list.
+  // The record's side card: the year leads to its period, and the link beneath to the entity's whole list.
   await page.goto(`/entities/${entityId}`);
   const panel = page.getByRole('region', { name: 'Perioadele entității' });
   await expect(panel.getByRole('listitem')).toHaveCount(1);
@@ -153,7 +151,7 @@ test('each entity leads to its reporting periods, from the list and from its rec
   await page.getByRole('link', { name: `Înapoi la ${name}` }).click();
   await page.waitForURL(new RegExp(`/entities/${entityId}$`));
 
-  // Like the arrow and the breadcrumb, the panel asks before an unsaved edit is lost.
+  // Like *Back* and the breadcrumb, the card asks before an unsaved edit is lost.
   await page.goto(`/entities/${entityId}`);
   await page.getByLabel('Denumirea entității').fill(`${name} — ciornă`);
   await panel.getByRole('link', { name: 'Perioade de raportare', exact: true }).click();
@@ -162,7 +160,7 @@ test('each entity leads to its reporting periods, from the list and from its rec
   await expect(page.getByLabel('Denumirea entității')).toHaveValue(`${name} — ciornă`);
 });
 
-test('S-14 carries S-13’s way back — a trail, an arrow up, the action in the filter row, and a question before a loss', async ({
+test('S-14 carries S-13’s way back — a trail, a way back, the action in the filter row, and a question before a loss', async ({
   page,
 }) => {
   // 30 Sep 2026, project owner: S-14 did not respect the conventions S-13 had set.
@@ -188,22 +186,19 @@ test('S-14 carries S-13’s way back — a trail, an arrow up, the action in the
   expect(openBox && facetBox && Math.abs(openBox.y + openBox.height - (facetBox.y + facetBox.height))).toBeLessThanOrEqual(1);
   expect(openBox && facetBox && openBox.x > facetBox.x + facetBox.width).toBe(true);
 
-  // Each row ends in its action, as S-13's do — *edit* for an open period, in the ⋯ named for its row (19 Oct 2026).
-  const actions = page.getByRole('button', { name: `Mai multe acțiuni pentru perioada ${thisYear}`, exact: true });
-  await actions.click();
-  await expect(page.getByRole('menuitem', { name: 'Editați', exact: true })).toBeVisible();
-  await page.keyboard.press('Escape');
-  // The year is the row's link to the same record.
-  await expect(page.getByRole('link', { name: String(thisYear), exact: true })).toHaveAttribute(
+  // Each row ends in its one action, *View*, named for its year — and no ⋯, since a period's other acts are its record's.
+  await expect(page.getByRole('link', { name: `Vedeți perioada ${thisYear}`, exact: true })).toHaveAttribute(
     'href',
     new RegExp(`/entities/${entityId}/periods/${periodId}$`),
   );
 
-  // The arrow leads up to the entity, the trail's last step.
+  await expect(page.getByRole('table').getByRole('button', { name: /^Mai multe acțiuni/u })).toHaveCount(0);
+
+  // *Back* leads up to the entity, the trail's last step.
   await page.getByRole('link', { name: `Înapoi la ${name}` }).click();
   await page.waitForURL(new RegExp(`/entities/${entityId}$`));
 
-  // A period's record: the list is a step, the record is current, and the arrow leads back to the list.
+  // A period's record: the list is a step, the record is current, and *Back* leads to the list.
   await page.goto(`/entities/${entityId}/periods/${periodId}`);
   await expect(trail.getByRole('link', { name: 'Perioade de raportare' })).toHaveAttribute(
     'href',
@@ -306,7 +301,7 @@ test('an archived entity is offered no new period, and S-14 says why — on its 
   await expect(notice).toHaveCount(1);
   await expect(page.getByRole('link', { name: 'Deschideți o perioadă' })).toHaveCount(0);
   // Its period stays listed and opens, as FR-20 keeps everything an archived entity held.
-  await expect(page.getByRole('button', { name: `Mai multe acțiuni pentru perioada ${thisYear}`, exact: true })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: `Vedeți perioada ${thisYear}`, exact: true })).toHaveCount(1);
 
   await page.goto(`/entities/${entityId}/periods/new`);
   await expect(notice).toHaveCount(1);
@@ -340,7 +335,7 @@ test('the create form keeps its section and its way back, and the picker offers 
   await page.waitForURL(/\/entities$/);
 });
 
-test('the arrow and the breadcrumb ask before leaving unsaved changes, and not otherwise', async ({ page }) => {
+test('the way back and the breadcrumb ask before leaving unsaved changes, and not otherwise', async ({ page }) => {
   // 28 Sep 2026, project owner: a go-back arrow before the title, and a question before the record's ways back lose work.
   await signedIn(page, 'leave');
   await page.goto('/entities/new');
@@ -455,14 +450,9 @@ test('archiving states its consequence, and the entity leaves active selection (
   // `.first()` here would have been its only record.
   await page.getByLabel('Filtrați după stare').click();
   await page.getByRole('option', { name: 'Doar arhivate' }).click();
-  await expect(page.getByRole('link', { name: `${RUN_PREFIX} Veche`, exact: true })).toBeVisible();
-
-  // An archived row's action says it opens to be read, since nothing on the record can change.
-  await page.getByRole('button', { name: `Mai multe acțiuni pentru ${RUN_PREFIX} Veche`, exact: true }).click();
-  await expect(page.getByRole('menuitem', { name: 'Editați' })).toHaveCount(0);
+  await page.getByRole('link', { name: `Deschideți entitatea ${RUN_PREFIX} Veche`, exact: true }).click();
 
   // And its master data is frozen: UX-13 requires the read-only state to name its cause.
-  await page.getByRole('menuitem', { name: 'Vedeți', exact: true }).click();
   await expect(page.getByText('Entitate arhivată')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Salvați modificările' })).toHaveCount(0);
 });
@@ -481,7 +471,7 @@ test('the filter lives in the address, and its empty state is not the first-use 
   // remedy is different: clear the filter, not create your first object.
   await expect(page.getByText('Nicio entitate nu corespunde filtrului')).toBeVisible();
   await page.getByRole('button', { name: 'Ștergeți filtrul' }).click();
-  await expect(page.getByRole('link', { name: `${RUN_PREFIX} Activă`, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: `Deschideți entitatea ${RUN_PREFIX} Activă`, exact: true })).toBeVisible();
 });
 
 /**

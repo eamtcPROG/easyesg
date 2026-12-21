@@ -64,7 +64,7 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   given on S-43 (`GET`/`POST /account/legal-acceptance`), `identity.legal_acceptance` one row per document accepted
   (195);
   AD-15's socket ticket (`POST /session/socket-ticket`, 147);
-  opt-in TOTP and password change (27); the profile (`GET/PUT /account/profile`, 52.3); memberships and roles (`GET/PATCH/DELETE /members`,
+  opt-in TOTP and password change (27); the profile (`GET/PUT /account/profile`, 52.3) and beside it the appearance the signed-in screens are drawn in (`PUT /account/appearance`, 288 — its own write, so S-27's save cannot undo it; read from the session's account block); memberships and roles (`GET/PATCH/DELETE /members`,
   `GET /memberships`), and choosing among them (`PUT /session/organization`, 83.1); invitations and acceptance (`GET/POST /invitations`,
   `POST /invitations/{id}/email`, `DELETE /invitations/{id}`,
   `POST /invitations/{preview,acceptance}`); and S-16's union read model (`GET /access`, 131).

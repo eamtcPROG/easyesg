@@ -41,7 +41,7 @@ export async function EntitiesSection({
   }
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-sunken-ground>
       <EntitiesHeading />
       {body}
     </div>

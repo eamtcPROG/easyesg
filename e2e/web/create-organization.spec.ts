@@ -97,7 +97,7 @@ test('a member of nothing founds an organization and lands in it (UC-49, D-1)', 
 
   // And the first company is there, named after it, as the screen said it would be (UC-49 as amended).
   await page.goto('/entities');
-  await expect(page.getByRole('link', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: `Deschideți entitatea ${name}`, exact: true })).toBeVisible();
 });
 
 test('a missing legal name is refused inline and in the summary (UX-111)', async ({ page }) => {

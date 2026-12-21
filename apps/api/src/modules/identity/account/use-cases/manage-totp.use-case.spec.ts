@@ -8,7 +8,7 @@ import {
   TotpNotEnrolledError,
 } from '../errors/account.errors';
 import { RECOVERY_CODE_COUNT } from '../domain/recovery-code';
-import { ACCOUNT_STATUS } from '../models/account.model';
+import { ACCOUNT_STATUS, APPEARANCE } from '../models/account.model';
 import { FakeAccountStore, FakePasswordHasher } from '../testing/account-store.fake';
 // A collaborator here, not a subject: the re-issue case observes that an old code stops spending.
 import { ConsumeRecoveryCode } from './consume-recovery-code.use-case';
@@ -40,6 +40,7 @@ describe('ManageTotp (UC-193, NFR-95)', () => {
         email: `${id}@example.md`,
         status: ACCOUNT_STATUS.ACTIVE,
         locale: 'ro',
+        appearance: APPEARANCE.AUTOMATIC,
         givenName: null,
         familyName: null,
         verifiedAt: now,

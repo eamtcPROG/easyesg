@@ -7,7 +7,7 @@ import { settleAnimations } from './support/animations';
  * The design review's shared parts in a real browser, each in its states (task 286; `design_spec.md` §11.5) — **axe in
  * both schemes, and the layout promises no unit spec can see**: jsdom computes neither a colour nor a box.
  *
- * They have no screen yet, so the page is `packages/ui/specimens`, bundled in memory from the components' own sources
+ * A part may have no screen yet, so the page is `packages/ui/specimens`, bundled in memory from the components' own sources
  * and answered by this file at an address nothing listens on. A part that gains a screen is scanned there too, with
  * the app's words in it.
  */
@@ -21,6 +21,9 @@ test.beforeAll(async () => {
   files = await buildSpecimens();
 });
 
+/** The page's own name: a record card on it is drawn with its title, as on its screen, so the page holds several `<h1>`s. */
+const title = (page: Page) => page.getByRole('heading', { level: 1, name: 'The design review’s parts' });
+
 const open = async (page: Page) => {
   await page.route(`${ORIGIN}/**`, async (route) => {
     const { pathname } = new URL(route.request().url());
@@ -32,7 +35,7 @@ const open = async (page: Page) => {
     });
   });
   await page.goto(ORIGIN);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(title(page)).toBeVisible();
   await settleAnimations(page);
 };
 
@@ -58,6 +61,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
         .disableRules(['scrollable-region-focusable'])
         .analyze();
       expect(list.violations).toEqual([]);
+      await page.keyboard.press('Escape');
+
+      // So are the dialogue and the account menu (task 288), each on a surface the page itself never shows.
+      await page.getByRole('button', { name: 'Lock the period' }).click();
+      await expect(page.getByRole('alertdialog')).toBeVisible();
+      await settleAnimations(page);
+      const dialogue = await new AxeBuilder({ page }).include('[role="alertdialog"]').withTags(WCAG).analyze();
+      expect(dialogue.violations).toEqual([]);
+      await page.keyboard.press('Escape');
+
+      await page.getByRole('button', { name: /^Your account/ }).click();
+      await page.getByRole('menuitem', { name: /^Appearance/ }).press('Enter');
+      await expect(page.getByRole('menuitemradio', { name: 'Automatic' })).toBeVisible();
+      await settleAnimations(page);
+      const menu = await new AxeBuilder({ page }).include('[role="menu"]').withTags(WCAG).analyze();
+      expect(menu.violations).toEqual([]);
     });
   }
 }
@@ -70,7 +89,7 @@ test('the back bar stays in view, and below the compact boundary keeps the way b
   const atRest = await back.boundingBox();
 
   // At the region's top and in line with the page's gutter, with the heading clear beneath it.
-  const heading = await page.getByRole('heading', { level: 1 }).boundingBox();
+  const heading = await title(page).boundingBox();
   expect(atRest?.y).toBe(0);
   expect(atRest?.x).toBe(heading?.x);
   expect(heading?.y).toBeGreaterThan((atRest?.y ?? 0) + (atRest?.height ?? 0));

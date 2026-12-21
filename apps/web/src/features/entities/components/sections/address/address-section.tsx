@@ -1,12 +1,12 @@
 'use client';
 
-import { RecordSection } from '@easyesg/ui';
+import { RecordFields, RecordSection } from '@easyesg/ui';
 import { FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import type { Control } from 'react-hook-form';
 import type { EntityFields } from '../../../tools/entity-fields';
 import { ENTITY_RECORD_MESSAGES } from '../../shared/entity-messages';
-import styles from '../../styles/entities.module.css';
+import { ENTITY_PART, ENTITY_PART_HEADING } from '../../shared/entity-parts';
 
 /**
  * The company's registered address, as the state register holds it (FR-17 as amended) — S-15's until task 177 moved it
@@ -16,7 +16,7 @@ import styles from '../../styles/entities.module.css';
  * **Four free-text fields and no structure beyond the `autoComplete` tokens.** The platform operates across
  * jurisdictions whose address shapes differ, and a form that imposed one would refuse a correct entry somewhere; the
  * tokens let a browser fill it without this screen deciding what a locality is. **In two pairs**, the lines together
- * and the town beside its postal code, as the identity section pairs its fields where the card has room.
+ * and the town beside its postal code, as every card's fields sit where it has room.
  *
  * **Every rule here is a length, which is the line `apps/web/CLAUDE.md` draws**: the column widths, which the API
  * refuses past regardless — the message arrives before the round trip, not instead of it. `address.lineTooLong` is
@@ -32,8 +32,8 @@ export function AddressSection({
   const t = useTranslations(ENTITY_RECORD_MESSAGES);
 
   return (
-    <RecordSection id="registered-address" heading={t('address.heading')} description={t('address.lede')}>
-      <div className={styles.fieldPair}>
+    <RecordSection id={ENTITY_PART.ADDRESS} heading={t(ENTITY_PART_HEADING[ENTITY_PART.ADDRESS])} description={t('address.lede')}>
+      <RecordFields>
         <FormTextField
           control={control}
           name="registeredAddressLine1"
@@ -50,8 +50,6 @@ export function AddressSection({
           disabled={archived}
           rules={{ maxLength: { value: 200, message: t('address.lineTooLong') } }}
         />
-      </div>
-      <div className={styles.fieldPair}>
         <FormTextField
           control={control}
           name="registeredLocality"
@@ -68,7 +66,7 @@ export function AddressSection({
           disabled={archived}
           rules={{ maxLength: { value: 20, message: t('address.postalCodeTooLong') } }}
         />
-      </div>
+      </RecordFields>
     </RecordSection>
   );
 }

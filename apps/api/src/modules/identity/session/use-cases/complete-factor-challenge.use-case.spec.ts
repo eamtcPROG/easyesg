@@ -1,7 +1,7 @@
 import { AuthRateLimitedError } from '@api/modules/identity/account/errors/account.errors';
 import { SECOND_FACTOR_ANSWER } from '@api/modules/identity/account/models/totp.model';
 import { FakePasswordHasher } from '@api/modules/identity/account/testing/account-store.fake';
-import { ACCOUNT_STATUS, type Account } from '@api/modules/identity/account/models/account.model';
+import { ACCOUNT_STATUS, APPEARANCE, type Account } from '@api/modules/identity/account/models/account.model';
 import { FACTOR_CHALLENGE_TTL_MS } from '../domain/factor-challenge';
 import {
   SESSION_IDLE_TTL_MS,
@@ -53,6 +53,7 @@ describe('the second factor at sign-in (UC-194, UC-195)', () => {
       email: EMAIL,
       status: ACCOUNT_STATUS.ACTIVE,
       locale: 'ro',
+      appearance: APPEARANCE.AUTOMATIC,
       givenName: null,
       familyName: null,
       verifiedAt: now,

@@ -1,10 +1,7 @@
-/* S-15. Values from EasyESG Organization Admin.dc.html (OQ-10); the Record archetype's own
-   spacing is `RecordShell`'s and is not restated here. */
+/* S-15. The Record archetype's own spacing is `RecordCard`'s and is not restated here. */
 
 .screen {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-
-  margin-inline: auto;
 }

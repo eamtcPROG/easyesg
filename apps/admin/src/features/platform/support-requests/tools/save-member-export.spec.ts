@@ -16,6 +16,7 @@ const MADE: Pick<MemberExport, 'fileName' | 'file'> = {
       interfaceLanguage: 'ro',
       messageLanguage: 'ro',
       exportLanguage: 'ro',
+    appearance: 'Automat, ca dispozitivul',
       registeredAt: '2026-09-01T07:00:00.000Z',
       emailConfirmedAt: null,
     },

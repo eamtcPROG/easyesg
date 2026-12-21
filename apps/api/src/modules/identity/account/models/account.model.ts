@@ -36,6 +36,15 @@ export const ACCOUNT_STATUS = {
 
 export type AccountStatus = (typeof ACCOUNT_STATUS)[keyof typeof ACCOUNT_STATUS];
 
+/**
+ * How the signed-in screens are drawn (FR-9; task 288; `design_spec.md` §4.2, OQ-14) — `automatic` is the device's own
+ * scheme, and every account's answer until it chooses. The migration's `account_appearance_known` CHECK is the database's
+ * copy.
+ */
+export const APPEARANCE = { LIGHT: 'light', DARK: 'dark', AUTOMATIC: 'automatic' } as const;
+
+export type Appearance = (typeof APPEARANCE)[keyof typeof APPEARANCE];
+
 export interface Account {
   readonly id: string;
   /** As the user typed it. Uniqueness is over `lower(email)` — see `domain/email-address.ts`. */
@@ -47,6 +56,11 @@ export interface Account {
    * recipient from their own record, and the worker sending that email has no request to read.
    */
   readonly locale: Locale;
+  /**
+   * The person's choice of light, dark or the device's own. Here rather than on the profile for `locale`'s reason: the
+   * session carries it to the screens, which draw it before they read anything.
+   */
+  readonly appearance: Appearance;
   /**
    * FR-9's two name parts. **Nullable in the model because they are nullable in the schema** — the
    * rows that predate task 139 have none, and a provider sign-up seeds them from an assertion that

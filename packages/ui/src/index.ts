@@ -80,9 +80,17 @@ export {
 // 28 Sep 2026: the Record's card form — the S-13 record artboard's one surface, foot bar and side column.
 export {
   RecordCard,
-  type RecordCardBack,
   type RecordCardProps,
 } from './archetypes/record-card';
+// Task 288: the card form's side column, its two-to-a-row fields, and where its foot stands.
+export { RECORD_FOOT, type RecordFoot } from './archetypes/record-foot-vocabulary';
+export {
+  RecordAside,
+  RecordAsideSection,
+  type RecordAsideProps,
+  type RecordAsideSectionProps,
+} from './archetypes/record-aside';
+export { RecordFields, RecordFieldHelp } from './archetypes/record-fields';
 // 30 Sep 2026: the heading with its way back, out of `RecordCard` — S-14's Index and Record take S-13's conventions.
 export { PageHeading, type PageBack, type PageHeadingProps } from './archetypes/page-heading';
 export { WizardShell, type WizardShellProps } from './archetypes/wizard-shell';
@@ -143,10 +151,22 @@ export { DIALOG_SIZE, type DialogSize } from './feedback/dialog-vocabulary';
 // navigation
 export {
   AccountMenu,
-  type AccountMenuItem,
-  type AccountMenuLanguage,
   type AccountMenuProps,
+  type AccountMenuSection,
 } from './navigation/account-menu';
+export {
+  type AccountMenuChoice,
+  type AccountMenuItem,
+  type AccountMenuLinks,
+  type AccountMenuRowData,
+} from './navigation/account-menu-row';
+// Directly from the directive-free module, never through the component's (the vocabulary trap).
+export {
+  ACCOUNT_MENU_ICON,
+  ACCOUNT_MENU_ROW,
+  type AccountMenuIcon,
+  type AccountMenuRowKind,
+} from './navigation/account-menu-vocabulary';
 export { GlobalBar, type GlobalBarProps } from './navigation/global-bar';
 // Task 83.2: the band's organization region, made the control it was drawn as.
 export {
@@ -265,6 +285,7 @@ export {
   VersionPinIndicator,
   type VersionPinIndicatorProps,
 } from './domain/version-pin-indicator';
+export { VersionPins, type VersionPinsProps } from './domain/version-pins';
 export {
   SAVE_STATE,
   SaveStateIndicator,

@@ -41808,3 +41808,58 @@ sealed cookie, never from the mail.
 
 **Verified**, one suite at a time: `pnpm lint`; `pnpm typecheck`; `pnpm routes:check`; `pnpm docs:check`; the unit suites of `@easyesg/web` (2,937 tests) and
 `@easyesg/admin` (665); and `pnpm e2e:web` whole, 324 journeys two at a time and 181 alone. Skipped: the api's suites, nothing in it having changed.
+
+## Home, reports, entities and periods as the review drew them · 2026-12-21
+
+Task 288. The workspace a member returns to — S-05, S-06, S-39, S-13, S-14, S-15 and the account menu — is drawn as the design review drew it: a
+grey page, white cards, one solid button per screen. The parts that needed more than one screen are `packages/ui`'s and `design_spec.md` §11.5's.
+
+**Four questions went to the project owner first.** Each was a place where the review contradicted a rule the documents had already closed. A support
+request floats over the page, the one card that does (UX-86). The menu carries the appearance and the way to support, the appearance kept on the
+account (OQ-14). S-39 asks its three questions from the start. The entity's record keeps its foot in view.
+
+**The second answer widened the row.** *Kept on the account* is a column, a route, a contract and the member's data export, so a row whose scope said `web`
+carries a migration. §12.5.6's task-288 row (1) and (2) say why it has a route of its own and why it reaches the cascade as an element. **The privacy
+notice does not name the choice among what an account holds.** Its text is counsel's, so it was left and is recorded here.
+
+**Two of the new lists threw away their own markup.** S-06's and S-14's ranges were written with next-intl's `dateTimeRange`. Node's ICU sets a thin
+space either side of the dash, Chromium's an ordinary one, so the server's text and the browser's differed by two characters nobody can see and React
+discarded the page (error 418). The browser suite's own fixture, which since task 243 fails a journey whose page did not hydrate, said so as the lists were
+photographed. `lib/date-range.ts` writes every range now, and the search for the shape moved the four older callers: S-05's resume card, S-07's identity,
+S-09's lines and S-32's maintenance window.
+
+**A Russian date ended eight sentences twice.** *Г.* is part of a long Russian date, and a catalogue sentence closing on one put a second full stop
+after it. The eight on screens are corrected. **The same fault stands in `packages/i18n`'s Russian mails**, twenty-one places in the deadline, advisor and monitoring notices;
+it predates this task and no screen here sends them, so it is put to the owner rather than fixed in passing.
+
+**The support bar was wrong twice, and only pictures showed it.** Its control fell to a second line at 1440 px, and its ticket was set in the muted grey,
+which `tokens.css` says is under 4.5:1 on a tint. The bar is one line at 1440 px in all three languages now, measured, its Romanian and
+Russian sentences cut to fit and its ticket opening who asked and why; and four
+pairings are measured that were not: a link on either tint, and the two marks of the consequence dialogue.
+
+**What reaches further than the row.** The consequence dialogue's new form — the object in a box, then what stops, what stays and, where a caller says so, the
+way back — is drawn by every caller in both apps. The record card's foot, side column and fields are S-13's, S-14's and S-15's; S-27 and S-28 keep their
+column until their own redraw, task 289. The menu's rows are the console's too, which has no appearance to choose and follows its device.
+
+**Declined.** Disabling S-39's confirm until the three questions are answered: it says what is missing instead (UX-111). An attribute on `<html>`, which would have made the
+prerendered home dynamic. A *Who, and why* control beside the ticket, which did not fit the bar's line.
+
+**Unlike the boards on purpose.** Home's row control is a little wider than drawn, one width holding *Open* and *Start* in all three languages; and the list card
+keeps its caption row, which §11.5 requires.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold the redrawn parts; the specimen page does. And the new sentences were written in Romanian, then in
+English and Russian, by the implementer; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; `pnpm typecheck`; `pnpm boundaries`; `pnpm image:check`; `pnpm routes:check`;
+`pnpm events:check`; `pnpm openapi:check`; `pnpm docs:check`; `pnpm migrations:check`; the unit suites of `@easyesg/i18n` (192 tests), `@easyesg/ui` (624), `@easyesg/web` (2,971),
+`@easyesg/admin` (665) and `@easyesg/api` (3,880); `pnpm e2e`, 3,427 tests; `pnpm e2e:worker`, 40; and `pnpm e2e:web` whole, 325 journeys two at a time and 181 alone,
+with their axe scans. The screens were photographed at 1440 and 390 px, in the three languages and in dark, and read against their boards.
+
+**Four of those tests were red on the first run and green on a rerun of their files.** S-04's journey looked for the entity by the link its name
+was, where the row now ends in *Open*: missed when the locators moved, and corrected. The outbox prune's suite met four mails the photographing had left waiting
+in the test stack; they are gone from it. S-16's invitation spec asserts the dialogue's closing the moment after the press, and lost that race once on a loaded machine;
+alone it passed three times, and then with the whole suite.
+
+**A-07's journey could not be run twice in an hour once it had failed.** It read *the* countdown of a region that lists every request, so a grant left running
+by anything else — the photographs, then its own failed run — made it ambiguous until the hour was out. It reads its own request's row now, and passed with two other
+grants still running. After the last wording change to the bar, that journey, S-04's, S-05's, S-13's and the specimen page's ran again on the build that ships.

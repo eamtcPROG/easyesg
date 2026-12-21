@@ -52,16 +52,25 @@ const declarationsOf = (block: string): Map<string, string> => {
 
 const BARE = withoutComments(CSS);
 const rootBlock = /^:root\s*\{([\s\S]*?)\n\}/m.exec(BARE);
-const darkBlocks = [...BARE.matchAll(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([\s\S]*?)\n {2}\}/g)];
+// The dark scheme is written twice (task 288; OQ-14 as amended): for a device that prefers it, and for a person who chose
+// it. CSS cannot join the two conditions, so what is held here is that they are one palette, and one of each.
+const deviceDark = [
+  ...BARE.matchAll(
+    /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root:not\(:has\(\[data-appearance='light'\]\)\)\s*\{([\s\S]*?)\n {2}\}/g,
+  ),
+];
+const chosenDark = [...BARE.matchAll(/^:root:has\(\[data-appearance='dark'\]\)\s*\{([\s\S]*?)\n\}/gm)];
 if (!rootBlock) throw new Error('tokens.css: no top-level :root block');
-if (darkBlocks.length === 0) throw new Error('tokens.css: no prefers-color-scheme: dark block — UX-80 is unmet');
-// More than one and this file measures the first while the browser applies the last. Refuse rather
+if (deviceDark.length === 0 || chosenDark.length === 0) {
+  throw new Error('tokens.css: the dark scheme is missing for a device or for a choice — UX-80 is unmet');
+}
+// More than one of either and this file measures the first while the browser applies the last. Refuse rather
 // than measure the wrong one — proved 12 Sep 2026: a second block re-pointing `--text-muted` was
 // honoured by the browser and invisible here.
-if (darkBlocks.length > 1) {
-  throw new Error(`tokens.css: ${darkBlocks.length} dark blocks; this check measures one — merge them`);
+if (deviceDark.length > 1 || chosenDark.length > 1 || BARE.match(/prefers-color-scheme/g)?.length !== 1) {
+  throw new Error('tokens.css: more than one dark block for a device or for a choice; merge them');
 }
-const darkBlock = darkBlocks[0];
+const darkBlock = deviceDark[0];
 
 const LIGHT = declarationsOf(rootBlock[1]);
 const DARK = new Map([...LIGHT, ...declarationsOf(darkBlock[1])]);
@@ -152,6 +161,12 @@ const TEXT: Pairing[] = [
   { what: 'current wizard step line', fg: '--state-ok', bg: '--accent-tint', floor: 4.5 },
   // The rail's omitted row while it is the current step (task 179.1, measured at task 179's review).
   { what: 'current wizard step line, omitted', fg: '--module-state-reasoned', bg: '--accent-tint', floor: 4.5 },
+  // A link on the accent's tint, which is the ok state's too (task 288): the support bar's ticket.
+  { what: 'link on the accent’s tint', fg: '--accent', bg: '--accent-tint', floor: 4.5 },
+  { what: 'link on the ok tint', fg: '--accent', bg: '--state-ok-tint', floor: 4.5 },
+  // A record's own marks in the consequence dialogue (task 288), on the surface it is raised to.
+  { what: 'consequence dialogue’s warning mark', fg: '--state-error', bg: '--surface-raised', floor: 3 },
+  { what: 'consequence dialogue’s tick', fg: '--state-ok', bg: '--surface-raised', floor: 3 },
   // The Radio group's chosen card (task 179.2): its answer is the step name's pairing above, its second line this one.
   { what: 'chosen option card description', fg: '--text-body', bg: '--accent-tint', floor: 4.5 },
   // The Figure tile (task 286): a change a check fired on, drawn in rust on the tile's own ground.
@@ -280,6 +295,18 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** The compact density's block, parsed the same way the dark block is. */
 const compactBlocks = [...BARE.matchAll(/:root\[data-density='compact'\]\s*\{([\s\S]*?)\n\}/g)];
+
+describe('the two copies of the dark scheme', () => {
+  it('draw a person who chose dark in the palette a dark device gets, declaration for declaration', () => {
+    expect([...declarationsOf(chosenDark[0][1])]).toEqual([...declarationsOf(darkBlock[1])]);
+    expect(declarationsOf(darkBlock[1]).size).toBeGreaterThan(20);
+  });
+
+  it('tell the browser which scheme its own controls take, once for each choice', () => {
+    expect(chosenDark[0][1]).toMatch(/\bcolor-scheme: dark;/);
+    expect(BARE).toMatch(/:root:has\(\[data-appearance='light'\]\) \{\s*color-scheme: light;\s*\}/);
+  });
+});
 
 describe("tokens.css — §11.4's compact density (architecture.md OQ-44, task 67.2)", () => {
   it('declares the compact block once', () => {

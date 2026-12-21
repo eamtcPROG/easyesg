@@ -28,6 +28,12 @@
   gap: var(--space-6);
 }
 
+/* One page, so no numbers to stand opposite: the position and the size choice take the foot's two ends (task 288). */
+.summary:only-child {
+  flex: 1;
+  justify-content: space-between;
+}
+
 .size {
   color: var(--text-muted);
 }

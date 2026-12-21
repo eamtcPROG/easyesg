@@ -1,4 +1,5 @@
-import { getMessages } from 'next-intl/server';
+import { phoneCountries } from '@easyesg/ui';
+import { getLocale, getMessages } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { readOrganizationProfile } from '@/server/data/organization-profile';
 import { TENANT_READ } from '@/server/data/tenant-read';
@@ -19,7 +20,7 @@ import styles from '../styles/organization-profile.module.css';
  * `VocabularyOption`'s docblock for why a translator call cannot take these values.
  */
 export async function ProfileSection() {
-  const [read, messages] = await Promise.all([readOrganizationProfile(), getMessages()]);
+  const [read, messages, locale] = await Promise.all([readOrganizationProfile(), getMessages(), getLocale()]);
 
   let body: ReactNode;
   if (read.status === TENANT_READ.FORBIDDEN) {
@@ -34,16 +35,21 @@ export async function ProfileSection() {
       value: country.countryCode,
       label: countryLabels[country.countryCode] ?? country.countryCode,
     }));
-    // S-12's way in sits on the attribution line (task 84) — the Organization Administrator's, as this screen is.
+    // S-12's way in is in the side column (task 84) — the Organization Administrator's, as this screen is.
     body = (
       <HistoryScope>
-        <OrganizationProfileForm organization={read.organization} countries={countries} />
+        {/* The calling codes are named here, once: `phoneCountries` says why the browser must not name them again. */}
+        <OrganizationProfileForm
+          organization={read.organization}
+          countries={countries}
+          phoneCountries={phoneCountries(locale)}
+        />
       </HistoryScope>
     );
   }
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-sunken-ground>
       {read.status === TENANT_READ.READY ? null : <ProfileHeading />}
       {body}
     </div>

@@ -641,6 +641,56 @@
         ]
       }
     },
+    "/api/v1/account/appearance": {
+      "put": {
+        "description": "Light, dark, or automatic, which follows the device. Kept on the account, so it applies on every device: at once in the session that chose it, once that session is renewed, and in any other at its next renewal.",
+        "operationId": "AppearanceController_choose",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChooseAppearanceRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The appearance, as kept.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/AppearanceResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not one of the three (problem type validation-failed). Nothing was saved.",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Choose how the signed-in screens are drawn",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
     "/api/v1/account/legal-acceptance": {
       "get": {
         "description": "The terms of service and the privacy notice each appear when the person has not accepted the version in force — never, or an earlier one — with that version and the one last accepted. Empty once nothing is owed; until then every other signed-in request is refused.",
@@ -15157,6 +15207,40 @@
           "exportLocale"
         ]
       },
+      "AppearanceResponseDto": {
+        "type": "object",
+        "properties": {
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "automatic"
+            ],
+            "description": "How the signed-in screens are drawn: `light`, `dark`, or `automatic`, which follows the device’s own scheme."
+          }
+        },
+        "required": [
+          "appearance"
+        ]
+      },
+      "ChooseAppearanceRequestDto": {
+        "type": "object",
+        "properties": {
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "automatic"
+            ],
+            "description": "How the signed-in screens are drawn: `light`, `dark`, or `automatic`, which follows the device’s own scheme."
+          }
+        },
+        "required": [
+          "appearance"
+        ]
+      },
       "OwedLegalDocumentDto": {
         "type": "object",
         "properties": {
@@ -15236,6 +15320,15 @@
             ],
             "description": "The interface language persisted on the account (FR-10)."
           },
+          "appearance": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark",
+              "automatic"
+            ],
+            "description": "How the person chose to have the signed-in screens drawn; `automatic` follows the device (FR-9)."
+          },
           "displayName": {
             "type": "string",
             "example": "Ana Popescu"
@@ -15258,6 +15351,7 @@
           "id",
           "email",
           "locale",
+          "appearance",
           "displayName",
           "monogram",
           "status"
@@ -26075,6 +26169,10 @@
               "ru"
             ]
           },
+          "appearance": {
+            "type": "string",
+            "description": "Light, dark or as the device, as the person chose, worded in the file’s language."
+          },
           "registeredAt": {
             "type": "string",
             "format": "date-time",
@@ -26096,6 +26194,7 @@
           "interfaceLanguage",
           "messageLanguage",
           "exportLanguage",
+          "appearance",
           "registeredAt",
           "emailConfirmedAt"
         ]

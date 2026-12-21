@@ -1,38 +1,34 @@
 'use client';
 
 import type { ReportingEntity } from '@easyesg/contracts';
-import {
-  COLUMN_ALIGN,
-  COLUMN_SIZE,
-  toPageSize,
-  StatusChip,
-  TextLink,
-  VersionPinIndicator,
-} from '@easyesg/ui';
+import { COLUMN_SIZE, toPageSize, VersionPinIndicator } from '@easyesg/ui';
 import type { DataTableColumn } from '@easyesg/ui';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useTransition } from 'react';
+import { useRouter } from '@/i18n/navigation';
+import { dateRange } from '@/lib/date-range';
+import { calendarDayOf } from '@/lib/legal-date';
+import { entityPeriodsRoute, withQuery } from '@/lib/routes';
 import { IndexView } from '@/shared/index-view';
-import { Link, useRouter } from '@/i18n/navigation';
-import { entityPeriodsRoute, periodRoute, withQuery } from '@/lib/routes';
 import {
   PERIOD_FILTER_ANY,
   PERIOD_SORT,
-  PERIOD_STANDING_MEANING,
   periodViewQuery,
   type PeriodPage,
   type PeriodRow,
   type PeriodSort,
   type PeriodView,
 } from '../../tools/periods';
+import { PeriodStandingChip } from '../shared/period-standing-chip';
 import { PERIODS_MESSAGES } from '../shared/periods-messages';
+import styles from '../shared/periods.module.css';
 import { PeriodsFirstUse } from '../states/periods-first-use';
 import { PeriodsNoMatch } from '../states/periods-no-match';
-import { PeriodRowMenu } from './period-row-menu';
+import { PeriodRowActions } from './period-row-actions';
 import { PeriodsToolbar } from './periods-toolbar';
 
 /**
- * S-14's list, as an instance of the Index archetype (§4.6).
+ * S-14's list, as an instance of the Index archetype (§4.6), drawn as the design review's list card since task 288.
  *
  * `EntitiesList`'s shape — everything that is not about *this* screen is `IndexShell` and the app's
  * `IndexView` binding, and a row navigates rather than acts, so the only state is the view and the
@@ -58,6 +54,7 @@ export interface PeriodsListProps {
 export function PeriodsList({ entity, page, view }: PeriodsListProps) {
   const entityId = entity.id;
   const t = useTranslations(PERIODS_MESSAGES);
+  const format = useFormatter();
   const router = useRouter();
   const [, startNavigation] = useTransition();
 
@@ -80,91 +77,82 @@ export function PeriodsList({ entity, page, view }: PeriodsListProps) {
         key: PERIOD_SORT.YEAR,
         header: t('columns.year'),
         sortable: true,
-        cell: (row) => (
-          <TextLink asChild>
-            <Link href={periodRoute({ entityId, periodId: row.id, from: view.from })}>{row.fiscalYear}</Link>
-          </TextLink>
-        ),
+        size: COLUMN_SIZE.FILL,
+        cell: (row) => <span className={styles.year}>{row.fiscalYear}</span>,
       },
       {
         key: PERIOD_COLUMN.DATES,
         header: t('columns.dates'),
-        // Rendered as the ISO days they are, not reformatted: NFR-26 wants a locale-derived format
-        // and §11.5 has no date-display component yet, so inventing a format here would be the
-        // one-off UX-89 forbids. The boundary is exact and unambiguous meanwhile, which is the
-        // property that matters most on this screen.
+        size: COLUMN_SIZE.FILL,
+        // The days themselves, not instants (NFR-34): `calendarDayOf` holds each at UTC midnight and the format reads it
+        // there, so no reader's zone moves a period's boundary.
         cell: (row) => (
-          <span className="t-numeric">{t('columns.datesValue', { start: row.start, end: row.end })}</span>
+          <span className={styles.unbroken}>
+            {dateRange({ format, from: calendarDayOf(row.start), to: calendarDayOf(row.end), as: 'calendarShort' })}
+          </span>
         ),
       },
       {
         key: PERIOD_SORT.DUE,
         header: t('columns.due'),
         sortable: true,
+        size: COLUMN_SIZE.FILL,
         cell: (row) =>
           row.due === null ? (
-            <span className="t-caption">{t('columns.dueNone')}</span>
+            <span className={styles.quiet}>{t('columns.dueNone')}</span>
           ) : (
-            <span className="t-numeric">{row.due}</span>
+            <span className={styles.unbroken}>{format.dateTime(calendarDayOf(row.due), 'calendarShort')}</span>
           ),
       },
       {
         key: PERIOD_COLUMN.PIN,
         header: t('columns.pin'),
+        size: COLUMN_SIZE.FILL,
         // DR-4 made visible. The indicator carries no standing here because nothing yet tells a
         // screen a version has been superseded — task 33.3 registers the second version that makes
         // the question answerable, and until then claiming *in force* is the only honest answer.
-        cell: (row) => (
-          <VersionPinIndicator label={t('columns.taxonomy')} version={row.taxonomyVersion} />
-        ),
+        cell: (row) => <VersionPinIndicator label={t('columns.taxonomy')} version={row.taxonomyVersion} />,
       },
       {
         key: PERIOD_SORT.STANDING,
         header: t('columns.standing'),
         sortable: true,
-        cell: (row) => (
-          <StatusChip meaning={PERIOD_STANDING_MEANING[row.standing]}>{t(`standing.${row.standing}`)}</StatusChip>
-        ),
+        size: COLUMN_SIZE.FIT,
+        cell: (row) => <PeriodStandingChip standing={row.standing} />,
       },
       {
-        // 30 Sep 2026, project owner: each row ends in its action — *edit* for an open period and *view* for a locked one,
-        // whose record is read-only (FR-22) — and since 19 Oct 2026 in one ⋯, as S-13's rows do (`PeriodRowMenu`).
         key: PERIOD_COLUMN.ACTIONS,
         header: t('columns.actions'),
-        align: COLUMN_ALIGN.END,
         size: COLUMN_SIZE.FIT,
-        cell: (row) => <PeriodRowMenu entityId={entityId} row={row} from={view.from} />,
+        cell: (row) => <PeriodRowActions entityId={entityId} row={row} from={view.from} />,
       },
     ],
-    [entityId, t, view.from],
+    [entityId, format, t, view.from],
   );
 
   return (
-    <>
-      <PeriodsToolbar
-        entity={entity}
-        from={view.from}
-        standing={view.standing}
-        onStandingChangeAction={(standing) => setView({ standing })}
-      />
-
-      <IndexView<PeriodRow, PeriodColumnKey>
-        page={page}
-        caption={t('caption')}
-        columns={columns}
-        rowKey={(row) => row.id}
-        sort={{ column: view.sort, direction: view.direction }}
-        onSortChange={(sort) =>
-          setView({ sort: sort.column as PeriodSort, direction: sort.direction })
-        }
-        onPageChange={(next) => setView({ page: next })}
-        // UX-141's size, which resets the page as every other change of view does (task 203.1).
-        onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
-        empty={{
-          firstUse: <PeriodsFirstUse entity={entity} from={view.from} />,
-          filtered: <PeriodsNoMatch onClearAction={() => setView({ standing: PERIOD_FILTER_ANY })} />,
-        }}
-      />
-    </>
+    <IndexView<PeriodRow, PeriodColumnKey>
+      page={page}
+      caption={t('caption')}
+      columns={columns}
+      rowKey={(row) => row.id}
+      toolbar={
+        <PeriodsToolbar
+          entity={entity}
+          from={view.from}
+          standing={view.standing}
+          onStandingChangeAction={(standing) => setView({ standing })}
+        />
+      }
+      sort={{ column: view.sort, direction: view.direction }}
+      onSortChange={(sort) => setView({ sort: sort.column as PeriodSort, direction: sort.direction })}
+      onPageChange={(next) => setView({ page: next })}
+      // UX-141's size, which resets the page as every other change of view does (task 203.1).
+      onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
+      empty={{
+        firstUse: <PeriodsFirstUse entity={entity} from={view.from} />,
+        filtered: <PeriodsNoMatch onClearAction={() => setView({ standing: PERIOD_FILTER_ANY })} />,
+      }}
+    />
   );
 }

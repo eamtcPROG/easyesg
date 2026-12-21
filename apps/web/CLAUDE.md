@@ -13,7 +13,7 @@ every screen. Cite them; do not re-derive them.
 Identity, organization, periods, reports, entities, the wizard with its validation, the calculator, the notification centre and
 the profile are live, and preview and export since tasks 43 and 47, and S-12's change history since task 84, and S-29 the marketing home since task 74, and the help centre since task 77; checkout and billing are the
 nine addresses `AddressNotice` answers for — every one of them signed in, so the state's signed-out way back is drawn for no address today. What exists: 57 page routes across nine route groups,
-10 layouts, a not-found boundary, 10 route handlers, the next-intl wiring, 20 feature folders (17 built),
+10 layouts, a not-found boundary, 10 route handlers, the next-intl wiring, 21 feature folders (18 built),
 5 boundary rules with fixtures, `features/identity/` on `@easyesg/ui`'s FocusShell with self-hosted
 fonts in `globals.css`, and `e2e/web/` at the repo root driving every journey in a real
 browser (`pnpm e2e:web`).
@@ -56,7 +56,9 @@ client island **beside the page, never around it**, so the home stays prerendere
 untouched (`features/public/cookie-choice/`); §4.2's global tier with, since task
 83.2, the organization switcher, and the workspace tier with its drawer, and since task 67.9 UX-124's support-access
 banner across every signed-in screen, and since task 50.2.1 the band's notification bell with the unread count, polled
-every minute, and its row in the compact drawer, the bell opening the panel of the latest notices since 50.2.2. **Not live:** those nine addresses alone.
+every minute, and its row in the compact drawer, the bell opening the panel of the latest notices since 50.2.2. **Drawn as the design review
+drew them since task 288** (`design_spec.md` §4.6, §4.2): S-05, S-06, S-39, S-13, S-14, S-15, UX-124's card and bar, and the account menu, with its
+*Appearance* kept on the account. **Not live:** those nine addresses alone.
 
 `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must. What follows is what a reader needs in hand for each live slice, grouped by
 the seam it sits on rather than by the task that built it.
@@ -351,9 +353,21 @@ region needs `min-block-size: 0`, or it grows to its content and the region neve
 scroll region is `position: relative`** (task 287): a visually hidden label or a picker's native `<select>` is
 absolutely positioned, so an unpositioned scroller lets it through to the document, which then scrolls into blank space.
 
-**UX-124's support-access banner** (task 67.9) sits beside the global tier in the `(app)` layout, behind a
+**A form's card, its way back and its side column are composed from three parts in `shared/`** (task 288): `page-back-bar.tsx` binds the
+Back bar to this app's words and router, `record-card-controls.tsx` draws *unsaved changes*, *Discard* and *Save* in a record card's
+foot, and `onward-link.tsx` is the link with a chevron a side column and a table's cell lead on by. `RecordCard`, `RecordAside` and
+`RecordFields` are `packages/ui`'s.
+
+**The signed-in frame draws the account's appearance** (task 288; `architecture.md` §12.5.6's task-288 row (1), (2)).
+`features/appearance/`'s provider renders a hidden element carrying `data-appearance`, which the token cascade reads; the choice shows at
+once and the session's own value stands once the api has kept it. **Never put it on `<html>`**: the root layout reads no session, and the
+prerendered home shares it.
+
+**UX-124's support access** (tasks 67.9, 288) sits beside the global tier in the `(app)` layout, behind a
 `<Suspense>` with **no fallback** — its ordinary state is absent, so a skeleton would reserve and then collapse a band
-on nearly every render. `features/support-access/` holds it: `server/data/support-access.ts` reads
+on nearly every render. Access that is running is a bar under the band; a request that waits is a card fixed at the window's end,
+folded where the window has no room for it (`awaiting/card/use-room-to-float.ts`) and standing above the cookie banner by the height
+that banner reserves (`client/reserved-block/`). `features/support-access/` holds it: `server/data/support-access.ts` reads
 `GET /support-access`, whose API decides what each member is shown (pending requests to an Organization Administrator
 only, running access to everyone), and three Server Actions answer or end, each revalidating the `(app)` layout. A
 failed read draws nothing, and `mayAdminister`, beside `mayWrite`, decides only whether *End access* is offered.
@@ -495,12 +509,12 @@ src/
 ├─ proxy.ts        Next 16's middleware. Locale AND session — see below
 ├─ i18n/           next-intl: routing · navigation · request · formats · page (the per-page ritual)
 ├─ app/            routes only, thin. No logic, no data access
-├─ features/       20 domains, mirroring apps/api/src/modules names where one exists (`credentials` and `profile` are S-28's and S-27's)
+├─ features/       21 domains, mirroring apps/api/src/modules names where one exists (`credentials` and `profile` are S-28's and S-27's)
 │                 └─ a domain serving SEVERAL screens splits per screen — see below
 ├─ shared/         chrome owned by no single feature (GlobalTier, AccountCorner, SiteFooter), S-37's gate
 ├─ server/         server-only: session/ · api/ · sealed/ · data/ · messages/
 ├─ client/         browser-only: account (task 276.4 — one of something kept for the account on this tab: the Query client, the push connection), on-demand (task 276.1 — a part of a screen fetched when it is opened, and where it stands meanwhile), history (task 84 — S-12's read through the pass-through and its paged query), applicability (task 95 — which of S-07's applicability notes a reader dismissed, in the tab's `sessionStorage` since Stage 2's close), autosave (live since task 35.2 — hook, IndexedDB queue, the PUT), spreadsheet (task 204.2 — an `.xlsx` or `.csv` read into rows of text, its two readers loaded when the import opens), unsent-work, polling, session (task 92 — the probe and the re-authentication posts), notifications (task 50.2 — the count's poll, the panel's read, the opening mark), push (task 149 — AD-15's socket, its backoff, when it is wanted and `useFrame`), query (the one Query client), support-draft (task 236 — S-34's question kept in `localStorage` until it is sent), support-request (task 237 — S-34's request sent as multipart through the pass-through, its files beside it), selection (task 244 — a store read through per-reader selection), client-board (task 118.4 — S-42's workbook fetched through the pass-through and saved), workbook-download (task 250.3 — any workbook the api writes on request, fetched through the pass-through and saved, its refusal read rather than saved)
-└─ lib/            env, pagination, session-cookie, routes, route-access, notice, api-outcome, legal-date, locale-path, revalidate-paths, requested-path, unit-words (moved from the wizard in task 250, S-48 its second reader), membership (what a membership lets the app draw, moved from `server/data/memberships.ts` in task 269 so a Client Component handed the membership asks it too)
+└─ lib/            env, pagination, session-cookie, routes, route-access, notice, api-outcome, legal-date, date-range (task 288 — **every range of dates is written by `dateRange`, never by `format.dateTimeRange`**: Node and Chromium put different spaces round the dash, and React discards a page whose two renders differ), locale-path, revalidate-paths, requested-path, unit-words (moved from the wizard in task 250, S-48 its second reader), membership (what a membership lets the app draw, moved from `server/data/memberships.ts` in task 269 so a Client Component handed the membership asks it too)
 ```
 
 Route groups carry no URL segment, which is the whole reason there are nine. **The table is the
@@ -1044,7 +1058,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **371 files here are Client Components**, so the three
+  **393 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and
@@ -1060,7 +1074,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
 
   Such a flake can pass every local run and even one of the two CI jobs that run the unit suites (hermetic as `pnpm test:coverage`, and `BILLING_ENABLED=false`) while failing the other, so treat a red job whose diff cannot explain it as a timing assertion before hunting a regression.
 
-- **Children handed to a Client Component that slots them cross the RSC boundary as a Flight reference and 500 the route** — the root `CLAUDE.md`'s "A component that slots may not be a client boundary" is the rule and its gate. The half that is yours, and no gate sees: never let a Server Component write the nodes a client component slots — `AccountMenu`'s `items[].node` is the live case, which is why `shared/account-corner.tsx` being a Client Component is load-bearing.
+- **Children handed to a Client Component that slots them cross the RSC boundary as a Flight reference and 500 the route** — the root `CLAUDE.md`'s "A component that slots may not be a client boundary" is the rule and its gate. The half that is yours, and no gate sees: never let a Server Component write the nodes a client component slots — `AccountMenu`'s row `render` is the live case, which is why `shared/account-corner.tsx` being a Client Component is load-bearing.
 
 - **An async Server Component's element goes in one slot; drawn twice, it is two elements** (8 Oct 2026, task 42.2).
   React's Flight encoder writes an object once and refers to it by path from anywhere else it appears, and an async

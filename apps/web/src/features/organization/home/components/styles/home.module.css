@@ -474,12 +474,12 @@
   list-style: none;
 }
 
-/* Name · year · state · last activity · the row's one action. The artboard's four columns, and the fifth for the
-   action every row has needed since FR-23 (start, open, or why neither). */
+/* Name · year · state · last activity · the row's one control. The last is one width on every row, wide enough for the
+   longest of the three languages' words, so the controls share both their edges (task 288). */
 .tableHead,
 .tableRow {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) 8.5rem minmax(0, 1.5fr) 7.5rem 9rem;
+  grid-template-columns: minmax(0, 1.1fr) 10.5rem minmax(0, 1.6fr) 7.5rem 7.5rem;
   align-items: center;
   gap: var(--space-3) var(--space-5);
   padding: var(--space-4) var(--space-6);
@@ -510,21 +510,17 @@
   gap: var(--space-1);
 }
 
-.cellState {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .cellActivity {
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
+/* A grid of one, so whatever the cell holds fills the column. A row's control is a row's height, not a form's. */
 .cellAction {
-  justify-self: end;
-  text-align: end;
+  display: grid;
+  text-align: center;
+
+  --button-block-size: var(--list-row-control-size);
 }
 
 .visuallyHidden {
@@ -540,7 +536,7 @@
 @media (max-width: 79.99rem) {
   .tableHead,
   .tableRow {
-    grid-template-columns: minmax(0, 1.3fr) 8.5rem minmax(0, 1.5fr) 9rem;
+    grid-template-columns: minmax(0, 1.1fr) 10.5rem minmax(0, 1.6fr) 7.5rem;
   }
 
   .cellActivity,
@@ -556,7 +552,7 @@
   }
 
   .tableRow {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 7.5rem;
     grid-template-areas:
       'name action'
       'period period'

@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useMatchRoute, useNavigate, useRouterState } from '@tanstack/react-router';
 import type { AdminAccount } from '@easyesg/contracts';
-import { AccountMenu, GLOBAL_BAR_TONE } from '@easyesg/ui';
+import { ACCOUNT_MENU_ICON, ACCOUNT_MENU_ROW, AccountMenu, GLOBAL_BAR_TONE } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import { ADMIN_SESSION_QUERY_KEY, signOut } from '../../queries/session';
 
@@ -12,7 +12,8 @@ import { ADMIN_SESSION_QUERY_KEY, signOut } from '../../queries/session';
  * **The address is the name, and there is no monogram.** An administrator account holds an address
  * and a role and nothing else, so UX-137's fallback applies: the address stands in for a display name
  * and the avatar shows its glyph rather than an initial cut from an email. **There is no language
- * row**: the console is Romanian-only (architecture.md OQ-42), so the menu is handed `null`.
+ * row**: the console is Romanian-only (architecture.md OQ-42) — and no appearance, which is a tenant account's
+ * (`design_spec.md` OQ-14).
  *
  * **A-19, the operator's own credentials, is the first item** (task 151), for both privilege levels —
  * here rather than in the console navigation, which is drawn per realm, so a personal screen filed
@@ -53,27 +54,38 @@ export function ConsoleAccount({ account }: { readonly account: AdminAccount }) 
       email={account.email}
       displayName={account.email}
       monogram={null}
-      language={null}
-      items={[
+      sections={[
         {
-          key: 'credentials',
-          node: (
-            <Link to="/credentials" search={from === undefined ? {} : { from }}>
-              {t('credentials')}
-            </Link>
-          ),
+          key: 'account',
+          rows: [
+            {
+              kind: ACCOUNT_MENU_ROW.ITEM,
+              key: 'credentials',
+              icon: ACCOUNT_MENU_ICON.CREDENTIALS,
+              label: t('credentials'),
+              render: (content) => (
+                <Link to="/credentials" search={from === undefined ? {} : { from }}>
+                  {content}
+                </Link>
+              ),
+            },
+          ],
         },
         {
-          key: 'sign-out',
-          node: (
-            <button
-              type="button"
-              disabled={signOutMutation.isPending}
-              onClick={() => signOutMutation.mutate()}
-            >
-              {t('signOut')}
-            </button>
-          ),
+          key: 'leave',
+          rows: [
+            {
+              kind: ACCOUNT_MENU_ROW.ITEM,
+              key: 'sign-out',
+              icon: ACCOUNT_MENU_ICON.SIGN_OUT,
+              label: t('signOut'),
+              render: (content) => (
+                <button type="button" disabled={signOutMutation.isPending} onClick={() => signOutMutation.mutate()}>
+                  {content}
+                </button>
+              ),
+            },
+          ],
         },
       ]}
     />

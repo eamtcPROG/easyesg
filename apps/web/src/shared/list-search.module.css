@@ -1,5 +1,5 @@
-/* A list's search row (task 203.2): the field takes the room, the buttons keep theirs and meet its edges, and below
-   `wide` the three wrap rather than squeeze. Token values only (UX-127). */
+/* A list's search row (task 203.2): the field takes the room, *clear* keeps its own and meets the field's edges, and
+   where the two do not fit it wraps rather than squeezes. Token values only (UX-127). */
 .search {
   display: flex;
   flex-wrap: wrap;
@@ -8,7 +8,7 @@
 }
 
 .field {
-  flex: 1 1 18rem;
+  flex: 1 1 14rem;
   min-inline-size: 0;
 }
 

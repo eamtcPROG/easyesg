@@ -1,6 +1,6 @@
 import { ACCOUNT_SETUP_PROOF_WINDOW_MS } from '@api/modules/identity/account/domain/account-setup';
 import { PasswordPolicyViolationError } from '@api/modules/identity/account/errors/account.errors';
-import { ACCOUNT_STATUS, type Account } from '@api/modules/identity/account/models/account.model';
+import { ACCOUNT_STATUS, APPEARANCE, type Account } from '@api/modules/identity/account/models/account.model';
 import { FakePasswordHasher } from '@api/modules/identity/account/testing/account-store.fake';
 import {
   AccountSetupNotPendingError,
@@ -24,6 +24,7 @@ describe('SetFirstPassword (task 155; FR-2, S-36)', () => {
       email: 'ana.popescu@example.md',
       status: ACCOUNT_STATUS.AWAITING_SETUP,
       locale: 'ro',
+      appearance: APPEARANCE.AUTOMATIC,
       // What a provider seeds: its single display name, in the given-name column alone.
       givenName: 'Ana Popescu',
       familyName: null,

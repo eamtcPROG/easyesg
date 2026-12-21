@@ -3,6 +3,18 @@
     "brandHome": "easyesg — home",
     "helpCentre": "Help centre",
     "language": "Interface language",
+    "appearance": {
+      "label": "Appearance",
+      "options": {
+        "light": "Light",
+        "dark": "Dark",
+        "automatic": "Automatic"
+      },
+      "unreachable": {
+        "title": "The appearance was not kept",
+        "body": "We could not reach the server, so the interface stays as it was. Check your connection and choose again."
+      }
+    },
     "locales": {
       "ro": "Română",
       "en": "English",
@@ -55,7 +67,8 @@
       "label": "Your account",
       "credentials": "Credentials",
       "signOut": "Sign out",
-      "profile": "Profile"
+      "profile": "Profile",
+      "support": "Write to support"
     },
     "workspaceNav": {
       "label": "Organisation sections",
@@ -72,7 +85,8 @@
       "lockedNote": "(organisation administrators only)"
     },
     "breadcrumb": {
-      "label": "Breadcrumb"
+      "label": "Breadcrumb",
+      "back": "Back"
     },
     "index": {
       "sort": {
@@ -849,7 +863,11 @@
             "state": "State",
             "activity": "Last activity"
           },
-          "noActivity": "No activity yet"
+          "noActivity": "No activity yet",
+          "open": "Open",
+          "start": "Start",
+          "openNamed": "Open the report {entity} · {year}",
+          "startNamed": "Start the report {entity} · {year}"
         },
         "standing": {
           "not_started": "Not started",
@@ -916,7 +934,7 @@
     },
     "profile": {
       "title": "Organisation profile",
-      "lede": "Your organisation’s account on easyESG: its name and how we reach you. What a report prints belongs to each company, under Entities.",
+      "lede": "Your organisation’s account on easyESG: its name and how we reach you.",
       "saved": {
         "title": "Profile saved",
         "body": "Your organisation’s details are updated."
@@ -924,15 +942,16 @@
       "problemTitle": "The change could not be saved",
       "problemBody": "The profile is unchanged because the request could not be processed.",
       "attribution": {
-        "by": "Last changed by {email} · {at}",
+        "by": "Last changed by {email} on {at}.",
         "anonymous": "Last changed {at}. The account that made the change no longer exists.",
-        "unknown": "No change recorded yet."
+        "unknown": "No change recorded yet.",
+        "title": "Change history"
       },
       "identity": {
         "heading": "Organisation",
         "lede": "The name your team sees in easyESG, and the country whose legal forms and activity codes we offer.",
         "name": "Organisation name",
-        "nameHelp": "Shown in easyESG and in the messages we send you. It is not printed on reports — each company’s own name is, under Entities.",
+        "nameHelp": "Shown in easyESG and in the messages we send you.",
         "nameRequired": "Enter the organisation’s name, or the change cannot be saved.",
         "nameTooLong": "The name is longer than 200 characters and cannot be saved. Shorten it.",
         "country": "Country",
@@ -947,7 +966,8 @@
         "platformEmailHelp": "Where we write to you about your organisation.",
         "platformPhone": "Phone",
         "emailInvalid": "That is not the shape of an email address, so we could not write to it. Check the spelling — for example contact@company.md.",
-        "phoneTooLong": "The number is longer than 40 characters and cannot be saved. Leave only the phone number."
+        "phoneTooLong": "The number is longer than 40 characters and cannot be saved. Leave only the phone number.",
+        "platformPhoneCountry": "Country code"
       },
       "error": {
         "permission": {
@@ -961,7 +981,11 @@
           "action": "Reload the page in a few moments."
         }
       },
-      "loading": "Loading the organisation profile…"
+      "loading": "Loading the organisation profile…",
+      "prints": {
+        "title": "What prints on a report",
+        "body": "Each company’s own name, address and contact print on its report. You set them under Entities."
+      }
     },
     "entities": {
       "title": "Reporting entities",
@@ -977,13 +1001,14 @@
         "periods": "Periods",
         "standing": "Status",
         "actions": "Actions",
-        "unclassified": "No activity recorded"
+        "unclassified": "No activity recorded",
+        "activityMore": "and {count} more"
       },
       "rowActions": {
-        "edit": "Edit",
-        "view": "View",
         "periods": "Periods",
-        "menu": "More actions for {name}"
+        "menu": "More actions for {name}",
+        "open": "Open",
+        "openNamed": "Open the entity {name}"
       },
       "periods": {
         "entry": "{year} {standing}",
@@ -1032,15 +1057,11 @@
         }
       },
       "record": {
-        "title": "Entity",
         "lede": "The entity’s master data. Reports already filed keep the values in force when they were prepared.",
         "createTitle": "Add an entity",
         "createLede": "An entity is the company a report is prepared for. You can fill it in gradually.",
         "back": "Back to reporting entities",
-        "save": "Save changes",
         "create": "Add the entity",
-        "discard": "Discard",
-        "unsaved": "Unsaved changes",
         "saved": {
           "title": "Entity saved",
           "body": "The new values apply to reports prepared from now on. Reports already filed keep the values in force when they were prepared."
@@ -1107,7 +1128,7 @@
           "memberRemoved": "“{member}” will leave the boundary when you save your changes."
         },
         "sites": {
-          "heading": "Sites · {count}",
+          "heading": "Sites",
           "lede": "The places the entity operates from. They decide the biodiversity questions.",
           "site": "Site {position}",
           "name": "Site name",
@@ -1151,7 +1172,13 @@
           "emailHelp": "Everyone who receives the report will see it.",
           "nameTooLong": "The name is longer than 200 characters and cannot be saved. Shorten it.",
           "emailInvalid": "That is not the shape of an email address, so nobody could write to it. Check the spelling — for example contact@company.md."
-        }
+        },
+        "newAside": {
+          "neededTitle": "What you need now",
+          "needed": "Only the entity’s name. You can add the rest later.",
+          "partsTitle": "On this page"
+        },
+        "title": "Entity"
       },
       "loading": "Loading the reporting entities…",
       "searchLabel": "Search by name or IDNO",
@@ -1177,7 +1204,6 @@
       "columns": {
         "year": "Fiscal year",
         "dates": "Range",
-        "datesValue": "{start} – {end}",
         "due": "Due",
         "dueNone": "No due date",
         "pin": "Standard version",
@@ -1186,9 +1212,8 @@
         "actions": "Actions"
       },
       "rowActions": {
-        "edit": "Edit",
         "view": "View",
-        "menu": "More actions for the {year} period"
+        "viewNamed": "View the {year} period"
       },
       "standing": {
         "open": "Open",
@@ -1217,12 +1242,10 @@
       "record": {
         "createTitle": "New period",
         "titleYear": "{year} period",
-        "createLede": "The version of the standard and the link to last year are set automatically when the period opens. The dates are yours to set.",
         "back": "Back to reporting periods",
         "lede": "The period’s dates, and the date by which the report must be complete.",
         "create": "Open the period",
         "save": "Save",
-        "discard": "Discard changes",
         "fiscalYear": "Fiscal year",
         "fiscalYearHelp": "The year the company labels its financial year with. When the dates are empty, choosing it fills them with 1 January – 31 December; change them if the financial year is not the calendar year.",
         "fiscalYearPlaceholder": "Choose the year",
@@ -1240,15 +1263,21 @@
         "rangeInvalid": "The period ends before it starts, so it was not saved. Choose an end day that falls after the start day.",
         "prior": {
           "linked": "Last year is linked, so comparatives resolve automatically.",
-          "none": "This is the entity’s first period, so there is no earlier year to draw comparatives from."
+          "none": "This is the entity’s first period, so there is no earlier year to draw comparatives from.",
+          "title": "Last year"
         },
         "loading": "Loading the reporting period…",
-        "createLoading": "Preparing the new period…"
+        "createLoading": "Preparing the new period…",
+        "automatic": {
+          "title": "Set automatically",
+          "body": "The version of the standard and the link to last year are set automatically when the period opens."
+        }
       },
       "pins": {
         "taxonomy": "VSME taxonomy",
         "template": "EFRAG template",
-        "help": "The versions are fixed when the period opens and do not move on their own. The report stays tied to them even after a newer version is published."
+        "help": "The versions are fixed when the period opens and do not move on their own. The report stays tied to them even after a newer version is published.",
+        "title": "Standard version"
       },
       "lock": {
         "action": "Lock the period",
@@ -1257,7 +1286,10 @@
         "retained": "Nothing is lost: the report, its data and its exports all stay readable.",
         "compensating": "The only way back is reopening, which requires a written reason and stays visible as an amendment for good.",
         "confirm": "Lock the period",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "panelTitle": "Locking",
+        "panelBody": "Once locked, the period can no longer be changed by anyone, including an administrator.",
+        "detail": "{year} period · {dates}"
       },
       "locked": {
         "title": "Period locked",
@@ -1303,15 +1335,12 @@
       "caption": "The reports you can open",
       "columns": {
         "entity": "Entity",
-        "year": "Year",
         "period": "Period",
-        "periodValue": "{start} – {end}",
         "status": "State",
         "activity": "Last activity",
         "pin": "Version",
         "template": "Template",
         "taxonomy": "Taxonomy",
-        "completion": "Completion",
         "actions": "Actions"
       },
       "scope": {
@@ -1389,7 +1418,8 @@
           "hint": "Choose the entity the report is for. The periods on offer follow from it.",
           "noneTitle": "No reporting entity",
           "noneBody": "A report is made for an entity, and your organisation has none yet — so there is nothing to create one for.",
-          "noneAction": "Add an entity"
+          "noneAction": "Add an entity",
+          "missing": "First choose the entity the report is for."
         },
         "period": {
           "title": "Reporting period",
@@ -1397,13 +1427,16 @@
           "noneTitle": "No free period",
           "noneBody": "Every period of this entity already has a report, and a period can hold only one. Open a new period, or choose another entity.",
           "noneAction": "See the entity's periods",
-          "value": "{start} – {end}"
+          "waits": "Choose the entity first. Its periods appear here.",
+          "missing": "Choose the period the report covers.",
+          "loading": "Loading the entity’s periods…"
         },
         "pins": {
           "title": "The versions this report is pinned to",
           "template": "Template",
           "taxonomy": "Taxonomy",
-          "hint": "They are taken from the period you choose and stay fixed for the life of the report, so a figure always means the same thing."
+          "hint": "They are taken from the period you choose and stay fixed for the life of the report, so a figure always means the same thing.",
+          "waits": "The versions appear here once you choose the period."
         },
         "submit": "Create the report",
         "cancel": "Cancel",
@@ -1424,7 +1457,6 @@
       "loading": "Loading the reports…",
       "searchLabel": "Search by entity or fiscal year",
       "menu": "More actions for the {entity} report for {year}",
-      "open": "Open the report",
       "deletion": {
         "item": "Delete this report…",
         "unavailable": {
@@ -1512,7 +1544,9 @@
           "body": "The service did not answer, so we do not know what awaits your decision. Reload the page in a few moments."
         },
         "awaiting": "Awaits your decision"
-      }
+      },
+      "rowOpen": "Open",
+      "rowOpenNamed": "Open the {entity} report for {year}"
     },
     "access": {
       "title": "Users & access",
@@ -3105,6 +3139,7 @@
   },
   "supportAccess": {
     "unknownOperator": "An EasyESG administrator",
+    "operator": "EasyESG administrator",
     "ticket": "Support ticket",
     "reason": "Reason",
     "awaiting": {
@@ -3112,10 +3147,11 @@
       "body": "If you grant access, they can read the reports and their values for 60 minutes and cannot change anything. Every member of the organisation will see that access is running, and any administrator can end it.",
       "lapses": "If nobody answers, the request lapses at {time}.",
       "grant": "Grant access for 60 minutes",
-      "decline": "Decline"
+      "decline": "Decline",
+      "details": "The request’s details"
     },
     "active": {
-      "title": "{operator} from EasyESG is reading your organisation’s reports now",
+      "title": "EasyESG support can read your organisation’s reports now",
       "body": "Access is read-only and ends by itself at {time}, {left}.",
       "endNote": "An administrator of the organisation can end it at any time.",
       "end": "End access now"

@@ -45,6 +45,8 @@ export const formats = {
      * to a format that names none). S-07's bar formats a period with it as a range — *1 January – 31 December 2025*.
      */
     calendar: { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' },
+    /** `calendar` with the month short — a period's dates in a list's one line, *1 ian. – 31 dec. 2025* (task 288). */
+    calendarShort: { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' },
     /**
      * A calendar **month** — S-09's monthly form and a line's span, *ian. 2026 – dec. 2026* (task 39.1). In UTC for
      * `calendar`'s reason: a month is written as its first day at midnight UTC, which no zone may move (NFR-34).

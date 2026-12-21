@@ -1,0 +1,5 @@
+/* A choice that could not be kept, on the page's own gutter directly below the band. Spacing only. */
+
+.notice {
+  padding: var(--space-4) var(--page-gutter) 0;
+}

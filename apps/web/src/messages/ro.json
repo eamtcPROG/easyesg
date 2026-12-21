@@ -3,6 +3,18 @@
     "brandHome": "easyesg — prima pagină",
     "helpCentre": "Centrul de ajutor",
     "language": "Limba interfeței",
+    "appearance": {
+      "label": "Aspect",
+      "options": {
+        "light": "Luminos",
+        "dark": "Întunecat",
+        "automatic": "Automat"
+      },
+      "unreachable": {
+        "title": "Aspectul nu a fost păstrat",
+        "body": "Nu am putut ajunge la server, așa că interfața rămâne cum era. Verificați conexiunea și alegeți din nou."
+      }
+    },
     "locales": {
       "ro": "Română",
       "en": "English",
@@ -55,7 +67,8 @@
       "label": "Contul dumneavoastră",
       "credentials": "Credențiale",
       "signOut": "Ieșiți din cont",
-      "profile": "Profil"
+      "profile": "Profil",
+      "support": "Scrieți asistenței"
     },
     "workspaceNav": {
       "label": "Secțiunile organizației",
@@ -72,7 +85,8 @@
       "lockedNote": "(doar pentru administratorii organizației)"
     },
     "breadcrumb": {
-      "label": "Firimituri"
+      "label": "Firimituri",
+      "back": "Înapoi"
     },
     "index": {
       "sort": {
@@ -849,7 +863,11 @@
             "state": "Stare",
             "activity": "Ultima activitate"
           },
-          "noActivity": "Nicio activitate încă"
+          "noActivity": "Nicio activitate încă",
+          "open": "Deschideți",
+          "start": "Începeți",
+          "openNamed": "Deschideți raportul {entity} · {year}",
+          "startNamed": "Începeți raportul {entity} · {year}"
         },
         "standing": {
           "not_started": "Neînceput",
@@ -916,7 +934,7 @@
     },
     "profile": {
       "title": "Profilul organizației",
-      "lede": "Contul organizației în easyESG: numele ei și cum vă contactăm. Ce se tipărește în rapoarte ține de fiecare companie, la Entități.",
+      "lede": "Contul organizației în easyESG: numele ei și cum vă contactăm.",
       "saved": {
         "title": "Profilul a fost salvat",
         "body": "Datele organizației au fost actualizate."
@@ -924,15 +942,16 @@
       "problemTitle": "Modificarea nu a putut fi salvată",
       "problemBody": "Profilul a rămas neschimbat din cauza unei erori la procesarea cererii.",
       "attribution": {
-        "by": "Ultima modificare: {email} · {at}",
+        "by": "Ultima modificare a fost făcută de {email}, la {at}.",
         "anonymous": "Ultima modificare: {at}. Contul care a făcut-o nu mai există.",
-        "unknown": "Nicio modificare înregistrată încă."
+        "unknown": "Nicio modificare înregistrată încă.",
+        "title": "Istoricul modificărilor"
       },
       "identity": {
         "heading": "Organizația",
         "lede": "Numele pe care îl vede echipa în easyESG și țara după care vă oferim formele juridice și codurile de activitate.",
         "name": "Numele organizației",
-        "nameHelp": "Apare în easyESG și în mesajele pe care vi le trimitem. Nu se tipărește în rapoarte — acolo apare denumirea fiecărei companii, de la Entități.",
+        "nameHelp": "Apare în easyESG și în mesajele pe care vi le trimitem.",
         "nameRequired": "Scrieți numele organizației, altfel modificarea nu poate fi salvată.",
         "nameTooLong": "Numele depășește 200 de caractere și nu poate fi salvat. Scurtați-l.",
         "country": "Țara",
@@ -947,7 +966,8 @@
         "platformEmailHelp": "Aici vă scriem despre organizație.",
         "platformPhone": "Telefon",
         "emailInvalid": "Adresa nu are forma unei adrese de e-mail, așa că nu putem scrie la ea. Verificați dacă ați scris corect, de exemplu contact@companie.md.",
-        "phoneTooLong": "Numărul depășește 40 de caractere și nu poate fi salvat. Lăsați doar numărul de telefon."
+        "phoneTooLong": "Numărul depășește 40 de caractere și nu poate fi salvat. Lăsați doar numărul de telefon.",
+        "platformPhoneCountry": "Prefixul țării"
       },
       "error": {
         "permission": {
@@ -961,7 +981,11 @@
           "action": "Reîncărcați pagina peste câteva momente."
         }
       },
-      "loading": "Se încarcă profilul organizației…"
+      "loading": "Se încarcă profilul organizației…",
+      "prints": {
+        "title": "Ce se tipărește în raport",
+        "body": "În raport apar denumirea, adresa și contactul fiecărei companii. Le completați la Entități."
+      }
     },
     "entities": {
       "title": "Entități raportoare",
@@ -977,13 +1001,14 @@
         "periods": "Perioade",
         "standing": "Starea",
         "actions": "Acțiuni",
-        "unclassified": "Fără activitate stabilită"
+        "unclassified": "Fără activitate stabilită",
+        "activityMore": "și încă {count}"
       },
       "rowActions": {
-        "edit": "Editați",
-        "view": "Vedeți",
         "periods": "Perioade",
-        "menu": "Mai multe acțiuni pentru {name}"
+        "menu": "Mai multe acțiuni pentru {name}",
+        "open": "Deschideți",
+        "openNamed": "Deschideți entitatea {name}"
       },
       "periods": {
         "entry": "{year} {standing}",
@@ -1032,15 +1057,11 @@
         }
       },
       "record": {
-        "title": "Entitatea",
         "lede": "Datele de bază ale entității. Rapoartele deja depuse păstrează valorile din momentul pregătirii lor.",
         "createTitle": "Adăugați o entitate",
         "createLede": "Entitatea este compania pentru care se pregătește raportul. O puteți completa treptat.",
         "back": "Înapoi la entitățile raportoare",
-        "save": "Salvați modificările",
         "create": "Adăugați entitatea",
-        "discard": "Renunțați",
-        "unsaved": "Modificări nesalvate",
         "saved": {
           "title": "Entitatea a fost salvată",
           "body": "Valorile noi se aplică rapoartelor pregătite de acum înainte. Rapoartele deja depuse păstrează valorile din momentul pregătirii."
@@ -1107,7 +1128,7 @@
           "memberRemoved": "„{member}” va fi scoasă din perimetru când salvați modificările."
         },
         "sites": {
-          "heading": "Amplasamente · {count}",
+          "heading": "Amplasamente",
           "lede": "Locurile în care entitatea își desfășoară activitatea. Ele decid întrebările despre biodiversitate.",
           "site": "Amplasamentul {position}",
           "name": "Denumirea amplasamentului",
@@ -1151,7 +1172,13 @@
           "emailHelp": "Îl vede oricine primește raportul.",
           "nameTooLong": "Numele depășește 200 de caractere și nu poate fi salvat. Scurtați-l.",
           "emailInvalid": "Adresa nu are forma unei adrese de e-mail, așa că nu i se poate scrie. Verificați dacă ați scris corect, de exemplu contact@companie.md."
-        }
+        },
+        "newAside": {
+          "neededTitle": "De ce aveți nevoie acum",
+          "needed": "Doar de denumirea entității. Restul îl puteți adăuga mai târziu.",
+          "partsTitle": "Pe această pagină"
+        },
+        "title": "Entitatea"
       },
       "loading": "Se încarcă lista entităților…",
       "searchLabel": "Căutați după denumire sau IDNO",
@@ -1177,7 +1204,6 @@
       "columns": {
         "year": "Anul fiscal",
         "dates": "Intervalul",
-        "datesValue": "{start} – {end}",
         "due": "Termenul",
         "dueNone": "Fără termen",
         "pin": "Versiunea standardului",
@@ -1186,9 +1212,8 @@
         "actions": "Acțiuni"
       },
       "rowActions": {
-        "edit": "Editați",
         "view": "Vedeți",
-        "menu": "Mai multe acțiuni pentru perioada {year}"
+        "viewNamed": "Vedeți perioada {year}"
       },
       "standing": {
         "open": "Deschisă",
@@ -1217,12 +1242,10 @@
       "record": {
         "createTitle": "Perioadă nouă",
         "titleYear": "Perioada {year}",
-        "createLede": "Versiunea standardului și legătura cu anul precedent se stabilesc automat la deschidere. Datele le stabiliți dumneavoastră.",
         "back": "Înapoi la perioadele de raportare",
         "lede": "Datele perioadei și termenul până la care raportul trebuie finalizat.",
         "create": "Deschideți perioada",
         "save": "Salvați",
-        "discard": "Renunțați la modificări",
         "fiscalYear": "Anul fiscal",
         "fiscalYearHelp": "Anul cu care compania își denumește exercițiul. Dacă datele sunt goale, alegerea lui le completează cu 1 ianuarie – 31 decembrie; le puteți schimba dacă exercițiul nu coincide cu anul calendaristic.",
         "fiscalYearPlaceholder": "Alegeți anul",
@@ -1240,15 +1263,21 @@
         "rangeInvalid": "Perioada se încheie înainte să înceapă, așa că nu a fost salvată. Alegeți o zi de sfârșit ulterioară zilei de început.",
         "prior": {
           "linked": "Anul precedent este legat, deci comparativele se preiau automat.",
-          "none": "Este prima perioadă a acestei entități, deci nu există an precedent din care să se preia comparative."
+          "none": "Este prima perioadă a acestei entități, deci nu există an precedent din care să se preia comparative.",
+          "title": "Anul precedent"
         },
         "loading": "Se încarcă perioada de raportare…",
-        "createLoading": "Se pregătește perioada nouă…"
+        "createLoading": "Se pregătește perioada nouă…",
+        "automatic": {
+          "title": "Se stabilesc automat",
+          "body": "Versiunea standardului și legătura cu anul precedent se stabilesc automat la deschiderea perioadei."
+        }
       },
       "pins": {
         "taxonomy": "Taxonomie VSME",
         "template": "Șablonul EFRAG",
-        "help": "Versiunile sunt fixate la deschiderea perioadei și nu se schimbă de la sine. Raportul rămâne legat de ele și după apariția unei versiuni noi."
+        "help": "Versiunile sunt fixate la deschiderea perioadei și nu se schimbă de la sine. Raportul rămâne legat de ele și după apariția unei versiuni noi.",
+        "title": "Versiunea standardului"
       },
       "lock": {
         "action": "Blocați perioada",
@@ -1257,7 +1286,10 @@
         "retained": "Nimic nu se pierde: raportul, datele și exporturile rămân disponibile pentru citire.",
         "compensating": "Singura cale înapoi este redeschiderea, care cere un motiv scris și rămâne vizibilă permanent ca amendament.",
         "confirm": "Blocați perioada",
-        "cancel": "Renunțați"
+        "cancel": "Renunțați",
+        "panelTitle": "Blocarea",
+        "panelBody": "După blocare, perioada nu mai poate fi modificată de nimeni, nici de administrator.",
+        "detail": "Perioada {year} · {dates}"
       },
       "locked": {
         "title": "Perioadă blocată",
@@ -1303,15 +1335,12 @@
       "caption": "Rapoartele la care aveți acces",
       "columns": {
         "entity": "Entitatea",
-        "year": "Anul",
         "period": "Perioada",
-        "periodValue": "{start} – {end}",
         "status": "Starea",
         "activity": "Ultima activitate",
         "pin": "Versiunea",
         "template": "Șablon",
         "taxonomy": "Taxonomie",
-        "completion": "Completare",
         "actions": "Acțiuni"
       },
       "scope": {
@@ -1389,7 +1418,8 @@
           "hint": "Alegeți entitatea pentru care se face raportul. Perioadele disponibile depind de ea.",
           "noneTitle": "Nicio entitate raportoare",
           "noneBody": "Un raport se face pentru o entitate, iar organizația dumneavoastră nu are încă niciuna — deci nu există pentru ce să creați unul.",
-          "noneAction": "Adăugați o entitate"
+          "noneAction": "Adăugați o entitate",
+          "missing": "Alegeți întâi entitatea pentru care se face raportul."
         },
         "period": {
           "title": "Perioada de raportare",
@@ -1397,13 +1427,16 @@
           "noneTitle": "Nicio perioadă liberă",
           "noneBody": "Fiecare perioadă a acestei entități are deja un raport, iar o perioadă poate avea unul singur. Deschideți o perioadă nouă sau alegeți altă entitate.",
           "noneAction": "Vedeți perioadele entității",
-          "value": "{start} – {end}"
+          "waits": "Alegeți întâi entitatea. Perioadele ei apar aici.",
+          "missing": "Alegeți perioada pe care o acoperă raportul.",
+          "loading": "Se încarcă perioadele entității…"
         },
         "pins": {
           "title": "Versiunile la care se fixează raportul",
           "template": "Șablon",
           "taxonomy": "Taxonomie",
-          "hint": "Sunt preluate din perioada aleasă și rămân neschimbate pe toată durata raportului, ca cifrele să însemne mereu același lucru."
+          "hint": "Sunt preluate din perioada aleasă și rămân neschimbate pe toată durata raportului, ca cifrele să însemne mereu același lucru.",
+          "waits": "Versiunile apar aici după ce alegeți perioada."
         },
         "submit": "Creați raportul",
         "cancel": "Renunțați",
@@ -1424,7 +1457,6 @@
       "loading": "Se încarcă lista rapoartelor…",
       "searchLabel": "Căutați după entitate sau an fiscal",
       "menu": "Mai multe acțiuni pentru raportul {entity} pentru {year}",
-      "open": "Deschideți raportul",
       "deletion": {
         "item": "Ștergeți acest raport…",
         "unavailable": {
@@ -1512,7 +1544,9 @@
           "body": "Serviciul nu a răspuns, deci nu știm ce așteaptă decizia dumneavoastră. Reîncărcați pagina peste câteva momente."
         },
         "awaiting": "Așteaptă decizia dumneavoastră"
-      }
+      },
+      "rowOpen": "Deschideți",
+      "rowOpenNamed": "Deschideți raportul {entity} pentru {year}"
     },
     "access": {
       "title": "Utilizatori și acces",
@@ -3105,18 +3139,20 @@
   },
   "supportAccess": {
     "unknownOperator": "Un administrator EasyESG",
-    "ticket": "Tichet de asistență",
+    "operator": "Administrator EasyESG",
+    "ticket": "Tichet",
     "reason": "Motiv",
     "awaiting": {
       "title": "{operator} de la EasyESG cere acces la rapoartele organizației",
       "body": "Dacă acordați accesul, poate citi rapoartele și valorile lor timp de 60 de minute, fără a putea modifica ceva. Toți membrii organizației vor vedea că accesul este în curs, iar orice administrator îl poate încheia.",
       "lapses": "Dacă nu răspundeți, cererea expiră la {time}.",
       "grant": "Acordați acces pentru 60 de minute",
-      "decline": "Refuzați"
+      "decline": "Refuzați",
+      "details": "Detaliile cererii"
     },
     "active": {
-      "title": "{operator} de la EasyESG citește acum rapoartele organizației",
-      "body": "Accesul este doar pentru citire și se încheie singur la {time}, {left}.",
+      "title": "Echipa de suport EasyESG poate citi acum rapoartele organizației",
+      "body": "Doar citire. Se încheie singur la {time}, {left}.",
       "endNote": "Un administrator al organizației îl poate încheia oricând.",
       "end": "Încheiați accesul acum"
     },

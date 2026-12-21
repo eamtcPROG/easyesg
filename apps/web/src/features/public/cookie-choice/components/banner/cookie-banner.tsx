@@ -3,11 +3,11 @@
 import { BUTTON_VARIANT, Button, CALLOUT_INTENT, Callout, TextLink } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useRef } from 'react';
+import { BANNER_BLOCK_PROPERTY, useReservedBlock } from '@/client/reserved-block/use-reserved-block';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
 import { COOKIE_CHOICE_MESSAGES } from '../shared/cookie-choice-messages';
 import styles from './cookie-banner.module.css';
-import { useReservedBlock } from './use-reserved-block';
 
 const TITLE_ID = 'cookie-banner-title';
 
@@ -33,7 +33,7 @@ export function CookieBanner({
 }) {
   const t = useTranslations(COOKIE_CHOICE_MESSAGES);
   const ref = useRef<HTMLElement>(null);
-  useReservedBlock(ref);
+  useReservedBlock({ ref: ref, property: BANNER_BLOCK_PROPERTY });
 
   return (
     <section ref={ref} className={styles.banner} aria-labelledby={TITLE_ID}>

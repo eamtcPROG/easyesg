@@ -1,5 +1,12 @@
 import { matchesSearch } from '@/lib/search-match';
-import { DEFAULT_PAGE_SIZE, toPageSize, type IndexPage, type PageSize } from '@easyesg/ui';
+import {
+  DEFAULT_PAGE_SIZE,
+  STATUS_MEANING,
+  toPageSize,
+  type IndexPage,
+  type PageSize,
+  type StatusMeaning,
+} from '@easyesg/ui';
 import { ENTITY_STATUS, type EntityStatus, type ReportingEntity } from '@easyesg/contracts';
 import type { EntityPeriod } from './entity-periods';
 import { compareText } from '@/lib/collation';
@@ -34,6 +41,15 @@ export const CONSOLIDATION_BASIS = {
 } as const;
 
 export type ConsolidationBasis = (typeof CONSOLIDATION_BASIS)[keyof typeof CONSOLIDATION_BASIS];
+
+/**
+ * What a standing means, which is what colours its chip on the list and beside the record's title. Archived is
+ * *inactive* rather than a problem: FR-20 makes it a deliberate end, not a fault to be alarmed by.
+ */
+export const ENTITY_STANDING_MEANING: Readonly<Record<EntityStatus, StatusMeaning>> = {
+  [ENTITY_STATUS.ACTIVE]: STATUS_MEANING.DONE,
+  [ENTITY_STATUS.ARCHIVED]: STATUS_MEANING.INACTIVE,
+};
 
 /** The filter's "no filter" member. A real value, because the URL has to be able to say it. */
 export const ENTITY_FILTER_ANY = 'any';

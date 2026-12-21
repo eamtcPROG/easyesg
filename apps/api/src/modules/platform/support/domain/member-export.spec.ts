@@ -25,6 +25,7 @@ describe('a member’s export (task 198)', () => {
         interfaceLanguage: 'ru',
         messageLanguage: 'ro',
         exportLanguage: 'en',
+        appearance: '«appearances.dark»',
         registeredAt: '2026-09-01T07:00:00.000Z',
         emailConfirmedAt: '2026-09-01T07:05:12.000Z',
       },

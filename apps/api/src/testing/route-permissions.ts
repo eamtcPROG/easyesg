@@ -414,6 +414,7 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'POST /account/password': PERMISSION.ACCOUNT,
   'GET /account/profile': PERMISSION.ACCOUNT,
   'PUT /account/profile': PERMISSION.ACCOUNT,
+  'PUT /account/appearance': PERMISSION.ACCOUNT,
   'GET /account/totp': PERMISSION.ACCOUNT,
   'POST /account/totp/enrolment': PERMISSION.ACCOUNT,
   'POST /account/totp/confirmation': PERMISSION.ACCOUNT,
