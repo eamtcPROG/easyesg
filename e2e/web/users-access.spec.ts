@@ -96,31 +96,21 @@ const openAccessScreen = async (page: Page) => {
   await expect(page.getByRole('heading', { name: 'Utilizatori și acces', level: 1 })).toBeVisible();
 };
 
-/**
- * The person's own cell.
- *
- * `exact` is load-bearing: the role cell in the same row carries a visually-hidden label — "Rolul
- * lui <address>", because a select in a table row needs a name of its own — so a substring match
- * finds both cells and Playwright's strict mode refuses. Which is the accessible name doing exactly
- * its job, seen from the other side.
- */
+/** An invitation's own cell: nobody holds it, so there is no name, and the address is the whole of it. */
 const personCell = (page: Page, email: string) =>
   page.getByRole('cell', { name: email, exact: true });
 
 /**
- * A **member's** person cell, which is two lines since task 140 and so cannot be found the way an
- * invitation's is.
- *
- * `personCell` above still fits an invitation exactly — nobody holds it, so there is no account and
- * no name, and its cell is the address alone. A member's cell holds the derived name over the
- * address, and its accessible name is the two joined by whatever separator the engine inserts at a
- * block-level boundary. **That separator is the engine's business rather than this app's**, so the
- * row is the anchor here and the two facts are asserted as contents.
+ * A **member's** row, found by its address and not by the cell's name: the cell holds the initials, the derived name and
+ * the address, and what a browser puts between them when it reads the cell is the browser's business.
  */
 const memberRow = (page: Page, email: string) =>
   page.getByRole('row').filter({ hasText: email });
 
 const memberCell = (page: Page, email: string) => memberRow(page, email).getByRole('cell').first();
+
+/** The seats held, beside the range the list's foot shows (task 289): the dot between the two is drawn, not written. */
+const seats = (page: Page, held: number) => page.getByText(`Locuri ocupate: ${held}`, { exact: true });
 
 /** Radix Select: open the trigger by its label, then choose the option by name. */
 async function choose(page: Page, label: string, option: string): Promise<void> {
@@ -185,7 +175,7 @@ test('the administrator sees themself, and invites a colleague who appears as in
   // task 30.1 deleted — the reason changed, the need did not.
   await expect(page.getByText('Activ', { exact: true })).toBeVisible();
   // The counter at rest, with no ceiling (task 54.2): the administrator alone holds a seat.
-  await expect(page.getByText('Locuri ocupate: 1', { exact: true })).toBeVisible();
+  await expect(seats(page, 1)).toBeVisible();
 
   // The form is a dialogue with an address of its own (UX-4, as §5.2 applies it to A-08's): open, it
   // is in the URL, and a reload reopens it rather than dropping the reader back on the list.
@@ -207,7 +197,7 @@ test('the administrator sees themself, and invites a colleague who appears as in
   await expect(personCell(page, invited)).toBeVisible();
   await expect(page.getByText('Invitat', { exact: true })).toBeVisible();
   // And the invitation holds a seat the moment it is sent — the rule the API gates on, on screen.
-  await expect(page.getByText('Locuri ocupate: 2', { exact: true })).toBeVisible();
+  await expect(seats(page, 2)).toBeVisible();
 });
 
 /**
@@ -229,12 +219,12 @@ test('with no seat ceiling, an organization past ten still invites, and the coun
   });
   await openAccessScreen(page);
 
-  await expect(page.getByText(`Locuri ocupate: ${FORMER_CEILING + 1}`, { exact: true })).toBeVisible();
+  await expect(seats(page, FORMER_CEILING + 1)).toBeVisible();
 
   await sendInvitation(page, addressFor('full-past-ten'), 'Editare');
   await expect(invitationDialogue(page)).toHaveCount(0);
 
-  await expect(page.getByText(`Locuri ocupate: ${FORMER_CEILING + 2}`, { exact: true })).toBeVisible();
+  await expect(seats(page, FORMER_CEILING + 2)).toBeVisible();
   // Still offered: the form, not a gate, behind the same button.
   await openInvitation(page);
   await expect(page.getByLabel('Adresa de e-mail')).toBeVisible();
@@ -314,7 +304,34 @@ test('the sole administrator cannot be demoted or removed, and the screen says w
     'true',
   );
   await page.keyboard.press('Escape');
-  await expect(page.getByText('Este singurul administrator al organizației.')).toBeVisible();
+  await expect(memberRow(page, email)).toContainText('Singurul administrator');
+
+  // And its role is changed from the same ⋯ (task 289), which says why theirs cannot be.
+  await page.getByRole('button', { name: `Mai multe acțiuni pentru ${email}`, exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Schimbați rolul…' }).click();
+  const role = page.getByRole('dialog', { name: 'Rolul lui Ana Popescu' });
+  await expect(role.getByText('Este singurul administrator al organizației', { exact: false })).toBeVisible();
+  await expect(role.getByRole('radio')).toHaveCount(0);
+});
+
+test('a colleague’s role is changed in its dialogue, which says what each role may do (task 289; UC-62)', async ({ page }) => {
+  await administratorOf(page, 'role');
+  const organizationId = organizations[organizations.length - 1];
+  await seedSeatHolders({ organizationId, prefix: `${RUN_PREFIX}-role-mate`, count: 1 });
+  const colleague = `${RUN_PREFIX}-role-mate-seat-1@example.md`;
+  await openAccessScreen(page);
+
+  await page.getByRole('button', { name: `Mai multe acțiuni pentru ${colleague}`, exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Schimbați rolul…' }).click();
+  // The dialogue is an address (UX-4), so a link to it opens it for this person.
+  await expect(page).toHaveURL(/[?&]panel=role&person=/u);
+  await page.reload();
+  const role = page.getByRole('dialog', { name: `Rolul lui ${colleague}` });
+  await role.getByRole('radio', { name: /^Administrator al organizației/u }).check();
+  await role.getByRole('button', { name: 'Salvați rolul', exact: true }).click();
+
+  await expect(role).toHaveCount(0);
+  await expect(memberRow(page, colleague)).toContainText('Administrator al organizației');
 });
 
 test('the view lives in the address, so a filtered list can be linked and reloaded', async ({

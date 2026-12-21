@@ -1,6 +1,6 @@
 'use client';
 
-import { COLUMN_ALIGN, type DataTableColumn } from '@easyesg/ui';
+import { COLUMN_SIZE, type DataTableColumn } from '@easyesg/ui';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -12,23 +12,22 @@ import {
   type AccessRow,
 } from '../../../tools/access';
 import { FIRM_ARM } from '../../../tools/firm-staff';
-import { useAccess } from '../../shared/access-context';
+import { usePeople } from '../../shared/people-context';
 import { ClientsCell } from './clients-cell';
 import { PersonCell } from './person-cell';
 import { RoleCell } from './role-cell';
 import { StandingCell } from './standing-cell';
-import { RowActions } from './row-actions';
+import { AccessRowActions } from './access-row-actions';
 
 /**
- * S-16's four columns and its action column — and, for an advisory firm, a fifth after the role (task 116.6).
+ * *People*'s four columns and its action column — and, for an advisory firm, a fifth after the role (task 116.6).
  *
  * **The table's columns, not the screen's.** They live here rather than inline in the list because
  * they are the one part of the Index that is genuinely about *this* data — how a standing becomes a
  * chip, how an instant becomes a sentence — and reading that beside the table's markup buried both.
  *
- * The two cells that act (`RoleCell`, `RowActions`) take only the row: everything else reaches them
- * through `useAccess()`. That is what removed five props from one and four from the other, and it
- * is why this hook has no parameters at all.
+ * Every cell takes only the row: everything else reaches it through `useAccess()` and `usePeople()`, which is why this
+ * hook has no parameters at all.
  */
 
 export function useAccessColumns(): readonly DataTableColumn<AccessRow, AccessColumnKey>[] {
@@ -36,7 +35,7 @@ export function useAccessColumns(): readonly DataTableColumn<AccessRow, AccessCo
   const format = useFormatter();
   // Whether the *Clients* column is drawn (task 116.6): an advisory firm's alone. The cell reads the scopes itself,
   // so only the arm's presence is a dependency here — a changed scope re-renders the cells, not the columns.
-  const { firm } = useAccess();
+  const { firm } = usePeople();
   const firmColumns = firm.arm !== FIRM_ARM.NOT_FIRM;
 
   // Memoised on the two things that can actually change it, both locale-bound. Without it the
@@ -77,6 +76,7 @@ export function useAccessColumns(): readonly DataTableColumn<AccessRow, AccessCo
         key: ACCESS_COLUMN.STANDING,
         header: t('columns.standing'),
         sortable: true,
+        size: COLUMN_SIZE.FIT,
         // The server derived it, in the statement that filtered on it (task 131). Reading it off
         // the row is what makes "admitted as invited" and "drawn as invited" the same fact rather
         // than two evaluations that agree most of the time.
@@ -91,10 +91,8 @@ export function useAccessColumns(): readonly DataTableColumn<AccessRow, AccessCo
       {
         key: ACCESS_COLUMN.ACTIONS,
         header: t('columns.actions'),
-        // End-aligned, as the console's action columns are: the header and the cells move together,
-        // and `.rowActions` carries the other half — a flex box ignores its cell's `text-align`.
-        align: COLUMN_ALIGN.END,
-        cell: (row: AccessRow) => <RowActions row={row} />,
+        size: COLUMN_SIZE.FIT,
+        cell: (row: AccessRow) => <AccessRowActions row={row} />,
       },
     ],
     [firmColumns, format, t],

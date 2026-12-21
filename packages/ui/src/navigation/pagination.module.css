@@ -118,6 +118,32 @@
   block-size: 16px;
 }
 
-.position {
+.position,
+.note {
   color: var(--text-muted);
+}
+
+/* Read on from the position, the size choice at the row's other end. */
+.note {
+  margin-inline-start: calc(var(--space-6) * -1 + var(--space-2));
+}
+
+.note::before {
+  content: '·';
+  margin-inline-end: var(--space-2);
+}
+
+.summary:has(.note):only-child .size {
+  margin-inline-start: auto;
+}
+
+/* On a phone the row wraps, and a separator with nothing before it separates nothing. */
+@media (max-width: 39.9375rem) {
+  .note {
+    margin-inline-start: 0;
+  }
+
+  .note::before {
+    content: none;
+  }
 }

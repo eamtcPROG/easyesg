@@ -19,6 +19,7 @@ import { usageRegion } from '@/lib/usage-region';
 import { resendInvitationAction } from '../../../actions/actions';
 import { AccessBoard } from './access-board';
 import { AccessProvider } from '../../shared/access-context';
+import { PeopleProvider } from '../../shared/people-context';
 
 /**
  * S-16's board, against stubbed actions.
@@ -154,22 +155,23 @@ const board = (given: readonly AccessRow[] = rows(), firm: FirmRegion = NOT_FIRM
     timeZone={TIME_ZONE}
     messages={{ organization: ro.organization, chrome: ro.chrome, identity: ro.identity }}
   >
-    <AccessProvider
-      page={pageOf(given)}
-      view={DEFAULT_ACCESS_VIEW}
-      seats={usageRegion({ allowance: 10, used: given.length })}
-      firm={firm}
-      selfAccountId={READER}
-    >
-      <AccessBoard />
+    <AccessProvider>
+      <PeopleProvider
+        page={pageOf(given)}
+        view={DEFAULT_ACCESS_VIEW}
+        seats={usageRegion({ allowance: 10, used: given.length })}
+        firm={firm}
+        selfAccountId={READER}
+      >
+        <AccessBoard />
+      </PeopleProvider>
     </AccessProvider>
   </NextIntlClientProvider>
 );
 
 /**
  * A row's ⋯, by the address it is named for (19 Oct 2026: a row's actions are one menu), and an item
- * in it once opened. Testing Library matches a role's accessible name as a whole string, so the role
- * cell's own control — named "Rolul lui <address>" — does not match.
+ * in it once opened.
  */
 const ACTIONS = ro.organization.access.actions;
 const menuFor = (email: string) => screen.getByRole('button', { name: ACTIONS.menu.replace('{email}', email) });
@@ -278,8 +280,9 @@ describe('AccessBoard · the person column (UX-137, task 140)', () => {
     // the confirmation dialogue's object, the resend notice, the role-change announcement — so a
     // cell that showed the name alone would leave the reader unable to match row to notice. An
     // equality rather than two `toHaveTextContent`s: it is what fails if either line is dropped
-    // AND if a third thing is ever rendered into the cell.
-    expect(personCell(0).textContent).toBe('Ana Popescuana@example.md');
+    // AND if anything is ever rendered into the cell that this list does not name: the initials, which the
+    // name beside them says again and no reader hears, and *you*, since Ana is the one reading.
+    expect(personCell(0).textContent).toBe('APAna PopescuDumneavoastrăana@example.md');
   });
 
   // FR-171 on screen (task 51.4): a chip beside the standing, not instead of it.
@@ -320,7 +323,36 @@ describe('AccessBoard · the person column (UX-137, task 140)', () => {
     );
     render(board(nameless));
 
-    expect(personCell(0).textContent).toBe('ana@example.md');
+    // And no initials from it (UX-137): the first letters of an address are nobody's name.
+    expect(personCell(0).textContent).toBe('ana@example.mdDumneavoastră');
+  });
+});
+
+/**
+ * The role as words, changed from the row's ⋯ (task 289), where it was a select per row. The dialogue is
+ * `role-member.spec.tsx`'s; this is what the cell says and which rows carry the way in.
+ */
+describe('AccessBoard · the role column', () => {
+  const roleCell = (index: number) => screen.getAllByRole('row')[index + 1].querySelectorAll('td')[1];
+
+  it('says the only administrator is the only one, and holds no control', () => {
+    render(board());
+    expect(roleCell(0)).toHaveTextContent(ro.organization.access.onlyAdministrator);
+    expect(roleCell(1)).not.toHaveTextContent(ro.organization.access.onlyAdministrator);
+    expect(roleCell(0).querySelector('button, select, [role="combobox"]')).toBeNull();
+  });
+
+  it('opens the change from a member’s row, the only administrator’s included, and from no invitation’s', async () => {
+    const user = userEvent.setup();
+    const push = vi.spyOn(window.history, 'pushState');
+    window.history.replaceState(null, '', '/organization/users');
+    render(board());
+
+    expect(itemIn(await openMenu(user, 'bogdan@example.md'), ACTIONS.changeRole)).toBeUndefined();
+    await user.keyboard('{Escape}');
+    await user.click(itemIn(await openMenu(user, 'ana@example.md'), ACTIONS.changeRole));
+    expect(push).toHaveBeenCalledWith(null, '', '/organization/users?panel=role&person=m-1');
+    push.mockRestore();
   });
 });
 
@@ -355,14 +387,16 @@ describe('AccessBoard · the two empty states', () => {
         timeZone={TIME_ZONE}
         messages={{ organization: ro.organization, chrome: ro.chrome, identity: ro.identity }}
       >
-        <AccessProvider
-          page={{ ...pageOf(given), rows: [], matched: 0 }}
-          view={DEFAULT_ACCESS_VIEW}
-          seats={usageRegion({ allowance: 10, used: given.length })}
-          firm={NOT_FIRM}
-          selfAccountId={READER}
-        >
-          <AccessBoard />
+        <AccessProvider>
+          <PeopleProvider
+            page={{ ...pageOf(given), rows: [], matched: 0 }}
+            view={DEFAULT_ACCESS_VIEW}
+            seats={usageRegion({ allowance: 10, used: given.length })}
+            firm={NOT_FIRM}
+            selfAccountId={READER}
+          >
+            <AccessBoard />
+          </PeopleProvider>
         </AccessProvider>
       </NextIntlClientProvider>,
     );

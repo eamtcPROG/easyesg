@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { ACCESS_PANEL } from '../../../tools/access-panel';
 import { AccessDialog } from '../../shared/access-dialog';
 import { useAccess } from '../../shared/access-context';
+import { usePeople } from '../../shared/people-context';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
 import { InviteForm } from '../form/invite-form';
 import { SeatsFull } from '../states/seats-full';
@@ -15,7 +16,7 @@ import { SeatsFull } from '../states/seats-full';
  * panel below it).
  *
  * **The arm is the seat region's, computed once in the section** and read from the provider, so this
- * and the counter in the heading cannot disagree about whether the organization is full. At the ceiling
+ * and the counter beneath the table cannot disagree about whether the organization is full. At the ceiling
  * the form gives way to the entitlement gate (UX-50); with no ceiling, the form is always offered.
  * **The button that opens it is offered in
  * every arm**, so the reader who presses it at the ceiling is told why no form follows rather than
@@ -26,7 +27,8 @@ import { SeatsFull } from '../states/seats-full';
  */
 export function InviteMember() {
   const t = useTranslations(`${ACCESS_MESSAGES}.invite`);
-  const { seats, panel } = useAccess();
+  const { panel } = useAccess();
+  const { seats } = usePeople();
 
   if (seats.standing === USAGE_STANDING.REACHED) {
     return (

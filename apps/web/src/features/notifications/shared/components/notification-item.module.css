@@ -1,27 +1,43 @@
-/* §11.5's Notification item (tasks 50.2.1, 50.2.2) — its own stylesheet since the panel became its second reader, so
-   neither S-26's stylesheet nor the panel's owns it. Values from the commerce artboard's S-26 frame, through tokens
-   (OQ-10). */
+/* §11.5's Notification item (tasks 50.2.1, 50.2.2), as the design review drew it (task 289) — its own stylesheet since
+   the panel became its second reader, so neither S-26's stylesheet nor the panel's owns it. */
+
+/* The room is the notice's own: S-26 gives it a page's width and the panel 380px, and it is one component. */
 .notice {
+  container: notice / inline-size;
+}
+
+.layout {
   display: flex;
+  align-items: flex-start;
   gap: var(--space-5);
-  padding: var(--space-5) var(--space-6);
+  padding: var(--space-5);
 }
 
-/* An unread notice: the dot, a faint ground and a stronger title — never the colour alone (UX-102). */
-.notice[data-unread] {
-  background: var(--surface-sunken);
+.disc {
+  display: none;
 }
 
-.marker {
-  flex-shrink: 0;
-  inline-size: 8px;
-  block-size: 8px;
-  margin-block-start: 9px;
-  border-radius: var(--radius-3);
+@container notice (min-width: 36rem) {
+  .layout {
+    padding: 20px var(--space-6);
+  }
+
+  .disc {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50%;
+    background: var(--accent-tint);
+    color: var(--accent-hover);
+  }
 }
 
-.notice[data-unread] .marker {
-  background: var(--state-error);
+.icon {
+  inline-size: 18px;
+  block-size: 18px;
 }
 
 .content {
@@ -35,57 +51,74 @@
 .top {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-5);
+  align-items: center;
+  gap: var(--space-1) var(--space-5);
 }
 
-.heading {
-  display: flex;
-  flex-wrap: wrap;
+.category,
+.when {
+  margin: 0;
+  color: var(--text-muted);
+  font: 500 13px/19px var(--font-text);
+}
+
+/* At the end of its line whether or not the category stands before it. */
+.when {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-3);
+  margin-inline-start: auto;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* An unread notice: the dot and a stronger title — never the colour alone (UX-102). */
+.title {
   margin: 0;
-}
-
-.noticeTitle {
   color: var(--text-default);
-  font: 400 15px/22px var(--font-text);
+  font: 500 15px/22px var(--font-text);
+  overflow-wrap: anywhere;
 }
 
-.notice[data-unread] .noticeTitle {
+.notice[data-unread] .title {
   font-weight: 600;
 }
 
-a.noticeTitle {
+.titleLink {
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.time {
-  flex-shrink: 0;
-  color: var(--text-muted);
-  font: 400 13px/20px var(--font-text);
-  font-variant-numeric: tabular-nums;
 }
 
 .body {
   margin: 0;
   color: var(--text-body);
+  font: 400 14px/21px var(--font-text);
 }
 
-.action {
-  align-self: flex-start;
-  color: var(--accent);
-  font: 500 14px/22px var(--font-text);
-}
-
-.itemControls {
+/* The action at the start; the reader's own controls take the end, on a line of their own where one will not hold both. */
+.acts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin-block-start: var(--space-2);
+  gap: var(--space-3);
+  margin-block-start: var(--space-3);
+
+  --button-block-size: 34px;
+}
+
+.chevron {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
 }
 
 .assistive {

@@ -342,7 +342,7 @@
     },
     "profile": {
       "names_required": "Both your given name and your family name are required, so the profile was not saved. Fill in both and save again.",
-      "phone_malformed": "The phone number is not in international form, so the profile was not saved. Write it with “+” and the country code, for example +373 69 123 456."
+      "phone_malformed": "The phone number is not a complete number, so the profile was not saved. Check the country code and the digits, for example +373 69 123 456."
     }
   },
   "core": {

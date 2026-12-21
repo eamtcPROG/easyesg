@@ -22,6 +22,7 @@ import type {
 } from '@easyesg/contracts';
 import { revalidatePath } from 'next/cache';
 import { mapOutcome, type ApiOutcome } from '@/lib/api-outcome';
+import { ACCESS_LAYOUT_PATH } from '@/lib/revalidate-paths';
 import { api } from '@/server/api/api-client';
 import type { AccessActionResult } from './action-results';
 
@@ -57,15 +58,14 @@ import type { AccessActionResult } from './action-results';
  * the refusal remains authoritative — between a render and a click, someone else may have been
  * demoted, or invited.
  *
- * **Every write revalidates the screen's own path.** These actions change the list they were
+ * **Every write revalidates the screen, its four views and its pages together** (task 289: an answer over one tab
+ * changes the count another place carries). These actions change the list they were
  * invoked from, and `(app)` is `force-dynamic`, so the revalidation is not about a cache of the
  * data — it is what makes the Server Component re-run and the table redraw without the caller
  * assembling an optimistic update it would then have to reconcile.
  */
-const ACCESS_PATH = '/[locale]/(app)/(workspace)/organization/users';
-
 const revalidateAccess = (): void => {
-  revalidatePath(ACCESS_PATH, 'page');
+  revalidatePath(ACCESS_LAYOUT_PATH, 'layout');
 };
 
 /** UC-62 and UC-64 — change a role, or promote to Organization Administrator. One route: the
@@ -174,7 +174,7 @@ export async function setOfficerClientsAction(input: {
 
 /**
  * UC-201 — a firm's waiting request granted over the entities chosen, none included, until the last day given or with
- * no end (task 119.1; FR-195). The *Advisor access* region reads it, so the screen is revalidated.
+ * no end (task 119.1; FR-195). The *Advisors* view reads it, so the screen is revalidated.
  */
 export async function grantAdvisorAccessAction(input: {
   readonly relationshipId: string;

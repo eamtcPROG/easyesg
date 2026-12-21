@@ -1,12 +1,12 @@
 'use client';
 
-import { BADGE_TONE, BUTTON_VARIANT, Badge } from '@easyesg/ui';
+import { BADGE_TONE, Badge } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { Popover } from 'radix-ui';
-import { NoticeMarkAll } from '../../../shared/components/notice-mark-all';
 import { NOTICE_LIST_MESSAGES } from '../../../shared/components/notice-messages';
 import { PANEL_MESSAGES } from '../shared/panel-messages';
 import styles from '../styles/panel.module.css';
+import { PanelMarkAll } from './panel-mark-all';
 
 /**
  * The panel's heading row, as the artboard draws it (task 50.2.2): the title with the unread count beside it, then
@@ -31,7 +31,7 @@ export function PanelHeader({ titleId, unread }: { readonly titleId: string; rea
         ) : null}
       </div>
       <div className={styles.headerControls}>
-        {unread !== null && unread > 0 ? <NoticeMarkAll variant={BUTTON_VARIANT.SUBTLE} /> : null}
+        {unread !== null && unread > 0 ? <PanelMarkAll /> : null}
         <Popover.Close className={styles.close}>{t('close')}</Popover.Close>
       </div>
     </div>

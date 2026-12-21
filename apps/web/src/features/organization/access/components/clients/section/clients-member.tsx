@@ -8,6 +8,7 @@ import { ACCESS_PANEL } from '../../../tools/access-panel';
 import { CLIENTS_DIALOG, CLIENTS_STATE, FIRM_ARM, clientsOf, followsEveryClient } from '../../../tools/firm-staff';
 import { AccessDialog } from '../../shared/access-dialog';
 import { useAccess } from '../../shared/access-context';
+import { usePeople } from '../../shared/people-context';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
 import { ClientsForm } from '../form/clients-form';
 import { OfficerClientsForm } from '../form/officer-clients-form';
@@ -28,7 +29,8 @@ import { ClientsNotice } from '../states/clients-notice';
  * anatomy differs by that first choice.
  */
 export function ClientsMember() {
-  const { firm, page, panel, clientsPerson } = useAccess();
+  const { panel, clientsPerson } = useAccess();
+  const { firm, page } = usePeople();
   const dialog = firm.arm === FIRM_ARM.NOT_FIRM ? CLIENTS_DIALOG[ORGANIZATION_TYPE.ADVISOR] : CLIENTS_DIALOG[firm.follower];
   const t = useTranslations(`${ACCESS_MESSAGES}.${dialog}`);
 

@@ -4,6 +4,7 @@ import { StatusChip, STATUS_MEANING, type StatusMeaning } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { ACCESS_STANDING, type AccessRow, type AccessStanding } from '../../../tools/access';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
+import styles from '../../styles/access.module.css';
 
 /** A lapsed invitation is over, as every ending is (`design_spec.md` §11.5, task 286): its row's *Resend* says what next. */
 const STANDING_MEANING: Record<AccessStanding, StatusMeaning> = {
@@ -29,9 +30,9 @@ export function StandingCell({ row }: { readonly row: AccessRow }) {
   const t = useTranslations(ACCESS_MESSAGES);
 
   return (
-    <>
+    <span className={styles.chips}>
       <StatusChip meaning={STANDING_MEANING[row.standing]}>{t(`standings.${row.standing}`)}</StatusChip>
       {row.emailSuppressed ? <StatusChip meaning={STATUS_MEANING.ATTENTION}>{t('suppressed')}</StatusChip> : null}
-    </>
+    </span>
   );
 }

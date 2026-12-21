@@ -1,5 +1,6 @@
-import { QRCodeSVG } from 'qrcode.react';
 import type { ReactNode } from 'react';
+import { EnrolmentKey } from './enrolment-key';
+import { EnrolmentSymbol } from './enrolment-symbol';
 import styles from './enrolment-code.module.css';
 
 /**
@@ -30,22 +31,8 @@ import styles from './enrolment-code.module.css';
  * read-only, offline, pending and success, which describe a region that writes where this one shows
  * a value.
  *
- * ## Dark modules on a light ground, in both schemes
- *
- * The symbol paints `currentColor` over a transparent ground, and the stylesheet sets both from
- * `--enrolment-code-module` and `--enrolment-code-ground` — a pair that does **not** follow the
- * scheme, on purpose (project owner, 13 Sep 2026). A camera reads this, not a person, and ISO/IEC
- * 18004 makes decoding a reflectance-reversed symbol an optional capability: light modules on a dark
- * ground are unreadable to every scanner that omits it. `tokens.css` carries that reason beside the
- * pair. The library's own defaults are `#000000` on `#FFFFFF` — colour literals, which
- * `packages/ui/CLAUDE.md` keeps out of every file but `tokens.css`.
- *
- * ## No `'use client'`
- *
- * `QRCodeSVG` calls `useMemo` and `forwardRef` and no other React API, and React 19.2.8's server
- * build exports both — read from both packages' source on 13 Sep 2026, not assumed. So a Server
- * Component can render this, and a directive would repeat `Button`'s defect: a client boundary with
- * no hook, browser API or handler of its own to justify it. Re-read `qrcode.react` when its pin moves.
+ * Its two halves are parts of their own — `EnrolmentSymbol`, which says why its colours ignore the scheme, and
+ * `EnrolmentKey` — for a screen that sets them out itself (S-28, task 289).
  */
 export interface EnrolmentCodeProps {
   /** The Key Uri the symbol encodes, or `null` for the arm where there is none. */
@@ -63,40 +50,13 @@ export interface EnrolmentCodeProps {
   readonly symbolLabel: string;
 }
 
-/**
- * **`M`, not the library's default `L`.** A symbol photographed off a screen meets glare, moiré and a
- * refresh line; `M` recovers 15% of its codewords where `L` recovers 7%. `boostLevel`, on by default,
- * raises it further whenever that costs no extra version.
- */
-const ERROR_CORRECTION = 'M';
-
-/**
- * ISO/IEC 18004's quiet zone — four modules of ground on every side, which is how a scanner finds
- * the finder patterns at all. The library draws none by default, so without this the plate's edge
- * would be the symbol's edge.
- */
-const QUIET_ZONE_MODULES = 4;
-
 export function EnrolmentCode({ uri, secret, heading, help, symbolLabel }: EnrolmentCodeProps) {
   return (
     <div className={styles.code}>
-      {uri === null ? null : (
-        <QRCodeSVG
-          value={uri}
-          level={ERROR_CORRECTION}
-          marginSize={QUIET_ZONE_MODULES}
-          fgColor="currentColor"
-          bgColor="transparent"
-          aria-label={symbolLabel}
-          className={styles.symbol}
-        />
-      )}
+      {uri === null ? null : <EnrolmentSymbol uri={uri} label={symbolLabel} />}
       <div className={styles.manual}>
         <p className="t-label">{heading}</p>
-        {/* `translate="no"`: a translating browser would otherwise rewrite a key made of letters. */}
-        <p className={`t-code ${styles.secret}`} translate="no">
-          {secret}
-        </p>
+        <EnrolmentKey secret={secret} />
         <p className="t-caption">{help}</p>
       </div>
     </div>

@@ -98,15 +98,15 @@ test('a monitor asks for a report, the company names it, S-07 says who reads it,
   await monitor.page.getByRole('button', { name: 'Trimiteți cererea' }).click();
   await expect(monitor.page.getByText('Cererea a ajuns la companie')).toBeVisible();
 
-  await page.goto('/organization/users');
-  const region = page.getByRole('region', { name: 'Acces pentru monitorizare' });
-  const bank = region.getByRole('listitem').filter({ hasText: monitorName });
-  await bank.getByRole('button', { name: 'Răspundeți la cerere…' }).click();
+  await page.goto('/organization/users/monitoring');
+  const main = page.getByRole('main');
+  const bank = main.getByRole('row').filter({ hasText: monitorName });
+  await bank.getByRole('button', { name: `Răspundeți la cererea de la ${monitorName}` }).click();
   await page
     .getByRole('dialog', { name: `Cerere de la ${monitorName}` })
     .getByRole('button', { name: 'Acordați acces doar pentru citire' })
     .click();
-  await expect(bank.getByText('Niciunul deocamdată', { exact: false })).toBeVisible();
+  await expect(bank.getByText('Niciunul deocamdată')).toBeVisible();
 
   // UC-225 — S-46, empty, asks the one granted company for its 2026 Basic report.
   await monitor.page.goto('/monitor/requests');
@@ -127,16 +127,24 @@ test('a monitor asks for a report, the company names it, S-07 says who reads it,
   const asked = monitor.page.getByRole('row').filter({ hasText: companyName });
   await expect(asked.getByText('Se așteaptă răspunsul')).toBeVisible();
 
-  // UC-227 — the request is on the company's S-16, and its 2026 report is the one it names.
+  // UC-227 — the request is on the company's S-16, counted in the bank's row and answered on its page, and its 2026
+  // report is the one it names.
   await page.reload();
-  await expect(bank.getByText('Raportul pe 2026 · Modulul de bază')).toBeVisible();
-  await bank.getByRole('button', { name: 'Numiți un raport…' }).click();
+  await expect(bank.getByText('1 cerut · 0 numite')).toBeVisible();
+  await bank.getByRole('link', { name: `Deschideți ${monitorName}` }).click();
+  const request = page
+    .getByRole('region', { name: /^Rapoartele cerute/u })
+    .getByRole('listitem')
+    .filter({ hasText: 'Raportul pe 2026 · Modulul de bază' });
+  await expect(request.getByText('Așteaptă răspunsul dumneavoastră')).toBeVisible();
+  const monitorPage = page.url();
+  await request.getByRole('button', { name: /^Numiți un raport/u }).click();
   const naming = page.getByRole('dialog', { name: `Raportul pentru ${monitorName}` });
   await expect(naming.getByText('inclusiv răspunsurile încă nefinalizate', { exact: false })).toBeVisible();
   await naming.getByRole('combobox', { name: 'Raportul', exact: true }).click();
   await page.getByRole('option', { name: `${entityName} · 2026 · Modulul de bază` }).click();
   await naming.getByRole('button', { name: 'Numiți acest raport' }).click();
-  await expect(bank.getByText(`Ați numit: ${entityName}, 2026 · Modulul de bază`)).toBeVisible();
+  await expect(request.getByText(`${entityName}, 2026 · Modulul de bază`)).toBeVisible();
 
   // FR-222 — S-07 names the organization that reads the report as it is filled in.
   await page.goto(`/reports/${reportId}/B1`);
@@ -231,11 +239,13 @@ test('a monitor asks for a report, the company names it, S-07 says who reads it,
   expect((await download).suggestedFilename()).toMatch(/\.pdf$/u);
 
   // FR-219 behaviour 3 — the company revokes, and the officer's next page lands on S-37, signed in, told why.
-  await page.goto('/organization/users');
-  await bank.getByRole('button', { name: `Mai multe pentru ${monitorName}` }).click();
-  await page.getByRole('menuitem', { name: 'Retrageți accesul…' }).click();
+  // Its page names each opening the officer made (FR-220).
+  await page.goto(monitorPage);
+  const openings = page.getByRole('region', { name: 'Cine v-a deschis rapoartele' });
+  await expect(openings.getByRole('listitem').first()).toContainText(`Ana Popescu a deschis ${entityName} · 2026`);
+  await main.getByRole('button', { name: 'Retrageți accesul…' }).click();
   await page.getByRole('button', { name: 'Retrageți accesul', exact: true }).click();
-  await expect(region.getByText(`Accesul pentru ${monitorName} a fost retras`)).toBeVisible();
+  await expect(main.getByText(`Accesul pentru ${monitorName} a fost retras`)).toBeVisible();
 
   await officer.reload();
   await officer.waitForURL(/\/choose-organization\?refused=revoked&client=.*&via=monitor/u);

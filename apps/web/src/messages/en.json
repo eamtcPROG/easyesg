@@ -155,7 +155,6 @@
       "save": "Save changes",
       "discard": "Discard",
       "unsaved": "You have unsaved changes.",
-      "pristine": "Nothing changed yet — save stays inert until a value differs.",
       "leave": {
         "title": "Leave without saving?",
         "consequence": "The changes you made on this page are not saved and will be lost.",
@@ -536,11 +535,11 @@
         "description": "A code from an authenticator app, in addition to your password.",
         "statusOn": "On",
         "statusOff": "Off",
-        "remaining": "Recovery codes left: {remaining}.",
+        "remaining": "We ask for a code from your app each time you sign in. Recovery codes left: {remaining}.",
         "enable": "Turn on",
         "disable": "Turn off",
         "reissue": "New recovery codes",
-        "beginHelp": "Next, you add this account to your authenticator app.",
+        "beginHelp": "Enter your password to start. This stops anyone using a session you left open from changing how you sign in.",
         "beginSubmit": "Continue",
         "disableHelp": "Signing in will need your password only.",
         "disableSubmit": "Turn off two-step verification",
@@ -548,27 +547,25 @@
         "reissueSubmit": "Issue new codes",
         "noCodesTitle": "You have no recovery codes left",
         "noCodesBody": "Two-step verification stays on, but if you lose access to your authenticator app you will have no way back into your account.",
-        "secretHeading": "Scan or enter this code",
-        "secretHelp": "Add it to your authenticator app, then enter the code the app shows below.",
         "symbolLabel": "QR code for your authenticator app",
-        "codeLabel": "Code from the app",
+        "codeLabel": "6-digit code",
         "codeMissing": "Enter the code from the app, or setting this up cannot be completed.",
-        "confirm": "Finish turning it on",
+        "confirm": "Turn on two-step verification",
         "abandon": "Cancel",
         "enabledTitle": "Two-step verification is on",
         "enabledBody": "You will be asked for a code every time you sign in from now on.",
         "disabledTitle": "Two-step verification is off",
         "disabledBody": "Signing in needs your password only again.",
-        "codesHelp": "We show these once. Keep them somewhere safe — each one works once, for when you do not have your phone.",
+        "codesHelp": "If you lose your phone, a recovery code lets you sign in instead. Each code works once.",
         "codesDone": "I have saved them",
         "codesTitle": "New recovery codes",
         "codesBody": "Your previous codes no longer work.",
         "stepsEnrolment": "Turning on two-step verification",
         "stepsReissue": "Issuing new recovery codes",
-        "stepConfirm": "Confirm it's you",
-        "stepAuthenticator": "Add to your authenticator app",
-        "stepCodes": "Save your recovery codes",
-        "stepPosition": "Step {current} of {total}:",
+        "stepConfirm": "Confirm it’s you",
+        "stepAuthenticator": "Connect your app",
+        "stepCodes": "Save recovery codes",
+        "stepPosition": "Step {current} of {total}",
         "copyKey": "Copy key",
         "copyCodes": "Copy codes",
         "copied": "Copied",
@@ -576,7 +573,27 @@
         "downloadCodes": "Download codes",
         "codesFileName": "easyesg-recovery-codes.txt",
         "codesFileHeading": "EasyESG — recovery codes",
-        "codesFileNote": "Each code works once, to sign in when you do not have your authenticator app."
+        "codesFileNote": "Each code works once, to sign in when you do not have your authenticator app.",
+        "beginHeading": "Confirm it’s you",
+        "beginHelpNoPassword": "Next, you add this account to your authenticator app.",
+        "needs": {
+          "heading": "What you need",
+          "phone": "Your phone, with an authenticator app such as Google Authenticator or Microsoft Authenticator.",
+          "place": "A safe place for the recovery codes, such as a password manager.",
+          "time": "About two minutes."
+        },
+        "scanHeading": "Scan the QR code",
+        "scanHelp": "In your authenticator app, add an account and point your camera at the code.",
+        "cannotScan": "Can’t scan it? Type the key below into the app instead.",
+        "enterHeading": "Enter the code from your app",
+        "enterHelp": "Your app now shows a 6-digit code for easyESG. Type it here to finish.",
+        "codeHelp": "It changes every 30 seconds. If it runs out, type the new one.",
+        "codesHeading": "Save your recovery codes",
+        "codesOnceTitle": "You will see these codes only once",
+        "codesOnceBody": "Save them now, before you leave this step.",
+        "codesList": "Your recovery codes",
+        "stepDone": "done",
+        "copy": "Copy"
       },
       "providers": {
         "heading": "Linked identities",
@@ -1560,7 +1577,8 @@
       },
       "roleDescriptions": {
         "editor": "Fills in and changes the report data.",
-        "viewer": "Reads everything, changes nothing."
+        "viewer": "Reads everything, changes nothing.",
+        "organization_administrator": "Fills in the reports and runs the organisation: its entities, its periods and who has access."
       },
       "standings": {
         "active": "Active",
@@ -1689,13 +1707,12 @@
         }
       },
       "actions": {
-        "changeRole": "Role for {email}",
+        "changeRole": "Change the role…",
         "clients": "Choose clients…",
         "remind": "Remind…",
         "remove": "Withdraw access…",
         "resend": "Send the invitation again",
         "revoke": "Withdraw the invitation…",
-        "lastAdministrator": "This is the organisation's only administrator.",
         "menu": "More actions for {email}",
         "removeLast": "Withdraw access — the only administrator"
       },
@@ -1736,19 +1753,15 @@
       },
       "searchLabel": "Search by name or email",
       "support": {
-        "heading": "Support access",
-        "lede": "Each time EasyESG support was let into your reports, read-only, and everything it opened while it could.",
-        "operatorRequest": "{operator} asked, citing {reference}",
-        "withRequest": "{member} gave it with the request {reference}",
+        "operatorRequest": "A support operator, citing {reference}",
+        "withRequest": "With the request {reference}",
         "unknownPerson": "An account that no longer exists",
-        "opens": "Opens",
         "scope": {
           "every": "Every report",
-          "one": "{entity} · {year}",
-          "unnamed": "One report"
+          "unnamed": "One report",
+          "year": "The {year} report"
         },
-        "reason": "Reason",
-        "when": "When",
+        "reason": "Reason: {reason}",
         "states": {
           "awaiting": "Waiting for an answer",
           "active": "Running",
@@ -1758,23 +1771,21 @@
           "expired": "Ran out"
         },
         "times": {
-          "asked": "Asked {time}.",
-          "granted": "Granted {time}.",
-          "runsUntil": "Ends by itself {time}, {left}.",
-          "ended": "Ended {time}.",
-          "expired": "Ended by itself {time}."
+          "asked": "Asked {time}",
+          "span": "{from} – {to}",
+          "left": "Ends {left}"
         },
         "reads": {
-          "heading": "{count, plural, one {What support opened — one screen} other {What support opened — # screens}}",
-          "none": "Support opened nothing under it.",
-          "entry": "{operator} — {what}, {time}",
+          "none": "Nothing",
           "unknownOperator": "An EasyESG administrator",
           "what": {
-            "reports": "the list of reports",
-            "report_modules": "the report’s sections",
-            "report_module": "one section",
-            "section": "section {module}"
-          }
+            "reports": "The list of reports",
+            "report_modules": "The report’s sections",
+            "report_module": "One section",
+            "section": "Section {module}"
+          },
+          "count": "{count, plural, one {# screen} other {# screens}}",
+          "by": "{operator}, {time}"
         },
         "loading": "Loading support access…",
         "empty": {
@@ -1784,35 +1795,31 @@
         },
         "unavailable": {
           "title": "Support access could not be loaded",
-          "body": "The people above are up to date; only this list could not be fetched. Try again in a few moments.",
+          "body": "We could not read when support was let in. Nothing has changed in the meantime. Try again in a few moments.",
           "retry": "Try again"
+        },
+        "title": "Support access · Users & access",
+        "caption": "Each time support was let in, newest first",
+        "columns": {
+          "who": "Who",
+          "opens": "Opens",
+          "when": "When",
+          "opened": "Support opened",
+          "state": "State"
+        },
+        "how": {
+          "heading": "How support access works",
+          "readOnly": "Support can only read your reports, never change them.",
+          "ends": "Access you give with a request to support ends after 24 hours, or sooner if you end it.",
+          "listed": "Everything support opens is listed here."
         }
       },
       "advisor": {
-        "heading": "Advisor access",
-        "lede": "Advisory firms that work in your reports, and the ones that have asked to.",
         "generate": "Generate an access code",
         "loading": "Loading advisor access…",
-        "states": {
-          "pending": "Waiting for your answer",
-          "active": "Access granted",
-          "declined": "Declined"
-        },
-        "asked": "Asked by {person} on {date}",
-        "askedUnknown": "Asked on {date}",
-        "unknownPerson": "an account that no longer exists",
-        "opens": "Opens",
         "opensNone": "No entity",
-        "lastDay": "Last day",
-        "noEnd": "No end date",
-        "enterers": "Can enter now",
-        "enterersNone": "Nobody at the firm yet",
-        "declinedOn": "Declined on {date}",
-        "reason": "Reason",
         "actions": {
-          "review": "Answer the request…",
           "change": "Change access…",
-          "menu": "More for {firm}",
           "revoke": "Revoke access…"
         },
         "empty": {
@@ -1848,7 +1855,6 @@
           "headingAnyone": "A firm’s request",
           "intro": "{person} at {firm} asked on {date} to work in your reports.",
           "introUnknown": "{firm} asked on {date} to work in your reports.",
-          "declineLegend": "If you decline",
           "reason": "Reason for declining (optional)",
           "reasonHelp": "Kept on this page for your records; the firm does not see it.",
           "cancel": "Cancel",
@@ -1860,19 +1866,16 @@
         },
         "change": {
           "heading": "Change access for {firm}",
-          "headingAnyone": "Change a firm’s access",
           "intro": "What is ticked is what applies now. The change applies from the firm’s next request, and the firm sees it on its client list.",
           "cancel": "Cancel",
-          "submit": "Save the change",
-          "gone": "This access is no longer active. It may have been revoked or have expired in the meantime. Close this window to see the list as it is now."
+          "submit": "Save the change"
         },
         "revoke": {
           "title": "Revoke the firm’s access?",
           "consequence": "The firm’s access ends at its next request, not its next sign-in. Anyone from the firm working in your reports now is stopped at their next action and told why. The firm sees on its client list that access was revoked.",
           "retained": "What the firm filled in stays in the change history, under the names of the people who entered it.",
           "confirm": "Revoke access",
-          "cancel": "Keep access",
-          "gone": "This access is no longer active, so there is nothing left to revoke. Close this window to see the list as it is now."
+          "cancel": "Keep access"
         },
         "code": {
           "heading": "Access code for a firm",
@@ -1883,30 +1886,48 @@
           "once": "It works once, until {time}.",
           "shownOnce": "Copy it now: for your security, it is not shown again.",
           "close": "Done"
+        },
+        "title": "Advisors · Users & access",
+        "caption": "Advisory firms and their requests",
+        "columns": {
+          "firm": "Firm",
+          "companies": "Entities it opens"
+        },
+        "chosenInAnswer": "Chosen when you answer",
+        "opensMore": "{count, plural, one {and one more} other {and # more}}",
+        "how": {
+          "heading": "How advisor access works",
+          "body": "An advisory firm can only ask. Nothing opens until you answer, and you choose which entities it works in and until when."
+        },
+        "codeCard": {
+          "heading": "Give a firm an access code",
+          "body": "A firm asks with an administrator’s email address, or with a code you give it. The code works once, and only for a few days."
+        },
+        "record": {
+          "summary": "An advisory firm. Asked by {person} on {date}.",
+          "summaryUnknown": "An advisory firm. Access was asked for on {date}.",
+          "opens": {
+            "heading": "What it can open",
+            "description": "The entities whose reports the firm’s people can work in."
+          },
+          "enterers": {
+            "heading": "Who can enter now",
+            "description": "The firm’s people who can open your reports today. The firm decides who they are.",
+            "none": "Nobody at the firm can enter yet."
+          },
+          "changes": {
+            "heading": "Changes it makes",
+            "body": "Every change the firm’s people make is kept under the firm’s name, also after the access ends."
+          },
+          "revoke": {
+            "heading": "Revoke access",
+            "body": "The firm and all its people lose access at once."
+          }
         }
       },
       "monitor": {
-        "heading": "Monitoring access",
-        "lede": "Organisations, such as a bank, that follow your reporting, and the ones that have asked to.",
         "loading": "Loading monitoring access…",
-        "states": {
-          "pending": "Waiting for your answer",
-          "active": "Access granted",
-          "declined": "Declined"
-        },
-        "asked": "Asked by {person} on {date}",
-        "askedUnknown": "Asked on {date}",
-        "report": "Reports asked for",
-        "reportNone": "None asked for yet. When the organisation asks for a report, you choose which one it may read.",
-        "lastDay": "Last day",
-        "noEnd": "No end date",
-        "openers": "Can open it now",
-        "openersNone": "Nobody at the organisation yet",
-        "declinedOn": "Declined on {date}",
-        "reason": "Reason",
         "actions": {
-          "review": "Answer the request…",
-          "menu": "More for {monitor}",
           "revoke": "Revoke access…"
         },
         "empty": {
@@ -1921,7 +1942,7 @@
             "body": "We could not read the organisations that asked to follow your reporting or may follow it. Nothing has changed in the meantime. Try again in a few moments."
           },
           "openings": {
-            "title": "The record of who opened your report could not be loaded",
+            "title": "The record of who opened your reports could not be loaded",
             "body": "Nothing is lost: every opening stays on record. Try again in a few moments."
           }
         },
@@ -1957,24 +1978,25 @@
         "revoke": {
           "title": "Revoke the organisation’s access?",
           "consequence": "The organisation’s access ends at its next request, not its next sign-in. Anyone from it reading your report now is stopped at their next action.",
-          "retained": "The record of who opened your report stays on this page.",
+          "retained": "The record of who opened your reports stays under Monitoring.",
           "confirm": "Revoke access",
-          "cancel": "Keep access",
-          "gone": "This access is no longer active, so there is nothing left to revoke. Close this window to see the list as it is now."
+          "cancel": "Keep access"
         },
         "openings": {
-          "heading": "Who opened your report",
-          "none": "Nobody from these organisations has opened your report yet.",
-          "entry": "{person} of {monitor} opened {report} — {time}",
+          "heading": "Who opened your reports",
+          "none": "Nobody has opened a report of yours yet.",
+          "entry": "<strong>{person}</strong> opened {report}",
           "unknownPerson": "An account that no longer exists",
-          "reportName": "the {entity} report for {year}",
-          "reportGone": "a report since deleted"
+          "reportName": "{entity} · {year}",
+          "reportGone": "a report since deleted",
+          "description": "Every time a report you named was opened, by organisations that no longer have access too.",
+          "entryOf": "<strong>{person}</strong> of {monitor} opened {report}"
         },
         "requests": {
           "asked": "The {year} report · {scope}",
           "due": "Due by {date}",
           "awaiting": "Awaiting your answer",
-          "named": "You named: {entity}, {year} · {scope}",
+          "named": "You named",
           "scope": {
             "basic": "Basic Module",
             "basic_and_comprehensive": "Basic and Comprehensive Modules"
@@ -1982,7 +2004,12 @@
           "name": "Name a report…",
           "rename": "Name another report…",
           "unname": "Stop sharing this report…",
-          "menu": "More for {monitor}’s {year} request"
+          "menu": "More actions for the {year} request",
+          "heading": "Reports it asked for",
+          "description": "It can read only the report you name for each request, and never change it.",
+          "none": "None asked for yet. When the organisation asks for a report, you choose which one it may read.",
+          "namedReport": "{entity}, {year} · {scope}",
+          "nameFor": "Name a report for the {year} request"
         },
         "nameDialog": {
           "heading": "The report for {monitor}",
@@ -2006,6 +2033,41 @@
           "retained": "The request stays open, and you can name another report at any time.",
           "confirm": "Stop sharing",
           "cancel": "Keep sharing"
+        },
+        "title": "Monitoring · Users & access",
+        "caption": "Monitoring organisations and their requests",
+        "columns": {
+          "organization": "Organisation",
+          "reports": "Reports"
+        },
+        "reportsNone": "None yet",
+        "reportsCount": "{asked} asked · {named} named",
+        "how": {
+          "heading": "How monitoring works",
+          "body": "An organisation such as a bank can ask to follow your reporting. It can only read the reports you name, and never change them.",
+          "record": "You can see who opened each report, and when."
+        },
+        "record": {
+          "summary": "A monitoring organisation. Asked by {person} on {date}.",
+          "summaryUnknown": "A monitoring organisation. Access was asked for on {date}.",
+          "openers": {
+            "heading": "Who can open your reports",
+            "description": "People at {monitor} who can open the reports you named today.",
+            "none": "Nobody at the organisation can open them yet."
+          },
+          "openings": {
+            "heading": "Who opened your reports",
+            "description": "Each time someone at {monitor} opened a report you named."
+          },
+          "lastDay": {
+            "heading": "Last day",
+            "none": "No end date. The access lasts until you revoke it.",
+            "until": "The access lasts until the end of {date}."
+          },
+          "revoke": {
+            "heading": "Revoke access",
+            "body": "{monitor} will no longer be able to open your reports."
+          }
         }
       },
       "officerDialog": {
@@ -2029,6 +2091,73 @@
         },
         "noClients": {
           "body": "Your organisation has no client yet. Add one under Clients; you can then assign it to colleagues here."
+        }
+      },
+      "tabs": {
+        "region": "Users and access",
+        "people": "People",
+        "advisors": "Advisors",
+        "monitoring": "Monitoring",
+        "support": "Support access",
+        "waiting": "{count, plural, one {one request waits for your answer} other {# requests wait for your answer}}"
+      },
+      "waiting": {
+        "heading": "{count, plural, one {One request waits for your answer} other {# requests wait for your answer}}",
+        "firm": "{name} asks to work in your reports",
+        "monitor": "{name} asks to follow your reporting"
+      },
+      "you": "You",
+      "onlyAdministrator": "The only administrator",
+      "roleDialog": {
+        "heading": "{name}’s role",
+        "headingAnyone": "A colleague’s role",
+        "intro": "Choose what {email} may do in this organisation. The new role applies at once.",
+        "legend": "Role",
+        "cancel": "Cancel",
+        "submit": "Save the role",
+        "onlyAdministrator": {
+          "body": "This is the organisation’s only administrator, so the role cannot be changed: nobody else could manage access. Give another colleague the administrator role first."
+        },
+        "unknownPerson": {
+          "body": "This address names no colleague on this list whose role you can change. Open the change from the person’s row."
+        }
+      },
+      "relationship": {
+        "states": {
+          "pending": "Waiting for your answer",
+          "active": "Access granted",
+          "declined": "Declined"
+        },
+        "columns": {
+          "lastDay": "Last day",
+          "state": "State",
+          "actions": "Actions"
+        },
+        "asked": "Asked by {person} · {date}",
+        "askedUnknown": "Asked on {date}",
+        "declinedOn": "Declined on {date}",
+        "reason": "Reason: {reason}",
+        "notSet": "Not set",
+        "noEnd": "No end date",
+        "answer": "Answer…",
+        "answerNamed": "Answer the request from {name}",
+        "open": "Open",
+        "openNamed": "Open {name}"
+      },
+      "record": {
+        "loading": "Loading the access…",
+        "notRunning": "No access is running here",
+        "advisors": {
+          "title": "An advisory firm’s access",
+          "back": "Back to Advisors",
+          "notRunning": "It may have been revoked, it may have ended, or the firm’s request still waits for an answer. The list of firms shows how things stand now.",
+          "toList": "See the advisory firms"
+        },
+        "monitoring": {
+          "title": "A monitoring organisation’s access",
+          "back": "Back to Monitoring",
+          "notRunning": "It may have been revoked, it may have ended, or the organisation’s request still waits for an answer. The list of organisations shows how things stand now, and the record of who opened your reports stays beneath it.",
+          "toList": "See the organisations"
         }
       }
     },
@@ -3169,7 +3298,7 @@
   "notifications": {
     "centre": {
       "title": "Notifications",
-      "lede": "What you need to know in this organisation. Read state is yours alone: what you read here stays unread for your colleagues.",
+      "lede": "What you need to know in this organisation.",
       "order": {
         "label": "Order",
         "newest": "Newest first",
@@ -3181,8 +3310,23 @@
       },
       "markRead": "Mark as read",
       "dismiss": "Dismiss",
+      "day": {
+        "today": "Today",
+        "yesterday": "Yesterday"
+      },
       "list": "Your notifications",
       "retention": "Notifications are kept for as long as this organisation is on EasyESG, and removed automatically a year after it is deleted.",
+      "aside": {
+        "choose": {
+          "heading": "Choose what reaches you",
+          "body": "Pick which notices you get in the app and which also come to you by email. Those about access to reports always arrive, in both places.",
+          "link": "Notification settings"
+        },
+        "yours": {
+          "heading": "Only for you",
+          "body": "What you read or dismiss here stays unread for your colleagues."
+        }
+      },
       "loading": "Loading your notifications.",
       "empty": {
         "firstUse": {
@@ -3211,8 +3355,7 @@
           "title": "Your notifications could not be loaded",
           "body": "The service did not answer, so we do not know what has arrived. Nothing is lost: each notification stays here until you read it. Reload the page in a moment."
         }
-      },
-      "preferences": "Choose what reaches you, and where"
+      }
     },
     "panel": {
       "title": "Notifications",
@@ -3261,7 +3404,7 @@
   },
   "profile": {
     "title": "Profile and preferences",
-    "lede": "Your name, your languages and what reaches you. These settings belong to you, not to an organisation, and follow you to any organisation you join.",
+    "lede": "Your name, your languages and what reaches you.",
     "saved": {
       "title": "Profile saved",
       "body": "Your new name shows everywhere from now on, and the languages you chose apply to your next sign-in and message."
@@ -3282,34 +3425,65 @@
       "familyNameRequired": "Your family name is missing. Fill it in before saving.",
       "nameTooLong": "The name is longer than 100 characters. Shorten it before saving.",
       "nameBlank": "The name holds only spaces, so it cannot be saved. Type the name in letters before saving.",
-      "shownAs": "Shown in the application as: {name}",
-      "jobTitle": "Job title",
-      "optional": "Optional.",
+      "shownAs": "Your team sees you as",
+      "jobTitle": "Job title <optional>· optional</optional>",
       "jobTitleTooLong": "The job title is longer than 100 characters. Shorten it before saving.",
       "email": "Email",
-      "emailHelp": "It is the address you sign in with, and the one we write to.",
-      "phone": "Phone",
-      "phoneHelp": "Optional, with the country code. Used only if support needs to reach you about this account.",
-      "phoneTooLong": "The phone number is too long. Check it before saving."
+      "emailHelp": "The address you sign in with, and the one we write to.",
+      "phone": "Phone <optional>· optional</optional>",
+      "phoneHelp": "Used only if support needs to reach you.",
+      "phoneTooLong": "The phone number is too long. Check it before saving.",
+      "jobTitleHelp": "For example, accountant or sustainability lead.",
+      "phoneCountry": "Country code"
     },
     "languages": {
       "heading": "Languages",
       "lede": "Three separate choices. Reading the interface in English does not oblige you to file in English.",
       "interface": "Interface language",
-      "interfaceHelp": "What you read the application in.",
+      "interfaceHelp": "What you read easyESG in.",
       "export": "Default export language",
-      "exportHelp": "The language your exports will start in.",
+      "exportHelp": "What your exports start in.",
       "email": "Email language",
-      "emailHelp": "The language of every message this platform sends you."
+      "emailHelp": "What our messages are written in."
     },
     "notifications": {
       "heading": "What reaches you, and where",
-      "lede": "In-app notices arrive in the notification centre; emails follow the language above.",
+      "lede": "In-app notices arrive in the notification centre. Emails follow your email language.",
       "unnamed": "Other notifications",
-      "locked": "Cannot be turned off — the account depends on it. Reaches you: {channels}.",
       "channel": {
         "in_app": "In the app",
         "email": "By email"
+      },
+      "switch": "{category} — {channel}",
+      "chosen": {
+        "caption": "Notices you can turn off",
+        "column": "You choose"
+      },
+      "always": {
+        "heading": "Always sent",
+        "reason": "These cannot be turned off: your account and its access depend on them.",
+        "caption": "Notices that are always sent",
+        "column": "Notice",
+        "sent": "Sent",
+        "notSent": "Not sent"
+      },
+      "about": {
+        "manual_reminder": "When an administrator reminds you of an open report.",
+        "report_update": "Changes that affect a report you work on.",
+        "outstanding_report": "What is still empty in an open report.",
+        "report_deadline": "When a report’s filing deadline comes near.",
+        "export_finished": "When a PDF or Excel export you asked for has finished."
+      }
+    },
+    "aside": {
+      "yours": {
+        "heading": "Yours, in every organisation",
+        "body": "These settings belong to you, not to an organisation. They follow you to any organisation you join."
+      },
+      "security": {
+        "heading": "Sign-in and security",
+        "body": "Your password and the second step at sign-in are under Credentials.",
+        "link": "Credentials"
       }
     },
     "loading": "Loading your profile."

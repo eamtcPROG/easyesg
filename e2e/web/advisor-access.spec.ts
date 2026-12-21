@@ -13,13 +13,13 @@ import {
  * S-16's *Advisor access* and S-41's access code in a real browser (task 119; FR-192, FR-195 … FR-198).
  *
  * **Two tenants, two browser contexts, and every write through the shipped routes**: the company generates a code on
- * S-16, the firm presents it on S-41, and the company answers, changes and revokes the grant on S-16. What is seeded is
+ * S-16, the firm presents it on S-41, and the company answers, changes and revokes the grant on S-16's *Advisors* view and the firm's page there (task 289). What is seeded is
  * only what no route reaches in a journey about access — the company itself, its administrator and one entity with a
  * report. The firm is founded from S-04, as a firm is.
  *
  * What it proves that the unit specs cannot: that the code the dialogue shows once is the code the api spends, that a
  * request by code lands on the issuing company's S-16 naming the person who sent it, that a grant's people able to
- * enter are read from inside the firm, and that the revocation takes the entry off the region — and, since task 267,
+ * enter are read from inside the firm, and that the revocation takes the firm off the list — and, since task 267,
  * that the firm's person inside the client at that moment lands on S-37 at their next page, signed in, told why and
  * which client, a browser's request in between spending nothing, and is offered the request again (FR-197 AC-2, AC-3).
  */
@@ -59,7 +59,7 @@ async function signIn(page: Page, input: { email: string; landing: string }): Pr
   await page.waitForURL(`**/${input.landing}`);
 }
 
-const advisorRegion = (page: Page) => page.getByRole('region', { name: 'Acces pentru consultanți' });
+const advisorTable = (page: Page) => page.getByRole('table', { name: 'Firmele de consultanță și cererile lor' });
 
 test('a company gives a firm a code, then grants, changes and revokes its access (tasks 119, 267)', async ({ page, browser }) => {
   // The company: its administrator, one entity with a report.
@@ -73,10 +73,10 @@ test('a company gives a firm a code, then grants, changes and revokes its access
   await signIn(page, { email: companyEmail, landing: 'home' });
 
   // 119.5 — the first-use state's one action opens the dialogue, which generates nothing until asked.
-  await page.goto('/organization/users');
-  const region = advisorRegion(page);
-  await expect(region.getByText('Nicio firmă de consultanță nu a cerut acces')).toBeVisible();
-  await region.getByRole('button', { name: 'Generați un cod de acces' }).click();
+  await page.goto('/organization/users/advisors');
+  const main = page.getByRole('main');
+  await expect(main.getByText('Nicio firmă de consultanță nu a cerut acces')).toBeVisible();
+  await main.getByRole('button', { name: 'Generați un cod de acces' }).click();
   const codeDialog = page.getByRole('dialog', { name: 'Cod de acces pentru o firmă' });
   await codeDialog.getByRole('button', { name: 'Generați codul' }).click();
   const code = (await codeDialog.locator('output').innerText()).trim();
@@ -103,24 +103,35 @@ test('a company gives a firm a code, then grants, changes and revokes its access
   await firmPage.getByRole('button', { name: 'Trimiteți cererea' }).click();
   await expect(firmPage.getByText('Dacă codul este valabil', { exact: false })).toBeVisible();
 
-  // 119.1 — the request is on the company's S-16, naming who asked; the picker starts empty.
-  await page.reload();
-  const entry = region.getByRole('listitem').filter({ hasText: firmName });
+  // 119.1 — the request is on the company's S-16, naming who asked; the picker starts empty. *People* counts it above
+  // its list and on the tab, and the notice's link opens the answer over the view it belongs to (task 289).
+  await page.goto('/organization/users');
+  await expect(main.getByRole('heading', { name: 'O cerere așteaptă răspunsul dumneavoastră' })).toBeVisible();
+  await main.getByRole('link', { name: `${firmName} cere să lucreze la rapoartele dumneavoastră` }).click();
+  await page.waitForURL(/\/organization\/users\/advisors\?panel=review&relationship=/u);
+  await page.getByRole('dialog', { name: `Cererea firmei ${firmName}` }).getByRole('button', { name: 'Anulați' }).click();
+  const entry = advisorTable(page).getByRole('row').filter({ hasText: firmName });
   await expect(entry.getByText('Așteaptă răspunsul dumneavoastră')).toBeVisible();
   await expect(entry.getByText('Cerut de Mara Ciobanu', { exact: false })).toBeVisible();
-  await entry.getByRole('button', { name: 'Răspundeți cererii…' }).click();
+  await entry.getByRole('button', { name: `Răspundeți la cererea de la ${firmName}` }).click();
   const review = page.getByRole('dialog', { name: `Cererea firmei ${firmName}` });
   const entityChoice = review.getByRole('checkbox', { name: entityName });
   await expect(entityChoice).not.toBeChecked();
   await entityChoice.check();
   await review.getByRole('button', { name: 'Acordați accesul' }).click();
-  await expect(region.getByText(`${firmName} are acces`)).toBeVisible();
+  await expect(main.getByText(`${firmName} are acces`)).toBeVisible();
 
-  // 119.2 — the grant names what it opens, that it has no end, and the firm's people able to enter today.
+  // 119.2 — the row names what the grant opens and that it has no end; the firm's page, the people able to enter today.
   await expect(entry.getByText('Acces acordat')).toBeVisible();
-  await expect(entry.getByRole('definition').filter({ hasText: entityName })).toBeVisible();
+  await expect(entry.getByRole('cell').filter({ hasText: entityName })).toBeVisible();
   await expect(entry.getByText('Fără dată de încheiere')).toBeVisible();
-  await expect(entry.getByRole('definition').filter({ hasText: 'Mara Ciobanu' })).toBeVisible();
+  await entry.getByRole('link', { name: `Deschideți ${firmName}` }).click();
+  await page.waitForURL(/\/organization\/users\/advisors\/[0-9a-f-]+$/u);
+  await expect(page.getByRole('heading', { level: 1, name: firmName })).toBeVisible();
+  const opens = page.getByRole('region', { name: 'Ce poate deschide' });
+  await expect(opens.getByRole('listitem').filter({ hasText: entityName })).toBeVisible();
+  const enterers = page.getByRole('region', { name: 'Cine poate intra acum' });
+  await expect(enterers.getByRole('listitem').filter({ hasText: 'Mara Ciobanu' })).toBeVisible();
 
   // 267 — the firm's administrator enters the client from the roster, and is working in it when the grant changes.
   await firmPage.goto('/clients');
@@ -128,21 +139,22 @@ test('a company gives a firm a code, then grants, changes and revokes its access
   await firmPage.waitForURL('**/home');
 
   // 119.4 — the change starts from the grant in force.
-  await entry.getByRole('button', { name: `Mai multe pentru ${firmName}` }).click();
-  await page.getByRole('menuitem', { name: 'Modificați accesul…' }).click();
+  await main.getByRole('button', { name: 'Modificați accesul…' }).click();
   const change = page.getByRole('dialog', { name: `Modificați accesul firmei ${firmName}` });
   await expect(change.getByRole('checkbox', { name: entityName })).toBeChecked();
   await change.getByRole('checkbox', { name: entityName }).uncheck();
   await change.getByRole('button', { name: 'Salvați modificarea' }).click();
-  await expect(region.getByText(`Accesul firmei ${firmName} a fost modificat`)).toBeVisible();
-  await expect(entry.getByText('Nicio entitate')).toBeVisible();
+  await expect(main.getByText(`Accesul firmei ${firmName} a fost modificat`)).toBeVisible();
+  await expect(opens.getByText('Nicio entitate')).toBeVisible();
 
-  // 119.3 — the revocation says what follows, and takes the entry off the region.
-  await entry.getByRole('button', { name: `Mai multe pentru ${firmName}` }).click();
-  await page.getByRole('menuitem', { name: 'Retrageți accesul…' }).click();
+  // 119.3 — the revocation says what follows; the page answers that no access runs there, and the list drops the firm.
+  await main.getByRole('button', { name: 'Retrageți accesul…' }).click();
   await page.getByRole('button', { name: 'Retrageți accesul', exact: true }).click();
-  await expect(region.getByText(`Accesul firmei ${firmName} a fost retras`)).toBeVisible();
-  await expect(region.getByRole('listitem').filter({ hasText: firmName })).toHaveCount(0);
+  await expect(main.getByText(`Accesul firmei ${firmName} a fost retras`)).toBeVisible();
+  await expect(main.getByText('La această adresă nu există un acces în curs')).toBeVisible();
+  await main.getByRole('link', { name: 'Vedeți firmele de consultanță' }).click();
+  await page.waitForURL(/\/organization\/users\/advisors$/u);
+  await expect(main.getByText('Nicio firmă de consultanță nu a cerut acces')).toBeVisible();
 
   // 267 row (5) — a browser's own request meets the refusal first, through the pass-through, as the band's poll would;
   // it spends nothing, so the page that follows still says why.

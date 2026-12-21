@@ -42,7 +42,7 @@ export interface MonitorSide {
   readonly openers: readonly MonitorPerson[];
 }
 
-/** One entry of S-16's *Monitoring access* region (FR-220). */
+/** One entry of S-16's *Monitoring* view (FR-220). */
 export interface MonitoringAccessEntry {
   readonly access: MonitoringAccess;
   readonly monitor: MonitorSide;
@@ -64,6 +64,14 @@ export interface ReportOpening {
   readonly reportId: string;
   /** The report by its entity and year — null where the report has since been deleted. */
   readonly report: { readonly entityName: string; readonly fiscalYear: number } | null;
+}
+
+/** Which openings are asked for: a page of the whole record, or of one monitoring organization's part of it (task 289). */
+export interface ReportOpeningQuery {
+  readonly skip: number;
+  readonly take: number;
+  /** Null for every monitoring organization's. */
+  readonly monitorOrganizationId: string | null;
 }
 
 /** A page of openings, newest first, and how many there are in all. */

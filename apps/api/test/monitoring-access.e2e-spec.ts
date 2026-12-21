@@ -385,6 +385,8 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
       reportId: string;
       at: string;
       monitorName: string;
+      /** The one this suite's client granted, unless another is named. */
+      monitorOrganizationId?: string;
     }): Promise<void> => {
       const runner = owner.createQueryRunner();
       await runner.connect();
@@ -395,7 +397,7 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
           `INSERT INTO audit.monitor_report_opening
              (occurred_at, organization_id, monitor_organization_id, monitor_name, officer_account_id, report_id)
            VALUES ($1, $2, $3, $4, $5, $6)`,
-          [input.at, input.organizationId, monitorId, input.monitorName, input.officerAccountId, input.reportId],
+          [input.at, input.organizationId, input.monitorOrganizationId ?? monitorId, input.monitorName, input.officerAccountId, input.reportId],
         );
         await runner.query(`ALTER TABLE audit.monitor_report_opening FORCE ROW LEVEL SECURITY`);
         await runner.commitTransaction();
@@ -439,6 +441,35 @@ describe('the client’s half of a monitoring relationship (task 246.1)', () => 
         .expect(200)).body as { objects: Opening[]; total: number; totalpages: number };
       expect(page).toMatchObject({ total: 2, totalpages: 2 });
       expect(page.objects.map((opening) => opening.reportId)).toEqual([reportId]);
+    });
+
+    it('reads one monitoring organization’s openings alone, counted as well as listed (task 289)', async () => {
+      const another = '00000000-0000-4000-8000-00000000c0de';
+      await insertOpening({
+        organizationId: clientId,
+        officerAccountId: officer.accountId,
+        reportId,
+        at: '2026-11-05T09:00:00Z',
+        monitorName: 'Magazinele Unite SA',
+        monitorOrganizationId: another,
+      });
+      const openingsOf = async (query: string) =>
+        (await http().get(`/api/v1/monitoring-access/openings${query}`).set(client.authorization).expect(200)).body as {
+          objects: Opening[];
+          total: number;
+        };
+
+      expect((await openingsOf('')).total).toBe(3);
+      const its = await openingsOf(`?monitorOrganizationId=${another}`);
+      expect(its.total).toBe(1);
+      expect(its.objects.map((opening) => opening.monitorName)).toEqual(['Magazinele Unite SA']);
+      expect((await openingsOf(`?monitorOrganizationId=${monitorId}`)).total).toBe(2);
+      // Another organization's id reads nothing rather than somebody else's record.
+      expect((await openingsOf(`?monitorOrganizationId=${strangerId}`)).total).toBe(0);
+      await http()
+        .get('/api/v1/monitoring-access/openings?monitorOrganizationId=nope')
+        .set(client.authorization)
+        .expect(400);
     });
 
     it('is the Organization Administrator’s alone', async () => {

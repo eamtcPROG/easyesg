@@ -79,8 +79,14 @@ export const ROUTES = {
   /** S-13's Record in its create mode (task 30.4.3). A literal segment rather than a query flag,
    *  so an unsaved new entity is an address the reader can return to (UX-4). */
   ENTITY_NEW: '/entities/new',
-  /** S-16 — users and access (task 26.4). */
+  /** S-16 — users and access (task 26.4), and its *People* view: the screen's own address is its first tab's. */
   ORGANIZATION_USERS: '/organization/users',
+  /** S-16's *Advisors* view (task 289) — the firms that ask to work in the organization's reports, or do. */
+  ORGANIZATION_ADVISORS: '/organization/users/advisors',
+  /** S-16's *Monitoring* view (task 289) — the organizations that ask to follow its reporting, or do. */
+  ORGANIZATION_MONITORING: '/organization/users/monitoring',
+  /** S-16's *Support access* view (task 289) — each time support was let in. */
+  ORGANIZATION_SUPPORT_ACCESS: '/organization/users/support',
   /** S-26 — the notification centre (task 50.2.1), reached from the global tier's count. */
   NOTIFICATIONS: '/notifications',
   /** S-27 — the person's profile, languages and notification preferences (task 52.3). */
@@ -337,3 +343,11 @@ export const reportMigrationRoute = (reportId: string): string => `/reports/${re
  */
 export const reportExportRoute = (input: { readonly reportId: string; readonly query?: string }): string =>
   withQuery(`/reports/${input.reportId}/export`, input.query ?? '');
+
+/** One advisory firm's access, beneath S-16's *Advisors* (task 289). A dialogue open over it is in the query (UX-4). */
+export const advisorAccessRoute = (input: { readonly relationshipId: string; readonly query?: string }): string =>
+  withQuery(`${ROUTES.ORGANIZATION_ADVISORS}/${encodeURIComponent(input.relationshipId)}`, input.query ?? '');
+
+/** One monitoring organization's access, beneath S-16's *Monitoring* (task 289); the query is `advisorAccessRoute`'s. */
+export const monitorAccessRoute = (input: { readonly relationshipId: string; readonly query?: string }): string =>
+  withQuery(`${ROUTES.ORGANIZATION_MONITORING}/${encodeURIComponent(input.relationshipId)}`, input.query ?? '');

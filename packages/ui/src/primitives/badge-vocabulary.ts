@@ -9,6 +9,10 @@ export const BADGE_TONE = {
   QUIET: 'quiet',
   /** A count that asks for attention where it stands — the same number beside S-26's own heading. */
   ALERT: 'alert',
+  /** How many things wait for the reader's own answer (task 289) — the waiting status's blue, in a ring of its own. */
+  WAITING: 'waiting',
+  /** How many of something a heading holds (task 289): a fact, so neutral. */
+  PLAIN: 'plain',
 } as const;
 
 export type BadgeTone = (typeof BADGE_TONE)[keyof typeof BADGE_TONE];

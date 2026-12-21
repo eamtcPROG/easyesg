@@ -327,7 +327,7 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 
 ### FR-198 — Advisor access alongside direct members
 
-**Status.** Built — delivered 119.2 (`GET /advisor-access` and S-16's *Advisor access* region)
+**Status.** Built — delivered 119.2 (`GET /advisor-access` and S-16's *Advisor access* region), 289.2 (the region S-16's *Advisors* view, a running grant on its firm's own page)
 
 **Obligation.** The system shall present to the Organization Administrator, in one place, both direct members and any advisor organizations holding access, with each advisor's granted scope, expiry and the individual advisor users able to enter.
 
@@ -335,13 +335,13 @@ Added 11 Sep 2026, with the promotion of Advisor portfolio management out of `us
 |---|---|
 | **Actors** | The Organization Administrator reads it. |
 | **Traces** | UC-204 (UC-59, UC-201, UC-203) · D-15 · FR-56 · `actors.md` AD |
-| **Surfaces** | S-16 (Users and access; task 119.2 extends task 30's users screen) |
+| **Surfaces** | S-16 (Users and access; task 119.2 extends task 30's users screen; its *Advisors* view and a firm's page since task 289) |
 
 **Preconditions.** The user administers the organization (UC-204).
 
 **Behaviour.**
 1. The Administrator sees direct members as in UC-59, and in the same place any advisor organizations holding access, each with its granted scope, its expiry, and the individual advisor users currently able to enter (UC-204 steps 1 and 2).
-2. Advisor access is presented **distinctly from direct membership**, beside the members and not merged into the list, because a firm and a person are revoked by different actions (UC-204 rule; task-119.2 row).
+2. Advisor access is presented **distinctly from direct membership**, in the next tab of the same screen and not merged into the list, because a firm and a person are revoked by different actions (UC-204 rule; task-119.2 row).
 3. "Who can see our ESG data" has one complete answer. An access path that does not appear on this screen is one the client cannot govern (UC-204 rule). The paths counted are those a client-side person or firm holds: direct members and advisor organizations. A platform support-access grant (UC-85) is listed in S-16's *Support access* region, beside these paths and not merged into them, with every read made under it, and keeps its banner across the tenant screens — 182/152 said it was not listed here, and task 238 reversed that for S-16 (§12.5.6's task-238 row (2), which amends FR-79 behaviour 6).
 4. The advisor users able to enter are those within the relationship's staff scope (UC-204; UC-197).
 

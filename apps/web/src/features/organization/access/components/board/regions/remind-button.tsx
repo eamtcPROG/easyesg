@@ -4,12 +4,12 @@ import { Button, BUTTON_VARIANT } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { FIRM_ARM } from '../../../tools/firm-staff';
 import { useAccess } from '../../shared/access-context';
+import { usePeople } from '../../shared/people-context';
 import { REMIND_MESSAGES } from '../../remind/shared/remind-messages';
-import styles from '../../styles/access.module.css';
 
 /**
- * The filter row's second button: it opens the reminder dialogue with nobody chosen (28 Sep 2026, project owner) — a
- * member's row opens the same dialogue with them chosen (`row-actions.tsx`).
+ * The toolbar's secondary button: it opens the reminder dialogue with nobody chosen (28 Sep 2026, project owner) — a
+ * member's row opens the same dialogue with them chosen (`access-row-actions.tsx`).
  *
  * **Secondary beside the invitation's primary**: inviting is what the screen exists to do, reminding is occasional,
  * and one primary per region is the Button's rule. A button rather than a link to `?panel=remind` for the invitation
@@ -21,15 +21,12 @@ import styles from '../../styles/access.module.css';
  */
 export function RemindButton() {
   const t = useTranslations(REMIND_MESSAGES);
-  const { openReminder, firm } = useAccess();
+  const { openReminder } = useAccess();
+  const { firm } = usePeople();
   if (firm.arm !== FIRM_ARM.NOT_FIRM) return null;
 
   return (
-    <Button
-      variant={BUTTON_VARIANT.SECONDARY}
-      className={styles.toolbarButton}
-      onClick={() => openReminder()}
-    >
+    <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => openReminder()}>
       {t('open')}
     </Button>
   );

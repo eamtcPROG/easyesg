@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight, Ellipsis } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { Select } from '../form/select';
 import { ARIA_CURRENT } from './nav-link-vocabulary';
 import { PAGE_GAP, pageWindow } from './pagination-window';
@@ -46,6 +47,11 @@ export interface PaginationProps {
     /** The choice's label, localized by the caller — with the choice, so one cannot come without the other. */
     readonly label: string;
   };
+  /**
+   * One fact about the whole collection, beside the position (task 289) — how many seats S-16's people hold. The
+   * footer is drawn with it as it is with a size: a fact that vanished with the second page would read as gone.
+   */
+  note?: ReactNode;
   /** Localized by the caller, like every string in this package. */
   labels: {
     /** Accessible name for the region, e.g. "Pagination". */
@@ -59,9 +65,9 @@ export interface PaginationProps {
   };
 }
 
-export function Pagination({ page, pageSize, total, onPageChange, sizes, labels }: PaginationProps) {
+export function Pagination({ page, pageSize, total, onPageChange, sizes, note, labels }: PaginationProps) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
-  if (pages <= 1 && sizes === undefined) return null;
+  if (pages <= 1 && sizes === undefined && note === undefined) return null;
 
   // Clamped rather than trusted: a consumer that filtered its rows down while staying on page 4
   // would otherwise render "showing 61–80 of 12", and the arithmetic is cheaper than the contract.
@@ -77,6 +83,8 @@ export function Pagination({ page, pageSize, total, onPageChange, sizes, labels 
         <span className={`t-caption ${styles.position}`} role="status">
           {labels.position({ from, to, total })}
         </span>
+        {/* Outside the status, which announces a move through the pages and not a fact that did not change with it. */}
+        {note === undefined ? null : <span className={`t-caption ${styles.note}`}>{note}</span>}
         {sizes === undefined ? null : (
           <span className={styles.size}>
             {/* The visible words; the select carries the same label for assistive technology, so this

@@ -52,7 +52,7 @@ for (const frame of FRAMES) {
 
     await expect(page.getByRole('heading', { level: 1, name: exactlyPadded('Profil și preferințe') })).toBeVisible();
     await expect(page.getByRole('region', { name: exactlyPadded('Limbi') })).toBeVisible();
-    await expect(page.getByRole('group', { name: exactlyPadded('Mementouri') })).toBeVisible();
+    await expect(page.getByRole('table', { name: exactlyPadded('Notificările pe care le puteți dezactiva') })).toBeVisible();
     await expect(page.getByRole('button', { name: exactlyPadded('Salvați modificările') })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

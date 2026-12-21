@@ -77,6 +77,9 @@ describe('NotificationItem', () => {
     renderItem(NOTICE);
 
     expect(screen.getByRole('link', { name: 'Utilizatori și acces' })).toHaveAttribute('href', '/organization/users');
+    // Named by its title, so a reader moving by headings or by articles hears which notice each is.
+    expect(screen.getByRole('article', { name: NOTICE.title as string })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: NOTICE.title as string })).toBeInTheDocument();
     // With action words the title is text, so the notice is one link rather than two to the same place.
     expect(screen.queryByRole('link', { name: NOTICE.title })).toBeNull();
     expect(screen.getByText(NOTICE.title as string)).toBeInTheDocument();

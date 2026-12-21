@@ -7,7 +7,7 @@ import { useAccess } from './access-context';
 
 /**
  * What the last action did, at the head of the region it belongs to — the people's list, or since task 119 the
- * *Advisor access* region.
+ * *Advisors* view.
  *
  * **It leaves after a while, whatever it says** — the Expiring callout, `design_spec.md` §8.1 as amended 28 Sep 2026
  * by the project owner. `useDismissible` stops rendering the one the reader closed or outlasted; the board's reducer

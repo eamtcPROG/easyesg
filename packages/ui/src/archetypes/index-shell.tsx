@@ -59,8 +59,9 @@ export interface IndexShellProps<TRow, TColumnKey extends string> {
   readonly caption: ReactNode;
   readonly columns: readonly DataTableColumn<TRow, TColumnKey>[];
   readonly rowKey: (row: TRow) => string;
-  readonly sort: DataTableSort<TColumnKey>;
-  readonly onSortChange: (sort: DataTableSort<TColumnKey>) => void;
+  /** Both absent where the api gives one order and offers no other (task 289); the headers are then plain. */
+  readonly sort?: DataTableSort<TColumnKey>;
+  readonly onSortChange?: (sort: DataTableSort<TColumnKey>) => void;
   readonly onPageChange: (page: number) => void;
   /** A `ListToolbar` — and with it the list card. `null` is a list card with nothing above it. */
   readonly toolbar?: ReactNode;
@@ -69,6 +70,8 @@ export interface IndexShellProps<TRow, TColumnKey extends string> {
    * holds everything (task 170; that component's note says why). The console's paged lists pass it.
    */
   readonly sizes?: PaginationProps['sizes'];
+  /** One fact about the whole collection at the table's foot, handed to `Pagination` as it is (task 289). */
+  readonly note?: PaginationProps['note'];
   /**
    * Both, always. §4.6: an Index *"always has an empty state that teaches"* — and there are two of
    * them, so one required slot each is how the archetype's own rule reaches the type.
@@ -101,6 +104,7 @@ export function IndexShell<TRow, TColumnKey extends string>({
   onPageChange,
   toolbar,
   sizes,
+  note,
   empty,
   labels,
 }: IndexShellProps<TRow, TColumnKey>) {
@@ -137,6 +141,7 @@ export function IndexShell<TRow, TColumnKey extends string>({
       total={page.matched}
       onPageChange={onPageChange}
       sizes={sizes}
+      note={note}
       labels={labels.pagination}
     />
   );

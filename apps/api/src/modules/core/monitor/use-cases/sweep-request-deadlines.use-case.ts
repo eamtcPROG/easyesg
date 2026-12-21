@@ -121,8 +121,8 @@ const deadlineNotice = (input: {
   organizationId: input.request.clientOrganizationId,
   recipientUserIds: [...input.audience],
   subjectRef: monitorRequestDeadlineSubject({ requestId: input.request.requestId, leadTimeDays: input.leadTime }),
-  // S-16's region names the request and offers the naming while none is named; the report itself once one is.
-  deepLink: input.named === null ? '/organization/users' : `/reports/${input.named.reportId}`,
+  // S-16's *Monitoring* view leads to the request and its naming while none is named; the report itself once one is.
+  deepLink: input.named === null ? '/organization/users/monitoring' : `/reports/${input.named.reportId}`,
   params: {
     entityName: input.named?.entityName || input.clientName,
     fiscalYear: String(input.fiscalYear),

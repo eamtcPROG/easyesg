@@ -7312,9 +7312,18 @@
     },
     "/api/v1/monitoring-access/openings": {
       "get": {
-        "description": "Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay.",
+        "description": "Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay. With `monitorOrganizationId`, that organization’s alone — one that never followed answers an empty page.",
         "operationId": "MonitoringAccessController_openings",
         "parameters": [
+          {
+            "name": "monitorOrganizationId",
+            "required": false,
+            "in": "query",
+            "description": "One monitoring organization’s openings.",
+            "schema": {
+              "format": "uuid"
+            }
+          },
           {
             "name": "onpage",
             "required": false,
@@ -7357,6 +7366,12 @@
                   ]
                 }
               }
+            }
+          },
+          "400": {
+            "description": "Not a well-formed id (problem type bad-request).",
+            "content": {
+              "application/problem+json": {}
             }
           }
         },

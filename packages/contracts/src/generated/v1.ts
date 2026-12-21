@@ -2493,7 +2493,7 @@ export interface paths {
         };
         /**
          * Who opened the organization’s report
-         * @description Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay.
+         * @description Each opening of the organization’s report by an officer of a monitoring organization, newest first: which officer, of which organization, which report and when. Openings by an organization no longer following stay. With `monitorOrganizationId`, that organization’s alone — one that never followed answers an empty page.
          */
         get: operations["MonitoringAccessController_openings"];
         put?: never;
@@ -15538,6 +15538,8 @@ export interface operations {
     MonitoringAccessController_openings: {
         parameters: {
             query?: {
+                /** @description One monitoring organization’s openings. */
+                monitorOrganizationId?: unknown;
                 /** @description Openings per page, 25 unless given. `-1` (every opening) is refused. */
                 onpage?: number;
                 /** @description 1-based. */
@@ -15558,6 +15560,15 @@ export interface operations {
                     "application/json": components["schemas"]["ResultListDto"] & {
                         objects?: components["schemas"]["ReportOpeningDto"][];
                     };
+                };
+            };
+            /** @description Not a well-formed id (problem type bad-request). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
                 };
             };
         };

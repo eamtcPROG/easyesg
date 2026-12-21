@@ -1,6 +1,6 @@
 import { EmptyState } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
-import { GenerateCodeButton } from '../heading/generate-code-button';
+import { GenerateCodeButton } from '../aside/generate-code-button';
 import { ADVISOR_ACCESS_MESSAGES } from '../shared/advisor-access-messages';
 
 /**

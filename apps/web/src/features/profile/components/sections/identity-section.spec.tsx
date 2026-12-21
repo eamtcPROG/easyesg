@@ -1,3 +1,4 @@
+import { phoneCountries } from '@easyesg/ui';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
@@ -39,7 +40,7 @@ function Harness({ onSave }: { readonly onSave: () => void }) {
   });
   return (
     <form onSubmit={(event) => void handleSubmit(onSave)(event)}>
-      <IdentitySection control={control} profile={PROFILE} />
+      <IdentitySection control={control} profile={PROFILE} phoneCountries={phoneCountries('ro')} />
       <button type="submit">Salvați</button>
     </form>
   );

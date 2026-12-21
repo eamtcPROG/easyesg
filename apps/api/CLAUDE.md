@@ -355,7 +355,8 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   officers able to open the report read inside the monitor's own query through `FIRM_WORK`, only for a relationship the
   client's bound read listed. Expiry is `ExpireRelationships`, task 116.3's night, which expires both types and announces
   the advisor's alone. **`audit.monitor_report_opening`** is the record of openings, append-only and yearly-partitioned
-  in the support access log's shape: `GET /monitoring-access/openings` reads it bound to the client, and since task 248
+  in the support access log's shape: `GET /monitoring-access/openings` reads it bound to the client, one monitor's rows alone where `monitorOrganizationId`
+  names it (task 289), and since task 248
   the entry inserts it, under one policy `TO esg_app`. A test that must see the append-only trigger refuse a delete
   lifts `FORCE` inside a rolled-back transaction: under forced row security the owner's `DELETE` matches no row.
   **The report request** (task 247; §12.5.6's task-247 row): `core.monitor_report_request`, one row per relationship and

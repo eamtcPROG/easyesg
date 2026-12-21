@@ -29,6 +29,23 @@
   color: var(--text-body);
 }
 
+/* A box with its label unseen, in a grid's cell: the press is the space around it, since there are no words to aim at. */
+.bare {
+  position: relative;
+  justify-content: center;
+  min-inline-size: var(--field-block-size);
+  min-block-size: var(--field-block-size);
+}
+
+.labelHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .help {
   font: 400 13px/19px var(--font-text);
   color: var(--text-muted);

@@ -71,10 +71,46 @@ export const DEADLINE_WITHDRAWAL_OF_NOTICE: Readonly<Record<MonitoringNotice, De
   [MONITORING_NOTICE.REMINDER]: DEADLINE_WITHDRAWAL.NONE,
 };
 
+/** S-16's *Monitoring* view, which lists every monitoring organization that asked or may follow (task 289). */
+const CLIENT_LIST = '/organization/users/monitoring';
+
 /**
- * Where each notice opens (S-26's destinations, UX-63): the client's S-16, whose *Monitoring access* region lists the
- * monitor and its requests — or, for a reminder about a named report, the report itself; the monitor's S-47 for a naming
- * and a filing, and S-44 for every change of the relationship.
+ * Which part of S-16 each notice told to the client opens (task 289): **a request for access, its answer** — the dialogue
+ * over the list; **whatever is about a grant still running, that organization's own page**, where its report requests and
+ * its last day are; **an ending, the list**, since a page is drawn for a running grant alone. A `Record`, so a notice
+ * added without its place does not compile; the monitor's own five are never read here.
+ */
+const CLIENT_PLACE = { ANSWER: 'answer', PAGE: 'page', LIST: 'list' } as const;
+
+type ClientPlace = (typeof CLIENT_PLACE)[keyof typeof CLIENT_PLACE];
+
+const CLIENT_PLACE_OF_NOTICE: Readonly<Record<MonitoringNotice, ClientPlace>> = {
+  [MONITORING_NOTICE.ACCESS_REQUESTED]: CLIENT_PLACE.ANSWER,
+  [MONITORING_NOTICE.GRANTED]: CLIENT_PLACE.PAGE,
+  [MONITORING_NOTICE.DECLINED]: CLIENT_PLACE.LIST,
+  [MONITORING_NOTICE.REVOKED]: CLIENT_PLACE.LIST,
+  [MONITORING_NOTICE.ENDED]: CLIENT_PLACE.LIST,
+  [MONITORING_NOTICE.EXPIRING]: CLIENT_PLACE.PAGE,
+  [MONITORING_NOTICE.EXPIRED]: CLIENT_PLACE.LIST,
+  [MONITORING_NOTICE.REPORT_REQUESTED]: CLIENT_PLACE.PAGE,
+  [MONITORING_NOTICE.REPORT_CHANGED]: CLIENT_PLACE.PAGE,
+  [MONITORING_NOTICE.REPORT_WITHDRAWN]: CLIENT_PLACE.PAGE,
+  [MONITORING_NOTICE.REPORT_NAMED]: CLIENT_PLACE.PAGE,
+  [MONITORING_NOTICE.REPORT_FILED]: CLIENT_PLACE.PAGE,
+  [MONITORING_NOTICE.REMINDER]: CLIENT_PLACE.PAGE,
+};
+
+const clientLink = (change: MonitoringChange): string => {
+  const relationship = encodeURIComponent(change.relationshipId);
+  const place = CLIENT_PLACE_OF_NOTICE[change.notice];
+  if (place === CLIENT_PLACE.ANSWER) return `${CLIENT_LIST}?panel=monitor-review&relationship=${relationship}`;
+  return place === CLIENT_PLACE.PAGE ? `${CLIENT_LIST}/${relationship}` : CLIENT_LIST;
+};
+
+/**
+ * Where each notice opens (S-26's destinations, UX-63): the client's S-16, in the part `CLIENT_PLACE_OF_NOTICE` names — or,
+ * for a reminder about a named report, the report itself; the monitor's S-47 for a naming and a filing, and S-44 for
+ * every change of the relationship.
  */
 export const linkOfMonitoringNotice = (input: {
   readonly change: MonitoringChange;
@@ -83,7 +119,7 @@ export const linkOfMonitoringNotice = (input: {
   const { change } = input;
   if (input.side === MONITORING_NOTICE_SIDE.CLIENT) {
     const named = change.request?.namedReportId ?? null;
-    return change.notice === MONITORING_NOTICE.REMINDER && named !== null ? `/reports/${named}` : '/organization/users';
+    return change.notice === MONITORING_NOTICE.REMINDER && named !== null ? `/reports/${named}` : clientLink(change);
   }
   return change.notice === MONITORING_NOTICE.REPORT_NAMED || change.notice === MONITORING_NOTICE.REPORT_FILED
     ? '/monitor/progress'

@@ -1,6 +1,7 @@
 'use client';
 
 import { BUTTON_VARIANT, Button } from '@easyesg/ui';
+import { Check, Copy } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { FACTOR_MESSAGES } from '../shared/credentials-messages';
@@ -28,7 +29,17 @@ const COPY_STATE = {
 
 type CopyState = (typeof COPY_STATE)[keyof typeof COPY_STATE];
 
-export function CopyButton({ value, label }: { readonly value: string; readonly label: string }) {
+export function CopyButton({
+  value,
+  label,
+  name,
+}: {
+  readonly value: string;
+  /** What the button says. */
+  readonly label: string;
+  /** What it is called where the words alone do not say what is copied; contains `label` (WCAG 2.5.3). */
+  readonly name?: string;
+}) {
   const t = useTranslations(FACTOR_MESSAGES);
   const [state, setState] = useState<CopyState>(COPY_STATE.IDLE);
 
@@ -43,7 +54,12 @@ export function CopyButton({ value, label }: { readonly value: string; readonly 
 
   return (
     <span className={styles.copy}>
-      <Button type="button" variant={BUTTON_VARIANT.SECONDARY} onClick={copy}>
+      <Button type="button" variant={BUTTON_VARIANT.SECONDARY} aria-label={name} onClick={copy}>
+        {state === COPY_STATE.COPIED ? (
+          <Check className={styles.buttonIcon} aria-hidden="true" />
+        ) : (
+          <Copy className={styles.buttonIcon} aria-hidden="true" />
+        )}
         {label}
       </Button>
       <span className={styles.copyStatus} role="status">

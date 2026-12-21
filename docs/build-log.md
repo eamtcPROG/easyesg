@@ -41899,3 +41899,64 @@ same file naming Microsoft Excel. A damaged file and one that is no workbook sti
 
 **Verified** by `golden-reports` and `xlsx-export`, the two suites that open files in Calc, 26 tests on 26.8 with no expectation changed, `packages/xlsx-patch`'s own
 tests, `pnpm image:check` and `pnpm docs:check`. The other suites do not reach Calc and were not run.
+
+## Users and access, notifications, profile and credentials as the review drew them · 2026-12-21
+
+Task 289. S-16 is four views and a page for each firm and monitoring organization with access, S-26 is a list by day, S-27 one card with a grid of what reaches
+the reader, and S-28 sets two-step verification up in three steps. `design_spec.md` holds each under its own screen; S-16's addresses, the links that lead
+to them and the api's one new parameter are §12.5.6's task-289 row.
+
+**Four questions went to the project owner first, and each took the recommended option.** S-16 is cut as drawn, and a link in a notice already sent keeps
+working. On a phone the two account pages sit in a menu above the title, holding those two alone. Each organization's page lists its own openings and the
+Monitoring tab ends with the whole record. A declined request stays, last in its table and grey.
+
+**The third answer widened the row.** A page about one organization needs that organization's openings, and the api answered only the whole record, so a row whose scope said
+`web` carries a parameter, a contract and three modules' links.
+
+**S-28's row says four steps and the screen has three.** The fourth board is the finished row, which is a state of the list and not a step anyone takes. The strip, its *Step 2 of
+3* and the catalogue say three.
+
+**Two things only the walked flow showed.** The button that opens the flow leaves the row while the steps are open, *Cancel* being the way out, and focus was left
+on nothing; each step's heading takes it now and the row's own heading takes it at the end, while a reader who has moved to another row is left where they are. And the
+notice at the codes step told them *nothing is left to do* above ten codes still to be saved.
+
+**The profile's refusal of a phone number was advice about a box that no longer exists.** The api's sentence said to begin with *+* and the country code; the country is a
+picker beside the number now, and `069 123 456` is accepted. What the api still refuses is a number that is not whole, and the sentence says that, in the three languages. The rule itself did not move.
+
+**Parts, and where each went.** `packages/ui`: the Enrolment code's symbol and key are parts of their own, so S-28 may stand them in two boxes, and the console draws the grouped key with
+no change of its own; the Badge has two more tones; Pagination and the Index shell carry one fact beside the position; an Index may have no sort; a Checkbox may hide its label; a
+read-only text field has the sunken ground. `apps/web`: the row of tabs, the side-card frame and the phone's account menu, which the console does not draw. `record-controls`
+lost its last reader and is gone.
+
+**Smaller calls on S-16.** The tabs are links in a named navigation, not an ARIA tablist, since each opens a page. A tab whose read failed counts nothing. A page whose relationship is not
+running answers with one state rather than *not found*, a notice being opened after what it told of has changed. A role is changed in a dialogue. *Clear filters* clears the
+search too. The companies' cell names three and counts the rest, and support's reads fold past three. The code's card says *a few days*, the hours being
+the configuration's.
+
+**On S-26.** The unread count sits in its tab, not beside the title. The category and the order are selects that change the address, so they need scripting where the links
+they replace did not. A toolbar is not drawn over a read that failed.
+
+**On S-27 and S-28.** The name colleagues see is the one stored, never a guess at the one being typed. The strip is the inventory's Stepper, its words above the
+steps where the board puts them at the row's end. The warning is a callout. The board says *10 codes* beside the password; the list of what to have ready leaves the number out, so
+it cannot come to disagree with the policy.
+
+**Read against the skills.** `one-kind-per-folder` moved the frame, the role and the poll into folders of their own; `vercel-composition-patterns` split the enrolment
+code rather than give it a layout prop. Declined: one table component for Advisors and Monitoring, whose second columns and controls answer different questions.
+
+**Searched for the shape.** Every reader of `/organization/users` in both workspaces, the notice specimens and the browser journeys; every comment calling a view a region, where the
+api's own descriptions keep the old words, being the contract's; every locator that found a preference by its group, now a checkbox named by category and channel.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold these parts either.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a person author them; nobody has
+read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; the typecheck of every workspace it reaches; `pnpm boundaries`;
+`pnpm routes:check`; `pnpm image:check`; `pnpm openapi:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (631 tests), `@easyesg/i18n` (192),
+`@easyesg/contracts`, `@easyesg/web` (3,026), `@easyesg/admin` (665) and `@easyesg/api` (3,885); `pnpm e2e`, 3,428 tests; `pnpm e2e:worker`, 40; and
+`pnpm e2e:web` whole, 506 of 509 journeys with their axe scans. Skipped: `pnpm migrations:check`, no migration having been written.
+
+**The three browser journeys that failed were this task's own, and wrong about the screen.** Two looked for the seats' dot, which the stylesheet
+draws; one pressed *Profil* in the phone's menu, which the closed menu holds twice, as its summary and as its link. Each was corrected and both files ran
+again, 17 journeys, on a build carrying every change. Two unit specs and the console's enrolment spec had failed the same way, on the old filter
+parameters, the dash and the key now drawn in groups; corrected, both suites passed whole.

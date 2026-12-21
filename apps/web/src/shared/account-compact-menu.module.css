@@ -1,0 +1,81 @@
+/* The account pages' menu on a phone (task 289): one box over the record, the page's name and a chevron, opening onto the
+   two pages in the rail's own row. Every value is a token. */
+
+.menu {
+  display: none;
+}
+
+/* The boundary the rail stops at, read from the other side (`account-rail.module.css`). */
+@media (max-width: 39.9375rem) {
+  .menu {
+    display: block;
+    padding: var(--page-block) var(--page-gutter) 0;
+  }
+}
+
+.disclosure {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  background: var(--surface-default);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-radius: var(--radius-1);
+  padding: var(--space-4) var(--space-5);
+  color: var(--text-default);
+  font: 600 15px/22px var(--font-text);
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Safari draws its own marker beside the chevron otherwise. */
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.chevron {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--text-muted);
+  transition: rotate var(--motion-instant) var(--motion-ease);
+}
+
+.disclosure[open] .chevron {
+  rotate: 180deg;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  border-block-start: 1px solid var(--border-default);
+  padding: var(--space-3);
+  list-style: none;
+}
+
+.link {
+  display: block;
+  border-radius: var(--radius-1);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-body);
+  font: 400 15px/24px var(--font-text);
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--surface-sunken);
+  color: var(--text-default);
+}
+
+/* A surface and a weight as well as the colour, as the rail marks it (UX-102). */
+.link[aria-current] {
+  background: var(--accent-tint);
+  color: var(--accent-hover);
+  font-weight: 600;
+}

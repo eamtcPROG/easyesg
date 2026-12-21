@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { boundOrganizationId } from '@api/modules/core/advisor/services/bound-organization';
-import type { MonitoringAccess, MonitoringAccessEntry, ReportOpeningPage } from '../models/monitoring-access.model';
+import type {
+  MonitoringAccess,
+  MonitoringAccessEntry,
+  ReportOpeningPage,
+  ReportOpeningQuery,
+} from '../models/monitoring-access.model';
 import type { ReportRequest } from '../models/report-request.model';
 import { DeclineMonitoringRequest, type DeclineMonitoringRequestCommand } from '../use-cases/decline-monitoring-request.use-case';
 import { GrantMonitoringAccess, type GrantMonitoringAccessCommand } from '../use-cases/grant-monitoring-access.use-case';
@@ -45,7 +50,7 @@ export class MonitoringAccessService {
     return this.revokeAccess.execute({ ...input, organizationId: boundOrganizationId() });
   }
 
-  openings(input: { readonly skip: number; readonly take: number }): Promise<ReportOpeningPage> {
+  openings(input: ReportOpeningQuery): Promise<ReportOpeningPage> {
     return this.listOpenings.execute(input);
   }
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import styles from '../styles/credentials.module.css';
 
 /**
@@ -16,6 +16,10 @@ import styles from '../styles/credentials.module.css';
  * **The trigger is a disclosure button, not a mode switch**: it carries `aria-expanded` and names the body with
  * `aria-controls`, and the body follows it in reading order, so a keyboard reader tabs from the trigger into the form
  * it opened with no focus moved for them. `rowBodyId` is how a trigger and the body agree on that id.
+ *
+ * **The open row is outlined in the accent** (task 289), so a reader who scrolled into a long step still sees which
+ * credential it belongs to. A state the row carries at rest — the recovery codes run out — is a body and not an open
+ * row, which is why `open` is said rather than read off `children`.
  */
 export interface CredentialRowProps {
   /** The region key — the row's landmark id, and the stem of its body's. */
@@ -29,19 +33,36 @@ export interface CredentialRowProps {
   readonly triggers?: ReactNode;
   /** What a trigger opened, or a standing state the row carries at rest (the recovery codes run out). */
   readonly children?: ReactNode;
+  /** Whether a trigger has opened the row. */
+  readonly open?: boolean;
+  /** Drawn edge to edge between the summary and the body — the second factor's steps. */
+  readonly strip?: ReactNode;
+  /** The heading, for a flow that hands focus back to its row once it is over. */
+  readonly headingRef?: Ref<HTMLHeadingElement>;
 }
 
 export const rowBodyId = (id: string): string => `${id}-body`;
 
-export function CredentialRow({ id, heading, status, description, triggers, children }: CredentialRowProps) {
+export function CredentialRow({
+  id,
+  heading,
+  status,
+  description,
+  triggers,
+  children,
+  open = false,
+  strip,
+  headingRef,
+}: CredentialRowProps) {
   const headingId = `${id}-heading`;
 
   return (
-    <section id={id} className={styles.row} aria-labelledby={headingId}>
+    <section id={id} className={styles.row} data-open={open ? '' : undefined} aria-labelledby={headingId}>
       <div className={styles.rowSummary}>
         <div className={styles.rowIdentity}>
           <div className={styles.rowName}>
-            <h2 id={headingId} className={styles.rowHeading}>
+            {/* Focusable from code alone, which is what `headingRef` is for. */}
+            <h2 id={headingId} ref={headingRef} tabIndex={-1} className={styles.rowHeading}>
               {heading}
             </h2>
             {status}
@@ -50,6 +71,7 @@ export function CredentialRow({ id, heading, status, description, triggers, chil
         </div>
         {triggers ? <div className={styles.rowTriggers}>{triggers}</div> : null}
       </div>
+      {strip ? <div className={styles.rowStrip}>{strip}</div> : null}
       {children ? (
         <div id={rowBodyId(id)} className={styles.rowBody}>
           {children}

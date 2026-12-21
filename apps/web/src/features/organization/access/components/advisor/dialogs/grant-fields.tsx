@@ -20,14 +20,18 @@ export interface AdvisorGrantFields {
  *
  * **What the choice opens is said beneath it as it is made**, in the firm's words — *none* said plainly, since a grant
  * of nothing is a real answer (FR-195: the firm sees its client and can open no report until one is added). The review
- * starts with nothing ticked (119.1); the change starts from the grant in force.
+ * starts with nothing ticked (119.1), which it says as `help`; the change starts from the grant in force, which its own
+ * opening sentence says.
  */
 export function GrantFields({
   control,
   entities,
+  help,
 }: {
   readonly control: Control<AdvisorGrantFields>;
   readonly entities: readonly NamedEntity[];
+  /** How the choice starts, where the dialogue has not said it already. */
+  readonly help?: string;
 }) {
   const t = useTranslations(`${ADVISOR_ACCESS_MESSAGES}.grant`);
   const format = useFormatter();
@@ -37,7 +41,7 @@ export function GrantFields({
   return (
     <>
       <Fieldset legend={t('legend')}>
-        <p className={`t-body ${styles.lede}`}>{t('help')}</p>
+        {help === undefined ? null : <p className={`t-body ${styles.lede}`}>{help}</p>}
         {entities.map((entity) => (
           <FormCheckbox key={entity.id} control={control} name={`chosen.${entity.id}`} label={entity.name} />
         ))}

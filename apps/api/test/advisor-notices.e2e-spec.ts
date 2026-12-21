@@ -268,7 +268,7 @@ describe('the advisor domain’s notices (task 121)', () => {
       expect(notice.organization_id).toBe(clientId);
       expect(notice.payload).toMatchObject({
         recipientUserIds: [people.client.accountId],
-        deepLink: `/organization/users?panel=review&relationship=${relationshipId}`,
+        deepLink: `/organization/users/advisors?panel=review&relationship=${relationshipId}`,
         params: {
           side: RELATIONSHIP_NOTICE_SIDE.CLIENT,
           firmName: 'Consult Notițe SRL',

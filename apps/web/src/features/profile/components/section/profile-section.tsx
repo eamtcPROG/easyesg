@@ -1,3 +1,5 @@
+import { phoneCountries } from '@easyesg/ui';
+import { getLocale } from 'next-intl/server';
 import { readProfile } from '@/server/data/profile';
 import { ProfileForm } from '../form/profile-form';
 import { ProfileUnreachable } from '../states/profile-unreachable';
@@ -11,7 +13,16 @@ import styles from '../styles/profile.module.css';
  * this renders — and a read that failed is `error — recoverable`, the whole screen, for `readProfile`'s reason.
  */
 export async function ProfileSection() {
-  const record = await readProfile();
+  const [record, locale] = await Promise.all([readProfile(), getLocale()]);
 
-  return <div className={styles.screen}>{record === null ? <ProfileUnreachable /> : <ProfileForm record={record} />}</div>;
+  return (
+    <div className={styles.screen} data-sunken-ground>
+      {record === null ? (
+        <ProfileUnreachable />
+      ) : (
+        // The calling codes are named here, once: `phoneCountries` says why the browser must not name them again.
+        <ProfileForm record={record} phoneCountries={phoneCountries(locale)} />
+      )}
+    </div>
+  );
 }

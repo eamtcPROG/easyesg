@@ -104,7 +104,7 @@ describe('NotifyRelationshipChange (task 121.1; FR-203, UC-211)', () => {
         organizationId: CLIENT_ID,
         boundTo: CLIENT_ID,
         recipientUserIds: ['client-admin-1', 'client-admin-2'],
-        deepLink: '/organization/users?panel=review&relationship=relationship-1',
+        deepLink: '/organization/users/advisors?panel=review&relationship=relationship-1',
         params: { notice: 'requested', side: 'client', hasLastDay: 'no', lastDay: '' },
       },
     ]);
@@ -118,8 +118,8 @@ describe('NotifyRelationshipChange (task 121.1; FR-203, UC-211)', () => {
       [FIRM_ID, FIRM_ID, 'firm'],
     ]);
     expect(notifications.raised.map((raise) => raise.params?.daysRemaining)).toEqual([14, 14]);
-    // Only a request opens a dialogue; every other notice to the client opens its region.
-    expect(notifications.raised.map((raise) => raise.deepLink)).toEqual(['/organization/users', '/clients']);
+    // The grant still runs, so the client's opens on the firm's own page, where its last day is changed.
+    expect(notifications.raised.map((raise) => raise.deepLink)).toEqual(['/organization/users/advisors/relationship-1', '/clients']);
   });
 
   it('reads each side bound to itself, never across', async () => {

@@ -27,6 +27,12 @@
   padding-block-end: var(--floating-block-size, 0px);
 }
 
+/* A screen drawn on the page ground — both of these, since task 289 — says so on its root, and the region takes it: the
+   workspace layout's rule, whose stylesheet gives the reason. */
+.scroll:has([data-sunken-ground]) {
+  background: var(--surface-sunken);
+}
+
 /* `(workspace)`'s insets. */
 .main {
   padding: var(--page-block) var(--page-gutter);

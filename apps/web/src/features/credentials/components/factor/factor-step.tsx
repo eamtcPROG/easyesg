@@ -2,20 +2,17 @@
 
 import { BUTTON_VARIANT } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import {
-  beginTotpEnrolmentAction,
-  disableTotpAction,
-  reissueRecoveryCodesAction,
-} from '../../actions/actions';
+import { successNotice } from '@/lib/notice';
+import { disableTotpAction, reissueRecoveryCodesAction } from '../../actions/actions';
 import { CODES_ORIGIN, CREDENTIALS_EVENT, CREDENTIALS_SECTION, CREDENTIALS_STAGE } from '../../tools/credentials-state';
-import { factorSteps } from '../../tools/factor-steps';
 import { FACTOR_MESSAGES } from '../shared/credentials-messages';
 import { useCredentials } from '../shared/credentials-context';
 import { ReauthForm } from '../shared/reauth-form';
 import { RowNotice } from '../shared/row-notice';
+import { EnrolmentStart } from './enrolment-start';
 import { FactorEnrolment } from './factor-enrolment';
 import { RecoveryCodes } from './recovery-codes';
-import { StepIndicator } from './step-indicator';
+import { StepHeading } from './step-heading';
 import styles from '../styles/credentials.module.css';
 
 /**
@@ -27,47 +24,27 @@ import styles from '../styles/credentials.module.css';
  * **No outcome is read here** (28 Aug 2026): each action says what to run and what a success *means*; `perform` owns
  * the refusal, which `RowNotice` draws above this.
  *
- * **Drawn as a flow since the owner's review** (task 169): turning the factor on is three steps and new codes two, and
- * the indicator above says which one the reader is on (`tools/factor-steps.ts`).
+ * **Which step this is, is the row's to draw** (task 289): its strip stands between the row's summary and this.
  */
 export function FactorStep() {
-  const { stage } = useCredentials();
-  const sequence = factorSteps(stage);
-
   return (
-    <div className={styles.flow}>
-      {sequence ? <StepIndicator sequence={sequence} /> : null}
-      {/* Where the reader is first, then what just happened, then the step — a refusal read beside its form. */}
+    <>
+      {/* What just happened, then the step — a refusal read beside its form. */}
       <RowNotice section={CREDENTIALS_SECTION.FACTOR} />
       <FactorStepBody />
-    </div>
+    </>
   );
 }
 
 /** The step itself — one arm per stage of the factor's row. */
 function FactorStepBody() {
   const t = useTranslations(FACTOR_MESSAGES);
-  const { stage, perform, succeeded, successNotice } = useCredentials();
+  const { stage, perform, succeeded } = useCredentials();
   const section = CREDENTIALS_SECTION.FACTOR;
 
   switch (stage.kind) {
     case CREDENTIALS_STAGE.BEGINNING_ENROLMENT:
-      return (
-        <ReauthForm
-          section={section}
-          help={t('beginHelp')}
-          submitLabel={t('beginSubmit')}
-          onConfirm={({ password, clear }) =>
-            perform({
-              section,
-              action: () => beginTotpEnrolmentAction({ password }),
-              // The secret on screen IS the feedback; a success notice beside it would narrate what the reader sees.
-              onSuccess: (offer) => ({ type: CREDENTIALS_EVENT.ENROLMENT_OFFERED, ...offer }),
-              clear,
-            })
-          }
-        />
-      );
+      return <EnrolmentStart />;
 
     case CREDENTIALS_STAGE.ENROLLING:
       return <FactorEnrolment secret={stage.secret} enrolmentUri={stage.enrolmentUri} />;
@@ -92,24 +69,27 @@ function FactorStepBody() {
 
     case CREDENTIALS_STAGE.REISSUING_CODES:
       return (
-        <ReauthForm
-          section={section}
-          help={t('reissueHelp')}
-          submitLabel={t('reissueSubmit')}
-          onConfirm={({ password, clear }) =>
-            perform({
-              section,
-              action: () => reissueRecoveryCodesAction({ password }),
-              onSuccess: (issued) => ({
-                type: CREDENTIALS_EVENT.CODES_ISSUED,
-                codes: issued.recoveryCodes,
-                origin: CODES_ORIGIN.REISSUE,
-                notice: successNotice({ title: t('codesTitle'), body: t('codesBody') }),
-              }),
-              clear,
-            })
-          }
-        />
+        <div className={styles.step}>
+          <StepHeading>{t('beginHeading')}</StepHeading>
+          <ReauthForm
+            section={section}
+            help={t('reissueHelp')}
+            submitLabel={t('reissueSubmit')}
+            onConfirm={({ password, clear }) =>
+              perform({
+                section,
+                action: () => reissueRecoveryCodesAction({ password }),
+                onSuccess: (issued) => ({
+                  type: CREDENTIALS_EVENT.CODES_ISSUED,
+                  codes: issued.recoveryCodes,
+                  origin: CODES_ORIGIN.REISSUE,
+                  notice: successNotice({ copy: { title: t('codesTitle'), body: t('codesBody') } }),
+                }),
+                clear,
+              })
+            }
+          />
+        </div>
       );
 
     case CREDENTIALS_STAGE.SHOWING_CODES:

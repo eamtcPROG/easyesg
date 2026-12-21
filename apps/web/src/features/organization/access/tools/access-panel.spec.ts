@@ -6,6 +6,7 @@ import {
   readRelationship,
   readRemindPerson,
   readRequest,
+  readRolePerson,
 } from './access-panel';
 
 /**
@@ -43,6 +44,13 @@ describe('readRemindPerson', () => {
 
   it('reads nobody from an empty value', () => {
     expect(readRemindPerson(new URLSearchParams('panel=remind&person='))).toBeNull();
+  });
+});
+
+describe('readRolePerson (task 289)', () => {
+  it('reads whose role is being changed, and nobody beside another dialogue', () => {
+    expect(readRolePerson(new URLSearchParams('panel=role&person=m-1'))).toBe('m-1');
+    expect(readRolePerson(new URLSearchParams('panel=remind&person=m-1'))).toBeNull();
   });
 });
 
@@ -91,11 +99,14 @@ describe('accessPanelHref', () => {
 describe('the dialogues about a relationship (tasks 119, 246)', () => {
   const pathname = '/en/organization/users';
 
-  it('reads the relationship an advisor’s or a monitor’s dialogue is about, and none beside any other dialogue', () => {
-    for (const panel of ['review', 'change', 'revoke', 'monitor-review', 'monitor-revoke']) {
+  it('reads the relationship a review answers, and none beside any other dialogue', () => {
+    for (const panel of ['review', 'monitor-review']) {
       expect(readRelationship(new URLSearchParams(`panel=${panel}&relationship=r-1`))).toBe('r-1');
     }
-    expect(readRelationship(new URLSearchParams('panel=code&relationship=r-1'))).toBeNull();
+    // A grant's own acts are over its page, which is the relationship (task 289).
+    for (const panel of ['code', 'change', 'revoke', 'monitor-revoke']) {
+      expect(readRelationship(new URLSearchParams(`panel=${panel}&relationship=r-1`))).toBeNull();
+    }
     expect(readRelationship(new URLSearchParams('panel=review&relationship='))).toBeNull();
     expect(readRelationship(new URLSearchParams('relationship=r-1'))).toBeNull();
   });
@@ -104,7 +115,7 @@ describe('the dialogues about a relationship (tasks 119, 246)', () => {
     expect(
       accessPanelHref({ pathname, search: '?page=2', panel: ACCESS_PANEL.REVIEW, relationship: 'r-1' }),
     ).toBe('/en/organization/users?page=2&panel=review&relationship=r-1');
-    const search = '?page=2&panel=change&relationship=r-1';
+    const search = '?page=2&panel=review&relationship=r-1';
     expect(accessPanelHref({ pathname, search, panel: null })).toBe('/en/organization/users?page=2');
     expect(accessPanelHref({ pathname, search, panel: ACCESS_PANEL.CODE, relationship: 'r-1' })).toBe(
       '/en/organization/users?page=2&panel=code',

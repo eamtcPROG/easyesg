@@ -4,6 +4,7 @@ import { ConsequenceDialogue } from '@easyesg/ui';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
 import { useTranslations } from 'next-intl';
 import { useAccess } from '../../shared/access-context';
+import { usePeople } from '../../shared/people-context';
 import { CONFIRMATION } from '../../../tools/access-state';
 import { removeMemberAction, revokeInvitationAction } from '../../../actions/actions';
 
@@ -17,7 +18,8 @@ import { removeMemberAction, revokeInvitationAction } from '../../../actions/act
  */
 export function AccessConfirmation() {
   const t = useTranslations(ACCESS_MESSAGES);
-  const { confirming, dismiss, perform, pendingRowKey } = useAccess();
+  const { confirming, dismiss, pendingRowKey } = useAccess();
+  const { perform } = usePeople();
   if (!confirming) return null;
 
   const { kind, row } = confirming;

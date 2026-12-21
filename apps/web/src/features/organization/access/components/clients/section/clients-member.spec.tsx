@@ -14,6 +14,7 @@ import { usageRegion } from '@/lib/usage-region';
 import { AccessNotice } from '../../shared/access-notice';
 import { NOTICE_REGION } from '../../../tools/access-state';
 import { AccessProvider } from '../../shared/access-context';
+import { PeopleProvider } from '../../shared/people-context';
 import { ClientsMember } from './clients-member';
 
 /**
@@ -100,9 +101,11 @@ const open = (firm: FirmRegion) =>
       timeZone="Europe/Chisinau"
       messages={{ organization: ro.organization, identity: ro.identity, forms: ro.forms, chrome: ro.chrome }}
     >
-      <AccessProvider page={page} view={DEFAULT_ACCESS_VIEW} seats={usageRegion({ allowance: 10, used: 2 })} firm={firm} selfAccountId={ANA}>
-        <AccessNotice region={NOTICE_REGION.LIST} />
-        <ClientsMember />
+      <AccessProvider>
+        <PeopleProvider page={page} view={DEFAULT_ACCESS_VIEW} seats={usageRegion({ allowance: 10, used: 2 })} firm={firm} selfAccountId={ANA}>
+          <AccessNotice region={NOTICE_REGION.LIST} />
+          <ClientsMember />
+        </PeopleProvider>
       </AccessProvider>
     </NextIntlClientProvider>,
   );

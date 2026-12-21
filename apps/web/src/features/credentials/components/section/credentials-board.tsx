@@ -15,6 +15,7 @@ import { PasswordRow } from '../password/password-row';
 import { ProvidersGroup } from '../providers/providers-group';
 import { CredentialsProvider } from '../shared/credentials-context';
 import { CREDENTIALS_MESSAGES } from '../shared/credentials-messages';
+import styles from '../styles/credentials.module.css';
 
 /**
  * S-28's body — the Record archetype as `EasyESG Identity.dc.html` draws it (task 169; `design_spec.md` OQ-19, closed
@@ -39,18 +40,20 @@ export function CredentialsBoard({ read, pendingLinkProvider, arrival, onward }:
 
   return (
     <CredentialsProvider read={read} pendingLinkProvider={pendingLinkProvider}>
-      <RecordShell title={t('title')} summary={t('lede')}>
-        {/* Once for the record, at rest (task 153's rule, reaching the rows of task 169): every row acts only through
-            scripting — a trigger opens its form, and the one form drawn on the server, the link confirmation, submits
-            through `CredentialSubmit` — so a reader without it is told here, above everything that would not answer. */}
-        <ScriptingRequired />
-        <CredentialsArrival arrival={arrival} onward={onward} />
-        <CredentialsNotice />
-        <PasswordRow />
-        <FactorRow />
-        <ProvidersGroup />
-        <LastWayInNote />
-      </RecordShell>
+      <div className={styles.screen} data-sunken-ground>
+        <RecordShell title={t('title')} summary={t('lede')}>
+          {/* Once for the record, at rest (task 153's rule, reaching the rows of task 169): every row acts only through
+              scripting — a trigger opens its form, and the one form drawn on the server, the link confirmation, submits
+              through `CredentialSubmit` — so a reader without it is told here, above everything that would not answer. */}
+          <ScriptingRequired />
+          <CredentialsArrival arrival={arrival} onward={onward} />
+          <CredentialsNotice />
+          <PasswordRow />
+          <FactorRow />
+          <ProvidersGroup />
+          <LastWayInNote />
+        </RecordShell>
+      </div>
     </CredentialsProvider>
   );
 }

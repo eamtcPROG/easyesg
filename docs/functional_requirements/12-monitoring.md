@@ -280,7 +280,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-220 — Monitoring access beside members and advisors, and who opened a report
 
-**Status.** Built — delivered 246.1 (`GET /monitoring-access`, `GET /monitoring-access/openings` over `audit.monitor_report_opening`), 246.2 (S-16's *Monitoring access* region, AC-3), 247.2 (AC-1's named report, each open request with what answers it), 248.1 (AC-2: the opening written at the entry)
+**Status.** Built — delivered 246.1 (`GET /monitoring-access`, `GET /monitoring-access/openings` over `audit.monitor_report_opening`), 246.2 (S-16's *Monitoring access* region, AC-3), 247.2 (AC-1's named report, each open request with what answers it), 248.1 (AC-2: the opening written at the entry), 289.2 (the region S-16's *Monitoring* view, each running grant on its organization's own page with its openings, `?monitorOrganizationId=`)
 
 **Obligation.** The system shall present to the Organization Administrator, in one place, direct members, advisor organizations and monitoring organizations holding access — each monitor with the report it may read, its end date and the officers currently able to open it — and the record of every opening of the organization's report by an officer.
 
@@ -288,7 +288,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 |---|---|
 | **Actors** | The Organization Administrator reads. |
 | **Traces** | UC-224 (UC-59, UC-204, UC-221, UC-223, UC-230) · D-17 · FR-56, FR-198, FR-225 · monitoring row (7) · `actors.md` MO |
-| **Surfaces** | The access view of S-16, beside direct members and advisors. · S-16 |
+| **Surfaces** | S-16's *Monitoring* view, beside *People* and *Advisors*, and a monitoring organization's page (task 289). · S-16 |
 
 **Preconditions.** The user administers the organization (UC-224).
 

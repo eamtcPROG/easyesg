@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import type { SocialProvider } from '@easyesg/contracts';
 import { useTranslations } from 'next-intl';
 import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
-import { failureNotice, successNotice, type Notice, type NoticeCopy } from '@/lib/notice';
+import { failureNotice, successNotice, type NoticeCopy } from '@/lib/notice';
 import { SECTION_READ, type CredentialsRead } from '../../tools/credentials';
 import {
   CREDENTIALS_EVENT,
@@ -56,8 +56,6 @@ interface CredentialsContextValue extends CredentialsState {
   }) => void;
   /** The ordinary success: a notice, and every row back at rest. */
   readonly succeeded: (copy: NoticeCopy) => CredentialsEvent;
-  /** The same notice, for an event that also changes the stage (`CODES_ISSUED`). */
-  readonly successNotice: (copy: NoticeCopy) => Notice;
   /** A trigger's press: open its row at this step. */
   readonly open: (stage: OpenableStage) => void;
   /** Close whichever row is open — a cancel, the trigger pressed again, the codes put away. */
@@ -96,11 +94,9 @@ export function CredentialsProvider({
 
   const asksPassword = !(read.password.status === SECTION_READ.READY && !read.password.value.set);
 
-  const buildSuccess = useCallback((copy: NoticeCopy) => successNotice({ copy, action: t('doneAction') }), [t]);
-
   const succeeded = useCallback<CredentialsContextValue['succeeded']>(
-    (copy) => ({ type: CREDENTIALS_EVENT.ACTION_SUCCEEDED, notice: buildSuccess(copy) }),
-    [buildSuccess],
+    (copy) => ({ type: CREDENTIALS_EVENT.ACTION_SUCCEEDED, notice: successNotice({ copy, action: t('doneAction') }) }),
+    [t],
   );
 
   /**
@@ -141,11 +137,10 @@ export function CredentialsProvider({
       asksPassword,
       perform,
       succeeded,
-      successNotice: buildSuccess,
       open,
       dismiss,
     }),
-    [state, read, asksPassword, perform, succeeded, buildSuccess, open, dismiss],
+    [state, read, asksPassword, perform, succeeded, open, dismiss],
   );
 
   return <CredentialsContext.Provider value={value}>{children}</CredentialsContext.Provider>;

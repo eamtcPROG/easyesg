@@ -1,4 +1,3 @@
-import { DEFAULT_PAGE_SIZE } from '@easyesg/ui';
 import { RELATIONSHIP_STATE, type ClientAccessEntry } from '@easyesg/contracts';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -7,41 +6,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ro from '@/messages/ro.json';
 import { formats } from '@/i18n/formats';
 import { API_OUTCOME } from '@/lib/api-outcome';
-import { legalDate } from '@/lib/legal-date';
-import { usageRegion } from '@/lib/usage-region';
 import {
-  changeAdvisorGrantAction,
   declineAdvisorRequestAction,
   generateAccessCodeAction,
   grantAdvisorAccessAction,
-  revokeAdvisorAccessAction,
 } from '../../../actions/actions';
 import type { AccessActionResult } from '../../../actions/action-results';
-import { DEFAULT_ACCESS_VIEW, type AccessPage } from '../../../tools/access';
 import { NOTICE_REGION } from '../../../tools/access-state';
-import { FIRM_ARM } from '../../../tools/firm-staff';
 import { AccessNotice } from '../../shared/access-notice';
 import { AccessProvider } from '../../shared/access-context';
 import { AdvisorDialogs } from './advisor-dialogs';
 
 /**
- * *Advisor access*'s dialogues (task 119): the review's empty picker and what each answer sends, the change starting
- * from the grant in force, the revocation's confirmation, the code shown once — and the arms a browser cannot reach
- * without contriving them: an entry that moved on since the page was read, and entities that could not be read.
+ * The dialogues over *Advisors* (task 119): the review's empty picker and what each answer sends, the code shown once —
+ * and the arms a browser cannot reach without contriving them: a request that moved on since the page was read, and
+ * entities that could not be read. The grant's own acts are `advisor-acts.spec.tsx`'s, over its page.
  */
 vi.mock('../../../actions/actions', () => ({
   grantAdvisorAccessAction: vi.fn(),
   declineAdvisorRequestAction: vi.fn(),
-  changeAdvisorGrantAction: vi.fn(),
-  revokeAdvisorAccessAction: vi.fn(),
   generateAccessCodeAction: vi.fn(),
-  setStaffClientsAction: vi.fn(),
-  sendReminderAction: vi.fn(),
-  inviteMemberAction: vi.fn(),
-  changeMemberRoleAction: vi.fn(),
-  removeMemberAction: vi.fn(),
-  resendInvitationAction: vi.fn(),
-  revokeInvitationAction: vi.fn(),
 }));
 
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
@@ -51,7 +35,7 @@ vi.mock('next/navigation', () => ({ useSearchParams: () => address }));
 
 const at = (query: string) => {
   address = new URLSearchParams(query);
-  window.history.replaceState(null, '', `/organization/users?${query}`);
+  window.history.replaceState(null, '', `/organization/users/advisors?${query}`);
 };
 
 const OK: AccessActionResult = { status: API_OUTCOME.Ok, value: null, messages: [] };
@@ -60,9 +44,7 @@ beforeEach(() => {
   for (const action of [
     grantAdvisorAccessAction,
     declineAdvisorRequestAction,
-    changeAdvisorGrantAction,
-    revokeAdvisorAccessAction,
-    generateAccessCodeAction,
+        generateAccessCodeAction,
   ]) {
     vi.mocked(action).mockReset();
   }
@@ -91,8 +73,6 @@ const entry = (overrides: Partial<ClientAccessEntry>): ClientAccessEntry => ({
   ...overrides,
 });
 
-const page: AccessPage = { rows: [], matched: 0, total: 0, page: 1, pageSize: DEFAULT_PAGE_SIZE, administrators: 1 };
-
 const open = (entries: readonly ClientAccessEntry[], entities: typeof ENTITIES | null = ENTITIES) =>
   render(
     <NextIntlClientProvider
@@ -101,13 +81,7 @@ const open = (entries: readonly ClientAccessEntry[], entities: typeof ENTITIES |
       timeZone="Europe/Chisinau"
       messages={{ organization: ro.organization, identity: ro.identity, forms: ro.forms, chrome: ro.chrome }}
     >
-      <AccessProvider
-        page={page}
-        view={DEFAULT_ACCESS_VIEW}
-        seats={usageRegion({ allowance: 10, used: 1 })}
-        firm={{ arm: FIRM_ARM.NOT_FIRM }}
-        selfAccountId="account-ana"
-      >
+      <AccessProvider>
         <AccessNotice region={NOTICE_REGION.ADVISOR} />
         <AdvisorDialogs entries={entries} entities={entities} />
       </AccessProvider>
@@ -180,46 +154,6 @@ describe('AdvisorDialogs — the review (task 119.1)', () => {
   });
 });
 
-describe('AdvisorDialogs — the change (task 119.4)', () => {
-  it('starts from the grant in force and saves exactly what is chosen', async () => {
-    vi.mocked(changeAdvisorGrantAction).mockResolvedValue(OK);
-    at('panel=change&relationship=relationship-1');
-    open([
-      entry({
-        state: RELATIONSHIP_STATE.ACTIVE,
-        entityScope: ['entity-north'],
-        expiresOn: { date: '2027-03-31', timezone: 'Europe/Chisinau' },
-      }),
-    ]);
-
-    expect(screen.getByRole('checkbox', { name: 'Brutăria Nord' })).toBeChecked();
-    expect(screen.getByRole('checkbox', { name: 'Brutăria Sud' })).not.toBeChecked();
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Brutăria Nord' }));
-    await userEvent.click(screen.getByRole('button', { name: words.change.submit }));
-
-    expect(changeAdvisorGrantAction).toHaveBeenCalledWith({
-      relationshipId: 'relationship-1',
-      grant: { entityIds: [], expiresOn: legalDate('2027-03-31') },
-    });
-    expect(await screen.findByText(firmWords(words.done.changed))).toBeInTheDocument();
-  });
-});
-
-describe('AdvisorDialogs — the revocation (task 119.3)', () => {
-  it('names the firm and what follows, and revokes on confirmation', async () => {
-    vi.mocked(revokeAdvisorAccessAction).mockResolvedValue(OK);
-    at('panel=revoke&relationship=relationship-1');
-    open([entry({ state: RELATIONSHIP_STATE.ACTIVE })]);
-
-    expect(screen.getByText(words.revoke.consequence)).toBeInTheDocument();
-    expect(screen.getByText(words.revoke.retained)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: words.revoke.confirm }));
-
-    expect(revokeAdvisorAccessAction).toHaveBeenCalledWith({ relationshipId: 'relationship-1' });
-    expect(await screen.findByText(firmWords(words.done.revoked))).toBeInTheDocument();
-  });
-});
-
 describe('AdvisorDialogs — the access code (task 119.5)', () => {
   it('generates nothing until asked, then shows the code once with when it stops working', async () => {
     vi.mocked(generateAccessCodeAction).mockResolvedValue({
@@ -243,13 +177,13 @@ describe('AdvisorDialogs — the access code (task 119.5)', () => {
 
 describe('AdvisorDialogs — their keys', () => {
   // Each dialogue is keyed on its own opening, so a form starts afresh each time it opens. Keyed on the opening alone,
-  // the change and the code — siblings — both read `closed` whenever a grant is active and neither is open, which is
-  // S-16's ordinary state for a company working with a firm, and React logged the collision on every such page. One
-  // case only: React warns about a key once per process, so a second case here could not fail.
+  // the review and the code — siblings — both read `closed` whenever a request waits and neither is open, and React
+  // logged the collision on every such page. One case only: React warns about a key once per process, so a second case
+  // here could not fail.
   it('gives each dialogue a key of its own while none is open', () => {
     const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     at('');
-    open([entry({ state: RELATIONSHIP_STATE.ACTIVE, entityScope: ['entity-north'] })]);
+    open([entry({})]);
 
     const collisions = logged.mock.calls.filter((call) => String(call[0]).includes('two children with the same key'));
     logged.mockRestore();

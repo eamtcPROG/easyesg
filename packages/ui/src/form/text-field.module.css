@@ -78,6 +78,13 @@
   background: var(--surface-sunken);
 }
 
+/* A value shown in its field's place and changed elsewhere (task 289): `ReadOnlyValue`'s ground and edge, so it does not
+   look like a box to type in. It keeps its label, takes focus and can be copied, and its words are at full strength. */
+.control:has(.input[readonly]) {
+  border-color: var(--border-default);
+  background: var(--surface-sunken);
+}
+
 .help {
   font: 400 13px/19px var(--font-text);
   color: var(--text-muted);

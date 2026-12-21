@@ -57,6 +57,9 @@ const standing = (recoveryCodesIssuedAt: number | null, recoveryCodesRemaining: 
   value: { recoveryCodesIssuedAt, recoveryCodesRemaining },
   messages: [],
 });
+/** The typed key, whole: the inventory draws it in groups of four, so no one element's own text is the key (task 289). */
+const theKey = (_: string, element: Element | null) =>
+  element?.tagName === 'P' && element.textContent === 'JBSWY3DPEHPK3PXP';
 const CODES = Array.from({ length: 10 }, (_, index) => `AAAA-BBBB-CCCC-${String(index).padStart(4, '0')}`);
 
 const renderScreen = (arrival?: 'recovered', from?: string) => {
@@ -135,7 +138,7 @@ describe('A-19 · my credentials (task 151)', () => {
     const factor = region('Al doilea factor');
     await user.click(within(factor).getByRole('button', { name: 'Configurați o aplicație nouă' }));
 
-    expect(await within(factor).findByText('JBSWY3DPEHPK3PXP')).toBeInTheDocument();
+    expect(await within(factor).findByText(theKey)).toBeInTheDocument();
     expect(mocks.begin.mock.calls[0][0]).toEqual({ password: 'Parola123!' });
     // Typed once: the confirmation asks for the same password, so the field still holds it.
     expect(gate()).toHaveValue('Parola123!');
@@ -146,7 +149,7 @@ describe('A-19 · my credentials (task 151)', () => {
     await within(factor).findByText('Aplicația nouă de autentificare este activă');
     expect(mocks.confirm.mock.calls[0][0]).toEqual({ password: 'Parola123!', code: '123456' });
     expect(gate()).toHaveValue('');
-    expect(within(factor).queryByText('JBSWY3DPEHPK3PXP')).not.toBeInTheDocument();
+    expect(within(factor).queryByText(theKey)).not.toBeInTheDocument();
   });
 
   it('draws a refusal inside the section that acted, and spends both passwords', async () => {

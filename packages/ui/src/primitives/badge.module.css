@@ -1,5 +1,5 @@
-/* §11.5's Badge (task 50.2.1). Tier 3 tokens only: `--badge-*` in `tokens.css`, which carry the two tones'
-   pairings and their dark re-points, measured by `tokens.spec.ts` in both schemes. The size is the artboards': a
+/* §11.5's Badge (task 50.2.1). Tier 3 tokens only: `--badge-*` in `tokens.css`, which carry each tone's
+   pairing and its dark re-point, measured by `tokens.spec.ts` in both schemes. The size is the artboards': a
    20px circle for one digit that widens for more. */
 .badge {
   display: inline-flex;
@@ -23,6 +23,27 @@
 .badge[data-tone='alert'] {
   background: var(--badge-alert-surface);
   color: var(--badge-alert-text);
+}
+
+/* The two tones drawn on the page's own ground rather than a band's (task 289) are light, so each keeps an edge — a
+   status chip's arrangement. The edge is inside the 20px, so the four tones are one size. */
+.badge[data-tone='waiting'],
+.badge[data-tone='plain'] {
+  box-sizing: border-box;
+  border: 1px solid;
+  line-height: 18px;
+}
+
+.badge[data-tone='waiting'] {
+  background: var(--badge-waiting-surface);
+  border-color: var(--badge-waiting-text);
+  color: var(--badge-waiting-text);
+}
+
+.badge[data-tone='plain'] {
+  background: var(--badge-plain-surface);
+  border-color: var(--border-default);
+  color: var(--badge-plain-text);
 }
 
 .assistive {

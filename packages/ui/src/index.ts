@@ -257,6 +257,8 @@ export {
   EnrolmentCodeLoading,
   type EnrolmentCodeLoadingProps,
 } from './data-display/enrolment-code-loading';
+export { EnrolmentKey, type EnrolmentKeyProps } from './data-display/enrolment-key';
+export { EnrolmentSymbol, type EnrolmentSymbolProps } from './data-display/enrolment-symbol';
 
 // archetypes
 export { FocusShell, type FocusShellProps } from './archetypes/focus-shell';

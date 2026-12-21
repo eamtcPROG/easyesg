@@ -59,9 +59,9 @@ export interface Confirmation {
 export type { Notice };
 
 /**
- * Which region of S-16 shows the notice (28 Aug 2026).
+ * Which place shows the notice (28 Aug 2026; a view or a page apiece since task 289).
  *
- * **The screen has several places an outcome can be reported, and only ever one outcome.** The list
+ * **A view has several places an outcome can be reported, and only ever one outcome.** The list
  * reports row actions at its head; each dialogue — the invitation's, the reminder's — reports a refusal
  * beside the form that was refused, and it must: the dialogue covers the list, so a refusal said at the
  * list's head would be said behind the thing the reader is looking at. A sent invitation or reminder is
@@ -79,9 +79,11 @@ export const NOTICE_REGION = {
   INVITE: 'invite',
   /** The reminder dialogue (task 50.3; a dialogue since 28 Sep 2026), above the form it refused. */
   REMIND: 'remind',
+  /** A member's role (task 289), above the choice it refused. */
+  ROLE: 'role',
   /** A colleague's clients (task 116.6), above the choice it refused. */
   CLIENTS: 'clients',
-  /** The *Advisor access* region (task 119), at its head: a firm's request answered, its grant changed or revoked. */
+  /** *Advisors* and a firm's page (tasks 119, 289), at their head: a request answered, a grant changed or revoked. */
   ADVISOR: 'advisor',
   /** The review of a firm's request (task 119.1), above the answer it refused. */
   REVIEW: 'review',
@@ -89,7 +91,7 @@ export const NOTICE_REGION = {
   CHANGE: 'change',
   /** The access code (task 119.5), above the generation it refused. */
   CODE: 'code',
-  /** The *Monitoring access* region (task 246), at its head: a monitor's request answered or its access revoked. */
+  /** *Monitoring* and an organization's page (tasks 246, 289), at their head: a request answered, access revoked. */
   MONITOR: 'monitor',
   /** The review of a monitoring organization's request (task 246), above the answer it refused. */
   MONITOR_REVIEW: 'monitor_review',
@@ -101,12 +103,13 @@ export type NoticeRegion = (typeof NOTICE_REGION)[keyof typeof NOTICE_REGION];
 
 /**
  * Where each dialogue says a refusal: in itself — **but a revocation's** (task 119.3), whose consequence dialogue holds
- * no notice: its refusal closes it and is said at its region's head, the advisor's or the monitor's (task 246). The
- * list's region belongs to no dialogue.
+ * no notice: its refusal closes it and is said at the head of the page it is over, the firm's or the monitoring
+ * organization's (task 246). The list's region belongs to no dialogue.
  */
 export const PANEL_NOTICE_REGION: Readonly<Record<AccessPanel, NoticeRegion>> = {
   [ACCESS_PANEL.INVITE]: NOTICE_REGION.INVITE,
   [ACCESS_PANEL.REMIND]: NOTICE_REGION.REMIND,
+  [ACCESS_PANEL.ROLE]: NOTICE_REGION.ROLE,
   [ACCESS_PANEL.CLIENTS]: NOTICE_REGION.CLIENTS,
   [ACCESS_PANEL.REVIEW]: NOTICE_REGION.REVIEW,
   [ACCESS_PANEL.CHANGE]: NOTICE_REGION.CHANGE,
@@ -119,8 +122,8 @@ export const PANEL_NOTICE_REGION: Readonly<Record<AccessPanel, NoticeRegion>> = 
 };
 
 /**
- * The notices a region's head says, which outlive a dialogue's closing: the people's list, the advisor region and the
- * monitoring region.
+ * The notices a head says, which outlive a dialogue's closing: *People*'s, *Advisors*' and *Monitoring*'s, each with
+ * the pages beneath it.
  */
 const REGION_NOTICES: readonly NoticeRegion[] = [NOTICE_REGION.LIST, NOTICE_REGION.ADVISOR, NOTICE_REGION.MONITOR];
 

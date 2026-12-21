@@ -342,7 +342,7 @@
     },
     "profile": {
       "names_required": "Numele și prenumele sunt obligatorii, așa că profilul nu a fost salvat. Completați ambele câmpuri și salvați din nou.",
-      "phone_malformed": "Numărul de telefon nu este în format internațional, așa că profilul nu a fost salvat. Scrieți-l cu „+” și prefixul țării, de exemplu +373 69 123 456."
+      "phone_malformed": "Numărul de telefon nu este un număr complet, așa că profilul nu a fost salvat. Verificați prefixul țării și cifrele, de exemplu +373 69 123 456."
     }
   },
   "core": {

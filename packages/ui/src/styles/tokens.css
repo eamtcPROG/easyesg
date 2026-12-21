@@ -298,6 +298,11 @@
   --badge-quiet-text: var(--pine-800);
   --badge-alert-surface: var(--state-error);
   --badge-alert-text: var(--text-on-accent);
+  /* Task 289's two, on tier 2 like *alert*, so each moves with the scheme on its own. */
+  --badge-waiting-surface: var(--state-pending-tint);
+  --badge-waiting-text: var(--state-pending);
+  --badge-plain-surface: var(--state-neutral-tint);
+  --badge-plain-text: var(--text-body);
 
   /* The checkbox's tick (task 97). Tier 3 so a second theme moves it with the accent it sits on —
      §11.7's MUD-approximating theme is a real deliverable, and a tick hardcoded white would be

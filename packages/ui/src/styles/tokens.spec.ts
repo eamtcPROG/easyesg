@@ -178,9 +178,11 @@ const TEXT: Pairing[] = [
   { what: 'global bar text', fg: '--globalbar-text', bg: '--globalbar-surface', floor: 4.5 },
   { what: 'global bar muted text', fg: '--globalbar-text-muted', bg: '--globalbar-surface', floor: 4.5 },
   { what: 'avatar initials', fg: '--globalbar-avatar-text', bg: '--globalbar-avatar-surface', floor: 4.5 },
-  // §11.5's Badge (task 50.2.1): a count in digits at 12px, so text's floor, in each of its two tones.
+  // §11.5's Badge (task 50.2.1): a count in digits at 12px, so text's floor, in each of its tones.
   { what: 'badge count, quiet', fg: '--badge-quiet-text', bg: '--badge-quiet-surface', floor: 4.5 },
   { what: 'badge count, alert', fg: '--badge-alert-text', bg: '--badge-alert-surface', floor: 4.5 },
+  { what: 'badge count, waiting', fg: '--badge-waiting-text', bg: '--badge-waiting-surface', floor: 4.5 },
+  { what: 'badge count, plain', fg: '--badge-plain-text', bg: '--badge-plain-surface', floor: 4.5 },
   { what: 'band button label', fg: '--button-band-text', bg: '--button-band-surface', floor: 4.5 },
   { what: 'band button label, hovered', fg: '--button-band-text', bg: '--button-band-surface-hover', floor: 4.5 },
   // The console's chrome (task 67.1) — every text it draws, on the surface it draws it on.

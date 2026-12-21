@@ -5,7 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { ACCESS_ROW_KIND, type AccessRow } from '../../../tools/access';
 import { FIRM_ARM, clientsOf, followsEveryClient } from '../../../tools/firm-staff';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
-import { useAccess } from '../../shared/access-context';
+import { usePeople } from '../../shared/people-context';
 
 /**
  * Which of an advisory firm's clients this person may enter (task 116.6; FR-191; `design_spec.md` S-16's firm half).
@@ -21,7 +21,7 @@ import { useAccess } from '../../shared/access-context';
 export function ClientsCell({ row }: { readonly row: AccessRow }) {
   const t = useTranslations(`${ACCESS_MESSAGES}.clients`);
   const format = useFormatter();
-  const { firm } = useAccess();
+  const { firm } = usePeople();
 
   if (row.kind === ACCESS_ROW_KIND.MEMBER && row.role === MEMBERSHIP_ROLE.ORGANIZATION_ADMINISTRATOR) {
     return t('every');

@@ -15,6 +15,7 @@ import { usageRegion } from '@/lib/usage-region';
 import { AccessNotice } from '../../shared/access-notice';
 import { NOTICE_REGION } from '../../../tools/access-state';
 import { AccessProvider } from '../../shared/access-context';
+import { PeopleProvider } from '../../shared/people-context';
 import { RemindMember } from './remind-member';
 
 /**
@@ -73,15 +74,17 @@ const screenWith = (reminder: ReminderRegion) => (
     timeZone="Europe/Chisinau"
     messages={{ organization: ro.organization, identity: ro.identity, forms: ro.forms, chrome: ro.chrome }}
   >
-    <AccessProvider
-      page={emptyPage}
-      view={DEFAULT_ACCESS_VIEW}
-      seats={usageRegion({ allowance: 10, used: 2 })}
-      firm={{ arm: FIRM_ARM.NOT_FIRM }}
-      selfAccountId="account-ana"
-    >
-      <AccessNotice region={NOTICE_REGION.LIST} />
-      <RemindMember region={reminder} />
+    <AccessProvider>
+      <PeopleProvider
+        page={emptyPage}
+        view={DEFAULT_ACCESS_VIEW}
+        seats={usageRegion({ allowance: 10, used: 2 })}
+        firm={{ arm: FIRM_ARM.NOT_FIRM }}
+        selfAccountId="account-ana"
+      >
+        <AccessNotice region={NOTICE_REGION.LIST} />
+        <RemindMember region={reminder} />
+      </PeopleProvider>
     </AccessProvider>
   </NextIntlClientProvider>
 );

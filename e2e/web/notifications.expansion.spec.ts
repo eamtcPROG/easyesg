@@ -12,8 +12,8 @@ import { exactlyPadded, overflowWithin } from './support/expansion';
 /**
  * S-26 and the band's count at +40% (UX-94, UX-73's three frames; task 50.2.1).
  *
- * **The heading row is what widens first**: the title with its count, the lede, and at the row's end two tabs, the
- * two orders and *Mark all as read*, five controls whose words grow with the rest. So the suite seeds an unread notice
+ * **The row above the list is what widens first**: two tabs, the category, the order and *Mark all as read*, five
+ * controls whose words grow with the rest. So the suite seeds an unread notice
  * and a read one — the tabs and *mark all* both render, and each item draws its time, its link and its two controls
  * padded.
  *
@@ -93,8 +93,8 @@ for (const frame of FRAMES) {
 
     await expect(page.getByRole('heading', { level: 1, name: exactlyPadded('Notificări') })).toBeVisible();
     await expect(page.getByRole('button', { name: exactlyPadded('Marcați toate ca citite') })).toBeVisible();
-    await expect(page.getByRole('link', { name: exactlyPadded('Cele mai vechi întâi') })).toBeVisible();
-    const list = page.getByRole('list', { name: exactlyPadded('Notificările dumneavoastră') });
+    await expect(page.getByRole('combobox', { name: exactlyPadded('Ordinea') })).toBeVisible();
+    const list = page.getByRole('region', { name: exactlyPadded('Notificările dumneavoastră') });
     await expect(list.getByRole('listitem')).toHaveCount(2);
     // The worded item really is worded — its category, its title and its action words, from the api. Seeded under a
     // category with no wording, every assertion below still passes while the item draws at its narrowest.

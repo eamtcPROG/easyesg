@@ -101,8 +101,6 @@ describe('access · the URL', () => {
         page: '3',
         onpage: '50',
         q: ' popescu ',
-        grants: '2',
-        openings: '4',
       }),
     ).toEqual({
       role: MEMBERSHIP_ROLE.VIEWER,
@@ -112,8 +110,6 @@ describe('access · the URL', () => {
       page: 3,
       pageSize: 50,
       q: 'popescu',
-      grants: 2,
-      openings: 4,
     });
   });
 
@@ -136,24 +132,10 @@ describe('access · the URL', () => {
   });
 
   it('round-trips a non-default view', () => {
-    const chosen = view({ role: MEMBERSHIP_ROLE.EDITOR, page: 2, sort: ACCESS_SORT.STANDING, grants: 3, openings: 2 });
+    const chosen = view({ role: MEMBERSHIP_ROLE.EDITOR, page: 2, sort: ACCESS_SORT.STANDING });
     const query = Object.fromEntries(new URLSearchParams(accessViewQuery(chosen)));
 
     expect(readAccessView(query)).toEqual(chosen);
-  });
-
-  it('reads a page of support access that is not a positive number as the first (task 238)', () => {
-    expect(readAccessView({ grants: '0' }).grants).toBe(1);
-    expect(readAccessView({ grants: 'two' }).grants).toBe(1);
-    expect(readAccessView({ grants: '4' }).grants).toBe(4);
-  });
-
-  it('reads the record of openings’ page apart from the others, the first unless a positive number (task 246.2)', () => {
-    expect(readAccessView({ openings: '0' }).openings).toBe(1);
-    expect(readAccessView({ openings: 'two' }).openings).toBe(1);
-    expect(readAccessView({ openings: '3' }).openings).toBe(3);
-    expect(accessViewQuery({ ...DEFAULT_ACCESS_VIEW, openings: 3 })).toBe('openings=3');
-    expect(accessViewQuery({ ...DEFAULT_ACCESS_VIEW, openings: 1 })).toBe('');
   });
 
   it('keeps "any" out of the query, since it is the default', () => {
