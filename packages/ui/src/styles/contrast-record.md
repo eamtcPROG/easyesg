@@ -7,7 +7,7 @@ both; UX-101 sets the floors. This table is the record that deliverable asks for
 spec that generates it is the gate — so a token change that breaks a floor fails the build
 rather than silently making this file wrong.
 
-81 pairings, each measured in both schemes.
+85 pairings, each measured in both schemes.
 
 | Pairing | Tokens | Light | Dark | Floor | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -27,6 +27,8 @@ rather than silently making this file wrong.
 | current wizard step line | `--state-ok` on `--accent-tint` | 7.73:1 | 7.4:1 | 4.5:1 | pass |
 | current wizard step line, omitted | `--module-state-reasoned` on `--accent-tint` | 6.14:1 | 6.16:1 | 4.5:1 | pass |
 | chosen option card description | `--text-body` on `--accent-tint` | 9.07:1 | 10.54:1 | 4.5:1 | pass |
+| a figure’s change, warned | `--state-warning` on `--surface-sunken` | 4.72:1 | 7.34:1 | 4.5:1 | pass |
+| current step number | `--accent` on `--surface-default` | 6.38:1 | 6.08:1 | 4.5:1 | pass |
 | Focus header text | `--focus-header-text` on `--focus-header-surface` | 11.51:1 | 10.15:1 | 4.5:1 | pass |
 | Focus header muted text | `--focus-header-text-muted` on `--focus-header-surface` | 9.02:1 | 6.84:1 | 4.5:1 | pass |
 | global bar text | `--globalbar-text` on `--globalbar-surface` | 11.51:1 | 10.15:1 | 4.5:1 | pass |
@@ -86,6 +88,8 @@ rather than silently making this file wrong.
 | segment words under the pointer | `--segment-text-chosen` on `--segment-surface-hover` | 17.33:1 | 14.94:1 | 4.5:1 | pass |
 | chosen segment words | `--segment-text-chosen` on `--segment-surface-chosen` | 17.33:1 | 11.94:1 | 4.5:1 | pass |
 | chosen segment edge on the track | `--segment-border-chosen` on `--segment-track` | 3.11:1 | 4.52:1 | 3:1 | pass |
+| step ring, done or current | `--accent` on `--surface-sunken` | 5.89:1 | 7.02:1 | 3:1 | pass |
+| step ring, to come | `--border-strong` on `--surface-sunken` | 3.11:1 | 4.52:1 | 3:1 | pass |
 | accent as an active marker | `--accent` on `--surface-default` | 6.38:1 | 6.08:1 | 3:1 | pass |
 | accent on its own tint | `--accent` on `--accent-tint` | 5.75:1 | 5.64:1 | 3:1 | pass |
 | enrolment code modules on their plate | `--enrolment-code-module` on `--enrolment-code-ground` | 17.33:1 | 17.33:1 | 4.5:1 | pass |

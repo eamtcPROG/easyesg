@@ -19,7 +19,7 @@ import { IndexView } from '@/shared/index-view';
 import { ListSearch } from '@/shared/list-search';
 import {
   STATE_FILTER_ANY,
-  STATE_TONE,
+  STATE_MEANING,
   applyProgressView,
   mayOpenReport,
   progressViewQuery,
@@ -114,7 +114,7 @@ export function MonitorProgressList({ board, view }: { readonly board: ProgressB
         header: t('columns.state'),
         cell: (entry) => (
           <span className={styles.state}>
-            <StatusChip tone={STATE_TONE[entry.state]}>{t(`state.${entry.state}`)}</StatusChip>
+            <StatusChip meaning={STATE_MEANING[entry.state]}>{t(`state.${entry.state}`)}</StatusChip>
             {entry.remindedAt === null ? null : (
               <span className={`t-caption ${styles.muted}`}>
                 {t('reminded', { date: format.dateTime(entry.remindedAt, 'short') })}

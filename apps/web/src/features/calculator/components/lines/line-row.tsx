@@ -5,10 +5,10 @@ import {
   Button,
   BUTTON_VARIANT,
   SAVE_STATE,
-  STATUS_TONE,
+  STATUS_MEANING,
   StatusChip,
   type SaveState,
-  type StatusTone,
+  type StatusMeaning,
 } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
@@ -240,7 +240,7 @@ export function LineRow({
 
       <div className={styles.linePeriod}>
         <p>{period}</p>
-        {sync === SAVE_STATE.SAVED ? null : <StatusChip tone={SYNC_TONE[sync]}>{tSync(SYNC_WORD[sync])}</StatusChip>}
+        {sync === SAVE_STATE.SAVED ? null : <StatusChip meaning={SYNC_MEANING[sync]}>{tSync(SYNC_WORD[sync])}</StatusChip>}
       </div>
 
       {derivation.open &&
@@ -339,10 +339,10 @@ export function LineRow({
 }
 
 /** How a waiting line's marker paints, as the wizard's fields paint theirs. */
-const SYNC_TONE: Readonly<Record<Exclude<SaveState, typeof SAVE_STATE.SAVED>, StatusTone>> = {
-  [SAVE_STATE.QUEUED]: STATUS_TONE.PENDING,
-  [SAVE_STATE.SAVING]: STATUS_TONE.PENDING,
-  [SAVE_STATE.FAILED]: STATUS_TONE.ATTENTION,
+const SYNC_MEANING: Readonly<Record<Exclude<SaveState, typeof SAVE_STATE.SAVED>, StatusMeaning>> = {
+  [SAVE_STATE.QUEUED]: STATUS_MEANING.WAITING,
+  [SAVE_STATE.SAVING]: STATUS_MEANING.WAITING,
+  [SAVE_STATE.FAILED]: STATUS_MEANING.PROBLEM,
 };
 
 /** The wizard's own words for the three, read from its namespace so one state has one name on both screens. */

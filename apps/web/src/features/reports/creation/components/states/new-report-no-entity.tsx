@@ -12,7 +12,7 @@ export async function NewReportNoEntity() {
   const t = await getTranslations(`${REPORT_CREATION_MESSAGES}.entity`);
   return (
     <Callout
-      intent={CALLOUT_INTENT.ATTENTION}
+      intent={CALLOUT_INTENT.WARNING}
       title={t('noneTitle')}
       action={
         <TextLink asChild>

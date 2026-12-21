@@ -1,4 +1,4 @@
-import { STATUS_TONE as STATUS_TONE_VALUES, StatusChip, type StatusTone } from '@easyesg/ui';
+import { STATUS_MEANING, StatusChip, type StatusMeaning } from '@easyesg/ui';
 import { REPORT_STATUS, type ReportStatus } from '@easyesg/contracts';
 import { useFormatter, useTranslations } from 'next-intl';
 import { TextLink } from '@easyesg/ui';
@@ -10,26 +10,23 @@ import type { ReportRow } from '../../tools/reports';
 import styles from '../shared/reports.module.css';
 
 /**
- * The tone says **what this row asks of the reader**, which is `StatusTone`'s own vocabulary read
- * literally rather than a severity scale.
+ * What each status means to the reader (`STATUS_MEANING`; `design_spec.md` §11.5, task 286).
  *
- * `open` is *neutral* — the ordinary state of most rows, and the one the label already names.
- * `ready_to_file` is *pending*: the work here is done and what resolves it is an act outside this
- * screen (task 47's export, then the filing itself), which is exactly what that member means.
- * `filed` is *positive* — settled and good, the end the whole product is for. `locked` is *neutral*
- * for `PeriodsList`'s stated reason: locking is a deliberate act that gives the change history a
- * defensible endpoint, and an alarming tone would tell a reader who did the right thing that they
- * had erred. Two rows share *neutral* and are told apart by their labels, which is UX-102 working
- * as intended — colour is never the sole carrier.
+ * `open` is *attention* — a report under way. `ready_to_file` is too: its answers are complete, and the export and the
+ * filing are still this reader's to do, so it neither waits on another side nor is done. `filed` is *done*, the end the
+ * whole product is for. `locked` is *inactive* for `PeriodsList`'s stated reason: locking is a deliberate act that gives
+ * the change history a defensible endpoint, and an alarming colour would tell a reader who did the right thing that they
+ * had erred. Two rows share *attention* and are told apart by their labels, which is UX-102 working as intended — colour
+ * is never the sole carrier.
  *
  * Exhaustive by `Record`: a fifth status added to the contract fails here rather than rendering a
  * row with no chip.
  */
-const STATUS_TONE: Record<ReportStatus, StatusTone> = {
-  [REPORT_STATUS.OPEN]: STATUS_TONE_VALUES.NEUTRAL,
-  [REPORT_STATUS.READY_TO_FILE]: STATUS_TONE_VALUES.PENDING,
-  [REPORT_STATUS.LOCKED]: STATUS_TONE_VALUES.NEUTRAL,
-  [REPORT_STATUS.FILED]: STATUS_TONE_VALUES.POSITIVE,
+const MEANING_OF: Record<ReportStatus, StatusMeaning> = {
+  [REPORT_STATUS.OPEN]: STATUS_MEANING.ATTENTION,
+  [REPORT_STATUS.READY_TO_FILE]: STATUS_MEANING.ATTENTION,
+  [REPORT_STATUS.LOCKED]: STATUS_MEANING.INACTIVE,
+  [REPORT_STATUS.FILED]: STATUS_MEANING.DONE,
 };
 
 /**
@@ -44,13 +41,13 @@ const STATUS_TONE: Record<ReportStatus, StatusTone> = {
 export function ReportState({ row }: { readonly row: ReportRow }) {
   const t = useTranslations(REPORTS_MESSAGES);
   const format = useFormatter();
-  const tone = STATUS_TONE[row.status];
+  const meaning = MEANING_OF[row.status];
 
-  if (row.filed === null && !row.migrationAwaiting) return <StatusChip tone={tone}>{t(`status.${row.status}`)}</StatusChip>;
+  if (row.filed === null && !row.migrationAwaiting) return <StatusChip meaning={meaning}>{t(`status.${row.status}`)}</StatusChip>;
   if (row.filed === null) {
     return (
       <span className={styles.state}>
-        <StatusChip tone={tone}>{t(`status.${row.status}`)}</StatusChip>
+        <StatusChip meaning={meaning}>{t(`status.${row.status}`)}</StatusChip>
         <TextLink asChild>
           <Link href={reportMigrationRoute(row.id)} className="t-caption">
             {t('migration.awaiting')}
@@ -62,7 +59,7 @@ export function ReportState({ row }: { readonly row: ReportRow }) {
 
   return (
     <span className={styles.state}>
-      <StatusChip tone={tone}>
+      <StatusChip meaning={meaning}>
         {t('filed.chip', { date: format.dateTime(calendarDay(row.filed.filedOn), 'calendar') })}
       </StatusChip>
       <span className="t-caption">{t('filed.files', { count: row.filed.files })}</span>

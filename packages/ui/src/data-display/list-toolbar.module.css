@@ -1,0 +1,61 @@
+/* Aligned at the foot, so a filter with a visible label and a search without one stand on the same line. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.search {
+  flex: 1 1 16rem;
+  max-inline-size: 24rem;
+  min-inline-size: 0;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+/* Every filter at one width: a select sizes to its chosen words, and a row of three would move as each was chosen. */
+.filters > * {
+  inline-size: 12rem;
+}
+
+/* A strip of segments is as wide as its words, which a width would cut. */
+.filters > :has([role='radiogroup']) {
+  inline-size: auto;
+}
+
+.action {
+  margin-inline-start: auto;
+}
+
+@media (max-width: 39.9375rem) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .search {
+    flex: none;
+    max-inline-size: none;
+  }
+
+  .filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filters > * {
+    inline-size: auto;
+  }
+
+  /* A grid, so the action fills the row without a class of this file's landing on it. */
+  .action {
+    display: grid;
+    margin-inline-start: 0;
+  }
+}

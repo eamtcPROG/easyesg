@@ -1,0 +1,19 @@
+.actions {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) var(--list-row-control-size);
+  align-items: center;
+  gap: var(--space-3);
+
+  --button-block-size: var(--list-row-control-size);
+  --overflow-trigger-size: var(--list-row-control-size);
+}
+
+/* A grid of one, so the control fills the slot whatever element it is. */
+.control {
+  display: grid;
+}
+
+.menu {
+  display: grid;
+  min-block-size: var(--list-row-control-size);
+}

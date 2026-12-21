@@ -16,7 +16,7 @@ export async function AwaitingBanner({ request }: { readonly request: SupportAcc
 
   return (
     <Banner
-      intent={CALLOUT_INTENT.ATTENTION}
+      intent={CALLOUT_INTENT.WARNING}
       title={t('awaiting.title', { operator: request.requesterEmail ?? t('unknownOperator') })}
       action={<AnswerControls requestId={request.id} />}
     >

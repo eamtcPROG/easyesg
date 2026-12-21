@@ -29,7 +29,7 @@ export function UnconfirmedRequest({
   const t = useTranslations(`${DATA_REQUESTS_MESSAGES}.unconfirmed`);
   return (
     <>
-      <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('title')} action={null}>
+      <Callout intent={CALLOUT_INTENT.WARNING} title={t('title')} action={null}>
         {body}
       </Callout>
       <FormCheckbox control={control} name="confirmed" label={t('confirm')} rules={{ required: missing }} />

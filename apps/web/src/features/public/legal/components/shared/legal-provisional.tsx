@@ -12,7 +12,7 @@ export async function LegalProvisional({ document }: { readonly document: LegalD
   const t = await getTranslations('legal.provisional');
 
   return (
-    <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('title')} action={null}>
+    <Callout intent={CALLOUT_INTENT.WARNING} title={t('title')} action={null}>
       {t('body')}
     </Callout>
   );

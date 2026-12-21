@@ -1,4 +1,4 @@
-import { STATUS_TONE, StatusChip } from '@easyesg/ui';
+import { STATUS_MEANING, StatusChip } from '@easyesg/ui';
 import type { AccountMembership } from '@easyesg/contracts';
 import { getTranslations } from 'next-intl/server';
 import { MEMBERSHIPS_MESSAGES } from '../shared/memberships-messages';
@@ -37,7 +37,7 @@ export async function MembershipRow({ membership }: { readonly membership: Accou
         <span className={`t-caption ${styles.muted}`}>{tRoles(membership.role)}</span>
       </span>
       {membership.active ? (
-        <StatusChip tone={STATUS_TONE.POSITIVE}>{t('active')}</StatusChip>
+        <StatusChip meaning={STATUS_MEANING.DONE}>{t('active')}</StatusChip>
       ) : null}
     </li>
   );

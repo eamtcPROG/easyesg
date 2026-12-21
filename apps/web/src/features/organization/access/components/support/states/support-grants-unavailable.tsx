@@ -17,7 +17,7 @@ export function SupportGrantsUnavailable() {
 
   return (
     <Callout
-      intent={CALLOUT_INTENT.ATTENTION}
+      intent={CALLOUT_INTENT.WARNING}
       title={t('title')}
       action={
         <Button variant={BUTTON_VARIANT.SECONDARY} busy={retrying} onClick={() => startRetry(() => router.refresh())}>

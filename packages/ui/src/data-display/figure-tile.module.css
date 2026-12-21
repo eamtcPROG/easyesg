@@ -1,0 +1,177 @@
+/* S-07's calculated figures and S-47's counts (task 286). Colour from tier 2 tokens; the figure at the `heading.1`
+   size, its numerals equal-width and lining so tiles beside each other line up (UX-83). */
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.tile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding: 16px 20px;
+  /* Present at rest so a tile by meaning is the size of one without. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-2);
+  background: var(--surface-sunken);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.label,
+.value,
+.empty,
+.origin,
+.comparisonLabel,
+.comparisonValue,
+.change {
+  margin: 0;
+}
+
+.label {
+  color: var(--text-body);
+  font: 500 13px/19px var(--font-text);
+}
+
+.number {
+  color: var(--text-default);
+  font: 600 28px/34px var(--font-text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.unit {
+  color: var(--text-body);
+  font: 500 15px/24px var(--font-text);
+}
+
+/* The figure's own line height, so a tile does not change size the day its figure arrives. */
+.empty {
+  color: var(--text-body);
+  font: 400 15px/34px var(--font-text);
+}
+
+.origin {
+  color: var(--text-body);
+  font: 400 13px/19px var(--font-text);
+}
+
+.comparison {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  text-align: end;
+}
+
+.comparisonLabel {
+  color: var(--text-body);
+  font: 400 13px/18px var(--font-text);
+}
+
+.comparisonValue {
+  color: var(--text-default);
+  font: 600 15px/22px var(--font-text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.change {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-body);
+  font: 600 13px/18px var(--font-text);
+}
+
+.change.warned {
+  color: var(--state-warning);
+}
+
+.trend {
+  flex-shrink: 0;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.warning {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-1);
+  background: var(--state-warning-tint);
+  color: var(--state-warning);
+  font: 400 13.5px/21px var(--font-text);
+}
+
+/* Level with the first line, whose 21px it is centred in. */
+.warningIcon {
+  flex-shrink: 0;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: 2.5px;
+}
+
+/* The Status chip's colours, by the same five meanings. The label takes the state's colour and the figure keeps its
+   own, which is what a reader compares across the row. */
+.waiting {
+  border-color: var(--state-pending);
+  background: var(--state-pending-tint);
+}
+
+.waiting .label {
+  color: var(--state-pending);
+}
+
+.done {
+  border-color: var(--state-ok);
+  background: var(--state-ok-tint);
+}
+
+.done .label {
+  color: var(--state-ok);
+}
+
+.attention {
+  border-color: var(--state-attention);
+  background: var(--state-attention-tint);
+}
+
+.attention .label {
+  color: var(--state-attention);
+}
+
+.problem {
+  border-color: var(--state-error);
+  background: var(--state-error-tint);
+}
+
+.problem .label {
+  color: var(--state-error);
+}
+
+.inactive {
+  border-color: var(--border-strong);
+  background: var(--state-neutral-tint);
+}
+
+.inactive .label {
+  color: var(--state-neutral);
+}
+
+/* Compact: the two halves stack, and what stood at the tile's end starts its own line. */
+@media (max-width: 39.9375rem) {
+  .tile {
+    flex-direction: column;
+  }
+
+  .comparison {
+    align-items: flex-start;
+    text-align: start;
+  }
+}

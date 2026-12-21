@@ -1,14 +1,15 @@
 'use client';
 
-import { StatusChip, STATUS_TONE, type StatusTone } from '@easyesg/ui';
+import { StatusChip, STATUS_MEANING, type StatusMeaning } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { ACCESS_STANDING, type AccessRow, type AccessStanding } from '../../../tools/access';
 import { ACCESS_MESSAGES } from '../../shared/access-messages';
 
-const STANDING_TONE: Record<AccessStanding, StatusTone> = {
-  [ACCESS_STANDING.ACTIVE]: STATUS_TONE.POSITIVE,
-  [ACCESS_STANDING.INVITED]: STATUS_TONE.PENDING,
-  [ACCESS_STANDING.INVITATION_EXPIRED]: STATUS_TONE.ATTENTION,
+/** A lapsed invitation is over, as every ending is (`design_spec.md` §11.5, task 286): its row's *Resend* says what next. */
+const STANDING_MEANING: Record<AccessStanding, StatusMeaning> = {
+  [ACCESS_STANDING.ACTIVE]: STATUS_MEANING.DONE,
+  [ACCESS_STANDING.INVITED]: STATUS_MEANING.WAITING,
+  [ACCESS_STANDING.INVITATION_EXPIRED]: STATUS_MEANING.INACTIVE,
 };
 
 /**
@@ -29,8 +30,8 @@ export function StandingCell({ row }: { readonly row: AccessRow }) {
 
   return (
     <>
-      <StatusChip tone={STANDING_TONE[row.standing]}>{t(`standings.${row.standing}`)}</StatusChip>
-      {row.emailSuppressed ? <StatusChip tone={STATUS_TONE.ATTENTION}>{t('suppressed')}</StatusChip> : null}
+      <StatusChip meaning={STANDING_MEANING[row.standing]}>{t(`standings.${row.standing}`)}</StatusChip>
+      {row.emailSuppressed ? <StatusChip meaning={STATUS_MEANING.ATTENTION}>{t('suppressed')}</StatusChip> : null}
     </>
   );
 }

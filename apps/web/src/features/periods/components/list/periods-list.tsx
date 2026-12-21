@@ -18,7 +18,7 @@ import { entityPeriodsRoute, periodRoute, withQuery } from '@/lib/routes';
 import {
   PERIOD_FILTER_ANY,
   PERIOD_SORT,
-  PERIOD_STANDING_TONE,
+  PERIOD_STANDING_MEANING,
   periodViewQuery,
   type PeriodPage,
   type PeriodRow,
@@ -123,7 +123,7 @@ export function PeriodsList({ entity, page, view }: PeriodsListProps) {
         header: t('columns.standing'),
         sortable: true,
         cell: (row) => (
-          <StatusChip tone={PERIOD_STANDING_TONE[row.standing]}>{t(`standing.${row.standing}`)}</StatusChip>
+          <StatusChip meaning={PERIOD_STANDING_MEANING[row.standing]}>{t(`standing.${row.standing}`)}</StatusChip>
         ),
       },
       {

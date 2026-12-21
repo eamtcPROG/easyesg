@@ -2,7 +2,7 @@ import type { AccountSupportRequests } from '@easyesg/contracts';
 import { StatusChip } from '@easyesg/ui';
 import { getFormatter, getNow, getTranslations } from 'next-intl/server';
 import pageStyles from '../../../shared/help-page.module.css';
-import { CHANGED_DAY, EARLIER_REQUEST_TONE, changedDayOf } from '../../tools/earlier-requests';
+import { CHANGED_DAY, EARLIER_REQUEST_MEANING, changedDayOf } from '../../tools/earlier-requests';
 import { CONTACT_MESSAGES } from '../shared/contact-messages';
 import styles from '../shared/contact.module.css';
 
@@ -39,7 +39,7 @@ export async function EarlierRequests({ requests }: { readonly requests: Account
             <li key={request.reference} className={styles.earlierRow}>
               <span className={pageStyles.rowTitle}>{request.title}</span>
               <span className={styles.earlierStanding}>
-                <StatusChip tone={EARLIER_REQUEST_TONE[request.status]}>
+                <StatusChip meaning={EARLIER_REQUEST_MEANING[request.status]}>
                   {t(`earlier.statuses.${request.status}`)}
                 </StatusChip>
                 <span className={`t-caption ${pageStyles.muted}`}>

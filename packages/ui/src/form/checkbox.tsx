@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { CheckboxMark } from './checkbox-mark';
 import styles from './checkbox.module.css';
 
 /**
@@ -64,11 +65,9 @@ export function Checkbox({
   return (
     <div className={[styles.field, className].filter(Boolean).join(' ')}>
       <label className={styles.row} htmlFor={fieldId}>
-        <input
+        <CheckboxMark
           {...input}
           id={fieldId}
-          type="checkbox"
-          className={styles.input}
           aria-invalid={error ? true : undefined}
           aria-describedby={description}
         />

@@ -1,10 +1,10 @@
 import {
   DEFAULT_PAGE_SIZE,
-  STATUS_TONE,
+  STATUS_MEANING,
   toPageSize,
   type IndexPage,
   type PageSize,
-  type StatusTone,
+  type StatusMeaning,
 } from '@easyesg/ui';
 import { ENTITY_STATUS, type ReportingEntity, type ReportingPeriod } from '@easyesg/contracts';
 import { PERIODS_FROM_PARAM, readPeriodsFrom, type PeriodsFrom } from '@/lib/periods-from';
@@ -41,14 +41,14 @@ export const periodStanding = (period: Pick<ReportingPeriod, 'lockedAt'>): Perio
   period.lockedAt === null ? PERIOD_STANDING.OPEN : PERIOD_STANDING.LOCKED;
 
 /**
- * Open is positive; locked is **neutral, not an error**. FR-22 makes locking a deliberate act that gives the change
- * history a defensible endpoint — a reader whose period is locked has done the right thing, and an alarming tone would
- * say otherwise. `EntitiesList` draws archived the same way for the same reason. Here rather than in S-14's list for
- * `periodStanding`'s reason: S-13's side panel draws the same chip.
+ * Open is *done*, being in force; locked is **inactive, not a problem**. FR-22 makes locking a deliberate act that
+ * gives the change history a defensible endpoint — a reader whose period is locked has done the right thing, and an
+ * alarming colour would say otherwise. `EntitiesList` draws archived the same way for the same reason. Here rather than
+ * in S-14's list for `periodStanding`'s reason: S-13's side panel draws the same chip.
  */
-export const PERIOD_STANDING_TONE: Record<PeriodStanding, StatusTone> = {
-  [PERIOD_STANDING.OPEN]: STATUS_TONE.POSITIVE,
-  [PERIOD_STANDING.LOCKED]: STATUS_TONE.NEUTRAL,
+export const PERIOD_STANDING_MEANING: Record<PeriodStanding, StatusMeaning> = {
+  [PERIOD_STANDING.OPEN]: STATUS_MEANING.DONE,
+  [PERIOD_STANDING.LOCKED]: STATUS_MEANING.INACTIVE,
 };
 
 /**

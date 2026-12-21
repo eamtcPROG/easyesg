@@ -126,7 +126,7 @@ test('a workbook’s rows become lines once matched, the unreadable ones reporte
   await expect(panel.getByRole('combobox', { name: '„Gaze naturale”' })).toHaveText('Gaze naturale');
   await expect(panel.getByRole('combobox', { name: '„litri”' })).toHaveText('litri');
   await expect(panel.getByText('Se vor adăuga 2 linii')).toBeVisible();
-  const unreadable = panel.getByRole('status').filter({ hasText: 'nu pot fi citite' });
+  const unreadable = panel.getByRole('alert').filter({ hasText: 'nu pot fi citite' });
   await expect(unreadable.getByText('2 rânduri nu pot fi citite')).toBeVisible();
   await expect(unreadable.getByRole('listitem')).toHaveText([
     'Rândul 3 sursa „Curent” nu este potrivită cu o sursă a calculatorului — potriviți-o mai sus',

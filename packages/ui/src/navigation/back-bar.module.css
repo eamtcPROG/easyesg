@@ -1,0 +1,79 @@
+/*
+ * The design review's back bar (task 286) — S-39's and S-41's boards at 1440 and 390. Every value a token but the
+ * bar's height and the arrow's, which are the boards'.
+ */
+
+/* Edge to edge: the page's own insets taken back, so the caller's column needs no second container for it. The stacking
+   keeps it over the page's content — a segmented control's chosen segment is at 1 — and under every menu, at 10. */
+.bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-5);
+  min-block-size: 45px;
+  margin-block-start: calc(var(--page-block) * -1);
+  margin-inline: calc(var(--page-gutter) * -1);
+  padding-inline: var(--page-gutter);
+  border-block-end: 1px solid var(--border-default);
+  background: var(--surface-default);
+}
+
+/* As tall as the bar, so the whole height is the target; the rule after it is its own edge. */
+.back {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline-end: var(--space-5);
+  border-inline-end: 1px solid var(--border-default);
+  color: var(--text-default);
+  font: 500 14px/20px var(--font-text);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--accent);
+}
+
+/* Drawn inside the bar: the global ring stands outside its element, where the scrolling region would cut it. */
+.back:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.icon {
+  flex-shrink: 0;
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+/* A long trail wraps and the bar grows with it, rather than the page scrolling sideways. */
+.trail {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  padding-block: var(--space-3);
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The compact boundary the band's own tiers use (`global-bar.module.css`): *Back* alone. */
+@media (max-width: 39.9375rem) {
+  .trail {
+    display: none;
+  }
+
+  .back {
+    border-inline-end: 0;
+  }
+}

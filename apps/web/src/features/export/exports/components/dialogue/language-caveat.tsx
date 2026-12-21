@@ -14,7 +14,7 @@ export function LanguageCaveat({ recommended }: { readonly recommended: Locale |
   const t = useTranslations(EXPORTS_MESSAGES);
   const tLocales = useTranslations('chrome.locales');
   return (
-    <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('dialogue.caveat.title')} action={null}>
+    <Callout intent={CALLOUT_INTENT.WARNING} title={t('dialogue.caveat.title')} action={null}>
       {t('dialogue.caveat.body')}
       {recommended === null ? null : ` ${t('dialogue.caveat.recommend', { language: tLocales(recommended) })}`}
     </Callout>

@@ -60,7 +60,7 @@ export function RecoveryCodesStanding({ credentials }: { readonly credentials: A
     case RECOVERY_CODES_STANDING.EXHAUSTED:
       return (
         <Callout
-          intent={CALLOUT_INTENT.ATTENTION}
+          intent={CALLOUT_INTENT.WARNING}
           title={t('exhaustedTitle')}
           action={
             <Button type="button" busy={busy} disabled={inert} onClick={onIssue}>

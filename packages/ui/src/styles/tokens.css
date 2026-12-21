@@ -218,6 +218,12 @@
      row — task 170 had settled on the text field's 46px, which left every filter row's button 6px short.
      Not a density step, and not in the compact block: a density moves the space scale and nothing else. */
   --field-block-size: 40px;
+  /* §11.5's List card (task 286): a row's inset and the height of the controls in it. The design review draws both
+     the same in the two applications, so neither is a density step — the console's rows are 12 by 16 as well, where
+     its space scale would make them 8 by 12. */
+  --list-row-inset-block: 12px;
+  --list-row-inset-inline: 16px;
+  --list-row-control-size: 32px;
   /* §11.5's File upload (task 204.2), the Components sheet's `dropzone.border.rest`: a dashed field boundary on the
      page ground, enterable-looking at rest as any field is, and on the accent's tint with the focus colour while a
      file is held over it. All tier 2, so the dark scheme moves them with nothing here. */

@@ -31,11 +31,6 @@ import { RowActions } from './row-actions';
  * is why this hook has no parameters at all.
  */
 
-/**
- * `attention` for a lapsed invitation is the one non-obvious mapping, and it is the reason the tone
- * exists: an expired invitation is not an error the reader made, it is a thing that has quietly
- * stopped working and wants a resend. `error` would overstate it; `pending` would hide it.
- */
 export function useAccessColumns(): readonly DataTableColumn<AccessRow, AccessColumnKey>[] {
   const t = useTranslations(ACCESS_MESSAGES);
   const format = useFormatter();

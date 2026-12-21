@@ -1,5 +1,5 @@
 import type { NotificationItem as Notice } from '@easyesg/contracts';
-import { STATUS_TONE, StatusChip } from '@easyesg/ui';
+import { STATUS_MEANING, StatusChip } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { noticeTitleId } from '../tools/notice-title-id';
@@ -61,7 +61,7 @@ export function NotificationItem({
             )}
             {unread ? <span className={styles.assistive}>{t('unread')}</span> : null}
             {notice.categoryName === undefined ? null : (
-              <StatusChip tone={STATUS_TONE.NEUTRAL}>{notice.categoryName}</StatusChip>
+              <StatusChip meaning={STATUS_MEANING.INACTIVE}>{notice.categoryName}</StatusChip>
             )}
           </p>
           <time className={styles.time} dateTime={new Date(notice.receivedAt).toISOString()}>

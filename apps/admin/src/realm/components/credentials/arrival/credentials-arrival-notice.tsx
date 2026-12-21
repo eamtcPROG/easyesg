@@ -27,7 +27,7 @@ export function CredentialsArrivalNotice() {
   const remaining = read?.kind === REALM_READ.READY ? read.credentials.recoveryCodesRemaining : null;
 
   return (
-    <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('title')} action={null}>
+    <Callout intent={CALLOUT_INTENT.WARNING} title={t('title')} action={null}>
       {remaining === null ? t('bodyUncounted') : t('body', { remaining })}
     </Callout>
   );

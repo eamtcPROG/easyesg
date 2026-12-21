@@ -10,7 +10,7 @@
   --close-size: 40px;
 }
 
-/* The Callout and its close control share one cell, the control at its end, centred as the Callout's icon is. */
+/* The Callout and its close control share one cell, the control at its end, centred on the message. */
 .overlay {
   display: grid;
   min-block-size: 0;

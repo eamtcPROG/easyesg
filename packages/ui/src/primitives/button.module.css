@@ -5,7 +5,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  min-height: 40px;
+  /* A list card's rows draw their controls shorter (task 286), through this rather than a size prop: which buttons are
+     a row's is the row's to say, not each caller's. */
+  min-height: var(--button-block-size, 40px);
   padding: 0 var(--space-5);
   border-radius: var(--radius-1);
   border: 1px solid transparent;

@@ -10,7 +10,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4) var(--space-6);
-  padding-block-start: var(--space-4);
+  /* Inside a `ListCard` the pager is the card's foot and is inset from its edges (task 286); the card hands it that. */
+  padding: var(--pager-inset, var(--space-4) 0 0);
   border-block-start: 1px solid var(--border-default);
 }
 

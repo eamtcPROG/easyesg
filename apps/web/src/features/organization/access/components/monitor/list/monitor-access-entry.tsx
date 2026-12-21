@@ -2,7 +2,7 @@ import { RELATIONSHIP_STATE, type MonitoringAccessEntry } from '@easyesg/contrac
 import { StatusChip } from '@easyesg/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { calendarDay } from '@/lib/legal-date';
-import { relationshipToneOf } from '../../../tools/advisor-access';
+import { relationshipMeaningOf } from '../../../tools/advisor-access';
 import { MONITOR_ACCESS_MESSAGES } from '../shared/monitor-access-messages';
 import styles from '../../styles/access.module.css';
 import { MonitorEntryActions } from './monitor-entry-actions';
@@ -26,7 +26,7 @@ export async function MonitorAccessEntry({ entry }: { readonly entry: Monitoring
     <article className={styles.grantBody}>
       <div className={styles.grantHead}>
         <p className={`t-body ${styles.grantTitle}`}>{entry.monitorName}</p>
-        <StatusChip tone={relationshipToneOf(entry.state)}>{t(`states.${entry.state}`)}</StatusChip>
+        <StatusChip meaning={relationshipMeaningOf(entry.state)}>{t(`states.${entry.state}`)}</StatusChip>
       </div>
       <p className={`t-body ${styles.lede}`}>
         {entry.requester === null

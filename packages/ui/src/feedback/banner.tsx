@@ -1,7 +1,7 @@
-import { CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { CALLOUT_INTENT, type CalloutIntent } from './callout';
 import styles from './banner.module.css';
+import type { CalloutIntent } from './callout-vocabulary';
+import { IntentIcon } from './intent-icon';
 
 /**
  * Banner — §8.3's *persistent, page-level* feedback vehicle: *"A standing condition: read-only cause
@@ -37,19 +37,10 @@ export interface BannerProps {
   action: ReactNode | null;
 }
 
-const ICONS: Record<CalloutIntent, typeof Info> = {
-  [CALLOUT_INTENT.INFO]: Info,
-  [CALLOUT_INTENT.ATTENTION]: CircleAlert,
-  [CALLOUT_INTENT.WARNING]: TriangleAlert,
-  [CALLOUT_INTENT.ERROR]: CircleAlert,
-  [CALLOUT_INTENT.SUCCESS]: CircleCheck,
-};
-
 export function Banner({ intent, title, children, action }: BannerProps) {
-  const Icon = ICONS[intent];
   return (
     <div role="status" className={`${styles.banner} ${styles[intent]}`}>
-      <Icon aria-hidden="true" className={styles.icon} />
+      <IntentIcon intent={intent} />
       <div className={styles.content}>
         <p className={styles.title}>{title}</p>
         <div className={styles.body}>{children}</div>

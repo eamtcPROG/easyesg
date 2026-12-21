@@ -1,6 +1,7 @@
 /*
- * Breadcrumb — the Components sheet's specimen: caption-sized, muted, the steps on the accent and the current page in
- * the body colour, a slash between them. Every value a token (UX-127).
+ * Breadcrumb — the steps on the accent, the current page in the body colour, a chevron between them, at the 14px of the
+ * *Back* it stands beside in the Back bar (task 286; caption-sized with a slash until then). Every value a token
+ * (UX-127).
  */
 
 .list {
@@ -11,11 +12,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font: 400 13px/20px var(--font-text);
+  font: 400 14px/20px var(--font-text);
   color: var(--text-muted);
 }
 
-/* A step and the slash before it stay together, so a wrapped trail never starts a line with a slash. */
+/* A step and the chevron before it stay together, so a wrapped trail never leaves one hanging at a line's end. */
 .step {
   display: inline-flex;
   align-items: baseline;
@@ -41,11 +42,11 @@
   overflow-wrap: anywhere;
 }
 
-/* The caption's own size, so the slash sits on the text's line rather than above it. */
+/* The text's own size, so the chevron sits on its line rather than above it. */
 .separator {
   flex-shrink: 0;
-  inline-size: 12px;
-  block-size: 12px;
+  inline-size: 14px;
+  block-size: 14px;
   align-self: center;
   color: var(--text-muted);
 }

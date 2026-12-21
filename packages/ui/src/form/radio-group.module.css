@@ -47,63 +47,28 @@
     border-color var(--motion-instant) var(--motion-ease);
 }
 
-.option:hover:has(.radio:not(:disabled)) {
+.option:hover:has(input:not(:disabled)) {
   border-color: var(--border-strong);
 }
 
-.option:has(.radio:checked) {
+.option:has(input:checked) {
   border-color: var(--accent);
   background: var(--accent-tint);
 }
 
-.option:has(.radio:disabled) {
+.option:has(input:disabled) {
   cursor: not-allowed;
   opacity: 0.55;
 }
 
-/* The radio itself: a real one, `appearance: none` and drawn from tokens — `Checkbox`'s method. The ring is what a
-   reader must perceive to operate it, on `--field-border-rest` like every enterable thing (WCAG 1.4.11). */
-.radio {
-  appearance: none;
-  display: grid;
-  place-content: center;
-  flex-shrink: 0;
-  inline-size: 18px;
-  block-size: 18px;
-  margin: 1px 0 0;
-  border: 1px solid var(--field-border-rest);
-  border-radius: 50%;
-  background: var(--surface-default);
-  cursor: inherit;
-}
-
-/* The dot is drawn rather than typed, and its colour is a token, so a second theme moves it with the accent. */
-.radio::before {
-  content: '';
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-  transform: scale(0);
-  transition: transform var(--motion-instant) var(--motion-ease);
-}
-
-.radio:checked {
-  border-color: var(--accent);
-}
-
-.radio:checked::before {
-  transform: scale(1);
-}
-
 /* Replaced, never removed — the global two-layer ring, matching the text field's — and drawn on the card, which is
    what a reader sees as the thing in focus. */
-.option:has(.radio:focus-visible) {
+.option:has(input:focus-visible) {
   outline: 2px solid var(--field-border-focus);
   outline-offset: 2px;
 }
 
-.options[aria-invalid='true'] .option:not(:has(.radio:checked)) {
+.options[aria-invalid='true'] .option:not(:has(input:checked)) {
   border-color: var(--field-border-invalid);
 }
 

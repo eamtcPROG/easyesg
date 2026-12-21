@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CALLOUT_INTENT } from './callout';
+import { CALLOUT_INTENT } from './callout-vocabulary';
 import { NOTICE_DWELL_MS } from './dwell';
 import { ExpiringCallout } from './expiring-callout';
 

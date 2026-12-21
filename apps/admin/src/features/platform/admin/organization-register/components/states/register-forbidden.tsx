@@ -15,7 +15,7 @@ export function RegisterForbidden() {
 
   return (
     <div className="p-[var(--space-6)]">
-      <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('title')} action={null}>
+      <Callout intent={CALLOUT_INTENT.WARNING} title={t('title')} action={null}>
         {t('body')}
       </Callout>
     </div>

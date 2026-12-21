@@ -190,7 +190,7 @@ describe('CredentialsBoard', () => {
   it('names what happened when the recovery codes run out, and offers the fix once', () => {
     draw({ ...READY, factor: { status: SECTION_READ.READY, value: { enrolled: true, recoveryCodesRemaining: 0, enrolmentPromptDismissed: false } } });
 
-    const notice = screen.getByRole('status');
+    const notice = screen.getByRole('alert');
     expect(notice).toHaveTextContent(copy.factor.noCodesTitle);
     expect(notice).toHaveTextContent(copy.factor.noCodesBody);
     // The re-issue lives INSIDE the warning and nowhere else while it stands: the row's own trigger steps aside.

@@ -1,0 +1,27 @@
+/* 32px in a 40px field, above WCAG 2.2's 24 (NFR-75); pulled towards the field's end, where the boards draw the glyph
+   at the inset every other field's chevron has. */
+.submit {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  margin-inline: calc(var(--space-3) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-1);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--surface-sunken);
+  color: var(--text-default);
+}
+
+.glyph {
+  inline-size: 16px;
+  block-size: 16px;
+}

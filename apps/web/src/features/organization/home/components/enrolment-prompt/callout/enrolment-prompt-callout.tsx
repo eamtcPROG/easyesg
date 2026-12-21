@@ -59,7 +59,7 @@ export function EnrolmentPromptCallout() {
         </ExpiringCallout>
       )}
       <Callout
-        intent={CALLOUT_INTENT.ATTENTION}
+        intent={CALLOUT_INTENT.WARNING}
         title={t('title')}
         action={
           <span className={styles.promptActions}>

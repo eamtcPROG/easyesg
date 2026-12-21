@@ -14,7 +14,7 @@ export function FactorExhausted({ onReissue }: { readonly onReissue: () => void 
 
   return (
     <Callout
-      intent={CALLOUT_INTENT.ATTENTION}
+      intent={CALLOUT_INTENT.WARNING}
       title={t('noCodesTitle')}
       action={
         <Button type="button" onClick={onReissue}>

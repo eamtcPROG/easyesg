@@ -2,7 +2,7 @@ import { SUPPORT_ACCESS_ORIGIN, SUPPORT_ACCESS_STATE, type OrganizationSupportAc
 import { StatusChip } from '@easyesg/ui';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { EndControl } from '@/features/support-access/components/active/controls/end-control';
-import { supportAccessToneOf } from '../../../tools/support-access-history';
+import { supportAccessMeaningOf } from '../../../tools/support-access-history';
 import { SUPPORT_GRANTS_MESSAGES } from '../shared/support-grants-messages';
 import styles from '../../styles/access.module.css';
 import { SupportGrantReads } from './support-grant-reads';
@@ -39,7 +39,7 @@ export async function SupportGrantEntry({
             ? t('withRequest', { member: person, reference: entry.ticketReference })
             : t('operatorRequest', { operator: person, reference: entry.ticketReference })}
         </p>
-        <StatusChip tone={supportAccessToneOf(entry.state)}>{t(`states.${entry.state}`)}</StatusChip>
+        <StatusChip meaning={supportAccessMeaningOf(entry.state)}>{t(`states.${entry.state}`)}</StatusChip>
       </div>
       <dl className={styles.grantFacts}>
         <dt>{t('opens')}</dt>

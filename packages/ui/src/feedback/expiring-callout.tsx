@@ -2,7 +2,8 @@
 
 import { X } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
-import { Callout, type CalloutIntent } from './callout';
+import { Callout } from './callout';
+import type { CalloutIntent } from './callout-vocabulary';
 import { NOTICE_DWELL_MS } from './dwell';
 import styles from './expiring-callout.module.css';
 import { useDwell } from './use-dwell';
@@ -14,8 +15,8 @@ import { useDwell } from './use-dwell';
  *
  * **A variant rather than a prop on `Callout`.** A Callout that stands — a whole-page result, a load failure, a
  * standing condition — is still `Callout`, and nothing about it changes; a boolean deciding which one a caller gets is
- * the split drawn in the wrong place. `Callout` also stays directive-free, which matters: `CALLOUT_INTENT` is declared
- * in it and Server Components import it.
+ * the split drawn in the wrong place. `Callout` also stays directive-free, so a Server Component renders one
+ * with no script behind it.
  *
  * **It never removes itself.** It says it is done — the dwell ran out, or the close control was pressed — through
  * `onDismiss`, and the caller stops rendering that outcome; `useDismissible` is the one way the two apps do that. So a

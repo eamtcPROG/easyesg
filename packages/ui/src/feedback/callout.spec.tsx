@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { Button } from '../primitives/button';
-import { CALLOUT_INTENT, Callout } from './callout';
+import { Callout } from './callout';
+import { CALLOUT_INTENT } from './callout-vocabulary';
+import styles from './callout.module.css';
 
 /**
  * The action slot (24 Oct 2026). An empty slot was a flex item for `action={null}` — the shape 34 callers pass — and
@@ -29,5 +31,21 @@ describe('Callout (§11.5)', () => {
     const content = screen.getByRole('alert').lastElementChild;
     expect(content?.children).toHaveLength(2);
     expect(content?.lastElementChild).toContainElement(screen.getByRole('button', { name: 'Reîncercați' }));
+  });
+
+  it.each([
+    [CALLOUT_INTENT.WARNING, 'alert'],
+    [CALLOUT_INTENT.ERROR, 'alert'],
+    [CALLOUT_INTENT.INFO, 'status'],
+    [CALLOUT_INTENT.TOOL, 'status'],
+    [CALLOUT_INTENT.SUCCESS, 'status'],
+  ])('announces %s as an %s, in a look of its own', (intent, role) => {
+    render(
+      <Callout intent={intent} title="Un mesaj" action={null}>
+        Ce înseamnă.
+      </Callout>,
+    );
+    expect(styles[intent]).toBeTruthy();
+    expect(screen.getByRole(role)).toHaveClass(styles[intent]);
   });
 });

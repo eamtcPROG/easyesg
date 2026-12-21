@@ -4,10 +4,10 @@ import {
   type SupportAccessAccess,
   type SupportAccessState,
 } from '@easyesg/contracts';
-import { STATUS_TONE, type StatusTone } from '@easyesg/ui';
+import { STATUS_MEANING, type StatusMeaning } from '@easyesg/ui';
 
 /**
- * S-16's *Support access* as words and tones (task 238; `design_spec.md` S-16's *Support access* region): which chip a
+ * S-16's *Support access* as words and meanings (task 238; `design_spec.md` S-16's *Support access* region): which chip a
  * grant's state wears, and what one read under it opened, as the region says it.
  */
 
@@ -15,10 +15,10 @@ import { STATUS_TONE, type StatusTone } from '@easyesg/ui';
 export const SUPPORT_GRANTS_PER_PAGE = 10;
 
 /** Running is the one state asking something of the reader — it can still be ended; waiting is someone else's turn. */
-export const supportAccessToneOf = (state: SupportAccessState): StatusTone => {
-  if (state === SUPPORT_ACCESS_STATE.ACTIVE) return STATUS_TONE.POSITIVE;
-  if (state === SUPPORT_ACCESS_STATE.AWAITING) return STATUS_TONE.PENDING;
-  return STATUS_TONE.NEUTRAL;
+export const supportAccessMeaningOf = (state: SupportAccessState): StatusMeaning => {
+  if (state === SUPPORT_ACCESS_STATE.ACTIVE) return STATUS_MEANING.DONE;
+  if (state === SUPPORT_ACCESS_STATE.AWAITING) return STATUS_MEANING.WAITING;
+  return STATUS_MEANING.INACTIVE;
 };
 
 /**

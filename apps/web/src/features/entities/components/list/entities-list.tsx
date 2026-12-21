@@ -1,7 +1,7 @@
 'use client';
 
-import { COLUMN_ALIGN, COLUMN_SIZE, toPageSize, STATUS_TONE, StatusChip, TextLink } from '@easyesg/ui';
-import type { DataTableColumn, StatusTone } from '@easyesg/ui';
+import { COLUMN_ALIGN, COLUMN_SIZE, toPageSize, STATUS_MEANING, StatusChip, TextLink } from '@easyesg/ui';
+import type { DataTableColumn, StatusMeaning } from '@easyesg/ui';
 import { ENTITY_STATUS, type EntityStatus } from '@easyesg/contracts';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useTransition } from 'react';
@@ -56,9 +56,9 @@ export type EntityColumnKey = EntitySort | (typeof ENTITY_COLUMN)[keyof typeof E
 
 /** Active is positive; archived is neutral rather than an error — FR-20 makes it a deliberate,
  *  reversible-by-nobody state, not a fault the reader should be alarmed by. */
-const STANDING_TONE: Record<EntityStatus, StatusTone> = {
-  [ENTITY_STATUS.ACTIVE]: STATUS_TONE.POSITIVE,
-  [ENTITY_STATUS.ARCHIVED]: STATUS_TONE.NEUTRAL,
+const STANDING_MEANING: Record<EntityStatus, StatusMeaning> = {
+  [ENTITY_STATUS.ACTIVE]: STATUS_MEANING.DONE,
+  [ENTITY_STATUS.ARCHIVED]: STATUS_MEANING.INACTIVE,
 };
 
 export interface EntitiesListProps {
@@ -165,7 +165,7 @@ export function EntitiesList({ page, view, legalForms }: EntitiesListProps) {
         align: COLUMN_ALIGN.CENTER,
         size: COLUMN_SIZE.FIT,
         cell: (row) => (
-          <StatusChip tone={STANDING_TONE[row.standing]}>{tStanding(row.standing)}</StatusChip>
+          <StatusChip meaning={STANDING_MEANING[row.standing]}>{tStanding(row.standing)}</StatusChip>
         ),
       },
       {

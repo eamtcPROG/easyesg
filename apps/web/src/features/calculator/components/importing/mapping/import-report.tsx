@@ -44,7 +44,7 @@ export function ImportReport({ plan }: { readonly plan: ImportPlan }) {
           </p>
           {plan.unreadable.length === 0 ? null : (
             <Callout
-              intent={CALLOUT_INTENT.ATTENTION}
+              intent={CALLOUT_INTENT.WARNING}
               title={t('unreadable.title', { rows: plan.unreadable.length })}
               action={null}
             >

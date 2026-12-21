@@ -9,7 +9,7 @@ import type { SupportViewMessages } from './support-requests-messages';
 export function SupportViewForbidden({ messages }: { readonly messages: SupportViewMessages }) {
   const t = useTranslations(messages);
   return (
-    <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('forbidden.title')} action={null}>
+    <Callout intent={CALLOUT_INTENT.WARNING} title={t('forbidden.title')} action={null}>
       {t('forbidden.body')}
     </Callout>
   );

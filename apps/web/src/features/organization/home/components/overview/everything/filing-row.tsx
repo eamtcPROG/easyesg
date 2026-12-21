@@ -1,4 +1,4 @@
-import { STATUS_TONE, StatusChip, type StatusTone } from '@easyesg/ui';
+import { STATUS_MEANING, StatusChip, type StatusMeaning } from '@easyesg/ui';
 import type { AccountMembership } from '@easyesg/contracts';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import { calendarDayOf } from '@/lib/legal-date';
@@ -9,18 +9,18 @@ import { OVERVIEW_MESSAGES } from '../shared/overview-messages';
 import styles from '../../styles/home.module.css';
 
 /**
- * The tone says **what this row asks of the reader**, and it agrees with S-06's map wherever the two vocabularies
- * overlap — two screens disagreeing about what *locked* looks like is worse than either choice. `not_started`,
- * `open` and `locked` share *neutral* and are told apart by their words (UX-102); `locked` in particular is not
- * alarming, since locking is the deliberate act that gives a filing a defensible endpoint. What *is* alarming is a
- * deadline that has passed, which is its own chip. Exhaustive by `Record`: a status added to the contract fails here.
+ * What each standing means to the reader, agreeing with S-06's map wherever the two vocabularies overlap — two screens
+ * disagreeing about what *locked* looks like is worse than either choice. `not_started` and `locked` share *inactive*
+ * and are told apart by their words (UX-102); `locked` in particular is not alarming, since locking is the deliberate
+ * act that gives a filing a defensible endpoint. What *is* alarming is a deadline that has passed, which is its own chip.
+ * Exhaustive by `Record`: a status added to the contract fails here.
  */
-const STANDING_TONE: Record<OverviewStanding, StatusTone> = {
-  [OVERVIEW_STANDING.NOT_STARTED]: STATUS_TONE.NEUTRAL,
-  [OVERVIEW_STANDING.IN_PROGRESS]: STATUS_TONE.NEUTRAL,
-  [OVERVIEW_STANDING.LOCKED]: STATUS_TONE.NEUTRAL,
-  [OVERVIEW_STANDING.READY_TO_FILE]: STATUS_TONE.PENDING,
-  [OVERVIEW_STANDING.FILED]: STATUS_TONE.POSITIVE,
+const STANDING_MEANING: Record<OverviewStanding, StatusMeaning> = {
+  [OVERVIEW_STANDING.NOT_STARTED]: STATUS_MEANING.INACTIVE,
+  [OVERVIEW_STANDING.IN_PROGRESS]: STATUS_MEANING.ATTENTION,
+  [OVERVIEW_STANDING.LOCKED]: STATUS_MEANING.INACTIVE,
+  [OVERVIEW_STANDING.READY_TO_FILE]: STATUS_MEANING.ATTENTION,
+  [OVERVIEW_STANDING.FILED]: STATUS_MEANING.DONE,
 };
 
 /**
@@ -33,7 +33,7 @@ const STANDING_TONE: Record<OverviewStanding, StatusTone> = {
  * far the run found the report, what it left to fix, or that none has looked. A period with no report has nothing to
  * complete, and the standing says so.
  *
- * **Overdue is a second chip rather than a tone on the first**, because it is a different fact: *what state is this
+ * **Overdue is a second chip rather than a meaning of the first**, because it is a different fact: *what state is this
  * filing in* and *has its deadline passed* are independent, and folding them would lose one of the two.
  */
 export async function FilingRow({
@@ -65,8 +65,8 @@ export async function FilingRow({
       </span>
 
       <span className={styles.cellState}>
-        <StatusChip tone={STANDING_TONE[row.standing]}>{tStanding(row.standing)}</StatusChip>
-        {row.overdue ? <StatusChip tone={STATUS_TONE.ATTENTION}>{t('overdue')}</StatusChip> : null}
+        <StatusChip meaning={STANDING_MEANING[row.standing]}>{tStanding(row.standing)}</StatusChip>
+        {row.overdue ? <StatusChip meaning={STATUS_MEANING.PROBLEM}>{t('overdue')}</StatusChip> : null}
         {row.reportId === null ? null : <ReportCompletion validation={row.validation} />}
       </span>
 

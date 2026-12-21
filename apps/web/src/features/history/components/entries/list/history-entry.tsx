@@ -1,7 +1,7 @@
 'use client';
 
 import { CHANGE_SOURCE, type ChangeEntry, type ChangeSource } from '@easyesg/contracts';
-import { STATUS_TONE, StatusChip } from '@easyesg/ui';
+import { STATUS_MEANING, StatusChip } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ACTOR_KIND, entryActorOf } from '../../../tools/entry-actor';
 import { HISTORY_MESSAGES } from '../../shared/history-messages';
@@ -52,7 +52,7 @@ export function HistoryEntry({
       {headline === undefined && !current ? null : (
         <p className={styles.headline}>
           {headline === undefined ? null : <span className={styles.change}>{change(headline.from, headline.to)}</span>}
-          {current ? <StatusChip tone={STATUS_TONE.POSITIVE}>{t('current')}</StatusChip> : null}
+          {current ? <StatusChip meaning={STATUS_MEANING.DONE}>{t('current')}</StatusChip> : null}
         </p>
       )}
       {named.length === 0 ? null : (
@@ -74,12 +74,12 @@ export function HistoryEntry({
               ? t('actor.yourself', { name: actor.name })
               : actor.name}
         {actor.kind !== ACTOR_KIND.PLATFORM && actor.through.length > 0 ? (
-          <StatusChip tone={STATUS_TONE.NEUTRAL}>
+          <StatusChip meaning={STATUS_MEANING.INACTIVE}>
             {t('actor.through', { firms: format.list(actor.through, 'enumeration') })}
           </StatusChip>
         ) : null}
         {actor.kind !== ACTOR_KIND.PLATFORM && actor.removed ? (
-          <StatusChip tone={STATUS_TONE.NEUTRAL}>{t('actor.removed')}</StatusChip>
+          <StatusChip meaning={STATUS_MEANING.INACTIVE}>{t('actor.removed')}</StatusChip>
         ) : null}
       </p>
       <p className={`t-caption ${styles.when}`}>

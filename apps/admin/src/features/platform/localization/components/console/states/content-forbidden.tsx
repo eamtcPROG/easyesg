@@ -9,7 +9,7 @@ export function ContentForbidden() {
   const t = useTranslations('platform.content.forbidden');
 
   return (
-    <Callout intent={CALLOUT_INTENT.ATTENTION} title={t('title')} action={null}>
+    <Callout intent={CALLOUT_INTENT.WARNING} title={t('title')} action={null}>
       {t('body')}
     </Callout>
   );

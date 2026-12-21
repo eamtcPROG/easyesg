@@ -2,7 +2,7 @@ import { marksFrom, type ConsoleSupportRequest, type SupportRequestStatus } from
 import { BUTTON_VARIANT, Button, OverflowMenu, StatusChip, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
-import { SUPPORT_REQUEST_STATUS_TONE } from '../../../tools/support-request-status';
+import { SUPPORT_REQUEST_STATUS_MEANING } from '../../../tools/support-request-status';
 import { SUPPORT_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 
 export const SUPPORT_REQUESTS_COLUMN = {
@@ -78,7 +78,7 @@ export function useSupportRequestsColumns({
         header: t('columns.status'),
         cell: (request: ConsoleSupportRequest) => (
           <span className="flex flex-col items-start gap-[var(--space-1)]">
-            <StatusChip tone={SUPPORT_REQUEST_STATUS_TONE[request.status]}>{t(`statuses.${request.status}`)}</StatusChip>
+            <StatusChip meaning={SUPPORT_REQUEST_STATUS_MEANING[request.status]}>{t(`statuses.${request.status}`)}</StatusChip>
             <span className="t-caption text-[var(--text-muted)]">
               {t('changed', { time: format.dateTime(request.changedAt, 'stamp') })}
             </span>

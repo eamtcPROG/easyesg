@@ -52,7 +52,7 @@ export function CategoryNotice({
     case CATEGORY_NOTICE.CHANGED:
       return (
         <ExpiringCallout
-          intent={CALLOUT_INTENT.ATTENTION}
+          intent={CALLOUT_INTENT.WARNING}
           title={t('changedTitle')}
           action={null}
           dismissLabel={tChrome('closeMessage')}

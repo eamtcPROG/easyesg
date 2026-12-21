@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import type { ReactNode } from 'react';
 import styles from './radio-group.module.css';
+import { RadioMark } from './radio-mark';
 
 /**
  * Radio group — §11.5's Form controls row, built at its first consumer (task 179.2): S-07's short choices.
@@ -46,7 +47,7 @@ export interface RadioOption {
  * assistive technology with `labelHidden`; or `labelledBy`, the id of a visible label the caller already draws — the
  * disclosure field's question — so the words a reader sees are the group's name, said once.
  */
-type RadioGroupNaming =
+export type RadioGroupNaming =
   | { label: ReactNode; labelHidden?: boolean; labelledBy?: never }
   | { labelledBy: string; label?: never; labelHidden?: never };
 
@@ -122,9 +123,7 @@ export function RadioGroup({
       >
         {options.map((option) => (
           <label key={option.value} className={styles.option}>
-            <input
-              type="radio"
-              className={styles.radio}
+            <RadioMark
               name={groupName}
               value={option.value}
               // Controlled when the caller holds the value — `undefined` then means *nothing chosen*, so no radio is

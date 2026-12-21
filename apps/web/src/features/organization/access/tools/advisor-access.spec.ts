@@ -1,7 +1,7 @@
 import { RELATIONSHIP_STATE, type ClientAccessEntry } from '@easyesg/contracts';
-import { STATUS_TONE } from '@easyesg/ui';
+import { STATUS_MEANING } from '@easyesg/ui';
 import { describe, expect, it } from 'vitest';
-import { relationshipToneOf, chosenEntities, entryFor, grantRequest } from './advisor-access';
+import { relationshipMeaningOf, chosenEntities, entryFor, grantRequest } from './advisor-access';
 
 const entry = (id: string, state: ClientAccessEntry['state']): ClientAccessEntry =>
   ({ id, state }) as ClientAccessEntry;
@@ -36,9 +36,9 @@ describe('the advisor access region’s decisions (task 119)', () => {
     });
   });
 
-  it('wears the waiting tone on a request, the positive one on a grant and none on a decline', () => {
-    expect(relationshipToneOf(RELATIONSHIP_STATE.PENDING)).toBe(STATUS_TONE.PENDING);
-    expect(relationshipToneOf(RELATIONSHIP_STATE.ACTIVE)).toBe(STATUS_TONE.POSITIVE);
-    expect(relationshipToneOf(RELATIONSHIP_STATE.DECLINED)).toBe(STATUS_TONE.NEUTRAL);
+  it('reads a request as waiting, a grant as done and a decline as ended', () => {
+    expect(relationshipMeaningOf(RELATIONSHIP_STATE.PENDING)).toBe(STATUS_MEANING.WAITING);
+    expect(relationshipMeaningOf(RELATIONSHIP_STATE.ACTIVE)).toBe(STATUS_MEANING.DONE);
+    expect(relationshipMeaningOf(RELATIONSHIP_STATE.DECLINED)).toBe(STATUS_MEANING.INACTIVE);
   });
 });

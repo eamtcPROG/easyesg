@@ -11,7 +11,7 @@ export function GrantGone({ onClose }: { readonly onClose: () => void }) {
 
   return (
     <Callout
-      intent={CALLOUT_INTENT.ATTENTION}
+      intent={CALLOUT_INTENT.WARNING}
       title={t('goneTitle')}
       action={
         <Button type="button" variant={BUTTON_VARIANT.SECONDARY} onClick={onClose}>

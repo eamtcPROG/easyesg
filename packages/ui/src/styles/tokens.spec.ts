@@ -154,6 +154,10 @@ const TEXT: Pairing[] = [
   { what: 'current wizard step line, omitted', fg: '--module-state-reasoned', bg: '--accent-tint', floor: 4.5 },
   // The Radio group's chosen card (task 179.2): its answer is the step name's pairing above, its second line this one.
   { what: 'chosen option card description', fg: '--text-body', bg: '--accent-tint', floor: 4.5 },
+  // The Figure tile (task 286): a change a check fired on, drawn in rust on the tile's own ground.
+  { what: 'a figure’s change, warned', fg: '--state-warning', bg: '--surface-sunken', floor: 4.5 },
+  // The Stepper (task 286): the current step's number inside its ring, on the card's surface.
+  { what: 'current step number', fg: '--accent', bg: '--surface-default', floor: 4.5 },
   { what: 'Focus header text', fg: '--focus-header-text', bg: '--focus-header-surface', floor: 4.5 },
   { what: 'Focus header muted text', fg: '--focus-header-text-muted', bg: '--focus-header-surface', floor: 4.5 },
   { what: 'global bar text', fg: '--globalbar-text', bg: '--globalbar-surface', floor: 4.5 },
@@ -232,6 +236,9 @@ const NON_TEXT: Pairing[] = [
   { what: 'segment words under the pointer', fg: '--segment-text-chosen', bg: '--segment-surface-hover', floor: 4.5 },
   { what: 'chosen segment words', fg: '--segment-text-chosen', bg: '--segment-surface-chosen', floor: 4.5 },
   { what: 'chosen segment edge on the track', fg: '--segment-border-chosen', bg: '--segment-track', floor: 3 },
+  // The Stepper's rings (task 286) on the strip it stands on: a finished or current step's, and one to come.
+  { what: 'step ring, done or current', fg: '--accent', bg: '--surface-sunken', floor: 3 },
+  { what: 'step ring, to come', fg: '--border-strong', bg: '--surface-sunken', floor: 3 },
   { what: 'accent as an active marker', fg: '--accent', bg: '--surface-default', floor: 3 },
   { what: 'accent on its own tint', fg: '--accent', bg: '--accent-tint', floor: 3 },
   // The Enrolment code's modules on their plate (task 143). Held to 4.5 rather than 1.4.11's 3:

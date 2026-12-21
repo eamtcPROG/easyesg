@@ -5,7 +5,7 @@ import type { NavLinkComponent } from './nav-link';
 
 /**
  * The trail's own guarantees (28 Sep 2026): the steps back are links in order, the current page is marked and is not
- * one, and the slashes reach nobody who cannot see them.
+ * one, and the chevrons reach nobody who cannot see them.
  */
 const TRAIL = [
   { href: '/entities', label: 'Entities' },

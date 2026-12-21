@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { STATUS_TONE } from '@easyesg/ui';
-import { openedBy, supportAccessToneOf } from './support-access-history';
+import { STATUS_MEANING } from '@easyesg/ui';
+import { openedBy, supportAccessMeaningOf } from './support-access-history';
 
 describe('S-16’s support access (task 238)', () => {
   it('marks a running grant positive, a waiting request pending, and every other state settled', () => {
-    expect(supportAccessToneOf('active')).toBe(STATUS_TONE.POSITIVE);
-    expect(supportAccessToneOf('awaiting')).toBe(STATUS_TONE.PENDING);
+    expect(supportAccessMeaningOf('active')).toBe(STATUS_MEANING.DONE);
+    expect(supportAccessMeaningOf('awaiting')).toBe(STATUS_MEANING.WAITING);
     for (const state of ['declined', 'lapsed', 'ended', 'expired'] as const) {
-      expect(supportAccessToneOf(state)).toBe(STATUS_TONE.NEUTRAL);
+      expect(supportAccessMeaningOf(state)).toBe(STATUS_MEANING.INACTIVE);
     }
   });
 

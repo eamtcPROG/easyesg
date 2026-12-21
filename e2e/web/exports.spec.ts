@@ -75,7 +75,7 @@ test('exports with the findings acknowledged, watches the file until it is ready
   const pdf = page.getByRole('radio', { name: /^PDF/u });
   await expect(pdf).toBeChecked();
   await expect(page.getByRole('radio', { name: 'Română' })).toBeChecked();
-  const caveat = page.getByRole('status').filter({ hasText: 'Aceste denumiri nu au statut oficial EFRAG' });
+  const caveat = page.getByRole('alert').filter({ hasText: 'Aceste denumiri nu au statut oficial EFRAG' });
   await expect(caveat).toContainText('alegeți English');
   await untilHydrated(pdf);
   await page.getByRole('radio', { name: 'English' }).check();

@@ -1,6 +1,6 @@
 'use client';
 
-import { BUTTON_VARIANT, Button, STATUS_TONE, StatusChip, type ButtonVariant } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, STATUS_MEANING, StatusChip, type ButtonVariant } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { SECTION_READ } from '../../tools/credentials';
 import {
@@ -76,9 +76,9 @@ export function FactorRow() {
       heading={t('heading')}
       status={
         factor.enrolled ? (
-          <StatusChip tone={STATUS_TONE.POSITIVE}>{t('statusOn')}</StatusChip>
+          <StatusChip meaning={STATUS_MEANING.DONE}>{t('statusOn')}</StatusChip>
         ) : (
-          <StatusChip tone={STATUS_TONE.ATTENTION}>{t('statusOff')}</StatusChip>
+          <StatusChip meaning={STATUS_MEANING.ATTENTION}>{t('statusOff')}</StatusChip>
         )
       }
       description={

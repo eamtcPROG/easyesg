@@ -41674,3 +41674,68 @@ prior-period lines. The owner has been told, and no row was opened.
 `pnpm e2e`, 64 suites two at a time and 56 alone, 3,417 tests; and `pnpm e2e:web` whole, 312 journeys two at a time and 181
 alone. `pnpm e2e` ran before the changes to the stylesheets, which it does not read. Skipped, by the same table:
 `e2e:worker` and `migrations:check`, no consumer or migration having changed.
+
+## The design review's shared parts · 2026-12-21
+
+Task 286. The review redrew 166 boards on a handful of shared conventions; this puts the conventions in `design_spec.md`
+§4.6 and §11.5 and the parts in `packages/ui`, so tasks 287 … 295 compose their screens from them. No screen is laid out
+again here. **Every pill and callout already on screen did change**, being moved onto the two vocabularies.
+
+**Four questions went to the project owner before anything was written**, each where a board and the inventory disagreed: the
+callouts' two ambers are one and *success* stays beside *tool*; an ending is grey, whoever ended it; the phone's countries are
+a table of ours, named by the reader's own system; and the choice card is S-11's alone. The last corrected this row and 293's:
+S-41 and S-39 are drawn with the Radio group, which the row had read as choice cards.
+
+**What moved, state by state.** *In progress* was grey on S-05 and S-06 and blue on S-47 and is amber on all three. *Overdue* on S-05 and
+S-47, a failed export, a bill line that did not save and a locked or suspended operator went from amber to red. A
+lapsed invitation, a tenant's or an operator's, went from amber to grey: S-16's own comment had argued for amber, and the rule for endings
+answers it, *Resend* being the row's what-next. A draft on A-03 went from grey to amber. The calculator's way in on S-07 is a
+*tool* and green. Former *attention* callouts are *warning*, so a screen reader hears them at once, as it did the other
+warnings; a Banner stays polite whatever its colour.
+
+**Two states the rule does not name.** *Ready to file* was blue, which now says somebody else acts next. It is amber: the answers are
+complete and the filing is still the reader's to do, and green would tell someone with a deadline that they had finished. A
+data request answered late is amber too, since red is for what can still be put right.
+
+**Where a board and the rule disagree, the rule won.** S-05's board draws a passed deadline in amber and S-22's an overdue invoice in red;
+S-42's draws *in progress* in blue and S-47's in amber. Tasks 288 and 293 meet both when they redraw those screens.
+
+**The specimen page is a test's, and it earned its place before any screen used a part.** `packages/ui/specimens/` is built in
+memory by `e2e/web/shared-parts.spec.ts` and scanned with axe in both schemes at two widths. jsdom had passed every part, and the page found five
+faults: a Banner's action ran past the edge of a phone, as it had on real screens since 2 Sep 2026; the phone field's
+two letters touched the calling code; its tick was drawn off its line; the choice cards' two edges did not meet the grid; and the back
+bar, tried in a region with its own padding, stood over the heading. The last is a rule about where the bar may sit, written in its docblock.
+
+**One axe rule is off for one scan.** `scrollable-region-focusable` asks a scrolling region to be reachable by Tab, and axe
+exempts a listbox but not the viewport Radix puts inside one. The arrow keys move and scroll it. The rule stays on for the page.
+
+**Parts read their container through custom properties.** The list card sets `--table-edge`, `--pager-inset`,
+`--button-block-size` and their like; the table, the pager, the button and the ⋯ read them with their own look as the
+fallback. The alternative was a prop on four components saying they are in a card.
+
+**Smaller calls, each the boards leaving something open.** The icon stands at the message's start, superseding 24 Oct 2026's
+centring. The pill has no dot, five boards drawing one and the rest none. The search's glyph is its submit, where S-47's
+board draws a glyph and a button. There is one stepper, S-28's, though S-36's board draws no *Step 2 of 3*. The phone field drops the
+trunk zero a national number is written with. Callouts keep the full-strength edge the boards soften.
+
+**Read against the skills.** `vercel-react-best-practices` found one thing: Radix keeps a closed list's rows rendered, so two
+hundred countries were drawn again at every digit typed; the list is memoised. Declined: a map over the countries, for one
+lookup in a list that short. `one-kind-per-folder` had nothing to judge, no file being added or moved in either application.
+
+**The lint guard grew by one word, and by two exemptions.** `meaning` joins `intent`, `variant` and `tone`, so a pill's meaning
+written as a literal fails; the fifteen selectors stay fifteen. `phone-countries.ts` may construct an `Intl` object, being where the countries'
+names come from and holding no format pattern, and the specimen page may hold words, as a spec may. Both are blocks in the
+config, so `eslint:prove`'s matrix reads seven where the root file still said four.
+
+**Searched for.** Every `STATUS_TONE`, `StatusTone` and `CALLOUT_INTENT.ATTENTION` in both applications and their specs, none left;
+every comment calling a pill's meaning a tone; every spec finding a callout by `role=status`: two browser journeys and two unit specs had to follow one that became an alert.
+
+**Owed.** The parts' specimens in `EasyESG Components.dc.html`, with the locked entry's; the file is the design's, and the
+specification says so.
+
+**Verified**, by the close table's rows for the three workspaces, one suite at a time with no dev server running:
+`@easyesg/ui` 603 tests; `@easyesg/admin` 664 of 665 and `@easyesg/web` 2,929 of 2,930, each one failure being a spec that looked
+for a callout by its old role, corrected and its folder rerun green (26 and 39) rather than the whole suite again; typecheck in all three;
+`pnpm lint`; `pnpm eslint:prove`; `pnpm boundaries`; `pnpm routes:check`; `pnpm image:check`; `pnpm docs:check`; and `pnpm e2e:web`
+whole, 320 journeys two at a time and 181 alone, eight of them the specimen page's. Skipped, by the same table: the api's
+suites, `openapi:check` and `migrations:check`, nothing under `apps/api` or the contract having changed.

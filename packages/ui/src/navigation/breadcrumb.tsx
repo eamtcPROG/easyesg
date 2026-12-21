@@ -1,4 +1,4 @@
-import { Slash } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Anchor, type NavLinkComponent } from './nav-link';
 import { ARIA_CURRENT } from './nav-link-vocabulary';
@@ -15,8 +15,9 @@ import styles from './breadcrumb.module.css';
  * its router as `linkComponent`, because a raw anchor would drop `apps/web`'s locale prefix.
  *
  * **The separators are drawn and hidden**, one per step after the first: a screen reader already hears a list of
- * links, and a slash read between them is noise. The specimen's slash, drawn from the icon set rather than written as
- * text, so the package still owns no characters a catalogue would have to.
+ * links, and a mark read between them is noise. **A chevron since task 286**, which every board of the design review
+ * draws where the sheet drew a slash — from the icon set rather than written as text, so the package still owns no
+ * characters a catalogue would have to.
  *
  * **Directive-free**: it holds no state, so a Server Component can render it as readily as a Client one.
  *
@@ -65,5 +66,5 @@ export function Breadcrumb({ label, trail, current, linkComponent }: BreadcrumbP
 }
 
 function Separator() {
-  return <Slash className={styles.separator} aria-hidden="true" />;
+  return <ChevronRight className={styles.separator} aria-hidden="true" />;
 }

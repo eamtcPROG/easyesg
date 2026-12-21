@@ -1,5 +1,5 @@
 import type { NotificationClassification } from '@easyesg/contracts';
-import { STATUS_TONE, StatusChip } from '@easyesg/ui';
+import { STATUS_MEANING, StatusChip } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 
 /**
@@ -13,5 +13,5 @@ import { useTranslations } from 'use-intl';
 export function ClassificationChip({ classification }: { readonly classification: NotificationClassification }) {
   const t = useTranslations('platform.notificationCategories.classification');
 
-  return <StatusChip tone={STATUS_TONE.NEUTRAL}>{t(classification)}</StatusChip>;
+  return <StatusChip meaning={STATUS_MEANING.INACTIVE}>{t(classification)}</StatusChip>;
 }

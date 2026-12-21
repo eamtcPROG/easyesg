@@ -18,7 +18,7 @@ export function MonitorAccessUnavailable({ title, body }: { readonly title: stri
 
   return (
     <Callout
-      intent={CALLOUT_INTENT.ATTENTION}
+      intent={CALLOUT_INTENT.WARNING}
       title={title}
       action={
         <Button variant={BUTTON_VARIANT.SECONDARY} busy={retrying} onClick={() => startRetry(() => router.refresh())}>

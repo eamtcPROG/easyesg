@@ -23,7 +23,7 @@ export async function CalculatorEntry({ reportId, readOnly }: { readonly reportI
   return (
     <div className={styles.entry}>
       <Callout
-        intent={CALLOUT_INTENT.INFO}
+        intent={CALLOUT_INTENT.TOOL}
         title={t('title')}
         action={
           <Button asChild variant={BUTTON_VARIANT.SECONDARY}>

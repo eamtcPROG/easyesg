@@ -61,6 +61,15 @@ export {
 export { CodeField, type CodeFieldProps } from './form/code-field';
 export { Checkbox, type CheckboxProps } from './form/checkbox';
 export { DateField, type DateFieldProps } from './form/date-field';
+// Task 286, the design review's form parts. Each vocabulary directly from its own module, per the rule above.
+export { SearchField, type SearchFieldProps } from './form/search-field';
+export { PhoneField, type PhoneFieldProps } from './form/phone-field';
+export { phoneCountries, type PhoneCountry } from './form/phone-countries';
+export { ChoiceCards, type ChoiceCardOption, type ChoiceCardsProps } from './form/choice-cards';
+export { CHOICE_ICON, type ChoiceIcon } from './form/choice-cards-vocabulary';
+export { TickTiles, type TickTileOption, type TickTilesProps } from './form/tick-tiles';
+export { ReadOnlyValue, type ReadOnlyValueProps } from './form/read-only-value';
+export { READ_ONLY_KIND, type ReadOnlyKind } from './form/read-only-value-vocabulary';
 export { Combobox, type ComboboxOption, type ComboboxProps } from './form/combobox';
 export {
   RecordSection,
@@ -115,7 +124,8 @@ export { TextArea, type TextAreaProps } from './form/text-area';
 
 // feedback
 export { Banner, type BannerProps } from './feedback/banner';
-export { CALLOUT_INTENT, Callout, type CalloutIntent, type CalloutProps } from './feedback/callout';
+export { Callout, type CalloutProps } from './feedback/callout';
+export { CALLOUT_INTENT, type CalloutIntent } from './feedback/callout-vocabulary';
 export {
   ConsequenceDialogue,
   type ConsequenceDialogueProps,
@@ -164,6 +174,9 @@ export { LockedNavEntry, type LockedNavEntryProps } from './navigation/locked-na
 export { NotificationBell, type NotificationBellProps } from './navigation/notification-bell';
 // 28 Sep 2026: the way back from a record to the section it lies beneath — S-13's record first.
 export { Breadcrumb, type BreadcrumbProps, type BreadcrumbStep } from './navigation/breadcrumb';
+// Task 286: the way back and the trail on one bar, and a sequence the reader does not walk freely.
+export { BackBar, type BackBarProps } from './navigation/back-bar';
+export { Stepper, type StepperProps, type StepperStep } from './navigation/stepper';
 // Task 67.1: the console's side navigation, and the Global bar's tone that draws the console's band.
 export { ConsoleNav } from './navigation/console-nav';
 export {
@@ -203,12 +216,19 @@ export {
   type DataTableProps,
   type DataTableSort,
 } from './data-display/data-table';
+// Task 286: the design review's list — the toolbar, the card and the row's actions.
+export { ListCard, ListCardMessage, type ListCardProps } from './data-display/list-card';
+export { ListToolbar, type ListToolbarProps } from './data-display/list-toolbar';
+export { RowActions, type RowActionsProps } from './data-display/row-actions';
+export { StatusChip, type StatusChipProps } from './data-display/status-chip';
+export { STATUS_MEANING, type StatusMeaning } from './data-display/status-chip-vocabulary';
+// Task 286: §11.5's Key figure.
 export {
-  STATUS_TONE,
-  StatusChip,
-  type StatusChipProps,
-  type StatusTone,
-} from './data-display/status-chip';
+  FigureTile,
+  type FigureComparison,
+  type FigureTileProps,
+} from './data-display/figure-tile';
+export { FIGURE_TREND, type FigureTrend } from './data-display/figure-tile-vocabulary';
 // Task 143's inventory addition: the QR symbol beside the secret it encodes, and its loading arm.
 export { EnrolmentCode, type EnrolmentCodeProps } from './data-display/enrolment-code';
 export {

@@ -1,6 +1,6 @@
 'use client';
 
-import { BUTTON_VARIANT, Button, STATUS_TONE, StatusChip } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, STATUS_MEANING, StatusChip } from '@easyesg/ui';
 import type { SocialProvider } from '@easyesg/contracts';
 import { useTranslations } from 'next-intl';
 import { providerGlyph } from '@/features/identity/social/components/provider-glyph';
@@ -71,7 +71,7 @@ export function ProviderRow({
         <div className={styles.rowTriggers}>
           {identity ? (
             <>
-              <StatusChip tone={STATUS_TONE.POSITIVE}>{t('linked')}</StatusChip>
+              <StatusChip meaning={STATUS_MEANING.DONE}>{t('linked')}</StatusChip>
               {offersUnlink(way, provider) ? (
                 <Button
                   type="button"

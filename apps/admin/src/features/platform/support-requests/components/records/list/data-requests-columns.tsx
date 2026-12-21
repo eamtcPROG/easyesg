@@ -1,5 +1,5 @@
 import type { DataSubjectRequestRecord } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, STATUS_TONE, StatusChip, type DataTableColumn } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, STATUS_MEANING, StatusChip, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { instantOfLegalDay } from '../../../tools/legal-day';
@@ -41,7 +41,7 @@ export function useDataRequestsColumns({
           <span className="flex flex-col items-start gap-[var(--space-1)]">
             <span translate="no">{record.reference}</span>
             {record.replacedAt === null ? null : (
-              <StatusChip tone={STATUS_TONE.NEUTRAL}>{t('replaced')}</StatusChip>
+              <StatusChip meaning={STATUS_MEANING.INACTIVE}>{t('replaced')}</StatusChip>
             )}
             {record.corrects === null ? null : (
               <span className="t-caption text-[var(--text-muted)]">
@@ -72,7 +72,7 @@ export function useDataRequestsColumns({
             <span>{format.dateTime(instantOfLegalDay(record.fulfilledOn), 'short')}</span>
             {record.late ? (
               <>
-                <StatusChip tone={STATUS_TONE.ATTENTION}>{t('late')}</StatusChip>
+                <StatusChip meaning={STATUS_MEANING.ATTENTION}>{t('late')}</StatusChip>
                 <span className="t-caption text-[var(--text-muted)]">
                   {t('due', { day: format.dateTime(instantOfLegalDay(record.dueOn), 'short') })}
                 </span>
