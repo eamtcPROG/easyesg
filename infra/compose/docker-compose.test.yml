@@ -104,7 +104,7 @@ services:
   calc:
     build:
       context: ./calc
-    image: easyesg-calc:test
+    image: easyesg-calc:26.8
     profiles: [validator]
     mem_limit: 768m
     network_mode: none

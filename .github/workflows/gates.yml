@@ -207,13 +207,13 @@ jobs:
           cache-from: type=gha,scope=renderer
           cache-to: type=gha,mode=max,scope=renderer
       # Task 46.2: LibreOffice Calc, NFR-20's automated gate, which the Excel suites open every export in. Built here
-      # from its own layer cache for the renderer's reason: Compose builds `easyesg-calc:test` only where none exists,
+      # from its own layer cache for the renderer's reason: Compose builds `easyesg-calc:26.8` only where none exists,
       # and an uncached build is a LibreOffice install on every run.
       - name: Build the Calc image
         uses: docker/build-push-action@v7
         with:
           context: infra/compose/calc
-          tags: easyesg-calc:test
+          tags: easyesg-calc:26.8
           load: true
           cache-from: type=gha,scope=calc
           cache-to: type=gha,mode=max,scope=calc
@@ -337,13 +337,13 @@ jobs:
           cache-from: type=gha,scope=renderer
           cache-to: type=gha,mode=max,scope=renderer
       # Task 46.2: LibreOffice Calc, NFR-20's automated gate, which the Excel suites open every export in. Built here
-      # from its own layer cache for the renderer's reason: Compose builds `easyesg-calc:test` only where none exists,
+      # from its own layer cache for the renderer's reason: Compose builds `easyesg-calc:26.8` only where none exists,
       # and an uncached build is a LibreOffice install on every run.
       - name: Build the Calc image
         uses: docker/build-push-action@v7
         with:
           context: infra/compose/calc
-          tags: easyesg-calc:test
+          tags: easyesg-calc:26.8
           load: true
           cache-from: type=gha,scope=calc
           cache-to: type=gha,mode=max,scope=calc

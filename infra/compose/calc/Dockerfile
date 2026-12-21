@@ -10,15 +10,17 @@
 # writer is not Microsoft Excel — so what this gate reads is what a reader's LibreOffice shows, not what a forced
 # recalculation would.
 #
-# LibreOffice is Debian trixie's, its version fixed with the base image rather than pinned by hand, as the renderer's
-# pikepdf is; the build refuses a LibreOffice outside the 25.2 line the gate was measured on (§12.1).
+# LibreOffice is Debian trixie's, whichever its archive offers on the day: the base image does not fix it, and Debian's
+# security updates may move it to a new line, as they moved 25.2 to 26.8 in December 2026. So the build refuses a line the
+# gate was not measured on (§12.1), and the image's tag names the line, since Compose builds one only where none exists:
+# a move is measured, then written here, in the test stack's Compose file and in CI's two builds together.
 FROM debian:trixie-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libreoffice-calc-nogui \
  && rm -rf /var/lib/apt/lists/*
 
-RUN soffice --version | tee /dev/stderr | grep -q '^LibreOffice 25\.2\.'
+RUN soffice --version | tee /dev/stderr | grep -q '^LibreOffice 26\.8\.'
 
 COPY calc-gate.sh /usr/local/bin/calc-gate
 RUN chmod 0755 /usr/local/bin/calc-gate

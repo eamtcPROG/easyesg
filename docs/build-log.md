@@ -41877,7 +41877,25 @@ it names the categories it found, so matching nothing is a failure. It failed on
 **Searched for the shape.** The rest of the Russian catalogue, and the screens' own, which task 288 corrected: every other sentence that closes on a moment
 closes on its hour, and the help centre's day carries no year. The console is Romanian alone. The screens have no such check, since there the date's format is
 chosen where it is drawn and the catalogue cannot say which value is one.
-"""
 
 **Verified** by the api's, the web's, the console's and `packages/i18n`'s unit suites, `pnpm e2e` and `pnpm e2e:worker`, with lint and types. The browser suite
 was not run: no journey reads one of these sentences, and nothing drawn changed. Every arm was also rendered in Russian with a real date and read.
+
+## The Calc gate moves to LibreOffice 26.8 · 2026-12-21
+
+Decided by the project owner on a red pipeline; no row of its own. Two pushes to `dev` failed at *Build the Calc image* in both jobs that need the stack, so none of
+their suites ran and no image was published. Debian's security updates had taken trixie's LibreOffice from 25.2 to 26.8, and the image refuses a line the gate was
+not measured on. **The refusal did its work; what was wrong was the sentence beside it**, that the base image fixes the version. It does not, and `architecture.md`
+§12.1 and the two Dockerfiles that said so are corrected, the renderer's for pikepdf among them.
+
+**No machine that had built the image could see it.** Compose builds one only where none exists, so this one went on opening every export in 25.2 and passed. The tag
+names the line now, `easyesg-calc:26.8`, and a move of it builds a new image everywhere.
+
+**Measured before the pin moved.** Both EFRAG templates were opened in both versions and compared cell by cell. 26.8 computes what 25.2 answered with `Err:508`: four
+cells of `1.2.0` and two of `1.3.0`, in B1's table of sites, whose map link is EFRAG's own `#REF!`. In a file under our name it also
+shows eleven of `1.3.0`'s guidance cells without their line breaks, 25 of them, so sentences of EFRAG's help run together; the cells still hold the breaks, and the
+23 narrative answers the map places, written with two lines each, show both in either version. Row (4)'s measurement holds: turnover reads `10%` in a file naming the platform and `-` in the
+same file naming Microsoft Excel. A damaged file and one that is no workbook still fail the gate, on 26.8 by LibreOffice's own exit code.
+
+**Verified** by `golden-reports` and `xlsx-export`, the two suites that open files in Calc, 26 tests on 26.8 with no expectation changed, `packages/xlsx-patch`'s own
+tests, `pnpm image:check` and `pnpm docs:check`. The other suites do not reach Calc and were not run.

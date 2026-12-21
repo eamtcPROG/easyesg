@@ -41,7 +41,7 @@ ENV NODE_ENV=production \
 WORKDIR /repo
 
 # The finisher's toolchain, from Debian rather than pip: pikepdf (over qpdf's library) and the free sRGB profile the
-# output intent embeds. Their versions are the release's, fixed with the base image — §12.1 records what installed.
+# output intent embeds. Their versions are whichever the release's archive offers on the day — §12.1 records what installed.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3-pikepdf icc-profiles-free \
  && rm -rf /var/lib/apt/lists/*
