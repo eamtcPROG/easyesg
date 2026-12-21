@@ -176,7 +176,7 @@ export const invitationRemedy = (input: {
 /**
  * The standings whose sentence tells the reader to sign in, and therefore have a signed-in wording as
  * well — today only the already-used one (*"if you accepted it yourself, sign in"*). A type guard, so
- * the screen's `standing.${standing}.bodySignedIn` key is checked against the catalogue: widening this
+ * the screen's `standing.${standing}.nextSignedIn` key is checked against the catalogue: widening this
  * to a second standing fails to compile until that standing's sentence is written.
  */
 export const tellsTheReaderToSignIn = (

@@ -292,6 +292,11 @@ send it.
 
 ### The chrome
 
+**The one-card layout is three parts in `shared/`** (task 287; `design_spec.md` §4.6): `focus-heading.tsx`, the title with a
+sentence or the mascot beside it; `focus-card.tsx`, the card with its `head`, its body — where a button placed straight
+in it is the card's width — and what stands `beneath`; and `focus-frame.tsx`, the brand, help, language and legal
+footer, which the identity layout and the 404 both draw. A new Focus screen composes these and sets no width of its own.
+
 **§4.2's global tier** (task 30.1). `shared/global-tier.tsx` is a Server Component in the
 `(app)` layout — so it is on every authenticated screen including the three in no inner group,
 S-04, S-35 and S-37, where it renders its designed empty state and names no organization. It hands down
@@ -342,7 +347,9 @@ nearest region rather than the window, which is how the wizard's module list sti
 test scrolls with the wheel over the screen, as `global-tier.spec.ts` and `credentials.spec.ts` do. An inner region
 carries `scroll-padding-block-start` equal to `<main>`'s top inset, because the router's `scrollIntoView()` after a
 navigation would otherwise land a page with that inset cut off. And a new flex item between a layout's column and its
-region needs `min-block-size: 0`, or it grows to its content and the region never gets a height to scroll within.
+region needs `min-block-size: 0`, or it grows to its content and the region never gets a height to scroll within. **And a
+scroll region is `position: relative`** (task 287): a visually hidden label or a picker's native `<select>` is
+absolutely positioned, so an unpositioned scroller lets it through to the document, which then scrolls into blank space.
 
 **UX-124's support-access banner** (task 67.9) sits beside the global tier in the `(app)` layout, behind a
 `<Suspense>` with **no fallback** — its ordinary state is absent, so a skeleton would reserve and then collapse a band
@@ -380,14 +387,16 @@ compact bar keeps it beside the drawer's trigger, as all three 390 artboards dra
   view its own key under the one scope a mark invalidates, and **its view is held inside the popover's content**, which
   Radix unmounts on close — so every opening starts on *Unread*, as the artboards draw it.
 
-**Every address answers something (task 103).** `shared/address-notice.tsx` is the anatomy under §8.1's two
-address states, `not-yet-available.tsx` and `address-not-found.tsx` — `error — not yet available` for the nine routes whose screens have not
-shipped, and `error — not found` for an address that does not exist. `design_spec.md` §4.5
+**Every address answers something (task 103).** §8.1's two address states are `shared/not-yet-available.tsx` —
+`error — not yet available`, for the nine routes whose screens have not shipped, over `address-notice.tsx`'s anatomy —
+and `shared/address-not-found.tsx` — `error — not found`, for an address that does not exist, since task 287 the mascot
+and a button under `focus-frame.tsx`, the identity screens' header and footer. `design_spec.md` §4.5
 records them as **patterns, not screens**: UX-7 governs destinations serving a use case, and
 these are the answer when none applies, so neither is in §4.4's screen count or has an `S-nn`. Four things to know before touching them:
 
-- **S-35 and an unread S-33 draw this anatomy too** (15 Dec 2026, UX-99): a screen with no name but what happened has it
-  as its `<h1>`. A screen that has a name keeps it above the `Callout`, whose title is a paragraph.
+- **An unread S-33 draws the notice's anatomy too** (15 Dec 2026, UX-99), and S-35 and S-03's unusable invitation draw
+  `identity/shared`'s `DeadEnd` (task 287): a screen with no name but what happened has it as its `<h1>`. A screen that
+  has a name keeps it above the `Callout`, whose title is a paragraph.
 - **Neither renders a landmark.** `(workspace)`'s layout already emits `<main>`; `(public)`'s
   emits none, so a public caller wraps the notice in `FocusColumn`. Getting this wrong
   duplicates the landmark in one group and drops it in the other, and nothing but an axe scan
@@ -1035,7 +1044,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **370 files here are Client Components**, so the three
+  **371 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

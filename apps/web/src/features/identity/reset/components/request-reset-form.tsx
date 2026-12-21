@@ -1,6 +1,6 @@
 'use client';
 
-import { Callout, CALLOUT_INTENT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
+import { Callout, CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissible } from '@easyesg/ui';
 import { FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState, useTransition } from 'react';
@@ -15,6 +15,7 @@ import { ROUTES } from '@/lib/routes';
 import { CredentialSubmit } from '@/shared/credential-submit';
 import { ScriptingRequired } from '@/shared/scripting-required';
 import { EMAIL_SHAPE } from '@/lib/email-shape';
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-02 · Request a password reset (FR-6, UC-08) — the reset-request route from S-01.
@@ -115,33 +116,33 @@ export function RequestResetForm() {
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
-        <div className={styles.fields}>
-          <FormTextField
-            control={control}
-            name="email"
-            label={t('emailLabel')}
-            help={t('emailHelp')}
-            type="email"
-            autoComplete="username"
-            inputMode="email"
-            rules={{
-              required: t('emailMissing'),
-              pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
-            }}
-          />
+      <FocusCard
+        beneath={
+          <p>
+            <TextLink asChild>
+              <Link href={ROUTES.SIGN_IN}>{t('backToSignIn')}</Link>
+            </TextLink>
+          </p>
+        }
+      >
+        <FormTextField
+          control={control}
+          name="email"
+          label={t('emailLabel')}
+          help={t('emailHelp')}
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          rules={{
+            required: t('emailMissing'),
+            pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
+          }}
+        />
 
-          <CredentialSubmit busy={pending}>
-            {t('submit')}
-          </CredentialSubmit>
-        </div>
-      </Panel>
-
-      <p className={styles.altAction}>
-        <TextLink asChild>
-          <Link href={ROUTES.SIGN_IN}>{t('backToSignIn')}</Link>
-        </TextLink>
-      </p>
+        <CredentialSubmit busy={pending}>
+          {t('submit')}
+        </CredentialSubmit>
+      </FocusCard>
     </form>
   );
 }

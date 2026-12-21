@@ -6,6 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useSignOut } from '@/features/identity/shared/components/sign-out-provider';
 import { ACCOUNT_SECTIONS } from './account-sections';
+import styles from './global-tier.module.css';
+import { HelpCentreLink } from './help-centre-link';
 import { useLocaleNames } from './use-locale-names';
 
 /**
@@ -70,6 +72,11 @@ export function AccountCorner({ email, displayName, monogram }: AccountCornerPro
         displayName={displayName}
         monogram={monogram}
         items={[
+          // First, as in every chrome (UX-109), and drawn only where the band has no room for its own (task 287).
+          {
+            key: 'help',
+            node: <HelpCentreLink className={styles.menuHelp}>{t('helpCentre')}</HelpCentreLink>,
+          },
           // S-27 and S-28, the global tier's way to them (`design_spec.md` S-27's and S-28's entry points) — the pair
           // the account rail and the compact drawer read too.
           ...ACCOUNT_SECTIONS.map((section) => ({

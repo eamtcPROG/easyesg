@@ -26,24 +26,35 @@ export const FOCUS_MEASURE = {
   NARROW: 'narrow',
   /** 560px — S-04's, from the Workspace prototype: four fields, help text under each. */
   WIDE: 'wide',
+  /**
+   * 844px — *not found*'s picture beside its words, from the design review's `not-found` board (task 287): centred on the
+   * page both ways and on the page's own white, since what it holds is no card and needs no ground behind it.
+   */
+  BESIDE: 'beside',
 } as const;
 
 export type FocusMeasure = (typeof FOCUS_MEASURE)[keyof typeof FOCUS_MEASURE];
 
 export interface FocusColumnProps {
   /**
-   * Which of the two measures the prototypes actually draw. Both are extracted values (OQ-10), not
-   * a scale — a third one is a question for design, not a prop this component should accept.
+   * Which of the measures the drawings actually hold. Each is an extracted value (OQ-10), not a scale — another is a
+   * question for design, which is how the third arrived.
    */
   measure?: FocusMeasure;
   children: ReactNode;
 }
 
+const MEASURE_CLASS = {
+  [FOCUS_MEASURE.NARROW]: styles.narrow,
+  [FOCUS_MEASURE.WIDE]: styles.wide,
+  [FOCUS_MEASURE.BESIDE]: styles.beside,
+} as const satisfies Record<FocusMeasure, string | undefined>;
+
 export function FocusColumn({ measure = FOCUS_MEASURE.NARROW, children }: FocusColumnProps) {
   return (
     // The skip link's target (task 203.3): `tabIndex={-1}` is what lets it take focus.
     <main id={MAIN_CONTENT_ID} tabIndex={-1} className={styles.main}>
-      <div className={measure === FOCUS_MEASURE.WIDE ? styles.wide : styles.narrow}>{children}</div>
+      <div className={MEASURE_CLASS[measure]}>{children}</div>
     </main>
   );
 }

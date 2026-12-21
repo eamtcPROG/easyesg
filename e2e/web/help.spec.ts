@@ -241,7 +241,10 @@ test.describe('S-32, the library', () => {
     const field = card.getByRole('textbox', { name: 'Ce căutați?' });
     await expect(field).toHaveValue(`Căutare ${RUN_PREFIX}`);
     await field.fill(`Factura de energie pe care nu o plătim ${RUN_PREFIX}`);
-    await card.getByRole('button', { name: 'Trimiteți' }).click();
+    // The send is as wide as the form it closes, which is the card's own width (task 287).
+    const send = card.getByRole('button', { name: 'Trimiteți' });
+    expect((await send.boundingBox())?.width).toBe((await card.locator('form').boundingBox())?.width);
+    await send.click();
     await expect(card.getByRole('status')).toContainText('Vă mulțumim');
     await expect(field).toHaveCount(0);
     // The whole of what this run recorded: the search, then the report — nothing else, and nothing twice.

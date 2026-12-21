@@ -10,6 +10,9 @@ import styles from './requirement-list.module.css';
  * localized by the caller. The list is intentionally NOT a live region — announcing five
  * verdicts on every keystroke is noise, and the authoritative failure still arrives as the
  * field's inline error on submit, which is announced through `aria-describedby`.
+ *
+ * **In a shaded box of its own** (task 287), so the rules read as one thing beside the field rather than as more of its
+ * help — on every screen that sets a password, in both applications.
  */
 export interface RequirementItem {
   key: string;

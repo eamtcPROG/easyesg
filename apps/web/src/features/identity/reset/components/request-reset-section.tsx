@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
-import styles from '../../shared/styles/identity-screens.module.css';
 import { RequestResetForm } from './request-reset-form';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-02's reset-request region: the heading and the request form (`section-reads-parts-render`; the
@@ -13,8 +13,7 @@ export async function RequestResetSection() {
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      <p className={`t-body ${styles.subtitle}`}>{t('subtitle')}</p>
+      <FocusHeading title={t('title')} lede={t('subtitle')} />
       <RequestResetForm />
     </>
   );

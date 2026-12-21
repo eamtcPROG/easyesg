@@ -1,9 +1,9 @@
 'use client';
 
-import { CALLOUT_INTENT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
+import { CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissible } from '@easyesg/ui';
 import { FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { ACCOUNT_STATUS } from '@easyesg/contracts';
 import { ACCEPTED_LEGAL_DOCUMENTS, LEGAL_VERSIONS_IN_FORCE } from '@easyesg/i18n';
@@ -19,6 +19,7 @@ import { ROUTES } from '@/lib/routes';
 import { CredentialSubmit } from '@/shared/credential-submit';
 import { ScriptingRequired } from '@/shared/scripting-required';
 import { EMAIL_SHAPE } from '@/lib/email-shape';
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-01 · Register (UC-01) — the two name parts, the address and the password, and the acceptance of
@@ -54,9 +55,11 @@ export interface RegisterFormProps {
   invitationToken?: string;
   /** Where to go once an account exists. UX-38's contract, sanitised by the route it lands on. */
   returnTo?: string;
+  /** The provider choices, inside the card below the rule — a slot for `SignInForm`'s reason. */
+  providers?: ReactNode;
 }
 
-export function RegisterForm({ invitationToken, returnTo }: RegisterFormProps) {
+export function RegisterForm({ invitationToken, returnTo, providers }: RegisterFormProps) {
   const t = useTranslations('identity.register');
   // The reveal toggle's accessible names. `packages/ui` owns no text (UX-79), so the app supplies
   // them — and they belong to no feature, which is why they are `forms` rather than borrowed from
@@ -160,14 +163,31 @@ export function RegisterForm({ invitationToken, returnTo }: RegisterFormProps) {
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
-        <div className={styles.fields}>
-          {/* FR-9's two parts, required since `design_spec.md` OQ-16's name half closed. Two fields
-              rather than the artboard's one `full name`, because a monogram, a sort and a
-              salutation each need to know which part is which (UX-137). `autoComplete` is the
-              standard token pair, so a password manager fills both without being taught. A part of
-              spaces passes `required` and is refused by `namePartIsPresent`, the rule the API
-              registers by (182/6), so the refusal is inline rather than a callout after a round trip. */}
+      {/* The standing "already have an account?" prompt — **suppressed while the conflict callout
+          is offering the same destination** (28 Aug 2026). On a 409 the API has just said this
+          address has an account and the callout carries the remedy, so this repeats it: a second
+          link, same accessible name, same href, a screen apart. Two tests had been written around
+          that ambiguity rather than reporting it — an e2e `.first()` and a unit assertion of
+          `length > 0` — which is the shape a defect takes when only the tests meet it. */}
+      <FocusCard
+        beneath={
+          isConflict ? null : (
+            <p>
+              {t('alreadyHave')}{' '}
+              <TextLink asChild>
+                <Link href={ROUTES.SIGN_IN}>{t('signIn')}</Link>
+              </TextLink>
+            </p>
+          )
+        }
+      >
+        {/* FR-9's two parts, required since `design_spec.md` OQ-16's name half closed. Two fields
+            rather than the artboard's one `full name`, because a monogram, a sort and a
+            salutation each need to know which part is which (UX-137). `autoComplete` is the
+            standard token pair, so a password manager fills both without being taught. A part of
+            spaces passes `required` and is refused by `namePartIsPresent`, the rule the API
+            registers by (182/6), so the refusal is inline rather than a callout after a round trip. */}
+        <div className={styles.names}>
           <FormTextField
             control={control}
             name="givenName"
@@ -183,47 +203,34 @@ export function RegisterForm({ invitationToken, returnTo }: RegisterFormProps) {
             autoComplete="family-name"
             rules={nameRules(t('familyNameMissing'))}
           />
-
-          <FormTextField
-            control={control}
-            name="email"
-            label={t('emailLabel')}
-            help={t('emailHelp')}
-            type="email"
-            autoComplete="email"
-            inputMode="email"
-            rules={{
-              required: t('emailMissing'),
-              pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
-            }}
-          />
-
-          <PolicyPasswordField control={control} name="password" label={t('passwordLabel')} />
-
-          {/* FR-205 AC-7, AC-8 (task 195): the acceptance, required, where personal data is collected and before the
-              button — each document a link to its page, and the versions this page displayed recorded with the account. */}
-          <LegalAcceptanceCheckbox control={control} name="acceptLegal" documents={ACCEPTED_LEGAL_DOCUMENTS} />
-
-          <CredentialSubmit busy={pending}>
-            {t('submit')}
-          </CredentialSubmit>
         </div>
-      </Panel>
 
-      {/* The standing "already have an account?" prompt — **suppressed while the conflict callout
-          is offering the same destination** (28 Aug 2026). On a 409 the API has just said this
-          address has an account and the callout carries the remedy, so this repeats it: a second
-          link, same accessible name, same href, a screen apart. Two tests had been written around
-          that ambiguity rather than reporting it — an e2e `.first()` and a unit assertion of
-          `length > 0` — which is the shape a defect takes when only the tests meet it. */}
-      {isConflict ? null : (
-        <p className={styles.altAction}>
-          {t('alreadyHave')}{' '}
-          <TextLink asChild>
-            <Link href={ROUTES.SIGN_IN}>{t('signIn')}</Link>
-          </TextLink>
-        </p>
-      )}
+        <FormTextField
+          control={control}
+          name="email"
+          label={t('emailLabel')}
+          help={t('emailHelp')}
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          rules={{
+            required: t('emailMissing'),
+            pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
+          }}
+        />
+
+        <PolicyPasswordField control={control} name="password" label={t('passwordLabel')} />
+
+        {/* FR-205 AC-7, AC-8 (task 195): the acceptance, required, where personal data is collected and before the
+            button — each document a link to its page, and the versions this page displayed recorded with the account. */}
+        <LegalAcceptanceCheckbox control={control} name="acceptLegal" documents={ACCEPTED_LEGAL_DOCUMENTS} />
+
+        <CredentialSubmit busy={pending}>
+          {t('submit')}
+        </CredentialSubmit>
+
+        {providers}
+      </FocusCard>
     </form>
   );
 }

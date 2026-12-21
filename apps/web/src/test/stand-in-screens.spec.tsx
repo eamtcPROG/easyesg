@@ -43,6 +43,7 @@ vi.mock('next-intl/server', async () => {
 });
 vi.mock('@/i18n/navigation', () => ({
   redirect: vi.fn(),
+  getPathname: ({ href }: { href: string }) => href,
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a>,
 }));
 vi.mock('@/server/session/post-sign-in', () => ({

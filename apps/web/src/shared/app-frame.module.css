@@ -15,8 +15,13 @@
 /* The scroll region every screen renders into. The wizard and the three organization-free screens scroll here
    whole — the wizard's module list keeps its `position: sticky`, which now sticks inside this box. `(workspace)` and
    `(account)` fill it exactly (`min-block-size: 0` on their page) and scroll a region of their own beneath their
-   navigation, so this one never overflows on those screens. A flex column, so a page can grow into it. */
+   navigation, so this one never overflows on those screens. A flex column, so a page can grow into it.
+
+   **`position: relative` on every region that scrolls**, for the wizard shell's reason (task 179.1), found again on S-04
+   (task 287): a visually hidden label or a picker's native `<select>` is `position: absolute`, so without a positioned
+   scroller around it its containing block is the page, and the document scrolls into blank space beneath the frame. */
 .body {
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;

@@ -41739,3 +41739,50 @@ for a callout by its old role, corrected and its folder rerun green (26 and 39) 
 `pnpm lint`; `pnpm eslint:prove`; `pnpm boundaries`; `pnpm routes:check`; `pnpm image:check`; `pnpm docs:check`; and `pnpm e2e:web`
 whole, 320 journeys two at a time and 181 alone, eight of them the specimen page's. Skipped, by the same table: the api's
 suites, `openapi:check` and `migrations:check`, nothing under `apps/api` or the contract having changed.
+
+## Identity, public and organization-choice screens as the review drew them · 2026-12-21
+
+Task 287. Ten screens a person meets before their workspace now share one layout: a title, one white card, one button across its foot. It is
+three parts in `apps/web/src/shared/` and `design_spec.md` §4.6; the console draws nothing like it, so nothing went to `packages/ui` but `RadioMark`'s export.
+
+**Four questions went to the project owner first**, and each took the recommended option. S-01, S-02 and registration take the
+layout though their boards still draw the old card. English writes *organisation* on every surface a person reads (UX-143). The four
+reasons an invitation cannot be used are its titles. And on a phone, with no organization open, the bar holds *Help centre* and the initials.
+
+**The last answer was given on an estimate that measured wrong, in the reader's favour.** The question said the words would not fit at about 320 px
+in Romanian and Russian. On the built screens they fit in all three languages with at least 14 px to spare, so help moves into the menu below 320 px alone.
+
+**The 404 asked for its links without end, and had since before this task.** One open Romanian page with a two-part address and no route sent
+825 requests in four seconds. A visual script that waited for the network to rest never saw it rest, and that was the only
+symptom. The cause and the switch that stops it are §12.5.6's task-287 row (1); `address-states.spec.ts` counts the requests.
+
+**S-04's page was taller than its window**, scrolling into blank space: the phone field's hidden label and native `<select>` are absolutely
+positioned, and the region that scrolls was not positioned, so they answered to the document. It is task 179.1's defect in the
+wizard, one layer up. Searched for in every stylesheet that scrolls: the four frames' regions, S-11's and S-49's had it and are positioned
+now; the history and notice panels are fixed or popovers already, and the account rail and the legal tables hold nothing hidden.
+
+**A Russian title broke inside a word.** At 320 px *Приглашение* did not fit beside the mascot; the narrowest phones give the mascot's inset to the
+title. `invitation.spec.ts` reads each word's own boxes and names any that a line break falls inside.
+
+**Left as it was: a link cut short in the mail says the server cannot be reached.** The api refuses an invitation token that is not 43
+characters, S-03 reads any failed preview as an outage, and the reader is told to try again with a link that will never work. The title for it exists
+now — *Link not recognised*. It predates this task, whose row keeps the wording, so it is recorded and put to the owner. S-02's and
+S-38's links do not share it: their routes admit a shortened token and answer that the link is not valid.
+
+**Smaller calls.** S-04's joined list is a component of this app over the inventory's radio mark, no second screen drawing kinds that way. S-37's
+initials are the api's own function, moved to `packages/i18n`, so an email and the screen cannot disagree. The 404 and the identity
+screens share one frame that reads nothing about the request, or every page under `[locale]` would stop being static. The leaf is a file rather
+than markup for the same reason, and `<img>` rather than `next/image`, which has nothing to optimise in an SVG.
+
+**Read against the skills.** The section reads and the parts render on S-03 and S-35, whose title moved into the arm that knows it. `shared/` took five files, each
+naming its readers. Declined: a compound card, the slots being two and every caller passing them as elements.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a
+person author them; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; `pnpm typecheck`; `pnpm boundaries`; `pnpm image:check`;
+`pnpm routes:check`; `pnpm openapi:check`; `pnpm docs:check`; the unit suites of `@easyesg/i18n` (192 tests), `@easyesg/ui` (603), `@easyesg/web`
+(2,935), `@easyesg/admin` (665) and `@easyesg/api` (3,878); `pnpm e2e`, 3,417 tests; `pnpm e2e:worker`, 40; and `pnpm e2e:web` whole, 323
+journeys two at a time and 181 alone, each with its axe scan where it has one. The screens were photographed at 1440, 390 and 320 px and read against their
+boards. The last pictures, after that run, found the help centre's *current page* plate touching the wordmark at 320 px, in a band with no organization: below 360 px
+the mark is an underline, and the web build, `stylesheet-order.spec.ts` and the band's, the help centre's and S-04's journeys ran again for it. Skipped: `migrations:check`, no migration having changed.

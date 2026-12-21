@@ -197,4 +197,8 @@ test('passes the accessibility scan at first use', async ({ page }) => {
   await settleAnimations(page);
   const scan = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(scan.violations).toEqual([]);
+
+  // Its own column scrolls and the page does not: a hidden control must not reach past the frame (task 287).
+  await page.setViewportSize({ width: 390, height: 500 });
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - document.documentElement.clientHeight)).toBe(0);
 });

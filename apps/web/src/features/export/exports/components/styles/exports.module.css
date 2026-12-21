@@ -10,6 +10,8 @@
 }
 
 .body {
+  /* Keeps what it holds inside it — `shared/app-frame.module.css` says why. */
+  position: relative;
   flex: 1;
   min-block-size: 0;
   overflow-y: auto;

@@ -1,10 +1,11 @@
 'use client';
 
-import { Button, CALLOUT_INTENT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
+import { Button, CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissible } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import { useState, useTransition } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Link } from '@/i18n/navigation';
+import { FocusCard } from '@/shared/focus-card';
 import { acceptInvitationAction } from '../../actions/actions';
 import { INVITATION_REMEDY, type UsableInvitation } from '../../tools/invitation';
 import type { AcceptInvitationFailure } from '../../actions/action-results';
@@ -35,9 +36,12 @@ import styles from '../../../shared/styles/identity-screens.module.css';
 export function AcceptInvitation({
   token,
   invitation,
+  details,
 }: {
   token: string;
   invitation: UsableInvitation;
+  /** The offer's three facts, at the card's top — read on the server, so handed in rendered. */
+  details: ReactNode;
 }) {
   const t = useTranslations('identity.invitation');
   const tCommon = useTranslations('identity');
@@ -92,7 +96,7 @@ export function AcceptInvitation({
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
+      <FocusCard head={details}>
         <p className={styles.bodyText}>
           {t('acceptIntro', {
             organization: invitation.organizationName,
@@ -102,7 +106,7 @@ export function AcceptInvitation({
         <Button busy={pending} onClick={accept}>
           {t('accept')}
         </Button>
-      </Panel>
+      </FocusCard>
     </div>
   );
 }

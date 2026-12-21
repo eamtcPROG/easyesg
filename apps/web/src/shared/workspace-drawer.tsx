@@ -32,21 +32,20 @@ import styles from './workspace-drawer.module.css';
  *
  * **What it carries is what renders.** The specimen's *Plan & billing* and *Help centre* are Phase 7's
  * and task 77.5's; its *Notifications*, with the count, is here since task 50.2.1, first below the rule
- * as drawn, and only while the session acts for an organization. The **language choice is here although the
+ * as drawn. The **language choice is here although the
  * specimen omits it**, and that is UX-76 rather than a preference: the compact bar drops the
  * account menu, so a locale switch omitted here would be a task made unavailable by viewport, which
  * UX-76 prohibits without an explicit statement of why and what device to use.
  */
 export interface WorkspaceDrawerProps {
   /**
-   * The organization the session acts for, absent when it acts for none: its **switcher** (task 83.2), at the head of
+   * The organization the session acts for — there is no drawer without one (task 287): its **switcher** (task 83.2), at the head of
    * the panel — the compact bar names no organization (`design_spec.md` UX-2's amendment), so this is where it is —
-   * and its **id**, which keys the *Notifications* row's count to it (`notifications-query-keys.ts`). One value, so the
-   * row and the switcher cannot disagree about whether there is an organization. **`centre` is false for a session
+   * and its **id**, which keys the *Notifications* row's count to it (`notifications-query-keys.ts`). **`centre` is false for a session
    * reading the organization through a monitor** (task 248.2): the switcher is still drawn, to leave, but the centre is
    * the organization's members', which the api does not open to such a session.
    */
-  readonly organization?: { readonly switcher: ReactNode; readonly id: string; readonly centre: boolean };
+  readonly organization: { readonly switcher: ReactNode; readonly id: string; readonly centre: boolean };
   /**
    * The workspace sections as this reader draws them (task 173) — a section their role may not open arrives locked.
    * Computed by `GlobalTier` from the membership it has already read, so the drawer holds no belief about a role.
@@ -82,16 +81,15 @@ export function WorkspaceDrawer({ organization, sections }: WorkspaceDrawerProps
         items={items}
         // The band's rule: the section the address lies within, so a record beneath one keeps it current.
         isActive={(item) => item.key === current}
-        organization={organization?.switcher}
+        organization={organization.switcher}
         actions={
           <>
             {/* Help first, as the bar draws it at the wider frames (UX-109; task 77.5). */}
             <Link className={styles.action} href={ROUTES.HELP_CENTRE}>
               {t('helpCentre')}
             </Link>
-            {/* The centre is the active organization's (UC-165), so its row is offered exactly when the
-                organization's control is — a second flag for the same fact would be free to disagree. */}
-            {organization?.centre ? <NotificationsEntry organizationId={organization.id} className={styles.action} /> : null}
+            {/* The centre is the active organization's (UC-165). */}
+            {organization.centre ? <NotificationsEntry organizationId={organization.id} className={styles.action} /> : null}
             {/* S-27 and S-28 — the account rail's lower half, which this panel carries at compact (the artboards'
                 *"top sheet"*). It carried *Credentials* alone until the pair was declared once. */}
             {ACCOUNT_SECTIONS.map((section) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { Callout, CALLOUT_INTENT, ExpiringCallout, Panel, TextLink, useDismissible } from "@easyesg/ui";
+import { Callout, CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissible } from "@easyesg/ui";
 import { FormCodeField, FormSummary, FormTextField } from "@easyesg/ui/forms";
 import { useTranslations } from "next-intl";
 import {
@@ -26,6 +26,7 @@ import {
 import styles from "../../shared/styles/identity-screens.module.css";
 import { CredentialSubmit } from "@/shared/credential-submit";
 import { ScriptingRequired } from "@/shared/scripting-required";
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-01's staged second-factor step (UC-194, UC-195).
@@ -208,67 +209,68 @@ export function FactorForm({ expiresAt }: { expiresAt: number }) {
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
-        <div className={styles.fields}>
-          {isRecovery ? (
-            <FormTextField
-              control={control}
-              name="code"
-              label={t("recoveryLabel")}
-              help={t("recoveryHelp")}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              rules={{ required: t("recoveryMissing") }}
-            />
-          ) : (
-            <FormCodeField
-              control={control}
-              name="code"
-              label={t("codeLabel")}
-              help={t("codeHelp")}
-              length={ANSWER_LENGTH[FACTOR_ANSWER.AUTHENTICATOR]}
-              hint={
-                minutesLeft === null
-                  ? null
-                  : t("expiresIn", { minutes: minutesLeft })
-              }
-              rules={{ required: t("codeMissing") }}
-            />
-          )}
-
-          <CredentialSubmit busy={pending}>
-            {t("submit")}
-          </CredentialSubmit>
-        </div>
-      </Panel>
-
-      <p className={styles.altAction}>
-        {/* Both directions of one switch. `asChild` over a real `<button>` rather than an anchor:
-            this changes what the form shows and goes nowhere, and an anchor with no destination is
-            the assistive-technology lie the inventory's composition slot exists to avoid. It also
-            means the affordance works with no JavaScript beyond what the form already needs. */}
-        <TextLink asChild>
-          <button
-            type="button"
-            onClick={() =>
-              chooseAnswer(
-                isRecovery
-                  ? FACTOR_ANSWER.AUTHENTICATOR
-                  : FACTOR_ANSWER.RECOVERY,
-              )
+      <FocusCard
+        beneath={
+          <>
+            <p>
+              {/* Both directions of one switch. `asChild` over a real `<button>` rather than an anchor:
+                  this changes what the form shows and goes nowhere, and an anchor with no destination is
+                  the assistive-technology lie the inventory's composition slot exists to avoid. It also
+                  means the affordance works with no JavaScript beyond what the form already needs. */}
+              <TextLink asChild>
+                <button
+                  type="button"
+                  onClick={() =>
+                    chooseAnswer(
+                      isRecovery
+                        ? FACTOR_ANSWER.AUTHENTICATOR
+                        : FACTOR_ANSWER.RECOVERY,
+                    )
+                  }
+                >
+                  {isRecovery ? t("useAuthenticator") : t("useRecovery")}
+                </button>
+              </TextLink>
+            </p>
+            <p>
+              <TextLink asChild>
+                <Link href={ROUTES.SIGN_IN}>{t("startOver")}</Link>
+              </TextLink>
+            </p>
+          </>
+        }
+      >
+        {isRecovery ? (
+          <FormTextField
+            control={control}
+            name="code"
+            label={t("recoveryLabel")}
+            help={t("recoveryHelp")}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            rules={{ required: t("recoveryMissing") }}
+          />
+        ) : (
+          <FormCodeField
+            control={control}
+            name="code"
+            label={t("codeLabel")}
+            help={t("codeHelp")}
+            length={ANSWER_LENGTH[FACTOR_ANSWER.AUTHENTICATOR]}
+            hint={
+              minutesLeft === null
+                ? null
+                : t("expiresIn", { minutes: minutesLeft })
             }
-          >
-            {isRecovery ? t("useAuthenticator") : t("useRecovery")}
-          </button>
-        </TextLink>
-      </p>
+            rules={{ required: t("codeMissing") }}
+          />
+        )}
 
-      <p className={styles.altAction}>
-        <TextLink asChild>
-          <Link href={ROUTES.SIGN_IN}>{t("startOver")}</Link>
-        </TextLink>
-      </p>
+        <CredentialSubmit busy={pending}>
+          {t("submit")}
+        </CredentialSubmit>
+      </FocusCard>
     </form>
   );
 }

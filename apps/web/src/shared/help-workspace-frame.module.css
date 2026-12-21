@@ -9,6 +9,8 @@
 }
 
 .scroll {
+  /* Keeps what it holds inside it — `shared/app-frame.module.css` says why. */
+  position: relative;
   display: flex;
   flex: 1;
   flex-direction: column;

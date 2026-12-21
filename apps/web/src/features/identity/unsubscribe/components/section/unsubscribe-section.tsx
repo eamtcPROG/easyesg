@@ -1,13 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 import { API_OUTCOME } from '@/lib/api-outcome';
 import { Unreachable } from '../../../shared/components/unreachable';
-import styles from '../../../shared/styles/identity-screens.module.css';
 import { previewUnsubscribeAction } from '../../actions/actions';
 import { UNSUBSCRIBE_VIEW, unsubscribeView } from '../../tools/unsubscribe';
 import { ConfirmUnsubscribe } from '../parts/confirm-unsubscribe';
 import { UNSUBSCRIBE_MESSAGES } from '../shared/unsubscribe-messages';
 import { SwitchedOff } from '../states/switched-off';
 import { Unusable } from '../states/unusable';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-38's one region: the read, the branch, and one surface per arm (task 52.2.2; FR-169; `design_spec.md` S-38).
@@ -22,7 +22,7 @@ export async function UnsubscribeSection({ token }: { readonly token: string }) 
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
+      <FocusHeading title={t('title')} />
       {view.kind === UNSUBSCRIBE_VIEW.CONFIRM ? (
         <ConfirmUnsubscribe token={token} categoryName={view.categoryName} recipient={view.recipient} />
       ) : view.kind === UNSUBSCRIBE_VIEW.SWITCHED_OFF ? (

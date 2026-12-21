@@ -1,7 +1,9 @@
 import { getTranslations } from 'next-intl/server';
-import { Panel, Spinner } from '@easyesg/ui';
+import { Spinner } from '@easyesg/ui';
 import { INVITATION_MESSAGES } from '@/features/identity/invitation/components/shared/invitation-messages';
 import styles from '@/features/identity/shared/styles/identity-screens.module.css';
+import { FocusCard } from '@/shared/focus-card';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-03's **loading — initial** (§8.1, UX-90) — the first identity screen that needs one.
@@ -23,8 +25,8 @@ import styles from '@/features/identity/shared/styles/identity-screens.module.cs
  * decision, and this file is the first thing that would break silently when it is taken. Recorded
  * in `apps/web/CLAUDE.md` beside that decision, because that is where someone will be reading.
  *
- * The heading is the real one, so the shell does not shift when the content arrives; the spinner is
- * decorative and the Panel's text is what names the wait (UX-102, UX-115 — a skeleton is for a
+ * The heading is the offer's, the one a usable link arrives at, so the shell does not shift for it; the spinner is
+ * decorative and the card's text is what names the wait (UX-102, UX-115 — a skeleton is for a
  * layout whose shape is known, and here the arm that renders is exactly what is unknown).
  */
 export default async function AcceptInvitationLoading() {
@@ -32,12 +34,12 @@ export default async function AcceptInvitationLoading() {
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      <Panel className={styles.formPanel}>
+      <FocusHeading title={t('title')} />
+      <FocusCard>
         <p className={styles.bodyText} role="status">
           <Spinner /> {t('loading')}
         </p>
-      </Panel>
+      </FocusCard>
     </>
   );
 }

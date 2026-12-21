@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
-import styles from '../../shared/styles/identity-screens.module.css';
 import { ConfirmEmail } from './confirm-email';
 import { VerificationPending } from './verification-pending';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-02's verification region: the link's two query parameters read, and the heading and one of the
@@ -26,7 +26,7 @@ export async function VerifySection({
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
+      <FocusHeading title={t('title')} />
       {token ? <ConfirmEmail token={token} returnTo={returnTo} /> : <VerificationPending />}
     </>
   );

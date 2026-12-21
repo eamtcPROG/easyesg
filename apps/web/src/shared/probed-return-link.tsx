@@ -1,6 +1,6 @@
 'use client';
 
-import { TextLink } from '@easyesg/ui';
+import { Button } from '@easyesg/ui';
 import { useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { probeSession } from '@/client/session/session-probe';
@@ -25,9 +25,11 @@ import { SESSION_STANDING } from '@/lib/session-standing';
 export function ProbedReturnLink({
   actionHome,
   actionSignIn,
+  className,
 }: {
   readonly actionHome: string;
   readonly actionSignIn: string;
+  readonly className?: string;
 }) {
   const [held, setHeld] = useState(false);
 
@@ -42,8 +44,8 @@ export function ProbedReturnLink({
   }, []);
 
   return (
-    <TextLink asChild>
+    <Button asChild className={className}>
       <Link href={held ? ROUTES.HOME : ROUTES.SIGN_IN}>{held ? actionHome : actionSignIn}</Link>
-    </TextLink>
+    </Button>
   );
 }

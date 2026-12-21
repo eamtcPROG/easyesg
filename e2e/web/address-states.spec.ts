@@ -97,6 +97,43 @@ test.describe('error — not found', () => {
     await expect(page.getByText('This page could not be found')).toHaveCount(0);
   });
 
+  /**
+   * What surrounds the message since task 287: a reader who is lost can reach help and change the language. The boundary
+   * renders above every group's layout, so the page brings its own header and footer or has none.
+   */
+  test('it stands under the sign-in screen’s header and footer', async ({ page }) => {
+    await page.goto('/sign-in/adresa-inexistenta');
+
+    const band = page.getByRole('banner');
+    await expect(band.getByRole('link', { name: 'Centrul de ajutor' })).toHaveAttribute('href', '/help');
+    await expect(band.getByRole('button', { name: /Română/ })).toBeVisible();
+    await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Termeni și condiții' })).toBeVisible();
+    await expect(page.getByRole('main')).toHaveCount(1);
+  });
+
+  /**
+   * **In Romanian, whose addresses carry no locale part, and at two parts**: that is the shape Next's client read as
+   * `[locale]/[...rest]` and then guessed every two-part link by, the footer's legal links among them, asking the server
+   * again each time the answer refused the guess (`next.config.ts`'s `optimisticRouting`). Measured at some two hundred
+   * requests a second, on a page that looked finished.
+   */
+  test('it asks for its links once and then rests', async ({ page }) => {
+    let prefetches = 0;
+    page.on('request', (request) => {
+      if (request.url().includes('_rsc=')) prefetches += 1;
+    });
+
+    await page.goto('/register/adresa-inexistenta');
+    await expect(page.getByRole('heading', { name: NOT_FOUND })).toBeVisible();
+    await expect.poll(() => prefetches).toBeGreaterThan(0);
+    // Long enough for the loop to run into the hundreds, and for a page at rest to have finished.
+    await page.waitForTimeout(1_500);
+
+    // Two per link: its route, then what it draws.
+    const links = await page.getByRole('link').count();
+    expect(prefetches).toBeLessThanOrEqual(links * 2);
+  });
+
   test('an unknown address under an authenticated segment is bounced, not 404ed', async ({
     page,
   }) => {

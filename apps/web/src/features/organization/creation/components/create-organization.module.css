@@ -1,5 +1,5 @@
-/* S-04. Values from EasyESG Workspace.dc.html (OQ-10); the column measure itself is
-   `FocusColumn`'s WIDE, not this screen's to set. */
+/* S-04, from the canvas's `S-04-create-organization` board (task 287). The card, its padding and what stands beneath it are
+   `src/shared/focus-card.tsx`; the column measure is `FocusColumn`'s WIDE. */
 
 .stack {
   display: flex;
@@ -7,38 +7,86 @@
   gap: var(--space-5);
 }
 
-.panel {
+/* The card's first part: the question, ruled off from the fields it decides. */
+.kinds {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: 10px;
+  padding: 24px clamp(20px, 5vw, 32px) 28px;
+  border-block-end: 1px solid var(--border-default);
 }
 
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-/* The artboard's closing line — set quietly, above the action rather than beside it, so the
-   +40% expansion pushes the button down instead of squeezing it (UX-94). */
-.reassurance {
-  margin: 0;
-  color: var(--text-muted);
-}
-
-.title {
-  margin: 0 0 var(--space-3);
+.kindsLabel {
   color: var(--text-default);
+  font: 600 14px/20px var(--font-text);
 }
 
-.subtitle {
-  margin: 0 0 var(--space-6);
+.kindList {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-1);
+}
+
+/* The row is the label, so the whole row is the hit target (NFR-75). */
+.kind {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px var(--space-5);
+  cursor: pointer;
+  transition: background-color var(--motion-instant) var(--motion-ease);
+}
+
+.kind + .kind {
+  border-block-start: 1px solid var(--border-default);
+}
+
+/* The rows carry the list's corners themselves: clipping the list would clip the focus ring with them. */
+.kind:first-child {
+  border-start-start-radius: 5px;
+  border-start-end-radius: 5px;
+}
+
+.kind:last-child {
+  border-end-start-radius: 5px;
+  border-end-end-radius: 5px;
+}
+
+.kind:hover {
+  background: var(--surface-sunken);
+}
+
+.kind:has(input:checked) {
+  background: var(--accent-tint);
+}
+
+/* The radio's own ring is its row's (`RadioMark`), drawn above the rows beside it. */
+.kind:has(input:focus-visible) {
+  position: relative;
+  outline: 2px solid var(--field-border-focus);
+  outline-offset: 2px;
+}
+
+.kindWords {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.kindName {
+  color: var(--text-default);
+  font: 600 14.5px/20px var(--font-text);
+  overflow-wrap: anywhere;
+}
+
+.kindDescription {
   color: var(--text-body);
+  font: 400 13.5px/20px var(--font-text);
 }
 
-/* The artboard's footnote for someone who should be joining rather than founding. Below the
-   form, quietly, because it is an alternative and not an action on this screen. */
-.waiting {
-  margin: var(--space-6) 0 0;
+/* What this kind comes to, said after the button it does not decide. */
+.note {
   color: var(--text-muted);
 }

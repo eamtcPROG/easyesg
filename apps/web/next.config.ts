@@ -30,6 +30,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
 
   experimental: {
+    // **Off, because this app rewrites its source locale** (task 287). Next's client otherwise guesses an address's route
+    // from the ones it has seen, matching address parts to folders — and `localePrefix: 'as-needed'` serves Romanian with
+    // no locale part, so `/register/unknown` taught it `[locale]/[...rest]` with `register` for a locale. Every two-part
+    // Romanian link was then guessed as a 404, refused by the server's answer and asked for again, with no end: about two
+    // hundred requests a second from one open page. Its own notes list rewrites as a limitation. The cost of `false` is one
+    // small request before a route first met is prefetched. `e2e/web/address-states.spec.ts` counts the requests.
+    optimisticRouting: false,
+
     // Each route loads the styles of what it draws (task 273; architecture.md §12.5.6's task-273 row). Turbopack's default
     // merges small stylesheets without asking which route needs them, and beside the design system's `sideEffects` that
     // put `Panel`'s own padding after the forms' on the identity screens. `'graph'` groups by route and keeps each

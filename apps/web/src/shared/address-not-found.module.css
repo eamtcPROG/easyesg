@@ -1,0 +1,62 @@
+/* From the canvas's `not-found` board (task 287). The row and the page's own white are `FocusColumn`'s BESIDE measure. */
+
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-7) var(--space-9);
+}
+
+.figure {
+  flex-shrink: 0;
+  inline-size: clamp(150px, 20vw, 260px);
+  block-size: auto;
+}
+
+.words {
+  display: flex;
+  flex: 0 1 520px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-7);
+  min-inline-size: 0;
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.message > * {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.title {
+  color: var(--text-default);
+  text-wrap: balance;
+}
+
+.body {
+  color: var(--text-default);
+  font: 400 19px/26px var(--font-text);
+}
+
+.next {
+  color: var(--text-muted);
+  font: 400 15px/24px var(--font-text);
+}
+
+/* Twice, to outrank `Button`'s own height whichever stylesheet loads last. */
+.action.action {
+  min-block-size: 44px;
+}
+
+/* 600px, the row's own point: below it the leaf stands above the words and the button spans them. */
+@media (max-width: 599px) {
+  .action.action {
+    inline-size: 100%;
+  }
+}

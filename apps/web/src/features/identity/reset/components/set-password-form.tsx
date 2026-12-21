@@ -1,6 +1,6 @@
 'use client';
 
-import { Callout, CALLOUT_INTENT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
+import { Callout, CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissible } from '@easyesg/ui';
 import { FormSummary } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
@@ -17,6 +17,7 @@ import { SignedInElsewhere } from '../../shared/components/signed-in-elsewhere';
 import { SET_PASSWORD_MESSAGES, setPasswordWordingFor } from './set-password-messages';
 import { CredentialSubmit } from '@/shared/credential-submit';
 import { ScriptingRequired } from '@/shared/scripting-required';
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-02 · Set a new password from a reset link (FR-6, UC-09) — `/set-password?token=…`.
@@ -137,15 +138,13 @@ export function SetPasswordForm({ token, kind }: { token: string; kind: SetPassw
         {worded('consequenceBody')}
       </Callout>
 
-      <Panel className={styles.formPanel}>
-        <div className={styles.fields}>
-          <PolicyPasswordField control={control} name="password" label={worded('passwordLabel')} />
+      <FocusCard>
+        <PolicyPasswordField control={control} name="password" label={worded('passwordLabel')} />
 
-          <CredentialSubmit busy={pending}>
-            {worded('submit')}
-          </CredentialSubmit>
-        </div>
-      </Panel>
+        <CredentialSubmit busy={pending}>
+          {worded('submit')}
+        </CredentialSubmit>
+      </FocusCard>
     </form>
   );
 }

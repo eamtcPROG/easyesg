@@ -1,8 +1,10 @@
 import { getTranslations } from 'next-intl/server';
-import { Panel, Spinner } from '@easyesg/ui';
+import { Spinner } from '@easyesg/ui';
 import { SETUP_MESSAGES } from '@/features/identity/setup/components/shared/setup-messages';
 import styles from '@/features/identity/shared/styles/identity-screens.module.css';
 import { ScriptingRequired } from '@/shared/scripting-required';
+import { FocusCard } from '@/shared/focus-card';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-36's **loading — initial** (§8.1, UX-90). S-03's reasoning, applied: the whole body waits on one
@@ -21,13 +23,13 @@ export default async function CompleteAccountLoading() {
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
+      <FocusHeading title={t('title')} />
       <ScriptingRequired />
-      <Panel className={styles.formPanel}>
+      <FocusCard>
         <p className={styles.bodyText} role="status">
           <Spinner /> {t('loading')}
         </p>
-      </Panel>
+      </FocusCard>
     </>
   );
 }

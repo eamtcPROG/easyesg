@@ -36,6 +36,7 @@ export {
   expandCatalogue,
 } from './expansion-harness.js';
 export { findInternalIdentifiers } from './internal-identifiers.js';
+export { findAmericanSpellings } from './english-spelling.js';
 export { roundHalfUp } from './figures.js';
 export {
   LEGAL_DOCUMENT,
@@ -54,5 +55,6 @@ export type {
 export { COOKIE_POLICY_VERSION_IN_FORCE, COOKIE_CHOICE_KEPT_MONTHS } from './cookie-choice.js';
 export type { IdentifierFinding } from './internal-identifiers.js';
 export { searchFolded } from './search-folding.js';
+export { organizationMonogram } from './organization-monogram.js';
 export { instantOfWallClock, wallClockOf } from './wall-clock.js';
 export type { WallClock } from './wall-clock.js';

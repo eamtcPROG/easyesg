@@ -126,6 +126,64 @@ test('the screen is live in all three locales', async ({ page }) => {
 });
 
 /**
+ * §4.2's band while no organization is open (task 287): help and the account, and no menu, since every section it would
+ * list leads nowhere yet.
+ *
+ * **Measured in all three languages, because only the words decide whether they fit**, and below 320px, where they do not
+ * and help moves into the menu the initials open. The document's own height is held at the same time: the form is taller
+ * than any phone, and a hidden part escaping its scroller let the page scroll into blank space beneath the frame.
+ */
+const NO_ORGANIZATION = [
+  { path: '/ro/create-organization', help: 'Centrul de ajutor' },
+  { path: '/en/create-organization', help: 'Help centre' },
+  { path: '/ru/create-organization', help: 'Центр помощи' },
+  // The help centre marks the same words as the current page, and the mark must fit too.
+  { path: '/ro/help', help: 'Centrul de ajutor' },
+  { path: '/en/help', help: 'Help centre' },
+  { path: '/ru/help', help: 'Центр помощи' },
+];
+
+test('on a phone the band holds help and the account, in every language (§4.2)', async ({ page }) => {
+  await arriveAtCreateOrganization(page, 'phone');
+  const band = page.getByRole('banner');
+
+  for (const { path, help } of NO_ORGANIZATION) {
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(path);
+
+      // The account's initials, and no menu button beside them.
+      await expect(band.getByRole('button')).toHaveCount(1);
+      await expect(band.getByRole('button')).toHaveText(/^AP/);
+
+      const boxes = await Promise.all(
+        [band.getByRole('link').first(), band.getByRole('link', { name: help }), band.getByRole('button')].map((part) =>
+          part.boundingBox(),
+        ),
+      );
+      const [brand, link, account] = boxes.map((box) => box ?? { x: 0, y: 0, width: 0, height: 0 });
+      expect(link.width, `${path} at ${width}`).toBeGreaterThan(0);
+      expect(link.x - (brand.x + brand.width), `${path} at ${width}`).toBeGreaterThanOrEqual(12);
+      expect(account.x - (link.x + link.width), `${path} at ${width}`).toBeGreaterThanOrEqual(12);
+
+      expect(
+        await page.evaluate(() => {
+          const root = document.documentElement;
+          return { across: root.scrollWidth - root.clientWidth, down: root.scrollHeight - root.clientHeight };
+        }),
+      ).toEqual({ across: 0, down: 0 });
+    }
+
+    // Narrower than the words: the bar keeps the wordmark and the initials, and the menu offers help.
+    await page.setViewportSize({ width: 300, height: 844 });
+    await expect(band.getByRole('link', { name: help })).toBeHidden();
+    await band.getByRole('button').click();
+    await expect(page.getByRole('menuitem', { name: help })).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
+});
+
+/**
  * An advisory firm founded from S-04 (task 116.5; FR-190, 182/8) and what it lands on: S-40, its roster, as its
  * *Clients* entry and Home since task 118.1 (S-41 until then, §12.5.6's task-116 row (8)) — never S-05, which a firm
  * holding no report has nothing to show on — S-41 a step from it and back, and S-16 with the *Clients* column (116.6),

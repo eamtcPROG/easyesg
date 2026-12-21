@@ -16,6 +16,30 @@
   }
 }
 
+/* **With no organization open** (task 287; `design_spec.md` §4.2) the corner stands at every frame, its name dropped by the
+   inventory at `compact`, and help stands beside it for as long as the words fit — measured on the built screens, the
+   longest of the three languages' fits at 320px with the bar's own gap to spare, so help moves only below that. */
+.every,
+.roomy {
+  display: contents;
+}
+
+/* The account menu's own copy of help, drawn exactly where the band's is not. Twice, to outrank the menu item's `display`
+   whichever stylesheet loads last. */
+.menuHelp.menuHelp {
+  display: none;
+}
+
+@media (max-width: 19.9375rem) {
+  .roomy {
+    display: none;
+  }
+
+  .menuHelp.menuHelp {
+    display: flex;
+  }
+}
+
 /* The help link at the head of the bar's actions (task 77.5; UX-109) — the public band's anchor on the same pine, so the
    two chromes draw help alike: medium weight, no underline at rest, underline on hover. */
 .help {
@@ -36,4 +60,15 @@
 .help[aria-current='page'] {
   padding: var(--space-2) var(--space-3);
   background: var(--globalbar-control-surface);
+}
+
+/* The plate's own inset is what no longer fits beside the wordmark on the narrowest phones, so the mark there is the
+   underline alone and the words stay where every other screen has them (UX-109). */
+@media (max-width: 22.4375rem) {
+  .help[aria-current='page'] {
+    padding: 0;
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
 }

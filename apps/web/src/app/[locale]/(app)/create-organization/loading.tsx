@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { FOCUS_MEASURE, FocusColumn, Spinner } from '@easyesg/ui';
 import { CREATE_ORGANIZATION_MESSAGES } from '@/features/organization/creation/components/create-organization-messages';
-import styles from '@/features/organization/creation/components/create-organization.module.css';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-04's **loading — initial** (§8.1, UX-90; task 137), on S-16's precedent: the form waits on the countries the API
@@ -14,8 +14,7 @@ export default async function CreateOrganizationLoading() {
 
   return (
     <FocusColumn measure={FOCUS_MEASURE.WIDE}>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      <p className={`t-body ${styles.subtitle}`}>{t('subtitle')}</p>
+      <FocusHeading title={t('title')} lede={t('subtitle')} />
       <p className="t-body" role="status">
         <Spinner /> {t('loading')}
       </p>

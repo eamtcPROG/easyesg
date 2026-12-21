@@ -1,10 +1,13 @@
 .list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  /* The design review's shaded box: 12 × 14 on the sunken ground. */
+  padding: 12px 14px;
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
 }
 
 .list li {
@@ -18,8 +21,9 @@
   color: var(--state-ok);
 }
 
+/* The board's tone for a rule still to meet: the muted one is 4.6:1 on this ground, which reads as switched off. */
 .unmet {
-  color: var(--text-muted);
+  color: var(--text-body);
 }
 
 .icon {

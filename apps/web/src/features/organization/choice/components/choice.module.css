@@ -1,51 +1,93 @@
-/* S-37. Spacing and column rhythm only: each choice is the inventory's `Button`, laid out as S-05's
-   membership rows are, with the whole row the action (UX-89). */
-
-.title {
-  margin: 0 0 var(--space-3);
-  color: var(--text-default);
-}
+/* S-37's list, from the canvas's `S-37-choose-organization` board (task 287): one card, a row per organization, the whole
+   row the control. The card's edge and its line beneath are `src/shared/focus-card.tsx`. */
 
 .refusal {
   margin: 0 0 var(--space-6);
 }
 
-.subtitle {
-  margin: 0 0 var(--space-6);
-  color: var(--text-body);
-}
-
 .choices {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  margin: 0 0 var(--space-6);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* The row is the choice, so the button fills it and its two lines stack at the start — a name that
-   wraps under +40% pushes the role down rather than off the row (UX-94). Under `.choices`, so it outranks `Button`'s
-   own box by specificity rather than by which stylesheet loaded last. */
-.choices .choice {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-1);
-  width: 100%;
-  height: auto;
-  padding-block: var(--space-4);
+.choices > li + li {
+  border-block-start: 1px solid var(--border-default);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  inline-size: 100%;
+  min-block-size: 68px;
+  padding: 14px 20px;
+  border: 0;
+  background: none;
+  color: var(--text-default);
   text-align: start;
-  white-space: normal;
+  cursor: pointer;
+  transition: background-color var(--motion-instant) var(--motion-ease);
+}
+
+.choice:hover:not(:disabled) {
+  background: var(--surface-sunken);
+}
+
+/* Drawn inside the row: the card clips what leaves it. */
+.choice:focus-visible {
+  outline: 2px solid var(--field-border-focus);
+  outline-offset: -2px;
+}
+
+.choice:disabled {
+  cursor: progress;
+  opacity: 0.55;
+}
+
+.tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-2);
+  background: var(--badge-quiet-surface);
+  color: var(--badge-quiet-text);
+  font: 600 13px/1 var(--font-text);
+  letter-spacing: 0.02em;
+}
+
+.tileGlyph {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* The words take what the tile and the arrow leave, so a long name wraps inside the row (UX-94). */
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-inline-size: 0;
 }
 
 .name {
+  font: 600 15px/21px var(--font-text);
   overflow-wrap: anywhere;
 }
 
 .role {
   color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
 }
 
-.create {
-  margin: 0;
+.arrow {
+  flex-shrink: 0;
+  inline-size: 18px;
+  block-size: 18px;
+  color: var(--text-muted);
 }

@@ -69,6 +69,20 @@
   opacity: 0.75;
 }
 
+/* **On the compact band the avatar stands alone** (task 287; `design_spec.md` §4.2) — the name has no room beside the
+   wordmark, and it is the menu's own first line. The trigger's accessible name carries both at every width. The console's
+   band keeps the name, holding no wordmark at this frame. */
+@media (max-width: 639px) {
+  .trigger:not([data-tone='console']) {
+    padding: 0 var(--space-2);
+  }
+
+  .trigger:not([data-tone='console']) .triggerName,
+  .trigger:not([data-tone='console']) .chevron {
+    display: none;
+  }
+}
+
 .menu {
   min-inline-size: 240px;
   max-inline-size: 320px;

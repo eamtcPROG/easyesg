@@ -1,7 +1,7 @@
 'use client';
 
 import { PROBLEM_TYPE } from '@easyesg/contracts';
-import { CALLOUT_INTENT, ExpiringCallout, Panel, TextLink, useDismissible } from '@easyesg/ui';
+import { CALLOUT_INTENT, ExpiringCallout, TextLink, useDismissible } from '@easyesg/ui';
 import { FormCheckbox, FormPasswordField, FormSummary, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -17,6 +17,7 @@ import styles from '../../shared/styles/identity-screens.module.css';
 import { ROUTES } from '@/lib/routes';
 import { CredentialSubmit } from '@/shared/credential-submit';
 import { ScriptingRequired } from '@/shared/scripting-required';
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-01 · Sign in (FR-4, UC-04) — email + password. Provider sign-in shares this surface per
@@ -158,59 +159,59 @@ export function SignInForm({
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
-        <div className={styles.fields}>
-          <FormTextField
-            control={control}
-            name="email"
-            label={t('emailLabel')}
-            type="email"
-            autoComplete="username"
-            inputMode="email"
-            rules={{
-              required: t('emailMissing'),
-              pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
-            }}
-          />
+      <FocusCard
+        beneath={
+          <p>
+            {t('noAccount')}{' '}
+            <TextLink asChild>
+              <Link href={ROUTES.REGISTER}>{t('register')}</Link>
+            </TextLink>
+          </p>
+        }
+      >
+        <FormTextField
+          control={control}
+          name="email"
+          label={t('emailLabel')}
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          rules={{
+            required: t('emailMissing'),
+            pattern: { value: EMAIL_SHAPE, message: t('emailInvalid') },
+          }}
+        />
 
-          <FormPasswordField
-            control={control}
-            name="password"
-            label={t('passwordLabel')}
-            autoComplete="current-password"
-            revealLabel={tForms('show')}
-            concealLabel={tForms('hide')}
-            rules={{ required: t('passwordMissing') }}
-            // On the label's row, where the artboard draws it at all three widths — beside the
-            // field it concerns rather than adrift below the card (§5's S-01 Layout row, amended
-            // 4 Sep 2026).
-            labelAction={
-              <TextLink asChild className={styles.labelLink}>
-                <Link href={ROUTES.RESET} onClick={carryAddressToReset}>
-                  {t('forgot')}
-                </Link>
-              </TextLink>
-            }
-          />
+        <FormPasswordField
+          control={control}
+          name="password"
+          label={t('passwordLabel')}
+          autoComplete="current-password"
+          revealLabel={tForms('show')}
+          concealLabel={tForms('hide')}
+          rules={{ required: t('passwordMissing') }}
+          // On the label's row, where the artboard draws it at all three widths — beside the
+          // field it concerns rather than adrift below the card (§5's S-01 Layout row, amended
+          // 4 Sep 2026).
+          labelAction={
+            <TextLink asChild className={styles.labelLink}>
+              <Link href={ROUTES.RESET} onClick={carryAddressToReset}>
+                {t('forgot')}
+              </Link>
+            </TextLink>
+          }
+        />
 
-          <FormCheckbox control={control} name="remember" label={t('remember')} />
+        <FormCheckbox control={control} name="remember" label={t('remember')} />
 
-          <CredentialSubmit busy={pending}>
-            {t('submit')}
-          </CredentialSubmit>
+        <CredentialSubmit busy={pending}>
+          {t('submit')}
+        </CredentialSubmit>
 
-          {/* Inside the card, below the rule — the artboard's arrangement. Streamed, so an
-              unreachable API leaves the credential form standing on its own. */}
-          {providers}
-        </div>
-      </Panel>
-
-      <p className={styles.altAction}>
-        {t('noAccount')}{' '}
-        <TextLink asChild>
-          <Link href={ROUTES.REGISTER}>{t('register')}</Link>
-        </TextLink>
-      </p>
+        {/* Inside the card, below the rule — the artboard's arrangement. Streamed, so an
+            unreachable API leaves the credential form standing on its own. */}
+        {providers}
+      </FocusCard>
     </form>
   );
 }

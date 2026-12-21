@@ -1,12 +1,12 @@
 import type { Locale } from '@easyesg/i18n';
-import { FocusColumn, TextLink } from '@easyesg/ui';
+import { FocusColumn } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { targetLocale } from '@/features/identity/shared/tools/post-sign-in';
-import { Link, redirect } from '@/i18n/navigation';
+import { redirect } from '@/i18n/navigation';
 import { REFUSED_VIA, refusalFromSearch } from '@/lib/client-refusal';
-import { ROUTES } from '@/lib/routes';
 import { readMemberships } from '@/server/data/memberships';
 import { destinationForHeldSession } from '@/server/session/post-sign-in';
+import { FocusHeading } from '@/shared/focus-heading';
 import { askAgainFrom, choiceReturn, rendersChoice, type ChoiceSearch } from '../tools/choice-arrival';
 import { CHOICE_MESSAGES } from './choice-messages';
 import { OrganizationChoices } from './organization-choices';
@@ -30,8 +30,7 @@ import styles from './choice.module.css';
  * said. Every other answer, a setup, the terms or a read that failed, still comes first. The list is the same; the
  * subtitle no longer says *several*.
  *
- * **It resolves only the words it renders itself** — the heading, the subtitle and the way to create another
- * organization. The list is a Client Component that reads its own, role names included (task 158); it used
+ * **It resolves only the words it renders itself** — the heading and the subtitle. The list is a Client Component that reads its own, role names included (task 158); it used
  * to take them all as props from here.
  */
 export async function ChooseOrganizationSection({
@@ -60,7 +59,7 @@ export async function ChooseOrganizationSection({
 
   return (
     <FocusColumn>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
+      <FocusHeading title={t('title')} lede={t(refusal === null ? 'subtitle' : 'subtitleAfterRefusal')} />
       {refusal === null ? null : (
         <div className={styles.refusal}>
           <RefusalCallout
@@ -72,13 +71,7 @@ export async function ChooseOrganizationSection({
           />
         </div>
       )}
-      <p className={`t-body ${styles.subtitle}`}>{t(refusal === null ? 'subtitle' : 'subtitleAfterRefusal')}</p>
       <OrganizationChoices memberships={memberships} returnTo={choiceReturn({ search, refusal })} />
-      <p className={`t-body ${styles.create}`}>
-        <TextLink asChild>
-          <Link href={ROUTES.CREATE_ORGANIZATION}>{t('createAnother')}</Link>
-        </TextLink>
-      </p>
     </FocusColumn>
   );
 }

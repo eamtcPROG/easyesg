@@ -48,6 +48,10 @@ import styles from './global-tier.module.css';
  * and in the compact drawer below it, where `design_spec.md` UX-2's amendment moves it. It is drawn only
  * when the session acts for an organization — the api's `active`, never a guess of this file's — so S-04,
  * S-35 and S-37 keep the band's empty state.
+ *
+ * **And with none open there is no drawer either** (task 287; `design_spec.md` §4.2): it is the workspace's tier at
+ * `compact`, and there is no workspace yet. The band shows help and the account's initials there, whose menu holds
+ * everything the drawer held for such a reader.
  */
 export async function GlobalTier() {
   const [session, memberships, t] = await Promise.all([
@@ -75,9 +79,10 @@ export async function GlobalTier() {
       }
       actions={
         <>
-          {/* Help first, as in every chrome (UX-109, WCAG 2.2 3.2.6; task 77.5) — at `medium` and `wide`, where the
-              bar has room for words; the drawer opens with it at `compact`, so neither frame offers it twice. */}
-          <span className={styles.wide}>
+          {/* Help first, as in every chrome (UX-109, WCAG 2.2 3.2.6; task 77.5). With an organization open it is here at
+              `medium` and `wide`, and the drawer opens with it at `compact`; with none it is here for as long as its words
+              fit beside the wordmark, and the account menu opens with it where they do not. No frame offers it twice. */}
+          <span className={active ? styles.wide : styles.roomy}>
             <HelpCentreLink className={styles.help}>
               {t('helpCentre')}
             </HelpCentreLink>
@@ -85,30 +90,32 @@ export async function GlobalTier() {
           {/* The bell at every frame — the compact bar draws it beside the drawer's trigger, as the
               wider ones draw it beside the avatar. */}
           {active && !readsThroughMonitor(active) ? <NotificationsPanel organizationId={active.organizationId} /> : null}
-          {/* The account corner at `medium` and `wide`; the drawer carries its entries at
+          {/* The account corner at `medium` and `wide`; with an organization open the drawer carries its entries at
               `compact`, where the artboards draw no avatar in the bar. One of the two is always
               `display: none`, so neither is offered twice. */}
-          <span className={styles.wide}>
+          <span className={active ? styles.wide : styles.every}>
             <AccountCorner
               email={session.account.email}
               displayName={session.account.displayName}
               monogram={session.account.monogram}
             />
           </span>
-          <WorkspaceDrawer
-            // The band's rule at this frame (task 173): a section the active membership's role may not open is
-            // drawn locked. No membership resolved reads as not administering — the safe direction.
-            sections={workspaceSectionsFor({ administers: mayAdminister(active ?? null), organizationType: organizationTypeOf(active ?? null), throughMonitor: readsThroughMonitor(active ?? null) })}
-            organization={
-              active && resolved
-                ? {
-                    switcher: <OrganizationCorner memberships={resolved} tone={SWITCHER_TONE.DEFAULT} />,
-                    id: active.organizationId,
-                    centre: !readsThroughMonitor(active),
-                  }
-                : undefined
-            }
-          />
+          {active && resolved ? (
+            <WorkspaceDrawer
+              // The band's rule at this frame (task 173): a section the active membership's role may not open is
+              // drawn locked.
+              sections={workspaceSectionsFor({
+                administers: mayAdminister(active),
+                organizationType: organizationTypeOf(active),
+                throughMonitor: readsThroughMonitor(active),
+              })}
+              organization={{
+                switcher: <OrganizationCorner memberships={resolved} tone={SWITCHER_TONE.DEFAULT} />,
+                id: active.organizationId,
+                centre: !readsThroughMonitor(active),
+              }}
+            />
+          ) : null}
         </>
       }
     />

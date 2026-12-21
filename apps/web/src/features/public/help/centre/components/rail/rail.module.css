@@ -7,16 +7,12 @@
   overflow-wrap: anywhere;
 }
 
-/* *Nothing here answered it?*'s field and its send, stacked beneath the card's prose (task 232). */
+/* *Nothing here answered it?*'s field and its send, stacked beneath the card's prose (task 232), each the card's width
+   (task 287). */
 .unanswered {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: var(--space-3);
-}
-
-.unanswered > :first-child {
-  align-self: stretch;
 }
 
 /* *Platform status*'s headline (task 233): the state's word with its colour beside it, never the colour alone. */

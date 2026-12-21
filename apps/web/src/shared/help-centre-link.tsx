@@ -1,7 +1,7 @@
 'use client';
 
 import { ARIA_CURRENT } from '@easyesg/ui';
-import type { ReactNode } from 'react';
+import type { ComponentPropsWithRef } from 'react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { helpOriginFrom, helpOriginQuery } from '@/lib/help-origin';
 import { ROUTES } from '@/lib/routes';
@@ -14,16 +14,15 @@ import { ROUTES } from '@/lib/routes';
  * it was pressed on as `from` (`architecture.md` §12.5.6's task-235 row (1)), so the help knows the work — none from
  * inside the help, whose own links carry the origin on.
  */
-export function HelpCentreLink({ className, children }: { readonly className: string; readonly children: ReactNode }) {
+export function HelpCentreLink(anchor: Omit<ComponentPropsWithRef<typeof Link>, 'href' | 'aria-current'>) {
   const pathname = usePathname();
   const current = pathname === ROUTES.HELP_CENTRE || pathname.startsWith(`${ROUTES.HELP_CENTRE}/`);
 
   return (
     <Link
-      className={className}
+      {...anchor}
       href={{ pathname: ROUTES.HELP_CENTRE, query: helpOriginQuery(helpOriginFrom(pathname)) }}
-      aria-current={current ? ARIA_CURRENT.PAGE : undefined}>
-      {children}
-    </Link>
+      aria-current={current ? ARIA_CURRENT.PAGE : undefined}
+    />
   );
 }

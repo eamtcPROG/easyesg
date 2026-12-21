@@ -1,18 +1,23 @@
 'use client';
 
 import type { AccountMembership } from '@easyesg/contracts';
-import { Button, BUTTON_VARIANT } from '@easyesg/ui';
+import { TextLink } from '@easyesg/ui';
+import { ChevronRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { failureNotice, type Notice } from '@/lib/notice';
+import { ROUTES } from '@/lib/routes';
+import { FocusCard } from '@/shared/focus-card';
 import { RecordNotice } from '@/shared/record-notice';
 import { chooseOrganizationAction } from '../actions/actions';
 import { CHOICE_MESSAGES } from './choice-messages';
+import { OrganizationTile } from './organization-tile';
 import styles from './choice.module.css';
 
 /**
- * S-37's list, each organization's row the choice itself (task 83.3; `design_spec.md` S-37).
+ * S-37's list, each organization's row the choice itself (task 83.3; `design_spec.md` S-37), and since task 287 one card
+ * of them, a row apiece, with the way to create another beneath.
  *
  * **A Client Component for the pending state and the refusal, and for nothing else.** Choosing is a
  * Server Action that redirects when it succeeds, so the one outcome this component ever holds is a
@@ -63,22 +68,34 @@ export function OrganizationChoices({
   return (
     <>
       <RecordNotice notice={refusal} />
-      <ul className={styles.choices} aria-label={t('listLabel')}>
-        {memberships.map((membership) => (
-          <li key={membership.id}>
-            <Button
-              type="button"
-              variant={BUTTON_VARIANT.SECONDARY}
-              className={styles.choice}
-              disabled={pending}
-              onClick={() => choose(membership.organizationId)}
-            >
-              <span className={styles.name}>{membership.organizationName}</span>
-              <span className={`t-caption ${styles.role}`}>{roles(membership.role)}</span>
-            </Button>
-          </li>
-        ))}
-      </ul>
+      <FocusCard
+        head={
+          <ul className={styles.choices} aria-label={t('listLabel')}>
+            {memberships.map((membership) => (
+              <li key={membership.id}>
+                <button
+                  type="button"
+                  className={styles.choice}
+                  disabled={pending}
+                  onClick={() => choose(membership.organizationId)}
+                >
+                  <OrganizationTile name={membership.organizationName} />
+                  <span className={styles.words}>
+                    <span className={styles.name}>{membership.organizationName}</span>
+                    <span className={styles.role}>{roles(membership.role)}</span>
+                  </span>
+                  <ChevronRight className={styles.arrow} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        }
+        beneath={
+          <TextLink asChild>
+            <Link href={ROUTES.CREATE_ORGANIZATION}>{t('createAnother')}</Link>
+          </TextLink>
+        }
+      />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '../support/test';
+import { expect, test, type Locator, type Page } from '../support/test';
 import {
   cleanupAccounts,
   cleanupOrganizations,
@@ -59,6 +59,21 @@ async function signIn(page: Page, email: string): Promise<void> {
   await page.getByLabel('Parolă', { exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Intrați în cont' }).click();
 }
+
+/** The words of a heading that a line break falls inside, read from where each word is drawn. */
+const brokenWords = (heading: Locator): Promise<string[]> =>
+  heading.evaluate((element) => {
+    const text = element.firstChild;
+    if (!(text instanceof Text)) return ['the heading is not plain text'];
+    return [...text.data.matchAll(/\S+/gu)]
+      .filter((word) => {
+        const range = document.createRange();
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        return range.getClientRects().length > 1;
+      })
+      .map((word) => word[0]);
+  });
 
 // ── The two entries S-03 has ────────────────────────────────────────────────────────────────────
 
@@ -168,7 +183,7 @@ test('an expired invitation explains itself and names the way out', async ({ pag
 
   await page.goto(`/invitation/${token}`);
 
-  await expect(page.getByText('Invitație expirată')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invitație expirată');
   // NFR-79's third part, and the reason the four standings are separate values: the resolving
   // action for an expired link is a resend, which is not what any of the other three would say.
   await expect(page.getByText(/retrimită/)).toBeVisible();
@@ -184,13 +199,21 @@ test('a revoked invitation says withdrawn, not expired', async ({ page }) => {
 
   await page.goto(`/invitation/${token}`);
 
-  await expect(page.getByText('Invitație anulată')).toBeVisible();
+  // The page's own title since task 287, not a line inside a card titled *You have been invited*.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invitație anulată');
+
+  // At UX-103's 320px the title shares its line with the leaf, and Russian's *Приглашение* broke in two there.
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto(`/ru/invitation/${token}`);
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toHaveText('Приглашение отозвано');
+  expect(await brokenWords(title)).toEqual([]);
 });
 
 test('a link that names no invitation is its own sentence', async ({ page }) => {
   await page.goto(`/invitation/${'z'.repeat(43)}`);
 
-  await expect(page.getByText('Link nerecunoscut')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Link nerecunoscut');
 });
 
 /**
@@ -258,7 +281,7 @@ test('a spent link offers a signed-in reader their home page and a signed-out on
   await page.waitForURL('**/home?joined=created');
 
   await page.goto(`/invitation/${token}`);
-  await expect(page.getByText('Invitație deja folosită')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invitație deja folosită');
   await expect(page.getByText(/printre organizațiile dumneavoastră/)).toBeVisible();
   await expect(page.getByText(/autentificați-vă/)).toHaveCount(0);
   await expect(page.getByRole('link', { name: SIGN_IN_ACTION })).toHaveCount(0);
@@ -269,7 +292,7 @@ test('a spent link offers a signed-in reader their home page and a signed-out on
 
   await page.context().clearCookies();
   await page.goto(`/invitation/${token}`);
-  await expect(page.getByText('Invitație deja folosită')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Invitație deja folosită');
   await expect(page.getByText(/autentificați-vă/)).toBeVisible();
   await expect(page.getByRole('link', { name: HOME_ACTION })).toHaveCount(0);
   await expect(page.getByRole('link', { name: SIGN_IN_ACTION })).toHaveAttribute('href', '/sign-in');

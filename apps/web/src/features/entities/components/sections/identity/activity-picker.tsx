@@ -133,11 +133,9 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
                 aria-label={t('activityRemove', { activity: match.label })}
                 onClick={() => onChange(chosen.filter((held) => held.code !== match.code))}
               >
-                {/* A word, not a glyph. `lucide-react` is `packages/ui`'s dependency and not this
-                    app's — pnpm's strictness is right about that, and importing an icon here to
-                    say "remove" would be a dependency for a thing the catalogue already has. The
-                    visible word is short and the accessible name carries the activity, so a screen
-                    reader hears "remove Manufacture of bread" rather than "remove" three times. */}
+                {/* A word, not a glyph: the catalogue already says it. The visible word is short and the
+                    accessible name carries the activity, so a screen reader hears "remove Manufacture of
+                    bread" rather than "remove" three times. */}
                 {t('activityRemoveShort')}
               </Button>
             </li>

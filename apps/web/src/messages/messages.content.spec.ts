@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOCALES, findInternalIdentifiers, type Locale } from '@easyesg/i18n';
+import { LOCALES, findAmericanSpellings, findInternalIdentifiers, type Locale } from '@easyesg/i18n';
 import en from './en.json';
 import ro from './ro.json';
 import ru from './ru.json';
@@ -60,5 +60,11 @@ describe('no screen string carries an internal identifier (NFR-79)', () => {
     expect(
       findInternalIdentifiers('{minutes, plural, one {Mai aveți un minut} other {Mai aveți # minute}}'),
     ).toEqual([]);
+  });
+});
+
+describe('the English of the screens (UX-143)', () => {
+  it('spells organisation with an s', () => {
+    expect(findAmericanSpellings(en)).toEqual([]);
   });
 });

@@ -113,6 +113,8 @@ export { DocumentFrame } from './archetypes/document-frame';
 export { PasswordField, type PasswordFieldProps } from './form/password-field';
 export { Select, type SelectOption, type SelectProps } from './form/select';
 export { RadioGroup, type RadioGroupProps, type RadioOption } from './form/radio-group';
+// A part rather than an inventory entry: S-04's list, an app component, draws its own answers around it.
+export { RadioMark } from './form/radio-mark';
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from './form/segmented-control';
 export { RequirementList, type RequirementItem, type RequirementListProps } from './form/requirement-list';
 export { TextField, type TextFieldProps } from './form/text-field';

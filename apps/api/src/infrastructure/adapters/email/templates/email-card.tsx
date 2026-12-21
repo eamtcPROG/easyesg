@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { organizationMonogram } from '../email-monogram';
+import { organizationMonogram } from '@easyesg/i18n';
 import { EMAIL_COLOUR } from '../email-palette';
 import type { EmailCardParts } from '../email-parts';
 import { EMAIL_CARD, EMAIL_TONE } from '../email-vocabulary';

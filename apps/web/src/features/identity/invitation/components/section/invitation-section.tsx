@@ -3,7 +3,8 @@ import { API_OUTCOME } from '@/lib/api-outcome';
 import { ROUTES } from '@/lib/routes';
 import { observeHeldSession } from '@/server/session/post-sign-in';
 import { readSession } from '@/server/session/session';
-import styles from '../../../shared/styles/identity-screens.module.css';
+import { FocusHeading } from '@/shared/focus-heading';
+import { MASCOT_POSE } from '@/shared/mascot';
 import { previewInvitationAction } from '../../actions/actions';
 import { INVITATION_VIEW, invitationRemedy, invitationView } from '../../tools/invitation';
 import { AcceptInvitation } from '../parts/accept-invitation';
@@ -28,6 +29,9 @@ import { WrongAccount } from '../states/wrong-account';
  * The branch itself is `tools/invitation.ts`, deliberately: it reaches no API, so its five arms —
  * three of them error states — are a unit spec rather than five browser journeys. Every state below
  * takes what was read — the whole invitation, never a projection of it.
+ *
+ * **The title belongs to the arm** (task 287; `design_spec.md` S-03): an invitation that can no longer be used says so in
+ * its own title, and the leaf stands only where it has a card to stand on — the two arms that hold the offer.
  *
  * **A third read, only for the unusable arm and only for a session** (task 114): where that session
  * belongs, so a signed-in reader holding a spent link is offered their home page rather than told to
@@ -58,20 +62,30 @@ export async function InvitationSection({ token }: { readonly token: string }) {
         }
       : null;
 
+  if (unusable !== null) return <Unusable standing={unusable.standing} remedy={unusable.remedy} />;
+
+  if (view.kind === INVITATION_VIEW.ACCEPT || view.kind === INVITATION_VIEW.SIGN_IN_REQUIRED) {
+    return (
+      <>
+        <FocusHeading title={t('title')} mascot={MASCOT_POSE.TEAM} />
+        {view.kind === INVITATION_VIEW.ACCEPT ? (
+          <AcceptInvitation
+            token={token}
+            invitation={view.invitation}
+            details={<InvitationSummary invitation={view.invitation} />}
+          />
+        ) : (
+          <SignedOut token={token} invitation={view.invitation} />
+        )}
+      </>
+    );
+  }
+
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      {view.kind === INVITATION_VIEW.ACCEPT ? (
-        <div className={styles.stack}>
-          <InvitationSummary invitation={view.invitation} />
-          <AcceptInvitation token={token} invitation={view.invitation} />
-        </div>
-      ) : view.kind === INVITATION_VIEW.SIGN_IN_REQUIRED ? (
-        <SignedOut token={token} invitation={view.invitation} />
-      ) : view.kind === INVITATION_VIEW.WRONG_ACCOUNT ? (
+      <FocusHeading title={t('title')} />
+      {view.kind === INVITATION_VIEW.WRONG_ACCOUNT ? (
         <WrongAccount token={token} invitation={view.invitation} signedInAs={view.signedInAs} />
-      ) : unusable !== null ? (
-        <Unusable standing={unusable.standing} remedy={unusable.remedy} />
       ) : (
         <Unreachable />
       )}

@@ -1,6 +1,7 @@
-import { organizationMonogram } from './email-monogram';
+import { describe, expect, it } from 'vitest';
+import { organizationMonogram } from './organization-monogram.js';
 
-describe('an organization’s monogram (task 225)', () => {
+describe('an organization’s monogram (tasks 225, 287)', () => {
   it('takes the first letter of the first two words', () => {
     expect(organizationMonogram({ name: 'Brutăria Lina SRL', locale: 'ro' })).toBe('BL');
   });

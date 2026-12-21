@@ -2,10 +2,10 @@ import { Callout, CALLOUT_INTENT, TextLink } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { ROUTES } from '@/lib/routes';
-import styles from '../../shared/styles/identity-screens.module.css';
 import { setPasswordKindOf } from '../tools/set-password-kind';
 import { SetPasswordForm } from './set-password-form';
 import { SET_PASSWORD_MESSAGES, setPasswordWordingFor } from './set-password-messages';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-02's set-password region: the link's parameters read, and the heading and either the form or the
@@ -32,8 +32,7 @@ export async function SetPasswordSection({
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{worded('title')}</h1>
-      <p className={`t-body ${styles.subtitle}`}>{worded('subtitle')}</p>
+      <FocusHeading title={worded('title')} lede={worded('subtitle')} />
       {token ? (
         <SetPasswordForm token={token} kind={kind} />
       ) : (

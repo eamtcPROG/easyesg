@@ -48,7 +48,7 @@ This document is one of seven baseline files. Each register is owned by exactly 
 | `functional_requirements.md` | `FR-1` … `FR-229` — MVP `FR-1` … `FR-173`, `FR-177`, `FR-190` … `FR-229`; deferred `FR-174` … `FR-176`, `FR-178` … `FR-189` |
 | `non_functional_requirements.md` | `NFR-1` … `NFR-93`, `NFR-95` and `NFR-106` … `NFR-111` (MVP) and `NFR-94`, `NFR-96` … `NFR-105` (deferred) |
 | `architecture.md` | `AD-1` … `AD-15`, `DR-1` … `DR-11` (consolidates *Architecture Overview (MVP)* and *System Architecture (MVP)*) |
-| `design_spec.md` (this file) | `UX-1` … `UX-142`, `S-01` … `S-49`, `A-01` … `A-24` |
+| `design_spec.md` (this file) | `UX-1` … `UX-143`, `S-01` … `S-49`, `A-01` … `A-24` |
 
 Where this document and any of those disagree, they win on their subject and this document is amended.
 
@@ -139,6 +139,8 @@ Interface language, export language and email language are selected independentl
 
 One rule and not a per-surface judgement, because the surfaces do not partition: before it, Romanian was informal across the credential funnel and formal across the rest, and the two met inside a single viewport (S-01 rendered *"Intră în contul tău"* beside *"Continuați cu Google"*, the provider buttons belonging to another namespace). Formal was chosen because Russian was already formal in every namespace, so the change touched one file; because this is a statutory-filing product whose in-product surfaces were already formal; and because a split register is an inconsistency a reader sees crossing S-03 and S-01 (task 26.3). Accepted cost: formal Romanian is wordier, so the UX-73 +40 % expansion budget is measured against a longer source — a layout constraint to meet, not a reason to address the reader inconsistently.
 
+**UX-143** *(Added 21 Dec 2026, project owner, task 287.)* The English wording writes ***organisation***, never *organization*, on every surface a person reads: the screens, the emails, the messages the api answers with and the exports. It is the spelling of the English around it — *centre*, *recognised*, *colour* — and the two were mixed until then, in one screen as often as between two. **EFRAG's published wording keeps its own spelling**, being quoted (NFR-24). Identifiers, addresses and these documents are not wording and are unaffected.
+
 **UX-137** *(Added 12 Sep 2026, closing the name half of OQ-16.)* A person supplies a **given name**
 and a **family name** (FR-9). The **display name is derived from them and never stored**, as
 `given family` in all three locales — Romanian, English and Russian all place the given name first
@@ -201,6 +203,8 @@ Three tiers, and no fourth.
 **Amended 10 Sep 2026 (project owner) — the workspace tier opens with `Home`.** `EasyESG Workspace.dc.html` renders the tier as a 52 px band of six items at every width, with **Home first and carrying the current-item underline** on the home artboard, abbreviated to `Home · Reports · Entities · Organization · Users · Billing` at the narrow width; the prototype's annotation caption omits Home and the artboards govern (OQ-10). Home is a tab as well as §4.3's hub, and the brand mark also links Home, which is not a duplicate: the tier states where the reader is and the mark does not.
 
 **Amended 15 Sep 2026 (project owner, task 83) — at compact width the switcher is the drawer's.** Below the medium frame the global tier's organization switcher sits in the workspace drawer, beside the name it switches, and the bar carries neither. UX-2 records what that costs.
+
+**Amended 21 Dec 2026 (project owner, task 287) — with no organization open, the compact bar shows *Help centre* and the account, and no menu.** On S-04, S-35 and S-37 reached before an organization is active, the drawer's sections lead nowhere and the bell belongs to no organization, so the compact bar carries what the boards draw: *Help centre* and the account's initials alone, which open the account menu. **Where the words do not fit beside the wordmark, *Help centre* moves into the menu the initials open**, and the bar shows the wordmark and the initials. Measured on the built screens, the words fit at 320 px in all three languages, so this holds below 320 px alone; below 360 px the help centre marks the link as current with an underline rather than its plate, whose inset does not fit. With an organization open the bar and its drawer are unchanged. *(`S-04-create-organization`, `S-35-organization-unavailable`, `S-37-choose-organization`)*
 
 **Amended 24 Sep 2026 (project owner) — on the two account screens the workspace tier is a rail, not the band.** S-27 and S-28 carry the chrome `EasyESG Identity.dc.html` draws for them: a left rail holding the workspace sections, a rule, then *Profile* and *Credentials*, the current one marked. That rail **replaces** the band on those screens rather than sitting beneath it, since both would draw the workspace sections and this table allows one workspace tier. It is still one tier, so the count stays at three. The rail follows the band's own rules: it carries what renders, so *Plan & billing* waits for its screens as it does in the band; below the compact boundary it is not drawn, and the chrome drawer (the artboard's *"top sheet"*) carries *Profile* and *Credentials* beside the workspace sections. The account menu names the two destinations *Profile* and *Credentials*, as the rail does. The screens' headings are unchanged. **Deferred, with the assumption stated:** the artboard's 64 px **icon rail** at the medium frame is not built — its glyphs come from the icon set only `packages/ui` holds (`architecture.md` §12.1), which would make it an inventory addition with its §8.1 states designed first (UX-89). Meanwhile the text rail holds at medium, where two short groups fit. If the icon rail is wanted, the rail moves to `packages/ui` with a compact variant, and this paragraph is what changes.
 
@@ -359,6 +363,8 @@ Three use cases are served by global-tier elements and inline patterns rather th
 > **Amended 15 Sep 2026 (project owner, task 83) — where the session has chosen no organization, the switch is S-37's.** The switcher names the organization a session acts for, so a session acting for none has no switcher to choose from: the global tier draws its empty state (UX-2). §4.3's *Choose organization* step is therefore a screen, S-37, and it owns *switch active organization* in exactly that state — after sign-in, and wherever a choice left stale by a removal is met. A coverage audit still counts UC-16 once, now against three owners of three behaviours: S-05 views the memberships, the switcher switches between them, and S-37 chooses where none is chosen.
 
 > **Resolved 9 Sep 2026 (task 103) — an address that resolves to no screen is a pattern, not a screen.** Two surfaces answer a request that reaches no destination: **not found** (the address does not exist) and **not yet available** (the route is real and its screen has not shipped). Neither is a §4.4 row: UX-7 governs screens that serve use cases, and these answer when no destination applies, the same reasoning that keeps UC-06, UC-07 and UC-16 in the table above rather than in §4.4. They are defined as the `error — not found` and `error — not yet available` states in §8.1, drawn in the **Focus** archetype's centred column where the layout supplies none. **Two surfaces rather than one state with a flag**, because a wrong address is corrected by going somewhere real and a deferred one by waiting. It adds no row to §4.4; the neighbouring question, when a destination needs an `S-nn` row, was OQ-21, closed separately with S-39 on 6 Oct 2026.
+>
+> **Amended 21 Dec 2026 (project owner, task 287) — how *not found* is drawn.** The mascot with its magnifying glass stands beside the message, and above it on a phone; the heading is the larger of the product's page headings; **the way back is a button**, the column's width on a phone; and the page carries the identity screens' header and footer, so a reader who is lost can reach the help centre or change the language. *Not yet available* is unchanged. *(`not-found`)*
 
 ### 4.6 Page archetypes
 
@@ -394,6 +400,14 @@ Ten templates. Every screen is an instance of one; a screen that fits none is an
 - **A callout is coloured by what it means**: blue is information, green is a tool to use or a thing done, amber is a warning, red is an error; its icon stands in a white circle. *(`S-07-B3`, `S-12-change-history`, `S-22-invoices`)*
 - **Dates and counts are body text.** The 19 px `numeric` role and larger are for a figure the reader came for, never for a date, a reference or a row's count. *(`S-06-reports`, `S-14-periods`)*
 - **The way back and the breadcrumb share one bar** under the band, which stays in view as the page scrolls. *(`S-39-report-new`, `S-41-client-request`)*
+
+**The one-card layout, 21 Dec 2026 (task 287, project owner)** — the Focus screens a person meets before their workspace: S-01, S-02, S-03, S-35, S-36, S-37, S-38, S-43, and S-04 at its wider measure. **The title and at most a sentence, then one white card holding everything the step needs, its details at the top and one primary button across its width at the foot;** whatever leads elsewhere — *Sign in*, *Sign out*, *Create another organisation* — stands centred beneath the card. The boards draw it for S-03, S-04, S-35, S-36, S-37, S-38 and S-43 and still drew the earlier card for S-01 and S-02; **the owner took S-01, S-02 and S-03's *Create an account* into it too**, so an invited reader crosses four screens in one look. Three things follow wherever they apply, S-01 and S-02 included:
+
+- **The given name and the family name stand side by side** where the card holds both, and one above the other where it does not.
+- **The password's rules stand in a shaded box** beneath the field (§11.5's requirement checklist, drawn once for every screen that sets a password).
+- **A provider's button is inside the card**, below a rule, on registration as on sign-in.
+
+**The mascot is decoration, and it is named nowhere.** It stands on the card's top edge beside the title — with a team badge on an invitation, and worried, holding a clipboard, where something cannot be done — and beside the message on *not found*. It is hidden from assistive technology, carries no meaning the words do not, and never appears on a screen that works with a report's figures. *(`S-03-invitation`, `S-03-invitation-withdrawn`, `S-35-organization-unavailable`, `not-found`)*
 
 ### 4.7 Navigation elements per screen
 
@@ -632,6 +646,8 @@ own **expired** state, since the challenge is time-bounded and the reader may be
 phone screen: the form is replaced by what happened, what it means and the way back to S-01
 (NFR-79), not by a refusal that invites a retype the server would reject.
 
+**Amended 21 Dec 2026 (project owner, task 287): S-01 takes §4.6's one-card layout**, on its three addresses. The boards for sign-in, registration and the second factor still draw the earlier card, and this answer governs. Registration's provider buttons move inside its card, as sign-in's have stood since 4 Sep 2026.
+
 ### S-02 — Verify email · reset password · set password
 
 - **Purpose:** prove control of an email address, and set or replace a password from a link.
@@ -647,6 +663,7 @@ phone screen: the form is replaced by what happened, what it means and the way b
 - **Against the session this browser holds** (project owner, 16 Sep 2026, task 160). **A reset that ends this browser's own session ends it here too**, so the exit to S-01 reaches the form rather than being turned away by UX-136's gate as though the session still stood. **A success reached while a different account is signed in says so and offers both ways** — switch, or stay: it names the signed-in address, and the confirmed one where the screen knows it (a reset link carries none it may show); its primary action signs out and opens S-01, carrying a pending invitation's way back; a second link continues as the current account to its own home. The case arises because confirming and resetting stay reachable while signed in (UX-136), a reset ends only its own account's sessions, and a signed-in account is always a verified one — so a confirmation reached while signed in is always for another address.
 - **Use cases:** UC-03, UC-08, UC-09.
 - **FRs:** FR-3, FR-6. **Also** FR-1, FR-2 — the requirements whose blocks name this screen (added 6 Oct 2026).
+- **Amended 21 Dec 2026 (project owner, task 287): S-02 takes §4.6's one-card layout**, on its three addresses, for the reason S-01 does; its boards still draw the earlier card. What a reader is told before a form is inside the card with it, and the consequence of a new password — every session signed out — stays above the card, since it is read before the task and is not part of it.
 
 ### S-03 — Accept invitation
 
@@ -663,6 +680,7 @@ phone screen: the form is replaced by what happened, what it means and the way b
 - **Exits:** S-05 in the newly joined organization; S-01, handing a live invitation to sign-in when the reader has no session. *(Exit added 6 Oct 2026, matching that screen's entry points.)* **An invitee who registered through a provider completes S-36 first and returns here to accept** (added 14 Sep 2026, task 155).
 - **Use cases:** UC-15.
 - **FRs:** FR-11. **Also** FR-1, FR-2 — the requirements whose blocks name this screen (added 6 Oct 2026).
+- **Amended 21 Dec 2026 (project owner, task 287): one card, and a title that says what happened.** The organization, the role and the invited address stand at the card's top, the organization's name first and largest. **An invitation that can no longer be used is titled for its own reason** — *Invitation withdrawn*, *Invitation out of time*, *Invitation already used*, *Link not recognised* — where all four had read *You have been invited* above an error message. The board draws the withdrawn one; the owner gave the other three the same. The card beneath is calm: what happened, what to do, and one button. It is no error's callout, because nothing the reader did went wrong and nothing here can be put right.
 
 ### S-04 — Create organization
 
@@ -680,6 +698,7 @@ phone screen: the form is replaced by what happened, what it means and the way b
 - **FRs:** FR-13, FR-14. **Also** FR-190 — the advisor amendment of 6 Oct 2026 (OQ-26). **Also** FR-213 — the monitoring amendment of 17 Nov 2026 (OQ-28).
 - **Amended 6 Oct 2026 (project owner): S-04 also creates an advisory firm's organization (UC-196, FR-190).** The screen first asks what the organization is — **a company that reports on itself, or an advisory firm that reports for clients** — which is the organization's own type (182/8), chosen from the registered vocabulary and recorded with it; **the company is the one preselected**, as the api reads an omitted type (`POST /organizations`) (OQ-26 (10)). **For a company nothing here changes**, including that creating it creates its first reporting entity. **For a firm the screen says what the act creates, and that it creates less:** the firm's organization and its own account — **no company and no report**, the server refusing both against it (182/8, FR-190 beh. 4, 409) — and that the person creating it becomes its **Advisor Administrator**, who is the organization administrator of an organization of this type and not a role of its own (182/2). The screen says what comes next — asking clients for access — and that **nothing of any client's is readable until the client grants it** (D-15). The identity fields are the same (OQ-26 (10)). Creation from an unverified account is not available, as for a company (UC-196). **Entry points** gain S-37's *create another organization*, which is how an existing account founds a firm. **Exits:** S-05 for a company; for a firm, the firm's landing (OQ-26 (1): the firm's Home, under its own tier). **Use cases:** UC-49, UC-196. **FRs:** FR-13, FR-14, FR-190.
 - **Amended 7 Dec 2026 (project owner, task 245; OQ-28 for this screen; `architecture.md` §12.5.6's task-245 row (6), (9)): S-04 also creates a monitoring organization (UC-216, FR-213).** The type choice gains a third answer — **an organization that follows its clients' reporting**, a lender or a buyer — composed as the firm's answer is: the same identity fields; the screen says it creates the organization and its account and **no company and no report**, the server refusing both; that the person creating it becomes its Administrator; and that it next adds the companies it follows, **nothing of any company's being readable until that company grants it** (D-17). **Exits:** for a monitoring organization, S-44.
+- **Amended 21 Dec 2026 (project owner, task 287): the kinds are one list, and the form one card.** *What are you setting up?* and the identity fields are the card's two parts, a rule between them. The three kinds are one bordered list, the chosen row tinted; the email and the phone each have a row of their own, the phone with its country code (§11.5's Phone). What the act creates is said beneath the button.
 
 ### S-05 — Home / organization overview
 
@@ -1168,6 +1187,8 @@ makes a new screen an amendment. It is numbered 35 because S-29 … S-34 are the
 
 **Why not S-05's own error state, which §4.6 and S-05's `States` line already provide.** The alternative was S-05's *partial* and *error — recoverable* states, which fit. It was declined by the project owner because the branch has not resolved *where the user belongs*, so sending them to the organization overview asserts an organization. The cost is recorded: two screens own a "could not load your organizations" state, and S-05 must not duplicate this one's wording.
 
+**Amended 21 Dec 2026 (project owner, task 287):** §4.6's one-card layout with the worried mascot; *Try again* is the card's button.
+
 ### S-36 — Complete your account
 
 **Added 14 Sep 2026 (task 155), and an addition to the inventory** — UX-7 makes a new screen an
@@ -1216,6 +1237,7 @@ carries the decisions behind it.
   exits to S-01.
 - **Use cases:** UC-02, UC-03.
 - **FRs:** FR-2, FR-3, FR-9.
+- **Amended 21 Dec 2026 (project owner, task 287): §4.6's one-card layout, with the two steps as a numbered list at the card's top** — *Password*, then *Name and language* — drawn as §11.5's Stepper, the current one marked and the first ticked once it is done. The Stepper states the position in words too, so the line that did it alone is gone, and with it the sentence naming both steps: the step’s own sentence stands under the title.
 
 ### S-37 — Choose organization
 
@@ -1258,6 +1280,7 @@ task-83 row carries the decisions.
 - **Amended 6 Oct 2026 (project owner): S-37 is also where a revoked, expired or ended advisor session lands, and says why** (UC-203 step 3; FR-197; 182/143). "Terminated at its next action" clears the session's active organization, shows the reason and leaves the user signed in here, because the same sign-in may serve other clients and the firm's own organization. The reason is a three-part Callout above the list, naming the client and saying whether access was revoked, expired or ended, what that means — the firm no longer reaches it — and what to do (choose another organization, or ask the client again from S-41). **The list offers an advisor's clients beside the memberships**, as the switcher does (OQ-26 (6): landing on the client's S-05; open periods only).
 - **Amended 4 Dec 2026 (project owner, task 267; `architecture.md` §12.5.6's task-267 row): how the reason arrives.** The request that finds the session inside a client it may no longer enter sends the reader here with the reason and the client's name in the address (`?refused=<standing>&client=<name>`), and **with a reason the screen answers even where one organization is left** — the firm, which §4.3's branch would otherwise open as S-05; the branch's other answers still come first. Each of the six standings — pending, declined, revoked, expired, ended, and the firm's staff scope not naming the client — has its own three parts, worded without a name where the address carries none, and the subtitle drops *several*. A reason does not keep `?return=`: the address asked for was the client's. The switch's own refusal is not this screen's: it moves nothing, and the switcher says it. **The session keeps naming the client until the reader chooses here**, and the api refuses every request acting for an organization meanwhile, so any request — a page, a browser's poll, an autosave — keeps the reason for the next page (row (5)). **"Ask the client again from S-41" is a control for a firm's administrator** (row (6)): where the standing is revoked, expired, ended or declined and the reader administers exactly one advisor firm, the Callout's *what now* offers *Send a new request*, which chooses that firm and opens S-41; anyone else is told to ask the firm's administrator.
 - **Amended 8 Dec 2026 (project owner, task 248.2; OQ-28 for this screen; `architecture.md` §12.5.6's task-248 row (c), (e)): a monitoring officer's session lands here as a firm's does** (FR-219 behaviour 3). The address carries `via=monitor` beside the reason and the client's name, and the Callout words the monitor's own standings — the company withdrew or ended its access, it ran out, the request is still awaiting the company, the reader's clients do not include it, or no report is shared yet — as an officer losing a read rather than a firm's people losing their access. **No *Send a new request* is offered**: asking a company again is the monitor's Administrator's act on S-45.
+- **Amended 21 Dec 2026 (project owner, task 287): the organizations are one card**, a row each — the initials, the name, the role held, an arrow — and the whole row is the control. *Create another organisation* stands beneath the card.
 
 ### S-38 — Unsubscribe from an email
 
@@ -1290,6 +1313,7 @@ email, and the project owner chose a page rather than a link that switches on be
   (reaching it asks for a sign-in, which the global tier's gate does).
 - **Use cases:** UC-173, UC-168.
 - **FRs:** FR-169, FR-163.
+- **Amended 21 Dec 2026 (project owner, task 287):** §4.6's one-card layout; the button is the card's width.
 
 ### S-39 — New report
 
@@ -1427,6 +1451,7 @@ acceptance checkbox.
 - **Exits:** `?return=`, or the branch (S-04, S-05, S-35, S-37); S-01 on signing out.
 - **Use cases:** UC-01, UC-02.
 - **FRs:** FR-205. *(What declining leads to, a data-subject request, the screen names and does not serve.)*
+- **Amended 21 Dec 2026 (project owner, task 287): §4.6's one-card layout, now drawn** (`S-43-accept-terms`): the documents, the checkbox, *Continue* and what declining means, all in one card; the account's address and *Sign out* beneath it.
 
 ### 5.1b Public tier screens
 
@@ -1492,6 +1517,7 @@ S-29, S-30 and S-33 are long-form reading surfaces, for which the nine authentic
 - **Content and data shown:** articles grouped by what the reader is doing; the most-read set; the full library. Every article names the module it belongs to. **Amended 30 Oct 2026** (task 76; `architecture.md` §12.5.6's task-76 row (2), (8)): the groups are help topics, FR-61 content with a title and a summary in each locale, read with the articles from `/content/help`; the most-read set needs a count of readings, which nothing records yet. **Amended 1 Dec 2026** (project owner, task 230; `architecture.md` §12.5.6's task-230 row): readings are counted — S-33 posts one once it has loaded in a browser — and a signed-in reader's *Asked most this month*, beneath the topic cards, is the five articles in force read most over the last 30 days, each with its module, its day and its reading time; none read, the block is left out, and a visitor's artboard draws none. **Amended 1 Dec 2026** (project owner, task 233; `architecture.md` §12.5.6's task-233 row): a signed-in reader's right-hand column reports *Platform status* after *Ask a person* — the state an operator published on A-24 as its headline, its colour beside the word; when it was published, the time today or the day, where the artboard says *Checked*; planned maintenance in Chișinău time until it ends; and the operator's message, in Romanian where the reader's language was not written. None readable, the card is left out; a visitor's artboard draws none. **Amended 2 Dec 2026** (project owner, task 234; `architecture.md` §12.5.6's task-234 row): both readers' right-hand column offers three files to save — the data collection checklist, VSME in one page and the energy worksheet, in that order — each in the help's language, its title in it and marked where it differs from the page's: *Take away with you* after *Platform status* for a signed-in reader, each PDF with its pages, and *Free to download* after *Ask us directly* for a visitor, the format alone. Each row is a link that saves the file; none readable, the card is left out.
 - **Controls and actions:** open an article; narrow the library by its filter and search (§4.7); write to support (S-34); for a signed-in reader, return into the product. **Amended 2 Dec 2026** (project owner, task 235; `architecture.md` §12.5.6's task-235 row): every help link carries the screen it was opened from; for a signed-in reader, above the topic cards, *Because you have a draft open* — the report the origin names or the open one changed last, its module as S-07 names it, the entity and the year, *Back to* it and at most three of the module's articles in the library's order — and *Saved*, every article the account saved that is in force, newest first, each left out where it has nothing to show. **Since task 238** (project owner, 2 Dec 2026; `architecture.md` §12.5.6's task-238 row (5)): *Let support see your screen* — read-only, 24 hours, every screen support opens recorded and listed on *Users & access* — and *Grant temporary access*, which opens S-34 with support access on, are offered to an Organization Administrator alone; another member's column omits the block.
 - **States:** loading; ready; empty — the empty state teaches, per the Index archetype; error — system.
+- **Amended 21 Dec 2026 (task 287):** *Send* on the card *Nothing here answered it?* is the card's width, signed in, signed out and in the search results.
 - **Validation behaviour:** none of its own.
 - **Exits:** S-33; S-34; back into the product for a signed-in reader.
 - **Use cases:** UC-180.

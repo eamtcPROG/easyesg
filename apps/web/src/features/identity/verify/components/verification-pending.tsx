@@ -5,7 +5,6 @@ import {
   BUTTON_VARIANT,
   CALLOUT_INTENT,
   ExpiringCallout,
-  Panel,
   TextField,
   TextLink,
   useDismissible,
@@ -27,6 +26,7 @@ import {
 } from '../../shared/store/pending-verification-store';
 import styles from '../../shared/styles/identity-screens.module.css';
 import { ROUTES } from '@/lib/routes';
+import { FocusCard } from '@/shared/focus-card';
 
 /**
  * S-02 · the verification challenge, waiting side — entered from S-01 after registration (the
@@ -129,36 +129,32 @@ export function VerificationPending() {
         </ExpiringCallout>
       ) : null}
 
-      <Panel className={styles.formPanel}>
-        {email ? (
-          <>
-            <p className={styles.bodyText}>{t('sentIntro')}</p>
-            <p className={styles.address}>{email}</p>
-            <p className={styles.bodyText}>{t('instructions')}</p>
-            <Button
-              variant={BUTTON_VARIANT.SECONDARY}
-              busy={pending}
-              disabled={remaining > 0}
-              onClick={() => send(email)}
-            >
-              {t('resend')}
-            </Button>
-            {remaining > 0 ? (
-              <p className={styles.cooldown}>{t('cooldown', { seconds: remaining })}</p>
-            ) : null}
-            <p className={styles.divided}>
-              {t('wrongAddress')}{' '}
-              <TextLink asChild>
-                <Link href={ROUTES.REGISTER}>{t('changeIt')}</Link>
-              </TextLink>
-            </p>
-          </>
-        ) : (
-          <form method="post"
-            onSubmit={(event) => void submitNewAddress(event)}
-            noValidate
-            className={styles.fields}
+      {email ? (
+        <FocusCard>
+          <p className={styles.bodyText}>{t('sentIntro')}</p>
+          <p className={styles.address}>{email}</p>
+          <p className={styles.bodyText}>{t('instructions')}</p>
+          <Button
+            variant={BUTTON_VARIANT.SECONDARY}
+            busy={pending}
+            disabled={remaining > 0}
+            onClick={() => send(email)}
           >
+            {t('resend')}
+          </Button>
+          {remaining > 0 ? (
+            <p className={styles.cooldown}>{t('cooldown', { seconds: remaining })}</p>
+          ) : null}
+          <p className={styles.divided}>
+            {t('wrongAddress')}{' '}
+            <TextLink asChild>
+              <Link href={ROUTES.REGISTER}>{t('changeIt')}</Link>
+            </TextLink>
+          </p>
+        </FocusCard>
+      ) : (
+        <form method="post" onSubmit={(event) => void submitNewAddress(event)} noValidate>
+          <FocusCard>
             <p className={styles.bodyText}>{t('enterEmailIntro')}</p>
             <TextField
               id="verify-email"
@@ -178,9 +174,9 @@ export function VerificationPending() {
             {remaining > 0 ? (
               <p className={styles.cooldown}>{t('cooldown', { seconds: remaining })}</p>
             ) : null}
-          </form>
-        )}
-      </Panel>
+          </FocusCard>
+        </form>
+      )}
     </div>
   );
 }

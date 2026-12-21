@@ -202,7 +202,7 @@ const pairs = dressed.flatMap((element) =>
 describe('a class set on an element a component has dressed', () => {
   // Guards the guard: an index that stopped resolving a component would find no pair and pass.
   it.each([
-    ['handed to a component', 'identity-screens.module.css', 'panel.module.css'],
+    ['handed to a component', 'focus-card.module.css', 'panel.module.css'],
     ['handed to one that chooses its class by a variable', 'centre.module.css', 'skeleton.module.css'],
     ['on the child of an asChild', 'module-rail.module.css', 'text-link.module.css'],
     ['beside another of the same element', 'text-area.module.css', 'text-field.module.css'],

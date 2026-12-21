@@ -5,6 +5,7 @@ import { SocialNoticeCallout } from '../../social/components/social-notice';
 import { SocialProviders } from '../../social/components/social-providers';
 import styles from '../../shared/styles/identity-screens.module.css';
 import { SignInForm } from './sign-in-form';
+import { FocusHeading } from '@/shared/focus-heading';
 
 /**
  * S-01's sign-in region: the address's two query parameters read, and the heading, the provider
@@ -28,8 +29,7 @@ export async function SignInSection({
 
   return (
     <>
-      <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      <p className={`t-body ${styles.subtitle}`}>{t('subtitle')}</p>
+      <FocusHeading title={t('title')} lede={t('subtitle')} />
       <div className={styles.notice}>
         <SocialNoticeCallout notice={notice} />
       </div>

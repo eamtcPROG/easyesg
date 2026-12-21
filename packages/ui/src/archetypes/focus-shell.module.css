@@ -1,6 +1,7 @@
 /* Values extracted from EasyESG Identity.dc.html (OQ-10). Breakpoint pixel values are an OPEN
    question (design_spec OQ-13) — this layout deliberately avoids encoding any: the column is
-   fluid, and the padding steps ride the existing gutter tokens. */
+   fluid, and the padding steps ride the existing gutter tokens. The header's and the footer's inline inset narrows with the
+   window, as the boards draw it (task 287), so on a phone both stand on the column's own edge. */
 
 .shell {
   min-height: 100dvh;
@@ -11,13 +12,13 @@
 
 .header {
   min-height: 68px;
-  padding: var(--space-4) var(--space-8);
+  padding: var(--space-4) clamp(var(--space-5), 4vw, var(--space-8));
   background: var(--focus-header-surface);
   color: var(--focus-header-text);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-6);
+  gap: clamp(var(--space-4), 2vw, var(--space-6));
   flex-wrap: wrap;
 }
 
@@ -37,7 +38,7 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: clamp(var(--space-4), 2vw, var(--space-6));
   flex-wrap: wrap;
 }
 
@@ -55,7 +56,7 @@
 
 .footer {
   min-height: 56px;
-  padding: var(--space-4) var(--space-8);
+  padding: var(--space-4) clamp(var(--space-5), 4vw, var(--space-8));
   background: var(--focus-footer-surface);
   border-top: 1px solid var(--focus-footer-border);
   display: flex;

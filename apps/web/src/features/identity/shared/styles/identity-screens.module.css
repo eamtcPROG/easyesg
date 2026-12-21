@@ -1,6 +1,7 @@
-/* Screen-level composition for S-01/S-02 — spacing and column rhythm only. Anything with its
-   own anatomy is an inventory component in @easyesg/ui (UX-89); these classes only arrange
-   them, with values from the Identity prototype (OQ-10). */
+/* What the identity screens put inside the one-card layout — the card, its title and what stands beneath it are
+   `src/shared/focus-card.tsx` and `focus-heading.tsx` (task 287). Anything with its own anatomy is an inventory component
+   in @easyesg/ui (UX-89); these classes only arrange them, with values from the Identity prototype and, since task 287,
+   the design review's identity boards. */
 
 .stack {
   display: flex;
@@ -8,35 +9,55 @@
   gap: var(--space-5);
 }
 
-.title {
-  margin: 0 0 var(--space-3);
-  color: var(--text-default);
-}
-
-.subtitle {
-  margin: 0 0 var(--space-6);
-  color: var(--text-body);
-  /* A word too long for the column breaks rather than pushing it sideways — an address, or the +40% harness's run of
-     padding (task 195, S-43's expansion check). A word that fits is untouched. */
-  overflow-wrap: break-word;
-}
-
-/* Twice, so the padding outranks `Panel`'s own by specificity rather than by which stylesheet loaded last. */
-.formPanel.formPanel {
-  /* The prototype's card padding: 28px 32px 30px. */
-  padding: 28px 32px 30px;
-}
-
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+/* The two name parts side by side where the card holds both, and one above the other where it does not: the card's own
+   width decides, so there is no breakpoint to keep in step with it. */
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+  gap: 20px var(--space-5);
 }
 
 .passwordGroup {
   display: flex;
   flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* An address inside a sentence. */
+.emphasis {
+  color: var(--text-default);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* What a decision comes to, beneath its button. */
+.quiet {
+  color: var(--text-muted);
+}
+
+/* `DeadEnd`'s two paragraphs: what happened, then what to do, closer to each other than to the button. */
+.told {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-3);
+}
+
+.told p {
+  margin: 0;
+  color: var(--text-default);
+}
+
+.told .toldNext {
+  color: var(--text-body);
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .altAction {
@@ -52,19 +73,14 @@
   background: var(--surface-sunken);
   border-radius: var(--radius-1);
   padding: 10px 12px;
-  margin: 0 0 18px;
   overflow-wrap: anywhere;
 }
 
 .bodyText {
-  margin: 0 0 var(--space-5);
   color: var(--text-body);
-  /* `.subtitle`'s reason: S-43 states the account's address and a long sentence in this class. */
-  overflow-wrap: break-word;
 }
 
 .cooldown {
-  margin: var(--space-3) 0 0;
   text-align: center;
   font: 400 13px/19px var(--font-text);
   color: var(--text-muted);
@@ -72,7 +88,6 @@
 }
 
 .divided {
-  margin-top: var(--space-6);
   padding-top: var(--space-5);
   border-top: 1px solid var(--focus-footer-border);
   font: 400 13.5px/21px var(--font-text);
@@ -85,7 +100,6 @@
 .socialBlock {
   display: grid;
   gap: var(--space-3);
-  margin-top: var(--space-5);
 }
 
 .socialDivider {
@@ -103,61 +117,54 @@
   border-top: 1px solid var(--border-default);
 }
 
-/* The notice callout keeps the form's width and sits above it, first in reading order. */
-.notice {
+/* The notice callout keeps the form's width and sits above it, first in reading order. With nothing to say it takes no
+   room either, or the card would stand a gap lower than on the screens that have no notice. */
+.notice:not(:empty) {
   margin-bottom: var(--space-5);
 }
 
-/**
- * S-03's invitation summary (task 26.3) — the three facts the screen shows before anything is
- * accepted: the inviting organization, the role, the invited address.
- *
- * A definition list, because that is what it is: three label/value pairs, which gives assistive
- * technology the association for free where a stack of paragraphs would give it none. The grid is
- * label-above-value on narrow viewports and two columns from the container width up, so the +40%
- * expansion harness has somewhere for a long Russian label to go.
+/*
+ * S-03's invitation summary (task 26.3; redrawn by task 287) — the three facts the screen shows before anything is
+ * accepted, on the accent's tint across the top of the card. A definition list, because that is what it is: three
+ * label/value pairs, which gives assistive technology the association for free. The organization has a row of its own;
+ * the role and the address share the next one until a long value needs the width.
  */
 .summary {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-2) var(--space-4);
-  margin: 0 0 var(--space-5);
-  padding: var(--space-4);
-  background: var(--surface-sunken);
-  border-radius: var(--radius-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5) var(--space-7);
+  margin: 0;
+  padding: 20px clamp(20px, 5vw, 32px);
+  border-block-end: 1px solid var(--border-default);
+  background: var(--accent-tint);
 }
 
+.summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.summary > .summaryLead {
+  flex: 1 0 100%;
+}
+
+/* Not the muted tone: the accent's tint spends its margin (`tokens.css`). */
 .summary dt {
-  color: var(--text-muted);
+  color: var(--text-body);
 }
 
 .summary dd {
-  margin: 0 0 var(--space-2);
+  margin: 0;
   color: var(--text-default);
+  font: 500 15px/24px var(--font-text);
   overflow-wrap: anywhere;
 }
 
-.summary dd:last-child {
-  margin-bottom: 0;
-}
-
-/* The address keeps the monospace treatment `.address` gives it elsewhere, without its own box —
-   it is already inside one here. */
-.summary .address {
-  background: none;
-  padding: 0;
-  margin: 0;
-}
-
-@media (min-width: 30rem) {
-  .summary {
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-  }
-
-  .summary dd {
-    margin-bottom: 0;
-  }
+.summary .summaryName {
+  font: 600 20px/26px var(--font-text);
+  letter-spacing: -0.01em;
 }
 
 /* S-01's *Forgot password?* on the password field's label row (task 97's screen pass). The
@@ -176,24 +183,60 @@
 }
 
 /*
- * S-43's documents owed (task 195) — each a link to its page with its standing beneath, in `.summary`'s sunken
- * surface, since it is the same thing: the facts shown before anything is accepted. A list, because the reader may owe
- * one document or two and assistive technology should say which.
+ * S-43's documents owed (task 195; redrawn by task 287) — each a link to its page with its standing beneath, ruled off
+ * from one another across the top of the card. A list, because the reader may owe one document or two and assistive
+ * technology should say which.
  */
 .documents {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--space-2) clamp(20px, 5vw, 32px);
+  border-block-end: 1px solid var(--border-default);
   list-style: none;
   overflow-wrap: break-word;
-  display: grid;
-  gap: var(--space-4);
-  margin: 0 0 var(--space-5);
-  padding: var(--space-4);
-  background: var(--surface-sunken);
-  border-radius: var(--radius-2);
 }
 
-.documents li {
-  display: grid;
+.document {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-5) 0;
+}
+
+.document + .document {
+  border-block-start: 1px solid var(--border-default);
+}
+
+.documentIcon {
+  flex-shrink: 0;
+  inline-size: 20px;
+  block-size: 20px;
+  margin-block-start: 2px;
+  color: var(--accent);
+}
+
+.documentWords {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+/* Twice, to outrank `TextLink`'s own weight whichever stylesheet loads last. */
+.documentLink.documentLink {
+  align-self: flex-start;
+  font-weight: 600;
+}
+
+/* The arrow leaving its box, on the last word's line. */
+.newTabIcon {
+  display: inline-block;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-start: 6px;
+  vertical-align: -2px;
 }
 
 .documentFacts,
@@ -207,4 +250,5 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-3);
+  color: var(--text-body);
 }

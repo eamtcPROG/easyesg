@@ -95,7 +95,8 @@
     },
     "notFound": {
       "title": "Această adresă nu există",
-      "body": "Linkul pe care l-ați deschis nu duce nicăieri în easyESG. Este posibil să fi fost scris greșit sau pagina să fi fost mutată între timp.",
+      "body": "Linkul pe care l-ați deschis nu duce nicăieri în easyESG.",
+      "next": "Este posibil să fi fost scris greșit sau pagina să fi fost mutată între timp.",
       "actionHome": "Înapoi la pagina principală",
       "actionSignIn": "Mergeți la autentificare"
     },
@@ -337,11 +338,12 @@
     },
     "setup": {
       "title": "Finalizați-vă contul",
-      "subtitle": "Mai sunt doi pași înainte de a folosi aplicația: o parolă, apoi numele și limba.",
       "loading": "Se verifică ce mai rămâne de completat…",
       "stepPosition": "Pasul {current} din {total}",
-      "passwordIntro": "Alegeți o parolă pentru contul {email}, ca să vă puteți autentifica și fără furnizor.",
-      "passwordIntroGrant": "Adresa {email} este confirmată. Alegeți o parolă pentru cont, ca să vă puteți autentifica și fără furnizor.",
+      "stepProfile": "Numele și limba",
+      "stepDone": "gata",
+      "passwordIntro": "Alegeți o parolă pentru contul <address>{email}</address>, ca să vă puteți autentifica și fără furnizor.",
+      "passwordIntroGrant": "Adresa <address>{email}</address> este confirmată. Alegeți o parolă pentru cont, ca să vă puteți autentifica și fără furnizor.",
       "passwordLabel": "Parola",
       "passwordSubmit": "Salvați parola",
       "profileIntro": "Spuneți-ne cum vă numiți și în ce limbă doriți să folosiți aplicația.",
@@ -363,7 +365,7 @@
     "acceptance": {
       "title": "Acceptați termenii",
       "subtitle": "Înainte de a continua, citiți și acceptați documentele de mai jos, în versiunile lor în vigoare.",
-      "account": "Pentru contul {email}.",
+      "account": "Pentru contul <address>{email}</address>.",
       "loading": "Verificăm ce documente trebuie acceptate…",
       "documentNew": "Nu ați acceptat încă acest document.",
       "documentUpdated": "Actualizat de la versiunea {accepted}, pe care ați acceptat-o.",
@@ -432,7 +434,8 @@
     },
     "organizationUnavailable": {
       "title": "Nu am putut încărca organizațiile",
-      "body": "Autentificarea a reușit, dar lista organizațiilor din care faceți parte nu a putut fi obținută, așa că nu putem deschide spațiul de lucru. Încercați din nou peste câteva momente; dacă problema persistă, ieșiți din cont și reveniți mai târziu.",
+      "body": "Autentificarea a reușit, dar lista organizațiilor din care faceți parte nu a putut fi obținută, așa că nu putem deschide spațiul de lucru.",
+      "next": "Încercați din nou peste câteva momente; dacă problema persistă, ieșiți din cont și reveniți mai târziu.",
       "retry": "Încercați din nou",
       "loading": "Se verifică organizațiile dumneavoastră…"
     },
@@ -463,20 +466,24 @@
       "standing": {
         "expired": {
           "title": "Invitație expirată",
-          "body": "Această invitație a expirat, așa că linkul nu mai funcționează și nu ați fost adăugat în organizație. Cereți administratorului organizației să v-o retrimită — veți primi un link nou, valabil încă 7 zile."
+          "body": "Această invitație a expirat, așa că linkul nu mai funcționează și nu ați fost adăugat în organizație.",
+          "next": "Cereți administratorului organizației să v-o retrimită — veți primi un link nou, valabil încă 7 zile."
         },
         "consumed": {
           "title": "Invitație deja folosită",
-          "body": "Această invitație a fost deja folosită, așa că linkul nu mai funcționează. Dacă ați acceptat-o dumneavoastră, autentificați-vă; altfel, cereți administratorului organizației o invitație nouă.",
-          "bodySignedIn": "Această invitație a fost deja folosită, așa că linkul nu mai funcționează. Dacă ați acceptat-o dumneavoastră, organizația este deja printre organizațiile dumneavoastră; altfel, cereți administratorului organizației o invitație nouă."
+          "body": "Această invitație a fost deja folosită, așa că linkul nu mai funcționează.",
+          "next": "Dacă ați acceptat-o dumneavoastră, autentificați-vă; altfel, cereți administratorului organizației o invitație nouă.",
+          "nextSignedIn": "Dacă ați acceptat-o dumneavoastră, organizația este deja printre organizațiile dumneavoastră; altfel, cereți administratorului organizației o invitație nouă."
         },
         "revoked": {
           "title": "Invitație anulată",
-          "body": "Această invitație a fost anulată de administratorul organizației, așa că nu ați fost adăugat. Dacă este o greșeală, cereți-i să vă invite din nou."
+          "body": "Această invitație a fost anulată de administratorul organizației, așa că nu ați fost adăugat.",
+          "next": "Dacă este o greșeală, cereți-i să vă invite din nou."
         },
         "unknown": {
           "title": "Link nerecunoscut",
-          "body": "Linkul acesta nu corespunde niciunei invitații, așa că nu ați fost adăugat în nicio organizație. Verificați dacă l-ați copiat complet din e-mail sau cereți o invitație nouă."
+          "body": "Linkul acesta nu corespunde niciunei invitații, așa că nu ați fost adăugat în nicio organizație.",
+          "next": "Verificați dacă l-ați copiat complet din e-mail sau cereți o invitație nouă."
         }
       }
     },
@@ -730,7 +737,8 @@
       "contactEmailHelp": "Aici vă scriem despre organizație. Nu se tipărește niciodată într-un raport.",
       "contactEmailInvalid": "Adresa nu are forma unei adrese de e-mail, așa că nu putem scrie la ea. Verificați dacă ați scris corect, de exemplu contact@companie.md.",
       "contactPhoneLabel": "Telefon — opțional",
-      "contactPhoneHelp": "În orice format. Nu se tipărește niciodată într-un raport.",
+      "contactPhoneCountry": "Codul țării",
+      "contactPhoneHelp": "Nu se tipărește niciodată într-un raport.",
       "contactPhoneTooLong": "Numărul depășește 40 de caractere și nu poate fi salvat. Lăsați doar numărul de telefon.",
       "oneIsEnough": "O singură organizație este de ajuns. Dacă raportați pentru mai multe companii, le adăugați pe celelalte la Entități, după ce o creați.",
       "firmNote": "După creare, cereți acces fiecărui client după adresa de e-mail a administratorului său. Nu vedeți nimic din datele unui client până nu vă acordă acces.",
