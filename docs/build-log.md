@@ -41863,3 +41863,21 @@ alone it passed three times, and then with the whole suite.
 **A-07's journey could not be run twice in an hour once it had failed.** It read *the* countdown of a region that lists every request, so a grant left running
 by anything else — the photographs, then its own failed run — made it ambiguous until the hour was out. It reads its own request's row now, and passed with two other
 grants still running. After the last wording change to the bar, that journey, S-04's, S-05's, S-13's and the specimen page's ran again on the build that ships.
+
+## A Russian notice ends its sentence once · 2026-12-21
+
+Asked for by the project owner, on task 288's finding; no row of its own. A long Russian date closes on an abbreviation, *30 апреля 2027 г.*, and
+twenty-one arms of the deadline, advisor and monitoring notices added a full stop after one. Mails and the notification centre both read *г..*. The
+twenty-one stops are gone, and Romanian and English are unchanged: neither language's date ends in one.
+
+**The check reads the wording, not a rendered notice.** Rendering is what missed it: a category's specimen fills one arm of a `select`, and `notice-date-endings.spec.ts`
+holds every arm. It takes which values are dates from the specimens and whether a language's date ends in a full stop from the formatter the notices use, and
+it names the categories it found, so matching nothing is a failure. It failed on all eight strings before they were corrected.
+
+**Searched for the shape.** The rest of the Russian catalogue, and the screens' own, which task 288 corrected: every other sentence that closes on a moment
+closes on its hour, and the help centre's day carries no year. The console is Romanian alone. The screens have no such check, since there the date's format is
+chosen where it is drawn and the catalogue cannot say which value is one.
+"""
+
+**Verified** by the api's, the web's, the console's and `packages/i18n`'s unit suites, `pnpm e2e` and `pnpm e2e:worker`, with lint and types. The browser suite
+was not run: no journey reads one of these sentences, and nothing drawn changed. Every arm was also rendered in Russian with a real date and read.
