@@ -216,6 +216,16 @@ test('a link that names no invitation is its own sentence', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Link nerecunoscut');
 });
 
+test('a link cut short in the mail is one we do not recognise, never an outage', async ({ page }) => {
+  const organization = await anOrganization('cut-short');
+  const token = await issueInvitation({ organizationId: organization.id, email: addressFor('cut-short') });
+
+  await page.goto(`/invitation/${token.slice(0, -3)}`);
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Link nerecunoscut');
+  await expect(page.getByText(/copiat complet din e-mail/)).toBeVisible();
+});
+
 /**
  * S-03's permission state — a forwarded link, or the second mailbox a bookkeeper uses.
  *

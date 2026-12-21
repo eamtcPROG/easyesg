@@ -1,5 +1,4 @@
 import { getTranslations } from 'next-intl/server';
-import { API_OUTCOME } from '@/lib/api-outcome';
 import { ROUTES } from '@/lib/routes';
 import { observeHeldSession } from '@/server/session/post-sign-in';
 import { readSession } from '@/server/session/session';
@@ -47,7 +46,7 @@ export async function InvitationSection({ token }: { readonly token: string }) {
   ]);
 
   const view = invitationView({
-    preview: preview.status === API_OUTCOME.Ok ? preview.value : null,
+    preview,
     signedInAs: session?.account.email ?? null,
   });
 

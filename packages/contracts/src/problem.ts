@@ -135,6 +135,10 @@ export const PROBLEM_TYPE = {
   /** The report's period is locked (FR-22). S-49 (task 67.20) branches on it: a migrated report cannot be put back until
    *  its period is reopened, so the screen points to S-14 rather than offering the decline again. */
   ReportNotEditable: 'https://easyesg.md/problems/report-not-editable',
+  /** A request whose shape the api refuses before reading what it names. S-03 branches on it: the preview carries the
+   *  link's token and nothing else, so this refusal is about the link — cut short in the mail, most often — and the
+   *  screen says it is not recognised rather than that the server could not be reached. */
+  ValidationFailed: 'https://easyesg.md/problems/validation-failed',
 } as const;
 
 export type ProblemTypeUri = (typeof PROBLEM_TYPE)[keyof typeof PROBLEM_TYPE];

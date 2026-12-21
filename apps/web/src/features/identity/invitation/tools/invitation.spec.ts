@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INVITATION_STANDING, type InvitationPreview } from '@easyesg/contracts';
+import { API_OUTCOME, type ApiOutcome } from '@/lib/api-outcome';
 import {
   INVITATION_REMEDY,
   INVITATION_VIEW,
@@ -15,6 +16,16 @@ import {
  * arms nobody reaches by accident are the ones a browser-only test would never have covered.
  */
 describe('invitationView (UC-15, FR-11)', () => {
+  const answered = (value: InvitationPreview): ApiOutcome<InvitationPreview> => ({
+    status: API_OUTCOME.Ok,
+    value,
+    messages: [],
+  });
+  const refused = (type: string, status: number): ApiOutcome<InvitationPreview> => ({
+    status: API_OUTCOME.Problem,
+    problem: { type: `https://easyesg.md/problems/${type}`, title: 'Refuzat', status, detail: 'De ce.' },
+  });
+
   const usable: InvitationPreview = {
     standing: INVITATION_STANDING.ACCEPTABLE,
     organizationName: 'Alpha SRL',
@@ -23,7 +34,7 @@ describe('invitationView (UC-15, FR-11)', () => {
   };
 
   it('offers acceptance to the person it names', () => {
-    expect(invitationView({ preview: usable, signedInAs: 'ana@example.md' })).toEqual({
+    expect(invitationView({ preview: answered(usable), signedInAs: 'ana@example.md' })).toEqual({
       kind: INVITATION_VIEW.ACCEPT,
       invitation: { organizationName: 'Alpha SRL', invitedEmail: 'ana@example.md', role: 'editor' },
     });
@@ -35,18 +46,18 @@ describe('invitationView (UC-15, FR-11)', () => {
    */
   it('matches the address the way the API does', () => {
     expect(
-      invitationView({ preview: usable, signedInAs: 'ANA@Example.MD' }).kind,
+      invitationView({ preview: answered(usable), signedInAs: 'ANA@Example.MD' }).kind,
     ).toBe(INVITATION_VIEW.ACCEPT);
   });
 
   it('hands a signed-out visitor to S-01', () => {
-    expect(invitationView({ preview: usable, signedInAs: null }).kind).toBe(
+    expect(invitationView({ preview: answered(usable), signedInAs: null }).kind).toBe(
       INVITATION_VIEW.SIGN_IN_REQUIRED,
     );
   });
 
   it('names both addresses when the session is somebody else’s', () => {
-    expect(invitationView({ preview: usable, signedInAs: 'bob@example.md' })).toEqual({
+    expect(invitationView({ preview: answered(usable), signedInAs: 'bob@example.md' })).toEqual({
       kind: INVITATION_VIEW.WRONG_ACCOUNT,
       invitation: { organizationName: 'Alpha SRL', invitedEmail: 'ana@example.md', role: 'editor' },
       signedInAs: 'bob@example.md',
@@ -65,7 +76,7 @@ describe('invitationView (UC-15, FR-11)', () => {
       invitedEmail: null,
       role: null,
     };
-    expect(invitationView({ preview, signedInAs: null })).toEqual({
+    expect(invitationView({ preview: answered(preview), signedInAs: null })).toEqual({
       kind: INVITATION_VIEW.UNUSABLE,
       standing,
     });
@@ -83,7 +94,7 @@ describe('invitationView (UC-15, FR-11)', () => {
       invitedEmail: null,
       role: null,
     };
-    expect(invitationView({ preview, signedInAs: 'bob@example.md' }).kind).toBe(
+    expect(invitationView({ preview: answered(preview), signedInAs: 'bob@example.md' }).kind).toBe(
       INVITATION_VIEW.UNUSABLE,
     );
   });
@@ -104,11 +115,25 @@ describe('invitationView (UC-15, FR-11)', () => {
       invitedEmail: null,
       role: null,
     };
-    expect(invitationView({ preview, signedInAs: null }).kind).toBe(INVITATION_VIEW.UNREACHABLE);
+    expect(invitationView({ preview: answered(preview), signedInAs: null }).kind).toBe(INVITATION_VIEW.UNREACHABLE);
   });
 
   it('distinguishes an unreachable API from an unknown link', () => {
-    expect(invitationView({ preview: null, signedInAs: null }).kind).toBe(
+    expect(invitationView({ preview: { status: API_OUTCOME.Unreachable }, signedInAs: null }).kind).toBe(
+      INVITATION_VIEW.UNREACHABLE,
+    );
+  });
+
+  /** A link cut short in the mail: the api refuses the token's shape, and trying again can never help. */
+  it('reports a link whose code the API will not read as one it does not know', () => {
+    expect(invitationView({ preview: refused('validation-failed', 400), signedInAs: null })).toEqual({
+      kind: INVITATION_VIEW.UNUSABLE,
+      standing: INVITATION_STANDING.UNKNOWN,
+    });
+  });
+
+  it('says nothing about the link when the refusal is about something else', () => {
+    expect(invitationView({ preview: refused('internal', 500), signedInAs: null }).kind).toBe(
       INVITATION_VIEW.UNREACHABLE,
     );
   });

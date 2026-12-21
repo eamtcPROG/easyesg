@@ -41766,7 +41766,7 @@ title. `invitation.spec.ts` reads each word's own boxes and names any that a lin
 
 **Left as it was: a link cut short in the mail says the server cannot be reached.** The api refuses an invitation token that is not 43
 characters, S-03 reads any failed preview as an outage, and the reader is told to try again with a link that will never work. The title for it exists
-now — *Link not recognised*. It predates this task, whose row keeps the wording, so it is recorded and put to the owner. S-02's and
+now — *Link not recognised*. It predates this task, whose row keeps the wording, so it is recorded and put to the owner, who asked for it the same day (the next entry). S-02's and
 S-38's links do not share it: their routes admit a shortened token and answer that the link is not valid.
 
 **Smaller calls.** S-04's joined list is a component of this app over the inventory's radio mark, no second screen drawing kinds that way. S-37's
@@ -41786,3 +41786,25 @@ person author them; nobody has read them yet.
 journeys two at a time and 181 alone, each with its axe scan where it has one. The screens were photographed at 1440, 390 and 320 px and read against their
 boards. The last pictures, after that run, found the help centre's *current page* plate touching the wordmark at 320 px, in a band with no organization: below 360 px
 the mark is an underline, and the web build, `stylesheet-order.spec.ts` and the band's, the help centre's and S-04's journeys ran again for it. Skipped: `migrations:check`, no migration having changed.
+
+## An invitation link cut short is not an outage · 2026-12-21
+
+Asked for by the project owner, on task 287's finding; no row of its own. `design_spec.md` S-03 has said since 25 Aug 2026 that a truncated link is
+the *not found* sentence. The screen never did it. The api refuses a token that is not 43 characters before it looks an invitation up, as
+`validation-failed`, and S-03 folded every failed preview into one `null` that meant the server was out of reach.
+
+**The view reads the answer rather than a `null`.** `invitationView` takes the preview's whole outcome, so which failure it was reaches the branch that
+decides, and `validation-failed` is the unknown link. The preview sends the token and nothing else, so that refusal can only be about the link.
+Every other refusal and every outage stays *could not be reached*, each with its case. No wording changed.
+
+**Declined: loosening the api's bound.** Admitting any length would answer `unknown` with no change here, but the bound keeps an
+unauthenticated route from hashing whatever it is sent. Counting to 43 in the browser would be a second copy of that rule.
+
+**Searched for the shape.** The console's invitation takes any token up to 128 characters and answers that the link is not valid; S-02's and S-38's
+links do the same. The two other requests held to 43 characters, registration's and the first password's, take the token from S-03's own link and from a
+sealed cookie, never from the mail.
+
+**The browser test failed first**, against the build that shipped with task 287, reading *Ați fost invitat* where it now reads *Link nerecunoscut*.
+
+**Verified**, one suite at a time: `pnpm lint`; `pnpm typecheck`; `pnpm routes:check`; `pnpm docs:check`; the unit suites of `@easyesg/web` (2,937 tests) and
+`@easyesg/admin` (665); and `pnpm e2e:web` whole, 324 journeys two at a time and 181 alone. Skipped: the api's suites, nothing in it having changed.

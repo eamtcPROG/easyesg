@@ -5,9 +5,10 @@ import type { InvitationRemedy } from '../tools/invitation';
 /**
  * S-03's two calls (UC-15, task 26.3).
  *
- * The preview's failures are transport ones only — an unusable link is a **successful** answer
- * carrying a `standing`, not a problem document, because S-03 renders four different sentences from
- * it and a screen cannot branch on wording. Acceptance is the opposite: its refusals are problems,
+ * An unusable link is a **successful** preview carrying a `standing`, not a problem document, because
+ * S-03 renders four different sentences from it and a screen cannot branch on wording. So the preview's
+ * failures are transport ones, with one exception the view reads: a token of the wrong length, which the
+ * api refuses before looking anything up. Acceptance is the opposite: its refusals are problems,
  * since by then the caller has asked for a state change and been told no.
  */
 export type InvitationPreviewResult = ApiOutcome<InvitationPreview>;
