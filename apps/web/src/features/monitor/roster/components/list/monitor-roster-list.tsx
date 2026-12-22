@@ -1,11 +1,11 @@
 'use client';
 
-import type { AccountMembership, MonitorRelationship } from '@easyesg/contracts';
+import { RELATIONSHIP_STATE, type AccountMembership } from '@easyesg/contracts';
 import {
   Callout,
   CALLOUT_INTENT,
   COLUMN_SIZE,
-  SORT_DIRECTION,
+  StatusChip,
   toPageSize,
   type DataTableColumn,
 } from '@easyesg/ui';
@@ -14,11 +14,16 @@ import { useCallback, useMemo, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { calendarDay } from '@/lib/legal-date';
 import { administersMonitor } from '@/lib/membership';
-import { ROSTER_FILTER_ANY, rosterViewQuery, type RosterView } from '@/lib/relationship-roster';
+import {
+  RELATIONSHIP_STATE_MEANING,
+  ROSTER_FILTER_ANY,
+  rosterViewQuery,
+  type RosterView,
+} from '@/lib/relationship-roster';
 import { ROUTES, withQuery } from '@/lib/routes';
 import { IndexView } from '@/shared/index-view';
 import { ListSearch } from '@/shared/list-search';
-import { isWaiting, type MonitorEnding, type MonitorRosterPage } from '../../tools/monitor-roster';
+import { isWaiting, type MonitorEnding, type MonitorRosterPage, type MonitorRosterRow } from '../../tools/monitor-roster';
 import { MONITOR_ROSTER_MESSAGES } from '../../../shared/monitor-roster-messages';
 import { MonitorRosterRowActions } from './monitor-roster-row-actions';
 import { MonitorRosterToolbar } from './monitor-roster-toolbar';
@@ -37,10 +42,6 @@ const MONITOR_ROSTER_COLUMN = {
 
 type MonitorRosterColumnKey = (typeof MONITOR_ROSTER_COLUMN)[keyof typeof MONITOR_ROSTER_COLUMN];
 
-/** The shell asks for a sort; this list has one order and no sortable column, so a change of it changes nothing. */
-const FIXED_SORT = { column: MONITOR_ROSTER_COLUMN.CLIENT, direction: SORT_DIRECTION.ASCENDING } as const;
-const KEEP_ORDER = (): void => undefined;
-
 /** What the last ending was, for the notice above the list — one value, the ending and whom it ended. */
 type Ended = { readonly ending: MonitorEnding; readonly client: string } | null;
 
@@ -50,7 +51,7 @@ type Ended = { readonly ending: MonitorEnding; readonly client: string } | null;
  * registered* with the address it invited (FR-216 AC-4). No plan is shown — no monitoring plan exists.
  *
  * **The view lives in the address** (UX-4); the one other state is the notice an ending leaves, which nothing else moves
- * with. **The actions column is the Administrator's alone**, since its one act is theirs (`architecture.md` §12.5.6's
+ * with. **The actions column is the Administrator's alone**, since every act in it is theirs (`architecture.md` §12.5.6's
  * task-245 row (7)); an officer's list has three columns and no first-use action, their clients being assigned to them.
  */
 export function MonitorRosterList({
@@ -79,14 +80,14 @@ export function MonitorRosterList({
   );
   const clearFilters = useCallback(() => setView({ state: ROSTER_FILTER_ANY, q: '' }), [setView]);
 
-  const columns = useMemo<DataTableColumn<MonitorRelationship, MonitorRosterColumnKey>[]>(
+  const columns = useMemo<DataTableColumn<MonitorRosterRow, MonitorRosterColumnKey>[]>(
     () => [
       {
         key: MONITOR_ROSTER_COLUMN.CLIENT,
         header: t('columns.client'),
         cell: (entry) => (
           <span className={styles.client}>
-            <span>{entry.clientName}</span>
+            <span className={styles.name}>{entry.clientName}</span>
             {isWaiting(entry) ? (
               <span className={`t-caption ${styles.waiting}`}>
                 {t('notRegistered', { email: entry.invitedEmail ?? '' })}
@@ -98,13 +99,22 @@ export function MonitorRosterList({
       {
         key: MONITOR_ROSTER_COLUMN.STATE,
         header: t('columns.state'),
-        cell: (entry) => <span>{t(`state.${entry.state}`)}</span>,
+        size: COLUMN_SIZE.FIT,
+        cell: (entry) => (
+          <StatusChip meaning={RELATIONSHIP_STATE_MEANING[entry.state]}>{t(`state.${entry.state}`)}</StatusChip>
+        ),
       },
       {
         key: MONITOR_ROSTER_COLUMN.EXPIRY,
         header: t('columns.expiry'),
+        size: COLUMN_SIZE.FIT,
         cell: (entry) => (
-          <span className="t-numeric">
+          // Quieter where no day is set, and on an entry that is not in force.
+          <span
+            className={
+              entry.state === RELATIONSHIP_STATE.ACTIVE && entry.expiresOn !== null ? undefined : styles.quiet
+            }
+          >
             {entry.expiresOn === null
               ? t('expiry.none')
               : t('expiry.until', { date: format.dateTime(calendarDay(entry.expiresOn), 'calendar') })}
@@ -117,14 +127,12 @@ export function MonitorRosterList({
               key: MONITOR_ROSTER_COLUMN.ACTIONS,
               header: t('columns.actions'),
               size: COLUMN_SIZE.FIT,
-              cell: (entry: MonitorRelationship) => (
-                <MonitorRosterRowActions entry={entry} membership={membership} onEndedAction={setEnded} />
-              ),
+              cell: (entry: MonitorRosterRow) => <MonitorRosterRowActions entry={entry} onEndedAction={setEnded} />,
             },
           ]
         : []),
     ],
-    [administrator, format, membership, t],
+    [administrator, format, t],
   );
 
   return (
@@ -139,16 +147,19 @@ export function MonitorRosterList({
           {t(`ending.${ended.ending}.success.body`, { client: ended.client })}
         </Callout>
       )}
-      <ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />
-      <MonitorRosterToolbar view={view} membership={membership} onViewChangeAction={setView} />
-
-      <IndexView<MonitorRelationship, MonitorRosterColumnKey>
+      <IndexView<MonitorRosterRow, MonitorRosterColumnKey>
+        toolbar={
+          <MonitorRosterToolbar
+            search={<ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />}
+            view={view}
+            membership={membership}
+            onViewChangeAction={setView}
+          />
+        }
         page={page}
         caption={t('caption')}
         columns={columns}
         rowKey={(entry) => entry.id}
-        sort={FIXED_SORT}
-        onSortChange={KEEP_ORDER}
         onPageChange={(next) => setView({ page: next })}
         onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
         empty={{

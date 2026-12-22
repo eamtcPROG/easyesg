@@ -15,7 +15,14 @@ import {
   totalLines,
 } from './combined-figures';
 
-const column = (key: string): FigureColumn => ({ key, label: key, memberLabel: null, additive: true });
+const column = (key: string): FigureColumn => ({
+  key,
+  label: key,
+  memberLabel: null,
+  additive: true,
+  kind: 'numeric',
+  unit: null,
+});
 
 const row = (id: string, clientName: string, values: readonly (string | null)[]): FigureRow => ({
   requestId: id,
@@ -24,7 +31,7 @@ const row = (id: string, clientName: string, values: readonly (string | null)[])
   clientName,
   fiscalYear: 2026,
   figuresFrom: 'draft',
-  figures: values.map((value) => (value === null ? null : { value, unit: 'tCO2e', reported: null })),
+  figures: values.map((value) => (value === null ? null : { value, unit: 'tCO2e', places: 2, reported: null })),
 });
 
 describe('S-48’s view (task 250.2)', () => {
@@ -33,6 +40,7 @@ describe('S-48’s view (task 250.2)', () => {
     expect(
       readFiguresView({ year: '2025', columns: 'A, B~M,,', from: 'filed', q: ' Livada ', sort: 'A', dir: 'desc', onpage: '50' }),
     ).toEqual({
+      tab: 'clients',
       year: 2025,
       columns: ['A', 'B~M'],
       from: 'filed',
@@ -52,6 +60,15 @@ describe('S-48’s view (task 250.2)', () => {
     expect(figuresViewQuery(view)).toBe('year=2026&columns=A%2CB%7EM&from=draft&page=2');
     expect(figuresViewQuery(DEFAULT_FIGURES_VIEW)).toBe('');
     expect(readFiguresView(Object.fromEntries(new URLSearchParams(figuresViewQuery(view))))).toEqual(view);
+  });
+
+  it('keeps which of the two views is open in the address, and out of what the api and the workbook are asked', () => {
+    const totals = { ...DEFAULT_FIGURES_VIEW, tab: 'totals' as const, year: 2026, q: 'Livada' };
+    expect(figuresViewQuery(totals)).toBe('year=2026&q=Livada&view=totals');
+    expect(readFiguresView({ year: '2026', q: 'Livada', view: 'totals' })).toEqual(totals);
+    expect(figuresApiQuery(totals)).toBe('year=2026&q=Livada');
+    expect(figuresExportPath(totals)).toBe(figuresExportPath({ ...totals, tab: 'clients' }));
+    expect(readFiguresView({ view: 'sums' })).toEqual(DEFAULT_FIGURES_VIEW);
   });
 
   it('adds and removes a column in the standard’s order, writing the defaults out with the first change', () => {
@@ -121,7 +138,7 @@ describe('the table’s order', () => {
 
 describe('the totals’ lines', () => {
   it('lists the columns in the order shown, a line per unit, and none for a column that totals nothing', () => {
-    const total = { value: '3', rows: 2, draftRows: 1, fromDrafts: '1' };
+    const total = { value: '3', places: 1, rows: 2, draftRows: 1, fromDrafts: '1' };
     const columns = [{ ...column('Fuel'), memberLabel: 'Renewable' }, column('Water'), column('Turnover')];
     const figures: CombinedFigures = {
       years: [2026],
@@ -132,24 +149,27 @@ describe('the totals’ lines', () => {
       totals: [[{ ...total, unit: 'MWh' }], [], [{ ...total, unit: 'MDL' }, { ...total, unit: null, value: null }]],
     };
     expect(totalLines(figures)).toEqual([
-      { ...total, key: 'Fuel/MWh', figure: 'Fuel — Renewable', unit: 'MWh' },
-      { ...total, key: 'Turnover/MDL', figure: 'Turnover', unit: 'MDL' },
-      { ...total, key: 'Turnover/', figure: 'Turnover', unit: null, value: null },
+      { ...total, key: 'Fuel/MWh', figure: 'Fuel — Renewable', kind: 'numeric', unit: 'MWh' },
+      { ...total, key: 'Turnover/MDL', figure: 'Turnover', kind: 'numeric', unit: 'MDL' },
+      { ...total, key: 'Turnover/', figure: 'Turnover', kind: 'numeric', unit: null, value: null },
     ]);
   });
 });
 
 describe('a column’s header', () => {
   it('names a member after its figure', () => {
-    expect(columnName({ key: 'F~R', label: 'Fuels', memberLabel: 'Renewable', additive: true })).toBe('Fuels — Renewable');
+    expect(columnName({ ...column('F~R'), label: 'Fuels', memberLabel: 'Renewable' })).toBe('Fuels — Renewable');
     expect(columnName(column('Turnover'))).toBe('Turnover');
   });
 
-  it('states the one unit its rows hold, none where they hold none, and not one where they hold several', () => {
+  it('states the one unit its rows hold, the column’s own where none holds a figure, and not one where they hold several', () => {
+    const emissions = { ...column('Scope1'), unit: 'tCO2e' };
     const rows = [row('a', 'A', ['1']), row('b', 'B', [null])];
-    expect(columnUnit({ rows, index: 0 })).toBe('tCO2e');
-    expect(columnUnit({ rows: [row('c', 'C', [null])], index: 0 })).toBeNull();
-    const mixed = [...rows, { ...row('d', 'D', ['2']), figures: [{ value: '2', unit: 'EUR', reported: null }] }];
-    expect(columnUnit({ rows: mixed, index: 0 })).toBeUndefined();
+    expect(columnUnit({ column: column('Turnover'), rows, index: 0 })).toBe('tCO2e');
+    const empty = [row('c', 'C', [null])];
+    expect(columnUnit({ column: column('Turnover'), rows: empty, index: 0 })).toBeNull();
+    expect(columnUnit({ column: emissions, rows: empty, index: 0 })).toBe('tCO2e');
+    const mixed = [...rows, { ...row('d', 'D', ['2']), figures: [{ value: '2', unit: 'EUR', places: 2, reported: null }] }];
+    expect(columnUnit({ column: emissions, rows: mixed, index: 0 })).toBeUndefined();
   });
 });

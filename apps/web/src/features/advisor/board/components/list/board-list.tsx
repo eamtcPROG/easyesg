@@ -1,15 +1,21 @@
 'use client';
 
 import type { BoardClient } from '@easyesg/contracts';
-import { COLUMN_SIZE, SORT_DIRECTION, toPageSize, type DataTableColumn } from '@easyesg/ui';
+import { COLUMN_SIZE, StatusChip, toPageSize, type DataTableColumn } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useReducer, useTransition } from 'react';
-import { IndexView } from '@/shared/index-view';
-import { ListSearch } from '@/shared/list-search';
+import { saveBoard } from '@/client/client-board/save-board';
 import { useRouter } from '@/i18n/navigation';
 import { API_OUTCOME } from '@/lib/api-outcome';
+import { dateRange } from '@/lib/date-range';
 import { calendarDay } from '@/lib/legal-date';
 import { ROUTES, withQuery } from '@/lib/routes';
+import { CompletionPercent } from '@/shared/completion-percent';
+import { IndexView } from '@/shared/index-view';
+import { ListSearch } from '@/shared/list-search';
+import { useWorkbookExport } from '@/shared/use-workbook-export';
+import { WorkbookExportButton } from '@/shared/workbook-export-button';
+import { WorkbookExportNotice } from '@/shared/workbook-export-notice';
 import { retryBoardClientAction } from '../../actions/actions';
 import {
   applyBoardView,
@@ -17,6 +23,7 @@ import {
   boardShape,
   boardViewQuery,
   isOverdue,
+  VALIDATION_MEANING,
   type BoardLine,
   type BoardView,
 } from '../../tools/board';
@@ -44,10 +51,6 @@ const BOARD_COLUMN = {
 
 type BoardColumnKey = (typeof BOARD_COLUMN)[keyof typeof BOARD_COLUMN];
 
-/** The shell asks for a sort; the board has one order (`board.ts`), so a change of it changes nothing. */
-const FIXED_SORT = { column: BOARD_COLUMN.DAYS, direction: SORT_DIRECTION.ASCENDING } as const;
-const KEEP_ORDER = (): void => undefined;
-
 /**
  * S-42's list (task 118.3; UC-206, FR-200; `design_spec.md` S-42): one row per open period of each entity a client's
  * grant covers, the soonest deadline first, with the two notes the api's answer per client calls for — the clients whose
@@ -55,7 +58,9 @@ const KEEP_ORDER = (): void => undefined;
  *
  * **Every figure is the api's**: the days remaining, the completion and the validation word are its answer laid out
  * (`board.ts`), and the headers and validation words are the workbook's own catalogue, so the screen and the file say
- * the same thing. **The view is the address's**; the retries are this list's, one reducer (`board-retry.ts`).
+ * the same thing. **The view is the address's**; the retries are this list's, one reducer (`board-retry.ts`), and the
+ * export's outcome is said above the list. The export writes the board whole (FR-201) and refuses it whole where a client
+ * could not be read, so a board missing one is never saved as complete.
  */
 export function BoardList({ clients, view }: { readonly clients: readonly BoardClient[]; readonly view: BoardView }) {
   const t = useTranslations(BOARD_MESSAGES);
@@ -65,6 +70,7 @@ export function BoardList({ clients, view }: { readonly clients: readonly BoardC
   const [, startNavigation] = useTransition();
   const [, startRetry] = useTransition();
   const [retry, dispatch] = useReducer(boardRetryReducer, INITIAL_BOARD_RETRY);
+  const workbook = useWorkbookExport(saveBoard);
 
   const shape = useMemo(() => boardShape({ clients, retried: retry.retried }), [clients, retry.retried]);
   const page = useMemo(() => applyBoardView({ lines: shape.lines, view }), [shape.lines, view]);
@@ -93,30 +99,48 @@ export function BoardList({ clients, view }: { readonly clients: readonly BoardC
     });
   }, []);
 
-  const columns = useMemo<DataTableColumn<BoardLine, BoardColumnKey>[]>(() => {
-    const day = (date: NonNullable<BoardLine['dueDate']>): string => format.dateTime(calendarDay(date), 'calendar');
-    return [
+  const columns = useMemo<DataTableColumn<BoardLine, BoardColumnKey>[]>(
+    () => [
       {
         key: BOARD_COLUMN.CLIENT,
         header: tWords('column.client'),
-        cell: (line) => <span>{line.clientName ?? t('unnamed')}</span>,
+        cell: (line) => <span className={styles.name}>{line.clientName ?? t('unnamed')}</span>,
       },
-      { key: BOARD_COLUMN.ENTITY, header: tWords('column.entity'), cell: (line) => <span>{line.entityName}</span> },
+      {
+        key: BOARD_COLUMN.ENTITY,
+        header: tWords('column.entity'),
+        // Russian's *Отчитывающаяся организация* is wider than most of the names beneath it, as its *Статус проверки*
+        // is than any of the pills.
+        size: COLUMN_SIZE.WRAP,
+        cell: (line) => <span>{line.entityName}</span>,
+      },
       {
         key: BOARD_COLUMN.PERIOD,
         header: tWords('column.period'),
+        size: COLUMN_SIZE.FIT,
         cell: (line) => (
-          <span className="t-numeric">{t('periodValue', { start: day(line.periodStart), end: day(line.periodEnd) })}</span>
+          <span>
+            {dateRange({
+              format,
+              from: calendarDay(line.periodStart),
+              to: calendarDay(line.periodEnd),
+              as: 'calendarShort',
+            })}
+          </span>
         ),
       },
       {
         key: BOARD_COLUMN.DUE,
         header: tWords('column.due_date'),
-        cell: (line) => <span className="t-numeric">{line.dueDate === null ? t('noDue') : day(line.dueDate)}</span>,
+        size: COLUMN_SIZE.FIT,
+        cell: (line) => (
+          <span>{line.dueDate === null ? t('noDue') : format.dateTime(calendarDay(line.dueDate), 'calendarShort')}</span>
+        ),
       },
       {
         key: BOARD_COLUMN.DAYS,
         header: tWords('column.days_remaining'),
+        size: COLUMN_SIZE.FIT,
         cell: (line) =>
           line.daysRemaining === null ? (
             <span>{t('noDue')}</span>
@@ -129,18 +153,21 @@ export function BoardList({ clients, view }: { readonly clients: readonly BoardC
       {
         key: BOARD_COLUMN.COMPLETION,
         header: tWords('column.completion'),
-        cell: (line) => (
-          <span className="t-numeric">
-            {line.completionPercent === null
-              ? t('noCompletion')
-              : t('completion', { percent: format.number(line.completionPercent / 100, 'percent') })}
-          </span>
-        ),
+        size: COLUMN_SIZE.FIT,
+        cell: (line) =>
+          line.completionPercent === null ? (
+            <span className={styles.quiet}>{t('noCompletion')}</span>
+          ) : (
+            <CompletionPercent percent={line.completionPercent} />
+          ),
       },
       {
         key: BOARD_COLUMN.VALIDATION,
         header: tWords('column.validation'),
-        cell: (line) => <span>{tWords(`validation.${line.validation}`)}</span>,
+        size: COLUMN_SIZE.WRAP,
+        cell: (line) => (
+          <StatusChip meaning={VALIDATION_MEANING[line.validation]}>{tWords(`validation.${line.validation}`)}</StatusChip>
+        ),
       },
       {
         key: BOARD_COLUMN.ACTIONS,
@@ -150,32 +177,46 @@ export function BoardList({ clients, view }: { readonly clients: readonly BoardC
           <BoardRowEnter clientOrganizationId={line.clientOrganizationId} client={line.clientName ?? t('unnamed')} />
         ),
       },
-    ];
-  }, [format, t, tWords]);
+    ],
+    [format, t, tWords],
+  );
 
   return (
     <>
       <BoardClientsMissing clients={shape.missing} retry={retry} onRetryAction={retryClient} />
-      <ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />
-      <BoardToolbar view={view} clients={shape.clients} onViewChangeAction={setView} />
       <BoardNothingGranted clients={shape.nothingGranted} />
+      <WorkbookExportNotice
+        workbook={workbook}
+        ready={{ title: t('export.ready.title'), body: t('export.ready.body') }}
+        unreachable={{ title: t('export.unreachable.title'), body: t('export.unreachable.body') }}
+      />
 
+      {/* Clients and no row between them: the notes above say why — nothing opened, or a read failed — and an empty card
+          beneath them would contradict them. */}
+      {shape.lines.length === 0 && shape.clients.length > 0 ? null : (
       <IndexView<BoardLine, BoardColumnKey>
+        toolbar={
+          <BoardToolbar
+            search={<ListSearch value={view.q} label={t('searchLabel')} onSearchAction={(q) => setView({ q })} />}
+            view={view}
+            clients={shape.clients}
+            action={<WorkbookExportButton workbook={workbook}>{t('export.action')}</WorkbookExportButton>}
+            onViewChangeAction={setView}
+          />
+        }
         page={page}
         caption={t('caption')}
         columns={columns}
         rowKey={(line) => line.key}
-        sort={FIXED_SORT}
-        onSortChange={KEEP_ORDER}
         onPageChange={(next) => setView({ page: next })}
         onPageSizeChange={(size) => setView({ pageSize: toPageSize(size) })}
         empty={{
-          // The board's first use is a firm no client has granted yet. Where clients exist and no row does, the notes
-          // above say why — nothing opened, or a read failed — and a second sentence beneath them would contradict them.
-          firstUse: shape.clients.length === 0 ? <BoardFirstUse /> : null,
+          // The board's first use is a firm no client has granted yet.
+          firstUse: <BoardFirstUse />,
           filtered: <BoardNoMatch onClearAction={clearFilters} />,
         }}
       />
+      )}
     </>
   );
 }

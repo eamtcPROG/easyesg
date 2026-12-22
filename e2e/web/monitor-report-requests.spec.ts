@@ -127,6 +127,14 @@ test('a monitor asks for a report, the company names it, S-07 says who reads it,
   const asked = monitor.page.getByRole('row').filter({ hasText: companyName });
   await expect(asked.getByText('Se așteaptă răspunsul')).toBeVisible();
 
+  // Task 293 — S-47 before the company answers: the row's control is there, unavailable, its reason beside its state.
+  await monitor.page.goto('/monitor/progress');
+  const unanswered = monitor.page.getByRole('row').filter({ hasText: companyName });
+  const notYet = unanswered.getByRole('button', { name: `Deschideți raportul pentru ${companyName}` });
+  await expect(notYet).toBeDisabled();
+  await expect(notYet).toHaveAccessibleDescription('Compania nu a ales încă un raport');
+  await monitor.page.goto('/monitor/requests');
+
   // UC-227 — the request is on the company's S-16, counted in the bank's row and answered on its page, and its 2026
   // report is the one it names.
   await page.reload();
@@ -188,8 +196,9 @@ test('a monitor asks for a report, the company names it, S-07 says who reads it,
   }).toPass({ timeout: 60_000 });
   await expect(progressRow.getByText('În lucru')).toBeVisible();
   await expect(progressRow.getByRole('button', { name: `Deschideți raportul ales de ${companyName}` })).toBeVisible();
-  const counts = monitor.page.getByLabel('Cereri după stadiu').getByRole('definition');
-  await expect(counts).toHaveText(['0', '0', '1', '0', '0']);
+  // One tile per state, in the board's order, each naming its state above its count (task 293).
+  const counts = monitor.page.getByRole('list', { name: 'Cereri după stadiu' }).getByRole('listitem');
+  await expect(counts).toHaveText([/răspuns\D*0$/u, /Neînceput\D*0$/u, /În lucru\D*1$/u, /Depus\D*0$/u, /Întârziat\D*0$/u]);
   // Task 250.3 — the board's workbook, saved by the browser and said so.
   const boardFile = monitor.page.waitForEvent('download');
   await monitor.page.getByRole('button', { name: 'Exportați în Excel' }).click();
@@ -201,7 +210,7 @@ test('a monitor asks for a report, the company names it, S-07 says who reads it,
   await monitor.page.waitForURL(/\/monitor\/figures$/u);
   await expect(monitor.page.getByRole('heading', { level: 1, name: 'Cifre combinate' })).toBeVisible();
   const figuresTable = monitor.page.getByRole('table', { name: 'Cifrele partajate de companii pentru 2026' });
-  await expect(figuresTable.getByRole('row').filter({ hasText: companyName }).getByText('O ciornă')).toBeVisible();
+  await expect(figuresTable.getByRole('row').filter({ hasText: companyName }).getByText('Ciornă', { exact: true })).toBeVisible();
   await monitor.page.getByRole('button', { name: 'Coloane…' }).click();
   const choosing = monitor.page.getByRole('dialog', { name: 'Alegeți coloanele' });
   // The seven defaults ticked (§12.5.6's task-250 row (5)).
@@ -211,6 +220,15 @@ test('a monitor asks for a report, the company names it, S-07 says who reads it,
   const figuresFile = monitor.page.waitForEvent('download');
   await monitor.page.getByRole('button', { name: 'Exportați în Excel' }).click();
   expect((await figuresFile).suggestedFilename()).toBe('easyesg-combined-figures.xlsx');
+  // Task 293 — *Totals* is the same view at an address of its own, which a reload keeps.
+  const views = monitor.page.getByRole('navigation', { name: 'Cifre combinate, pe clienți sau ca totaluri' });
+  await views.getByRole('link', { name: 'Totaluri' }).click();
+  await monitor.page.waitForURL(/\/monitor\/figures\?view=totals$/u);
+  await monitor.page.reload();
+  await expect(views.getByRole('link', { name: 'Totaluri' })).toHaveAttribute('aria-current', 'page');
+  await expect(figuresTable).toHaveCount(0);
+  // The draft holds no figure yet, and the view says that rather than that no client matches.
+  await expect(monitor.page.getByText('Încă nu e nimic de adunat')).toBeVisible();
 
   // FR-225 — the monitor's administrator enters the company from the switcher, which lists it through the monitor, and
   // lands on the one report the company named to it, S-06 opening it directly: no notification centre either.

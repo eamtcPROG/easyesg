@@ -12,7 +12,7 @@ import { PmtilesMapTiles } from '../src/infrastructure/adapters/map-tiles/pmtile
 import { configureHttpApp } from '../src/main.http';
 import { MEMBERSHIP_ROLE } from '../src/modules/identity/membership/models/membership.model';
 import { asOrganization, connectAs } from './support/database';
-import { signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
+import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 const ORG = '01930000-0000-7000-8000-000000000292';
 const EMAILS = { editor: 'rc@location.test', viewer: 'vo@location.test' };
@@ -86,6 +86,7 @@ describe('finding and placing a site (task 292)', () => {
 
   afterAll(async () => {
     await removeFixtures();
+    await cleanupSignedInAccounts({ owner });
     await app.close();
     await owner.destroy();
     await worker.destroy();

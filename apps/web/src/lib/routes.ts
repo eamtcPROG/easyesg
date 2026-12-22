@@ -351,3 +351,10 @@ export const advisorAccessRoute = (input: { readonly relationshipId: string; rea
 /** One monitoring organization's access, beneath S-16's *Monitoring* (task 289); the query is `advisorAccessRoute`'s. */
 export const monitorAccessRoute = (input: { readonly relationshipId: string; readonly query?: string }): string =>
   withQuery(`${ROUTES.ORGANIZATION_MONITORING}/${encodeURIComponent(input.relationshipId)}`, input.query ?? '');
+
+/** The entry S-45 was reached from, by S-44's *ask again* (task 293): the closed entry's id, never the company's name. */
+export const ASK_AGAIN_PARAM = 'again';
+
+/** S-45 with the company of a closed S-44 entry filled in (`design_spec.md` S-44, S-45). */
+export const monitorAskAgainRoute = (relationshipId: string): string =>
+  withQuery(ROUTES.MONITOR_CLIENT_ADD, `${ASK_AGAIN_PARAM}=${encodeURIComponent(relationshipId)}`);

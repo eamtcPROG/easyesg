@@ -1,5 +1,6 @@
 import { Panel, Spinner } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
+import { MonitorProgressHeading } from '../heading/monitor-progress-heading';
 import { MONITOR_PROGRESS_MESSAGES } from '../shared/monitor-progress-messages';
 import styles from '../shared/monitor-progress.module.css';
 
@@ -11,9 +12,7 @@ export async function MonitorProgressLoading() {
   const t = await getTranslations(MONITOR_PROGRESS_MESSAGES);
   return (
     <div className={styles.screen}>
-      <hgroup>
-        <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      </hgroup>
+      <MonitorProgressHeading />
       <Panel>
         <p className="t-body" role="status">
           <Spinner /> {t('loading')}

@@ -25,9 +25,11 @@ export type ColumnAlign = (typeof COLUMN_ALIGN)[keyof typeof COLUMN_ALIGN];
  * left equally, so two text columns stand at the same width however their content differs;
  * **`fit`** columns take their content's width and no more — a count, a chip, a row's action. A
  * column given neither is sized by the browser from its content, as every table was before, so a
- * table opts in column by column and one that does not is unchanged.
+ * table opts in column by column and one that does not is unchanged. **`wrap`** (22 Dec 2026, task 293) columns break
+ * their heading over as many lines as it needs: a figure under a name far longer than any figure, where a heading on one
+ * line would push the table past its container.
  */
-export const COLUMN_SIZE = { FILL: 'fill', FIT: 'fit' } as const;
+export const COLUMN_SIZE = { FILL: 'fill', FIT: 'fit', WRAP: 'wrap' } as const;
 
 export type ColumnSize = (typeof COLUMN_SIZE)[keyof typeof COLUMN_SIZE];
 

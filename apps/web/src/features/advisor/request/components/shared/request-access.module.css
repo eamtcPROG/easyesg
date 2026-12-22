@@ -1,48 +1,7 @@
-/* S-41 (task 116.7). No artboard exists; composed from the shared archetypes (182/168). The column is Focus's wide
-   measure — `FocusColumn`'s value — drawn without that component's `<main>`, which the workspace layout already
-   renders: a second would be a landmark duplicated, the lesson `FocusColumn`'s own docblock records. */
-
-.column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-  width: min(560px, 100%);
-  margin-inline: auto;
-}
+/* S-41 (task 116.7; the design review's card since task 293). The page and the card are `shared/`'s, S-45's too. */
 
 .form {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
-/* What the request does, stated before it is sent (design_spec.md S-41). */
-.consequences {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.consequencesTitle {
-  margin: 0;
-}
-
-.consequenceList {
-  margin: 0;
-  padding-inline-start: var(--space-5);
-  color: var(--text-body);
-}
-
-/* *Send request* and *cancel*, side by side at the panel's foot. */
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
 }

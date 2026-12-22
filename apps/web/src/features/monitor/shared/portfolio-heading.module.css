@@ -1,0 +1,15 @@
+/* The title's words, and the link at the row's end on the title's line; beneath them where the row has no room. */
+.heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-4) var(--space-6); }
+
+.words { flex: 1 1 24rem; min-inline-size: 0; }
+.title { margin: 0; }
+.lede { margin: var(--space-2) 0 0; color: var(--text-body); max-width: var(--measure-text); }
+
+/* On the title's own line: the space above it is what the title's line height leaves. */
+.sibling { flex: none; margin: 0; padding-block-start: var(--space-3); }
+
+@media (max-width: 39.9375rem) {
+  .heading { flex-direction: column; }
+  .words { flex: none; }
+  .sibling { padding-block-start: 0; }
+}

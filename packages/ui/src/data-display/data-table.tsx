@@ -181,7 +181,11 @@ const ALIGN_CLASS: Record<ColumnAlign, string | undefined> = {
 
 /** A cell's alignment, and a `fit` column's refusal to wrap — the width it asks for is its content's. */
 const cellClass = ({ align, size }: { readonly align?: ColumnAlign; readonly size?: ColumnSize }): string | undefined =>
-  [align ? ALIGN_CLASS[align] : undefined, size === COLUMN_SIZE.FIT ? styles.fit : undefined]
+  [
+    align ? ALIGN_CLASS[align] : undefined,
+    size === COLUMN_SIZE.FIT ? styles.fit : undefined,
+    size === COLUMN_SIZE.WRAP ? styles.wrap : undefined,
+  ]
     .filter(Boolean)
     .join(' ') || undefined;
 

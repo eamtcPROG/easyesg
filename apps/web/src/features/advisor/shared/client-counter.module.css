@@ -1,0 +1,6 @@
+/* The glyph before the count, at the caption's size. */
+.counter { display: inline-flex; align-items: center; gap: var(--space-3); }
+
+.icon { flex: none; inline-size: 16px; block-size: 16px; }
+
+.used { color: var(--text-default); font-weight: 600; }

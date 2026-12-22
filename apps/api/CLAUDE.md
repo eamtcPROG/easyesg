@@ -418,7 +418,9 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   converting only mass to tonnes and area to hectares, `domain/figure-units.ts`' `inColumnUnit`) and none for a figure
   `isAdditive` refuses. **A figure stored with no unit, as every worked-out one is, is read in its element's one unit**
   (`presentedUnit`, the exports' own function) where it is shown, never in the copy, whose unit `copyAgrees` compares
-  with the client's. **What is offered comes from `pinFor`**, never the newest registered version
+  with the client's. **Each figure, and each total, is served exact with
+  the places it is rounded to** (`presentedPlaces`, task 293), which the web rounds by once and the workbook does not.
+  **What is offered comes from `pinFor`**, never the newest registered version
   (`providers/figure-vocabulary.provider.ts`, which carries no spec of its own — the e2e suite reads its columns). Both
   `…/export` routes are the read again written synchronously by `XlsxPortfolioWorkbookWriter`
   (`infrastructure/adapters/workbook/`, task 118's one-sheet writer) and not kept; the progress workbook is the whole

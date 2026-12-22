@@ -8,10 +8,11 @@ import { ListSpecimens } from './lists';
 import { MeaningSpecimens } from './meanings';
 import { QuestionSpecimens } from './questions';
 import { RecordSpecimens } from './records';
+import { RowControlSpecimens } from './row-controls';
 import './specimens.css';
 
 /**
- * The parts tasks 286, 288, 290 and 291 add, each in the states `design_spec.md` §11.5 gives it, on one page — what the browser suite
+ * The parts tasks 286, 288, 290, 291 and 293 add, each in the states `design_spec.md` §11.5 gives it, on one page — what the browser suite
  * scans with axe in both schemes (`e2e/web/shared-parts.spec.ts`).
  *
  * **It is a test's page and nothing ships it**: no application imports this folder, and `build.ts` bundles it in
@@ -31,6 +32,7 @@ function Specimens() {
         <h1 className="t-heading-1">The design review’s parts</h1>
         <MeaningSpecimens />
         <ListSpecimens />
+        <RowControlSpecimens />
         <FormSpecimens />
         <FigureAndStepSpecimens />
         <DocumentSpecimens />

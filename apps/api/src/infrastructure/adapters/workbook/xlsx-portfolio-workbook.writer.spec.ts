@@ -1,3 +1,4 @@
+import { DISCLOSURE_KIND } from '@easyesg/vsme';
 import { readPart } from '@easyesg/xlsx-patch';
 import { initialiseCatalogue } from '@api/app/messages/catalogue';
 import type { CombinedFigures, OfferedColumn, ProgressEntry } from '@api/modules/core/monitor/models/portfolio.model';
@@ -31,6 +32,7 @@ const column = (element: string, overrides: Partial<OfferedColumn> = {}): Offere
   label: element,
   memberLabel: null,
   additive: true,
+  kind: DISCLOSURE_KIND.NUMERIC,
   unitCodes: [],
   ...overrides,
 });
@@ -49,9 +51,9 @@ const figures = (overrides: Partial<CombinedFigures> = {}): CombinedFigures => (
       fiscalYear: 2026,
       figuresFrom: 'filed',
       figures: [
-        { value: '10.5', unit: 'tCO2e', reported: null },
-        { value: '100', unit: 'EUR', reported: null },
-        { value: '12', unit: null, reported: null },
+        { value: '10.5', unit: 'tCO2e', places: 2, reported: null },
+        { value: '100', unit: 'EUR', places: null, reported: null },
+        { value: '12', unit: null, places: null, reported: null },
       ],
     },
     {
@@ -61,16 +63,16 @@ const figures = (overrides: Partial<CombinedFigures> = {}): CombinedFigures => (
       clientName: 'Beta',
       fiscalYear: 2026,
       figuresFrom: 'draft',
-      figures: [{ value: '2.25', unit: 'tCO2e', reported: null }, { value: '2000', unit: 'MDL', reported: null }, null],
+      figures: [{ value: '2.25', unit: 'tCO2e', places: 2, reported: null }, { value: '2000', unit: 'MDL', places: null, reported: null }, null],
     },
   ],
   totals: [
-    [{ unit: 'tCO2e', value: '12.75', rows: 2, draftRows: 1, fromDrafts: '2.25' }],
+    [{ unit: 'tCO2e', value: '12.75', places: 2, rows: 2, draftRows: 1, fromDrafts: '2.25' }],
     [
-      { unit: 'EUR', value: '100', rows: 1, draftRows: 0, fromDrafts: '0' },
-      { unit: 'MDL', value: '2000', rows: 1, draftRows: 1, fromDrafts: '2000' },
+      { unit: 'EUR', value: '100', places: null, rows: 1, draftRows: 0, fromDrafts: '0' },
+      { unit: 'MDL', value: '2000', places: null, rows: 1, draftRows: 1, fromDrafts: '2000' },
     ],
-    [{ unit: null, value: null, rows: 1, draftRows: 0, fromDrafts: null }],
+    [{ unit: null, value: null, places: null, rows: 1, draftRows: 0, fromDrafts: null }],
   ],
   ...overrides,
 });

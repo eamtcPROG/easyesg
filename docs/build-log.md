@@ -42182,3 +42182,56 @@ OQ-34's policy, when it is written, must let the map's worker run; the row says 
 the notices of an organization this task's own photographs had left on the test stack, and passed on a fresh one. After the last change to a stylesheet both applications were built again and 58 journeys passed, B1's three
 among them; the other journeys and the api's whole run were not repeated. The screens were photographed on the shipped build in both schemes, at 1440 and 390, in three languages. Skipped: `pnpm migrations:check`, no migration having been
 written. The three review agents run when the Stage ends.
+
+## The advisor and monitoring screens as the review drew them · 2026-12-22
+
+Task 293. Eight screens redrawn: the client roster, the request and the board of a firm (S-40 … S-42), and the monitor's roster, request, report requests, progress board and combined figures (S-44 … S-48). What each
+draws is `design_spec.md`'s amendment under that screen; what they read and how they are addressed is §12.5.6's task-293 row.
+
+**Four questions went to the project owner first**, and each took the recommended answer. *Ask again* goes through the request form and sends nothing by itself. Completion has a thin bar beside its percentage. *Open the report*
+stands disabled on a row with no report, and says why. S-48's totals are a view of their own, saying they are added up before rounding. The fifth thing the review had left open, the sentence itself, was part of the last answer.
+
+**The api changed, and the row's scope said `web`.** S-48's figures were to be rounded as FR-29's behaviour 4 rounds, and the browser had nothing to round by: `GET /monitor/figures` served exact values alone. It serves the places
+beside them now, chosen by the function S-07 and the exports already use. This was in the plan the owner was shown, and was not put as a question, since FR-29 leaves no choice in it.
+
+**S-48 does not fit at the narrowest `wide`.** The row asks for no sideways scroll at `wide`, which starts at 1024 px. The seven default columns fit from 1366 px in Romanian, English and Russian; at 1024 the table scrolls inside its card and
+the page does not. Nine columns with a figure and a unit in each have no room there without dropping one or shrinking the text. `design_spec.md` S-48 states the widths it holds at.
+
+**What only the photographs showed.** Ten views, in three languages, at five widths and in both schemes, with their empty, failed and partly failed states:
+
+- S-42 in Russian ran 52 px past its card at 1440. Two of its headings wrap now, and the wrapping columns stand closer below 1440.
+- S-48's source filter broke its own words over two lines at the width every filter has. A screen may give one filter its own width now.
+
+**What writing the journey showed.** A report just named holds no figure. *Totals* then said that no client matched, and offered to clear filters nobody had set. It has a state of its own now, whose way on is S-47.
+
+**What the api's suites caught, and one of them was not this task's.** `outbox-prune` counted six rows where it had written four. The two others were the verification mail of the accounts task 292's `location` suite signs in, which it
+never removed: every other suite that signs an account in does. The same suite failed at 292's close for other rows, which that task's photographs had left, and passed when it was run again alone; alone is where this second cause cannot
+show, so it stayed hidden. The `location` suite calls the helper's own cleanup now, and the whole run was repeated rather than the suites that had failed. The other
+failure was this task's: `monitor-portfolio` held a total to its exact shape, which now carries its places.
+
+**Unlike the board on purpose.**
+
+- S-42's *in progress* is amber, as the meaning of a state is everywhere else, and no pill carries a dot.
+- S-41's client count falls to a second line under the buttons where the language's words are too long for the card: in Romanian, and in Russian on a phone.
+- S-47's and S-48's link to each other stands beside the title, as the row says; the board draws it on the line below.
+- S-44's closed row beside a live one of the same company has no ⋯, though the row says every row has one. A new request to that company would be refused.
+- S-47 keeps *Send a reminder*, which its board does not draw.
+
+**Parts, and where each went.** `packages/ui` gained the row control, a column whose heading wraps, and a filter's own width: each is a part of the list card, which both applications draw. The bar, the percentage, the request page with
+its card and steps, and the one workbook export are `apps/web`'s `shared/`, each read by both features. Whether a client may be asked again is one function in `lib/`, S-40 and S-44 both asking it.
+
+**Read against the skills.** `patterns-explicit-variants` is why the row control stands beside `RowActions` rather than as a flag on it. `async-defer-await`: S-45 reads the roster only when the address asks again. `rerender-derived-state-no-effect`:
+S-48's two views derive from one read. `one-kind-per-folder` cut S-48's `views/` from its table and its totals. **Considered and left:** S-40's and S-44's ending dialogues are alike; each names its own act and its own words, and one component
+would take both as properties, so they stay two.
+
+**Searched for the shape.** Every workbook export, of which three had two implementations and have one; every place that decided whether a relationship is closed, which found a copy in S-16's staff list; every document that still said the monitoring screens have no artboard, of
+which `design_spec.md` OQ-28, five screen blocks, FR-213 and `task.md` did; every locator on the words that changed.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold the new parts; the specimen page does.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a person author them; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; the web, api, ui and browser-suite typechecks; `pnpm boundaries`; `pnpm routes:check`; `pnpm openapi:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (680 tests),
+`@easyesg/web` (3,285), `@easyesg/admin` (665) and `@easyesg/api` (3,982); `pnpm e2e`, twice — 3,460 of 3,462, then all 3,462 once the two causes above were fixed; and `pnpm e2e:web` over all three projects, 515 of 516. The one was the new specimen check, which
+measured a heading where it had room and expected it to break; it measures where there is none now, and that file's nine tests passed when run again alone. The journeys that hold these screens ask a client again from both rosters, read S-47's
+disabled control with its reason, and open S-48's *Totals* and keep it through a reload. Skipped: `pnpm e2e:worker` and `pnpm migrations:check`, no consumer and no migration having changed. The three review agents run when the Stage ends.

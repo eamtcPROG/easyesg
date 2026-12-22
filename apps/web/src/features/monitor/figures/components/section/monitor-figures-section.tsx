@@ -7,7 +7,7 @@ import { MonitorFiguresHeading } from '../heading/monitor-figures-heading';
 import styles from '../shared/monitor-figures.module.css';
 import { MonitorFiguresNotMonitor } from '../states/monitor-figures-not-monitor';
 import { MonitorFiguresUnreachable } from '../states/monitor-figures-unreachable';
-import { MonitorFiguresTable } from '../table/monitor-figures-table';
+import { MonitorFiguresViews } from '../views/monitor-figures-views';
 
 /**
  * S-48's one region (task 250.2; FR-224; UC-229, UC-232; `design_spec.md` S-48): the read, and which of §8.1's arms
@@ -30,7 +30,7 @@ export async function MonitorFiguresSection({
   } else if (read.status === TENANT_READ.UNREACHABLE) {
     body = <MonitorFiguresUnreachable />;
   } else {
-    body = <MonitorFiguresTable figures={read.figures} view={view} />;
+    body = <MonitorFiguresViews figures={read.figures} view={view} />;
   }
 
   return (

@@ -245,6 +245,7 @@ export {
 export { ListCard, ListCardMessage, type ListCardProps } from './data-display/list-card';
 export { ListToolbar, type ListToolbarProps } from './data-display/list-toolbar';
 export { RowActions, type RowActionsProps } from './data-display/row-actions';
+export { RowControl, type RowControlProps } from './data-display/row-control';
 export { StatusChip, type StatusChipProps } from './data-display/status-chip';
 export { STATUS_MEANING, type StatusMeaning } from './data-display/status-chip-vocabulary';
 // Task 286: §11.5's Key figure.

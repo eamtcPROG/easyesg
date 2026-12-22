@@ -6,6 +6,7 @@ import { readActiveMembership } from '@/server/data/memberships';
 import { TENANT_READ } from '@/server/data/tenant-read';
 import { redirectToChoiceIfOwed } from '@/shared/organization-choice-gate';
 import { ClientCounter } from '../../../shared/client-counter';
+import { rosterRows } from '../../tools/roster';
 import { RosterHeading } from '../heading/roster-heading';
 import { RosterList } from '../list/roster-list';
 import styles from '../shared/roster.module.css';
@@ -38,7 +39,7 @@ export async function RosterSection({
     const view = readRosterView(query);
     body = (
       <RosterList
-        page={applyRosterView({ entries: read.roster.entries, view })}
+        page={applyRosterView({ entries: rosterRows(read.roster.entries), view })}
         view={view}
         counter={<ClientCounter quota={read.roster.quota} />}
       />

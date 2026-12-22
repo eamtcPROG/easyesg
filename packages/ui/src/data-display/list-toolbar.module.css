@@ -19,9 +19,10 @@
   gap: var(--space-4);
 }
 
-/* Every filter at one width: a select sizes to its chosen words, and a row of three would move as each was chosen. */
+/* Every filter at one width: a select sizes to its chosen words, and a row of three would move as each was chosen. A
+   filter whose words are longer than that sets `--filter-size` on what it is wrapped in, and holds still at it. */
 .filters > * {
-  inline-size: 12rem;
+  inline-size: var(--filter-size, 12rem);
 }
 
 /* A strip of segments is as wide as its words, which a width would cut. */

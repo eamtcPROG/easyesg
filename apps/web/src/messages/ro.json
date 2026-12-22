@@ -3188,11 +3188,13 @@
       "cancel": "Renunțați",
       "loading": "Se încarcă formularul…",
       "way": "Cum identificați clientul",
-      "wayEmail": "Adresa administratorului",
+      "wayEmail": "E-mailul administratorului",
       "wayCode": "Un cod de acces",
       "codeLabel": "Codul de acces al clientului",
       "codeHelp": "Douăsprezece caractere, de exemplu K7MD-2QXP-9F3A. Literele mari sau mici și cratimele nu contează.",
-      "codeRequired": "Introduceți codul de acces primit de la client, altfel cererea nu poate fi trimisă."
+      "codeRequired": "Introduceți codul de acces primit de la client, altfel cererea nu poate fi trimisă.",
+      "wayEmailDetail": "Adresa cu care se conectează",
+      "wayCodeDetail": "De unică folosință, primit de la client"
     },
     "roster": {
       "title": "Clienți",
@@ -3204,10 +3206,10 @@
       },
       "request": "Cereți acces",
       "counter": {
-        "within": "Clienți: {used} din {limit}",
-        "unbounded": "Clienți: {used}",
-        "approaching": "Clienți: {used} din {limit} · a mai rămas un loc",
-        "reached": "Clienți: {used} din {limit} · nu mai e niciun loc"
+        "within": "<b>{used}</b> din {limit} clienți din planul dumneavoastră",
+        "unbounded": "{used, plural, one {<b>#</b> client contează pentru planul dumneavoastră} few {<b>#</b> clienți contează pentru planul dumneavoastră} other {<b>#</b> de clienți contează pentru planul dumneavoastră}}",
+        "approaching": "<b>{used}</b> din {limit} clienți din planul dumneavoastră · a mai rămas un loc",
+        "reached": "<b>{used}</b> din {limit} clienți din planul dumneavoastră · nu mai e niciun loc"
       },
       "caption": "Clienții firmei dumneavoastră",
       "columns": {
@@ -3237,7 +3239,8 @@
         "until": "Până la {date} inclusiv"
       },
       "plan": {
-        "none": "Fără plan"
+        "none": "Fără plan",
+        "notShown": "—"
       },
       "enter": "Intrați",
       "enterNamed": "Intrați în {client}",
@@ -3298,7 +3301,10 @@
         }
       },
       "unnamed": "Client fără denumire",
-      "loading": "Se încarcă lista clienților…"
+      "loading": "Se încarcă lista clienților…",
+      "withdrawNamed": "Retrageți cererea către {client}",
+      "askAgain": "Cereți din nou",
+      "askAgainNamed": "Cereți din nou acces clientului {client}"
     },
     "board": {
       "title": "Panoul clienților",
@@ -3315,11 +3321,9 @@
       },
       "caption": "Perioadele de raportare deschise ale clienților dumneavoastră",
       "actionsColumn": "Acțiuni",
-      "periodValue": "{start} – {end}",
       "noDue": "Fără termen",
       "days": "{count, plural, =0 {Termenul este azi} one {A mai rămas o zi} few {Au mai rămas # zile} other {Au mai rămas # de zile}}",
       "overdue": "{count, plural, one {Depășit cu o zi} few {Depășit cu # zile} other {Depășit cu # de zile}}",
-      "completion": "{percent}",
       "noCompletion": "Neverificat încă",
       "enter": "Intrați",
       "enterNamed": "Intrați în {client}",
@@ -4440,7 +4444,8 @@
           "title": "Nu s-a schimbat nimic",
           "body": "Nu am putut contacta easyESG, deci intrarea a rămas cum era. Încercați din nou peste câteva minute."
         }
-      }
+      },
+      "askAgain": "Cereți din nou"
     },
     "add": {
       "title": "Adăugați un client",
@@ -4688,7 +4693,9 @@
           "title": "Panoul nu a putut fi încărcat",
           "body": "Nu am putut contacta easyESG, deci panoul nu este afișat. Reîncărcați pagina peste câteva minute."
         }
-      }
+      },
+      "notNamed": "Compania nu a ales încă un raport",
+      "openNotNamed": "Deschideți raportul pentru {client}"
     },
     "figures": {
       "title": "Cifre combinate",
@@ -4708,7 +4715,7 @@
       "columns": {
         "open": "Coloane…",
         "heading": "Alegeți coloanele",
-        "intro": "Fiecare cifră bifată devine o coloană, cu totalul ei sub tabel.",
+        "intro": "Fiecare cifră bifată devine o coloană, iar totalul ei apare la Totaluri.",
         "legend": "Cifre",
         "cancel": "Anulați",
         "apply": "Afișați aceste coloane"
@@ -4721,19 +4728,22 @@
         "reported": "raportat ca {amount}"
       },
       "from": {
-        "draft": "O ciornă",
-        "filed": "Un raport depus"
+        "draft": "Ciornă",
+        "filed": "Raport depus"
       },
       "totals": {
-        "heading": "Totaluri",
-        "caption": "Totalul fiecărei cifre pentru clienții afișați, pe unitate",
+        "caption": "Totalul fiecărei cifre pentru clienții afișați, pe unitate. Totalurile se adună înainte de rotunjire.",
         "figure": "Cifra",
         "unit": "Unitatea",
         "total": "Total",
         "rows": "Clienți cuprinși",
         "draftRows": "Dintre care ciorne",
         "fromDrafts": "Suma din ciorne",
-        "notAdded": "Nu se adună"
+        "notAdded": "Nu se adună",
+        "empty": {
+          "title": "Încă nu e nimic de adunat",
+          "body": "Companiile afișate nu au completat încă niciuna dintre cifrele alese drept coloane. Totalurile apar odată cu primele cifre."
+        }
       },
       "empty": {
         "firstUse": {
@@ -4756,6 +4766,11 @@
           "title": "Cifrele nu au putut fi încărcate",
           "body": "Nu am putut contacta easyESG, deci cifrele nu sunt afișate. Reîncărcați pagina peste câteva minute."
         }
+      },
+      "views": {
+        "label": "Cifre combinate, pe clienți sau ca totaluri",
+        "clients": "Pe clienți",
+        "totals": "Totaluri"
       }
     }
   }

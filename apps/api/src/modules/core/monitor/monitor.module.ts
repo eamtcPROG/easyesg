@@ -4,6 +4,12 @@ import { CLOCK, type Clock } from '@api/contracts/clock.port';
 import { FIRM_WORK, type FirmWork } from '@api/contracts/firm-work.port';
 import { NOTIFICATION_CADENCES, type NotificationCadences } from '@api/contracts/notification-cadence.port';
 import { NOTIFICATION_PORT, type NotificationPort } from '@api/contracts/notification.port';
+import {
+  ELEMENT_PRECISION,
+  PRESENTATION_PRECISION,
+  type ElementPrecision,
+  type PresentationPrecision,
+} from '@api/contracts/presentation-precision.port';
 import { TENANT_WORK, type TenantWork } from '@api/contracts/tenant-work.port';
 import { OtelSharedCopyMetrics } from '@api/infrastructure/adapters/metrics/otel-shared-copy-metrics';
 import { PortfolioWorkbookModule } from '@api/infrastructure/adapters/workbook/portfolio-workbook.module';
@@ -224,9 +230,14 @@ const httpProviders: Provider[] = [
   },
   {
     provide: ReadCombinedFigures,
-    inject: [ListReportRequests, PORTFOLIO_READS, FIGURE_VOCABULARY],
-    useFactory: (requests: ListReportRequests, reads: PortfolioReads, vocabulary: FigureVocabulary) =>
-      new ReadCombinedFigures(requests, reads, vocabulary),
+    inject: [ListReportRequests, PORTFOLIO_READS, FIGURE_VOCABULARY, PRESENTATION_PRECISION, ELEMENT_PRECISION],
+    useFactory: (
+      requests: ListReportRequests,
+      reads: PortfolioReads,
+      vocabulary: FigureVocabulary,
+      units: PresentationPrecision,
+      elements: ElementPrecision,
+    ) => new ReadCombinedFigures(requests, reads, vocabulary, units, elements),
   },
   {
     provide: NameReport,

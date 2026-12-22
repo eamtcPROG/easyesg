@@ -54,10 +54,10 @@ interface FiguresBody {
   object: {
     years: number[];
     year: number | null;
-    columns: { key: string; additive: boolean }[];
+    columns: { key: string; additive: boolean; kind: string; unit: string | null }[];
     offered: { key: string }[];
-    rows: { clientName: string; figuresFrom: string; figures: ({ value: string; unit: string | null } | null)[] }[];
-    totals: { unit: string | null; value: string | null; rows: number; draftRows: number; fromDrafts: string | null }[][];
+    rows: { clientName: string; figuresFrom: string; figures: ({ value: string; unit: string | null; places: number | null } | null)[] }[];
+    totals: { unit: string | null; value: string | null; places: number | null; rows: number; draftRows: number; fromDrafts: string | null }[][];
   };
 }
 
@@ -290,7 +290,7 @@ describe('the monitoring workspace (task 250)', () => {
       expect(read.rows.map((row) => row.clientName)).toEqual([NAMED_NAME]);
       const employees = read.columns.findIndex((column) => column.key === 'NumberOfEmployees');
       expect(read.rows[0].figures[employees]).toMatchObject({ value: '14' });
-      expect(read.totals[employees]).toEqual([{ unit: null, value: '14', rows: 1, draftRows: 0, fromDrafts: '0' }]);
+      expect(read.totals[employees]).toEqual([{ unit: null, value: '14', places: null, rows: 1, draftRows: 0, fromDrafts: '0' }]);
     });
 
     it('shows the columns asked, in order, dropping a key it does not offer', async () => {
@@ -307,7 +307,8 @@ describe('the monitoring workspace (task 250)', () => {
       expect(held).toEqual([{ value: 392.5, unit_code: null }]);
 
       const read = await figures(monitor, `?columns=${FUELS_TOTAL}`);
-      expect(read.rows[0].figures[0]).toMatchObject({ unit: 'MWh' });
+      expect(read.rows[0].figures[0]).toMatchObject({ unit: 'MWh', places: 2 });
+      expect(read.columns[0]).toMatchObject({ kind: 'numeric', unit: 'MWh' });
       expect(Number(read.rows[0].figures[0]?.value)).toBe(392.5);
       expect(read.totals[0]).toMatchObject([{ unit: 'MWh', rows: 1 }]);
 

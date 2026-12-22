@@ -32,6 +32,18 @@ describe('DataTable sizing', () => {
     expect(widths()).toEqual(['50%', '50%', '1%']);
   });
 
+  it('lets a wrapping column’s heading break, its cells in the same class for the narrower inset they share', () => {
+    table([
+      { key: 'name', header: 'Name', cell: (row) => row.name },
+      { key: 'count', header: 'A long heading over a short count', size: COLUMN_SIZE.WRAP, cell: (row) => row.count },
+    ]);
+
+    const [name, count] = screen.getAllByRole('columnheader').map((header) => header.className);
+    expect(count).not.toBe('');
+    expect(count).not.toBe(name);
+    expect(screen.getAllByRole('cell').map((cell) => cell.className)).toEqual([name, count]);
+  });
+
   it('asks nothing of a column given no size, so a table that does not opt in is unchanged', () => {
     table([
       { key: 'name', header: 'Name', cell: (row) => row.name },

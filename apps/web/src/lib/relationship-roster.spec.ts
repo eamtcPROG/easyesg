@@ -1,6 +1,6 @@
-import { RELATIONSHIP_STATE, type AdvisorRosterEntry } from '@easyesg/contracts';
+import { RELATIONSHIP_STATE, type AdvisorRosterEntry, type RelationshipState } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ROSTER_VIEW, applyRosterView, readRosterView, rosterViewQuery } from './relationship-roster';
+import { DEFAULT_ROSTER_VIEW, applyRosterView, askableAgain, readRosterView, rosterViewQuery } from './relationship-roster';
 
 /** A relationship roster's view (tasks 118.1, 245.3): the facet, the search and the page, over an advisor's entries. */
 const entry = (over: Partial<AdvisorRosterEntry> = {}): AdvisorRosterEntry => ({
@@ -59,5 +59,49 @@ describe('applyRosterView', () => {
     const page = applyRosterView({ entries, view: { ...DEFAULT_ROSTER_VIEW, page: 9 } });
     expect(page.page).toBe(1);
     expect(page.rows).toHaveLength(3);
+  });
+});
+
+describe('askableAgain (task 293; FR-192, FR-215)', () => {
+  const entry = (id: string, state: RelationshipState, client: { org: string | null; name: string }) => ({
+    id,
+    state,
+    clientOrganizationId: client.org,
+    clientName: client.name,
+  });
+  const ids = (entries: Parameters<typeof askableAgain>[0]) => [...askableAgain(entries)];
+
+  it('is a closed entry whose client has neither a waiting nor a granted one', () => {
+    expect(
+      ids([
+        entry('declined', RELATIONSHIP_STATE.DECLINED, { org: 'a', name: 'A' }),
+        entry('ended', RELATIONSHIP_STATE.ENDED, { org: 'b', name: 'B' }),
+        entry('granted', RELATIONSHIP_STATE.ACTIVE, { org: 'b', name: 'B' }),
+      ]),
+    ).toEqual(['declined']);
+  });
+
+  it('tells two companies of one name apart by their organizations', () => {
+    expect(
+      ids([
+        entry('ended', RELATIONSHIP_STATE.ENDED, { org: 'a', name: 'Moara' }),
+        entry('granted', RELATIONSHIP_STATE.ACTIVE, { org: 'b', name: 'Moara' }),
+      ]),
+    ).toEqual(['ended']);
+  });
+
+  it('knows a company not yet registered by its name, folded as the api folds it', () => {
+    expect(
+      ids([
+        entry('withdrawn', RELATIONSHIP_STATE.ENDED, { org: null, name: 'Moara Nouă SRL' }),
+        entry('waiting', RELATIONSHIP_STATE.PENDING, { org: null, name: 'moara  noua srl' }),
+      ]),
+    ).toEqual([]);
+    expect(
+      ids([
+        entry('withdrawn', RELATIONSHIP_STATE.ENDED, { org: null, name: 'Moara Nouă SRL' }),
+        entry('since registered', RELATIONSHIP_STATE.ACTIVE, { org: 'a', name: 'Moara Nouă SRL' }),
+      ]),
+    ).toEqual([]);
   });
 });

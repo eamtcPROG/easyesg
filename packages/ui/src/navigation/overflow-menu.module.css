@@ -14,7 +14,8 @@
   inline-size: var(--overflow-trigger-size, 40px);
   block-size: var(--overflow-trigger-size, 40px);
   border: 1px solid var(--overflow-trigger-border, var(--border-default));
-  border-radius: var(--radius-1);
+  /* `RowControl` joins the trigger to a control's end, and squares the corners between them (task 293). */
+  border-radius: var(--overflow-trigger-radius, var(--radius-1));
   background: var(--surface-default);
   color: var(--text-body);
   cursor: pointer;

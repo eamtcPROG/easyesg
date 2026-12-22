@@ -1,5 +1,6 @@
 import { Panel, Spinner } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
+import { MonitorFiguresHeading } from '../heading/monitor-figures-heading';
 import { MONITOR_FIGURES_MESSAGES } from '../shared/monitor-figures-messages';
 import styles from '../shared/monitor-figures.module.css';
 
@@ -11,9 +12,7 @@ export async function MonitorFiguresLoading() {
   const t = await getTranslations(MONITOR_FIGURES_MESSAGES);
   return (
     <div className={styles.screen}>
-      <hgroup>
-        <h1 className={`t-heading-1 ${styles.title}`}>{t('title')}</h1>
-      </hgroup>
+      <MonitorFiguresHeading />
       <Panel>
         <p className="t-body" role="status">
           <Spinner /> {t('loading')}

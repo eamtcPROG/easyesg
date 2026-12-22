@@ -3188,11 +3188,13 @@
       "cancel": "Cancel",
       "loading": "Loading the form…",
       "way": "How you identify the client",
-      "wayEmail": "The administrator’s address",
-      "wayCode": "An access code",
+      "wayEmail": "Administrator’s email",
+      "wayCode": "Access code",
       "codeLabel": "The client’s access code",
       "codeHelp": "Twelve characters, for example K7MD-2QXP-9F3A. Upper or lower case and dashes do not matter.",
-      "codeRequired": "Enter the access code the client gave you, or the request cannot be sent."
+      "codeRequired": "Enter the access code the client gave you, or the request cannot be sent.",
+      "wayEmailDetail": "The address they sign in with",
+      "wayCodeDetail": "A one-time code from them"
     },
     "roster": {
       "title": "Clients",
@@ -3204,10 +3206,10 @@
       },
       "request": "Request access",
       "counter": {
-        "within": "Clients: {used} of {limit}",
-        "unbounded": "Clients: {used}",
-        "approaching": "Clients: {used} of {limit} · one place left",
-        "reached": "Clients: {used} of {limit} · none left"
+        "within": "<b>{used}</b> of {limit} clients on your plan",
+        "unbounded": "{used, plural, one {<b>#</b> client counts toward your plan} other {<b>#</b> clients count toward your plan}}",
+        "approaching": "<b>{used}</b> of {limit} clients on your plan · one place left",
+        "reached": "<b>{used}</b> of {limit} clients on your plan · none left"
       },
       "caption": "Your firm’s clients",
       "columns": {
@@ -3237,7 +3239,8 @@
         "until": "Through {date}"
       },
       "plan": {
-        "none": "No plan"
+        "none": "No plan",
+        "notShown": "—"
       },
       "enter": "Enter",
       "enterNamed": "Enter {client}",
@@ -3298,7 +3301,10 @@
         }
       },
       "unnamed": "Unnamed client",
-      "loading": "Loading your clients…"
+      "loading": "Loading your clients…",
+      "withdrawNamed": "Withdraw request to {client}",
+      "askAgain": "Ask again",
+      "askAgainNamed": "Ask again for access to {client}"
     },
     "board": {
       "title": "Client board",
@@ -3315,11 +3321,9 @@
       },
       "caption": "Your clients’ open reporting periods",
       "actionsColumn": "Actions",
-      "periodValue": "{start} – {end}",
       "noDue": "No due date",
       "days": "{count, plural, =0 {Due today} one {One day left} other {# days left}}",
       "overdue": "{count, plural, one {One day overdue} other {# days overdue}}",
-      "completion": "{percent}",
       "noCompletion": "Not checked yet",
       "enter": "Enter",
       "enterNamed": "Enter {client}",
@@ -4440,7 +4444,8 @@
           "title": "Nothing was changed",
           "body": "We could not reach easyESG, so the entry stands as it was. Try again in a few minutes."
         }
-      }
+      },
+      "askAgain": "Ask again"
     },
     "add": {
       "title": "Add a client",
@@ -4688,7 +4693,9 @@
           "title": "The board could not be loaded",
           "body": "We could not reach easyESG, so the board is not shown. Reload the page in a few minutes."
         }
-      }
+      },
+      "notNamed": "The company has not chosen a report yet",
+      "openNotNamed": "Open the report for {client}"
     },
     "figures": {
       "title": "Combined figures",
@@ -4708,7 +4715,7 @@
       "columns": {
         "open": "Columns…",
         "heading": "Choose the columns",
-        "intro": "Each figure you tick becomes a column, with its total beneath the table.",
+        "intro": "Each figure you tick becomes a column, with its total under Totals.",
         "legend": "Figures",
         "cancel": "Cancel",
         "apply": "Show these columns"
@@ -4721,19 +4728,22 @@
         "reported": "reported as {amount}"
       },
       "from": {
-        "draft": "A draft",
-        "filed": "A filed report"
+        "draft": "Draft",
+        "filed": "Filed report"
       },
       "totals": {
-        "heading": "Totals",
-        "caption": "Each figure’s total across the clients shown, per unit",
+        "caption": "Each figure’s total across the clients shown, per unit. Totals are added up before rounding.",
         "figure": "Figure",
         "unit": "Unit",
         "total": "Total",
         "rows": "Clients covered",
         "draftRows": "Of which drafts",
         "fromDrafts": "Amount from drafts",
-        "notAdded": "Not added up"
+        "notAdded": "Not added up",
+        "empty": {
+          "title": "Nothing to add up yet",
+          "body": "The companies shown have not filled in any of the figures you chose as columns. The totals appear with the first of them."
+        }
       },
       "empty": {
         "firstUse": {
@@ -4756,6 +4766,11 @@
           "title": "The figures could not be loaded",
           "body": "We could not reach easyESG, so the figures are not shown. Reload the page in a few minutes."
         }
+      },
+      "views": {
+        "label": "Combined figures, by client or as totals",
+        "clients": "By client",
+        "totals": "Totals"
       }
     }
   }

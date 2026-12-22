@@ -7647,6 +7647,11 @@ export interface components {
             unit: string | null;
             /** @description A decimal, as a string — never a float, these are summed. Null for a column that does not add up. */
             value: string | null;
+            /**
+             * @description How many decimals a surface rounds it to, half-up, or null for every digit. A share’s count decimals of the percent. The sums are added up before rounding.
+             * @example 2
+             */
+            places: number | null;
             /** @description How many rows hold the figure in this unit. */
             rows: number;
             /** @description How many of those rows are drafts. */
@@ -7677,6 +7682,11 @@ export interface components {
              * @example tCO2e
              */
             unit: string | null;
+            /**
+             * @description How many decimals a surface rounds it to, half-up, or null for every digit. A share’s count decimals of the percent.
+             * @example 2
+             */
+            places: number | null;
             /** @description What the client reported, where it was converted; otherwise null. */
             reported: components["schemas"]["AmountDto"] | null;
         };
@@ -7746,6 +7756,16 @@ export interface components {
             memberLabel: string | null;
             /** @description Whether the column’s figures add up across clients; a percentage, an average or a ratio does not. */
             additive: boolean;
+            /**
+             * @description The figure’s kind: a `percent` is a fraction, shown as a percentage.
+             * @enum {string}
+             */
+            kind: "text" | "text_block" | "boolean" | "date" | "year" | "monetary" | "numeric" | "percent" | "enumeration" | "enumeration_set";
+            /**
+             * @description The unit the standard states for the figure, or null where it admits several or none — the column’s own while no row holds a figure.
+             * @example tCO2e
+             */
+            unit: string | null;
         };
         FigureRowDto: {
             /** Format: uuid */

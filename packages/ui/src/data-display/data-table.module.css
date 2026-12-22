@@ -71,6 +71,20 @@
   white-space: nowrap;
 }
 
+/* A `wrap` column's heading breaks between words, down to a width a short figure still reads in. */
+.table th.wrap {
+  min-inline-size: 7rem;
+  white-space: normal;
+}
+
+/* A table takes several of them because it is wide, so they stand closer together under the 1440 px the boards are
+   drawn at. The property and not the padding: a sortable heading's control reads it too, to fill its cell. */
+@media (max-width: 89.9375rem) {
+  .table .wrap {
+    --cell-inline: var(--space-3);
+  }
+}
+
 /* A sortable end-aligned or centred header: the control fills the cell, so its content is what moves. */
 .end .sortButton {
   justify-content: flex-end;

@@ -3,13 +3,14 @@
 .button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  /* A row whose controls share a width starts their words at one edge, and squares the corners a menu joins (task 293). */
+  justify-content: var(--button-justify, center);
   gap: var(--space-3);
   /* A list card's rows draw their controls shorter (task 286), through this rather than a size prop: which buttons are
      a row's is the row's to say, not each caller's. */
   min-height: var(--button-block-size, 40px);
   padding: 0 var(--space-5);
-  border-radius: var(--radius-1);
+  border-radius: var(--button-radius, var(--radius-1));
   border: 1px solid transparent;
   font: 600 14.5px/1 var(--font-text);
   cursor: pointer;

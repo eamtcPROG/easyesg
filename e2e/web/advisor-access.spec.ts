@@ -180,5 +180,13 @@ test('a company gives a firm a code, then grants, changes and revokes its access
   await firmPage.getByRole('button', { name: 'Trimiteți o cerere nouă' }).click();
   await firmPage.waitForURL(/\/clients\/request$/u);
   await expect(firmPage.getByRole('radio', { name: 'Un cod de acces' })).toBeVisible();
+
+  // Task 293 — the roster keeps the ended engagement as a record, whose one control asks the same client again.
+  await firmPage.goto('/clients');
+  const ended = firmPage.getByRole('row').filter({ hasText: companyName });
+  await expect(ended.getByText('Acces retras')).toBeVisible();
+  await expect(ended.getByRole('button')).toHaveCount(0);
+  await ended.getByRole('link', { name: `Cereți din nou acces clientului ${companyName}` }).click();
+  await firmPage.waitForURL(/\/clients\/request$/u);
   await firmContext.close();
 });

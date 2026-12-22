@@ -21760,6 +21760,12 @@
             "nullable": true,
             "description": "A decimal, as a string — never a float, these are summed. Null for a column that does not add up."
           },
+          "places": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2,
+            "description": "How many decimals a surface rounds it to, half-up, or null for every digit. A share’s count decimals of the percent. The sums are added up before rounding."
+          },
           "rows": {
             "type": "integer",
             "description": "How many rows hold the figure in this unit."
@@ -21777,6 +21783,7 @@
         "required": [
           "unit",
           "value",
+          "places",
           "rows",
           "draftRows",
           "fromDrafts"
@@ -21816,6 +21823,12 @@
             "example": "tCO2e",
             "description": "The unit or currency code, or null where the figure has none."
           },
+          "places": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2,
+            "description": "How many decimals a surface rounds it to, half-up, or null for every digit. A share’s count decimals of the percent."
+          },
           "reported": {
             "nullable": true,
             "description": "What the client reported, where it was converted; otherwise null.",
@@ -21830,6 +21843,7 @@
         "required": [
           "value",
           "unit",
+          "places",
           "reported"
         ]
       },
@@ -22019,13 +22033,37 @@
           "additive": {
             "type": "boolean",
             "description": "Whether the column’s figures add up across clients; a percentage, an average or a ratio does not."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "text_block",
+              "boolean",
+              "date",
+              "year",
+              "monetary",
+              "numeric",
+              "percent",
+              "enumeration",
+              "enumeration_set"
+            ],
+            "description": "The figure’s kind: a `percent` is a fraction, shown as a percentage."
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true,
+            "example": "tCO2e",
+            "description": "The unit the standard states for the figure, or null where it admits several or none — the column’s own while no row holds a figure."
           }
         },
         "required": [
           "key",
           "label",
           "memberLabel",
-          "additive"
+          "additive",
+          "kind",
+          "unit"
         ]
       },
       "FigureRowDto": {

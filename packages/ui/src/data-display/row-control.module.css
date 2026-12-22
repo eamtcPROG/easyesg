@@ -1,0 +1,36 @@
+/* One control to a row, and the menu some rows join to it (task 293). */
+.single,
+.joined {
+  display: grid;
+  align-items: center;
+
+  --button-block-size: var(--list-row-control-size);
+  --button-justify: flex-start;
+}
+
+.joined {
+  grid-template-columns: minmax(max-content, 1fr) auto;
+
+  --button-radius: var(--radius-1) 0 0 var(--radius-1);
+  --overflow-trigger-size: var(--list-row-control-size);
+  --overflow-trigger-radius: 0 var(--radius-1) var(--radius-1) 0;
+  --overflow-trigger-border: var(--border-strong);
+}
+
+/* A grid of one, so the control fills the slot whatever element it is. */
+.control,
+.menu {
+  position: relative;
+  display: grid;
+}
+
+/* The two share an edge rather than draw two beside each other. */
+.menu {
+  margin-inline-start: -1px;
+}
+
+/* Whichever holds focus draws its ring over the other. */
+.control:focus-within,
+.menu:focus-within {
+  z-index: 1;
+}

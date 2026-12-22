@@ -63,14 +63,14 @@ export class FigureVocabularyProvider implements FigureVocabulary {
       const label = labels[element.key]?.text;
       if (!isFigureKind(element.kind) || label === undefined) return [];
       const additive = isAdditive(element);
-      const { unitCodes } = element;
+      const { unitCodes, kind } = element;
       const members = input.held
         .filter((column) => column.element === element.key && column.member !== NO_DIMENSION)
         .flatMap((column) => {
           const memberLabel = memberWords(element, column.member);
-          return memberLabel === null ? [] : [{ ...column, label, memberLabel, additive, unitCodes }];
+          return memberLabel === null ? [] : [{ ...column, label, memberLabel, additive, kind, unitCodes }];
         });
-      return [{ element: element.key, member: NO_DIMENSION, label, memberLabel: null, additive, unitCodes }, ...members];
+      return [{ element: element.key, member: NO_DIMENSION, label, memberLabel: null, additive, kind, unitCodes }, ...members];
     });
   }
 }

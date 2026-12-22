@@ -9,7 +9,7 @@ import { addMember, cleanupAccounts, cleanupOrganizations, grantMembership, orga
  * route of this journey reaches. What it proves that the unit specs cannot: that S-04 founds a monitor and lands it on
  * S-44 under its own tier, that S-45 says which happened — a company matched by its name folded and its administrator's
  * address, and an address invited where nothing matched, the roster saying *not registered* — that a waiting request is
- * withdrawn from the ⋯, and that the limit S-16 sets is the officer's roster, *all clients* first.
+ * withdrawn from the ⋯ and asked again from there (task 293), and that the limit S-16 sets is the officer's roster, *all clients* first.
  */
 const RUN_PREFIX = `e2e-web-monitor-${process.pid}-${Date.now()}`;
 const addressFor = (label: string) => `${RUN_PREFIX}-${label}@example.md`;
@@ -110,6 +110,14 @@ test('a monitor is founded, adds a company and a company not yet registered, and
   await page.getByRole('alertdialog').getByRole('button', { name: 'Retrageți cererea', exact: true }).click();
   await expect(page.getByText(`Cererea către ${waitingName} a fost retrasă.`)).toBeVisible();
   await expect(waitingRow.getByText('Relație încheiată')).toBeVisible();
+
+  // Task 293 — a closed entry offers the request again: S-45 with the company's name filled in and its administrator's
+  // address to type, the address naming the entry and never the company.
+  await waitingRow.getByRole('button', { name: `Acțiuni pentru ${waitingName}` }).click();
+  await page.getByRole('menuitem', { name: 'Cereți din nou' }).click();
+  await page.waitForURL(/\/monitor\/clients\/add\?again=[0-9a-f-]+$/u);
+  await expect(page.getByLabel('Denumirea companiei în easyESG')).toHaveValue(waitingName);
+  await expect(page.getByLabel('E-mailul unui administrator al companiei')).toHaveValue('');
 
   // S-16 — an officer follows every client until limited; the limit is the dialogue's, *all clients* first.
   const officerEmail = addressFor('officer');
