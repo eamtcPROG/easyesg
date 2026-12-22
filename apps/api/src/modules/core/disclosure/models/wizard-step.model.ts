@@ -295,9 +295,9 @@ export interface DisclosureField {
    * The units the standard admits for this element (task 91.4; UX-14).
    *
    * **Empty is *EFRAG states none*, and the two branches UX-14 names are `length` rather than a
-   * flag**: one code is a unit the field *shows*, several are a list it *asks* from. 38 of the 78
-   * quantitative elements carry any — B4's three emissions take `kg` or `t`, B3's total energy is
-   * fixed at `MWh`, and its two fuel breakdowns state nothing at all.
+   * flag**: one code is a unit the field *shows*, several are a list it *asks* from. 40 of the 78
+   * quantitative elements carry any — B4's three emissions take `kg` or `t`, B3's energy is fixed at
+   * `MWh` throughout, and a headcount or a ratio carries none.
    *
    * Distinct from `unitCode` beside it, which is what a stored row *holds*: this is what it may.
    */

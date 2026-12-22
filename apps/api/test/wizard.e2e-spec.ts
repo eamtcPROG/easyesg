@@ -1672,11 +1672,10 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
       });
     });
 
-    it('states one unit for B3’s total energy and none for the two breakdown rows EFRAG omits', async () => {
+    it('states MWh for B3’s total energy and for each of the three sources it is made of', async () => {
       const units = await unitsOn('B3');
-      // The asymmetry is EFRAG's, not this platform's, and it is the fact task 36.4 handed to this
-      // one: the total states MWh, two of the three sources it decomposes into state nothing. A
-      // reader of the screen sees a unit on one row of a breakdown and none on the others.
+      // Two of the three are the Digital Template's rather than the taxonomy's, which states nothing for them
+      // (OQ-22): a reader meets one unit over the whole breakdown, as the workbook's own heading has it.
       expect({
         total: units.TotalEnergyConsumption,
         electricity: units.EnergyConsumptionFromElectricity,
@@ -1686,8 +1685,8 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
       }).toEqual({
         total: ['MWh'],
         electricity: ['MWh'],
-        fuels: [],
-        selfGenerated: [],
+        fuels: ['MWh'],
+        selfGenerated: ['MWh'],
         scopeOne: ['tCO2e'],
       });
     });

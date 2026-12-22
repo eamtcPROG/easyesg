@@ -135,6 +135,11 @@ EFRAG's own inconsistency explains: `TotalMassOfMaterialUsed` is written `kg, t`
 prefix while its sibling `WeightOfMaterialUsed` is `[utr:kg,utr:t]` for the same two units — so a
 bracket-keyed parser silently drops a real datum, which is what the assertion catches.
 
+**Two elements take their unit from the Digital Template, not from the package** (22 Dec 2026, `design_spec.md` OQ-22):
+B3's fuels and self-generated electricity, which both templates head *(in MWh)* and the label role leaves out.
+`TEMPLATE_UNITS` in the extractor declares them, so a regeneration writes them again, and the run fails if a release
+states guidance for either or stops reporting it. `digital-template-artefact.spec.ts` holds the artefacts to the heading.
+
 ## Scheduled seeds
 
 A file normally holds one payload. It may instead hold a **schedule** — the effective-dated windows

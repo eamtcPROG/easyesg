@@ -307,8 +307,9 @@ describe('the shipped VSME taxonomy artefacts', () => {
    * the extractor.
    *
    * Asserted on **every registered version**, like the B3/C3 guard above: both shipped artefacts
-   * carry the same 38, and a re-extraction that broke one would otherwise be caught only on
-   * whichever version a constant happened to name.
+   * carry the same 40, and a re-extraction that broke one would otherwise be caught only on
+   * whichever version a constant happened to name. Two of the 40 are the Digital Template's
+   * (`digital-template-artefact.spec.ts` holds them to it); the label role states the other 38.
    */
   it('carries the units EFRAG admits per element, in every version', () => {
     const taxonomy = registry();
@@ -324,6 +325,8 @@ describe('the shipped VSME taxonomy artefacts', () => {
       AmountOfWaterWithdrawnAtSitesLocatedInAreasOfHighWaterStress: 'm3',
       AreaOfSiteInBiodiversitySensitiveArea: 'ha sqkm',
       EnergyConsumptionFromElectricity: 'MWh',
+      EnergyConsumptionFromFuels: 'MWh',
+      EnergyConsumptionFromSelfGeneratedElectricity: 'MWh',
       GrossLocationBasedScope2GreenhouseGasEmissions: 'tCO2e',
       GrossMarketBasedScope2GreenhouseGasEmissions: 'tCO2e',
       GrossScope1GreenhouseGasEmissions: 'tCO2e',
@@ -408,7 +411,7 @@ describe('the shipped VSME taxonomy artefacts', () => {
       stated: stated.length,
       fixed: stated.filter((element) => element.unitCodes.length === 1).length,
       chosen: stated.filter((element) => element.unitCodes.length > 1).length,
-    }).toEqual({ stated: 38, fixed: 25, chosen: 13 });
+    }).toEqual({ stated: 40, fixed: 27, chosen: 13 });
 
     // B4's three, which is the module that made this task precede 36.5.
     for (const key of ['AmountOfEmissionToAir', 'AmountOfEmissionToWater', 'AmountOfEmissionToSoil']) {

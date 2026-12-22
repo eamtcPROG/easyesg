@@ -255,6 +255,44 @@ describe('validation runs and their findings (task 41.2)', () => {
     });
   });
 
+  it('compares B3’s breakdown with the total energy, every figure in the unit its field serves (OQ-22, task 290)', async () => {
+    const { reportId } = await openReport(2026);
+    const step = objectOf<{ fields: { elementKey: string; unitCodes: string[] }[] }>(
+      (await http().get(`/api/v1/reports/${reportId}/modules/B3`).set(editor.authorization).expect(200)).body,
+    );
+    // The unit a client sends is the one the field serves, so a field serving none stores none — which is how this
+    // check stayed silent on every report until fuels and self-generated electricity had theirs.
+    const megawattHours = (elementKey: string, valueNumeric: string, dimensionKey?: string) => {
+      const unitCode = step.fields.find((field) => field.elementKey === elementKey)?.unitCodes[0];
+      return {
+        elementKey, valueNumeric, state: DISCLOSURE_STATE.OK,
+        ...(dimensionKey === undefined ? {} : { dimensionKey }),
+        ...(unitCode === undefined ? {} : { unitCode }),
+      };
+    };
+    const FUELS = 'EnergyConsumptionFromFuels';
+    const BREAKDOWN = 'b3-energy-breakdown';
+    await write(reportId, [
+      megawattHours('TotalEnergyConsumption', '100'),
+      megawattHours('EnergyConsumptionFromElectricity', '60', 'NonRenewableEnergyMember'),
+      megawattHours('EnergyConsumptionFromSelfGeneratedElectricity', '5', 'RenewableEnergyMember'),
+      megawattHours(FUELS, '50', 'NonRenewableEnergyMember'),
+    ]);
+    expect((await run(reportId)).findings.find((finding) => finding.rule === BREAKDOWN)).toMatchObject({
+      verdict: 'inconsistency',
+      params: { parts: '115', total: '100' },
+    });
+
+    // A figure saved before the field had a unit holds none, and no unit is assumed for it: the check says nothing
+    // until the figure is entered again.
+    await write(reportId, [
+      { elementKey: FUELS, dimensionKey: 'NonRenewableEnergyMember', valueNumeric: '50', state: DISCLOSURE_STATE.OK },
+    ]);
+    expect(rulesOf(await run(reportId))).not.toContain(BREAKDOWN);
+    await write(reportId, [megawattHours(FUELS, '50', 'NonRenewableEnergyMember')]);
+    expect(rulesOf(await run(reportId))).toContain(BREAKDOWN);
+  });
+
   describe('a locked period (182/21; FR-73 item 9)', () => {
     const lock = (periodId: string) =>
       http().post(`/api/v1/periods/${periodId}/lock`).set(admin.authorization).expect(200);

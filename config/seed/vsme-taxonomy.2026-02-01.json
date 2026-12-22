@@ -1086,6 +1086,9 @@
       "periodType": "duration",
       "axes": [
         "BreakdownOfEnergyConsumptionAxis"
+      ],
+      "unitCodes": [
+        "MWh"
       ]
     },
     "EnergyConsumptionFromSelfGeneratedElectricity": {
@@ -1100,6 +1103,9 @@
       "periodType": "duration",
       "axes": [
         "BreakdownOfEnergyConsumptionAxis"
+      ],
+      "unitCodes": [
+        "MWh"
       ]
     },
     "FemaleToMaleRatioAtManagementLevelForTheReportingPeriod": {

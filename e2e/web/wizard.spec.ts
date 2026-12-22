@@ -830,6 +830,8 @@ test('B3 reports energy along its breakdown, named by member (UC-21)', async ({ 
       timeout: 15_000,
     })
     .toBe('120');
+  // …with the unit its box shows, which is what the check against total energy compares it by…
+  expect((await disclosureValueOf({ ...stored, dimensionKey: 'RenewableEnergyMember' }))?.unitCode).toBe('MWh');
   // …and the undimensioned row — the one a breakdown that ignored its members would have written —
   // does not exist. Without this the case passes on exactly the defect it names.
   expect(await disclosureValueOf(stored)).toBeNull();
@@ -845,8 +847,11 @@ test('B3 reports energy along its breakdown, named by member (UC-21)', async ({ 
   await other.fill('380');
   await other.blur();
   await expect(total).toContainText('Calculat: 120 + 380', { timeout: 15_000 });
-  // As added, with no places: the standard states no unit for fuels, and FR-29 rounds by the unit (OQ-22).
-  await expect(total.getByText('500', { exact: true })).toBeVisible();
+  // In MWh, as the workbook heads the whole breakdown (OQ-22), so to two places like electricity's — while the line
+  // beneath says each part as it was typed.
+  await expect(total.getByText('500,00', { exact: true })).toBeVisible();
+  // The two boxes and the total, each with its unit.
+  await expect(group.getByText('MWh', { exact: true })).toHaveCount(3);
   await expect.poll(storedTotal, { timeout: 15_000 }).toBe('500');
 });
 

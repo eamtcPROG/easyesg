@@ -714,12 +714,12 @@ Five things about it that are load-bearing:
   them. The facade emits such an element under **every** group, because a short `cThree` is the same
   defect one layer up.
 - **`unitCodes` is what the standard ADMITS; `unit_code` on a row is what it holds** (task 91.4).
-  UX-14's two branches are the list's `length` — 25 elements admit one unit and 13 admit several —
+  UX-14's two branches are the list's `length` — 27 elements admit one unit and 13 admit several —
   and **empty means EFRAG states none**, which is not the same as the element taking no unit: the
   role reaches 42 elements of which 38 state a *unit list*, out of 78 quantitative ones — the other
-  four are the intensities, whose guidance is a ratio in prose. `EnergyConsumptionFromFuels` carries
-  none
-  while its own `TotalEnergyConsumption` carries `[utr:MWh]`. It is on `DisclosureFieldDto` and
+  four are the intensities, whose guidance is a ratio in prose. B3's fuels and self-generated
+  electricity are the other two of the 40, in the MWh the Digital Template heads their rows with (OQ-22;
+  the extractor's `TEMPLATE_UNITS`). It is on `DisclosureFieldDto` and
   deliberately **not** on `DisclosureValueResponseDto`, for `origin`'s reason one direction over: a
   stored value has no business restating the taxonomy's answer.
 

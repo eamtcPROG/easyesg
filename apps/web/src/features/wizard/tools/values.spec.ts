@@ -225,8 +225,8 @@ describe('which unit a field is answered in', () => {
   });
 
   it('answers null where the standard states no unit, rather than inventing one', () => {
-    // 40 of the 78 quantitative elements, `EnergyConsumptionFromFuels` among them. A field here
-    // renders no unit at all; anything else would put a unit EFRAG does not state on a filing.
+    // 38 of the 78 quantitative elements, `NumberOfEmployees` among them. A field here renders no
+    // unit at all; anything else would put a unit EFRAG does not state on a filing.
     expect(unitOf({ ...numeric, unitCode: null, unitCodes: [] }, null)).toBeNull();
   });
 

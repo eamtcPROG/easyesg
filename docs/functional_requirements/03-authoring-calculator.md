@@ -202,7 +202,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 ### FR-29 — Quantities in the standard's units, intensities derived
 
-**Status.** Built — delivered 36.4 … 36.12, 38.4, 39.2, 39.3, 91.4, 183, 46 (a figure with no unit, rounded in the exports), 211 (and on S-07), 290 (B3's energy totals and B7's waste-row totals)
+**Status.** Built — delivered 36.4 … 36.12, 38.4, 39.2, 39.3, 91.4, 183, 46 (a figure with no unit, rounded in the exports), 211 (and on S-07), 290 (B3's energy totals and B7's waste-row totals; MWh on B3's fuels and self-generated electricity)
 
 **Obligation.** The system shall capture each quantitative disclosure in the unit the standard states for it, or with no unit where it states none, letting the reporter choose where several are admitted and defaulting to none; and shall derive, rather than accept typed, the figures the standard computes. Those figures are B3's total and GHG intensity, B8's turnover rate, B9's accident rate, B10's collective-agreement coverage and pay gap, the total of each of B3's three energy groups, and B7's total for each kind of waste in mass and in volume.
 
@@ -215,7 +215,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 **Inputs.** A value with its `unitCode` where the element admits several units. A fixed unit is the field's own. A monetary value is in the report's single currency (`core.report.reporting_currency`, ISO 4217, default MDL). Derivation inputs that the taxonomy does not carry (B8, B9) go through `derivation-inputs`.
 
 **Behaviour.**
-1. The unit lists are EFRAG's `measurementGuidance`. Of 42 elements, 25 admit one unit, 13 admit several and 4 (the intensities) admit none. The unit is chosen per element, not per row (task-91.4 and task-36.5 rows).
+1. The unit lists are EFRAG's `measurementGuidance`. Of 42 elements, 25 admit one unit, 13 admit several and 4 (the intensities) admit none. B3's fuels and self-generated electricity admit one more, MWh, which EFRAG states in its Digital Template and not in the taxonomy (`design_spec.md` OQ-22; §12.5.6 task-290 row (6)). The unit is chosen per element, not per row (task-91.4 and task-36.5 rows).
 2. Headcount and FTE are B1's two **bases** of a count, not units (task-36.9).
 3. Derivations: turnover rate; accident rate = accidents ÷ (hours × headcount) × 200 000, where hours default to 2 000 as data; coverage = covered ÷ headcount; pay gap = (male − female) ÷ male, kept signed; B3 total = Scope 1 + location-based Scope 2; **B3 intensity = that total ÷ B1 turnover, in the report's currency** (task-36.10, task-36.11, task-38.4 rows; §12.5.6 task-182 row (2)); an energy group's total = its renewable + its non-renewable energy, and a waste row's total = what was recycled or reused + what was disposed of, in mass and in volume apart. **These last add whichever parts are answered**, one alone included, and are absent where none is, as EFRAG's workbook computes the same cells (§12.5.6 task-290 row (1)); every other derivation needs all of its inputs.
 4. **Rounding.** Derived and computed figures are stored exact, apart from intensity at ten significant figures half-up. Each surface rounds once, half-up, to a precision held as configuration (§12.5.6 task-182 row (3)):
@@ -232,7 +232,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 **Configuration-held values.** `disclosure-derivation.vsme.json` (formula kinds; hours default `2000`). Unit lists in the taxonomy artefact (seven codes: `MWh ha kg m3 sqkm t tCO2e`).
 
-**Boundaries.** The 40 of 78 quantitative elements with no stated unit are OQ-22's in `design_spec.md`. B3's two scopes are FR-34's.
+**Boundaries.** The 38 of 78 quantitative elements with no unit are counts, average hours a person, ratios, rates, percentages and money (`design_spec.md` OQ-22). B3's two scopes are FR-34's.
 
 **Acceptance criteria.**
 - **AC-1** Given an element admitting one unit, then its value is stored in that unit with no choice offered. *(source: §12.5.6 task-91.4 row)*
@@ -252,6 +252,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 - 5 Oct 2026 · project owner · the derived set named; intensity over turnover; one rounding rule · §12.5.6 task-182 row (2), (3)
 - 12 Oct 2026 · project owner · S-07 rounds a figure with no unit to its element's places, served per field; a share as a percentage, in the field and in UX-28's notice · §12.5.6 task-211 row
 - 22 Dec 2026 · project owner · B3's energy totals and B7's waste-row totals derived, never typed, adding as EFRAG's workbook adds · §12.5.6 task-290 row (1)
+- 22 Dec 2026 · project owner · B3's fuels and self-generated electricity in MWh, the unit EFRAG's Digital Template states over their rows · OQ-22; §12.5.6 task-290 row (6)
 
 ### FR-30 — Zero is an answer
 

@@ -115,11 +115,11 @@ export const draftOfMembers = (members: readonly string[]): string => members.jo
  * choice is stored with no unit — visible as a gap, which validation (task 40) is what expresses —
  * rather than stored under a unit nobody picked.
  *
- * **One admitted unit is not a choice and is applied**: UX-14's *fixed by the taxonomy* branch, 25
- * of the 38 elements that carry a unit list at all.
+ * **One admitted unit is not a choice and is applied**: UX-14's *fixed by the taxonomy* branch, 27
+ * of the 40 elements that carry a unit list at all.
  *
- * `null` too where the standard states none — 40 of the 78 quantitative elements, which render no
- * unit rather than an invented one.
+ * `null` too where the standard states none — 38 of the 78 quantitative elements, a headcount or a
+ * ratio among them, which render no unit rather than an invented one.
  */
 export const unitOf = (
   field: Pick<DisclosureField, 'unitCode' | 'unitCodes'>,

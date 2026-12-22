@@ -42022,3 +42022,32 @@ discarded, and that suite and the two beside it passed on a fresh one, 24 tests.
 
 **Nine browser journeys failed first, all describing the old step.** A picker now drawn as tick tiles, a folded group of modules, a total that was a text box, a sentence that moved. Each was
 corrected to what `design_spec.md` says now. Eight then passed. The ninth, B7's, was right to fail again, and found the sum that said nothing.
+
+## B3's fuels and self-generated electricity are in MWh · 2026-12-22
+
+`design_spec.md` OQ-22 closed, on the question task 290 ended with. The project owner chose MWh over leaving the two without a unit. The decision is §12.5.6's task-290 row, item (6).
+
+**The unit is EFRAG's, from the other of its two publications.** The taxonomy's label role says MWh for the electricity row and nothing for the two beside it; the Digital Template heads all three
+*(in MWh)*, in both registered versions. The platform's own help for fuels had asked for megawatt-hours since task 94. `digital-template-artefact.spec.ts` reads the heading out of each workbook, so the
+declared unit is held to its source and not to this entry.
+
+**It is data, so nothing that reads a unit changed.** S-07's box, the refusal of another unit, two places on the total, the PDF and the Excel notes followed from two lines in each taxonomy artefact.
+
+**The extractor could not be run.** EFRAG's package is not on this machine and was not downloaded. `TEMPLATE_UNITS` was added to the extractor, its block was run alone against three stand-in releases — today's, one that
+states a unit, one that drops an element — and the artefacts were written as it would write them. They round-trip byte for byte apart from those lines. The next regeneration is the first full run.
+
+**A check began to answer.** `b3-energy-breakdown` compares the three sources with *Total energy consumption* and had given no verdict on any report that filled in fuels, since a figure with no unit is not compared with one in MWh
+(Stage 2's close, item (1)). The new case in `validation.e2e-spec.ts` takes each unit from the field the api serves, as the browser does; with the unit written out by hand it would have passed before the change.
+
+**A sentence in the record was wrong.** Task 290's row (1) said two parts in different units are not added. No code compares them. None can differ today, each total's parts admitting one unit and the same
+one, and the row says that now.
+
+**Found, not changed: S-48 shows the stored unit.** The PDF, the Excel file and S-07 read a figure stored with none as its element's one unit; the monitor's combined figures do not. So a worked-out figure has no unit there,
+and one client's calculated Scope 1 is totalled apart from another's typed in tonnes. It has been so since task 250 for B3's scopes, and task 290 added the energy and waste totals to it. Put to the project owner.
+
+**Searched for the shape.** Every reader of `unitCodes` and of a stored unit; every sentence that counted the elements without one, in the specification, the notes and the code.
+
+**Verified**, one suite at a time: `pnpm lint`; the typecheck of `validation`, `vsme`, `api`, `web` and `admin`; `pnpm docs:check`; `pnpm facade:check` and `pnpm openapi:check`, neither changing a generated file; the unit suites of
+`@easyesg/validation` (312 tests), `@easyesg/vsme`, `@easyesg/api` (3,913) and `@easyesg/web` (3,088); `pnpm e2e` whole, 3,431 tests; `pnpm e2e:web`'s `identity` and `expansion`, 326 and 117 journeys. The four artefact
+cases and the validation case were seen to fail on the artefacts as they were; the step read's and the browser's were changed with them and not run against the old ones. B3 was photographed on the shipped build at 1440 and 390, one of its figures saved with no unit: it reads in MWh. Skipped: `pnpm e2e:worker` and `pnpm migrations:check`, no consumer and no
+migration having changed, and the console's journeys, which no part of this reaches.
