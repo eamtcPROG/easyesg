@@ -74,6 +74,39 @@
   border-color: var(--field-border-invalid);
 }
 
+/* The answers as one list (task 291): the edge is the list's, a hairline between its rows, the chosen row on the tint. */
+.joined {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
+  overflow: clip;
+}
+
+.joined .option {
+  align-items: center;
+  border: 0;
+  border-radius: 0;
+}
+
+.joined .option + .option {
+  border-block-start: 1px solid var(--border-default);
+}
+
+/* A list of names: the chosen one alone in the heavier weight. */
+.joined .option:not(:has(input:checked)) .optionLabel {
+  font-weight: 500;
+}
+
+/* Inside the list's own edge, which would cut a ring drawn outside the row. */
+.joined .option:has(input:focus-visible) {
+  outline-offset: -2px;
+}
+
+.joined[aria-invalid='true'] {
+  border-color: var(--field-border-invalid);
+}
+
 .words {
   display: flex;
   flex-direction: column;

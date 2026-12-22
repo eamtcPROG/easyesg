@@ -38,48 +38,281 @@
 .card.card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
   padding: var(--space-6);
+}
+
+/* What happened: a mark beside the page's name and its one sentence. */
+.head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-5);
+}
+
+.headIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  background: var(--state-pending-tint);
+  color: var(--state-pending);
+}
+
+.headIcon > svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.headWords {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
 }
 
 .title {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .lede {
   margin: 0;
+  color: var(--text-body);
+  font: 400 14.5px/22px var(--font-text);
+}
+
+/* The two versions in one box, the second on the accent's tint; the arrow stands on the line between them. */
+.versionsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.versions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
+  overflow: clip;
+}
+
+.version {
+  position: relative;
+  padding: var(--space-4) var(--space-5);
+  background: var(--surface-sunken);
+}
+
+.version[data-now] {
+  padding-inline-start: var(--space-6);
+  border-inline-start: 1px solid var(--border-default);
+  background: var(--accent-tint);
+}
+
+.versionTerm {
   color: var(--text-muted);
+  font: 400 13px/18px var(--font-text);
+}
+
+.version[data-now] .versionTerm {
+  color: var(--text-body);
+}
+
+.versionName {
+  margin: 0;
+  color: var(--text-default);
+  font: 500 15px/22px var(--font-mono);
+}
+
+.version[data-now] .versionName {
+  color: var(--accent-hover);
+}
+
+.versionArrow {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 5px;
+  border: 1px solid var(--border-default);
+  border-radius: 50%;
+  background: var(--surface-default);
+  color: var(--text-muted);
+  transform: translate(-50%, -50%);
+}
+
+.answersKept {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--accent-hover);
+  font: 600 14px/20px var(--font-text);
+}
+
+.answersKeptMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.answersKeptMark > svg {
+  inline-size: 12px;
+  block-size: 12px;
+  stroke-width: 3;
+}
+
+/* A heading over what it holds: the fields, and the two decisions. */
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.blockTitle {
+  margin: 0;
+  color: var(--text-default);
+  font: 600 16px/22px var(--font-text);
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font: 400 13.5px/20px var(--font-text);
 }
 
 .fields {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   margin: 0;
   padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
   list-style: none;
 }
 
 .field {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-2);
-  border-block-end: 1px solid var(--border-default);
-}
-
-.change {
-  flex: none;
-  color: var(--text-muted);
-}
-
-.actions {
-  display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+
+.field + .field {
+  border-block-start: 1px solid var(--border-default);
+}
+
+.fieldName {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  color: var(--text-default);
+  font: 500 15px/22px var(--font-text);
+  overflow-wrap: anywhere;
+}
+
+/* Two to a row while each keeps its words readable, one beneath the other when they do not. */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-2);
+  background: var(--surface-default);
+}
+
+.choiceHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.choiceIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+
+.choiceIcon[data-costs] {
+  background: var(--surface-sunken);
+  color: var(--text-body);
+}
+
+.choiceIcon > svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+.choiceAbout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.choiceText {
+  margin: 0;
+  color: var(--text-body);
+  font: 400 14px/21px var(--font-text);
+}
+
+.choiceLoss {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--state-attention);
+  font: 600 14px/20px var(--font-text);
+}
+
+.choiceLoss > svg {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: 2px;
+}
+
+/* At the card's foot, level with the other card's, and as wide as the card. */
+.choiceAction {
+  display: grid;
+  margin-block-start: auto;
+}
+
+.foot {
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--border-default);
+}
+
+.openReport {
+  display: inline-flex;
+  align-items: center;
   gap: var(--space-3);
 }
 
-.hint {
-  margin: 0;
-  color: var(--text-muted);
+.openReport > svg {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
 }

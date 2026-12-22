@@ -182,6 +182,7 @@ const TEXT: Pairing[] = [
   { what: 'badge count, quiet', fg: '--badge-quiet-text', bg: '--badge-quiet-surface', floor: 4.5 },
   { what: 'badge count, alert', fg: '--badge-alert-text', bg: '--badge-alert-surface', floor: 4.5 },
   { what: 'badge count, waiting', fg: '--badge-waiting-text', bg: '--badge-waiting-surface', floor: 4.5 },
+  { what: 'badge count, attention', fg: '--badge-attention-text', bg: '--badge-attention-surface', floor: 4.5 },
   { what: 'badge count, plain', fg: '--badge-plain-text', bg: '--badge-plain-surface', floor: 4.5 },
   { what: 'band button label', fg: '--button-band-text', bg: '--button-band-surface', floor: 4.5 },
   { what: 'band button label, hovered', fg: '--button-band-text', bg: '--button-band-surface-hover', floor: 4.5 },

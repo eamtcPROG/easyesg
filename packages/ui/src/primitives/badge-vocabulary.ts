@@ -11,6 +11,8 @@ export const BADGE_TONE = {
   ALERT: 'alert',
   /** How many things wait for the reader's own answer (task 289) — the waiting status's blue, in a ring of its own. */
   WAITING: 'waiting',
+  /** How many things a place holds that want reading before it is relied on (task 291) — the attention state's amber. */
+  ATTENTION: 'attention',
   /** How many of something a heading holds (task 289): a fact, so neutral. */
   PLAIN: 'plain',
 } as const;

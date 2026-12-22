@@ -1,7 +1,7 @@
 import type { DisclosureModuleSummary, ReportScope } from '@easyesg/contracts';
 import { isLocale, type Locale } from '@easyesg/i18n';
-import type { DocumentPage } from '@easyesg/ui';
-import { modulesInScope } from '@/features/wizard/tools/module-state';
+import type { DocumentPage, DocumentPageGroup } from '@easyesg/ui';
+import { moduleGroups, modulesInScope, type ModuleGroup } from '@/features/wizard/tools/module-state';
 
 /**
  * S-10's rules, pure (task 43.2) — which language the preview is in, where the document is, and which pages it has.
@@ -41,27 +41,36 @@ export const PREVIEW_PAGE = {
 
 export type PreviewPage = (typeof PREVIEW_PAGE)[keyof typeof PREVIEW_PAGE];
 
+const PREVIEW_PAGES: readonly string[] = Object.values(PREVIEW_PAGE);
+
+/** Whether a page of the list is one of the document's own rather than a module's. */
+export const isPreviewPage = (id: string): id is PreviewPage => PREVIEW_PAGES.includes(id);
+
+/** The groups that hold the document's own pages, before the modules and after them. */
+const OWN_GROUP = { FRONT: 'front', BACK: 'back' } as const;
+
 /**
  * The document's pages, in the order it prints them — the cover, the contents, the omissions and findings, one per
  * module the report's scope asks, the provenance (UX-117) — each by its anchor in the document. The modules are
- * `modulesInScope`'s, the wizard's one list, which is the list the document prints a page for.
+ * `modulesInScope`'s, the wizard's one list, which is the list the document prints a page for, and they stand under
+ * their module's name as the wizard's rail groups them (task 291); the provenance stands apart at the end.
  */
 export function documentPages(input: {
   readonly modules: readonly DisclosureModuleSummary[];
   readonly scope: ReportScope;
   readonly pageName: (page: PreviewPage) => string;
+  readonly groupName: (group: ModuleGroup) => string;
   readonly moduleName: (module: string) => string;
-}): readonly DocumentPage[] {
+}): readonly DocumentPageGroup[] {
   const page = (id: PreviewPage): DocumentPage => ({ id, label: input.pageName(id) });
+  const inScope = modulesInScope({ modules: input.modules, scope: input.scope });
   return [
-    page(PREVIEW_PAGE.COVER),
-    page(PREVIEW_PAGE.CONTENTS),
-    page(PREVIEW_PAGE.OMISSIONS),
-    ...modulesInScope({ modules: input.modules, scope: input.scope }).map(({ module }) => ({
-      id: module,
-      label: input.moduleName(module),
-      reference: module,
+    { id: OWN_GROUP.FRONT, pages: [page(PREVIEW_PAGE.COVER), page(PREVIEW_PAGE.CONTENTS), page(PREVIEW_PAGE.OMISSIONS)] },
+    ...moduleGroups(inScope).map(({ group, modules }) => ({
+      id: group,
+      caption: input.groupName(group),
+      pages: modules.map(({ module }) => ({ id: module, label: input.moduleName(module), reference: module })),
     })),
-    page(PREVIEW_PAGE.PROVENANCE),
+    { id: OWN_GROUP.BACK, apart: true, pages: [page(PREVIEW_PAGE.PROVENANCE)] },
   ];
 }

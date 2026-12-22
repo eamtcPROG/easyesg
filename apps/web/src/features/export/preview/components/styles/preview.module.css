@@ -1,12 +1,39 @@
 /* S-10's own parts (task 43.2): the heading's words and the language choice, inside the Document archetype's column. */
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
 .title {
-  color: var(--text-default);
   margin: 0;
+  color: var(--text-default);
+  font: 600 21px/26px var(--font-text);
+}
+
+.lede {
+  margin: 0;
+  color: var(--text-body);
+  font: 400 14px/21px var(--font-text);
 }
 
 .note {
-  color: var(--text-body);
+  display: flex;
+  gap: var(--space-3);
   margin: 0;
+  padding: var(--space-3) 10px;
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
+  color: var(--text-body);
+  font: 400 13px/18px var(--font-text);
+}
+
+.noteIcon {
+  flex-shrink: 0;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-block-start: 2px;
+  color: var(--text-muted);
 }
 
 .language {
@@ -23,28 +50,37 @@
   margin: 0;
 }
 
+/* One strip on the page's ground, the three sharing its width; the language shown is raised out of it. */
 .languages {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 3px;
   margin: 0;
-  padding: 0;
+  padding: 3px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
   list-style: none;
 }
 
+.languages > li {
+  flex: 1;
+}
+
 .choice {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  min-block-size: 32px;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border-default);
+  justify-content: center;
+  box-sizing: border-box;
+  min-block-size: 34px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
   border-radius: var(--radius-1);
   color: var(--text-body);
+  font: 400 14px/20px var(--font-text);
   text-decoration: none;
 }
 
 .choice:hover {
-  background: var(--surface-sunken);
   color: var(--text-default);
 }
 
@@ -53,9 +89,11 @@
   outline-offset: 2px;
 }
 
-/* The language shown: drawn in weight and a darker edge, never by colour alone (UX-121's rule, kept on screen too). */
+/* The language shown: raised, edged and heavier, never by colour alone (UX-121's rule, kept on screen too). */
 .choice[aria-current] {
-  border-color: var(--text-default);
+  border-color: var(--border-strong);
+  background: var(--surface-default);
+  box-shadow: var(--elevation-1);
   color: var(--text-default);
   font-weight: 600;
 }

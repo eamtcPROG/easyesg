@@ -1500,25 +1500,37 @@
         "title": "Noua versiune a standardului",
         "back": "Înapoi la raport",
         "heading": "Raportul a fost mutat la o nouă versiune a standardului",
-        "moved": "Raportul {entityName} pentru {fiscalYear} folosea versiunea {from} a standardului VSME. Pe {date} platforma l-a mutat la versiunea {to}, care schimbă unele câmpuri.",
+        "moved": "Pe {date} platforma a mutat raportul {entityName} pentru {fiscalYear} la o versiune mai nouă a standardului VSME.",
+        "versions": {
+          "before": "Înainte de mutare",
+          "now": "Acum"
+        },
         "answersKept": "Răspunsurile dumneavoastră nu au fost modificate de mutare.",
         "fields": {
           "title": "Câmpurile pe care le schimbă noua versiune",
           "none": "Platforma nu poate numi câmpurile schimbate în această limbă. Deschideți raportul și verificați-l înainte de a decide.",
+          "toDo": {
+            "altered": "Unde s-a schimbat sensul, răspunsul dumneavoastră se păstrează, dar întrebarea înseamnă acum altceva: citiți-o din nou.",
+            "added": "Câmpurile noi nu au încă un răspuns: completați-le.",
+            "removed": "Câmpurile eliminate nu se mai cer, iar răspunsurile la ele rămân în raport."
+          },
           "change": {
-            "added": "Adăugat",
+            "added": "Nou",
             "removed": "Eliminat",
-            "altered": "Cu sens schimbat"
+            "altered": "Sens schimbat"
           }
         },
         "decide": "Ce alegeți?",
         "keep": {
-          "label": "Păstrați noua versiune",
-          "hint": "Dacă păstrați noua versiune, raportul rămâne așa cum este acum, iar exportul folosește versiunea nouă."
+          "title": "Rămâneți la {to}",
+          "about": "Raportul rămâne așa cum este acum, iar exporturile folosesc versiunea nouă.",
+          "label": "Păstrați noua versiune"
         },
         "putBack": {
-          "label": "Readuceți raportul cum era",
-          "hint": "Dacă readuceți raportul, răspunsurile, datele de calcul și versiunea revin la starea de dinaintea mutării, iar tot ce s-a introdus de atunci se pierde."
+          "title": "Reveniți la {from}",
+          "about": "Răspunsurile, datele de calcul și versiunea revin la cum erau înainte de mutare.",
+          "loss": "Tot ce s-a introdus de la mutare încoace se pierde.",
+          "label": "Readuceți raportul cum era"
         },
         "open": "Deschideți raportul",
         "confirm": {
@@ -2581,6 +2593,7 @@
         "label": "Afișați liniile pentru",
         "all": "Toate locațiile · {count, plural, one {# linie} few {# linii} other {# de linii}}",
         "one": "{name} · {count}",
+        "count": "{count, plural, one {# sursă} few {# surse} other {# de surse}}",
         "unnamed": "Locația {position}"
       },
       "noSites": {
@@ -2609,7 +2622,6 @@
         }
       },
       "columns": {
-        "source": "Sursa",
         "invoice": "Ce scrie pe factură",
         "period": "Perioada",
         "converted": "Convertit",
@@ -2619,9 +2631,16 @@
         "scope_1": "Combustibil pe care îl ardeți",
         "scope_2_location_based": "Electricitate pe care o cumpărați"
       },
+      "scopes": {
+        "scope_1": "Domeniul 1",
+        "scope_2_location_based": "Domeniul 2"
+      },
       "line": {
         "description": "Denumirea dumneavoastră",
         "descriptionHelp": "Opțional — cuptorul, duba, contorul magazinului.",
+        "rename": "Redenumiți",
+        "renameLabel": "Redenumiți {name}",
+        "more": "Mai multe pentru {name}",
         "quantity": "Cifra de pe factură",
         "unit": "Unitatea",
         "chooseUnit": "Alegeți unitatea de pe factură",
@@ -2629,15 +2648,21 @@
         "required": "O linie are nevoie de cifra de pe factură sau de motivul pentru care aceasta lipsește, așa că modificarea nu a fost salvată. Introduceți una dintre ele sau eliminați linia.",
         "wholePeriod": "Întreaga perioadă",
         "periodMonthly": "Pe luni · {entered} din {total}",
-        "monthly": "Introduceți pe luni",
-        "annual": "O singură cifră pentru perioadă",
+        "entry": {
+          "caption": "Introduceți ca",
+          "label": "Cum introduceți {name}",
+          "figure": "O singură cifră",
+          "months": "Pe luni"
+        },
+        "monthsKept": "Cifrele pe luni se păstrează până introduceți altă cifră.",
         "notAvailable": "Nu există cifră pentru această linie",
         "measured": "Introduceți totuși cifra",
         "reason": "De ce nu există cifră",
         "reasonHelp": "Cititorul raportului vede această frază lângă linie.",
         "noFigure": "Fără cifră",
+        "notCounted": "Nu este inclusă în totaluri",
+        "reasonOwed": "Cifra rămâne în totaluri până scrieți motivul",
         "remove": "Eliminați această linie",
-        "removeLabel": "Eliminați linia {source}",
         "waiting": "Se așteaptă conversia",
         "uncovered": "Nu este în factorii în vigoare",
         "how": "Cum",
@@ -2800,6 +2825,7 @@
         "heading": "Ce se transmite în B3",
         "none": "Nimic măsurat încă",
         "unmeasured": "{count, plural, one {# linie nu are cifră și nu este inclusă.} few {# linii nu au cifră și nu sunt incluse.} other {# de linii nu au cifră și nu sunt incluse.}}",
+        "complete": "Toate liniile au cifră.",
         "factorSet": "Setul de factori",
         "notYet": "Încă nefolosit pentru B3.",
         "lastUsed": "Folosit ultima dată pentru B3 la {date}.",
@@ -2895,7 +2921,8 @@
     "preview": {
       "title": "Previzualizarea raportului",
       "heading": "Previzualizarea raportului",
-      "note": "Raportul așa cum îl va citi o bancă, un cumpărător sau un auditor. Nimic nu este exportat și nu se creează niciun fișier.",
+      "lede": "Raportul așa cum îl va citi o bancă, un cumpărător sau un auditor.",
+      "note": "Nimic nu este exportat și nu se creează niciun fișier.",
       "back": "Înapoi la raport",
       "language": "Limba documentului",
       "pages": "Paginile documentului",
@@ -2904,6 +2931,10 @@
         "contents": "Cuprins",
         "omissions": "Omisiuni și constatări",
         "provenance": "Proveniența"
+      },
+      "omissions": {
+        "found": "Omisiuni și constatări: {omitted, plural, =0 {nicio omisiune} one {o omisiune} few {# omisiuni} other {# de omisiuni}}, {unresolved, plural, =0 {nicio constatare nerezolvată} one {o constatare nerezolvată} few {# constatări nerezolvate} other {# de constatări nerezolvate}}",
+        "notChecked": "Omisiuni și constatări: {omitted, plural, one {o omisiune} few {# omisiuni} other {# de omisiuni}}"
       },
       "frame": "Raportul ca document",
       "pending": "Documentul se asamblează…",
@@ -2924,7 +2955,7 @@
     "exports": {
       "title": "Exportul raportului",
       "heading": "Exportați raportul",
-      "lede": "Alegeți fișierul și limba lui. Fișierul se pregătește în fundal, iar între timp puteți părăsi această pagină.",
+      "lede": "Alegeți fișierul și limba lui, apoi exportați-l.",
       "monitorHeading": "Exporturile raportului",
       "monitorLede": "Fișierele pe care compania le-a exportat din acest raport. Le puteți descărca; un export nou îl poate face doar compania.",
       "back": "Înapoi la raport",
@@ -2934,11 +2965,11 @@
         "format": "Formatul",
         "formats": {
           "pdf": {
-            "label": "PDF — pentru o bancă sau un client",
+            "purpose": "Pentru o bancă sau un client",
             "description": "Raportul așezat pentru citire, cu motivele omisiunilor tipărite lângă cerințele de care țin."
           },
           "xlsx": {
-            "label": "Excel — șablonul digital EFRAG",
+            "purpose": "Șablonul digital EFRAG",
             "description": "Registrul de calcul al standardului, completat cu răspunsurile dumneavoastră, pentru un sistem de depunere sau un coleg care lucrează mai departe pe el."
           }
         },
@@ -2953,6 +2984,8 @@
           "title": "Rapoartele noi folosesc acum o versiune mai nouă a standardului",
           "body": "Acest raport a fost întocmit după taxonomia {pinned}, iar rapoartele deschise acum folosesc {current}. EasyESG face migrările și anunță organizațiile când una este gata. Fișierul se face după versiunea după care a fost întocmit raportul."
         },
+        "file": "{format} în {language}",
+        "fileNote": "Fișierul se pregătește în fundal, iar între timp puteți părăsi această pagină.",
         "submit": "Exportați",
         "submitting": "Se cere fișierul…",
         "unreachable": {

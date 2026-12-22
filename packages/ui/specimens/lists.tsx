@@ -1,3 +1,4 @@
+import { Files } from 'lucide-react';
 import {
   Button,
   BUTTON_VARIANT,
@@ -89,7 +90,7 @@ function Toolbar({ id }: { readonly id: string }) {
   );
 }
 
-/** The list card with its rows, loading and emptied (task 286.3). */
+/** The list card with its rows, loading and emptied (task 286.3), and a list before its first row (291). */
 export function ListSpecimens() {
   return (
     <>
@@ -163,6 +164,11 @@ export function ListSpecimens() {
             </EmptyState>
           </ListCardMessage>
         </ListCard>
+      </Specimen>
+      <Specimen name="Empty state, before the first">
+        <EmptyState icon={<Files />} title="No file has been exported yet" action={null}>
+          The files you export appear here, each kept exactly as it was made.
+        </EmptyState>
       </Specimen>
     </>
   );

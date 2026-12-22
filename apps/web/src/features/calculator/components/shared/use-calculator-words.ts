@@ -16,7 +16,8 @@ const CALCULATOR_WORDS = 'calculatorWords';
  * the key itself — a source an operator published ahead of the release that words it is still a line someone can
  * enter, and `natural_gas` on a screen is the internal identifier the root `CLAUDE.md` forbids. Read by the board's
  * parts and the add form alike, which is why it is in `shared/`. **The names are the shared catalogue's since task 266**,
- * the energy worksheet the api writes naming the same sources; the scope's group headings stay this screen's own.
+ * the energy worksheet the api writes naming the same sources; the scope's group headings and its short name stay this
+ * screen's own.
  */
 export function useCalculatorWords() {
   const t = useTranslations(CALCULATOR_MESSAGES);
@@ -51,6 +52,10 @@ export function useCalculatorWords() {
     [GHG_SCOPE.SCOPE_1]: t('groups.scope_1'),
     [GHG_SCOPE.SCOPE_2_LOCATION_BASED]: t('groups.scope_2_location_based'),
   };
+  const shortScopes: Readonly<Record<GhgScope, string>> = {
+    [GHG_SCOPE.SCOPE_1]: t('scopes.scope_1'),
+    [GHG_SCOPE.SCOPE_2_LOCATION_BASED]: t('scopes.scope_2_location_based'),
+  };
   const unknownSource = w('other_source');
   return {
     sourceName: (key: string): string => sources[key] ?? unknownSource,
@@ -58,6 +63,8 @@ export function useCalculatorWords() {
     // the wizard's `unitNames` decided first (task 91.4) — and a figure with no unit at all is worse.
     unitName: (code: string): string => units[code] ?? code,
     scopeName: (scope: GhgScope): string => scopes[scope],
+    /** The scope alone — *Scope 1* — where the line it marks already says what is burned or bought (task 291). */
+    scopeShortName: (scope: GhgScope): string => shortScopes[scope],
     groupName: (scope: GhgScope): string => groups[scope],
   };
 }

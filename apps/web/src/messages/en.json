@@ -1500,25 +1500,37 @@
         "title": "The new version of the standard",
         "back": "Back to the report",
         "heading": "The report was moved to a new version of the standard",
-        "moved": "The {entityName} report for {fiscalYear} used version {from} of the VSME standard. On {date} the platform moved it to version {to}, which changes some fields.",
+        "moved": "On {date} the platform moved the {entityName} report for {fiscalYear} to a newer version of the VSME standard.",
+        "versions": {
+          "before": "Before the move",
+          "now": "Now"
+        },
         "answersKept": "Your answers were not changed by the move.",
         "fields": {
           "title": "The fields the new version changes",
           "none": "The platform cannot name the changed fields in this language. Open the report and check it before you decide.",
+          "toDo": {
+            "altered": "Where the meaning changed, your answer is kept, but the question now means something different. Read it again.",
+            "added": "The new fields have no answer yet. Fill them in.",
+            "removed": "The removed fields are no longer asked for, and your answers to them stay with the report."
+          },
           "change": {
-            "added": "Added",
+            "added": "New",
             "removed": "Removed",
             "altered": "Meaning changed"
           }
         },
         "decide": "What do you choose?",
         "keep": {
-          "label": "Keep the new version",
-          "hint": "If you keep the new version, the report stays as it is now, and exports use the new version."
+          "title": "Stay on {to}",
+          "about": "The report stays as it is now, and exports use the new version.",
+          "label": "Keep the new version"
         },
         "putBack": {
-          "label": "Put the report back",
-          "hint": "If you put the report back, its answers, its calculation inputs and its version return to how they were before the move, and anything entered since is lost."
+          "title": "Go back to {from}",
+          "about": "Its answers, its calculation inputs and its version return to how they were before the move.",
+          "loss": "Anything entered since the move is lost.",
+          "label": "Put the report back"
         },
         "open": "Open the report",
         "confirm": {
@@ -2581,6 +2593,7 @@
         "label": "Show the lines of",
         "all": "All sites · {count, plural, one {# line} other {# lines}}",
         "one": "{name} · {count}",
+        "count": "{count, plural, one {# source} other {# sources}}",
         "unnamed": "Site {position}"
       },
       "noSites": {
@@ -2609,7 +2622,6 @@
         }
       },
       "columns": {
-        "source": "Source",
         "invoice": "What the invoice says",
         "period": "Period",
         "converted": "Converted",
@@ -2619,9 +2631,16 @@
         "scope_1": "Fuel you burn",
         "scope_2_location_based": "Electricity you buy"
       },
+      "scopes": {
+        "scope_1": "Scope 1",
+        "scope_2_location_based": "Scope 2"
+      },
       "line": {
         "description": "Your name for it",
         "descriptionHelp": "Optional — the oven, the van, the shop's meter.",
+        "rename": "Rename",
+        "renameLabel": "Rename {name}",
+        "more": "More for {name}",
         "quantity": "Figure on the bill",
         "unit": "Unit",
         "chooseUnit": "Choose the unit on the bill",
@@ -2629,15 +2648,21 @@
         "required": "A line needs the figure from the bill, or the reason there is none, so this change was not saved. Enter one of them, or remove the line.",
         "wholePeriod": "The whole period",
         "periodMonthly": "By month · {entered} of {total}",
-        "monthly": "Enter by month",
-        "annual": "One figure for the period",
+        "entry": {
+          "caption": "Enter as",
+          "label": "How you enter {name}",
+          "figure": "One figure",
+          "months": "By month"
+        },
+        "monthsKept": "The monthly figures are kept until you enter a different one.",
         "notAvailable": "There is no figure for this line",
         "measured": "Enter the figure instead",
         "reason": "Why there is no figure",
         "reasonHelp": "A reader of the report sees this sentence beside the line.",
         "noFigure": "No figure",
+        "notCounted": "Not counted in the totals",
+        "reasonOwed": "The figure stays in the totals until you write the reason",
         "remove": "Remove this line",
-        "removeLabel": "Remove the line {source}",
         "waiting": "Waiting to convert",
         "uncovered": "Not in the factors in force",
         "how": "How",
@@ -2800,6 +2825,7 @@
         "heading": "What goes back to B3",
         "none": "Nothing measured yet",
         "unmeasured": "{count, plural, one {# line has no figure and is not included.} other {# lines have no figure and are not included.}}",
+        "complete": "Every line has a figure.",
         "factorSet": "Factor set",
         "notYet": "Not yet used for B3.",
         "lastUsed": "Last used for B3 on {date}.",
@@ -2895,7 +2921,8 @@
     "preview": {
       "title": "Report preview",
       "heading": "Preview of the report",
-      "note": "The report as a bank, a buyer or an auditor will read it. Nothing is exported and no file is made.",
+      "lede": "The report as a bank, a buyer or an auditor will read it.",
+      "note": "Nothing is exported and no file is made.",
       "back": "Back to the report",
       "language": "Language of the document",
       "pages": "Pages of the document",
@@ -2904,6 +2931,10 @@
         "contents": "Contents",
         "omissions": "Omissions and findings",
         "provenance": "Provenance"
+      },
+      "omissions": {
+        "found": "Omissions and findings: {omitted, plural, =0 {none omitted} other {# omitted}}, {unresolved, plural, =0 {none unresolved} other {# unresolved}}",
+        "notChecked": "Omissions and findings: {omitted, plural, other {# omitted}}"
       },
       "frame": "The report as its document",
       "pending": "Assembling the document…",
@@ -2924,7 +2955,7 @@
     "exports": {
       "title": "Export the report",
       "heading": "Export this report",
-      "lede": "Choose the file and its language. The file is made in the background, and you can leave this screen while it is.",
+      "lede": "Choose the file and its language, then export it.",
       "monitorHeading": "The report’s exports",
       "monitorLede": "The files the company has exported from this report. You can download them; only the company can make a new export.",
       "back": "Back to the report",
@@ -2934,11 +2965,11 @@
         "format": "Format",
         "formats": {
           "pdf": {
-            "label": "PDF — for a bank or a customer",
+            "purpose": "For a bank or a customer",
             "description": "The report laid out for reading, with your reasons for any gaps printed beside the disclosures they belong to."
           },
           "xlsx": {
-            "label": "Excel — EFRAG's digital template",
+            "purpose": "EFRAG's digital template",
             "description": "The standard's own workbook, filled in with your answers, for a filing system or a colleague to work from."
           }
         },
@@ -2953,6 +2984,8 @@
           "title": "New reports now use a newer version of the standard",
           "body": "This report was prepared under the {pinned} taxonomy, and reports opened now use {current}. EasyESG runs migrations and tells organisations when one is ready. The file is made under the version this report was prepared under."
         },
+        "file": "{format} in {language}",
+        "fileNote": "The file is made in the background, and you can leave this screen while it is.",
         "submit": "Export",
         "submitting": "Asking for the file…",
         "unreachable": {

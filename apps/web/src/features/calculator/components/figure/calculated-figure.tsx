@@ -157,7 +157,7 @@ export function CalculatedFigure({
           )}
         </div>
       )}
-      {offline && !readOnly ? <p className={styles.summaryNote}>{t('offline')}</p> : null}
+      {offline && !readOnly ? <p className={styles.calculatedNote}>{t('offline')}</p> : null}
       {failure === null ? null : <RequestRefusal failure={failure} about={REFUSAL_ABOUT.FIGURE} />}
     </div>
   );

@@ -296,7 +296,12 @@ test('a breaking pair holds each report for its administrator, who keeps one and
   // S-49: the first kept on the new version.
   await member.goto(`/reports/${kept}/migration`);
   await expect(member.getByRole('heading', { level: 1, name: 'Raportul a fost mutat la o nouă versiune a standardului' })).toBeVisible();
-  await expect(member.getByText(`folosea versiunea ${FROM} a standardului VSME`)).toBeVisible();
+  // The two versions under the words that say which is which, and each decision titled by the one it leads to (task 291).
+  const version = (term: string) => member.getByRole('term').filter({ hasText: term }).locator('xpath=following-sibling::dd[1]');
+  await expect(version('Înainte de mutare')).toHaveText(FROM);
+  await expect(version('Acum')).toHaveText(TO);
+  await expect(member.getByRole('heading', { level: 3, name: `Rămâneți la ${TO}` })).toBeVisible();
+  await expect(member.getByRole('heading', { level: 3, name: `Reveniți la ${FROM}` })).toBeVisible();
   await expectNoAxeViolations(member);
   const keep = member.getByRole('button', { name: 'Păstrați noua versiune' });
   await untilHydrated(keep);

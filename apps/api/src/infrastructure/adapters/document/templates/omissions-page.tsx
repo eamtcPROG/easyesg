@@ -10,11 +10,21 @@ import { ValueText } from './value-text';
  * Every gap and every unresolved finding, before the body rather than after it (UX-119, UX-25): a reader who has to
  * hunt for the omissions concludes they were hidden. Each names the disclosure, its mark and its reason, and a finding
  * says what happened — the report does not settle it on the undertaking's behalf.
+ *
+ * **The page carries its own two counts as data** (task 291): the preview's page list shows them beside this page's name,
+ * and reads them from the document rather than counting the report again, so the list and the page cannot disagree. A
+ * report no check has run on carries no count of findings, which is not the same as none.
  */
 export function OmissionsPage({ document, words }: { readonly document: ReportDocument; readonly words: DocumentWords }) {
   const omitted = document.omittedModules.length + document.gaps.length;
   return (
-    <section className="page" id="omissions" aria-labelledby="omissions-title">
+    <section
+      className="page"
+      id="omissions"
+      aria-labelledby="omissions-title"
+      data-omitted={omitted}
+      data-unresolved={document.findings?.length}
+    >
       <h2 id="omissions-title">{words.t('omissions.title')}</h2>
       <p>{words.t('omissions.intro', { count: omitted })}</p>
       {omitted === 0 ? null : (

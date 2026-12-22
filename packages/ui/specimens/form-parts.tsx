@@ -5,6 +5,7 @@ import {
   PhoneField,
   phoneCountries,
   READ_ONLY_KIND,
+  RadioGroup,
   ReadOnlyValue,
   SearchField,
   TickTiles,
@@ -73,7 +74,26 @@ function Format({ id, initial, error }: { id: string; initial?: string; error?: 
   return <ChoiceCards id={id} label="Format" options={FORMATS} value={value} onValueChange={setValue} error={error} />;
 }
 
-/** The new form parts at rest, filled, refused and disabled (task 286.5), and the read-only value (286.6). */
+const LANGUAGES = ['Română', 'English', 'Русский'].map((label) => ({ value: label, label }));
+
+function Language({ id, initial, error, disabled }: { id: string; initial?: string; error?: string; disabled?: boolean }) {
+  const [value, setValue] = useState(initial);
+  return (
+    <RadioGroup
+      joined
+      id={id}
+      label="Language of the file"
+      help="Chosen apart from the language you read this screen in."
+      options={LANGUAGES}
+      value={value}
+      onValueChange={setValue}
+      error={error}
+      disabled={disabled}
+    />
+  );
+}
+
+/** The new form parts at rest, filled, refused and disabled (task 286.5), the read-only value (286.6) and the joined radios (291). */
 export function FormSpecimens() {
   return (
     <>
@@ -89,6 +109,11 @@ export function FormSpecimens() {
       <Specimen name="Choice cards">
         <Format id="format" initial="pdf" />
         <Format id="format-invalid" error="No format is chosen, so nothing can be made. Choose one." />
+      </Specimen>
+      <Specimen name="Radio group, joined">
+        <Language id="language" initial="English" />
+        <Language id="language-invalid" error="No language is chosen, so nothing can be made. Choose one." />
+        <Language id="language-disabled" initial="English" disabled />
       </Specimen>
       <Specimen name="Tick-box tiles">
         <Topics id="topics" initial={['Climate', 'Own workforce']} />

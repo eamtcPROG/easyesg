@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { WizardShell } from './wizard-shell';
+import styles from './wizard-shell.module.css';
 import { WIZARD_STEP_STATE } from './wizard-step-vocabulary';
 
 /**
@@ -119,5 +120,18 @@ describe('WizardShell', () => {
 
     expect(screen.getByRole('navigation', { name: 'Where you are' })).toBeInTheDocument();
     expect(container.querySelector('p nav, p ol')).toBeNull();
+  });
+
+  it('gives a step of cards the body’s width, and every other step the reading measure (task 291)', () => {
+    const drawn = (wide?: boolean) =>
+      render(
+        <WizardShell bar={null} modules={null} modulesLabel="Report sections" title="Carbon calculator" wide={wide}>
+          <p>step content</p>
+        </WizardShell>,
+      ).container;
+
+    // On the body, which the step and its foot both read their measure from.
+    expect(drawn(true).querySelector(`.${styles.wide}`)).toHaveTextContent('step content');
+    expect(drawn().querySelector(`.${styles.wide}`)).toBeNull();
   });
 });

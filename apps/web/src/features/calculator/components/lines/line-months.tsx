@@ -7,7 +7,7 @@ import { NumberField } from '@/shared/number-field';
 import { readFigure } from '../../tools/figure-input';
 import { missingMonths, monthTotal } from '../../tools/month-total';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
-import styles from '../styles/calculator.module.css';
+import styles from '../styles/line-card.module.css';
 
 /**
  * The monthly form (task 39.1; §12.5.6's task-39 row (1)): twelve rows, each labelled with the calendar month it stands
@@ -15,10 +15,11 @@ import styles from '../styles/calculator.module.css';
  * than quietly summing eleven"*. A month left empty is not refused; the total says which months it leaves out.
  *
  * The total is a display of what the server will store (`month-total.ts`); the write leaves the quantity out and the
- * api sums the months itself.
+ * api sums the months itself. **The twelve stand in a grid of equal columns, the total at its foot** beside what it
+ * leaves out (task 291).
  */
 export function LineMonths({
-  source,
+  name,
   months,
   values,
   unit,
@@ -26,7 +27,7 @@ export function LineMonths({
   onMonth,
 }: {
   /** The line's name, for the group's legend. */
-  readonly source: string;
+  readonly name: string;
   /** The calendar months, `YYYY-MM`, the rows stand for. */
   readonly months: readonly string[];
   /** What each row holds, by position, or `null` before any is entered. */
@@ -49,36 +50,41 @@ export function LineMonths({
   const missing = missingMonths(entered);
 
   return (
-    <Fieldset legend={t('legend', { source })} className={styles.months}>
-      <div className={styles.monthGrid}>
-        {months.map((month, index) =>
-          readOnly ? (
-            <p key={month} className={styles.monthValue}>
-              <span>{monthName(month)}</span> <span>{entered[index] == null ? '—' : figure(entered[index])}</span>
+    <div className={styles.area}>
+      <Fieldset legend={t('legend', { source: name })} className={styles.months}>
+        <div className={styles.monthGrid}>
+          {months.map((month, index) =>
+            readOnly ? (
+              <dl key={month} className={styles.monthValue}>
+                <dt>{monthName(month)}</dt>
+                <dd>{entered[index] == null ? '—' : figure(entered[index])}</dd>
+              </dl>
+            ) : (
+              <NumberField
+                key={month}
+                label={t('month', { month: monthName(month) })}
+                value={entered[index] ?? ''}
+                invalidWords={tLine('invalidNumber')}
+                read={(raw) => readFigure({ raw, format })}
+                onCommit={(value) => onMonth({ index, value })}
+                unit={unit}
+              />
+            ),
+          )}
+        </div>
+        <div className={styles.monthFoot}>
+          <p className={styles.monthTotal} aria-live="polite">
+            {total === null ? t('noTotal') : t('total', { total: figure(total), unit: unit ?? '' })}
+          </p>
+          {total === null ? null : (
+            <p className={styles.areaNote}>
+              {missing.length === 0
+                ? t('complete')
+                : t('missing', { count: missing.length, months: missing.map((index) => monthName(months[index])).join(', ') })}
             </p>
-          ) : (
-            <NumberField
-              key={month}
-              label={t('month', { month: monthName(month) })}
-              value={entered[index] ?? ''}
-              invalidWords={tLine('invalidNumber')}
-              read={(raw) => readFigure({ raw, format })}
-              onCommit={(value) => onMonth({ index, value })}
-              unit={unit}
-            />
-          ),
-        )}
-      </div>
-      <p className={styles.monthTotal} aria-live="polite">
-        {total === null ? t('noTotal') : t('total', { total: figure(total), unit: unit ?? '' })}
-      </p>
-      {total === null ? null : (
-        <p className={styles.monthNote}>
-          {missing.length === 0
-            ? t('complete')
-            : t('missing', { count: missing.length, months: missing.map((index) => monthName(months[index])).join(', ') })}
-        </p>
-      )}
-    </Fieldset>
+          )}
+        </div>
+      </Fieldset>
+    </div>
   );
 }

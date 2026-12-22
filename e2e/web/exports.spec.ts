@@ -78,10 +78,17 @@ test('exports with the findings acknowledged, watches the file until it is ready
   const caveat = page.getByRole('alert').filter({ hasText: 'Aceste denumiri nu au statut oficial EFRAG' });
   await expect(caveat).toContainText('alegeți English');
   await untilHydrated(pdf);
+  await expect(page.getByText('PDF în Română', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: 'English' }).check();
   await expect(caveat).toHaveCount(0);
+  // The foot names the file the two make, before it is asked for (task 291).
+  await expect(page.getByText('PDF în English', { exact: true })).toBeVisible();
+  // Nothing exported yet: no filter over an empty history, and *mark as filed* waits and says what for.
   await expect(page.getByText('Nu ați exportat încă niciun fișier')).toBeVisible();
-  await expect(page.getByText('Puteți marca raportul ca depus după ce exportați un fișier al lui.')).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Formatul' })).toHaveCount(0);
+  const file = page.getByRole('button', { name: 'Marcați ca depus' });
+  await expect(file).toBeDisabled();
+  await expect(file).toHaveAccessibleDescription('Puteți marca raportul ca depus după ce exportați un fișier al lui.');
 
   // A fresh report holds unresolved findings: the request is refused with them listed, never silently.
   await page.getByRole('button', { name: 'Exportați', exact: true }).click();

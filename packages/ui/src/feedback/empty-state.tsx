@@ -21,18 +21,25 @@ export interface EmptyStateProps {
   title: ReactNode;
   /** What it means, and for *first use*, what the object is for. */
   children: ReactNode;
+  /** What the list holds, as a picture over the words — decoration, and hidden as such here (task 291). */
+  icon?: ReactNode;
   /** The one action: create the first object, or clear the filter. Never omitted. */
   action: ReactNode;
 }
 
-export function EmptyState({ title, children, action }: EmptyStateProps) {
+export function EmptyState({ title, children, icon, action }: EmptyStateProps) {
   return (
     // `status`, not `alert`: an empty list is a resolved state rather than an interruption, and a
     // screen that announced it assertively would talk over a reader who has just typed a filter.
     <div className={styles.empty} role="status">
+      {icon === undefined ? null : (
+        <span className={styles.icon} aria-hidden="true">
+          {icon}
+        </span>
+      )}
       <p className={`t-heading-3 ${styles.title}`}>{title}</p>
       <p className={`t-body ${styles.body}`}>{children}</p>
-      <div className={styles.action}>{action}</div>
+      {action === null ? null : <div className={styles.action}>{action}</div>}
     </div>
   );
 }

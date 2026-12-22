@@ -14,7 +14,8 @@ import styles from '../../styles/history.module.css';
  * row (4)). **Every value arrives worded** by the api (row (3)); this draws them and words only the frame.
  *
  * **The subject's own change is the entry's headline**, unnamed — a field's panel is titled with the field — and each
- * other change names its field. A side with no value reads as a dash, never as a blank a reader could take for a gap
+ * other change names its field. **Its mark on the timeline is the stylesheet's** (task 291), the current entry's ringed:
+ * decoration beside words that already say it. A side with no value reads as a dash, never as a blank a reader could take for a gap
  * in the list.
  */
 export function HistoryEntry({
@@ -48,7 +49,7 @@ export function HistoryEntry({
   const at = format.dateTime(new Date(entry.at), 'stamp');
 
   return (
-    <li className={styles.entry}>
+    <li className={styles.entry} data-current={current || undefined}>
       {headline === undefined && !current ? null : (
         <p className={styles.headline}>
           {headline === undefined ? null : <span className={styles.change}>{change(headline.from, headline.to)}</span>}

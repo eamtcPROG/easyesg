@@ -301,6 +301,8 @@
   /* Task 289's two, on tier 2 like *alert*, so each moves with the scheme on its own. */
   --badge-waiting-surface: var(--state-pending-tint);
   --badge-waiting-text: var(--state-pending);
+  --badge-attention-surface: var(--state-attention-tint);
+  --badge-attention-text: var(--state-attention);
   --badge-plain-surface: var(--state-neutral-tint);
   --badge-plain-text: var(--text-body);
 

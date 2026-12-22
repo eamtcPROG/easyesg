@@ -8,7 +8,7 @@ import styles from '../../styles/history.module.css';
 import { HistoryEntry } from './history-entry';
 
 /**
- * S-12's entries, newest first (task 84.2; FR-54) — and, while the history holds more than has been read, the way to
+ * S-12's entries on their timeline, newest first (tasks 84.2, 291; FR-54) — and, while the history holds more than has been read, the way to
  * its earlier changes beneath them (*navigate entries*), which is a press rather than a scroll so a keyboard reaches it.
  */
 export function HistoryList({

@@ -57,6 +57,15 @@
   background: var(--accent-tint);
 }
 
+/* Subtle's hover ground at rest; under the pointer its edge answers, the tint having no darker step in the cascade. */
+.subtleTinted {
+  background: var(--accent-tint);
+  color: var(--accent);
+}
+.subtleTinted:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
 .destructiveOutlined {
   background: var(--surface-default);
   border-color: var(--state-error);

@@ -10,8 +10,9 @@ import { Spinner } from './spinner';
 import styles from './button.module.css';
 
 /**
- * Button — §11.5: five variants and there is no sixth (primary · secondary · subtle · destructive, and since task
- * 288 destructive outlined, for the act that only opens a consequence dialogue). 40px height, because everything a first-time user must hit is 40px
+ * Button — §11.5: four variants and there is no fifth (primary · secondary · subtle · destructive), two of them in two
+ * weights: destructive outlined since task 288, for the act that only opens a consequence dialogue, and subtle tinted
+ * since task 291, for the act that adds to a page whose solid button is another. 40px height, because everything a first-time user must hit is 40px
  * (WCAG 2.2 Target Size, NFR-75); the global two-layer focus ring applies via `:focus-visible`.
  *
  * States (§8.1, the applicable subset): rest · hover · active · focus · disabled · **busy**.

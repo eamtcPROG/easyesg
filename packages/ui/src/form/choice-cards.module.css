@@ -73,13 +73,14 @@
   inline-size: 40px;
   block-size: 40px;
   border-radius: var(--radius-1);
-  background: var(--accent-tint);
-  color: var(--accent);
+  background: var(--surface-sunken);
+  color: var(--text-default);
 }
 
-/* On the chosen card's tint the tile would vanish, so it takes the card's own surface. */
+/* The accent is the chosen card's alone (task 291), its tile on the card's own surface so the tint does not swallow it. */
 .card:has(input:checked) .tile {
   background: var(--surface-default);
+  color: var(--accent);
 }
 
 .icon {

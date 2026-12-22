@@ -7,7 +7,8 @@ import { PREVIEW_MESSAGES } from '../shared/preview-messages';
 import styles from '../styles/preview.module.css';
 
 /**
- * The document's language (FR-52; 182/34): each of the three a link to this preview in it, the one shown marked. **The
+ * The document's language (FR-52; 182/34): each of the three a link to this preview in it, the one shown marked, on one joined strip (task 291) —
+ * the look of the segmented control and not the control, which is a choice of values where this is three addresses. **The
  * choice is the address's** (UX-4), so a preview in English can be sent; the language is named in itself, as the
  * language switcher names it.
  */

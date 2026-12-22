@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RadioGroup } from './radio-group';
+import styles from './radio-group.module.css';
 
 /**
  * `RadioGroup`'s contract (task 179.2) — the parts no specimen shows.
@@ -166,5 +167,15 @@ describe('RadioGroup (§11.5)', () => {
 
     expect(screen.getByRole('radiogroup', { name: 'Which option are you reporting under?' })).toBeInTheDocument();
     expect(screen.getAllByText('Which option are you reporting under?')).toHaveLength(1);
+  });
+
+  it('is the same radios under the same name when joined into one list (task 291)', async () => {
+    const onValueChange = vi.fn();
+    render(<RadioGroup joined label="Basis" options={BASIS} value="vsme:OptionA" onValueChange={onValueChange} />);
+
+    const group = screen.getByRole('radiogroup', { name: 'Basis' });
+    expect(group).toHaveClass(styles.joined);
+    await userEvent.click(screen.getByRole('radio', { name: /Option B/u }));
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('vsme:OptionB');
   });
 });

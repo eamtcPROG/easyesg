@@ -23,7 +23,7 @@ export interface ValidationCountBarProps {
 export function ValidationCountBar({ children, onOpen, expanded }: ValidationCountBarProps) {
   return (
     // `data-panel-seat` is what the Wizard shell keeps in view at the foot of the step below `wide` — the shell's own
-    // stylesheet selects it, so a slot holding anything else (S-09's summary) keeps its place.
+    // stylesheet selects it, so a slot holding anything else keeps its place.
     <div className={styles.seat} data-panel-seat="">
       <button type="button" className={styles.bar} onClick={onOpen} aria-expanded={expanded} aria-haspopup="dialog">
         <span className={styles.words}>{children}</span>

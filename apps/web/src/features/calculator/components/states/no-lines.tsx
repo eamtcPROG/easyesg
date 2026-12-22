@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, BUTTON_VARIANT } from '@easyesg/ui';
+import { Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
 import styles from '../styles/calculator.module.css';
@@ -38,7 +39,8 @@ export function NoLines({ readOnly, onStart }: { readonly readOnly: boolean; rea
       </ol>
       <p className="t-body">{t('note')}</p>
       <div>
-        <Button variant={BUTTON_VARIANT.PRIMARY} onClick={onStart}>
+        <Button variant={BUTTON_VARIANT.SUBTLE_TINTED} onClick={onStart}>
+          <Plus aria-hidden="true" />
           {tAdd('open')}
         </Button>
       </div>

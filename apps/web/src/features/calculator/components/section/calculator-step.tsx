@@ -27,12 +27,13 @@ import { CALCULATOR_MODULE } from '../../tools/calculator-module';
 import { openLine } from '../../tools/open-line';
 import { shownSite } from '../../tools/shown-site';
 import { CalculatorBoard } from '../board/calculator-board';
-import { CalculatorSummary } from '../summary/calculator-summary';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
 import { CalculatorNotPermitted } from '../states/calculator-not-permitted';
 import { CalculatorUnreachable } from '../states/calculator-unreachable';
 import { NoFactorSet } from '../states/no-factor-set';
 import { NoSites } from '../states/no-sites';
+import styles from '../styles/calculator.module.css';
+import { CalculatorSummary } from '../summary/calculator-summary';
 import { CalculatorCrumb } from './calculator-crumb';
 import { CalculatorFoot } from './calculator-foot';
 import { WorkspaceFooter } from '@/shared/workspace-footer';
@@ -135,12 +136,8 @@ export async function CalculatorStep({
           position={<CalculatorCrumb reportId={reportId} module={b3} />}
           title={t(reading ? 'reading.heading' : 'heading')}
           summary={t(reading ? 'reading.lede' : 'lede')}
-          // *What goes back to B3* (task 39.2), docked beside the lines at `wide` as the artboard draws it.
-          panel={
-            calculator.sites.length === 0 ? undefined : (
-              <CalculatorSummary reportId={reportId} initial={calculator} readOnly={readOnly} />
-            )
-          }
+          // Cards of four cells, where a module's questions keep the reading measure (task 291).
+          wide
           foot={<CalculatorFoot reportId={reportId} module={b3} />}
           footer={<WorkspaceFooter />}
         >
@@ -159,13 +156,17 @@ export async function CalculatorStep({
             {calculator.sites.length === 0 ? (
               <NoSites reportId={reportId} readOnly={reading} />
             ) : (
-              <CalculatorBoard
-                reportId={reportId}
-                initial={calculator}
-                shownSite={shownSite({ param: site, sites: calculator.sites })}
-                openLine={openLine(line)}
-                readOnly={readOnly}
-              />
+              <div className={styles.page}>
+                {/* *What goes back to B3* first, over the lines it adds up (task 291). */}
+                <CalculatorSummary reportId={reportId} initial={calculator} readOnly={readOnly} />
+                <CalculatorBoard
+                  reportId={reportId}
+                  initial={calculator}
+                  shownSite={shownSite({ param: site, sites: calculator.sites })}
+                  openLine={openLine(line)}
+                  readOnly={readOnly}
+                />
+              </div>
             )}
           </StepBody>
         </WizardShell>

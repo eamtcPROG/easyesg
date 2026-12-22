@@ -10,8 +10,12 @@ import { RadioMark } from './radio-mark';
  *
  * **Drawn as `EasyESG Reporting Core.dc.html`'s option cards**, not as the Components sheet's bare list — the owner's
  * choice after a mockup of both (1 Oct 2026). Each answer is a card holding its radio and its words; the chosen one
- * stands on the accent's tint with the accent's edge. One look rather than a variant per screen: a second look is a
- * prop, and a prop added for one screen is the smell UX-89 names.
+ * stands on the accent's tint with the accent's edge.
+ *
+ * **Or joined into one list** (task 291), for answers that are names and nothing more, stacked beside something taller:
+ * S-11's three languages next to its two format cards, where three separate cards read as three more things to weigh.
+ * The same radios under the same name, so everything below holds for both; a group whose answers carry a second line, or
+ * stand side by side, keeps the cards.
  *
  * **Real `<input type="radio">`s under one name**, inside an element whose role is `radiogroup`. The platform then
  * carries everything a painted card would have to reimplement — one tab stop for the group, the arrow keys moving the
@@ -68,6 +72,8 @@ export type RadioGroupProps = RadioGroupNaming & {
   id?: string;
   disabled?: boolean;
   required?: boolean;
+  /** One bordered list with a row per answer, rather than a card per answer. For answers that are names alone. */
+  joined?: boolean;
   className?: string;
   /**
    * Further ids this control is described by, after its own help and error — the disclosure field's help and message,
@@ -90,6 +96,7 @@ export function RadioGroup({
   labelledBy,
   disabled,
   required,
+  joined = false,
   className,
   describedBy,
 }: RadioGroupProps) {
@@ -114,7 +121,7 @@ export function RadioGroup({
       <div
         id={groupId}
         role="radiogroup"
-        className={styles.options}
+        className={joined ? `${styles.options} ${styles.joined}` : styles.options}
         aria-labelledby={labelledBy ?? labelId}
         aria-describedby={description}
         aria-invalid={error ? true : undefined}

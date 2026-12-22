@@ -2,6 +2,7 @@
 
 import type { Calculator } from '@easyesg/contracts';
 import { Button, BUTTON_VARIANT } from '@easyesg/ui';
+import { FileSpreadsheet, Plus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { useCalculator } from '@/client/calculator/use-calculator';
@@ -37,7 +38,7 @@ type BoardPanel =
  * (`lines.ts`), so a line entered offline is on screen the moment it is added, marked as waiting for the factors.
  *
  * **The figures are Query's** (`useCalculator`): the server's read first, then read again whenever the queue has a line
- * acknowledged, so the converted and emissions columns follow the lines. The summary beside the step reads the same key.
+ * acknowledged, so the converted and emissions cells follow the lines. The summary above the lines reads the same key.
  *
  * **An open derivation is an address** (`?line=`, §4.7), and on a phone it is also *one source per screen*: the pager
  * says where the line stands among the shown ones and leads to the next, and the stylesheet hides the rest below the
@@ -118,11 +119,13 @@ export function CalculatorBoard({
           <div className={styles.toolbarActions}>
             {calculator.factorSet === null ? null : (
               <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => setPanel({ kind: BOARD_PANEL.IMPORTING })}>
+                <FileSpreadsheet aria-hidden="true" />
                 {t('import.open')}
               </Button>
             )}
             {lines.length === 0 ? null : (
-              <Button variant={BUTTON_VARIANT.SECONDARY} onClick={() => startAdding(shownSite)}>
+              <Button variant={BUTTON_VARIANT.SUBTLE_TINTED} onClick={() => startAdding(shownSite)}>
+                <Plus aria-hidden="true" />
                 {t('add.open')}
               </Button>
             )}

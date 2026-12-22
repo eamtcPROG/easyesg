@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import '../src/styles/tokens.css';
 import { BackBar, Breadcrumb } from '../src/index';
+import { DocumentSpecimens } from './documents';
 import { FigureAndStepSpecimens } from './figures-and-steps';
 import { FormSpecimens } from './form-parts';
 import { ListSpecimens } from './lists';
@@ -10,7 +11,7 @@ import { RecordSpecimens } from './records';
 import './specimens.css';
 
 /**
- * The parts tasks 286, 288 and 290 add, each in the states `design_spec.md` §11.5 gives it, on one page — what the browser suite
+ * The parts tasks 286, 288, 290 and 291 add, each in the states `design_spec.md` §11.5 gives it, on one page — what the browser suite
  * scans with axe in both schemes (`e2e/web/shared-parts.spec.ts`).
  *
  * **It is a test's page and nothing ships it**: no application imports this folder, and `build.ts` bundles it in
@@ -32,6 +33,7 @@ function Specimens() {
         <ListSpecimens />
         <FormSpecimens />
         <FigureAndStepSpecimens />
+        <DocumentSpecimens />
         <RecordSpecimens />
         <QuestionSpecimens />
       </main>

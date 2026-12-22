@@ -26,7 +26,7 @@
 }
 
 /* The two tones drawn on the page's own ground rather than a band's (task 289) are light, so each keeps an edge — a
-   status chip's arrangement. The edge is inside the 20px, so the four tones are one size. */
+   status chip's arrangement. The edge is inside the 20px, so every tone is one size. */
 .badge[data-tone='waiting'],
 .badge[data-tone='plain'] {
   box-sizing: border-box;
@@ -38,6 +38,12 @@
   background: var(--badge-waiting-surface);
   border-color: var(--badge-waiting-text);
   color: var(--badge-waiting-text);
+}
+
+/* Amber on its own tint and no edge, as the review draws it and as the attention chip beside it is drawn (task 291). */
+.badge[data-tone='attention'] {
+  background: var(--badge-attention-surface);
+  color: var(--badge-attention-text);
 }
 
 .badge[data-tone='plain'] {

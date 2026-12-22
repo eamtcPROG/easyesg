@@ -42074,3 +42074,49 @@ on every element. `taxonomy-artefact.spec.ts` now says so, and was seen to fail 
 **Verified**, one suite at a time: `pnpm lint`; the api's typecheck; `pnpm docs:check`; `pnpm openapi:check`, the contract unchanged; the api's unit suite, 3,917 tests; `pnpm e2e` whole, 3,432. Two of the three new unit cases and the
 end-to-end case were seen to fail before the fix. The third, an element that admits several units, passed before it and holds what must not change. Skipped: `pnpm e2e:web`, since no file of the web changed and S-48 draws whatever unit it is
 served; `pnpm e2e:worker` and `pnpm migrations:check`, no consumer and no migration having changed.
+
+## The calculator, preview, export, history and migration as the review drew them · 2026-12-22
+
+Task 291. S-09's lines are cards under what they add up to, S-10 marks the page on screen, S-11 names the file before it is asked for, S-12 is a timeline, and S-49 stands its two versions and its two
+decisions side by side. `design_spec.md` holds each screen and §11.5 the shared parts; how S-10 reads its document is §12.5.6's task-291 row.
+
+**Two questions went to the project owner first**, and both took the recommended answer. In S-10's list only *Omissions and findings* is counted, not each B and C page. On S-09, choosing *One figure* keeps the twelve months
+until another figure is typed, where it used to discard them at the press.
+
+**The second answer moved a rule out of the row and into a spec.** What each edit gives up was spread over the handlers of a table row. `tools/line-edits.ts` says it in one place: only a different figure gives up the months, so
+*353,50* typed over 353.5 keeps them, and so does a unit changed beneath them.
+
+**The first widened the row to the api.** The count is the document's own. The omissions page carries it as data, written beside the sentence that words it, so the list and the page cannot disagree. A report no check has run on
+has no count of findings, which is not a zero, and neither is drawn as one.
+
+**Renaming a line lost the keyboard twice, and nothing on screen showed it.** Enter closed the field and moved the focus to the pencil, and the rest of the same key press then clicked the pencil, so the field opened again: the component's test found it. With
+that fixed, the focus was still lost in the browser, because the card's head keyed the name by its own text and a rename rebuilt it. No test of the name alone could see that; the journey did, and failed on it before the key went.
+
+**S-09 had no accessibility scan.** The other four screens did, and the row's result asks for one. The new case scans it empty, and with a derivation, the replacement's form, the twelve months and a line with no figure all open, at 1440 and stacked at 390.
+
+**What only the photographs showed.** On S-09 the note about kept months sat too close under its figure, and the derivation's steps carried the browser's own list indent. On S-11 the format not chosen had its glyph in the accent, which the
+board keeps for the chosen card, and the empty history kept an empty box where its action would have been.
+
+**Unlike the boards on purpose.** S-11 keeps the caveat on a language whose labels have no EFRAG standing and the warning that lists the findings, which its boards leave out, both between the decisions and the foot. While the
+warning stands there is no second *Export*. S-49's pills are the Status chip by meaning: changed and new are amber, since both leave something to do, and removed is grey, since it does not. Its button for going back is described by what
+it loses, and the confirmation before it stays. S-09's *Enter as* is there only where the period offers months, and *Replace with my own figure* stays while its form is open, so the focus has somewhere to be. S-12's × is still named *Close*. S-10's
+list below `wide` stays one strip.
+
+**Parts, and where each went.** `packages/ui`: *subtle* in a tinted weight, the joined radio list, a Badge tone, an empty state with an icon and without an action, a wizard step at the body's width, and Document pages in groups with a mark
+and a count. Nothing new was named there, so the inventory's list is as long as it was. `apps/web`: the line's card and its parts, the summary's cells, the filing offer, S-49's versions and choices.
+
+**Read against the skills.** `one-idea-per-file` cut the calculator's table row into a card, a head, a name, a bar, cells and a reason. `client-event-listeners` is why S-10 watches the frame with an observer and not a scroll handler.
+`architecture-avoid-boolean-props` was weighed for `joined` and `wide`, and declined: each is one class on one anatomy and changes no behaviour, and a second component would be a second copy of the radios. `rerender-memo` was
+declined for the card: a keystroke stays in the field's own draft, and a settled write changes the figures every card reads.
+
+**Searched for the shape.** Every key handler in the five features, after Enter; every comment that placed S-09's summary in the wizard's side panel; every locator that found the monthly form by its old button; unused styles and wording, which
+found one dead class.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold these parts; the specimen page does, and the browser suite scans it in both schemes.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a person author them; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; the typecheck of `ui`, `web` and `admin`; `pnpm boundaries`; `pnpm routes:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (658 tests), `@easyesg/web`
+(3,133), `@easyesg/admin` (665) and `@easyesg/api` (3,918); `pnpm e2e` whole, 3,432; and `pnpm e2e:web` over all three projects, 510 of 511. The one that failed was the rename, above. It was fixed, the applications were built again, and the
+calculator's 23 journeys passed, then the scan written after them; the other journeys were not repeated on that build. Skipped: `pnpm e2e:worker`, `pnpm migrations:check` and `pnpm openapi:check`, no consumer, migration, controller or DTO having
+changed. The three review agents run when the Stage ends.

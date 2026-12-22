@@ -7,7 +7,7 @@ both; UX-101 sets the floors. This table is the record that deliverable asks for
 spec that generates it is the gate — so a token change that breaks a floor fails the build
 rather than silently making this file wrong.
 
-91 pairings, each measured in both schemes.
+92 pairings, each measured in both schemes.
 
 | Pairing | Tokens | Light | Dark | Floor | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -41,6 +41,7 @@ rather than silently making this file wrong.
 | badge count, quiet | `--badge-quiet-text` on `--badge-quiet-surface` | 9.02:1 | 4.66:1 | 4.5:1 | pass |
 | badge count, alert | `--badge-alert-text` on `--badge-alert-surface` | 6.62:1 | 7.1:1 | 4.5:1 | pass |
 | badge count, waiting | `--badge-waiting-text` on `--badge-waiting-surface` | 4.84:1 | 6.57:1 | 4.5:1 | pass |
+| badge count, attention | `--badge-attention-text` on `--badge-attention-surface` | 4.53:1 | 7.48:1 | 4.5:1 | pass |
 | badge count, plain | `--badge-plain-text` on `--badge-plain-surface` | 9.29:1 | 9.08:1 | 4.5:1 | pass |
 | band button label | `--button-band-text` on `--button-band-surface` | 11.51:1 | 9.21:1 | 4.5:1 | pass |
 | band button label, hovered | `--button-band-text` on `--button-band-surface-hover` | 10.37:1 | 11.63:1 | 4.5:1 | pass |

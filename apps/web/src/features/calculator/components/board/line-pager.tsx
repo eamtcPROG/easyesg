@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { lineName } from '../../tools/line-name';
 import type { LineView } from '../../tools/lines';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
 import { useCalculatorWords } from '../shared/use-calculator-words';
@@ -34,7 +35,7 @@ export function LinePager({
       <div className={styles.pagerLinks}>
         {next === undefined ? null : (
           <Link className={styles.how} href={href(next.id)} scroll={false}>
-            {t('next', { source: sourceName(next.sourceKey) })}
+            {t('next', { source: lineName({ line: next, sourceName }) })}
           </Link>
         )}
         <Link className={styles.how} href={href(null)} scroll={false}>

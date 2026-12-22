@@ -1,4 +1,7 @@
+import { Plus } from 'lucide-react';
 import {
+  Badge,
+  BADGE_TONE,
   Banner,
   Button,
   BUTTON_VARIANT,
@@ -9,7 +12,7 @@ import {
 } from '../src/index';
 import { Specimen } from './specimen';
 
-/** The pills and the messages, one per meaning (task 286.4). */
+/** The pills and the messages, one per meaning (task 286.4), the counts, and the subtle act in its two weights (291). */
 export function MeaningSpecimens() {
   return (
     <>
@@ -20,6 +23,26 @@ export function MeaningSpecimens() {
           <StatusChip meaning={STATUS_MEANING.ATTENTION}>In progress</StatusChip>{' '}
           <StatusChip meaning={STATUS_MEANING.PROBLEM}>Overdue</StatusChip>{' '}
           <StatusChip meaning={STATUS_MEANING.INACTIVE}>Not started</StatusChip>
+        </p>
+      </Specimen>
+      <Specimen name="Badge">
+        <p>
+          <Badge tone={BADGE_TONE.WAITING} count={3} label="3 await your answer" />{' '}
+          <Badge tone={BADGE_TONE.ATTENTION} count={2} label="2 omissions" />{' '}
+          <Badge tone={BADGE_TONE.PLAIN} count={12} label="12 clients" />
+        </p>
+      </Specimen>
+      <Specimen name="Button, subtle">
+        <p>
+          <Button variant={BUTTON_VARIANT.SUBTLE}>Clear the filters</Button>{' '}
+          <Button variant={BUTTON_VARIANT.SUBTLE_TINTED}>
+            <Plus aria-hidden="true" />
+            Add a source
+          </Button>{' '}
+          <Button variant={BUTTON_VARIANT.SUBTLE_TINTED} disabled>
+            <Plus aria-hidden="true" />
+            Add a source
+          </Button>
         </p>
       </Specimen>
       <Specimen name="Callout">

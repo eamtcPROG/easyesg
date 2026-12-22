@@ -57,7 +57,8 @@ export function ExportHistory({
         {t('history.title')}
       </h2>
       <p className={`t-body ${styles.note}`}>{t('history.note')}</p>
-      <HistoryFilters view={view} onChange={setView} />
+      {/* Nothing to filter before the first export (task 291); a filter that matches nothing keeps them, to be undone. */}
+      {page.total === 0 ? null : <HistoryFilters view={view} onChange={setView} />}
       <IndexView<Export, ExportsColumnKey>
         page={page}
         caption={t('history.caption')}

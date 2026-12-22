@@ -53,6 +53,11 @@ export interface WizardShellProps {
   status?: { readonly state: WizardStepState; readonly words: ReactNode; readonly note?: ReactNode };
   /** S-08 beside the step content, simultaneously visible at `wide` (§3.3). */
   panel?: ReactNode;
+  /**
+   * The step takes the body's width rather than the reading measure — S-09's cards of four cells (task 291), where a
+   * module's questions are a column to be read down.
+   */
+  wide?: boolean;
   /** The step's fields. */
   children: ReactNode;
   /** Under the fields: the way to the module before and after (task 179.3). */
@@ -75,6 +80,7 @@ export function WizardShell({
   summary,
   status,
   panel,
+  wide = false,
   children,
   foot,
   footer,
@@ -124,7 +130,7 @@ export function WizardShell({
               {status?.note ? <p className={styles.note}>{status.note}</p> : null}
             </header>
 
-            <div className={styles.body}>
+            <div className={wide ? `${styles.body} ${styles.wide}` : styles.body}>
               <div className={styles.step}>{children}</div>
               {panel ? <aside className={styles.panel}>{panel}</aside> : null}
               {/* In the step's own column, so its ends are the cards' (task 290); after the panel in the document, which

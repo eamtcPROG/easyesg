@@ -1,5 +1,5 @@
 /**
- * Button's closed vocabularies — §11.5's five variants, and the surface a button stands on.
+ * Button's closed vocabularies — §11.5's variants, and the surface a button stands on.
  *
  * **This module exists because `button.tsx` carries `'use client'`, and a plain value exported from a
  * client module is not a value on the server.** The directive marks the whole module as a client
@@ -21,7 +21,7 @@
  * there, which is the whole reason this paragraph exists.
  */
 /**
- * The five variants, as an `as const` object with the union derived (CLAUDE.md, "Conventions").
+ * The variants, as an `as const` object with the union derived (CLAUDE.md, "Conventions").
  * Deriving changes no caller — `variant="primary"` still compiles — and it gives the set a
  * runtime value, which is what a specimen page needs to render every variant without a second
  * hand-written list going stale beside this one.
@@ -30,6 +30,11 @@ export const BUTTON_VARIANT = {
   PRIMARY: 'primary',
   SECONDARY: 'secondary',
   SUBTLE: 'subtle',
+  /**
+   * The act that adds to a page whose one solid button does something else — S-09's *Add a source* beside *Use these
+   * figures in B3* — on the ground `SUBTLE` takes under the pointer, so it reads as a button at rest (task 291).
+   */
+  SUBTLE_TINTED: 'subtleTinted',
   /**
    * The act that opens a consequence dialogue — *Archive the entity*, *Lock the period* — outlined, because pressing it
    * does nothing yet; `DESTRUCTIVE` is the dialogue's own confirm, which does (task 288).
