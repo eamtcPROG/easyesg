@@ -14,6 +14,7 @@ import {
 } from '../web/support/db';
 import { afterReturningTo } from './support/access-log';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
+import { openView } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -182,9 +183,10 @@ test('an operator records a data-subject request from its row, then corrects the
 
   // The choice of list is the address's.
   await page.reload();
-  const lists = page.getByRole('radiogroup', { name: 'Alegeți lista' });
-  await expect(lists.getByRole('radio', { name: 'Cereri privind datele' })).toBeChecked();
-  await lists.getByRole('radio', { name: 'Cereri de suport' }).check();
+  await expect(
+    page.getByRole('navigation', { name: 'Părțile paginii' }).getByRole('link', { name: 'Cereri privind datele' }),
+  ).toHaveAttribute('aria-current', 'page');
+  await openView(page, 'Cereri de suport');
   await expect(page).toHaveURL(/\/support-requests$/u);
   await expect(page.getByRole('row', { name: new RegExp(dataReference) })).toBeVisible();
 });

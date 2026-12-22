@@ -29,8 +29,7 @@ import { ro } from './whole-catalogue';
  * api answered at `fetch`.
  *
  * Every table is counted as it draws, by its caption, and a table that draws again draws every row it holds. So one
- * opening is held against **every** table already on screen — A-08's log beside its roster, A-03's queue beneath its
- * items — with no list of them to keep. One callback that is new at each render is enough to fail it.
+ * opening is held against **every** table already on screen, with no list of them to keep. One callback that is new at each render is enough to fail it.
  */
 const drawn = vi.hoisted(() => ({ captions: [] as ReactNode[] }));
 
@@ -300,7 +299,7 @@ afterEach(() => {
 const SCREENS: readonly { readonly screen: string; readonly address: string; readonly opens: RegExp }[] = [
   { screen: 'A-02', address: '/organizations', opens: /^Vedeți Organizația 3$/u },
   { screen: 'A-03', address: '/content', opens: /^Editați subiect-3$/u },
-  { screen: 'A-07', address: '/support-access', opens: /^Vedeți cererea pentru Organizația 3 /u },
+  { screen: 'A-07, its log', address: '/support-access?view=log', opens: /^Vedeți cererea pentru Organizația 3 /u },
   { screen: 'A-08', address: '/accounts', opens: /^Vedeți operator-3@/u },
   { screen: 'A-17', address: '/notification-templates', opens: /^Editați Mementouri$/u },
   { screen: 'A-18', address: '/identity-providers', opens: /^Editați Google$/u },
@@ -343,9 +342,9 @@ describe('a list behind an open record (task 278.4)', () => {
     ).toEqual([]);
   });
 
-  it('A-08 turns the log’s page and draws the log, and not the roster above it', async () => {
+  it('A-08 reads the log on its own view, and turning its page draws the log alone', async () => {
     const user = userEvent.setup();
-    openConsoleAt('/accounts');
+    openConsoleAt('/accounts?view=log');
     const next = await screen.findByRole('button', { name: 'Pagina următoare' });
 
     const redrawn = await redrawnBy(() => user.click(next));

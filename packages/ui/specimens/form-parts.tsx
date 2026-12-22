@@ -10,6 +10,8 @@ import {
   RadioGroup,
   ReadOnlyValue,
   SearchField,
+  TEXT_AREA_LABEL,
+  TextArea,
   TickTiles,
   type ChoiceCardOption,
   type ComboboxOption,
@@ -129,7 +131,7 @@ function Place({ id, initial = '', error, disabled }: { id: string; initial?: st
 
 /**
  * The new form parts at rest, filled, refused and disabled (task 286.5), the read-only value (286.6), the joined radios
- * (291) and the combobox as a search (292).
+ * (291), the combobox as a search (292) and the text area with its label beside it (294).
  */
 export function FormSpecimens() {
   return (
@@ -157,6 +159,17 @@ export function FormSpecimens() {
         <Language id="language" initial="English" />
         <Language id="language-invalid" error="No language is chosen, so nothing can be made. Choose one." />
         <Language id="language-disabled" initial="English" disabled />
+      </Specimen>
+      <Specimen name="Text area, its label beside it">
+        <TextArea id="message" label="English" help="Empty: the Romanian is shown." labelAt={TEXT_AREA_LABEL.BESIDE} rows={3} />
+        <TextArea
+          id="message-invalid"
+          label="Romanian"
+          help="Needed when you write in another language."
+          error="The Romanian message is missing. Write it, or clear the others."
+          labelAt={TEXT_AREA_LABEL.BESIDE}
+          rows={3}
+        />
       </Specimen>
       <Specimen name="Tick-box tiles">
         <Topics id="topics" initial={['Climate', 'Own workforce']} />

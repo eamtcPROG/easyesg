@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
+import { FormActions } from '~/shared/form-actions';
 import { RULES_CONSOLE_QUERY_KEY, publishRules } from '../../queries/rules-console';
 import { draftOf, readDraft } from '../../tools/rules-draft';
 
@@ -63,7 +64,7 @@ export function RulesSlotEditor({ slot }: { readonly slot: RulesSlot }) {
     <form
       method="post"
       noValidate
-      className="flex flex-col gap-[var(--space-3)]"
+      className="flex flex-col gap-[var(--space-5)]"
       onSubmit={(event) => void submit(event)}
     >
       <FormSummary control={control} title={t('summaryTitle')} />
@@ -85,11 +86,11 @@ export function RulesSlotEditor({ slot }: { readonly slot: RulesSlot }) {
           },
         }}
       />
-      <div>
+      <FormActions>
         <Button type="submit" busy={isPending}>
           {t('publish')}
         </Button>
-      </div>
+      </FormActions>
       {shownFailure === null ? null : (
         <ExpiringRefusal failure={shownFailure} title={t('problemTitle')} fallback={t('problemBody')} onDismiss={dismissFailure} />
       )}

@@ -14,9 +14,5 @@ export function NotificationCategories({
   readonly search: NotificationCategoriesSearch;
   readonly onSearchChange: SearchChange<NotificationCategoriesSearch>;
 }) {
-  return (
-    <div className="flex flex-col gap-[var(--space-7)] p-[var(--space-6)]">
-      <CategoriesSection search={search} onSearchChange={onSearchChange} />
-    </div>
-  );
+  return <CategoriesSection search={search} onSearchChange={onSearchChange} />;
 }

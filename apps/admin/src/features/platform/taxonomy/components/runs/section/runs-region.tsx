@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import type { TaxonomyConsole } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
+import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
 import { migrationRunsQuery } from '../../../queries/migration-runs';
-import { TaxonomyRegion } from '../../shared/taxonomy-region';
 import { TaxonomyReadArms } from '../../states/taxonomy-read-arms';
 import { RunsList } from '../list/runs-list';
 import { RUNS_MESSAGES } from '../shared/runs-messages';
@@ -25,9 +25,27 @@ export function RunsRegion({
   const query = useQuery(migrationRunsQuery());
 
   return (
-    <TaxonomyRegion id="taxonomy-runs" title={t('title')} lede={t('lede')}>
-      {pair === null ? null : <RunsStart console={console} pair={pair} />}
-      <TaxonomyReadArms query={query} ready={({ runs }) => (runs.length === 0 ? <RunsEmpty /> : <RunsList runs={runs} />)} />
-    </TaxonomyRegion>
+    <ScreenCard id="taxonomy-runs" title={t('title')} description={t('lede')}>
+      {pair === null ? null : (
+        <ScreenCardBody>
+          <RunsStart console={console} pair={pair} />
+        </ScreenCardBody>
+      )}
+      <TaxonomyReadArms
+        Frame={ScreenCardBody}
+        query={query}
+        ready={({ runs }) =>
+          runs.length === 0 ? (
+            <ScreenCardBody>
+              <RunsEmpty />
+            </ScreenCardBody>
+          ) : (
+            <ScreenCardTable>
+              <RunsList runs={runs} />
+            </ScreenCardTable>
+          )
+        }
+      />
+    </ScreenCard>
   );
 }

@@ -1,8 +1,10 @@
 import type { SystemAuditLogEntry } from '@easyesg/contracts';
-import type { DataTableColumn } from '@easyesg/ui';
+import { COLUMN_SIZE, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { NOTIFICATION_CATEGORY_LABEL } from '~/features/platform/shared/notification-category-label';
+import { EmailAddress } from '~/shared/email-address';
+import { wholeDate } from '~/shared/whole-date';
 import { LOG_ACTION_LABEL, LOG_OBJECT, LOG_OPERATOR, logObjectOf, logOperatorOf } from '../../../tools/log-labels';
 
 export const LOG_COLUMN = {
@@ -32,7 +34,8 @@ export function useLogColumns(): readonly DataTableColumn<SystemAuditLogEntry, L
       {
         key: LOG_COLUMN.TIME,
         header: t('time'),
-        cell: (entry: SystemAuditLogEntry) => format.dateTime(entry.occurredAt, 'stamp'),
+        size: COLUMN_SIZE.SNUG,
+        cell: (entry: SystemAuditLogEntry) => wholeDate(format.dateTime(entry.occurredAt, 'stamp')),
       },
       {
         key: LOG_COLUMN.OPERATOR,
@@ -41,7 +44,7 @@ export function useLogColumns(): readonly DataTableColumn<SystemAuditLogEntry, L
           const operator = logOperatorOf(entry);
           switch (operator.kind) {
             case LOG_OPERATOR.ACCOUNT:
-              return operator.email;
+              return <EmailAddress email={operator.email} />;
             case LOG_OPERATOR.PROVISIONING:
               return t('provisioning');
             case LOG_OPERATOR.FORMER:
@@ -72,7 +75,7 @@ export function useLogColumns(): readonly DataTableColumn<SystemAuditLogEntry, L
           const object = logObjectOf(entry);
           switch (object.kind) {
             case LOG_OBJECT.ADDRESS:
-              return object.email;
+              return <EmailAddress email={object.email} />;
             case LOG_OBJECT.PROVIDER:
               return tProviders(object.provider);
             case LOG_OBJECT.CATEGORY:

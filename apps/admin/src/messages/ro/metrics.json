@@ -20,6 +20,10 @@
     "contributing": "{count, plural, one {# organizație} few {# organizații} other {# de organizații}}"
   },
   "none": "—",
+  "views": {
+    "funnel": "Parcursul pe module",
+    "rules": "Regulile declanșate"
+  },
   "figures": {
     "title": "Cifrele principale",
     "completing": {

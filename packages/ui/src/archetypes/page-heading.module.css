@@ -41,8 +41,10 @@
   margin: 0;
 }
 
+/* The console's frame hands down both (task 294): its descriptions are read in the body colour, to a measure. */
 .summary {
+  max-inline-size: var(--page-summary-measure, none);
   font: 400 15px/24px var(--font-text);
-  color: var(--text-muted);
+  color: var(--page-summary-color, var(--text-muted));
   margin: 0;
 }

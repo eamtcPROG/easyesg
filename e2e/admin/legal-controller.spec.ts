@@ -4,6 +4,7 @@ import { STACK_ORIGIN } from '../stack';
 import { settleAnimations } from '../web/support/animations';
 import { restoreSlot, snapshotLegalController, type SlotSnapshot } from '../web/support/provider-config';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
+import { openSystemLog } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -96,12 +97,7 @@ test('an operator corrects the platform operator, and the terms of service name 
   await visitor.close();
 
   // The log names the save, filtered to this run's operator — the log is append-only.
-  await page
-    .getByRole('navigation', { name: 'Secțiunile consolei' })
-    .getByRole('link', { name: 'Conturi de administrator' })
-    .click();
-  await page.waitForURL('**/accounts');
-  const log = page.getByRole('table', { name: 'Intrările jurnalului de sistem, cele mai noi primele' });
+  const log = await openSystemLog(page);
   await expect(
     log.getByRole('row').filter({ hasText: 'A salvat datele operatorului platformei' }).filter({ hasText: OPERATOR }),
   ).toHaveCount(1);

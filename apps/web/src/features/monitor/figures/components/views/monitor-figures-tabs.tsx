@@ -1,6 +1,7 @@
+import { ViewTabs } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/i18n/navigation';
 import { ROUTES, withQuery } from '@/lib/routes';
-import { ViewTabs } from '@/shared/view-tabs';
 import { FIGURES_TAB, figuresViewQuery, type FiguresView } from '../../tools/combined-figures';
 import { MONITOR_FIGURES_MESSAGES } from '../shared/monitor-figures-messages';
 
@@ -13,6 +14,7 @@ export function MonitorFiguresTabs({ view }: { readonly view: FiguresView }) {
   const t = useTranslations(`${MONITOR_FIGURES_MESSAGES}.views`);
   return (
     <ViewTabs
+      linkComponent={Link}
       label={t('label')}
       current={view.tab}
       tabs={Object.values(FIGURES_TAB).map((tab) => ({

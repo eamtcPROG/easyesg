@@ -1,7 +1,8 @@
 import type { ConsoleCategory, NotificationCategoryKey } from '@easyesg/contracts';
-import { DataTable } from '@easyesg/ui';
+import { DataTable, TABLE_CAPTION } from '@easyesg/ui';
 import { memo } from 'react';
 import { useTranslations } from 'use-intl';
+import { WholeList } from '~/shared/whole-list';
 import type { CategoryAction } from '../../../tools/category-action-state';
 import { useCategoryColumns } from './category-columns';
 
@@ -33,9 +34,14 @@ export const CategoryList = memo(function CategoryList({
   const columns = useCategoryColumns({ busy, onOpen, onPreview });
 
   return (
-    <div className="flex min-w-0 flex-col gap-[var(--space-2)]">
-      <DataTable caption={t('caption')} columns={columns} rows={categories} rowKey={rowKey} />
-      <p className="t-caption text-[var(--text-muted)]">{t('count', { count: categories.length })}</p>
-    </div>
+    <WholeList count={t('count', { count: categories.length })}>
+      <DataTable
+        caption={t('caption')}
+        captionAs={TABLE_CAPTION.HEARD}
+        columns={columns}
+        rows={categories}
+        rowKey={rowKey}
+      />
+    </WholeList>
   );
 });

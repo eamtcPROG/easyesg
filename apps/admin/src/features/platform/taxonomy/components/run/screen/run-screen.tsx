@@ -1,10 +1,9 @@
 import { useMutationState, useQuery } from '@tanstack/react-query';
-import { TextLink } from '@easyesg/ui';
-import { Link } from '@tanstack/react-router';
-import { useTranslations } from 'use-intl';
+import { useFormatter, useTranslations } from 'use-intl';
 import { migrationRunQuery, runActsKey } from '../../../queries/migration-runs';
 import { TaxonomyReadArms } from '../../states/taxonomy-read-arms';
 import { RunOrganizations } from '../organizations/run-organizations';
+import { RunPage, RunUnread } from '../page/run-page';
 import { RUN_MESSAGES } from '../shared/run-messages';
 import { RunSummary } from '../summary/run-summary';
 
@@ -16,23 +15,26 @@ import { RunSummary } from '../summary/run-summary';
  */
 export function RunScreen({ runId }: { readonly runId: string }) {
   const t = useTranslations(RUN_MESSAGES);
+  const format = useFormatter();
   const presses = useMutationState({ filters: { mutationKey: runActsKey(runId) }, select: (act) => act.state.submittedAt });
   const query = useQuery(migrationRunQuery({ runId, presses }));
 
   return (
-    <div className="flex flex-col gap-[var(--space-7)]">
-      <TextLink asChild>
-        <Link to="/taxonomy">{t('back')}</Link>
-      </TextLink>
-      <TaxonomyReadArms
-        query={query}
-        ready={(run) => (
-          <>
-            <RunSummary run={run} />
-            <RunOrganizations organizations={run.organizations} />
-          </>
-        )}
-      />
-    </div>
+    <TaxonomyReadArms
+      Frame={RunUnread}
+      query={query}
+      ready={(run) => (
+        <RunPage
+          title={t('title', { from: run.from, to: run.to })}
+          description={t('started', {
+            at: format.dateTime(new Date(run.requestedAt), 'stamp'),
+            by: run.requestedBy ?? t('unknownOperator'),
+          })}
+        >
+          <RunSummary run={run} />
+          <RunOrganizations organizations={run.organizations} />
+        </RunPage>
+      )}
+    />
   );
 }

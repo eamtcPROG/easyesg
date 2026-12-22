@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { TextArea } from './text-area';
+import { TEXT_AREA_LABEL } from './text-area-vocabulary';
+import styles from './text-area.module.css';
 
 describe('TextArea (§11.5 form control)', () => {
   it('is labelled, described by its help, and keeps paragraph breaks', () => {
@@ -57,5 +59,24 @@ describe('TextArea’s length indication (UX-19)', () => {
 
     const control = screen.getByRole('textbox', { name: 'Certifications' });
     expect((control.getAttribute('aria-describedby') ?? '').split(' ')).toHaveLength(1);
+  });
+});
+
+/** Task 294: a language's box in a group of three, its label at the box's edge. Only the place moves. */
+describe('TextArea’s label beside the box', () => {
+  it('names and describes the box as a label over it does', () => {
+    render(
+      <TextArea label="English" help="Empty, the Romanian is shown." labelAt={TEXT_AREA_LABEL.BESIDE} error="Too long." />,
+    );
+
+    const control = screen.getByRole('textbox', { name: 'English' });
+    expect(control).toHaveAccessibleDescription('Too long. Empty, the Romanian is shown.');
+    expect(control.closest(`.${styles.beside}`)).not.toBeNull();
+  });
+
+  it('stands over the box where nobody said otherwise', () => {
+    render(<TextArea label="English" />);
+
+    expect(screen.getByRole('textbox', { name: 'English' }).closest(`.${styles.beside}`)).toBeNull();
   });
 });

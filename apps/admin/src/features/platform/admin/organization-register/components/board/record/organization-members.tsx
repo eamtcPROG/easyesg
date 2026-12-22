@@ -6,6 +6,7 @@ import { organizationMembersQuery } from '../../../queries/organization-members'
 import { MEMBER_ROLE_LABEL } from '../../../tools/member-role-labels';
 import { MemberLockout } from './member-lockout';
 import { MemberPhone } from './member-phone';
+import { RecordRow, RecordRows } from './record-rows';
 
 /**
  * The organization's people, in its record (task 167; §12.5.6's task-167 row, `design_spec.md` A-02) — who each account
@@ -26,19 +27,18 @@ export function OrganizationMembers({ organizationId }: { readonly organizationI
     body = <p className="t-body text-[var(--text-muted)]">{t('none')}</p>;
   } else {
     body = (
-      <ul className="flex flex-col gap-[var(--space-4)]">
+      <RecordRows>
         {data.value.items.map((member) => (
-          <li key={member.accountId} className="t-body flex flex-col gap-[var(--space-1)]">
-            <span className="t-body-strong">{member.displayName}</span>
+          <RecordRow key={member.accountId} name={member.displayName}>
             <span className="text-[var(--text-muted)]" translate="no">
               {member.email}
             </span>
             <span className="t-caption text-[var(--text-muted)]">{t(`roles.${MEMBER_ROLE_LABEL[member.role]}`)}</span>
             <MemberPhone organizationId={organizationId} accountId={member.accountId} hasPhone={member.hasPhone} />
             <MemberLockout organizationId={organizationId} accountId={member.accountId} locked={member.locked} />
-          </li>
+          </RecordRow>
         ))}
-      </ul>
+      </RecordRows>
     );
   }
 

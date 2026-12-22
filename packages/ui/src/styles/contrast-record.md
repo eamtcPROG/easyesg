@@ -46,14 +46,14 @@ rather than silently making this file wrong.
 | badge count, plain | `--badge-plain-text` on `--badge-plain-surface` | 9.29:1 | 9.08:1 | 4.5:1 | pass |
 | band button label | `--button-band-text` on `--button-band-surface` | 11.51:1 | 9.21:1 | 4.5:1 | pass |
 | band button label, hovered | `--button-band-text` on `--button-band-surface-hover` | 10.37:1 | 11.63:1 | 4.5:1 | pass |
-| console bar text | `--consolebar-text` on `--consolebar-surface` | 17.24:1 | 17.24:1 | 4.5:1 | pass |
-| console bar muted text | `--consolebar-text-muted` on `--consolebar-surface` | 6.72:1 | 6.72:1 | 4.5:1 | pass |
-| console bar text, hovered | `--consolebar-text` on `--consolebar-hover` | 14.94:1 | 14.94:1 | 4.5:1 | pass |
-| console bar avatar glyph | `--consolebar-avatar-text` on `--consolebar-avatar-surface` | 8.55:1 | 8.55:1 | 4.5:1 | pass |
-| console nav section heading | `--consolenav-heading` on `--consolenav-surface` | 5.82:1 | 5.82:1 | 4.5:1 | pass |
-| console nav destination | `--consolenav-text` on `--consolenav-surface` | 8.06:1 | 8.06:1 | 4.5:1 | pass |
-| console nav destination, hovered | `--consolenav-text-strong` on `--consolenav-hover` | 11.94:1 | 11.94:1 | 4.5:1 | pass |
-| console nav current destination | `--consolenav-text-strong` on `--consolenav-current-surface` | 11.94:1 | 11.94:1 | 4.5:1 | pass |
+| console bar text | `--consolebar-text` on `--consolebar-surface` | 11.51:1 | 10.15:1 | 4.5:1 | pass |
+| console bar muted text | `--consolebar-text-muted` on `--consolebar-surface` | 9.02:1 | 6.84:1 | 4.5:1 | pass |
+| console bar text, hovered | `--consolebar-text` on `--consolebar-hover` | 8.58:1 | 6.65:1 | 4.5:1 | pass |
+| console bar avatar glyph | `--consolebar-avatar-text` on `--consolebar-avatar-surface` | 8.58:1 | 6.65:1 | 4.5:1 | pass |
+| console nav section heading | `--consolenav-heading` on `--consolenav-surface` | 4.99:1 | 5.82:1 | 4.5:1 | pass |
+| console nav destination | `--consolenav-text` on `--consolenav-surface` | 10.06:1 | 11.36:1 | 4.5:1 | pass |
+| console nav destination, hovered | `--consolenav-text-strong` on `--consolenav-hover` | 16:1 | 17.24:1 | 4.5:1 | pass |
+| console nav current destination | `--consolenav-current-text` on `--consolenav-current-surface` | 7.73:1 | 7.4:1 | 4.5:1 | pass |
 | ok text on its tint | `--state-ok` on `--state-ok-tint` | 7.73:1 | 7.4:1 | 4.5:1 | pass |
 | attention text on its tint | `--state-attention` on `--state-attention-tint` | 4.53:1 | 7.48:1 | 4.5:1 | pass |
 | warning text on its tint | `--state-warning` on `--state-warning-tint` | 4.58:1 | 6.32:1 | 4.5:1 | pass |
@@ -105,6 +105,6 @@ rather than silently making this file wrong.
 | accent as an active marker | `--accent` on `--surface-default` | 6.38:1 | 6.08:1 | 3:1 | pass |
 | accent on its own tint | `--accent` on `--accent-tint` | 5.75:1 | 5.64:1 | 3:1 | pass |
 | enrolment code modules on their plate | `--enrolment-code-module` on `--enrolment-code-ground` | 17.33:1 | 17.33:1 | 4.5:1 | pass |
-| console nav current rule | `--consolenav-current-rule` on `--consolenav-current-surface` | 6.38:1 | 6.38:1 | 3:1 | pass |
+| console nav current rule | `--consolenav-current-rule` on `--consolenav-current-surface` | 5.75:1 | 5.64:1 | 3:1 | pass |
 | notification bell glyph | `--globalbar-text` on `--globalbar-control-surface` over `--globalbar-surface` | 7.52:1 | 6.71:1 | 3:1 | pass |
 | notification bell glyph, hovered or open | `--globalbar-text` on `--globalbar-control-surface-hover` over `--globalbar-surface` | 5.58:1 | 5:1 | 3:1 | pass |

@@ -8,8 +8,8 @@
  * A-08). The screen is `features/platform/admin/admin-accounts/`; this route owns only its addressable
  * state and hands the screen the signed-in operator, whose own account the record offers no ending to.
  *
- * **Every part of the view is in the URL** (UX-4): the open record or the invitation form, and the
- * log's filters, page and page size — which is what *filters held in the URL, no named saved views* means.
+ * **Every part of the view is in the URL** (UX-4): which of the two views is open (task 294), the open record or the
+ * invitation form, and the log's filters, page and page size — which is what *filters held in the URL, no named saved views* means.
  *
  * **The realm guard admits any operator; the api decides who reads.** A Billing Operator who follows a
  * link here sees §5.2's permission state, drawn from the api's 403.
@@ -19,7 +19,12 @@ import { openingRead } from '~/app/opening/opening-read';
 import { AdminAccounts } from '~/features/platform/admin/admin-accounts/components/section/admin-accounts';
 import { adminRosterQuery } from '~/features/platform/admin/admin-accounts/queries/admin-roster';
 import { systemAuditLogQuery } from '~/features/platform/admin/admin-accounts/queries/system-audit-log';
-import { logViewOf, readAccountsSearch } from '~/features/platform/admin/admin-accounts/tools/accounts-search';
+import {
+  ACCOUNTS_VIEW,
+  accountsViewOf,
+  logViewOf,
+  readAccountsSearch,
+} from '~/features/platform/admin/admin-accounts/tools/accounts-search';
 import { ScreenWords } from '~/i18n/screen-words';
 import accounts from '~/messages/ro/accounts.json';
 import names from '~/messages/ro/names.json';
@@ -28,10 +33,14 @@ import { useSearchChange } from '~/shared/search-change';
 export const Route = createFileRoute('/_realm/accounts')({
   validateSearch: readAccountsSearch,
   staticData: {
-    reads: ({ search }) => [
-      openingRead(adminRosterQuery()),
-      openingRead(systemAuditLogQuery(logViewOf(readAccountsSearch(search)))),
-    ],
+    // The log reads the roster too: its operator filter offers the accounts.
+    reads: ({ search }) => {
+      const read = readAccountsSearch(search);
+      return [
+        openingRead(adminRosterQuery()),
+        ...(accountsViewOf(read) === ACCOUNTS_VIEW.LOG ? [openingRead(systemAuditLogQuery(logViewOf(read)))] : []),
+      ];
+    },
   },
   component: AdminAccountsRoute,
 });

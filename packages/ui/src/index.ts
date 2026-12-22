@@ -134,6 +134,7 @@ export { UnitLabel } from './form/unit-label';
 export { Fieldset, type FieldsetProps } from './form/fieldset';
 export { FileUpload, type FileUploadProps } from './form/file-upload';
 export { TextArea, type TextAreaProps } from './form/text-area';
+export { TEXT_AREA_LABEL, type TextAreaLabel } from './form/text-area-vocabulary';
 
 // feedback
 export { Banner, type BannerProps } from './feedback/banner';
@@ -223,6 +224,7 @@ export { GLOBAL_BAR_TONE, type GlobalBarTone } from './navigation/global-bar-voc
 // 30 Sep 2026 (task 179.1): the square arrow out of `PageHeading`, now also the wizard's bar's way out.
 export { BackArrow, type BackArrowProps } from './navigation/back-arrow';
 export { type NavLinkComponent } from './navigation/nav-link';
+export { ViewTabs, type ViewTab } from './navigation/view-tabs';
 export { ARIA_CURRENT, type AriaCurrent } from './navigation/nav-link-vocabulary';
 
 // Data display — §11.5
@@ -230,9 +232,11 @@ export {
   COLUMN_ALIGN,
   COLUMN_SIZE,
   SORT_DIRECTION,
+  TABLE_CAPTION,
   type ColumnAlign,
   type ColumnSize,
   type SortDirection,
+  type TableCaption,
 } from './data-display/data-table-vocabulary';
 export {
   DataTable,

@@ -26,6 +26,7 @@ import {
   taxonomyPinsOf,
   unregisterVersion,
 } from './support/taxonomy';
+import { openSystemLog, openView } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -124,6 +125,7 @@ async function openTaxonomy(page: Page, operator: string): Promise<void> {
 
 /** The open pair's run started from A-04 over its blast radius; answers the run's page once the start returns. */
 async function startRun(page: Page, lands: string): Promise<void> {
+  await openView(page, 'Rapoarte și mutări');
   await page.getByRole('region', { name: 'Mutări ale rapoartelor' }).getByRole('button', { name: START }).click();
   const dialog = page.getByRole('dialog', { name: `${START}?` });
   await expect(dialog).toContainText(lands);
@@ -151,6 +153,7 @@ async function mappingRevision(page: Page): Promise<number> {
 }
 
 async function publishMapping(page: Page, determination: 'Compatibilă' | 'Incompatibilă'): Promise<void> {
+  await openView(page, 'Corespondențe');
   const mapping = page.getByRole('region', { name: 'Corespondența dintre două versiuni' });
   const before = await mappingRevision(page);
   await mapping.getByRole('radio', { name: new RegExp(`^${determination}`, 'u') }).check();
@@ -188,18 +191,14 @@ test('a committed candidate is registered, an adoption scheduled and the mapping
   const answer = await adopted;
   expect(answer.ok(), `the adoption was answered ${answer.status()}: ${await answer.text()}`).toBe(true);
   await expect(schedule.getByRole('row').filter({ hasText: ADOPTION_DAY }).filter({ hasText: 'În continuare' })).toHaveCount(1);
+  await expectNoAxeViolations(page);
 
   // FR-67: the pair's mapping published against the revision read.
   await publishMapping(page, 'Compatibilă');
   await expectNoAxeViolations(page);
 
   // 182/52: a rollout is two actions on A-08's log — the registration and the adoption — beside the mapping's.
-  await page
-    .getByRole('navigation', { name: 'Secțiunile consolei' })
-    .getByRole('link', { name: 'Conturi de administrator' })
-    .click();
-  await page.waitForURL('**/accounts');
-  const log = page.getByRole('table', { name: 'Intrările jurnalului de sistem, cele mai noi primele' });
+  const log = await openSystemLog(page);
   for (const action of [
     'A înregistrat o versiune a taxonomiei',
     'A schimbat data de adoptare a unei versiuni',
@@ -240,11 +239,7 @@ test('a run moves an organization’s reports, the one that failed is retried al
   // Nothing is left to follow, so the page polls no more — and returning to its tab records no further read (task 278.1).
   expect(await afterReturningTo(page, OPERATORS.run)).toEqual({ recorded: 0, asked: [] });
 
-  await page
-    .getByRole('navigation', { name: 'Secțiunile consolei' })
-    .getByRole('link', { name: 'Conturi de administrator' })
-    .click();
-  const log = page.getByRole('table', { name: 'Intrările jurnalului de sistem, cele mai noi primele' });
+  const log = await openSystemLog(page);
   for (const action of [
     'A pornit mutarea rapoartelor la o versiune nouă',
     'A repornit rapoartele eșuate ale unei mutări',

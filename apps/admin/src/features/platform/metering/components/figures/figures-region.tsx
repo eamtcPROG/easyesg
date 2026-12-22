@@ -1,7 +1,6 @@
 import type { AdoptionMetrics } from '@easyesg/contracts';
 import { useFormatter, useTranslations } from 'use-intl';
 import { metricHours } from '../../tools/metric-hours';
-import { MetricsRegion } from '../shared/metrics-region';
 import { METRICS_MESSAGES } from '../shared/metrics-messages';
 import { MetricFigure } from './metric-figure';
 
@@ -13,8 +12,11 @@ export function FiguresRegion({ metrics }: { readonly metrics: AdoptionMetrics }
   const { completingOrganizations, exportsByFormat, averageCompletionMs, exportUsageRate } = metrics;
 
   return (
-    <MetricsRegion id="metrics-figures" title={t('title')}>
-      <div className="grid gap-[var(--space-4)] [grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))]">
+    <section aria-labelledby="metrics-figures" className="flex flex-col gap-[var(--space-5)]">
+      <h2 id="metrics-figures" className="t-heading-2">
+        {t('title')}
+      </h2>
+      <div className="grid gap-[var(--space-5)] sm:grid-cols-2 xl:grid-cols-4">
         <MetricFigure
           title={t('completing.title')}
           value={format.number(completingOrganizations.value ?? 0)}
@@ -52,6 +54,6 @@ export function FiguresRegion({ metrics }: { readonly metrics: AdoptionMetrics }
           lowConfidence={exportUsageRate.lowConfidence}
         />
       </div>
-    </MetricsRegion>
+    </section>
   );
 }

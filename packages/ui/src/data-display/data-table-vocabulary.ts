@@ -27,10 +27,20 @@ export type ColumnAlign = (typeof COLUMN_ALIGN)[keyof typeof COLUMN_ALIGN];
  * column given neither is sized by the browser from its content, as every table was before, so a
  * table opts in column by column and one that does not is unchanged. **`wrap`** (22 Dec 2026, task 293) columns break
  * their heading over as many lines as it needs: a figure under a name far longer than any figure, where a heading on one
- * line would push the table past its container.
+ * line would push the table past its container. **`snug`** (task 294) columns are `fit` from 1280 px and, below it, as
+ * narrow as their own words allow: a moment, which then drops its time beneath its date, so that a table of seven or
+ * eight columns fits beside a navigation at 1024 px.
  */
-export const COLUMN_SIZE = { FILL: 'fill', FIT: 'fit', WRAP: 'wrap' } as const;
+export const COLUMN_SIZE = { FILL: 'fill', FIT: 'fit', WRAP: 'wrap', SNUG: 'snug' } as const;
 
 export type ColumnSize = (typeof COLUMN_SIZE)[keyof typeof COLUMN_SIZE];
 
 export type SortDirection = (typeof SORT_DIRECTION)[keyof typeof SORT_DIRECTION];
+
+/**
+ * Whether a table's name is drawn above it (task 294). **`shown`** is the caption as every table had it; **`heard`**
+ * keeps it for a screen reader alone, for a table under a heading that already says the same to everybody else.
+ */
+export const TABLE_CAPTION = { SHOWN: 'shown', HEARD: 'heard' } as const;
+
+export type TableCaption = (typeof TABLE_CAPTION)[keyof typeof TABLE_CAPTION];

@@ -9,7 +9,7 @@
  * (FR-79). The screen is `features/platform/support-access/`; this route owns only its addressable state and hands
  * the screen the signed-in operator, since only the operator who asked may read under a grant.
  *
- * **Every part of the view is in the URL** (UX-4): the organization a request is being written for (A-02's exit),
+ * **Every part of the view is in the URL** (UX-4): which of the two views is open (task 294), the organization a request is being written for (A-02's exit),
  * the grant being read with its report and module, the log's open entry, its page and its page size.
  *
  * **The realm guard admits any operator; the api decides who reads.** A Billing Operator who follows a link here
@@ -19,7 +19,13 @@ import { createFileRoute } from '@tanstack/react-router';
 import { openingRead } from '~/app/opening/opening-read';
 import { SupportAccess } from '~/features/platform/support-access/components/section/support-access';
 import { grantsWithRequestsQuery, supportAccessLogQuery } from '~/features/platform/support-access/queries/support-access';
-import { firstLogPageOf, logViewOf, readSupportAccessSearch } from '~/features/platform/support-access/tools/support-access-search';
+import {
+  FIRST_LOG_PAGE,
+  SUPPORT_ACCESS_VIEW,
+  logViewOf,
+  readSupportAccessSearch,
+  supportAccessViewOf,
+} from '~/features/platform/support-access/tools/support-access-search';
 import { ScreenWords } from '~/i18n/screen-words';
 import supportAccess from '~/messages/ro/support-access.json';
 import { useSearchChange } from '~/shared/search-change';
@@ -29,12 +35,10 @@ export const Route = createFileRoute('/_realm/support-access')({
   staticData: {
     reads: ({ search: raw }) => {
       const search = readSupportAccessSearch(raw);
-      // The log as paged, and its first page, which the grants in progress are read from — one read while they agree.
-      return [
-        openingRead(supportAccessLogQuery(logViewOf(search))),
-        openingRead(supportAccessLogQuery(firstLogPageOf(search))),
-        openingRead(grantsWithRequestsQuery()),
-      ];
+      // The grants in progress are read from the log's first page, so the access view asks for it too.
+      return supportAccessViewOf(search) === SUPPORT_ACCESS_VIEW.LOG
+        ? [openingRead(supportAccessLogQuery(logViewOf(search)))]
+        : [openingRead(supportAccessLogQuery(FIRST_LOG_PAGE)), openingRead(grantsWithRequestsQuery())];
     },
   },
   component: SupportAccessRoute,

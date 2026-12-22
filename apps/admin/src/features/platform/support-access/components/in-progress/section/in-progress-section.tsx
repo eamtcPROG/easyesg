@@ -2,50 +2,53 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'use-intl';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
 import type { SearchChange } from '~/shared/search-change';
 import { supportAccessLogQuery } from '../../../queries/support-access';
 import { inProgressOf, readLogOutcome } from '../../../tools/support-access-read';
-import { firstLogPageOf, withGrant, type SupportAccessSearch } from '../../../tools/support-access-search';
+import { FIRST_LOG_PAGE, withGrant, type SupportAccessSearch } from '../../../tools/support-access-search';
 import { SupportAccessForbidden } from '../../shared/support-access-forbidden';
 import { SupportAccessLoading } from '../../shared/support-access-loading';
 import { SupportAccessUnavailable } from '../../shared/support-access-unavailable';
 import { InProgressItem } from '../list/in-progress-item';
 
+const TITLE_ID = 'support-access-in-progress';
+
 /**
  * What is in progress (task 67.9; UC-85) — requests an organization has yet to answer, and grants running now, each
  * running one with its countdown (UX-124). **The section reads and picks the arm**, and **it speaks for the whole
- * screen's refusals**: the log below reads the same realm, and one explanation of a boundary is enough.
+ * view's refusals**: the regions beside it read the same realm, and one explanation of a boundary is enough.
  *
  * **Read from the log's first page**, newest first: a request is in progress for at most 24 hours and a grant for 60
- * minutes, so they are the newest entries — and reading it here shares the log region's cache and its poll. **At the
- * size the log is showing** (`firstLogPageOf`, task 170), which is what keeps that sharing true once the size can be
- * chosen; the window this region sees is that size.
+ * minutes, so they are the newest entries — and reading it here shares the log view's cache (`FIRST_LOG_PAGE`), so
+ * opening that tab logs no second read.
  *
  * **Every Platform Administrator may end any running grant** (project owner, 14 Sep 2026), so each one offers the
  * end; **only the operator who asked may read under it**, so only their own offer the reports.
  */
 export function InProgressSection({
-  search,
   operatorId,
   onSearchChange,
 }: {
-  readonly search: SupportAccessSearch;
   readonly operatorId: string;
   readonly onSearchChange: SearchChange<SupportAccessSearch>;
 }) {
   const t = useTranslations('platform.supportAccess.inProgress');
-  const view = firstLogPageOf(search);
-  const query = useQuery(supportAccessLogQuery(view));
+  const query = useQuery(supportAccessLogQuery(FIRST_LOG_PAGE));
 
   if (query.data === undefined) {
     return query.isError ? (
       <SupportAccessUnavailable onRetry={() => void query.refetch()} />
     ) : (
-      <SupportAccessLoading />
+      <ScreenCard id={TITLE_ID} title={t('title')}>
+        <ScreenCardBody>
+          <SupportAccessLoading />
+        </ScreenCardBody>
+      </ScreenCard>
     );
   }
 
-  const read = readLogOutcome({ outcome: query.data, view });
+  const read = readLogOutcome({ outcome: query.data, view: FIRST_LOG_PAGE });
   switch (read.kind) {
     case REALM_READ.SIGNED_OUT:
       return <SessionEnded />;
@@ -55,14 +58,13 @@ export function InProgressSection({
       return <SupportAccessUnavailable onRetry={() => void query.refetch()} />;
     case REALM_READ.READY: {
       const { awaiting, active } = inProgressOf(read.page.rows);
+      const running = [...active, ...awaiting];
+      if (running.length === 0) return <ScreenCard id={TITLE_ID} title={t('title')} description={t('empty')} />;
       return (
-        <section aria-label={t('region')} className="flex flex-col gap-[var(--space-4)]">
-          <h2 className="t-heading-2">{t('title')}</h2>
-          {awaiting.length === 0 && active.length === 0 ? (
-            <p className="t-body text-[var(--text-muted)]">{t('empty')}</p>
-          ) : (
-            <ul className="flex flex-col gap-[var(--space-3)]">
-              {[...active, ...awaiting].map((entry) => (
+        <ScreenCard id={TITLE_ID} title={t('title')}>
+          <ScreenCardBody>
+            <ul className="flex flex-col gap-[var(--space-5)]">
+              {running.map((entry) => (
                 <li key={entry.id}>
                   <InProgressItem
                     entry={entry}
@@ -72,8 +74,8 @@ export function InProgressSection({
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </ScreenCardBody>
+        </ScreenCard>
       );
     }
   }

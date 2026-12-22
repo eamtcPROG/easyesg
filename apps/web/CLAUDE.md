@@ -356,8 +356,8 @@ absolutely positioned, so an unpositioned scroller lets it through to the docume
 **A form's card, its way back and its side column are composed from three parts in `shared/`** (task 288): `page-back-bar.tsx` binds the
 Back bar to this app's words and router, `record-card-controls.tsx` draws *unsaved changes*, *Discard* and *Save* in a record card's
 foot, and `onward-link.tsx` is the link with a chevron a side column and a table's cell lead on by. `RecordCard`, `RecordAside` and
-`RecordFields` are `packages/ui`'s. Two more since task 289: `view-tabs.tsx`, a row of tabs whose entries are addresses — links in a named
-navigation, not an ARIA tablist, since each opens a page — and `beside-aside.tsx`, a screen's main column with a side card beside it.
+`RecordFields` are `packages/ui`'s. One more since task 289: `beside-aside.tsx`, a screen's main column with a side card beside it. That task's row of tabs
+whose entries are addresses is `packages/ui`'s `ViewTabs` since task 294, when the console became its second reader.
 
 **The signed-in frame draws the account's appearance** (task 288; `architecture.md` §12.5.6's task-288 row (1), (2)).
 `features/appearance/`'s provider renders a hidden element carrying `data-appearance`, which the token cascade reads; the choice shows at

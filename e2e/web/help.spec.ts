@@ -326,8 +326,11 @@ test.describe('S-32, the platform’s status', () => {
         status.getByText('Unele servicii merg mai lent decât de obicei sau sunt parțial indisponibile', { exact: true }),
       ).toHaveCount(1);
       // The window as Chișinău's wall clock reads it, whatever zone the server runs in — the caption's second sentence,
-      // after the publication's own.
-      const window = new Intl.DateTimeFormat('ro', STATUS_WINDOW).formatRange(new Date(startsAt), new Date(startsAt + 2 * 3_600_000));
+      // after the publication's own. A window that crosses midnight, which this one does in the last two hours of the day,
+      // names both days and sets its dash between thin spaces, which the page writes as ordinary ones (`lib/date-range.ts`).
+      const window = new Intl.DateTimeFormat('ro', STATUS_WINDOW)
+        .formatRange(new Date(startsAt), new Date(startsAt + 2 * 3_600_000))
+        .replace(/\u2009/gu, ' ');
       const caption = new RegExp(`^Publicat azi la \\d{2}:\\d{2}\\. Mentenanță planificată: ${window.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}, ora Chișinăului\\.$`, 'u');
       await expect(status.getByText(caption)).toHaveCount(1);
     } finally {

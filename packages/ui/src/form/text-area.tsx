@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
+import { TEXT_AREA_LABEL, type TextAreaLabel } from './text-area-vocabulary';
 import fieldStyles from './text-field.module.css';
 import styles from './text-area.module.css';
 
@@ -30,6 +31,10 @@ import styles from './text-area.module.css';
  * and so is the decision to count characters or words. It is described, never announced — a live
  * region updating on every keystroke would talk over the typing it is counting.
  *
+ * **The label and the help stand over the box, or at its leading edge** where several boxes answer one thing (task 294,
+ * A-24's message in three languages): there the group says what is asked, and three labels over three boxes would put
+ * the languages further apart than the answers. Read and tabbed in one order either way, and over the box on a phone.
+ *
  * States (§8.1 subset): inherited from `TextField` — rest, focus, filled, invalid, disabled — plus
  * its own resize behaviour, which is vertical only so the reading measure (UX-74) holds.
  */
@@ -43,6 +48,8 @@ export interface TextAreaProps extends Omit<ComponentPropsWithRef<'textarea'>, '
   id?: string;
   /** Hides the label visually while keeping it for assistive technology — `TextField`'s rule. */
   labelHidden?: boolean;
+  /** Where the label and the help stand. Over the box unless said otherwise. */
+  labelAt?: TextAreaLabel;
   /**
    * UX-19's length indication — already worded and already counted by the caller.
    *
@@ -59,6 +66,7 @@ export function TextArea({
   error,
   id,
   labelHidden = false,
+  labelAt = TEXT_AREA_LABEL.ABOVE,
   count,
   className,
   'aria-describedby': describedBy,
@@ -77,7 +85,11 @@ export function TextArea({
       .join(' ') || undefined;
 
   return (
-    <div className={[fieldStyles.field, className].filter(Boolean).join(' ')}>
+    <div
+      className={[fieldStyles.field, labelAt === TEXT_AREA_LABEL.BESIDE ? styles.beside : '', className]
+        .filter(Boolean)
+        .join(' ')}
+    >
       <label className={labelHidden ? fieldStyles.labelHidden : fieldStyles.label} htmlFor={fieldId}>
         {label}
       </label>
@@ -96,7 +108,7 @@ export function TextArea({
         />
       </span>
       {help ? (
-        <span id={helpId} className={fieldStyles.help}>
+        <span id={helpId} className={`${fieldStyles.help} ${styles.help}`}>
           {help}
         </span>
       ) : null}

@@ -3,6 +3,7 @@ import { expect, test, type Page } from '../support/test';
 import { settleAnimations } from '../web/support/animations';
 import { restoreSchedule, snapshotSchedule, type ScheduleSnapshot } from './support/configuration-schedule';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
+import { openSystemLog, openView } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -10,7 +11,7 @@ import { currentTotpCode } from './support/totp';
  * publishes one slot of each family — Moldova's emission factor set for the window it was read in, the applicability
  * thresholds and the validation rule set — each against the revision it read, so each comes back at a later revision
  * and still one slot; a text that is not JSON is stopped at the field first and pressing Publicați sends nothing; and A-08's log holds the three publications. The api suite proves
- * what each family's reader refuses; this proves the screen sends what it read. Axe runs on the board.
+ * what each family's reader refuses; this proves the screen sends what it read. Axe runs on the rules' view.
  *
  * **What it needs and does not create**: the three families' artefacts, which the test stack's `config:seed`
  * publishes. Each slot is published as read, so nothing a report reads changes, and each slot's schedule is put back as
@@ -71,6 +72,7 @@ test('each family’s slot is published for the window and revision it was read 
   // A text that is not JSON is named at the field as it is typed, and pressing Publicați sends nothing: the slot is
   // still at the revision it was read at.
   const rules = FAMILIES[2];
+  await openView(page, rules.title);
   const ruleRevision = await revisionOf(page, rules);
   const ruleText = await slotField(page, rules).inputValue();
   await slotField(page, rules).fill(`${ruleText}}`);
@@ -89,6 +91,9 @@ test('each family’s slot is published for the window and revision it was read 
   await expectNoAxeViolations(page);
 
   for (const family of FAMILIES) {
+    // Each family is a view of its own, and only the open one is on the page.
+    await openView(page, family.title);
+    await expect(page.getByRole('region')).toHaveCount(1);
     const before = await revisionOf(page, family);
     // `has` is read inside each form, so its locator is the field's own, not the region's.
     const form = page
@@ -102,12 +107,7 @@ test('each family’s slot is published for the window and revision it was read 
     await expect.poll(async () => revisionOf(page, family)).toBeGreaterThan(before);
   }
 
-  await page
-    .getByRole('navigation', { name: 'Secțiunile consolei' })
-    .getByRole('link', { name: 'Conturi de administrator' })
-    .click();
-  await page.waitForURL('**/accounts');
-  const log = page.getByRole('table', { name: 'Intrările jurnalului de sistem, cele mai noi primele' });
+  const log = await openSystemLog(page);
   await expect(
     log.getByRole('row').filter({ hasText: 'A publicat factori, praguri sau reguli de verificare' }).filter({ hasText: OPERATOR }),
   ).toHaveCount(FAMILIES.length);

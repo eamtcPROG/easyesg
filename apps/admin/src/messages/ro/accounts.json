@@ -3,6 +3,10 @@
   "lede": "Conturile operatorilor din ambele domenii, invitațiile în curs și jurnalul de sistem al platformei.",
   "summary": "{accounts, plural, one {# cont} few {# conturi} other {# de conturi}} · al doilea factor obligatoriu",
   "invite": "Invitați un administrator",
+  "views": {
+    "roster": "Conturi",
+    "log": "Jurnalul de sistem"
+  },
   "loading": "Se încarcă conturile de administrator",
   "unavailable": {
     "title": "Conturile nu au putut fi încărcate",

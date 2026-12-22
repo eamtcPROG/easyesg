@@ -7,9 +7,11 @@ import {
   COLUMN_ALIGN,
   COLUMN_SIZE,
   SORT_DIRECTION,
+  TABLE_CAPTION,
   type ColumnAlign,
   type ColumnSize,
   type SortDirection,
+  type TableCaption,
 } from './data-table-vocabulary';
 
 /**
@@ -52,7 +54,7 @@ interface DataTableColumnShared<TRow, TColumnKey extends string> {
    * short value under a wider header.
    */
   readonly align?: ColumnAlign;
-  /** `fill` to share the width equally with the other `fill` columns, `fit` to take the content's. */
+  /** `fill` to share the width equally with the other `fill` columns, `fit` to take the content's, `snug` for a moment. */
   readonly size?: ColumnSize;
 }
 
@@ -89,6 +91,8 @@ export type DataTableColumn<TRow, TColumnKey extends string> =
 
 export interface DataTableProps<TRow, TColumnKey extends string> {
   readonly caption: ReactNode;
+  /** `heard` under a heading that already names the table to a reader who sees it. */
+  readonly captionAs?: TableCaption;
   readonly columns: readonly DataTableColumn<TRow, TColumnKey>[];
   readonly rows: readonly TRow[];
   readonly rowKey: (row: TRow) => string;
@@ -110,6 +114,7 @@ export interface DataTableProps<TRow, TColumnKey extends string> {
 
 export function DataTable<TRow, TColumnKey extends string>({
   caption,
+  captionAs = TABLE_CAPTION.SHOWN,
   columns,
   rows,
   rowKey,
@@ -125,7 +130,9 @@ export function DataTable<TRow, TColumnKey extends string>({
       <table className={styles.table}>
         {/* A caption rather than an `aria-label`: it is the table's own name, it survives with the
             markup into a copy-paste or a print, and §11.6's roles style it like any other text. */}
-        <caption className={`t-caption ${styles.caption}`}>{caption}</caption>
+        <caption className={captionAs === TABLE_CAPTION.HEARD ? styles.captionHeard : `t-caption ${styles.caption}`}>
+          {caption}
+        </caption>
         <thead>
           <tr>
             {columns.map((column) => (
@@ -179,25 +186,26 @@ const ALIGN_CLASS: Record<ColumnAlign, string | undefined> = {
   [COLUMN_ALIGN.END]: styles.end,
 };
 
-/** A cell's alignment, and a `fit` column's refusal to wrap — the width it asks for is its content's. */
+/** A cell's alignment, and what its column's size says of wrapping: a `fit` one refuses, a `snug` one while there is room. */
 const cellClass = ({ align, size }: { readonly align?: ColumnAlign; readonly size?: ColumnSize }): string | undefined =>
   [
     align ? ALIGN_CLASS[align] : undefined,
     size === COLUMN_SIZE.FIT ? styles.fit : undefined,
     size === COLUMN_SIZE.WRAP ? styles.wrap : undefined,
+    size === COLUMN_SIZE.SNUG ? styles.snug : undefined,
   ]
     .filter(Boolean)
     .join(' ') || undefined;
 
 /**
  * A column's width, stated on its header cell. **A `fill` column asks for an equal share of the
- * whole and a `fit` column for 1%**: under the automatic table layout a column is never narrower
+ * whole and a `fit` or `snug` column for 1%**: under the automatic table layout a column is never narrower
  * than its content, so the 1% becomes the content's width and the `fill` columns divide the rest
  * between them in equal parts. A column given no size asks for nothing.
  */
 const headerWidth = ({ size, fills }: { readonly size?: ColumnSize; readonly fills: number }): CSSProperties | undefined => {
   if (size === COLUMN_SIZE.FILL) return { inlineSize: `${100 / fills}%` };
-  if (size === COLUMN_SIZE.FIT) return { inlineSize: '1%' };
+  if (size === COLUMN_SIZE.FIT || size === COLUMN_SIZE.SNUG) return { inlineSize: '1%' };
   return undefined;
 };
 

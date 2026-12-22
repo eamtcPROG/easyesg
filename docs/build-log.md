@@ -42235,3 +42235,51 @@ which `design_spec.md` OQ-28, five screen blocks, FR-213 and `task.md` did; ever
 `@easyesg/web` (3,285), `@easyesg/admin` (665) and `@easyesg/api` (3,982); `pnpm e2e`, twice — 3,460 of 3,462, then all 3,462 once the two causes above were fixed; and `pnpm e2e:web` over all three projects, 515 of 516. The one was the new specimen check, which
 measured a heading where it had room and expected it to break; it measures where there is none now, and that file's nine tests passed when run again alone. The journeys that hold these screens ask a client again from both rosters, read S-47's
 disabled control with its reason, and open S-48's *Totals* and keep it through a reload. Skipped: `pnpm e2e:worker` and `pnpm migrations:check`, no consumer and no migration having changed. The three review agents run when the Stage ends.
+
+## The console as the review drew it · 2026-12-22
+
+Task 294. Every signed-in console screen on one page frame, seven of them cut into views, and the sign-in and invitation cards. What each draws is `design_spec.md`'s amendment under that screen, §4.7 for the menu and the views, §5.2 for the frame.
+A-05's tables, revisions and editors are task 295's; this one gave them their three views.
+
+**Four questions went to the project owner first**, and each took the recommended answer. The bar is the tenant's green over a light sidebar, with no realm chip: what the dark surface was for, telling the operator which application this is, is
+now said in words. The menu stands in four groups. All six screens drawn with tabs have them, each view an address and only the open one drawn. The operator's own row on A-08 has a ⋯ holding *Datele de autentificare*, which opens A-19.
+
+**What only the photographs showed.** Every screen, at four widths and in both schemes, beside its board:
+
+- Six tables scrolled sideways at 1024 px, where the sidebar leaves them 736 px. No heading could break, a moment held one line, and every table kept room for a ⋯ that none of its rows had. A column may be `snug` now, headings break below 1280 px, and the slot is
+  kept only where some row has a menu.
+- On a phone the operator's address covered the wordmark. The wordmark holds its size and the address is cut.
+
+**The check that stands behind the first of them**, `e2e/admin/page-frame.spec.ts`, opens every console address at 1024 px. On its first run it failed: a long word in an organization's name pushed A-02 three pixels over, which no photograph had shown, since no
+photographed name was long enough. Names and addresses share one part that breaks inside its column.
+
+**What the suites caught.** The console's words check found A-24's route without the operators' names its new *published now* card prints. The contrast record was stale for the console's new pairs, and its spec wrote it again; every pair passes.
+
+**One failure was not this task's, and it depends on the hour.** S-32's platform-status journey compares a maintenance window two hours long with the text of the page. From 22:00 to midnight that window ends on the next day, the formatter then sets its dash between
+thin spaces, and the page writes ordinary ones on purpose (task 288). The spec writes them the same way now, and was run again at 23:53, while the window still crossed midnight. It is the only expectation in the browser suite that formats a range.
+
+**Unlike the board on purpose.**
+
+- A section's title is 21 px where the boards draw 20; §11.6's scale has no 20.
+- A list's pager stands in the card's foot on every screen. Two boards drew it beneath the card, and §4.6 governs.
+- The foot of the sign-in card is in body ink. The board has it muted, which falls short of the contrast minimum on that ground.
+- A-24's note says the message and the maintenance appear *beneath* the state. The board's order is not the one S-32 draws.
+- A-22's request actions take two rows below 1280 px. The row asks for one, and there is no room for one there.
+
+**A-19 lost two things on the way to S-28's shape**: task 151's one password field for all three credentials, and an enrolment open beside a set of codes. One card is open at a time and asks for the password itself, so each write still carries it.
+
+**Parts, and where each went.** `packages/ui` gained `ViewTabs`, which was `apps/web`'s until the console read it, and smaller options on parts both applications draw (§11.5). The frame's own parts are `apps/admin`'s `shared/`, whose README lists them.
+
+**Read against the skills.** `one-idea-per-file` gave each screen a page file, so a route holds its address and no layout. `one-kind-per-folder` cut A-24's record into its form and what stands beside it. `patterns-explicit-variants` is why a caption's and a
+heading's looks are named values. `client-swr-dedup` and `async-parallel`: a view's section starts its own read, and the route starts only the open view's. **Considered and left:** a list's and a
+record's loading stay two parts, since one holds a table's place in its card and the other a form's groups.
+
+**Searched for the shape.** Every mention of the realm chip and of the dark bar in the documents and the source; every `DataTable` whose caption repeats the heading above it; every moment printed in a table's cell; every list that passes an empty menu to its rows.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold the new parts; the specimen page does.
+
+**For a person to read.** The console's new sentences are Romanian, written by the implementer; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; `pnpm boundaries`; `pnpm routes:check`; `pnpm docs:check`; the ui, admin, web and browser-suite typechecks; the unit suites of `@easyesg/ui` (688 tests), `@easyesg/admin` (701) and
+`@easyesg/web` (3,285); `pnpm e2e:web`'s console project, 70 of 70, axe among them; and its tenant projects, 449 of 450, the one being the journey above, which passed when run again alone. Skipped: `pnpm e2e`, `pnpm e2e:worker`, `pnpm openapi:check` and
+`pnpm migrations:check`, since nothing in the api, the contract or the database changed. The three review agents run when the Stage ends.

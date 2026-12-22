@@ -24,6 +24,11 @@ import { MAIN_CONTENT_ID } from '../navigation/skip-link-vocabulary';
 export const FOCUS_MEASURE = {
   /** 440px — the identity screens' column (S-01, S-02, S-03), two or three fields wide. */
   NARROW: 'narrow',
+  /**
+   * 480px — the console's sign-in and invitation, from the design review's `A-01` and `A-20` boards (task 294): the form
+   * stands in a card, whose inset takes 64 of it.
+   */
+  CARD: 'card',
   /** 560px — S-04's, from the Workspace prototype: four fields, help text under each. */
   WIDE: 'wide',
   /**
@@ -46,6 +51,7 @@ export interface FocusColumnProps {
 
 const MEASURE_CLASS = {
   [FOCUS_MEASURE.NARROW]: styles.narrow,
+  [FOCUS_MEASURE.CARD]: styles.card,
   [FOCUS_MEASURE.WIDE]: styles.wide,
   [FOCUS_MEASURE.BESIDE]: styles.beside,
 } as const satisfies Record<FocusMeasure, string | undefined>;

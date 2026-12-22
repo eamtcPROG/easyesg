@@ -6,8 +6,8 @@ const PLACEHOLDER_ROWS = 3;
 /**
  * A-07's *loading — initial* for a region (task 67.9), announced once.
  *
- * **In `components/shared/` on its readers**: the request region's organization read, the in-progress and log
- * sections, and the grant region's three reads — every region that waits on an answer draws the same wait.
+ * **In `components/shared/` on its readers**: the request region's organization read, the in-progress section,
+ * and the grant region's three reads — every region that waits on an answer draws the same wait.
  */
 export function SupportAccessLoading() {
   const t = useTranslations('platform.supportAccess');

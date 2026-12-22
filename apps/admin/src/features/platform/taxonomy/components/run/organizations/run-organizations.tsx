@@ -1,5 +1,5 @@
 import type { MigrationRunOrganization } from '@easyesg/contracts';
-import { DataTable } from '@easyesg/ui';
+import { DataTable, ListCard } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import { reportsIn, shownStatuses } from '../../../tools/run-progress';
 import { RUN_MESSAGES } from '../shared/run-messages';
@@ -11,7 +11,8 @@ import { RUN_MESSAGES } from '../shared/run-messages';
 export function RunOrganizations({ organizations }: { readonly organizations: readonly MigrationRunOrganization[] }) {
   const t = useTranslations(RUN_MESSAGES);
   return (
-    <DataTable
+    <ListCard>
+      <DataTable
       caption={t('organizations')}
       rows={organizations}
       rowKey={(row) => row.organizationId}
@@ -29,5 +30,6 @@ export function RunOrganizations({ organizations }: { readonly organizations: re
         },
       ]}
     />
+    </ListCard>
   );
 }

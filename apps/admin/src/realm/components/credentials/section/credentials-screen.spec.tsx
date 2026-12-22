@@ -10,8 +10,8 @@ import { CredentialsScreen } from './credentials-screen';
 
 /**
  * A-19 against the real Romanian catalogue (task 151). The wire module is the mocked seam; under test
- * are the screen's own duties — the states `design_spec.md` §5.2 A-19 lists, the one password field
- * and when it empties, where a notice is drawn, and that one write at a time holds the others still.
+ * are the screen's own duties — the states `design_spec.md` §5.2 A-19 lists, that one card opens at
+ * a time and asks for the password itself, when a password goes, where a notice is drawn, and where the focus is left.
  * The browser journey (`e2e/admin/credentials.spec.ts`) proves the same screen against the api.
  */
 const mocks = vi.hoisted(() => ({
@@ -31,13 +31,12 @@ vi.mock('../../../queries/credentials', () => ({
   issueAdminRecoveryCodes: mocks.issue,
 }));
 
-// The recovery-code region's signed-out arm navigates; no case here reaches it.
-vi.mock('@tanstack/react-router', () => ({
-  Navigate: () => null,
-  useLocation: () => '/credentials',
+// The recovery-code card's signed-out arm navigates; no case here reaches it.
+vi.mock('@tanstack/react-router', () => ({ Navigate: () => null, useLocation: () => '/credentials' }));
+vi.mock('~/shared/console-link', () => ({
   // The back control's link (task 203.5), drawn as the anchor the router would render.
-  Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (
-    <a href={to} {...rest}>
+  ConsoleLink: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
+    <a href={href} {...rest}>
       {children}
     </a>
   ),
@@ -75,7 +74,10 @@ const renderScreen = (arrival?: 'recovered', from?: string) => {
 };
 
 const region = (name: string) => screen.getByRole('region', { name });
+/** The one current-password field on the screen: `getBy` fails where a second card asks for it too. */
 const gate = () => screen.getByLabelText('Parola actuală');
+const open = async (user: ReturnType<typeof userEvent.setup>, card: string, trigger: string) =>
+  user.click(await within(region(card)).findByRole('button', { name: trigger }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -85,13 +87,13 @@ describe('A-19 · my credentials (task 151)', () => {
   // Task 203.5 (`design_spec.md` §4.7): ↩ to the page the account menu was opened from, the console home when none.
   it('returns to the page it was opened from, and to the console home when there is none', () => {
     const { unmount } = renderScreen(undefined, '/accounts?panel=invite');
-    expect(screen.getByRole('link', { name: ro.realm.credentials.backToOrigin })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Înapoi' })).toHaveAttribute(
       'href',
       '/accounts?panel=invite',
     );
     unmount();
     renderScreen('recovered');
-    expect(screen.getByRole('link', { name: ro.realm.credentials.backToHome })).toHaveAttribute('href', '/organizations');
+    expect(screen.getByRole('link', { name: 'Înapoi' })).toHaveAttribute('href', '/organizations');
   });
 
   it('issues the first set only with the current password, shows it once, then returns to the count', async () => {
@@ -103,9 +105,15 @@ describe('A-19 · my credentials (task 151)', () => {
     const codes = region('Coduri de recuperare');
     await within(codes).findByText('Nu ați emis încă niciun set de coduri de recuperare');
 
+    expect(within(codes).getByText('Niciun set emis')).toBeInTheDocument();
+    // At rest the screen asks for no password at all.
+    expect(screen.queryByLabelText('Parola actuală')).not.toBeInTheDocument();
+
+    await open(user, 'Coduri de recuperare', 'Emiteți coduri de recuperare');
+    expect(gate()).toHaveFocus();
     // No password, no request: the field refuses, and says why.
     await user.click(within(codes).getByRole('button', { name: 'Emiteți coduri de recuperare' }));
-    expect(await screen.findByText(/Parola actuală lipsește/)).toBeInTheDocument();
+    expect((await screen.findAllByText(/Parola actuală lipsește/)).length).toBe(2); // the summary, and beside the field
     expect(mocks.issue).not.toHaveBeenCalled();
 
     await user.type(gate(), 'Parola123!');
@@ -117,13 +125,17 @@ describe('A-19 · my credentials (task 151)', () => {
     // "Shown once" is said before the list, in reading order — useful only in advance.
     const help = within(codes).getByText(/Le vedeți acum o singură dată/);
     expect(help.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(gate()).toHaveValue('');
+    expect(screen.queryByLabelText('Parola actuală')).not.toBeInTheDocument();
+    // Shown once, so nothing else may open over them.
+    expect(within(region('Parolă')).getByRole('button', { name: 'Schimbați parola' })).toBeDisabled();
 
     await user.click(within(codes).getByRole('button', { name: 'Le-am păstrat' }));
     expect(await within(codes).findByText(/^10 coduri nefolosite din setul emis pe/)).toBeInTheDocument();
+    expect(within(codes).getByText('Active')).toBeInTheDocument();
+    expect(within(codes).getByRole('button', { name: 'Emiteți un set nou' })).toHaveFocus();
   });
 
-  it('keeps the current password for a re-enrolment’s confirming step, and spends it once the factor is replaced', async () => {
+  it('asks for the current password once across a re-enrolment’s two steps, and shows it in neither after', async () => {
     const user = userEvent.setup();
     mocks.read.mockResolvedValue(standing(ISSUED_AT, 10));
     mocks.begin.mockResolvedValue({
@@ -134,25 +146,26 @@ describe('A-19 · my credentials (task 151)', () => {
     mocks.confirm.mockResolvedValue({ status: 'ok', value: undefined, messages: [] });
     renderScreen();
 
-    await user.type(gate(), 'Parola123!');
     const factor = region('Al doilea factor');
-    await user.click(within(factor).getByRole('button', { name: 'Configurați o aplicație nouă' }));
+    await open(user, 'Al doilea factor', 'Configurați o aplicație nouă');
+    await user.type(gate(), 'Parola123!');
+    await user.click(within(factor).getByRole('button', { name: 'Continuați' }));
 
     expect(await within(factor).findByText(theKey)).toBeInTheDocument();
     expect(mocks.begin.mock.calls[0][0]).toEqual({ password: 'Parola123!' });
-    // Typed once: the confirmation asks for the same password, so the field still holds it.
-    expect(gate()).toHaveValue('Parola123!');
+    // Typed once: the confirmation sends the same password, and asks for nothing but the code.
+    expect(screen.queryByLabelText('Parola actuală')).not.toBeInTheDocument();
 
     await user.type(within(factor).getByLabelText('Cod de verificare din aplicația nouă'), '123456');
     await user.click(within(factor).getByRole('button', { name: 'Activați aplicația nouă' }));
 
     await within(factor).findByText('Aplicația nouă de autentificare este activă');
     expect(mocks.confirm.mock.calls[0][0]).toEqual({ password: 'Parola123!', code: '123456' });
-    expect(gate()).toHaveValue('');
     expect(within(factor).queryByText(theKey)).not.toBeInTheDocument();
+    expect(within(factor).getByRole('button', { name: 'Configurați o aplicație nouă' })).toHaveFocus();
   });
 
-  it('draws a refusal inside the section that acted, and spends both passwords', async () => {
+  it('draws a refusal inside the card that acted, which stays open with both passwords emptied', async () => {
     const user = userEvent.setup();
     mocks.read.mockResolvedValue(standing(ISSUED_AT, 10));
     mocks.change.mockResolvedValue({
@@ -166,8 +179,9 @@ describe('A-19 · my credentials (task 151)', () => {
     });
     renderScreen();
 
-    await user.type(gate(), 'Gresita123!');
     const password = region('Parolă');
+    await open(user, 'Parolă', 'Schimbați parola');
+    await user.type(gate(), 'Gresita123!');
     await user.type(within(password).getByLabelText('Parola nouă'), 'ParolaNoua123!');
     await user.click(within(password).getByRole('button', { name: 'Schimbați parola' }));
 
@@ -189,8 +203,9 @@ describe('A-19 · my credentials (task 151)', () => {
     mocks.change.mockReturnValue(new Promise(() => {}));
     renderScreen();
 
-    await user.type(gate(), 'Parola123!');
     const password = region('Parolă');
+    await open(user, 'Parolă', 'Schimbați parola');
+    await user.type(gate(), 'Parola123!');
     await user.type(within(password).getByLabelText('Parola nouă'), 'ParolaNoua123!');
     await user.click(within(password).getByRole('button', { name: 'Schimbați parola' }));
 
@@ -198,6 +213,26 @@ describe('A-19 · my credentials (task 151)', () => {
       name: 'Configurați o aplicație nouă',
     });
     await waitFor(() => expect(begin).toBeDisabled());
+  });
+
+  it('opens one card at a time, closing the one before it', async () => {
+    const user = userEvent.setup();
+    mocks.read.mockResolvedValue(standing(ISSUED_AT, 10));
+    renderScreen();
+
+    await open(user, 'Parolă', 'Schimbați parola');
+    await user.type(gate(), 'Parola123!');
+    await open(user, 'Coduri de recuperare', 'Emiteți un set nou');
+
+    expect(within(region('Parolă')).queryByLabelText('Parola nouă')).not.toBeInTheDocument();
+    // The one field left is the opened card's, empty, under what the new set will do.
+    expect(within(region('Coduri de recuperare')).getByLabelText('Parola actuală')).toBe(gate());
+    expect(gate()).toHaveValue('');
+    expect(gate()).toHaveFocus();
+    expect(screen.getByText(/Un set nou îl înlocuiește pe cel actual/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Renunțați' }));
+    expect(within(region('Coduri de recuperare')).getByRole('button', { name: 'Emiteți un set nou' })).toHaveFocus();
   });
 
   it('names the codes left in the arrival notice after a recovery sign-in', async () => {
@@ -224,12 +259,13 @@ describe('A-19 · my credentials (task 151)', () => {
     expect(await within(codes).findByText(/^10 coduri nefolosite/)).toBeInTheDocument();
   });
 
-  it('warns when every code of a set is spent, with the one issue action inside the warning', async () => {
+  it('warns when every code of a set is spent, with one act to issue another', async () => {
     mocks.read.mockResolvedValue(standing(ISSUED_AT, 0));
     renderScreen();
 
     const codes = region('Coduri de recuperare');
     await within(codes).findByText('Nu mai aveți coduri de recuperare');
+    expect(within(codes).getByText('Toate folosite')).toBeInTheDocument();
     expect(within(codes).getAllByRole('button', { name: 'Emiteți un set nou' })).toHaveLength(1);
   });
 });

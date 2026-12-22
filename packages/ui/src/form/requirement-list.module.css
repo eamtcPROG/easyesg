@@ -5,9 +5,15 @@
   padding: 12px 14px;
   border-radius: var(--radius-1);
   background: var(--surface-sunken);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  /* One column unless a screen's field is wide enough to say otherwise. */
+  grid-template-columns: var(--requirement-list-columns, minmax(0, 1fr));
+  gap: 6px var(--space-5);
+}
+
+/* The odd one out runs across, so the longest rule is not the one squeezed. */
+.list li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .list li {

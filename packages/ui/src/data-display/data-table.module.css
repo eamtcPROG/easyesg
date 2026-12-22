@@ -7,6 +7,8 @@
 .scroller {
   --cell-block: var(--table-cell-block, var(--space-4));
   --cell-inline: var(--table-cell-inline, var(--space-5));
+  /* A caption that is only heard is placed against this box, not the page's. */
+  position: relative;
   overflow-x: auto;
   border: var(--table-edge, 1px solid var(--border-default));
   border-radius: var(--table-radius, var(--radius-2));
@@ -29,6 +31,18 @@
   border-block-end: 1px solid var(--border-default);
 }
 
+/* Its name for a screen reader alone, the heading above it saying the same on screen (task 294). */
+.captionHeard {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .table th,
 .table td {
   text-align: start;
@@ -41,7 +55,8 @@
   font: 600 14px/20px var(--font-text);
   color: var(--text-body);
   background: var(--surface-sunken);
-  white-space: nowrap;
+  /* A container may let every heading break: the console's tables hold more columns than their headings leave room for. */
+  white-space: var(--table-heading-white-space, nowrap);
 }
 
 .table td {
@@ -71,6 +86,13 @@
   white-space: nowrap;
 }
 
+/* A `snug` column is a `fit` one while the table has the room, and as narrow as its words allow below it. */
+@media (min-width: 80rem) {
+  .table .snug {
+    white-space: nowrap;
+  }
+}
+
 /* A `wrap` column's heading breaks between words, down to a width a short figure still reads in. */
 .table th.wrap {
   min-inline-size: 7rem;
@@ -96,6 +118,8 @@
 
 .sortButton {
   display: inline-flex;
+  /* Where headings may break, the arrow may stand beneath its word: beside it, it widens every sortable column. */
+  flex-wrap: var(--table-heading-wrap, nowrap);
   align-items: center;
   gap: var(--space-2);
   /* Fills the header cell so the whole cell is the target, not just the words (NFR-75). */

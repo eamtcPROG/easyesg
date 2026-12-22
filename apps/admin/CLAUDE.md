@@ -14,6 +14,14 @@ live in `apps/web/CLAUDE.md`; where a rule there is about `Callout`, `ApiOutcome
 
 ## Current state
 
+**Every signed-in screen stands on one page frame since task 294** (`design_spec.md` §5.2): `realm/components/chrome/` gives `<main>` its
+ground and insets, and `shared/screen-page.tsx` is what stands inside — the title, the one act at its end, the views' tabs, the
+sections. **A screen of several views is `shared/screen-tabs.tsx` over `?view=`**, each view its own section that reads for itself, the
+first at the screen's own address; A-03 … A-08 and A-22 are. A section is a `shared/screen-card.tsx`, a list the api answers whole a
+`shared/whole-list.tsx`. **A table must fit the 736 px the navigation leaves at 1024 px** — `e2e/admin/page-frame.spec.ts` opens every
+address there — so a moment is `COLUMN_SIZE.SNUG` through `wholeDate`, and a name or an address, which have no known length, is
+`UnboundedText` or `EmailAddress`. **The bar is the tenant band's green and the navigation light**; no part draws a realm chip.
+
 **A-01, the chrome, A-02 … A-08, A-17, A-18, A-19, A-20, A-21, A-22, A-23 and A-24.** **A-22 since task 239** (`features/platform/support-requests/`): the requests readers sent to support, newest first, narrowed to a status and paged in the address, each row offering the two statuses it does not stand at — a mark acting at once, reaching the sender's S-34 and A-08's log — under `support_requests.manage`, which the support role holds. **Since task 196 it holds two lists**, `?view=data` in the address for the second: what was done for each data-subject request, recorded from a request's ⋯ once carried out and corrected by a new record, under `data_subject_requests.manage`, the same role's — one form for both, `components/shared/data-request-dialog.tsx`, which returns focus to the page rather than to its opener once a record is written, that control being gone. **A calendar day from the wire is printed through `tools/legal-day.ts`**, noon of it in the console's zone; a second screen printing one moves it up to `i18n/`. **Since task 197 a request's ⋯ also erases its sender's account data**, `components/requests/erasure/`: the plan the api answers, then a consequence dialogue over it, under the same permission. **Since task 198 it also exports that data**, `components/requests/export/`: what the file holds and leaves out, then the file itself, saved from the write's answer by `tools/save-member-export.ts` — a mutation and never a query, so no person's data is cached in the page. What an operator confirms before either, for a request sent signed out, is `components/requests/shared/unconfirmed-request.tsx`. `tools/requester-erasure-read.ts` judges which of the plan's standings a screen is in, and the board holds one `RowDialog` value for every row dialogue, so two can never be open. **Each read of the plan is a logged acquisition**, so it is read when the dialogue opens, after a refusal and on a retry, never on focus, and nothing is kept once it closes. **A-24 since task 233** (`features/platform/admin/platform-status/`): the platform's status S-32 reports — the state, a message per language and one maintenance window typed in Chișinău time and sent as instants through `@easyesg/i18n`'s wall-clock rule, whatever the browser's zone — one form keyed by the revision it opened on, A-21's shape, under `platform_status.publish`, which the operations role holds. **A-23 since task 232** (`features/platform/help-searches/`): what readers of the help centre searched for over thirty days, one help language at a time in the address, the frequent and the unanswered, and the searches S-32 shows as *Others searched for* — written in a dialogue from the recorded words and removed, live at once, under `content.publish`; read under `content.edit`, so a content role's navigation holds it beside A-03. **A-06 since task 69** (`features/platform/metering/`): FR-83's four figures, the module funnel and the top rule firings, each with its confidence mark, the period and segment in the address, and the CSV a link to the api's export, under `metrics.read`. **Since task 67 the platform half is whole**: console roles shown and changed on A-08 and on an invitation, the navigation and each role's home following the permissions the session answers (67.13); a locked member released on A-02's record (67.12); **A-03** in `features/platform/localization/` — content drafted per locale, sent to review and published as a set with each locale's sign-off, FR-64's queue, and the locales offered (67.5); **A-04** in `features/platform/taxonomy/` — versions and candidates, the adoption schedule, a pair's mapping and its EFRAG label diff, the exposure read on request, and migration runs, started through their blast radius and followed on `/taxonomy/runs/{id}`, which polls while the worker moves the run, and for a minute after a retry or a revert pressed there until the run shows it done (67.6, 67.7, 264); **A-05** in `features/platform/configuration/` — the factor sets, thresholds and validation rules, each slot's artefact edited as JSON and published for the window read (67.8). Route files cover the eighteen scaffolded screens
 (`A-01` … `A-18`), A-19, A-20, A-21, A-22, A-23 and A-24. **A-21, the platform operator, since task 75**, in
 `features/platform/admin/legal-controller/` — the four facts the legal documents state about who runs the platform, one
@@ -106,7 +114,7 @@ src/
 │  │            code and reads started beside the session probe, task 277.1) · routes/ · styles/ — and the generated route-tree.gen.ts, the one file the router places beside them
 │  └─ routes/   _focus (A-01, A-20) · _realm (everything behind the guard) — both pathless
 ├─ realm/       api/ (the one API client) · components/ (sign-in/ A-01's screen · invitation/ A-20's ·
-│               credentials/ A-19's · chrome/ the realm layout's chrome · shared/ the realm chip, the
+│               credentials/ A-19's · chrome/ the realm layout's chrome · shared/ the sign-in card, the
 │               refusal callouts — a read's, which stands, and a submit's, which expires — the password
 │               requirements and the ended-session exit) · queries/ (the session, the invitation,
 │               A-19's credentials) · tools/ (the three reducers, each role's home, the navigation's
@@ -117,7 +125,7 @@ src/
 │               built; platform/admin/ holds organization-register/ (A-02, task 67.3), admin-accounts/
 │               (A-08, task 67.4) and identity-providers/ (A-18, task 67.11); platform/notification/ is A-17
 │               (task 67.10), and platform/shared/ its category names, which A-08's log reads too
-├─ shared/      what BOTH contexts need — index-view.tsx, the Index archetype's chrome and page-size offer
+├─ shared/      what BOTH contexts need — the page frame's parts, index-view.tsx, the Index archetype's chrome and page-size offer
 │               bound once; row-actions.tsx, a row's labelled button and ⋯ menu; filter-bar.tsx, the
 │               symmetric filter row (task 170); search-change.ts, how a screen asks for another address
 │               (task 278.4). A LEAF
@@ -203,7 +211,7 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
 - **A record opens in a dialogue, a row carries its actions, and a paged list offers a size** (task
   170; `design_spec.md` §5.2's preamble, the owner's four decisions of 24 Sep 2026). The list keeps the
   full width and the record — or a form creating one — is `@easyesg/ui`'s `Dialog`, mounted while the
-  address names it; the row's last column is `shared/row-actions.tsx`; a filter is
+  address names it; the row's last column is `shared/row-actions.tsx`, given `items` only where some row of the table has a ⋯; a filter is
   `shared/filter-bar.tsx`; and `IndexView` requires `onPageSizeChange`, so a paged list cannot ship
   without the size choice. **Below `wide` the console adapts** (UX-77 as amended): the navigation is
   `ConsoleNav`'s icon strip down to `medium` and `ConsoleDrawer` in the bar below it (25 Oct 2026), and a screen

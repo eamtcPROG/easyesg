@@ -25,8 +25,8 @@
     "stateMissing": "Nu este aleasă nicio stare, așa că cardul nu ar avea titlu. Alegeți una dintre cele trei.",
     "stateOption": "{state, select, operational {Funcționare normală} degraded {Funcționare afectată} outage {Întrerupere} other {}}",
     "stateOptionHelp": "{state, select, operational {Cititorii văd „Toate serviciile funcționează normal”.} degraded {Cititorii văd că unele servicii merg mai lent sau sunt parțial indisponibile.} outage {Cititorii văd că platforma nu este disponibilă.} other {}}",
-    "messageLabel": "{locale, select, ro {Mesajul în română} en {Mesajul în engleză} ru {Mesajul în rusă} other {}}",
-    "messageHelp": "{locale, select, ro {Opțional. Apare sub stare; necesar dacă scrieți mesajul într-o altă limbă.} other {Opțional. Lăsat gol, cititorii acestei limbi văd mesajul în română.}}",
+    "messagesLabel": "Mesajul de sub stare <optional>· opțional</optional>",
+    "messageRule": "{locale, select, ro {Necesară dacă scrieți în altă limbă.} other {Goală: se arată româna.}}",
     "messageTooLong": "Mesajul depășește 500 de caractere, așa că nu încape în card. Scurtați-l la una-două propoziții.",
     "messageRomanianMissing": "Mesajul în română lipsește, deși ați scris unul în altă limbă, așa că cititorii în română nu ar avea niciunul. Scrieți-l sau goliți celelalte.",
     "announceLabel": "Anunțați o mentenanță planificată",
@@ -41,9 +41,22 @@
     "endTimeMissing": "Ora de sfârșit lipsește, așa că intervalul nu poate fi anunțat. Introduceți ora.",
     "timeHelp": "Ora Chișinăului, în format de 24 de ore.",
     "timeMalformed": "Ora nu este în formatul de 24 de ore, așa că nu poate fi citită. Introduceți-o ca 02:00 sau 18:30.",
-    "effect": "Centrul de ajutor afișează starea publicată în câteva secunde, iar publicarea apare în jurnalul de audit.",
     "save": "Publicați starea",
     "reset": "Renunțați la modificări"
+  },
+  "preview": {
+    "title": "Cum apare în centrul de ajutor",
+    "description": "În română, cu starea și mesajul alese acum.",
+    "card": "Starea platformei",
+    "state": "{state, select, operational {Toate serviciile funcționează normal} degraded {Unele servicii merg mai lent decât de obicei sau sunt parțial indisponibile} outage {Platforma nu este disponibilă} other {}}",
+    "published": "Publicat azi la ora publicării.",
+    "maintenance": "{phase, select, ongoing {Mentenanța este în desfășurare până la {end}, ora Chișinăului.} other {Mentenanță planificată: {window}, ora Chișinăului.}}",
+    "none": "Nu este aleasă nicio stare, așa că cititorii nu văd acest card.",
+    "note": "Mesajul și mentenanța anunțată apar sub stare."
+  },
+  "published": {
+    "title": "Ce este publicat acum",
+    "effect": "Centrul de ajutor afișează starea publicată în câteva secunde, iar publicarea apare în jurnalul de audit."
   },
   "notice": {
     "doneTitle": "Starea platformei a fost publicată",

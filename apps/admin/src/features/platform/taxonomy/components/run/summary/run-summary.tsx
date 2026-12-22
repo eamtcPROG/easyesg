@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { REPORT_MIGRATION_STATUS, type MigrationRun } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, CALLOUT_INTENT, Callout, ConsequenceDialogue, useDismissible } from '@easyesg/ui';
+import { BUTTON_VARIANT, Button, CALLOUT_INTENT, Callout, ConsequenceDialogue, FigureTile, useDismissible } from '@easyesg/ui';
 import { useReducer } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
@@ -11,7 +11,7 @@ import { INITIAL_RUN_SUMMARY, RUN_SUMMARY_EVENT, runSummaryReducer } from '../..
 import { RUN_MESSAGES } from '../shared/run-messages';
 
 /**
- * A run's heading, counts and two acts (task 67.7; UX-123): the retry of what failed, which acts on those reports alone
+ * Where a run stands, its counts and two acts (task 67.7; UX-123): the retry of what failed, which acts on those reports alone
  * and never restarts the run, and the revert — one step back, confirmed through `ConsequenceDialogue`, which says that
  * an accepted report stays as its organization decided and that anything entered since the move is put back too.
  *
@@ -41,13 +41,7 @@ export function RunSummary({ run }: { readonly run: MigrationRun }) {
   });
 
   return (
-    <section aria-labelledby="run-heading" className="flex flex-col gap-[var(--space-4)]">
-      <h1 id="run-heading" className="t-heading-2">
-        {t('title', { from: run.from, to: run.to })}
-      </h1>
-      <p className="t-body text-[var(--text-muted)]">
-        {t('started', { at: format.dateTime(new Date(run.requestedAt), 'stamp'), by: run.requestedBy ?? t('unknownOperator') })}
-      </p>
+    <div className="flex flex-col gap-[var(--space-5)]">
       <p className="t-body">{t(`determinations.${run.determination}`)}</p>
 
       {run.revertedAt !== null ? (
@@ -68,16 +62,17 @@ export function RunSummary({ run }: { readonly run: MigrationRun }) {
         </Callout>
       )}
 
-      <dl className="flex flex-wrap gap-[var(--space-6)]">
+      <div className="flex flex-wrap gap-[var(--space-5)] [--figure-tile-edge:var(--border-default)] [--figure-tile-ground:var(--surface-default)] [&>*]:min-w-[180px]">
         {shownStatuses(run.tally).map((status) => (
-          <div key={status}>
-            <dt className="t-label">{t(`statuses.${status}`)}</dt>
-            <dd className="t-heading-3">{reportsIn(run.tally, status)}</dd>
-          </div>
+          <FigureTile
+            key={status}
+            label={t(`statuses.${status}`)}
+            figure={format.number(reportsIn(run.tally, status), 'integer')}
+          />
         ))}
-      </dl>
+      </div>
 
-      <div className="flex flex-wrap gap-[var(--space-3)]">
+      <div className="flex flex-wrap gap-[var(--space-4)] empty:hidden">
         {retryOffered(run) ? (
           <Button type="button" busy={retry.isPending} onClick={() => retry.mutate(run.id)}>
             {t('retry', { failed: reportsIn(run.tally, REPORT_MIGRATION_STATUS.FAILED) })}
@@ -105,6 +100,6 @@ export function RunSummary({ run }: { readonly run: MigrationRun }) {
         onCancel={() => dispatch({ type: RUN_SUMMARY_EVENT.REVERT_CANCELLED })}
         onConfirm={() => revert.mutate(run.id)}
       />
-    </section>
+    </div>
   );
 }

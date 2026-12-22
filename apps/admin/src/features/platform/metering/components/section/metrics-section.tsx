@@ -6,6 +6,7 @@ import { adoptionMetricsQuery } from '../../queries/adoption-metrics';
 import { readMetricsOutcome } from '../../tools/metrics-read';
 import type { MetricsSearch } from '../../tools/metrics-search';
 import { MetricsBoard } from '../board/metrics-board';
+import { MetricsPage } from '../page/metrics-page';
 import { MetricsForbidden } from '../states/metrics-forbidden';
 import { MetricsLoading } from '../states/metrics-loading';
 import { MetricsUnavailable } from '../states/metrics-unavailable';
@@ -24,17 +25,32 @@ export function MetricsSection({
 }) {
   const query = useQuery({ ...adoptionMetricsQuery(search), placeholderData: keepPreviousData });
 
+  const unavailable = (
+    <MetricsPage>
+      <MetricsUnavailable onRetry={() => void query.refetch()} />
+    </MetricsPage>
+  );
   if (query.data === undefined) {
-    return query.isError ? <MetricsUnavailable onRetry={() => void query.refetch()} /> : <MetricsLoading />;
+    return query.isError ? (
+      unavailable
+    ) : (
+      <MetricsPage>
+        <MetricsLoading />
+      </MetricsPage>
+    );
   }
   const read = readMetricsOutcome(query.data);
   switch (read.kind) {
     case REALM_READ.SIGNED_OUT:
       return <SessionEnded />;
     case REALM_READ.FORBIDDEN:
-      return <MetricsForbidden />;
+      return (
+        <MetricsPage>
+          <MetricsForbidden />
+        </MetricsPage>
+      );
     case REALM_READ.UNAVAILABLE:
-      return <MetricsUnavailable onRetry={() => void query.refetch()} />;
+      return unavailable;
     case REALM_READ.READY:
       return <MetricsBoard metrics={read.metrics} search={search} onSearchChange={onSearchChange} />;
   }

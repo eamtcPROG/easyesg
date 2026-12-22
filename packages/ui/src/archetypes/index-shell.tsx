@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { DataTable, type DataTableColumn, type DataTableProps, type DataTableSort } from '../data-display/data-table';
+import type { TableCaption } from '../data-display/data-table-vocabulary';
 import { ListCard, ListCardMessage } from '../data-display/list-card';
 import { Pagination, type PaginationProps } from '../navigation/pagination';
 import styles from './index-shell.module.css';
@@ -57,6 +58,8 @@ export interface IndexPage<TRow> {
 export interface IndexShellProps<TRow, TColumnKey extends string> {
   readonly page: IndexPage<TRow>;
   readonly caption: ReactNode;
+  /** Handed to `DataTable` as it is: `heard` where the page's own heading names the list to a reader who sees it. */
+  readonly captionAs?: TableCaption;
   readonly columns: readonly DataTableColumn<TRow, TColumnKey>[];
   readonly rowKey: (row: TRow) => string;
   /** Both absent where the api gives one order and offers no other (task 289); the headers are then plain. */
@@ -97,6 +100,7 @@ export interface IndexShellProps<TRow, TColumnKey extends string> {
 export function IndexShell<TRow, TColumnKey extends string>({
   page,
   caption,
+  captionAs,
   columns,
   rowKey,
   sort,
@@ -124,6 +128,7 @@ export function IndexShell<TRow, TColumnKey extends string>({
   const table = (
     <DataTable
       caption={caption}
+      captionAs={captionAs}
       columns={columns}
       rows={page.rows}
       rowKey={rowKey}

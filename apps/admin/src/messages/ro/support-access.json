@@ -2,6 +2,10 @@
   "title": "Acces de suport",
   "lede": "Citirea rapoartelor unei organizații, doar pentru citire, după ce un administrator al ei acceptă cererea. Fiecare cerere, răspuns și citire rămâne în jurnal.",
   "loading": "Se încarcă accesul de suport",
+  "views": {
+    "access": "Acces în curs",
+    "log": "Jurnal"
+  },
   "unavailable": {
     "title": "Accesul de suport nu a putut fi încărcat",
     "body": "Cererea nu a primit un răspuns utilizabil, așa că nu se afișează nicio cerere. Încercați din nou peste câteva momente.",
@@ -20,7 +24,6 @@
     "expired": "Expirat"
   },
   "request": {
-    "region": "Cerere de acces de suport",
     "title": "Cereți acces la rapoartele organizației",
     "lede": "Organizația primește cererea în aplicația ei, cu motivul pe care îl scrieți, iar un administrator al ei o acceptă sau o refuză. Fără răspuns, cererea expiră după 24 de ore.",
     "loading": "Se încarcă organizația",
@@ -51,7 +54,6 @@
     "organizationUnavailable": "Organizația nu a putut fi deschisă"
   },
   "inProgress": {
-    "region": "Cereri în curs",
     "title": "În curs",
     "empty": "Nicio cerere nu așteaptă un răspuns și niciun acces nu este activ.",
     "awaiting": "Așteaptă răspunsul organizației până la {time}",
@@ -65,7 +67,6 @@
     "hoursLeft": "{hours, plural, one {# oră rămasă} few {# ore rămase} other {# de ore rămase}}"
   },
   "grant": {
-    "region": "Rapoartele organizației, doar citire",
     "title": "Rapoartele organizației {organization}",
     "lede": "Vedeți ce vede organizația, fără a putea modifica ceva. Fiecare deschidere este înregistrată în jurnal înainte de a fi afișată.",
     "observed": "Organizația vede că accesul este activ și îl poate încheia oricând.",
@@ -91,7 +92,6 @@
     "reason": "Motiv"
   },
   "log": {
-    "region": "Jurnalul accesului de suport",
     "title": "Jurnal",
     "caption": "Fiecare cerere de acces de suport, cea mai recentă prima",
     "requestedAt": "Cerută",
@@ -104,8 +104,8 @@
     "formerOperator": "Cont de operator eliminat",
     "deletedOrganization": "Organizație ștearsă",
     "noDecision": "Fără răspuns",
-    "granted": "Acceptată de {email}",
-    "declined": "Refuzată de {email}",
+    "granted": "Acceptată de <who></who>",
+    "declined": "Refuzată de <who></who>",
     "formerMember": "un membru care nu mai are cont",
     "rowName": "cererea pentru {organization} din {time}",
     "empty": {
@@ -138,7 +138,6 @@
     }
   },
   "withRequest": {
-    "region": "Acces acordat odată cu o cerere de asistență",
     "title": "Acordat odată cu o cerere",
     "empty": "Nicio organizație nu a acordat acces odată cu o cerere de asistență care să fie activ acum.",
     "givenBy": "Acordat de {email} odată cu cererea {reference}, pentru raportul ales de organizație",

@@ -1,15 +1,35 @@
 /**
- * A-06's address (task 69; UX-4; `design_spec.md` §5's A-06 row): the period's two days and the three segment filters,
- * each in the URL, each absent until chosen — absent meaning the api's default, the rolling 90 days ending today, and
- * no narrowing.
+ * The two views beneath A-06's figures (task 294; `design_spec.md` §4.7): the funnel, which is the screen's own
+ * address, and the rule firings.
  */
-export interface MetricsSearch {
+export const METRICS_VIEW = {
+  FUNNEL: 'funnel',
+  RULES: 'rules',
+} as const;
+
+export type MetricsView = (typeof METRICS_VIEW)[keyof typeof METRICS_VIEW];
+
+/**
+ * What A-06 reads by (task 69; UX-4; `design_spec.md` §5's A-06 row): the period's two days and the three segment
+ * filters, each in the URL, each absent until chosen — absent meaning the api's default, the rolling 90 days ending
+ * today, and no narrowing.
+ */
+export interface MetricsFilters {
   /** `YYYY-MM-DD`, in Chișinău; with `to`, or neither. */
   readonly from?: string;
   readonly to?: string;
   readonly plan?: string;
   readonly locale?: string;
   readonly legalForm?: string;
+}
+
+/**
+ * The whole address: the filters and which view is open. **The view is no part of the read** — one answer holds both,
+ * and each read of it is recorded, so a tab must not ask for it again.
+ */
+export interface MetricsSearch extends MetricsFilters {
+  /** Absent is the funnel — a default is never written. */
+  readonly view?: typeof METRICS_VIEW.RULES;
 }
 
 /** The filter fields' value for *every*, which is no narrowing. */
@@ -23,7 +43,7 @@ const day = (value: unknown): string | undefined =>
 const key = (value: unknown): string | undefined => (typeof value === 'string' && KEY.test(value) ? value : undefined);
 
 /** Only what is well formed survives, and a period only whole: one end alone reads as none. */
-export const readMetricsSearch = (search: Record<string, unknown>): MetricsSearch => {
+export const metricsFiltersOf = (search: { readonly [name in keyof MetricsFilters]?: unknown }): MetricsFilters => {
   const from = day(search.from);
   const to = day(search.to);
   const plan = key(search.plan);
@@ -37,13 +57,29 @@ export const readMetricsSearch = (search: Record<string, unknown>): MetricsSearc
   };
 };
 
-/** The filter row's submission as an address: an empty field is no narrowing, and a period needs both days. */
-export const metricsSearchFromForm = (data: FormData): MetricsSearch => {
+/** What the router hands `validateSearch`, narrowed. */
+export const readMetricsSearch = (search: Record<string, unknown>): MetricsSearch => ({
+  ...(search.view === METRICS_VIEW.RULES ? { view: METRICS_VIEW.RULES } : {}),
+  ...metricsFiltersOf(search),
+});
+
+export const metricsViewOf = (search: MetricsSearch): MetricsView => search.view ?? METRICS_VIEW.FUNNEL;
+
+/** The other view over the same figures: the period and the segment stay, which are the whole screen's. */
+export const withMetricsView = (search: MetricsSearch, view: MetricsView): MetricsSearch =>
+  readMetricsSearch({ ...search, view });
+
+/** New filters, and none, leave the open view as it was. */
+export const withMetricsFilters = (search: MetricsSearch, filters: MetricsFilters): MetricsSearch =>
+  withMetricsView(filters, metricsViewOf(search));
+
+/** The filter row's submission: an empty field is no narrowing, and a period needs both days. */
+export const metricsFiltersFromForm = (data: FormData): MetricsFilters => {
   const field = (name: string): string => {
     const value = data.get(name);
     return typeof value === 'string' ? value.trim() : ANY_SEGMENT;
   };
-  return readMetricsSearch({
+  return metricsFiltersOf({
     from: field('from'),
     to: field('to'),
     plan: field('plan'),
@@ -52,12 +88,12 @@ export const metricsSearchFromForm = (data: FormData): MetricsSearch => {
   });
 };
 
-export const metricsIsFiltered = (search: MetricsSearch): boolean => Object.keys(search).length > 0;
+export const metricsIsFiltered = (filters: MetricsFilters): boolean => Object.keys(metricsFiltersOf(filters)).length > 0;
 
 /** The query string the api reads, the same five names. */
-export const metricsQueryString = (search: MetricsSearch): string => {
+export const metricsQueryString = (filters: MetricsFilters): string => {
   const params = new URLSearchParams(
-    Object.entries(search).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+    Object.entries(metricsFiltersOf(filters)).filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
   );
   const query = params.toString();
   return query === '' ? '' : `?${query}`;

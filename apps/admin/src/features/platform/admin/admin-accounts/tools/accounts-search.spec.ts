@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  accountsViewOf,
   logApiPath,
   logFiltersFromForm,
   logIsFiltered,
   logViewOf,
   readAccountsSearch,
+  withAccountsView,
   withInvitePanel,
   withLogFilters,
   withLogPage,
@@ -18,8 +20,7 @@ describe('A-08’s address (task 67.4, UX-4)', () => {
   it('keeps what it understands and drops the rest, writing no default', () => {
     expect(
       readAccountsSearch({
-        selected: 'row-1',
-        panel: 'invite',
+        view: 'log',
         operator: OPERATOR,
         action: 'admin.account.suspended',
         from: '2026-09-01',
@@ -28,8 +29,7 @@ describe('A-08’s address (task 67.4, UX-4)', () => {
         onpage: '100',
       }),
     ).toEqual({
-      selected: 'row-1',
-      panel: 'invite',
+      view: 'log',
       operator: OPERATOR,
       action: 'admin.account.suspended',
       from: '2026-09-01',
@@ -40,7 +40,7 @@ describe('A-08’s address (task 67.4, UX-4)', () => {
 
     expect(
       readAccountsSearch({
-        panel: 'settings',
+        view: 'log',
         operator: 'someone',
         action: 'admin.account.deleted',
         from: '13.09.2026',
@@ -48,10 +48,27 @@ describe('A-08’s address (task 67.4, UX-4)', () => {
         page: '1',
         onpage: '-1',
       }),
-    ).toEqual({});
+    ).toEqual({ view: 'log' });
     // The default size is not written either, and a size the pager does not offer is dropped.
-    expect(readAccountsSearch({ onpage: '25' })).toEqual({});
-    expect(readAccountsSearch({ onpage: 30 })).toEqual({});
+    expect(readAccountsSearch({ view: 'log', onpage: '25' })).toEqual({ view: 'log' });
+    expect(readAccountsSearch({ view: 'log', onpage: 30 })).toEqual({ view: 'log' });
+    // The accounts are the screen's own address, so neither they nor a view the screen has not is written.
+    expect(readAccountsSearch({ view: 'roster', panel: 'settings' })).toEqual({});
+    expect(readAccountsSearch({ view: 'settings' })).toEqual({});
+  });
+
+  it('keeps each view to what is its own (task 294)', () => {
+    expect(readAccountsSearch({ selected: 'row-1', operator: OPERATOR, page: 3, onpage: 100 })).toEqual({
+      selected: 'row-1',
+    });
+    expect(readAccountsSearch({ view: 'log', selected: 'row-1', panel: 'invite', page: 3 })).toEqual({
+      view: 'log',
+      page: 3,
+    });
+    expect(accountsViewOf({})).toBe('roster');
+    expect(accountsViewOf({ view: 'log' })).toBe('log');
+    expect(withAccountsView('roster')).toEqual({});
+    expect(withAccountsView('log')).toEqual({ view: 'log' });
   });
 
   it('asks the api for the days the reader picked, in the reader’s zone, the last one whole', () => {
@@ -91,21 +108,22 @@ describe('A-08’s address (task 67.4, UX-4)', () => {
   });
 
   it('starts new filters on the first page, and a page change keeps the filters', () => {
-    const paged = { action: 'admin.account.removed' as const, page: 4 };
+    const paged = { view: 'log' as const, action: 'admin.account.removed' as const, page: 4 };
     expect(withLogFilters(paged, { operator: OPERATOR, action: null, from: null, to: null })).toEqual({
+      view: 'log',
       operator: OPERATOR,
     });
-    expect(withLogPage(paged, 2)).toEqual({ action: 'admin.account.removed', page: 2 });
+    expect(withLogPage(paged, 2)).toEqual({ view: 'log', action: 'admin.account.removed', page: 2 });
   });
 
-  it('starts a new page size on the first page, and keeps the filters, the size chosen and the open record', () => {
-    const paged = { selected: 'row-1', action: 'admin.account.removed' as const, page: 4, onpage: 50 as const };
-    expect(withLogPageSize(paged, 100)).toEqual({ selected: 'row-1', action: 'admin.account.removed', onpage: 100 });
+  it('starts a new page size on the first page, and keeps the filters and the size chosen', () => {
+    const paged = { view: 'log' as const, action: 'admin.account.removed' as const, page: 4, onpage: 50 as const };
+    expect(withLogPageSize(paged, 100)).toEqual({ view: 'log', action: 'admin.account.removed', onpage: 100 });
     // Back to the default writes no size at all: one view, one address.
-    expect(withLogPageSize(paged, 25)).toEqual({ selected: 'row-1', action: 'admin.account.removed' });
+    expect(withLogPageSize(paged, 25)).toEqual({ view: 'log', action: 'admin.account.removed' });
     // New filters keep the size, since it is a choice about the log and not about what it matches.
     expect(withLogFilters(paged, { operator: null, action: null, from: '2026-09-01', to: null })).toEqual({
-      selected: 'row-1',
+      view: 'log',
       from: '2026-09-01',
       onpage: 50,
     });

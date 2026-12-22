@@ -4,6 +4,7 @@ import { BUTTON_VARIANT, Button, useDismissible } from '@easyesg/ui';
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
+import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
 import { HELP_SEARCHES_QUERY_KEY, removeHelpSearchChip } from '../../../queries/help-searches';
 import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
 
@@ -31,48 +32,50 @@ export function ChosenChips({ chips, canRemove }: { readonly chips: readonly Hel
   });
 
   return (
-    <section aria-labelledby="help-searches-chips" className="flex flex-col gap-[var(--space-3)]">
-      <h2 id="help-searches-chips" className="t-heading-3">
-        {t('title')}
-      </h2>
-      <p className="t-body text-[var(--text-muted)]">{t('lede', { count: chips.length, max: CHIPS_MAX })}</p>
-      {chips.length === 0 ? (
-        <p className="t-body text-[var(--text-muted)]">{t('empty')}</p>
-      ) : (
-        <ul className="flex flex-col gap-[var(--space-2)]">
-          {chips.map((chip) => (
-            <li
-              key={chip.id}
-              className="flex flex-wrap items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-2)] border border-[var(--border-default)] p-[var(--space-3)]"
-            >
-              <div className="flex flex-col gap-[var(--space-1)]">
-                <span className="t-body">{chip.label}</span>
-                <span className="t-caption text-[var(--text-muted)]">
-                  {t('from', { words: chip.words, time: format.dateTime(chip.chosenAt, 'stamp') })}
-                </span>
-              </div>
-              {canRemove ? (
-                <Button
-                  type="button"
-                  variant={BUTTON_VARIANT.SECONDARY}
-                  busy={isPending && removing === chip.id}
-                  disabled={isPending && removing !== chip.id}
-                  aria-label={t('removeLabel', { label: chip.label })}
-                  onClick={() => {
-                    setFailure(null);
-                    remove(chip.id);
-                  }}
-                >
-                  {t('remove')}
-                </Button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      {shownFailure === null ? null : (
-        <ExpiringRefusal failure={shownFailure} title={t('problemTitle')} fallback={t('problemBody')} onDismiss={dismissFailure} />
-      )}
-    </section>
+    <ScreenCard
+      id="help-searches-chips"
+      title={t('title')}
+      description={t('lede', { count: chips.length, max: CHIPS_MAX })}
+    >
+      <ScreenCardBody>
+        {chips.length === 0 ? (
+          <p className="t-body text-[var(--text-muted)]">{t('empty')}</p>
+        ) : (
+          <ul className="flex flex-col gap-[var(--space-2)]">
+            {chips.map((chip) => (
+              <li
+                key={chip.id}
+                className="flex flex-wrap items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-2)] border border-[var(--border-default)] p-[var(--space-3)]"
+              >
+                <div className="flex flex-col gap-[var(--space-1)]">
+                  <span className="t-body">{chip.label}</span>
+                  <span className="t-caption text-[var(--text-muted)]">
+                    {t('from', { words: chip.words, time: format.dateTime(chip.chosenAt, 'stamp') })}
+                  </span>
+                </div>
+                {canRemove ? (
+                  <Button
+                    type="button"
+                    variant={BUTTON_VARIANT.SECONDARY}
+                    busy={isPending && removing === chip.id}
+                    disabled={isPending && removing !== chip.id}
+                    aria-label={t('removeLabel', { label: chip.label })}
+                    onClick={() => {
+                      setFailure(null);
+                      remove(chip.id);
+                    }}
+                  >
+                    {t('remove')}
+                  </Button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+        {shownFailure === null ? null : (
+          <ExpiringRefusal failure={shownFailure} title={t('problemTitle')} fallback={t('problemBody')} onDismiss={dismissFailure} />
+        )}
+      </ScreenCardBody>
+    </ScreenCard>
   );
 }

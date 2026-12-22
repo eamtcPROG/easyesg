@@ -5,6 +5,9 @@ import { useId } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { EMAIL_SHAPE } from '~/realm/tools/email-shape';
+import { FormActions } from '~/shared/form-actions';
+import { FormFields } from '~/shared/form-fields';
+import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
 import {
   IDNO_FIELD_VERDICT,
   idnoFieldVerdict,
@@ -48,91 +51,93 @@ export function LegalControllerForm({
   const submit = handleSubmit((fields) => onSave(publicationRequestOf({ fields, revision: record.revision })));
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-[var(--space-3)]">
-      <h2 id={titleId} className="t-heading-3">
-        {t('title')}
-      </h2>
+    <ScreenCard id={titleId} title={t('title')}>
+      <ScreenCardBody>
+        <form
+          method="post"
+          onSubmit={(event) => void submit(event)}
+          noValidate
+          className="flex flex-col gap-[var(--space-6)]"
+        >
+          <FormSummary control={control} title={t('summaryTitle')} />
 
-      <form method="post" onSubmit={(event) => void submit(event)} noValidate className="flex flex-col gap-[var(--space-4)]">
-        <FormSummary control={control} title={t('summaryTitle')} />
+          <FormFields>
+            <FormTextField
+              control={control}
+              name="registeredName"
+              label={t('registeredNameLabel')}
+              help={t('registeredNameHelp')}
+              autoComplete="organization"
+              rules={{
+                required: t('registeredNameMissing'),
+                validate: (value) => value.trim() !== '' || t('registeredNameMissing'),
+                maxLength: { value: NAME_MAX, message: t('registeredNameTooLong') },
+              }}
+            />
+            <FormTextField
+              control={control}
+              name="idno"
+              label={t('idnoLabel')}
+              help={t('idnoHelp')}
+              inputMode="numeric"
+              autoComplete="off"
+              rules={{
+                required: t('idnoMissing'),
+                validate: (value) => {
+                  if (value.trim() === '') return t('idnoMissing');
+                  const verdict = idnoFieldVerdict(value);
+                  if (verdict === IDNO_FIELD_VERDICT.MALFORMED) return t('idnoMalformed');
+                  if (verdict === IDNO_FIELD_VERDICT.CHECK_DIGIT) return t('idnoCheckDigit');
+                  return true;
+                },
+              }}
+            />
+            <FormTextField
+              control={control}
+              name="registeredAddress"
+              label={t('registeredAddressLabel')}
+              help={t('registeredAddressHelp')}
+              autoComplete="street-address"
+              rules={{
+                required: t('registeredAddressMissing'),
+                validate: (value) => value.trim() !== '' || t('registeredAddressMissing'),
+                maxLength: { value: ADDRESS_MAX, message: t('registeredAddressTooLong') },
+              }}
+            />
+            <FormTextField
+              control={control}
+              name="dataProtectionEmail"
+              type="email"
+              label={t('dataProtectionEmailLabel')}
+              help={t('dataProtectionEmailHelp')}
+              autoComplete="off"
+              rules={{
+                required: t('dataProtectionEmailMissing'),
+                validate: (value) => EMAIL_SHAPE.test(value.trim()) || t('dataProtectionEmailMalformed'),
+                maxLength: { value: EMAIL_MAX, message: t('dataProtectionEmailTooLong') },
+              }}
+            />
+          </FormFields>
 
-        <FormTextField
-          control={control}
-          name="registeredName"
-          label={t('registeredNameLabel')}
-          help={t('registeredNameHelp')}
-          autoComplete="organization"
-          rules={{
-            required: t('registeredNameMissing'),
-            validate: (value) => value.trim() !== '' || t('registeredNameMissing'),
-            maxLength: { value: NAME_MAX, message: t('registeredNameTooLong') },
-          }}
-        />
+          <p id={effectId} className="t-caption text-[var(--text-muted)]">
+            {t('effect')}
+          </p>
 
-        <FormTextField
-          control={control}
-          name="idno"
-          label={t('idnoLabel')}
-          help={t('idnoHelp')}
-          inputMode="numeric"
-          autoComplete="off"
-          rules={{
-            required: t('idnoMissing'),
-            validate: (value) => {
-              if (value.trim() === '') return t('idnoMissing');
-              const verdict = idnoFieldVerdict(value);
-              if (verdict === IDNO_FIELD_VERDICT.MALFORMED) return t('idnoMalformed');
-              if (verdict === IDNO_FIELD_VERDICT.CHECK_DIGIT) return t('idnoCheckDigit');
-              return true;
-            },
-          }}
-        />
-
-        <FormTextField
-          control={control}
-          name="registeredAddress"
-          label={t('registeredAddressLabel')}
-          help={t('registeredAddressHelp')}
-          autoComplete="street-address"
-          rules={{
-            required: t('registeredAddressMissing'),
-            validate: (value) => value.trim() !== '' || t('registeredAddressMissing'),
-            maxLength: { value: ADDRESS_MAX, message: t('registeredAddressTooLong') },
-          }}
-        />
-
-        <FormTextField
-          control={control}
-          name="dataProtectionEmail"
-          type="email"
-          label={t('dataProtectionEmailLabel')}
-          help={t('dataProtectionEmailHelp')}
-          autoComplete="off"
-          rules={{
-            required: t('dataProtectionEmailMissing'),
-            validate: (value) => EMAIL_SHAPE.test(value.trim()) || t('dataProtectionEmailMalformed'),
-            maxLength: { value: EMAIL_MAX, message: t('dataProtectionEmailTooLong') },
-          }}
-        />
-
-        <p id={effectId} className="t-caption text-[var(--text-muted)]">
-          {t('effect')}
-        </p>
-
-        <div className="flex flex-wrap gap-[var(--space-3)]">
-          <Button type="submit" busy={pending} disabled={pending || !formState.isDirty} aria-describedby={effectId}>
-            {t('save')}
-          </Button>
-          <Button
-            type="button"
-            variant={BUTTON_VARIANT.SECONDARY}
-            disabled={!formState.isDirty}
-            onClick={() => reset(legalControllerFieldsOf(record))}
-          >
-            {t('reset')}
-          </Button>
-        </div>
-      </form>
-    </section>
+          <FormActions>
+            <Button type="submit" busy={pending} disabled={pending || !formState.isDirty} aria-describedby={effectId}>
+              {t('save')}
+            </Button>
+            <Button
+              type="button"
+              variant={BUTTON_VARIANT.SECONDARY}
+              disabled={!formState.isDirty}
+              onClick={() => reset(legalControllerFieldsOf(record))}
+            >
+              {t('reset')}
+            </Button>
+          </FormActions>
+        </form>
+      </ScreenCardBody>
+    </ScreenCard>
   );
 }

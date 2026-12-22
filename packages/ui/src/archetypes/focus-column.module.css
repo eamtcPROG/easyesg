@@ -13,9 +13,12 @@
   padding: clamp(var(--space-7), 6vw, var(--space-9)) var(--grid-gutter-narrow);
 }
 
-.narrow,
-.wide {
+.narrow {
   width: min(440px, 100%);
+}
+
+.card {
+  width: min(480px, 100%);
 }
 
 .wide {

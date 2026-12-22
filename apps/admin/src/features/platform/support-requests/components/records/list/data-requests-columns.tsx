@@ -1,7 +1,8 @@
 import type { DataSubjectRequestRecord } from '@easyesg/contracts';
-import { BUTTON_VARIANT, Button, STATUS_MEANING, StatusChip, type DataTableColumn } from '@easyesg/ui';
+import { COLUMN_SIZE, BUTTON_VARIANT, Button, STATUS_MEANING, StatusChip, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
+import { dayWithMonth, wholeDate } from '~/shared/whole-date';
 import { instantOfLegalDay } from '../../../tools/legal-day';
 import { DATA_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 import { RecordedData } from './recorded-data';
@@ -39,7 +40,9 @@ export function useDataRequestsColumns({
         header: t('columns.reference'),
         cell: (record: DataSubjectRequestRecord) => (
           <span className="flex flex-col items-start gap-[var(--space-1)]">
-            <span translate="no">{record.reference}</span>
+            <span className="whitespace-nowrap" translate="no">
+              {record.reference}
+            </span>
             {record.replacedAt === null ? null : (
               <StatusChip meaning={STATUS_MEANING.INACTIVE}>{t('replaced')}</StatusChip>
             )}
@@ -62,19 +65,22 @@ export function useDataRequestsColumns({
       {
         key: DATA_REQUESTS_COLUMN.RECEIVED,
         header: t('columns.received'),
-        cell: (record: DataSubjectRequestRecord) => format.dateTime(instantOfLegalDay(record.receivedOn), 'short'),
+        size: COLUMN_SIZE.SNUG,
+        cell: (record: DataSubjectRequestRecord) =>
+          dayWithMonth(format.dateTime(instantOfLegalDay(record.receivedOn), 'short')),
       },
       {
         key: DATA_REQUESTS_COLUMN.FULFILLED,
         header: t('columns.fulfilled'),
+        size: COLUMN_SIZE.SNUG,
         cell: (record: DataSubjectRequestRecord) => (
           <span className="flex flex-col items-start gap-[var(--space-1)]">
-            <span>{format.dateTime(instantOfLegalDay(record.fulfilledOn), 'short')}</span>
+            <span>{dayWithMonth(format.dateTime(instantOfLegalDay(record.fulfilledOn), 'short'))}</span>
             {record.late ? (
               <>
                 <StatusChip meaning={STATUS_MEANING.ATTENTION}>{t('late')}</StatusChip>
                 <span className="t-caption text-[var(--text-muted)]">
-                  {t('due', { day: format.dateTime(instantOfLegalDay(record.dueOn), 'short') })}
+                  {t('due', { day: wholeDate(format.dateTime(instantOfLegalDay(record.dueOn), 'short')) })}
                 </span>
               </>
             ) : null}
@@ -89,11 +95,13 @@ export function useDataRequestsColumns({
       {
         key: DATA_REQUESTS_COLUMN.RECORDED,
         header: t('columns.recorded'),
-        cell: (record: DataSubjectRequestRecord) => format.dateTime(record.recordedAt, 'stamp'),
+        size: COLUMN_SIZE.SNUG,
+        cell: (record: DataSubjectRequestRecord) => wholeDate(format.dateTime(record.recordedAt, 'stamp')),
       },
       {
         key: DATA_REQUESTS_COLUMN.ACTION,
         header: t('columns.action'),
+        size: COLUMN_SIZE.FIT,
         cell: (record: DataSubjectRequestRecord) =>
           record.replacedAt === null ? (
             <Button

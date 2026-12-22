@@ -9,11 +9,11 @@ component that only works in one of them is a defect here, not a variant.
 `'use client'` vocabulary rule, the `Slot` rule, UX-89's "reuse or add to the inventory", the four
 homes of state — it is written at root because it holds for `apps/web` and `apps/admin` too, and
 restating it here would create the second copy that drifts. This file carries what is true of
-*these 116 components*: where things are, what has already bitten someone, and what finishing looks like.
+*these 117 components*: where things are, what has already bitten someone, and what finishing looks like.
 
 ## Current state
 
-116 components in nine folders, 79 spec files, `src/styles/tokens.css` at 597 lines — **light and
+117 components in nine folders, 80 spec files, `src/styles/tokens.css` at 626 lines — **light and
 dark since task 82**, with `styles/tokens.spec.ts` measuring every semantic pairing in both
 schemes against UX-101 and writing `styles/contrast-record.md` as it goes. The spec count is `.spec.tsx` files only, so `tokens.spec.ts` — which renders nothing, it parses the stylesheet — and the eight other `.spec.ts` files over pure modules are not in it. Not every
 component has its own spec — `forms/forms.spec.tsx` covers several together — so per-file absence
@@ -25,8 +25,8 @@ is not itself a gap.
 | `form/` | 24 | The presentational controls — `value`/`onChange`/`ref`, no form library — and since task 179.2 the Radio group, drawn as the B1 artboard's option cards — or, since task 291, joined into one list for answers that are names alone — and since task 292 the Combobox a search's box too, by five slots each absent unless given (`icon`, `optionIcon`, `clearLabel`, `guide`, `note`) — and since task 204.2 the File upload, the Components sheet's dropzone, first read by S-09's spreadsheet import, and since task 221 §11.5's Number-with-unit — a figure's value and its unit's box, with `UnitLabel` for a unit the taxonomy or the filing fixes — and since task 265 the Segmented control, the sheet's strip over real radios, a view chosen among a few in both apps — and since task 286 the design review's: `SearchField`, whose glyph is its submit, `PhoneField` over a table of calling codes of ours, `ChoiceCards` for a choice of file, `TickTiles` for a list of topics and `ReadOnlyValue`, with `RadioMark` and `CheckboxMark`, the marks the option cards and the tick boxes share, and since task 290 the `Switch`, a choice that applies at once |
 | `forms/` | 9 | The react-hook-form binding, the phone field's with it since task 286. **A separate entry point** — see the traps |
 | `feedback/` | 7 | Banner, Callout, EmptyState — its icon and its absent action since task 291 — ConsequenceDialogue, task 170's Dialog — a record or a form over a list — and the Expiring callout (28 Sep 2026), a submit's message that leaves after its dwell, with `useDismissible` beside it, and since task 286 `IntentIcon`, the icon in its circle the three messages share, a caller's own in place of the intent's since task 290 |
-| `navigation/` | 20 | GlobalBar — the console's band too, through a tone — task 50.2.1's NotificationBell, the band's notification entry and since 50.2.2 its panel's trigger, here because the icon set is — AccountMenu, WorkspaceNav, task 67.1's ConsoleNav — a collapsible sidebar since 25 Oct 2026, its icon strip from `medium` — ChromeDrawer, LanguageSwitcher, Pagination, task 83.2's OrganizationSwitcher, task 170's ConsoleDrawer — the console navigation below `medium` — OverflowMenu, task 203.3's SkipLink — UX-99's skip link to `<main>`, with no text and no directive of its own — task 173's LockedNavEntry — a section the reader's role may not open, drawn by the band, the drawer and `apps/web`'s account rail — and the Breadcrumb (28 Sep 2026), a record's way back to the section it lies beneath, and since task 179.1 the BackArrow — the square way back `PageHeading` drew and the wizard's bar now draws too — with `console-nav-sections.tsx`, the sections the column and the drawer both draw and a part rather than an inventory entry, and `nav-link.tsx` — the injected-router seam, a fallback anchor and a type rather than an inventory entry, so §11.5 gains no row for it, and since task 286 the BackBar — the way back, with the Breadcrumb beside it, in view at the top of the region that scrolls — and the Stepper, a sequence's steps with the one the reader is on, and since task 288 `account-menu-row.tsx`, the account menu's three kinds of row |
-| `data-display/` | 11 | DataTable — whose columns may fill, fit and centre since 29 Sep 2026, and whose headings may wrap since task 293 — StatusChip, coloured by what a state means since task 286, task 143's EnrolmentCode with its loading arm, since task 289 two parts a screen may also set apart, `EnrolmentSymbol` and `EnrolmentKey`, and task 286's ListCard with its `ListToolbar` and `RowActions`, since task 293 `RowControl` beside the last — a row's one control, a menu joined to it — and `FigureTile`, §11.5's Key figure, named by the card around it where its label is `null` (task 290) |
+| `navigation/` | 21 | GlobalBar — the console's band too, through a tone — task 50.2.1's NotificationBell, the band's notification entry and since 50.2.2 its panel's trigger, here because the icon set is — AccountMenu, WorkspaceNav, task 67.1's ConsoleNav — a collapsible sidebar since 25 Oct 2026, its icon strip from `medium` — ChromeDrawer, LanguageSwitcher, Pagination, task 83.2's OrganizationSwitcher, task 170's ConsoleDrawer — the console navigation below `medium` — OverflowMenu, task 203.3's SkipLink — UX-99's skip link to `<main>`, with no text and no directive of its own — task 173's LockedNavEntry — a section the reader's role may not open, drawn by the band, the drawer and `apps/web`'s account rail — and the Breadcrumb (28 Sep 2026), a record's way back to the section it lies beneath, and since task 179.1 the BackArrow — the square way back `PageHeading` drew and the wizard's bar now draws too — with `console-nav-sections.tsx`, the sections the column and the drawer both draw and a part rather than an inventory entry, and `nav-link.tsx` — the injected-router seam, a fallback anchor and a type rather than an inventory entry, so §11.5 gains no row for it, and since task 286 the BackBar — the way back, with the Breadcrumb beside it, in view at the top of the region that scrolls — and the Stepper, a sequence's steps with the one the reader is on, and since task 288 `account-menu-row.tsx`, the account menu's three kinds of row, and since task 294 `ViewTabs`, a page's views as links that are each an address, `apps/web`'s until the console read it too |
+| `data-display/` | 11 | DataTable — whose columns may fill, fit and centre since 29 Sep 2026, whose headings may wrap since task 293, and since task 294 whose caption may be heard and not drawn and whose columns may be `snug` — StatusChip, coloured by what a state means since task 286, task 143's EnrolmentCode with its loading arm, since task 289 two parts a screen may also set apart, `EnrolmentSymbol` and `EnrolmentKey`, and task 286's ListCard with its `ListToolbar` and `RowActions`, since task 293 `RowControl` beside the last — a row's one control, a menu joined to it — and `FigureTile`, §11.5's Key figure, named by the card around it where its label is `null` (task 290) |
 | `disclosure/` | 2 | DisclosureField — the anatomy every B1–B11 module reuses (task 36.1), its foot one quiet row since task 290 — and that task's `FieldColumns`, a figure's parts side by side, whose attribute the field's own stylesheet reads to drop its card; since task 292 a second arrangement, an address's, named by `COLUMNS_OF` |
 | `domain/` | 12 | ReportingPeriodPicker, SaveStateIndicator, VersionPinIndicator, and §6.10's two from task 142 — UsageCounter beside an action, EntitlementGate after a refused one — and since task 42.2 S-08's parts and §11.5's completeness meter: `CompletenessMeter`, the panel's frame `ValidationPanel`, a module's `ValidationGroup`, a `ValidationFinding`, `ValidationDock` where the panel is docked, and `ValidationCountBar`, its seat below `wide`, and since task 288 `VersionPins`, several pins of one thing in two columns |
 | `archetypes/` | 23 | Focus, Index, Record, Wizard shells, and since 29 Sep 2026 the Record's card form, `RecordCard`; since 30 Sep 2026 `PageHeading`, the heading with its way back that `RecordCard` built and S-14's Index and Record share; and since task 179.1 the Wizard's parts — its bar, the step list's group — folding to its heading line since task 290 — row and mark, and the list below `wide` — see `src/archetypes/README.md`; and since task 74.2 the tenth archetype, Content — `ContentShell`, `ContentSection`, `ContentContents`, `ContentPeers` with its scroll leaf, and `ContentWide`; and since task 43.2 the Document archetype — `DocumentShell`, `DocumentPages` — in groups, the page on screen marked, since task 291 — and `DocumentFrame`, the one client leaf, which says the document is being assembled until its frame has loaded it, and since task 288 the record card's parts — `RecordAside` with its sections, the side column, and `RecordFields`, fields two to a row by the card's width |
@@ -56,13 +56,13 @@ something quiet, and a stale `dist/` is one failure mode this package cannot hav
 
 ```
 src/
-├─ index.ts        The barrel — 131 exports. `@easyesg/ui`
+├─ index.ts        The barrel — 133 exports. `@easyesg/ui`
 ├─ forms/index.ts  The react-hook-form binding. `@easyesg/ui/forms`, NOT in the barrel
 ├─ styles/         tokens.css — reached as `@easyesg/ui/src/styles/tokens.css`
 ├─ archetypes/     The ten §4.6 page templates. README.md is the map
 ├─ primitives/ form/ feedback/ navigation/ data-display/ disclosure/ domain/
 └─ test/setup.ts   jest-dom matchers
-specimens/         A page of tasks 286's, 288's, 290's, 291's and 293's parts in their states, built by e2e and by nothing that ships
+specimens/         A page of tasks 286's, 288's, 290's, 291's, 293's and 294's parts in their states, built by e2e and by nothing that ships
 ```
 
 **Three entry points, and the third is not a fallback.** `exports` declares `.`, `./forms` and
@@ -126,22 +126,22 @@ specimens/         A page of tasks 286's, 288's, 290's, 291's and 293's parts in
   the graph of every consumer, including the PDF worker and the email renderer, which read this
   package for UX-127's values and have no DOM. It is a **peer** dependency: the apps own the §12.1
   catalog pin (7.85.0), and a second resolved copy would give a field a different `Control` type
-  than the form that created it. **73 import sites across the two apps today**. It counts *files that import the binding*, not forms — splitting a form raises it without adding a form — and not mentions (`docs:check` counts imports since 14 Sep 2026).
+  than the form that created it. **76 import sites across the two apps today**. It counts *files that import the binding*, not forms — splitting a form raises it without adding a form — and not mentions (`docs:check` counts imports since 14 Sep 2026).
 
-- **The 21 vocabularies live in directive-free sibling modules and are exported from the barrel
+- **The 22 vocabularies live in directive-free sibling modules and are exported from the barrel
   *directly*.** `button-vocabulary.ts`, `data-table-vocabulary.ts`,
   `language-switcher-vocabulary.ts`, `version-pin-indicator-vocabulary.ts`,
   `nav-link-vocabulary.ts`, `skeleton-vocabulary.ts`, `usage-counter-vocabulary.ts`,
   `global-bar-vocabulary.ts`, `badge-vocabulary.ts`, `dialog-vocabulary.ts`, `wizard-step-vocabulary.ts`,
   `skip-link-vocabulary.ts` (task 203.3), `validation-vocabulary.ts` (task 42.2), and task 286's five,
   `status-chip-vocabulary.ts`, `callout-vocabulary.ts`, `figure-tile-vocabulary.ts`, `choice-cards-vocabulary.ts` and
-  `read-only-value-vocabulary.ts`, and task 288's two, `account-menu-vocabulary.ts` and `record-foot-vocabulary.ts`, and task 292's `field-columns-vocabulary.ts` — none carries
+  `read-only-value-vocabulary.ts`, and task 288's two, `account-menu-vocabulary.ts` and `record-foot-vocabulary.ts`, task 292's `field-columns-vocabulary.ts` and task 294's `text-area-vocabulary.ts` — none carries
   `'use client'`, and a re-export routed through the component module would still be a client
   reference. The root file records what this cost when it was wrong (`BUTTON_TONE` reaching a
   Server Component as `undefined`, a button in the wrong colours, every gate green). When you add a
   vocabulary, add the sibling module — not an `as const` at the top of the component.
 
-- **44 of the 116 modules carry `'use client'`, and each one needs a reason.** A hook, a browser API
+- **44 of the 117 modules carry `'use client'`, and each one needs a reason.** A hook, a browser API
   or a handler of its own. A directive without one is how `Button`'s `asChild` took two screens down with a 500 — the root `CLAUDE.md`'s "A component that slots may not be a client boundary"; `TextLink`, the same seam without the directive, is the control.
 
 - **A component that needs the app's router takes it as a prop; it does not take the app's

@@ -1,21 +1,21 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslations } from 'use-intl';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import { ListLoading } from '~/shared/list-loading';
 import type { SearchChange } from '~/shared/search-change';
 import { adminRosterQuery } from '../../../queries/admin-roster';
-import type { AccountsSearch } from '../../../tools/accounts-search';
+import { ACCOUNTS_VIEW, type AccountsSearch } from '../../../tools/accounts-search';
 import { readRosterOutcome } from '../../../tools/roster-read';
+import { AccountsPage } from '../../page/accounts-page';
+import { AccountsForbidden } from '../../states/accounts-forbidden';
+import { RosterUnavailable } from '../../states/roster-unavailable';
 import { RosterBoard } from '../board/roster-board';
-import { RosterForbidden } from '../states/roster-forbidden';
-import { RosterLoading } from '../states/roster-loading';
-import { RosterUnavailable } from '../states/roster-unavailable';
 
 /**
- * A-08's account region (task 67.4). **The section reads and picks the arm**: the roster, §5.2's
- * permission state for a Billing Operator, a sign-in for a session that ended, or a retry.
- *
- * **This region speaks for the whole screen's refusals** — the log below reads the same realm, and one
- * explanation of a boundary is enough.
+ * A-08's accounts (task 67.4). **The section reads and picks the arm**: the roster, §5.2's
+ * permission state for a Billing Operator, a sign-in for a session that ended, or a retry — each under the screen's
+ * title and its tabs.
  */
 export function RosterSection({
   search,
@@ -26,10 +26,19 @@ export function RosterSection({
   readonly operatorId: string;
   readonly onSearchChange: SearchChange<AccountsSearch>;
 }) {
+  const t = useTranslations('platform.accounts');
   const query = useQuery(adminRosterQuery());
 
   if (query.data === undefined) {
-    return query.isError ? <RosterUnavailable onRetry={() => void query.refetch()} /> : <RosterLoading />;
+    return (
+      <AccountsPage view={ACCOUNTS_VIEW.ROSTER}>
+        {query.isError ? (
+          <RosterUnavailable onRetry={() => void query.refetch()} />
+        ) : (
+          <ListLoading label={t('loading')} />
+        )}
+      </AccountsPage>
+    );
   }
 
   const read = readRosterOutcome(query.data);
@@ -37,9 +46,17 @@ export function RosterSection({
     case REALM_READ.SIGNED_OUT:
       return <SessionEnded />;
     case REALM_READ.FORBIDDEN:
-      return <RosterForbidden />;
+      return (
+        <AccountsPage view={ACCOUNTS_VIEW.ROSTER}>
+          <AccountsForbidden />
+        </AccountsPage>
+      );
     case REALM_READ.UNAVAILABLE:
-      return <RosterUnavailable onRetry={() => void query.refetch()} />;
+      return (
+        <AccountsPage view={ACCOUNTS_VIEW.ROSTER}>
+          <RosterUnavailable onRetry={() => void query.refetch()} />
+        </AccountsPage>
+      );
     case REALM_READ.READY:
       return (
         <RosterBoard

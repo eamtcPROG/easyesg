@@ -1,5 +1,6 @@
 import { CALLOUT_INTENT, Callout } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
+import { RegisterPage } from '../page/register-page';
 
 /**
  * §5.2's *error — permission* for A-02 — **the boundary explained, naming what would be required to
@@ -14,10 +15,10 @@ export function RegisterForbidden() {
   const t = useTranslations('platform.organizations.forbidden');
 
   return (
-    <div className="p-[var(--space-6)]">
+    <RegisterPage>
       <Callout intent={CALLOUT_INTENT.WARNING} title={t('title')} action={null}>
         {t('body')}
       </Callout>
-    </div>
+    </RegisterPage>
   );
 }

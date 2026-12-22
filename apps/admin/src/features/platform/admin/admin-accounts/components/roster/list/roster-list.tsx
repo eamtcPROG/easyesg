@@ -1,7 +1,8 @@
 import type { AdminRosterRow } from '@easyesg/contracts';
-import { DataTable } from '@easyesg/ui';
+import { DataTable, TABLE_CAPTION } from '@easyesg/ui';
 import { memo } from 'react';
 import { useTranslations } from 'use-intl';
+import { WholeList } from '~/shared/whole-list';
 import type { AccountAction } from '../../../tools/account-action-state';
 import type { RosterTally } from '../../../tools/roster-tally';
 import { useRosterColumns } from './roster-columns';
@@ -17,7 +18,7 @@ const rowKey = (row: AdminRosterRow): string => row.id;
  * **It says how many rows it holds beneath itself** (task 170; §5.2's preamble), where a paged list's
  * pager would stand — the tally the board counted once, so it agrees with the header's summary.
  *
- * **Memoized** (task 278.4): a record opened over it, or the log below it paged, redraws no row.
+ * **Memoized** (task 278.4): a record opened over it redraws no row.
  */
 export const RosterList = memo(function RosterList({
   rows,
@@ -26,6 +27,7 @@ export const RosterList = memo(function RosterList({
   busy,
   onOpen,
   onControl,
+  onOwnCredentials,
 }: {
   readonly rows: readonly AdminRosterRow[];
   readonly tally: RosterTally;
@@ -33,14 +35,21 @@ export const RosterList = memo(function RosterList({
   readonly busy: boolean;
   readonly onOpen: (id: string) => void;
   readonly onControl: (action: AccountAction) => void;
+  /** Leads to A-19, from the reader's own row. */
+  readonly onOwnCredentials: () => void;
 }) {
   const t = useTranslations('platform.accounts.table');
-  const columns = useRosterColumns({ operatorId, busy, onOpen, onControl });
+  const columns = useRosterColumns({ operatorId, busy, onOpen, onControl, onOwnCredentials });
 
   return (
-    <div className="flex min-w-0 flex-col gap-[var(--space-3)]">
-      <DataTable caption={t('caption')} columns={columns} rows={rows} rowKey={rowKey} />
-      <p className="t-caption text-[var(--text-muted)]">{t('count', { accounts: tally.accounts, invitations: tally.invitations })}</p>
-    </div>
+    <WholeList count={t('count', { accounts: tally.accounts, invitations: tally.invitations })}>
+      <DataTable
+        caption={t('caption')}
+        captionAs={TABLE_CAPTION.HEARD}
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+      />
+    </WholeList>
   );
 });

@@ -2,5 +2,6 @@
   background: var(--surface-default);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-2);
-  padding: var(--space-7) var(--space-7) var(--space-7);
+  /* A caller that insets its own content sets it to none (task 294): the console's cards hold a table edge to edge. */
+  padding: var(--panel-inset, var(--space-7));
 }

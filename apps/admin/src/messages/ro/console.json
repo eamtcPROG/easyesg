@@ -29,6 +29,7 @@
       "close": "Închideți"
     },
     "closeMessage": "Închideți mesajul",
+    "views": "Părțile paginii",
     "rowActions": {
       "header": "Acțiuni",
       "view": "Vedeți",
@@ -99,7 +100,10 @@
       },
       "nav": "Secțiunile consolei",
       "sections": {
-        "platform": "Platformă",
+        "support": "Organizații și suport",
+        "content": "Conținut și comunicare",
+        "standard": "Standard",
+        "administration": "Administrare",
         "billing": "Facturare"
       },
       "destinations": {
@@ -172,7 +176,7 @@
     },
     "credentials": {
       "title": "Datele de autentificare",
-      "summary": "Parola, al doilea factor și codurile de recuperare ale contului {email}. Le schimbați singur, fără ajutorul altui operator.",
+      "summary": "Parola, al doilea factor și codurile de recuperare ale contului <account>{email}</account>. Le schimbați singur, fără ajutorul altui operator.",
       "summaryTitle": "Câteva câmpuri au nevoie de atenție înainte de a putea continua",
       "show": "Arătați",
       "hide": "Ascundeți",
@@ -200,30 +204,33 @@
       },
       "factor": {
         "heading": "Al doilea factor",
-        "description": "Aplicația de autentificare care vă dă codul cerut la fiecare intrare în consolă.",
-        "standing": "Al doilea factor este activ. Dacă schimbați telefonul sau ați pierdut aplicația, configurați una nouă — cea actuală funcționează până confirmați un cod din cea nouă.",
+        "description": "Aplicația de autentificare care vă dă codul cerut la fiecare intrare în consolă. Dacă schimbați telefonul sau ați pierdut aplicația, configurați una nouă — cea actuală funcționează până confirmați un cod din cea nouă.",
+        "state": "Activ",
         "begin": "Configurați o aplicație nouă",
+        "beginHelp": "După confirmare vedeți cheia pentru aplicația nouă. Aplicația actuală rămâne în vigoare până introduceți un cod din cea nouă.",
+        "beginSubmit": "Continuați",
         "enrolmentHeading": "Scanați simbolul sau introduceți cheia în aplicația nouă",
         "enrolmentHelp": "Codul se schimbă la 30 de secunde. Aplicația actuală rămâne valabilă până confirmați codul de mai jos.",
         "symbolLabel": "Simbol QR care conține cheia pentru aplicația de autentificare",
         "codeLabel": "Cod de verificare din aplicația nouă",
         "codeHelp": "Introduceți codul de șase cifre afișat acum de aplicația nouă.",
         "codeMissing": "Codul de verificare lipsește, deci aplicația nouă nu poate fi activată. Completați codul afișat de aplicația nouă.",
-        "confirm": "Activați aplicația nouă",
-        "abandon": "Renunțați"
+        "confirm": "Activați aplicația nouă"
       },
       "recoveryCodes": {
         "heading": "Coduri de recuperare",
         "description": "Un cod vă permite să intrați o dată fără aplicația de autentificare și deblochează un cont blocat.",
         "loading": "Se încarcă codurile de recuperare",
+        "state": "{standing, select, none_issued {Niciun set emis} exhausted {Toate folosite} other {Active}}",
         "noneTitle": "Nu ați emis încă niciun set de coduri de recuperare",
         "none": "Fără coduri de recuperare, dacă pierdeți aplicația de autentificare nu mai puteți intra în consolă. Emiteți un set și păstrați-l într-un loc sigur.",
         "issue": "Emiteți coduri de recuperare",
+        "issueHelp": "Codurile apar o singură dată, imediat după confirmare. Pregătiți un loc sigur în care să le păstrați.",
         "remaining": "{remaining, plural, one {# cod nefolosit} few {# coduri nefolosite} other {# de coduri nefolosite}} din setul emis pe {issuedAt}.",
         "reissue": "Emiteți un set nou",
         "reissueHelp": "Un set nou îl înlocuiește pe cel actual: codurile rămase din el nu vor mai funcționa.",
         "exhaustedTitle": "Nu mai aveți coduri de recuperare",
-        "exhaustedBody": "Toate codurile din setul emis pe {issuedAt} au fost folosite, așa că pierderea aplicației de autentificare v-ar lăsa fără acces la consolă.",
+        "exhaustedBody": "Toate codurile din setul emis pe {issuedAt} au fost folosite, așa că pierderea aplicației de autentificare v-ar lăsa fără acces la consolă. Emiteți un set nou și păstrați-l într-un loc sigur.",
         "issuedHeading": "Codurile noi de recuperare",
         "issuedHelp": "Le vedeți acum o singură dată. Păstrați-le într-un loc sigur, în afara acestui calculator — fiecare poate fi folosit o dată. Codurile setului anterior nu mai funcționează.",
         "issuedListLabel": "Codurile de recuperare",
@@ -234,14 +241,13 @@
           "action": "Încercați din nou"
         }
       },
-      "confirm": {
-        "heading": "Confirmarea modificărilor",
-        "help": "Fiecare modificare de mai sus cere parola cu care vă autentificați acum. Câmpul se golește după fiecare modificare, mai puțin cât timp configurați o aplicație nouă, a cărei confirmare o cere din nou.",
+      "current": {
         "label": "Parola actuală",
+        "help": "Parola cu care vă autentificați acum.",
         "missing": "Parola actuală lipsește, deci modificarea nu poate fi autorizată. Completați parola cu care vă autentificați."
       },
-      "backToOrigin": "Înapoi la pagina de pe care ați venit",
-      "backToHome": "Înapoi la pagina principală a consolei"
+      "cancel": "Renunțați",
+      "back": "Înapoi"
     }
   }
 }

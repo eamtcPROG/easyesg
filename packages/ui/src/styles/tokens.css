@@ -339,29 +339,35 @@
   --enrolment-code-module: var(--slate-900);
   --enrolment-code-ground: var(--slate-0);
 
-  /* The administrative console's chrome (task 67.1, `EasyESG Admin Console Screens.dc.html`): a dark
-     neutral bar and side navigation, where the tenant band is brand-dark — a separate realm, and it
-     says so by surface (design_spec.md §5.2). **Dark in both schemes**, as the global bar's own
-     rules are, so every one reads the dark ramps directly and is named in `tokens.spec.ts`'s
-     SCHEME_INDEPENDENT set. The artboard's hex values map to the nearest dark-ramp steps, and each
-     text pairing is measured against its own surface there. */
-  --consolebar-surface: var(--slate-dark-900);
-  --consolebar-text: var(--slate-dark-0);
-  --consolebar-text-muted: var(--slate-dark-200);
-  --consolebar-divider: var(--slate-dark-500);
-  --consolebar-hover: var(--slate-dark-700);
-  --consolebar-avatar-surface: var(--slate-dark-400);
-  --consolebar-avatar-text: var(--slate-dark-0);
-  --consolenav-surface: var(--slate-dark-700);
-  --consolenav-heading: var(--slate-dark-200);
-  --consolenav-text: var(--slate-dark-100);
-  --consolenav-text-strong: var(--slate-dark-0);
-  --consolenav-hover: var(--slate-dark-500);
-  --consolenav-current-surface: var(--slate-dark-500);
-  --consolenav-current-rule: var(--pine-dark-300);
-  /* The console band's height, the artboard's 46px: the band, the drawer's head that continues it, and the top the
-     sidebar's overlay opens beneath (25 Oct 2026). A size, not a colour, so the dark block leaves it alone. */
-  --consolebar-block-size: 46px;
+  /* The administrative console's chrome (task 294, the design review's boards; until then task 67.1's dark neutral bar
+     and side navigation, dark in both schemes). The band is the brand's green as the tenant band is, so these read tier 1
+     and the dark block re-points them; the navigation beside it is a light surface with a hairline, which tier 2 moves on
+     its own. Each text pairing is measured against its own surface in `tokens.spec.ts`. */
+  --consolebar-surface: var(--pine-800);
+  --consolebar-text: var(--slate-0);
+  --consolebar-text-muted: var(--pine-100);
+  --consolebar-divider: rgba(255, 255, 255, 0.32);
+  --consolebar-hover: var(--pine-700);
+  --consolebar-avatar-surface: var(--pine-700);
+  --consolebar-avatar-text: var(--slate-0);
+  --consolenav-surface: var(--surface-default);
+  --consolenav-divider: var(--border-default);
+  --consolenav-heading: var(--text-muted);
+  --consolenav-text: var(--text-body);
+  --consolenav-text-strong: var(--text-default);
+  --consolenav-hover: var(--surface-sunken);
+  --consolenav-current-surface: var(--accent-tint);
+  --consolenav-current-text: var(--accent-hover);
+  --consolenav-current-rule: var(--accent);
+  /* The console band's height: the band, the drawer's head that continues it, and the top the sidebar's overlay opens
+     beneath (25 Oct 2026). A size, not a colour, so the dark block leaves it alone. 56px since task 294. */
+  --consolebar-block-size: 56px;
+  /* The console's one page frame (task 294; `design_spec.md` §5.2): above and beside the content, and between its
+     sections. The review's own measures, stepped at the end of this file; 28px and 40px are not steps of the scale. */
+  --console-frame-block: 16px;
+  --console-frame-inline: 16px;
+  --console-frame-gap: 28px;
+  --console-card-inset: 16px;
 
   /* Tells the browser which schemes this document supports, so form controls, scrollbars and
      the canvas behind the page follow the scheme rather than staying light under dark tokens. */
@@ -432,6 +438,12 @@
     --globalbar-text-muted: var(--pine-dark-200);
     --globalbar-avatar-surface: var(--pine-dark-600);
     --globalbar-avatar-text: var(--slate-dark-0);
+    --consolebar-surface: var(--pine-dark-800);
+    --consolebar-text: var(--slate-dark-0);
+    --consolebar-text-muted: var(--pine-dark-200);
+    --consolebar-hover: var(--pine-dark-700);
+    --consolebar-avatar-surface: var(--pine-dark-700);
+    --consolebar-avatar-text: var(--slate-dark-0);
     --badge-quiet-surface: var(--pine-dark-600);
     --badge-quiet-text: var(--slate-dark-0);
 
@@ -488,6 +500,12 @@
   --globalbar-text-muted: var(--pine-dark-200);
   --globalbar-avatar-surface: var(--pine-dark-600);
   --globalbar-avatar-text: var(--slate-dark-0);
+  --consolebar-surface: var(--pine-dark-800);
+  --consolebar-text: var(--slate-dark-0);
+  --consolebar-text-muted: var(--pine-dark-200);
+  --consolebar-hover: var(--pine-dark-700);
+  --consolebar-avatar-surface: var(--pine-dark-700);
+  --consolebar-avatar-text: var(--slate-dark-0);
   --badge-quiet-surface: var(--pine-dark-600);
   --badge-quiet-text: var(--slate-dark-0);
   --button-band-surface: var(--pine-dark-300);
@@ -551,6 +569,9 @@
   :root {
     --page-gutter: var(--space-7); /* 32px — the 834 artboard */
     --page-block: var(--space-8);  /* 48px */
+    --console-frame-block: 24px;
+    --console-frame-inline: 24px;
+    --console-card-inset: 24px;
   }
 }
 
@@ -558,6 +579,14 @@
   :root {
     /* 48px, the nearest space step to the 1440 artboard's 56px — see the layout note above. */
     --page-gutter: var(--space-8);
+  }
+}
+
+/* The console's frame alone (task 294): 240px of the width is its sidebar's. */
+@media (min-width: 80rem) {
+  :root {
+    --console-frame-block: 32px;
+    --console-frame-inline: 40px;
   }
 }
 

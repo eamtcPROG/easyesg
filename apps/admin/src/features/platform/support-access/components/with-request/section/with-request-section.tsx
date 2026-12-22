@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { API_OUTCOME } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
+import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
 import type { SearchChange } from '~/shared/search-change';
 import { grantsWithRequestsQuery } from '../../../queries/support-access';
 import { withGrant, type SupportAccessSearch } from '../../../tools/support-access-search';
 import { SupportAccessUnavailable } from '../../shared/support-access-unavailable';
 import { WithRequestItem } from '../list/with-request-item';
+
+const TITLE_ID = 'support-access-with-request';
 
 /**
  * *Granted with a request* (task 238; `design_spec.md` A-07; `architecture.md` §12.5.6's task-238 row (3)) — every
@@ -29,20 +32,18 @@ export function WithRequestSection({
   if (query.data.status !== API_OUTCOME.Ok) return null;
   const running = query.data.value.items;
 
+  if (running.length === 0) return <ScreenCard id={TITLE_ID} title={t('title')} description={t('empty')} />;
   return (
-    <section aria-label={t('region')} className="flex flex-col gap-[var(--space-4)]">
-      <h2 className="t-heading-2">{t('title')}</h2>
-      {running.length === 0 ? (
-        <p className="t-body text-[var(--text-muted)]">{t('empty')}</p>
-      ) : (
-        <ul className="flex flex-col gap-[var(--space-3)]">
+    <ScreenCard id={TITLE_ID} title={t('title')}>
+      <ScreenCardBody>
+        <ul className="flex flex-col gap-[var(--space-5)]">
           {running.map((entry) => (
             <li key={entry.id}>
               <WithRequestItem entry={entry} onRead={() => onSearchChange((current) => withGrant(current, entry.id))} />
             </li>
           ))}
         </ul>
-      )}
-    </section>
+      </ScreenCardBody>
+    </ScreenCard>
   );
 }

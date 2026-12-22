@@ -2,7 +2,6 @@ import type { OrganizationRegisterRow } from '@easyesg/contracts';
 import type { IndexPage, SortDirection } from '@easyesg/ui';
 import { useNavigate } from '@tanstack/react-router';
 import { useCallback } from 'react';
-import { useTranslations } from 'use-intl';
 import type { SearchChange } from '~/shared/search-change';
 import {
   withPage,
@@ -14,6 +13,7 @@ import {
   type RegisterSort,
   type RegisterView,
 } from '../../../tools/register-search';
+import { RegisterPage } from '../../page/register-page';
 import { RegisterList } from '../list/register-list';
 import { OrganizationRecord } from '../record/organization-record';
 import { RegisterSearchForm } from '../search/register-search-form';
@@ -42,7 +42,6 @@ export function RegisterBoard({
   readonly onSearchChange: SearchChange<RegisterSearch>;
   readonly onReload: () => void;
 }) {
-  const t = useTranslations('platform.organizations');
   const navigate = useNavigate();
   const selected =
     view.selected === null ? null : (page.rows.find((row) => row.id === view.selected) ?? null);
@@ -72,13 +71,7 @@ export function RegisterBoard({
   );
 
   return (
-    <div className="flex flex-col gap-[var(--space-6)] p-[var(--space-6)]" aria-busy={refreshing}>
-      <header className="flex flex-col gap-[var(--space-2)]">
-        <h1 className="t-heading-1">{t('title')}</h1>
-        <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
-        <p className="t-caption text-[var(--text-muted)]">{t('summary', { total: page.total })}</p>
-      </header>
-
+    <RegisterPage total={page.total} busy={refreshing}>
       <RegisterSearchForm
         value={view.search}
         onSubmit={(q) => onSearchChange((current) => withSearch(current, q))}
@@ -101,6 +94,6 @@ export function RegisterBoard({
       {selected === null ? null : (
         <OrganizationRecord row={selected} onClose={() => onSearchChange((current) => withSelected(current, null))} />
       )}
-    </div>
+    </RegisterPage>
   );
 }

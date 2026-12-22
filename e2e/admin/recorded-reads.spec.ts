@@ -61,17 +61,20 @@ async function open(address: string): Promise<{ readonly page: Page; readonly re
   return { page, recorded: (await recordedReadsOf(EMAIL)) - before };
 }
 
-/** Every screen, and the two addresses that open a record or a form over one. */
+/** Every screen, each view that reads something of its own, and the two addresses that open a record or a form. */
 const ADDRESSES: readonly (() => string)[] = [
   () => '/organizations',
   () => `/organizations?q=${RUN_PREFIX}&selected=${organizationId}`,
   () => '/accounts',
+  () => '/accounts?view=log',
   () => '/content',
   () => '/taxonomy',
-  () => `/taxonomy?from=${PAIR.from}&to=${PAIR.to}`,
+  () => `/taxonomy?view=mapping&from=${PAIR.from}&to=${PAIR.to}`,
+  () => '/taxonomy?view=runs',
   () => '/rules',
   () => '/metrics',
   () => '/support-access',
+  () => '/support-access?view=log',
   () => `/support-access?organization=${organizationId}`,
   () => '/support-requests',
   () => '/support-requests?view=data',
@@ -104,7 +107,7 @@ test('returning to the tab leaves the access log as the screen’s opening left 
 });
 
 test('A-04’s exposure and a run’s blast radius, read when asked for, are not read again on return', async () => {
-  const { page } = await open(`/taxonomy?from=${PAIR.from}&to=${PAIR.to}`);
+  const { page } = await open(`/taxonomy?view=runs&from=${PAIR.from}&to=${PAIR.to}`);
   const opened = await recordedReadsOf(EMAIL);
   await page.getByRole('button', { name: 'Citiți rapoartele expuse' }).click();
   await expect.poll(() => recordedReadsOf(EMAIL)).toBe(opened + 1);

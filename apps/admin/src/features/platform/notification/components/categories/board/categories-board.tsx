@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { API_OUTCOME, type ConsoleCategory, type NotificationCategoryKey } from '@easyesg/contracts';
-import { useCallback, useId, useReducer } from 'react';
-import { useTranslations } from 'use-intl';
+import { useCallback, useReducer } from 'react';
 import type { SearchChange } from '~/shared/search-change';
 import {
   NOTIFICATION_CATEGORIES_QUERY_KEY,
@@ -18,6 +17,7 @@ import {
   type CategoryAction,
 } from '../../../tools/category-action-state';
 import { withCategory, type NotificationCategoriesSearch } from '../../../tools/notification-categories-search';
+import { NotificationCategoriesPage } from '../../page/notification-categories-page';
 import { CategoryConfirmation } from '../confirm/category-confirmation';
 import { CategoryList } from '../list/category-list';
 import { CategoryNotice } from '../notice/category-notice';
@@ -53,8 +53,6 @@ export function CategoriesBoard({
   readonly search: NotificationCategoriesSearch;
   readonly onSearchChange: SearchChange<NotificationCategoriesSearch>;
 }) {
-  const t = useTranslations('platform.notificationCategories');
-  const titleId = useId();
   const queryClient = useQueryClient();
   const [state, dispatch] = useReducer(categoryActionReducer, INITIAL_CATEGORY_ACTION_STATE);
   const { mutate: preview } = useMutation({ mutationFn: previewCategoryAction });
@@ -113,14 +111,7 @@ export function CategoriesBoard({
   );
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-[var(--space-5)]">
-      <header className="flex flex-col gap-[var(--space-2)]">
-        <h1 id={titleId} className="t-heading-1">
-          {t('title')}
-        </h1>
-        <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
-      </header>
-
+    <NotificationCategoriesPage>
       {selected === null ? notice : null}
 
       <CategoryList categories={categories} busy={busy} onOpen={onOpen} onPreview={propose} />
@@ -141,6 +132,6 @@ export function CategoriesBoard({
         onConfirm={confirm}
         onCancel={() => dispatch({ type: CATEGORY_ACTION_EVENT.CONFIRMATION_CANCELLED })}
       />
-    </section>
+    </NotificationCategoriesPage>
   );
 }

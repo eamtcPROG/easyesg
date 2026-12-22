@@ -1,7 +1,9 @@
 import type { FrequentSearch } from '@easyesg/contracts';
-import { COLUMN_ALIGN, DataTable } from '@easyesg/ui';
+import { COLUMN_ALIGN, COLUMN_SIZE, DataTable, TABLE_CAPTION } from '@easyesg/ui';
 import { memo, useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
+import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
+import { wholeDate } from '~/shared/whole-date';
 import { ChooseAction } from '../shared/choose-action';
 import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
 
@@ -37,11 +39,13 @@ export const FrequentSearches = memo(function FrequentSearches({
       {
         key: 'last',
         header: t('columns.last'),
-        cell: (row: FrequentSearch) => format.dateTime(row.lastSearchedAt, 'stamp'),
+        size: COLUMN_SIZE.SNUG,
+        cell: (row: FrequentSearch) => wholeDate(format.dateTime(row.lastSearchedAt, 'stamp')),
       },
       {
         key: 'action',
         header: t('columns.action'),
+        size: COLUMN_SIZE.FIT,
         cell: (row: FrequentSearch) => (
           <ChooseAction words={row.words} shown={chosen.has(row.words)} onChoose={onChoose} />
         ),
@@ -51,16 +55,22 @@ export const FrequentSearches = memo(function FrequentSearches({
   );
 
   return (
-    <section aria-labelledby="help-searches-frequent" className="flex flex-col gap-[var(--space-3)]">
-      <h2 id="help-searches-frequent" className="t-heading-3">
-        {t('title')}
-      </h2>
-      <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
+    <ScreenCard id="help-searches-frequent" title={t('title')} description={t('lede')}>
       {rows.length === 0 ? (
-        <p className="t-body text-[var(--text-muted)]">{t('empty')}</p>
+        <ScreenCardBody>
+          <p className="t-body text-[var(--text-muted)]">{t('empty')}</p>
+        </ScreenCardBody>
       ) : (
-        <DataTable caption={t('caption')} columns={columns} rows={rows} rowKey={(row) => row.words} />
+        <ScreenCardTable>
+          <DataTable
+            caption={t('caption')}
+            captionAs={TABLE_CAPTION.HEARD}
+            columns={columns}
+            rows={rows}
+            rowKey={(row) => row.words}
+          />
+        </ScreenCardTable>
       )}
-    </section>
+    </ScreenCard>
   );
 });

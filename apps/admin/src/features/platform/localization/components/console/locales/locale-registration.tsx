@@ -5,6 +5,8 @@ import { Button, Checkbox, Fieldset, useDismissible } from '@easyesg/ui';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
+import { FormActions } from '~/shared/form-actions';
+import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
 import { CONTENT_CONSOLE_QUERY_KEY, publishLocaleRegistration } from '../../../queries/content-console';
 
 /**
@@ -42,46 +44,44 @@ export function LocaleRegistration({
   });
 
   return (
-    <section aria-labelledby="content-registration" className="flex flex-col gap-[var(--space-3)]">
-      <h2 id="content-registration" className="t-heading-3">
-        {t('title')}
-      </h2>
-      <p className="t-body text-[var(--text-muted)]">{t('lede')}</p>
-      <Fieldset legend={t('legend')}>
-        {LOCALES.map((locale) => (
-          <Checkbox
-            key={locale}
-            name="offered"
-            value={locale}
-            label={tLocales(locale)}
-            help={locale === SOURCE_LOCALE ? t('sourceNote') : undefined}
-            checked={chosen.includes(locale)}
-            disabled={locale === SOURCE_LOCALE || isPending}
-            onChange={(event) =>
-              setChosen(
-                event.currentTarget.checked
-                  ? LOCALES.filter((candidate) => candidate === locale || chosen.includes(candidate))
-                  : chosen.filter((candidate) => candidate !== locale),
-              )
-            }
-          />
-        ))}
-      </Fieldset>
-      <div>
-        <Button
-          type="button"
-          busy={isPending}
-          onClick={() => {
-            setFailure(null);
-            save({ codes: chosen, expectedRevision: revision });
-          }}
-        >
-          {t('save')}
-        </Button>
-      </div>
-      {shownFailure === null ? null : (
-        <ExpiringRefusal failure={shownFailure} title={t('problemTitle')} fallback={t('problemBody')} onDismiss={dismissFailure} />
-      )}
-    </section>
+    <ScreenCard id="content-registration" title={t('title')} description={t('lede')}>
+      <ScreenCardBody>
+        <Fieldset legend={t('legend')}>
+          {LOCALES.map((locale) => (
+            <Checkbox
+              key={locale}
+              name="offered"
+              value={locale}
+              label={tLocales(locale)}
+              help={locale === SOURCE_LOCALE ? t('sourceNote') : undefined}
+              checked={chosen.includes(locale)}
+              disabled={locale === SOURCE_LOCALE || isPending}
+              onChange={(event) =>
+                setChosen(
+                  event.currentTarget.checked
+                    ? LOCALES.filter((candidate) => candidate === locale || chosen.includes(candidate))
+                    : chosen.filter((candidate) => candidate !== locale),
+                )
+              }
+            />
+          ))}
+        </Fieldset>
+        <FormActions>
+          <Button
+            type="button"
+            busy={isPending}
+            onClick={() => {
+              setFailure(null);
+              save({ codes: chosen, expectedRevision: revision });
+            }}
+          >
+            {t('save')}
+          </Button>
+        </FormActions>
+        {shownFailure === null ? null : (
+          <ExpiringRefusal failure={shownFailure} title={t('problemTitle')} fallback={t('problemBody')} onDismiss={dismissFailure} />
+        )}
+      </ScreenCardBody>
+    </ScreenCard>
   );
 }

@@ -1,7 +1,8 @@
 import type { ContentItem } from '@easyesg/contracts';
-import { DataTable, EmptyState } from '@easyesg/ui';
+import { DataTable, EmptyState, ListCard, ListCardMessage, TABLE_CAPTION } from '@easyesg/ui';
 import { memo } from 'react';
 import { useTranslations } from 'use-intl';
+import { WholeList } from '~/shared/whole-list';
 import { itemAddress } from '../../../tools/content-console-search';
 import { useContentColumns } from './content-columns';
 
@@ -21,15 +22,26 @@ export const ContentList = memo(function ContentList({
   const t = useTranslations('platform.content.table');
   const columns = useContentColumns({ onOpen });
 
-  if (items.length === 0) return (
-      <EmptyState title={t('emptyTitle')} action={null}>
-        {t('emptyBody')}
-      </EmptyState>
+  if (items.length === 0) {
+    return (
+      <ListCard>
+        <ListCardMessage>
+          <EmptyState title={t('emptyTitle')} action={null}>
+            {t('emptyBody')}
+          </EmptyState>
+        </ListCardMessage>
+      </ListCard>
     );
+  }
   return (
-    <div className="flex min-w-0 flex-col gap-[var(--space-2)]">
-      <DataTable caption={t('caption')} columns={columns} rows={items} rowKey={itemAddress} />
-      <p className="t-caption text-[var(--text-muted)]">{t('count', { count: items.length })}</p>
-    </div>
+    <WholeList count={t('count', { count: items.length })}>
+      <DataTable
+        caption={t('caption')}
+        captionAs={TABLE_CAPTION.HEARD}
+        columns={columns}
+        rows={items}
+        rowKey={itemAddress}
+      />
+    </WholeList>
   );
 });

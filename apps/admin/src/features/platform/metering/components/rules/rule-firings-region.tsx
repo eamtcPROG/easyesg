@@ -1,9 +1,9 @@
 import type { RuleFiring } from '@easyesg/contracts';
-import { COLUMN_ALIGN, DataTable } from '@easyesg/ui';
+import { COLUMN_ALIGN, DataTable, TABLE_CAPTION } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useTranslations } from 'use-intl';
+import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
 import { ConfidenceMark } from '../shared/confidence-mark';
-import { MetricsRegion } from '../shared/metrics-region';
 import { METRICS_MESSAGES } from '../shared/metrics-messages';
 
 /**
@@ -32,12 +32,22 @@ export function RuleFiringsRegion({ firings }: { readonly firings: readonly Rule
   );
 
   return (
-    <MetricsRegion id="metrics-rules" title={t('title')} lede={t('lede')}>
+    <ScreenCard id="metrics-rules" title={t('title')} description={t('lede')}>
       {firings.length === 0 ? (
-        <p className="t-body text-[var(--text-muted)]">{t('empty')}</p>
+        <ScreenCardBody>
+          <p className="t-body text-[var(--text-muted)]">{t('empty')}</p>
+        </ScreenCardBody>
       ) : (
-        <DataTable caption={t('caption')} columns={columns} rows={ranked} rowKey={(row) => String(row.rank)} />
+        <ScreenCardTable>
+          <DataTable
+            caption={t('caption')}
+            captionAs={TABLE_CAPTION.HEARD}
+            columns={columns}
+            rows={ranked}
+            rowKey={(row) => String(row.rank)}
+          />
+        </ScreenCardTable>
       )}
-    </MetricsRegion>
+    </ScreenCard>
   );
 }

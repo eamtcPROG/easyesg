@@ -1,7 +1,7 @@
-import { BADGE_TONE } from '@easyesg/ui';
+import { BADGE_TONE, ViewTabs } from '@easyesg/ui';
 import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
 import { ROUTES, withQuery } from '@/lib/routes';
-import { ViewTabs } from '@/shared/view-tabs';
 import { NOTICE_LIST_MESSAGES } from '../../../shared/components/notice-messages';
 import { NOTICE_SHOW } from '../../../shared/tools/notice-list-query';
 import { centreViewQuery, type CentreView } from '../../tools/centre-view';
@@ -21,6 +21,7 @@ export async function CentreTabs({ view, unread }: { readonly view: CentreView; 
 
   return (
     <ViewTabs
+      linkComponent={Link}
       label={t('show.label')}
       current={view.show}
       tabs={[

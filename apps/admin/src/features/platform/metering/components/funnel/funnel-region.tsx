@@ -1,10 +1,10 @@
 import type { FunnelRow } from '@easyesg/contracts';
-import { COLUMN_ALIGN, DataTable } from '@easyesg/ui';
+import { COLUMN_ALIGN, DataTable, TABLE_CAPTION } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useTranslations } from 'use-intl';
+import { ScreenCard, ScreenCardTable } from '~/shared/screen-card';
 import { metricHours } from '../../tools/metric-hours';
 import { ConfidenceMark } from '../shared/confidence-mark';
-import { MetricsRegion } from '../shared/metrics-region';
 import { METRICS_MESSAGES } from '../shared/metrics-messages';
 
 /** The api's name for the funnel's last step, after the modules. */
@@ -47,8 +47,16 @@ export function FunnelRegion({ funnel }: { readonly funnel: readonly FunnelRow[]
   );
 
   return (
-    <MetricsRegion id="metrics-funnel" title={t('title')} lede={t('lede')}>
-      <DataTable caption={t('caption')} columns={columns} rows={funnel} rowKey={(row) => row.step} />
-    </MetricsRegion>
+    <ScreenCard id="metrics-funnel" title={t('title')} description={t('lede')}>
+      <ScreenCardTable>
+        <DataTable
+          caption={t('caption')}
+          captionAs={TABLE_CAPTION.HEARD}
+          columns={columns}
+          rows={funnel}
+          rowKey={(row) => row.step}
+        />
+      </ScreenCardTable>
+    </ScreenCard>
   );
 }

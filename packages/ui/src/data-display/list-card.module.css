@@ -10,11 +10,12 @@
   min-inline-size: 0;
 }
 
-/* The edge is the card's, so what it holds draws none; clipped, so the header row's ground keeps the card's corners. */
+/* The edge is the card's, so what it holds draws none — and none of its own where it stands in a card already, which
+   says so through the two properties; clipped, so the header row's ground keeps the card's corners. */
 .card {
   overflow: hidden;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-2);
+  border: var(--list-card-edge, 1px solid var(--border-default));
+  border-radius: var(--list-card-radius, var(--radius-2));
   background: var(--surface-default);
 
   --table-edge: 0;

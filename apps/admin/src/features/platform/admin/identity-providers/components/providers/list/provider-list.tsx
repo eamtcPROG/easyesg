@@ -1,7 +1,8 @@
 import type { IdentityProvider, SocialProvider } from '@easyesg/contracts';
-import { DataTable } from '@easyesg/ui';
+import { DataTable, TABLE_CAPTION } from '@easyesg/ui';
 import { memo } from 'react';
 import { useTranslations } from 'use-intl';
+import { WholeList } from '~/shared/whole-list';
 import type { ProviderAction } from '../../../tools/provider-action-state';
 import { useProviderColumns } from './provider-columns';
 
@@ -33,9 +34,14 @@ export const ProviderList = memo(function ProviderList({
   const columns = useProviderColumns({ pending, onOpen, onRequest });
 
   return (
-    <div className="flex min-w-0 flex-col gap-[var(--space-2)]">
-      <DataTable caption={t('caption')} columns={columns} rows={providers} rowKey={rowKey} />
-      <p className="t-caption text-[var(--text-muted)]">{t('count', { count: providers.length })}</p>
-    </div>
+    <WholeList count={t('count', { count: providers.length })}>
+      <DataTable
+        caption={t('caption')}
+        captionAs={TABLE_CAPTION.HEARD}
+        columns={columns}
+        rows={providers}
+        rowKey={rowKey}
+      />
+    </WholeList>
   );
 });

@@ -16,8 +16,8 @@ import { ADMIN_SESSION_QUERY_KEY, signOut } from '../../queries/session';
  * (`design_spec.md` OQ-14).
  *
  * **A-19, the operator's own credentials, is the first item** (task 151), for both privilege levels —
- * here rather than in the console navigation, which is drawn per realm, so a personal screen filed
- * under *Platformă* or *Facturare* would read as that realm's work (`design_spec.md` §5.2 A-19). It is
+ * here rather than in the console navigation, whose groups are the platform's work or billing's, so a personal
+ * screen filed under any of them would read as that work (`design_spec.md` §5.2 A-19). It is
  * the router's `Link`, so the move is a client-side transition like the navigation's; Radix slots the
  * item onto its anchor, which is safe because every caller of this menu here is a Client Component.
  *

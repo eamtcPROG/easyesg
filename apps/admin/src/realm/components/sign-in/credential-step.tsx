@@ -39,7 +39,7 @@ export function CredentialStep({
     <form method="post"
       onSubmit={(event) => void submit(event)}
       noValidate
-      className="flex flex-col gap-[var(--space-4)]"
+      className="flex flex-col gap-[var(--space-6)]"
     >
       <FormSummary control={control} title={t('summaryTitle')} />
 

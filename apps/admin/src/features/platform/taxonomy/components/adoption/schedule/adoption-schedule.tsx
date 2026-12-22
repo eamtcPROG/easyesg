@@ -1,5 +1,5 @@
 import type { TaxonomyConsole } from '@easyesg/contracts';
-import { DataTable } from '@easyesg/ui';
+import { DataTable, TABLE_CAPTION } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import { ADOPTION_MESSAGES } from '../shared/adoption-messages';
 
@@ -9,6 +9,7 @@ export function AdoptionSchedule({ adoption }: { readonly adoption: TaxonomyCons
   return (
     <DataTable
       caption={t('caption')}
+      captionAs={TABLE_CAPTION.HEARD}
       rows={adoption}
       rowKey={(row) => `${row.validFrom ?? ''}/${row.version}`}
       columns={[

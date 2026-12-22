@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { useTranslations } from 'use-intl';
 import { SessionEnded } from '~/realm/components/shared/session-ended';
 import { REALM_READ } from '~/realm/tools/realm-read';
+import { ListLoading } from '~/shared/list-loading';
 import type { SearchChange } from '~/shared/search-change';
 import { dataSubjectRequestsQuery } from '../../../queries/data-subject-requests';
 import { readSupportListOutcome } from '../../../tools/support-requests-read';
 import { supportRequestsViewOf, type SupportRequestsSearch } from '../../../tools/support-requests-search';
 import { DATA_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 import { SupportViewForbidden } from '../../shared/support-view-forbidden';
-import { SupportViewLoading } from '../../shared/support-view-loading';
 import { SupportViewUnavailable } from '../../shared/support-view-unavailable';
 import { DataRequestsBoard } from '../board/data-requests-board';
 
@@ -25,6 +26,7 @@ export function DataRequestsSection({
   readonly search: SupportRequestsSearch;
   readonly onSearchChange: SearchChange<SupportRequestsSearch>;
 }) {
+  const t = useTranslations(DATA_REQUESTS_MESSAGES);
   const { page, pageSize } = supportRequestsViewOf(search);
   const query = useQuery(dataSubjectRequestsQuery({ page, pageSize }));
 
@@ -38,7 +40,7 @@ export function DataRequestsSection({
     return query.isError ? (
       <SupportViewUnavailable messages={DATA_REQUESTS_MESSAGES} onRetry={() => void query.refetch()} />
     ) : (
-      <SupportViewLoading messages={DATA_REQUESTS_MESSAGES} />
+      <ListLoading label={t('loading')} />
     );
   }
 

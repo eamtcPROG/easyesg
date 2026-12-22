@@ -2,8 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
+import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
 import { taxonomyExposureQuery } from '../../../queries/taxonomy-console';
-import { TaxonomyRegion } from '../../shared/taxonomy-region';
 import { TaxonomyReadArms } from '../../states/taxonomy-read-arms';
 import { EXPOSURE_MESSAGES } from '../shared/exposure-messages';
 import { ExposureNone } from '../states/exposure-none';
@@ -22,28 +22,37 @@ export function ExposureRegion() {
   const query = useQuery({ ...taxonomyExposureQuery(), enabled: asked });
 
   return (
-    <TaxonomyRegion id="taxonomy-exposure" title={t('title')} lede={t('lede')}>
+    <ScreenCard id="taxonomy-exposure" title={t('title')} description={t('lede')}>
       {!asked ? (
-        <div>
-          <Button type="button" variant={BUTTON_VARIANT.SECONDARY} onClick={() => setAsked(true)}>
-            {t('read')}
-          </Button>
-        </div>
+        <ScreenCardBody>
+          <div>
+            <Button type="button" variant={BUTTON_VARIANT.SECONDARY} onClick={() => setAsked(true)}>
+              {t('read')}
+            </Button>
+          </div>
+        </ScreenCardBody>
       ) : (
         <TaxonomyReadArms
+          Frame={ScreenCardBody}
           query={query}
           ready={(exposure) =>
             exposure.versions.length === 0 ? (
-              <ExposureNone exposure={exposure} />
+              <ScreenCardBody>
+                <ExposureNone exposure={exposure} />
+              </ScreenCardBody>
             ) : (
               <>
-                <ExposureByVersion exposure={exposure} />
-                <ExposureByOrganization exposure={exposure} />
+                <ScreenCardTable>
+                  <ExposureByVersion exposure={exposure} />
+                </ScreenCardTable>
+                <ScreenCardTable>
+                  <ExposureByOrganization exposure={exposure} />
+                </ScreenCardTable>
               </>
             )
           }
         />
       )}
-    </TaxonomyRegion>
+    </ScreenCard>
   );
 }

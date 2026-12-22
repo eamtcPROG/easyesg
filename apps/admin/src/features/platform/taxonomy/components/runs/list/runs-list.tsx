@@ -1,7 +1,8 @@
 import { REPORT_MIGRATION_STATUS, type MigrationRunSummary } from '@easyesg/contracts';
-import { DataTable, TextLink } from '@easyesg/ui';
+import { DataTable, TABLE_CAPTION, TextLink } from '@easyesg/ui';
 import { Link } from '@tanstack/react-router';
 import { useFormatter, useTranslations } from 'use-intl';
+import { wholeDate } from '~/shared/whole-date';
 import { reportsIn, runIsMoving } from '../../../tools/run-progress';
 import { RUNS_MESSAGES } from '../shared/runs-messages';
 
@@ -16,6 +17,7 @@ export function RunsList({ runs }: { readonly runs: readonly MigrationRunSummary
   return (
     <DataTable
       caption={t('caption')}
+      captionAs={TABLE_CAPTION.HEARD}
       rows={runs}
       rowKey={(row) => row.id}
       columns={[
@@ -30,7 +32,7 @@ export function RunsList({ runs }: { readonly runs: readonly MigrationRunSummary
             </TextLink>
           ),
         },
-        { key: 'started', header: t('columns.started'), cell: (row) => format.dateTime(new Date(row.requestedAt), 'stamp') },
+        { key: 'started', header: t('columns.started'), cell: (row) => wholeDate(format.dateTime(new Date(row.requestedAt), 'stamp')) },
         { key: 'determination', header: t('columns.determination'), cell: (row) => t(`determinations.${row.determination}`) },
         { key: 'selected', header: t('columns.selected'), cell: (row) => row.selected },
         {

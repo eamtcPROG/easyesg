@@ -1,9 +1,8 @@
 'use client';
 
-import { BADGE_TONE } from '@easyesg/ui';
+import { BADGE_TONE, ViewTabs } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import { usePathname } from '@/i18n/navigation';
-import { ViewTabs } from '@/shared/view-tabs';
+import { Link, usePathname } from '@/i18n/navigation';
 import { ACCESS_TAB, ACCESS_TAB_HREF, accessTabOf, type AccessTab } from '../../tools/access-tabs';
 import { REQUESTER, waitingFrom, type Requester, type WaitingRequest } from '../../tools/waiting-requests';
 import { ACCESS_MESSAGES } from '../shared/access-messages';
@@ -30,6 +29,7 @@ export function AccessTabs({
 
   return (
     <ViewTabs
+      linkComponent={Link}
       label={t('region')}
       current={accessTabOf(pathname)}
       tabs={tabs.map((tab) => {

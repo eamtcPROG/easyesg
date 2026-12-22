@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { API_OUTCOME, type AdminInvitationPreview } from '@easyesg/contracts';
-import { Panel, useDismissible } from '@easyesg/ui';
+import { useDismissible } from '@easyesg/ui';
 import { useReducer } from 'react';
 import { useTranslations } from 'use-intl';
 import { acceptAdminInvitation, stageAdminEnrolment } from '../../queries/invitation';
@@ -11,6 +11,7 @@ import {
   invitationReducer,
 } from '../../tools/invitation-state';
 import { ExpiringRefusal } from '../shared/expiring-refusal';
+import { FocusCard } from '../shared/focus-card';
 import { InvitationEnrolmentStep } from './invitation-enrolment-step';
 import { InvitationPasswordStep } from './invitation-password-step';
 import { InvitationRefused } from './invitation-refused';
@@ -22,8 +23,7 @@ const HTTP_GONE = 410;
  * A-20's two steps over a live link (task 67.4): a password, then the factor — and only the second
  * step's code creates the account (§5.2 A-20's *the account exists only once the code confirms*).
  *
- * The card is A-01's anatomy — kicker, title and lede; the step; the realm statement — because the two
- * screens share a layout and nothing else.
+ * The card is A-01's (`realm/components/shared/focus-card.tsx`), because the two screens share a layout and nothing else.
  */
 export function InvitationSteps({
   token,
@@ -52,74 +52,63 @@ export function InvitationSteps({
   const onEnrolment = step.kind === INVITATION_STEP.ENROLMENT;
 
   return (
-    <Panel className="overflow-hidden !p-0">
-      <div className="border-b border-[var(--border-default)] px-[var(--space-7)] pb-[var(--space-5)] pt-[var(--space-6)]">
-        <p className="t-code mb-[var(--space-2)] text-[10.5px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
-          {t('kicker')}
-        </p>
-        <h1 className="t-heading-2 mb-[var(--space-2)] text-[var(--text-default)]">
-          {onEnrolment ? t('enrolment.title') : t('password.title')}
-        </h1>
-        <p className="t-caption text-[var(--text-body)]">
-          {onEnrolment
-            ? t('enrolment.lede')
-            : t.rich('password.lede', {
-                email: () => <strong className="font-semibold">{preview.email}</strong>,
-                realm: tRealm(preview.role),
-              })}
-        </p>
-      </div>
+    <FocusCard
+      kicker={t('kicker')}
+      title={onEnrolment ? t('enrolment.title') : t('password.title')}
+      lede={
+        onEnrolment
+          ? t('enrolment.lede')
+          : t.rich('password.lede', {
+              email: () => <strong className="font-semibold">{preview.email}</strong>,
+              realm: tRealm(preview.role),
+            })
+      }
+      foot={<p>{t('realmNote')}</p>}
+    >
+      {shownFailure === null ? null : (
+        <ExpiringRefusal
+          failure={shownFailure}
+          title={t('problemTitle')}
+          fallback={t('refused.body')}
+          onDismiss={dismissFailure}
+        />
+      )}
 
-      <div className="flex flex-col gap-[var(--space-4)] px-[var(--space-7)] py-[var(--space-5)]">
-        {shownFailure === null ? null : (
-          <ExpiringRefusal
-            failure={shownFailure}
-            title={t('problemTitle')}
-            fallback={t('refused.body')}
-            onDismiss={dismissFailure}
-          />
-        )}
-
-        {onEnrolment ? (
-          <InvitationEnrolmentStep
-            offer={step.offer}
-            busy={accepting}
-            onSubmit={(totpCode) => {
-              dispatch({ type: INVITATION_EVENT.SUBMITTED });
-              accept(
-                { token, password: step.password, totpCode },
-                {
-                  onSuccess: (outcome) => {
-                    if (outcome.status === API_OUTCOME.Ok) onAccepted();
-                    else dispatch({ type: INVITATION_EVENT.REFUSED, failure: outcome });
-                  },
-                },
-              );
-            }}
-            onBack={() => dispatch({ type: INVITATION_EVENT.PASSWORD_REOPENED })}
-          />
-        ) : (
-          <InvitationPasswordStep
-            busy={staging}
-            onSubmit={(password) => {
-              dispatch({ type: INVITATION_EVENT.SUBMITTED });
-              stage(token, {
+      {onEnrolment ? (
+        <InvitationEnrolmentStep
+          offer={step.offer}
+          busy={accepting}
+          onSubmit={(totpCode) => {
+            dispatch({ type: INVITATION_EVENT.SUBMITTED });
+            accept(
+              { token, password: step.password, totpCode },
+              {
                 onSuccess: (outcome) => {
-                  dispatch(
-                    outcome.status === API_OUTCOME.Ok
-                      ? { type: INVITATION_EVENT.ENROLMENT_OFFERED, password, offer: outcome.value }
-                      : { type: INVITATION_EVENT.REFUSED, failure: outcome },
-                  );
+                  if (outcome.status === API_OUTCOME.Ok) onAccepted();
+                  else dispatch({ type: INVITATION_EVENT.REFUSED, failure: outcome });
                 },
-              });
-            }}
-          />
-        )}
-      </div>
-
-      <div className="border-t border-[var(--border-default)] bg-[var(--surface-sunken)] px-[var(--space-7)] py-[var(--space-4)]">
-        <p className="t-caption text-[var(--text-body)]">{t('realmNote')}</p>
-      </div>
-    </Panel>
+              },
+            );
+          }}
+          onBack={() => dispatch({ type: INVITATION_EVENT.PASSWORD_REOPENED })}
+        />
+      ) : (
+        <InvitationPasswordStep
+          busy={staging}
+          onSubmit={(password) => {
+            dispatch({ type: INVITATION_EVENT.SUBMITTED });
+            stage(token, {
+              onSuccess: (outcome) => {
+                dispatch(
+                  outcome.status === API_OUTCOME.Ok
+                    ? { type: INVITATION_EVENT.ENROLMENT_OFFERED, password, offer: outcome.value }
+                    : { type: INVITATION_EVENT.REFUSED, failure: outcome },
+                );
+              },
+            });
+          }}
+        />
+      )}
+    </FocusCard>
   );
 }

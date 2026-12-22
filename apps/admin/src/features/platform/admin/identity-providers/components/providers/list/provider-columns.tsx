@@ -1,8 +1,9 @@
 import type { IdentityProvider, SocialProvider } from '@easyesg/contracts';
-import { COLUMN_ALIGN, type DataTableColumn } from '@easyesg/ui';
+import { COLUMN_ALIGN, COLUMN_SIZE, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ROW_OPENS, RowActions } from '~/shared/row-actions';
+import { wholeDate } from '~/shared/whole-date';
 import {
   PROVIDER_CONTROL,
   stateControlOf,
@@ -70,12 +71,13 @@ export function useProviderColumns({
         key: PROVIDER_COLUMN.CHANGED,
         header: t('changed'),
         cell: (row: IdentityProvider) =>
-          row.changedAt === null ? t('neverChanged') : format.dateTime(row.changedAt, 'stamp'),
+          row.changedAt === null ? t('neverChanged') : wholeDate(format.dateTime(row.changedAt, 'stamp')),
       },
       {
         key: PROVIDER_COLUMN.ACTIONS,
         header: tChrome('header'),
         align: COLUMN_ALIGN.END,
+        size: COLUMN_SIZE.FIT,
         cell: (row: IdentityProvider) => {
           const { action, blocked } = stateControlOf(row);
           return (

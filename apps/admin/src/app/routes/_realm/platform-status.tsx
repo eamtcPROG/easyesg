@@ -10,9 +10,10 @@
  */
 import { createFileRoute } from '@tanstack/react-router';
 import { openingRead } from '~/app/opening/opening-read';
-import { PlatformStatus } from '~/features/platform/admin/platform-status/components/section/platform-status';
+import { PlatformStatusSection } from '~/features/platform/admin/platform-status/components/record/section/platform-status-section';
 import { platformStatusQuery } from '~/features/platform/admin/platform-status/queries/platform-status';
 import { ScreenWords } from '~/i18n/screen-words';
+import names from '~/messages/ro/names.json';
 import platformStatus from '~/messages/ro/platform-status.json';
 
 export const Route = createFileRoute('/_realm/platform-status')({
@@ -20,12 +21,12 @@ export const Route = createFileRoute('/_realm/platform-status')({
   component: PlatformStatusRoute,
 });
 
-const WORDS = { platformStatus };
+const WORDS = { names, platformStatus };
 
 function PlatformStatusRoute() {
   return (
     <ScreenWords platform={WORDS}>
-      <PlatformStatus />
+      <PlatformStatusSection />
     </ScreenWords>
   );
 }

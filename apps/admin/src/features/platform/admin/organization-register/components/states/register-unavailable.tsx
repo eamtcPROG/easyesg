@@ -1,5 +1,6 @@
 import { BUTTON_VARIANT, Button, CALLOUT_INTENT, Callout } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
+import { RegisterPage } from '../page/register-page';
 
 /**
  * §8.1's *error — recoverable* for A-02: the read did not produce a usable answer — the api was
@@ -10,7 +11,7 @@ export function RegisterUnavailable({ onRetry }: { readonly onRetry: () => void 
   const t = useTranslations('platform.organizations.unavailable');
 
   return (
-    <div className="p-[var(--space-6)]">
+    <RegisterPage>
       <Callout
         intent={CALLOUT_INTENT.ERROR}
         title={t('title')}
@@ -22,6 +23,6 @@ export function RegisterUnavailable({ onRetry }: { readonly onRetry: () => void 
       >
         {t('body')}
       </Callout>
-    </div>
+    </RegisterPage>
   );
 }

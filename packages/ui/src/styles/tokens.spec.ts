@@ -196,7 +196,7 @@ const TEXT: Pairing[] = [
   { what: 'console nav section heading', fg: '--consolenav-heading', bg: '--consolenav-surface', floor: 4.5 },
   { what: 'console nav destination', fg: '--consolenav-text', bg: '--consolenav-surface', floor: 4.5 },
   { what: 'console nav destination, hovered', fg: '--consolenav-text-strong', bg: '--consolenav-hover', floor: 4.5 },
-  { what: 'console nav current destination', fg: '--consolenav-text-strong', bg: '--consolenav-current-surface', floor: 4.5 },
+  { what: 'console nav current destination', fg: '--consolenav-current-text', bg: '--consolenav-current-surface', floor: 4.5 },
 ];
 
 const STATES = ['ok', 'attention', 'warning', 'error', 'reasoned', 'pending', 'neutral'] as const;
@@ -392,9 +392,7 @@ describe('tokens.css — UX-80 and UX-101', () => {
      *  - **The Enrolment code's plate** (task 143) is dark modules on a light ground in both schemes
      *    because a camera reads it, and decoding a reversed QR symbol is optional in ISO/IEC 18004 —
      *    a symbol that inverted with the scheme would be unreadable to any scanner omitting it.
-     *  - **The console's chrome** (task 67.1) is a dark neutral bar and side navigation in both
-     *    schemes, the global bar's reasoning for a second realm: the console says it is not the
-     *    tenant application by its surface, and a light console in the light scheme would not. */
+     *  - **The console band's rule** (task 294) is the global bar's, on the console's own green band. */
     const SCHEME_INDEPENDENT = new Set([
       '--globalbar-divider',
       '--globalbar-plate-border',
@@ -403,20 +401,7 @@ describe('tokens.css — UX-80 and UX-101', () => {
       '--globalbar-control-surface-hover',
       '--enrolment-code-module',
       '--enrolment-code-ground',
-      '--consolebar-surface',
-      '--consolebar-text',
-      '--consolebar-text-muted',
       '--consolebar-divider',
-      '--consolebar-hover',
-      '--consolebar-avatar-surface',
-      '--consolebar-avatar-text',
-      '--consolenav-surface',
-      '--consolenav-heading',
-      '--consolenav-text',
-      '--consolenav-text-strong',
-      '--consolenav-hover',
-      '--consolenav-current-surface',
-      '--consolenav-current-rule',
     ]);
 
     const unmoved = [...LIGHT.keys()]

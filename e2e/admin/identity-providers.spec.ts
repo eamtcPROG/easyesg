@@ -4,6 +4,7 @@ import { STACK_API_BASE, STACK_ORIGIN } from '../stack';
 import { settleAnimations } from '../web/support/animations';
 import { restoreSlot, snapshotIdentityProvider, type SlotSnapshot } from '../web/support/provider-config';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
+import { openSystemLog } from './support/system-log';
 import { currentTotpCode } from './support/totp';
 
 /**
@@ -143,12 +144,7 @@ test('an operator registers Google, enables it onto the sign-in screen, and disa
 
   // The log names what was acted on by its provider — a configuration version has no address. Filtered to this
   // run's operator: the log is append-only, so every earlier run's disable is also a row naming Google.
-  await page
-    .getByRole('navigation', { name: 'Secțiunile consolei' })
-    .getByRole('link', { name: 'Conturi de administrator' })
-    .click();
-  await page.waitForURL('**/accounts');
-  const log = page.getByRole('table', { name: 'Intrările jurnalului de sistem, cele mai noi primele' });
+  const log = await openSystemLog(page);
   const disabled = log.getByRole('row').filter({ hasText: 'A dezactivat un furnizor de identitate' }).filter({ hasText: OPERATOR });
   await expect(disabled).toHaveCount(1);
   await expect(disabled).toContainText('Google');

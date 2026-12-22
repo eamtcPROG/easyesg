@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Locale } from '@easyesg/i18n';
 import { useTranslations } from 'use-intl';
+import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
 import { labelDiffQuery } from '../../../queries/taxonomy-console';
-import { TaxonomyRegion } from '../../shared/taxonomy-region';
 import { TaxonomyReadArms } from '../../states/taxonomy-read-arms';
 import { LabelDiffList } from '../list/label-diff-list';
 import { LabelDiffLocale } from '../locale/label-diff-locale';
@@ -28,20 +28,23 @@ export function LabelDiffRegion({
   const query = useQuery(labelDiffQuery({ ...pair, locale }));
 
   return (
-    <TaxonomyRegion id="taxonomy-labels" title={t('title')} lede={t('lede', pair)}>
-      <LabelDiffLocale locale={locale} onLocaleChange={onLocaleChange} />
+    <ScreenCard id="taxonomy-labels" title={t('title')} description={t('lede', pair)}>
+      <ScreenCardBody>
+        <LabelDiffLocale locale={locale} onLocaleChange={onLocaleChange} />
+      </ScreenCardBody>
       <TaxonomyReadArms
+        Frame={ScreenCardBody}
         query={query}
         ready={(diff) =>
-          !diff.official ? (
-            <LabelDiffUnofficial />
-          ) : diff.entries.length === 0 ? (
-            <LabelDiffUnchanged />
+          diff.official && diff.entries.length > 0 ? (
+            <ScreenCardTable>
+              <LabelDiffList entries={diff.entries} />
+            </ScreenCardTable>
           ) : (
-            <LabelDiffList entries={diff.entries} />
+            <ScreenCardBody>{diff.official ? <LabelDiffUnchanged /> : <LabelDiffUnofficial />}</ScreenCardBody>
           )
         }
       />
-    </TaxonomyRegion>
+    </ScreenCard>
   );
 }

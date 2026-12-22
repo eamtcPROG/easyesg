@@ -2,32 +2,31 @@ import type { AdminEnrolment, ApiFailure } from '@easyesg/contracts';
 import { CREDENTIALS_ARRIVAL, type CredentialsArrival } from './credentials-arrival';
 
 /**
- * A-19's interaction state (task 151) — which section is acting, what the screen shows beyond its
- * resting form, and what the last write said, as one value and the events that move it. S-28's
- * reason (`apps/web`'s `credentials-state.ts`): the reader does one thing at a time, and as separate
- * `useState`s a success above a refusal still in flight is representable.
+ * A-19's interaction state (tasks 151, 294) — which card is open and at which step, whether its write is running, and what
+ * the last one said, as one value and the events that move it.
+ *
+ * **On S-28's shape since task 294** (`apps/web`'s `credentials-state.ts`; `design_spec.md` §5.2 A-19): each credential
+ * rests as a card with one act, and one card opens at a time. Held as one discriminated value, *two cards open at once*
+ * is unrepresentable — which is what lets each opened card ask for the current password itself without the screen asking
+ * for it twice. Opening another card leaves an enrolment under way: the api keeps the staged secret unused, the
+ * authenticator in force is untouched, and starting again costs one password.
  *
  * **Where it departs from S-28's, and why.**
  *
- * - **An open enrolment and a set of codes shown once are two fields, not one stage.** On S-28 the
- *   codes were what enabling the factor answered, so the two could not coexist; here they are two
- *   sections' work, and a union would throw away a staged secret — the only copy there is — the
- *   moment codes were issued beside it.
- * - **A notice names its place.** A refusal is drawn inside the section that acted, where the reader
- *   is looking, and the arrival notice above them all — S-16's placed-notice lesson — so two outcomes
- *   at once stay unrepresentable while each is drawn where it belongs (`noticeSection`).
- * - **The screen can be born with a notice**: A-01's recovery sign-in lands here with one.
- * - **The current password outlives exactly one kind of action.** Every write asks for it, and the
- *   record's one field is cleared once a write settles — except while a re-enrolment is open, whose
- *   confirming step asks for the same password again, so it is typed once (`design_spec.md` §5.2
- *   A-19). `reauthenticationOutlives` derives that from this reducer rather than listing events, so
- *   a later event cannot disagree with it.
+ * - **The enrolling step keeps the current password.** The confirmation carries it as well as the code (`architecture.md`
+ *   §12.5.6's task-144 row), so a stolen session alone never completes one, and the reader typed it one step earlier. It
+ *   lives in this stage and in nothing else, so leaving the stage — a success, a cancel, another card — is what drops it.
+ * - **A notice names its place**, so one that outlives its card's form is drawn in the card it speaks for, and the arrival
+ *   notice above them all (`noticeSection`).
+ * - **The screen can be born with a notice**: A-01's recovery sign-in lands here with one. It stays while cards open and
+ *   close, since it says what to do in them, and goes when the first write begins.
+ * - **A card that closed says so**, because its trigger is drawn only at rest: `returnTo` is where focus goes back to.
  *
- * **Pure, and in its own module** (`pure-logic-leaves-the-component`): every transition is a unit
- * spec, including the ones a browser journey reaches only by contriving the timing.
+ * **Pure, and in its own module** (`pure-logic-leaves-the-component`): every transition is a unit spec, including the ones
+ * a browser journey reaches only by contriving the timing.
  */
 
-/** The record's three sections — also each `RecordSection`'s id, so a refusal can name its place. */
+/** The screen's three cards. */
 export const CREDENTIALS_SECTION = {
   PASSWORD: 'password',
   FACTOR: 'factor',
@@ -36,8 +35,41 @@ export const CREDENTIALS_SECTION = {
 
 export type CredentialsSection = (typeof CREDENTIALS_SECTION)[keyof typeof CREDENTIALS_SECTION];
 
+/** Which card is open, and at which step. Exclusive by construction. */
+export const CREDENTIALS_STAGE = {
+  /** Every card at rest. */
+  IDLE: 'idle',
+  CHANGING_PASSWORD: 'changing_password',
+  /** The second factor's card, asking for the current password before a secret is staged. */
+  BEGINNING_ENROLMENT: 'beginning_enrolment',
+  /** The staged secret is on screen, awaiting its first code. */
+  ENROLLING: 'enrolling',
+  /** The recovery codes' card, asking for the current password before a set is issued. */
+  ISSUING_CODES: 'issuing_codes',
+  /** A set just issued, shown this once until the reader puts it away (UC-212). */
+  SHOWING_CODES: 'showing_codes',
+} as const;
+
+export type CredentialsStage =
+  | { readonly kind: typeof CREDENTIALS_STAGE.IDLE }
+  | { readonly kind: typeof CREDENTIALS_STAGE.CHANGING_PASSWORD }
+  | { readonly kind: typeof CREDENTIALS_STAGE.BEGINNING_ENROLMENT }
+  | {
+      readonly kind: typeof CREDENTIALS_STAGE.ENROLLING;
+      readonly offer: AdminEnrolment;
+      readonly password: string;
+    }
+  | { readonly kind: typeof CREDENTIALS_STAGE.ISSUING_CODES }
+  | { readonly kind: typeof CREDENTIALS_STAGE.SHOWING_CODES; readonly codes: readonly string[] };
+
+/** A stage a card's trigger opens. The other two are reached only by an answer, so no trigger can name them. */
+export type OpenableStage =
+  | typeof CREDENTIALS_STAGE.CHANGING_PASSWORD
+  | typeof CREDENTIALS_STAGE.BEGINNING_ENROLMENT
+  | typeof CREDENTIALS_STAGE.ISSUING_CODES;
+
 export const CREDENTIALS_NOTICE = {
-  /** A-01's recovery sign-in sent the operator here (task 151). Drawn above the sections. */
+  /** A-01's recovery sign-in sent the operator here (task 151). Drawn above the cards. */
   RECOVERED: 'recovered',
   PASSWORD_CHANGED: 'password_changed',
   FACTOR_REPLACED: 'factor_replaced',
@@ -58,47 +90,69 @@ export type CredentialsNotice =
     };
 
 export interface CredentialsState {
-  /** A second factor staged beside the one in force, awaiting its confirming code. */
-  readonly enrolment: AdminEnrolment | null;
-  /** A set just issued, shown this once until the reader acknowledges it (UC-212). */
-  readonly codes: readonly string[] | null;
-  /** The write in flight. One for the whole record — see `credentials-context.tsx`. */
-  readonly pending: CredentialsSection | null;
+  readonly stage: CredentialsStage;
+  /** The open card's write is running. Only an open card writes, so which one it is needs no saying. */
+  readonly pending: boolean;
   readonly notice: CredentialsNotice | null;
+  /** The card that has just closed, whose trigger takes the focus its form held; `null` otherwise. */
+  readonly returnTo: CredentialsSection | null;
 }
 
 export const CREDENTIALS_EVENT = {
+  OPENED: 'opened',
+  DISMISSED: 'dismissed',
   ACTION_STARTED: 'action_started',
   ACTION_REFUSED: 'action_refused',
   PASSWORD_CHANGED: 'password_changed',
   ENROLMENT_OFFERED: 'enrolment_offered',
-  ENROLMENT_ABANDONED: 'enrolment_abandoned',
   FACTOR_REPLACED: 'factor_replaced',
   CODES_ISSUED: 'codes_issued',
-  CODES_ACKNOWLEDGED: 'codes_acknowledged',
 } as const;
 
 export type CredentialsEvent =
-  | { readonly type: typeof CREDENTIALS_EVENT.ACTION_STARTED; readonly section: CredentialsSection }
+  | { readonly type: typeof CREDENTIALS_EVENT.OPENED; readonly stage: OpenableStage }
+  | { readonly type: typeof CREDENTIALS_EVENT.DISMISSED }
+  | { readonly type: typeof CREDENTIALS_EVENT.ACTION_STARTED }
   | { readonly type: typeof CREDENTIALS_EVENT.ACTION_REFUSED; readonly failure: ApiFailure }
   | {
       readonly type: typeof CREDENTIALS_EVENT.PASSWORD_CHANGED;
       readonly otherSessionsTerminated: number;
     }
-  | { readonly type: typeof CREDENTIALS_EVENT.ENROLMENT_OFFERED; readonly offer: AdminEnrolment }
-  | { readonly type: typeof CREDENTIALS_EVENT.ENROLMENT_ABANDONED }
+  | {
+      readonly type: typeof CREDENTIALS_EVENT.ENROLMENT_OFFERED;
+      readonly offer: AdminEnrolment;
+      /** The password that opened it, which its confirmation sends again. */
+      readonly password: string;
+    }
   | { readonly type: typeof CREDENTIALS_EVENT.FACTOR_REPLACED }
-  | { readonly type: typeof CREDENTIALS_EVENT.CODES_ISSUED; readonly codes: readonly string[] }
-  | { readonly type: typeof CREDENTIALS_EVENT.CODES_ACKNOWLEDGED };
+  | { readonly type: typeof CREDENTIALS_EVENT.CODES_ISSUED; readonly codes: readonly string[] };
+
+const idle = { kind: CREDENTIALS_STAGE.IDLE } as const;
 
 export const initialCredentialsState = (arrival: CredentialsArrival | undefined): CredentialsState => ({
-  enrolment: null,
-  codes: null,
-  pending: null,
+  stage: idle,
+  pending: false,
   notice: arrival === CREDENTIALS_ARRIVAL.RECOVERED ? { kind: CREDENTIALS_NOTICE.RECOVERED } : null,
+  returnTo: null,
 });
 
-/** Where a notice is drawn: inside the section it speaks for, or — `null` — above them all. */
+/** The card a stage opens, or `null` at rest. */
+export const stageSection = (stage: CredentialsStage): CredentialsSection | null => {
+  switch (stage.kind) {
+    case CREDENTIALS_STAGE.IDLE:
+      return null;
+    case CREDENTIALS_STAGE.CHANGING_PASSWORD:
+      return CREDENTIALS_SECTION.PASSWORD;
+    case CREDENTIALS_STAGE.BEGINNING_ENROLMENT:
+    case CREDENTIALS_STAGE.ENROLLING:
+      return CREDENTIALS_SECTION.FACTOR;
+    case CREDENTIALS_STAGE.ISSUING_CODES:
+    case CREDENTIALS_STAGE.SHOWING_CODES:
+      return CREDENTIALS_SECTION.RECOVERY_CODES;
+  }
+};
+
+/** Where a notice is drawn: inside the card it speaks for, or — `null` — above them all. */
 export const noticeSection = (notice: CredentialsNotice): CredentialsSection | null => {
   switch (notice.kind) {
     case CREDENTIALS_NOTICE.RECOVERED:
@@ -112,73 +166,73 @@ export const noticeSection = (notice: CredentialsNotice): CredentialsSection | n
   }
 };
 
+/**
+ * Whether a trigger may open its card now. Not while a write runs, whose answer would land in a card no longer open — and
+ * not while codes are on screen, which are shown once: a press elsewhere would destroy the only copy.
+ */
+export const cardMayOpen = ({ stage, pending }: Pick<CredentialsState, 'stage' | 'pending'>): boolean =>
+  !pending && stage.kind !== CREDENTIALS_STAGE.SHOWING_CODES;
+
+/** What opening or closing a card leaves of the notice: the arrival's, which speaks of what the cards are for. */
+const arrivalOf = (notice: CredentialsNotice | null): CredentialsNotice | null =>
+  notice?.kind === CREDENTIALS_NOTICE.RECOVERED ? notice : null;
+
+/** The open card back at rest, saying `notice`, with focus handed to its trigger. */
+const closed = (state: CredentialsState, notice: CredentialsNotice | null): CredentialsState => ({
+  stage: idle,
+  pending: false,
+  notice,
+  returnTo: stageSection(state.stage),
+});
+
 export function credentialsReducer(state: CredentialsState, event: CredentialsEvent): CredentialsState {
   switch (event.type) {
-    case CREDENTIALS_EVENT.ACTION_STARTED:
-      // The last notice goes with the next write, the arrival notice included: a stale "password
-      // changed" above a code re-issue still running reads as though the two were one event.
-      return { ...state, pending: event.section, notice: null };
+    case CREDENTIALS_EVENT.OPENED:
+      return cardMayOpen(state)
+        ? { stage: { kind: event.stage }, pending: false, notice: arrivalOf(state.notice), returnTo: null }
+        : state;
 
-    case CREDENTIALS_EVENT.ACTION_REFUSED:
-      // An open enrolment survives, deliberately: a code the new authenticator did not confirm leaves
-      // its secret on screen to retype against. With nothing acting there is nothing to place.
-      return state.pending === null
+    case CREDENTIALS_EVENT.DISMISSED:
+      // A cancel, or the codes put away — and never while the write runs.
+      return state.pending ? state : closed(state, arrivalOf(state.notice));
+
+    case CREDENTIALS_EVENT.ACTION_STARTED:
+      // The last notice goes with the next write, the arrival's included: a refusal above the retry it is about, still
+      // running, reads as that retry's own answer.
+      return { ...state, pending: true, notice: null, returnTo: null };
+
+    case CREDENTIALS_EVENT.ACTION_REFUSED: {
+      // The card stays open: the refusal is read beside the form it refused, and a code the new authenticator did not
+      // confirm leaves its secret on screen to retype against. With no card open there is nowhere to place it.
+      const section = stageSection(state.stage);
+      return section === null
         ? state
         : {
             ...state,
-            pending: null,
-            notice: { kind: CREDENTIALS_NOTICE.REFUSED, section: state.pending, failure: event.failure },
+            pending: false,
+            notice: { kind: CREDENTIALS_NOTICE.REFUSED, section, failure: event.failure },
           };
+    }
 
     case CREDENTIALS_EVENT.PASSWORD_CHANGED:
-      // A staged enrolment survives this too: the api still holds it, and only the password that
-      // confirms it has changed.
-      return {
-        ...state,
-        pending: null,
-        notice: {
-          kind: CREDENTIALS_NOTICE.PASSWORD_CHANGED,
-          otherSessionsTerminated: event.otherSessionsTerminated,
-        },
-      };
+      return closed(state, {
+        kind: CREDENTIALS_NOTICE.PASSWORD_CHANGED,
+        otherSessionsTerminated: event.otherSessionsTerminated,
+      });
 
     case CREDENTIALS_EVENT.ENROLMENT_OFFERED:
       // The staged secret on screen is the feedback; a success notice beside it would narrate it.
-      return { ...state, enrolment: event.offer, pending: null, notice: null };
-
-    case CREDENTIALS_EVENT.ENROLMENT_ABANDONED:
-      // A refusal in the factor section described the enrolment, so it goes with it; a notice another
-      // section owns is not the reader's to lose by abandoning this one.
       return {
         ...state,
-        enrolment: null,
-        notice:
-          state.notice !== null && noticeSection(state.notice) === CREDENTIALS_SECTION.FACTOR
-            ? null
-            : state.notice,
+        stage: { kind: CREDENTIALS_STAGE.ENROLLING, offer: event.offer, password: event.password },
+        pending: false,
       };
 
     case CREDENTIALS_EVENT.FACTOR_REPLACED:
-      return {
-        ...state,
-        enrolment: null,
-        pending: null,
-        notice: { kind: CREDENTIALS_NOTICE.FACTOR_REPLACED },
-      };
+      return closed(state, { kind: CREDENTIALS_NOTICE.FACTOR_REPLACED });
 
     case CREDENTIALS_EVENT.CODES_ISSUED:
       // Shown once, and the list is its own announcement.
-      return { ...state, codes: event.codes, pending: null, notice: null };
-
-    case CREDENTIALS_EVENT.CODES_ACKNOWLEDGED:
-      return { ...state, codes: null };
+      return { ...state, stage: { kind: CREDENTIALS_STAGE.SHOWING_CODES, codes: event.codes }, pending: false };
   }
 }
-
-/**
- * Whether the record's current-password field keeps its value once `event` lands: only while an
- * enrolment is open after it, since its confirmation asks for the same password — and never after a
- * password change, which leaves the field holding a password the account no longer has.
- */
-export const reauthenticationOutlives = (state: CredentialsState, event: CredentialsEvent): boolean =>
-  event.type !== CREDENTIALS_EVENT.PASSWORD_CHANGED && credentialsReducer(state, event).enrolment !== null;
