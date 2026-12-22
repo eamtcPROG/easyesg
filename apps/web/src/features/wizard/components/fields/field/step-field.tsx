@@ -4,7 +4,6 @@ import {
   DISCLOSURE_STATE,
   isCalculatorFigure,
   type DisclosureField as DisclosureFieldShape,
-  type DisclosureState,
 } from '@easyesg/contracts';
 import {
   Button,
@@ -13,8 +12,6 @@ import {
   FIELD_TONE,
   SAVE_STATE,
   UnitLabel,
-  type FieldTone,
-  type SaveState,
 } from '@easyesg/ui';
 import { Pencil, Undo2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -25,7 +22,6 @@ import { entityRoute } from '@/lib/routes';
 import { answerWords } from '../../../tools/answer-words';
 import { priorDraftOf, type PriorValue } from '../../../tools/comparatives';
 import { unitWords } from '@/lib/unit-words';
-import { markerFor } from '../../../tools/field-marker';
 import { TONE_OF_STATE } from '../../../tools/field-tone';
 import { DRAWN_AS, drawnAs, isEmissionTile } from '../../../tools/drawn-as';
 import { relativeChange } from '../../../tools/relative-change';
@@ -52,6 +48,7 @@ import { FieldAnswer } from './field-answer';
 import { FieldUnit } from './field-unit';
 import { DerivedFromNote } from './derived-from-note';
 import { FindingMessages } from './finding-messages';
+import { useFieldMarker } from './use-field-marker';
 
 /**
  * One field of a step: §6.2's anatomy, its control, and — since task 91.4 — its unit.
@@ -103,25 +100,9 @@ export const StepField = memo(function StepField({
   /** The element keys the step presents — where a computed figure's note finds an operand on this page (task 254). */
   readonly onStep: ReadonlySet<string>;
 }) {
-  const t = useTranslations(`${FIELD_MESSAGES}.sync`);
   const tField = useTranslations(FIELD_MESSAGES);
   const format = useFormatter();
   const tUnit = useTranslations(`${FIELD_MESSAGES}.units`);
-  const tMarker = useTranslations(`${FIELD_MESSAGES}.markers`);
-  // §6.4's word per state — read here since task 158, where the step's section built the same record on
-  // the server from `getMessages()` and threaded it through `StepFields`. Literal keys, as `unitNames`
-  // below, so a state the catalogue does not word fails `pnpm typecheck` rather than rendering an empty
-  // marker. `ok` is the absence of a marker, so there is no word to read for it.
-  const markerLabels: Readonly<Record<DisclosureState, string>> = {
-    [DISCLOSURE_STATE.OK]: '',
-    [DISCLOSURE_STATE.MISSING]: tMarker('missing'),
-    [DISCLOSURE_STATE.INCONSISTENCY]: tMarker('inconsistency'),
-    [DISCLOSURE_STATE.ERROR]: tMarker('error'),
-    [DISCLOSURE_STATE.INVALID_URL]: tMarker('invalid_url'),
-    [DISCLOSURE_STATE.NOT_AVAILABLE]: tMarker('not_available'),
-    [DISCLOSURE_STATE.NOT_MATERIAL]: tMarker('not_material'),
-    [DISCLOSURE_STATE.NIL_RETURN]: tMarker('nil_return'),
-  };
   // Code to symbol, with literal keys so a missing symbol is a compile error (`lib/unit-words.ts`, shared since task
   // 95 with the kept-answer notice, which names the same units).
   const unitNames = unitWords(tUnit);
@@ -148,27 +129,7 @@ export const StepField = memo(function StepField({
   const declared = field.state === DISCLOSURE_STATE.NOT_AVAILABLE;
   /** Nobody answers it here, so there is nothing to declare, carry, or be asked for. */
   const shown = readOnly || emission;
-  const syncLabels: Readonly<Record<Exclude<SaveState, typeof SAVE_STATE.SAVED>, string>> = {
-    [SAVE_STATE.QUEUED]: t('queued'),
-    [SAVE_STATE.SAVING]: t('saving'),
-    [SAVE_STATE.FAILED]: t('failed'),
-  };
-  const marker =
-    sync === SAVE_STATE.SAVED
-      ? markerFor({
-          field,
-          verdict,
-          labels: markerLabels,
-          provenance: {
-            carried: tField('carried'),
-            // A total beside the parts it adds says it is worked out in its own box; a tag would single it out among them.
-            calculated: isRowTotal(field) ? null : tField('calculated'),
-            overridden: tField('overridden'),
-            record: tField('fromRecord'),
-          },
-          unanswered: shown ? null : tField('unanswered'),
-        })
-      : { label: syncLabels[sync], tone: SYNC_TONE[sync] };
+  const marker = useFieldMarker({ field, verdict, sync, saysUnanswered: !shown });
   // FR-47 item 4's confirm (task 191): offered on a carried value the reporter writes, once nothing of it is unsent — a
   // pending write sends the flag off already, so the mark is on its way out and the offer would be a second copy of it.
   const carriedNote =
@@ -390,14 +351,6 @@ export const StepField = memo(function StepField({
     </DisclosureField>
   );
 });
-
-
-/** How a pending field paints: the cascade's pending role while it waits, error once it failed. */
-const SYNC_TONE: Readonly<Record<Exclude<SaveState, typeof SAVE_STATE.SAVED>, FieldTone>> = {
-  [SAVE_STATE.QUEUED]: FIELD_TONE.PENDING,
-  [SAVE_STATE.SAVING]: FIELD_TONE.PENDING,
-  [SAVE_STATE.FAILED]: FIELD_TONE.ERROR,
-};
 
 /**
  * Whether a computed figure is still waiting on what it is worked out from (task 254): derived, holding no figure, and

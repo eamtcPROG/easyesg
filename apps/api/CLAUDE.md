@@ -90,6 +90,15 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   because parsing a whole row was three quarters of the cost. A list that needs something of every answer reads that,
   never `DisclosureValue` in bulk, and a single-report read does not carry the member (§12.5.6's task-275 row (4));
   and `GET /reports/{id}/prior-period` (34.3).
+- **Location** (`core/location`; task 292; §12.5.6's task-292 row): `POST /addresses/search`, `GET /map` and
+  `GET /map/tiles/{z}/{x}/{y}`, for whoever may write a report, over two ports whose adapters are the only readers of
+  Photon and of the map file (`ADDRESS_SEARCH`, `MAP_TILES`; `ADDRESS_SEARCH_URL`, `MAP_FILE`). **It stores nothing**: an
+  address chosen is written by the browser as five ordinary answers. **Unset or unreachable is 503 with a type of its
+  own**, never a boot failure and never an empty list, which would read as *no such address*. Three things to know before
+  touching it. **What was typed goes in a body** and in no log line (NFR-30). **The order is this module's**
+  (`domain/address-order.ts`), Photon being asked for more than is shown: the town typed first, then the number. And
+  **`domain/russian-names.ts` is generated** by `infra/compose/geo/russian-names.mjs` from the full address files, so a
+  name is corrected by regenerating it, or in OpenStreetMap, never by hand.
 - **Calculator** (`core/calculator`; task 37): emission factor sets as configuration — `emission_factor_set`, one
   effective-dated artefact per country, seeded for `md` — and `FACTOR_SETS`, which answers the set in force for a
   reporting period's **start** and, by its pin `(country, revision)`, the set a run used after it has moved on
@@ -1387,7 +1396,7 @@ src/
 ├─ app/          cross-cutting only: dto/ filters/ interceptors/ guards/ decorators/ constants/ interfaces/ messages/
 ├─ config/       ConfigService schema. Never process.env in business logic
 ├─ contracts/    the ONLY cross-context surface: ports, events/, types/
-├─ modules/      core/(11) identity/(6) billing/(13) platform/(12) — 42, plus the four context modules: 49 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
+├─ modules/      core/(12) identity/(6) billing/(13) platform/(12) — 43, plus the four context modules: 50 `*.module.ts`, `platform/taxonomy` holding three (task 67) and `platform/metering` two (task 69)
 └─ infrastructure/  persistence/ outbox/ queue/ adapters/ openapi/ observability/ configuration/ provisioning/
 ```
 

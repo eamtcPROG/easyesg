@@ -62,7 +62,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  /* The whole box, borders included, as the select's is — the tenant app has no global reset to say so. */
+  /* The whole box, borders included, as the select's is — said here for a page without the applications' reset. */
   box-sizing: border-box;
   min-block-size: var(--pager-control-size);
   border: 1px solid var(--border-strong);

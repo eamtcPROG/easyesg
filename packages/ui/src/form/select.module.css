@@ -33,7 +33,7 @@
   gap: var(--space-4);
   /* The field box `TextField` draws (task 170) — above the 40px target size NFR-75 asks for. */
   min-block-size: var(--field-block-size);
-  /* The token is the whole box, borders included — the tenant app has no global reset to say so. */
+  /* The token is the whole box, borders included — said here, since a page without the applications' reset would not. */
   box-sizing: border-box;
   inline-size: 100%;
   padding-inline: var(--space-4);

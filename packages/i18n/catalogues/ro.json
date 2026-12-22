@@ -195,6 +195,12 @@
     },
     "monitor-requests-unavailable": {
       "title": "Cererile către companii nu sunt disponibile"
+    },
+    "address-search-unavailable": {
+      "title": "Căutarea adreselor nu este disponibilă"
+    },
+    "map-unavailable": {
+      "title": "Harta nu este disponibilă"
     }
   },
   "validation": {
@@ -791,6 +797,10 @@
       "reminder_not_overdue": "Una dintre solicitările alese nu este întârziată — termenul nu a trecut sau raportul a fost depus —, așa că nu a fost trimis niciun memento. Reîncărcați pagina și alegeți doar solicitările întârziate.",
       "reminder_throttled": "Una dintre companiile alese a primit un memento pentru această solicitare în ultimele 24 de ore, așa că nu a fost trimis niciun memento. Încercați din nou mâine sau scoateți-o din selecție.",
       "reminder_invalid": "Nota mementoului poate avea cel mult 500 de caractere, așa că nu a fost trimis niciun memento. Scurtați nota și trimiteți din nou."
+    },
+    "location": {
+      "search_unavailable": "Căutarea adreselor nu răspunde acum, așa că nu a fost completat nimic. Scrieți adresa în câmpuri sau încercați din nou puțin mai târziu.",
+      "map_unavailable": "Harta nu poate fi afișată acum, așa că punctul nu poate fi pus pe ea. Scrieți coordonatele în câmpul lor sau încercați din nou puțin mai târziu."
     }
   },
   "notification": {

@@ -59,6 +59,7 @@ export {
   type FieldTone,
 } from './disclosure/disclosure-field';
 export { FieldColumns } from './disclosure/field-columns';
+export { COLUMNS_OF, type ColumnsOf } from './disclosure/field-columns-vocabulary';
 export { CodeField, type CodeFieldProps } from './form/code-field';
 export { Checkbox, type CheckboxProps } from './form/checkbox';
 export { DateField, type DateFieldProps } from './form/date-field';

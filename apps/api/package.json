@@ -75,6 +75,7 @@
     "pg": "catalog:",
     "pino": "catalog:",
     "pino-http": "catalog:",
+    "pmtiles": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "reflect-metadata": "catalog:",

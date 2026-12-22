@@ -1,7 +1,9 @@
+import { MapPin, Search } from 'lucide-react';
 import { useState } from 'react';
 import {
   CHOICE_ICON,
   ChoiceCards,
+  Combobox,
   PhoneField,
   phoneCountries,
   READ_ONLY_KIND,
@@ -10,6 +12,7 @@ import {
   SearchField,
   TickTiles,
   type ChoiceCardOption,
+  type ComboboxOption,
 } from '../src/index';
 import { Specimen } from './specimen';
 
@@ -93,12 +96,52 @@ function Language({ id, initial, error, disabled }: { id: string; initial?: stri
   );
 }
 
-/** The new form parts at rest, filled, refused and disabled (task 286.5), the read-only value (286.6) and the joined radios (291). */
+const PLACES: readonly ComboboxOption[] = [
+  { value: 'balti', label: 'Strada Ștefan cel Mare 62', description: 'Bălți, MD-3100, Republic of Moldova' },
+  { value: 'chisinau', label: 'Bulevardul Ștefan cel Mare și Sfânt 62', description: 'Chișinău, Republic of Moldova' },
+  { value: 'orhei', label: 'Strada Ștefan cel Mare 62', description: 'Orhei, Republic of Moldova' },
+];
+
+function Place({ id, initial = '', error, disabled }: { id: string; initial?: string; error?: string; disabled?: boolean }) {
+  const [query, setQuery] = useState(initial);
+  return (
+    <Combobox
+      id={id}
+      label="Find the address"
+      guide="Type the street and number, then choose the right town from the list."
+      icon={<Search />}
+      optionIcon={<MapPin />}
+      clearLabel="Clear the search"
+      note="Not in the list? Put the pin on the map yourself."
+      promptLabel="Type at least two letters."
+      emptyLabel="No address matches."
+      loadingLabel="Searching"
+      options={PLACES}
+      value=""
+      onValueChange={() => undefined}
+      query={query}
+      onQueryChange={setQuery}
+      error={error}
+      disabled={disabled}
+    />
+  );
+}
+
+/**
+ * The new form parts at rest, filled, refused and disabled (task 286.5), the read-only value (286.6), the joined radios
+ * (291) and the combobox as a search (292).
+ */
 export function FormSpecimens() {
   return (
     <>
       <Specimen name="Search">
         <SearchField label="Search by name" submitLabel="Search" />
+      </Specimen>
+      <Specimen name="Search among matches">
+        <Place id="place-rest" />
+        <Place id="place-filled" initial="Ștefan cel Mare 62" />
+        <Place id="place-invalid" initial="Ștefan" error="The town is missing. Add it after the street." />
+        <Place id="place-disabled" initial="Ștefan cel Mare 62" disabled />
       </Specimen>
       <Specimen name="Phone">
         <Phone id="phone-rest" initial="" />

@@ -9,6 +9,8 @@ import { WORKED_OUT, workedOutAs } from './worked-out';
 export const DRAWN_AS = {
   /** Typed or chosen here. */
   CONTROL: 'control',
+  /** An address looked for as it is typed (task 292) — a subsidiary's, whose one field holds the whole of it. */
+  ADDRESS: 'address',
   /** An answer this reader may not change, or that is given somewhere else. */
   GIVEN: 'given',
   /** One of the two emissions a calculator run wrote (task 39.3; UC-34, UX-43): replaced with a reason, never typed over. */
@@ -41,9 +43,13 @@ export function drawnAs(input: {
     case WORKED_OUT.RATIO:
       return DRAWN_AS.RATIO;
     default:
-      return readOnly ? DRAWN_AS.GIVEN : DRAWN_AS.CONTROL;
+      if (readOnly) return DRAWN_AS.GIVEN;
+      return field.elementKey === REGISTERED_ADDRESS ? DRAWN_AS.ADDRESS : DRAWN_AS.CONTROL;
   }
 }
+
+/** The one address the standard asks for whole (B1's subsidiaries); a site's is five fields and a card of its own. */
+const REGISTERED_ADDRESS = 'RegisteredAddressOfTheSubsidiary';
 
 /** Is it drawn as an emission's figure, which holds last year's and a check's sentence itself? */
 export const isEmissionTile = (as: DrawnAs): boolean =>

@@ -8,6 +8,7 @@ import { answerWords } from '../../../tools/answer-words';
 import { DRAWN_AS, type DrawnAs } from '../../../tools/drawn-as';
 import { draftOf } from '../../../tools/values';
 import { WORKED_OUT } from '../../../tools/worked-out';
+import { RegisteredAddress } from '../address-search/registered-address';
 import { DisclosureControl } from '../controls/disclosure-control';
 import { EmissionsTotal } from '../controls/emissions-total';
 import { ReadOnlyAnswer } from '../controls/read-only-answer';
@@ -15,9 +16,10 @@ import { WorkedOutValue } from '../controls/worked-out-value';
 import { FIELD_MESSAGES } from '../shared/step-messages';
 
 /**
- * What stands where a question's answer goes (task 290): the control it is given in, or one of the four things shown
- * when nobody gives it here — the calculator's figure, an emission's total, a figure worked out from the answers beside
- * it, and an answer this reader may not change. Which of them is `tools/drawn-as.ts`'s to say; this draws it.
+ * What stands where a question's answer goes (task 290): the control it is given in, an address's own search among them
+ * (task 292), or one of the four things shown when nobody gives it here — the calculator's figure, an emission's total,
+ * a figure worked out from the answers beside it, and an answer this reader may not change. Which of them is
+ * `tools/drawn-as.ts`'s to say; this draws it.
  */
 export function FieldAnswer({
   field,
@@ -70,6 +72,8 @@ export function FieldAnswer({
           unit={unit}
         />
       );
+    case DRAWN_AS.ADDRESS:
+      return <RegisteredAddress field={field} describedBy={describedBy} onCommit={onCommit} />;
     case DRAWN_AS.CONTROL:
       return (
         <DisclosureControl

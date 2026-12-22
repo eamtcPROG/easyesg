@@ -60,6 +60,13 @@
   justify-content: flex-start;
 }
 
+/* An address's parts are wide enough for a name and its marker on one line (task 292), and wrap where they are not. */
+:where([data-field-columns='address']) .head {
+  flex-flow: row wrap;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
 /* What the field says about itself and the way to where its value came from, at the head's end. */
 .standing {
   display: inline-flex;

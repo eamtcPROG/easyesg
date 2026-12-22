@@ -54,9 +54,6 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
   // Refs, not state: neither is drawn, and a timer or a counter in state re-renders the picker to hold a number.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const asked = useRef(0);
-  // The Combobox echoes a chosen option's label into its box — right for a select, and wrong here, where choosing
-  // clears the box. Set by a choice and spent by the echo that follows it in the same press.
-  const chose = useRef(false);
 
   // A search still waiting to leave when the record unmounts has nobody to answer.
   useEffect(
@@ -67,10 +64,6 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
   );
 
   const search = (query: string): void => {
-    if (chose.current) {
-      chose.current = false;
-      return;
-    }
     asked.current += 1;
     const number = asked.current;
     dispatch({ kind: ACTIVITY_SEARCH_EVENT.TYPED, query, asked: number });
@@ -111,9 +104,10 @@ export function ActivityPicker({ chosen, suggestions, onChange }: ActivityPicker
         onValueChange={(code) => {
           const match = offered.find((option) => option.code === code);
           if (match) onChange([...chosen, match]);
+          // The box was given the option's label a moment ago, which asked for a search nobody typed: choosing empties
+          // the box here, and a choice has the last word on it.
           if (timer.current) clearTimeout(timer.current);
           asked.current += 1;
-          chose.current = true;
           dispatch({ kind: ACTIVITY_SEARCH_EVENT.CHOSEN, asked: asked.current });
         }}
         query={state.query}

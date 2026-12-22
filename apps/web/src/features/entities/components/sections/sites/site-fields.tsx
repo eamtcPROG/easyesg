@@ -5,7 +5,7 @@ import { FormSelect, FormTextField } from '@easyesg/ui/forms';
 import { useTranslations } from 'next-intl';
 import { useId } from 'react';
 import type { Control } from 'react-hook-form';
-import { COORDINATES, parseCoordinates } from '../../../tools/coordinates';
+import { COORDINATES, parseCoordinates } from '@/lib/coordinates';
 import type { CountryOption } from '../../../tools/countries';
 import type { EntityFields } from '../../../tools/entity-fields';
 import { ENTITY_RECORD_MESSAGES } from '../../shared/entity-messages';

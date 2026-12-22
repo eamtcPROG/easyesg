@@ -7754,6 +7754,151 @@
         ]
       }
     },
+    "/api/v1/addresses/search": {
+      "post": {
+        "description": "Searched by the platform itself over the map data it holds, which is OpenStreetMap’s: no address asked for here is sent to anybody else, and none is logged. Typed in Russian, an address is looked for as typed and in its Romanian spelling. At most six are answered, the likeliest first — the town typed before any other, then the number typed. Nothing found is an empty list. Show “© OpenStreetMap” beside what is answered.",
+        "operationId": "AddressesController_search",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SearchAddressesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The likeliest addresses, best first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultListDto"
+                    },
+                    {
+                      "properties": {
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/AddressMatchResponseDto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Fewer than two characters, more than two hundred, or a point off the map."
+          },
+          "503": {
+            "description": "The search cannot be asked (address-search-unavailable); the address is typed by hand."
+          }
+        },
+        "summary": "Find an address, by its street and number and its town",
+        "tags": [
+          "location"
+        ]
+      }
+    },
+    "/api/v1/map": {
+      "get": {
+        "description": "Read before a map is drawn: a site outside it is given no map. The map is OpenStreetMap’s data, held and served by the platform; show “© OpenStreetMap” on it.",
+        "operationId": "MapController_extent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The area covered and the zoom levels held.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/MapExtentResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No map can be read (map-unavailable); coordinates are typed by hand."
+          }
+        },
+        "summary": "What the platform’s map covers",
+        "tags": [
+          "location"
+        ]
+      }
+    },
+    "/api/v1/map/tiles/{z}/{x}/{y}": {
+      "get": {
+        "description": "A vector tile, in the layers of the Protomaps basemap.",
+        "operationId": "MapController_tile",
+        "parameters": [
+          {
+            "name": "z",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "x",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "y",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The tile.",
+            "content": {
+              "application/vnd.mapbox-vector-tile": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "The map is blank there."
+          },
+          "503": {
+            "description": "No map can be read (map-unavailable)."
+          }
+        },
+        "summary": "One tile of the map",
+        "tags": [
+          "location"
+        ]
+      }
+    },
     "/api/v1/admin/support-access": {
       "get": {
         "description": "UC-86. Every support-access request, newest first: who asked, over which organization, for what reason, what the organization decided and who decided it, how it ended, and every read made under it. Read-only: nothing edits an entry. Reading it is recorded in the same log.",
@@ -22520,6 +22665,156 @@
         },
         "required": [
           "name"
+        ]
+      },
+      "AddressKind": {
+        "type": "string",
+        "enum": [
+          "house",
+          "street",
+          "settlement"
+        ],
+        "description": "A building, a street whose number was not given or is not held, or a town or village as a whole."
+      },
+      "AddressMatchResponseDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "A building, a street whose number was not given or is not held, or a town or village as a whole.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AddressKind"
+              }
+            ]
+          },
+          "street": {
+            "type": "string",
+            "nullable": true,
+            "description": "The street with its kind, as signed — in Romanian wherever the map names it so; null for a settlement."
+          },
+          "houseNumber": {
+            "type": "string",
+            "nullable": true,
+            "description": "The building’s number, where the match is a building."
+          },
+          "settlement": {
+            "type": "string",
+            "description": "The town or village."
+          },
+          "district": {
+            "type": "string",
+            "nullable": true,
+            "description": "The district or county around the settlement, which tells two villages of one name apart."
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "countryCode": {
+            "type": "string",
+            "description": "ISO 3166 alpha-2.",
+            "example": "MD"
+          },
+          "latitude": {
+            "type": "string",
+            "description": "Decimal degrees as a string (NFR-58).",
+            "example": "47.760633"
+          },
+          "longitude": {
+            "type": "string",
+            "description": "Decimal degrees as a string (NFR-58).",
+            "example": "27.926722"
+          }
+        },
+        "required": [
+          "kind",
+          "street",
+          "houseNumber",
+          "settlement",
+          "district",
+          "postalCode",
+          "countryCode",
+          "latitude",
+          "longitude"
+        ]
+      },
+      "NearbyPointDto": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "string",
+            "example": "47.761200",
+            "description": "Decimal degrees as a string."
+          },
+          "longitude": {
+            "type": "string",
+            "example": "27.928900",
+            "description": "Decimal degrees as a string."
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "SearchAddressesRequestDto": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "example": "Strada Independenței 12, Bălți",
+            "description": "The address as typed, in Romanian or in Russian, with or without diacritics."
+          },
+          "near": {
+            "description": "Where another site of the report is: of addresses alike, the nearer is answered first.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NearbyPointDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "MapExtentResponseDto": {
+        "type": "object",
+        "properties": {
+          "west": {
+            "type": "number",
+            "example": 26.6
+          },
+          "south": {
+            "type": "number",
+            "example": 45.44
+          },
+          "east": {
+            "type": "number",
+            "example": 30.2
+          },
+          "north": {
+            "type": "number",
+            "example": 48.52
+          },
+          "minZoom": {
+            "type": "integer",
+            "example": 0
+          },
+          "maxZoom": {
+            "type": "integer",
+            "example": 15
+          }
+        },
+        "required": [
+          "west",
+          "south",
+          "east",
+          "north",
+          "minZoom",
+          "maxZoom"
         ]
       },
       "SupportAccessReportResponseDto": {

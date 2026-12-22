@@ -388,12 +388,13 @@ export default tseslint.config(
     languageOptions: {
       globals: { ...globals.node, ...globals.jest },
       parserOptions: {
-        // `allowDefaultProject` rather than an ignore entry for `tools/*.mjs`. The ignores block
+        // `allowDefaultProject` rather than an ignore entry for `tools/*.mjs`, and since task 292
+        // for the two scripts that cut the address fixture and write the Russian names. The ignores block
         // above lists config files individually on the stated principle that *a source file that
         // ends up unlinted is the failure this rule set exists to prevent* — and the taxonomy
         // extractor is 300 lines of real logic generating a shipped artefact, not config. It
         // belongs to no tsconfig, which is exactly the case this option exists for.
-        projectService: { allowDefaultProject: ['tools/*.mjs'] },
+        projectService: { allowDefaultProject: ['tools/*.mjs', 'infra/compose/geo/*.mjs'] },
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -844,7 +845,7 @@ export default tseslint.config(
   // process because the api's suites load CommonJS, so no tsconfig of the api's holds it. `apps/api/test/*.mjs` since
   // task 268, for the same: the e2e suite's two-pass runner and its list, which start jest rather than run under it.
   {
-    files: ['tools/*.mjs', 'apps/api/test/*.mjs', 'apps/api/test/support/*.mjs'],
+    files: ['tools/*.mjs', 'apps/api/test/*.mjs', 'apps/api/test/support/*.mjs', 'infra/compose/geo/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
   },
 );

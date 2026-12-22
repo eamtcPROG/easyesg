@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { answeredKeys, answeredLine, isQuestion, isUnanswered, leftOf, questionsOf, reveal } from './answered';
 import { answerOf } from './answers-held';
 import { fieldAnchor } from '@/lib/field-href';
+import { siteRow } from '@/test/site-fixture';
 import { writeKey } from './autosave-state';
 import { layOutStep } from './step-layout';
 
@@ -177,6 +178,23 @@ describe('leftOf over a group with a worked-out total', () => {
     expect(kept).toMatchObject({ fields: [{ dimensionKey: 'N' }, { dimensionKey: 'T' }] });
 
     const done = [part('R', { valueNumeric: '120' }), part('T', { derived: true })];
+    expect(leftOf({ entries: layOutStep(done), hidden: answeredKeys(done.map(answerOf)) })).toEqual([]);
+  });
+});
+
+describe('leftOf over a site', () => {
+  it('keeps the card whole while one of its five questions is open: a match and a pin write to all of them (task 292)', () => {
+    const open = siteRow({ ADDRESS: 'Strada Independenței 12', CITY: 'Bălți', COUNTRY: 'country:MD' });
+    const left = leftOf({ entries: layOutStep(open), hidden: answeredKeys(open.map(answerOf)) });
+    expect(left).toEqual(layOutStep(open));
+
+    const done = siteRow({
+      ADDRESS: 'Strada Independenței 12',
+      POSTAL_CODE: 'MD-3100',
+      CITY: 'Bălți',
+      COUNTRY: 'country:MD',
+      COORDINATES: '47.7612, 27.9289',
+    });
     expect(leftOf({ entries: layOutStep(done), hidden: answeredKeys(done.map(answerOf)) })).toEqual([]);
   });
 });

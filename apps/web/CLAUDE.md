@@ -58,7 +58,7 @@ untouched (`features/public/cookie-choice/`); §4.2's global tier with, since ta
 banner across every signed-in screen, and since task 50.2.1 the band's notification bell with the unread count, polled
 every minute, and its row in the compact drawer, the bell opening the panel of the latest notices since 50.2.2. **Drawn as the design review
 drew them since task 288** (`design_spec.md` §4.6, §4.2): S-05, S-06, S-39, S-13, S-14, S-15, UX-124's card and bar, and the account menu, with its
-*Appearance* kept on the account; **and since task 289** S-16, S-26, S-27 and S-28; **and since task 290** S-07's step — a card per question under one line counting the answered, with *Show only what's left*, its foot a quiet row, the energy and waste totals worked out and never typed, a stored code never shown — with S-08 beside it, in view as the step scrolls, and the reader's own group of modules alone unfolded. **Not live:** those nine addresses alone.
+*Appearance* kept on the account; **and since task 289** S-16, S-26, S-27 and S-28; **and since task 290** S-07's step — a card per question under one line counting the answered, with *Show only what's left*, its foot a quiet row, the energy and waste totals worked out and never typed, a stored code never shown — with S-08 beside it, in view as the step scrolls, and the reader's own group of modules alone unfolded; **and since task 292** each of B1's sites as one card, found by its address and placed on a map, and a subsidiary's registered address found by the same search. **Not live:** those nine addresses alone.
 
 `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must. What follows is what a reader needs in hand for each live slice, grouped by
 the seam it sits on rather than by the task that built it.
@@ -474,6 +474,26 @@ Six things to know before touching it:
   omitted-disclosures field is that field's help since task 94, not a notice the screen keeps;
   `architecture.md` §12.5.6's task-94 row says why it stays platform-authored.
 
+**B1's site card and its map** (task 292; §12.5.6's task-292 row). `components/fields/site/` draws a site's five questions as
+one card, `address-search/` the search it and a subsidiary's registered address share, `site-map/` the map. Six things to
+know before touching them:
+
+- **The five fields are the answer; the search and the map only fill them.** A chosen match and a moved pin go through
+  `change`, as a field's own control does (`tools/site-fill.ts`), so nothing is held beside the report, and
+  `e2e/web/sites.spec.ts` answers a site with both out of reach.
+- **The card reads the five as they stand now**, unsent or stored (`field/use-held-answer.ts`), because the pin, the
+  title and the foot follow them; a field alone reads only itself.
+- **`maplibre-gl` is imported by `site-map/map-canvas.tsx` alone**, which is fetched when a reader comes near a map
+  (`useNearViewport`) and taken down when they are far from it, a browser keeping a handful of drawing contexts.
+  `src/test/first-load.spec.ts` names the chain that would bring it back to the step's first load. A type-only import is free.
+- **The library's worker is a file of its own**, which `setWorkerUrl(new URL(…, import.meta.url))` makes the build emit and
+  serve from this origin. Its tiles travel through `app/api/[...path]` with the session.
+- **Its stylesheet and its canvas have opinions.** `.maplibregl-map` sets `position`, so the canvas's own class stands
+  under its frame's; and the canvas is a tab stop even with `keyboard: false`, inside what is hidden from assistive
+  technology, until it is told not to be.
+- **Its labels are set in the page's own type by two names**, `['Onest Medium', 'Onest']`: the library reads the weight
+  out of the first and hands the list to the browser as families, where only the second is one.
+
 ### Copy
 
 **Romanian addresses the reader formally, everywhere — UX-135** (27 Aug 2026, project owner).
@@ -514,7 +534,7 @@ src/
 │                 └─ a domain serving SEVERAL screens splits per screen — see below
 ├─ shared/         chrome owned by no single feature (GlobalTier, AccountCorner, SiteFooter), S-37's gate
 ├─ server/         server-only: session/ · api/ · sealed/ · data/ · messages/
-├─ client/         browser-only: account (task 276.4 — one of something kept for the account on this tab: the Query client, the push connection), on-demand (task 276.1 — a part of a screen fetched when it is opened, and where it stands meanwhile), history (task 84 — S-12's read through the pass-through and its paged query), applicability (task 95 — which of S-07's applicability notes a reader dismissed, in the tab's `sessionStorage` since Stage 2's close), autosave (live since task 35.2 — hook, IndexedDB queue, the PUT), spreadsheet (task 204.2 — an `.xlsx` or `.csv` read into rows of text, its two readers loaded when the import opens), unsent-work, polling, session (task 92 — the probe and the re-authentication posts), notifications (task 50.2 — the count's poll, the panel's read, the opening mark), push (task 149 — AD-15's socket, its backoff, when it is wanted and `useFrame`), query (the one Query client), support-draft (task 236 — S-34's question kept in `localStorage` until it is sent), support-request (task 237 — S-34's request sent as multipart through the pass-through, its files beside it), selection (task 244 — a store read through per-reader selection), client-board (task 118.4 — S-42's workbook fetched through the pass-through and saved), workbook-download (task 250.3 — any workbook the api writes on request, fetched through the pass-through and saved, its refusal read rather than saved)
+├─ client/         browser-only: account (task 276.4 — one of something kept for the account on this tab: the Query client, the push connection), addresses (task 292 — the address search's request, its body and never its address holding what was typed), map (task 292 — what the platform's map covers, read once a page, and a tile's address), on-demand (task 276.1 — a part of a screen fetched when it is opened, and where it stands meanwhile), history (task 84 — S-12's read through the pass-through and its paged query), applicability (task 95 — which of S-07's applicability notes a reader dismissed, in the tab's `sessionStorage` since Stage 2's close), autosave (live since task 35.2 — hook, IndexedDB queue, the PUT), spreadsheet (task 204.2 — an `.xlsx` or `.csv` read into rows of text, its two readers loaded when the import opens), unsent-work, polling, session (task 92 — the probe and the re-authentication posts), notifications (task 50.2 — the count's poll, the panel's read, the opening mark), push (task 149 — AD-15's socket, its backoff, when it is wanted and `useFrame`), query (the one Query client), support-draft (task 236 — S-34's question kept in `localStorage` until it is sent), support-request (task 237 — S-34's request sent as multipart through the pass-through, its files beside it), selection (task 244 — a store read through per-reader selection), client-board (task 118.4 — S-42's workbook fetched through the pass-through and saved), workbook-download (task 250.3 — any workbook the api writes on request, fetched through the pass-through and saved, its refusal read rather than saved)
 └─ lib/            env, pagination, session-cookie, routes, route-access, notice, api-outcome, legal-date, date-range (task 288 — **every range of dates is written by `dateRange`, never by `format.dateTimeRange`**: Node and Chromium put different spaces round the dash, and React discards a page whose two renders differ), locale-path, revalidate-paths, requested-path, unit-words (moved from the wizard in task 250, S-48 its second reader), membership (what a membership lets the app draw, moved from `server/data/memberships.ts` in task 269 so a Client Component handed the membership asks it too)
 ```
 
@@ -1060,7 +1080,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **432 files here are Client Components**, so the three
+  **454 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

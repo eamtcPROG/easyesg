@@ -24,9 +24,11 @@ import { servedAnswers } from '../../../tools/answers-held';
 import { writeKey } from '../../../tools/autosave-state';
 import type { PriorValue } from '../../../tools/comparatives';
 import { pairsOf } from '../../../tools/side-by-side';
+import { siteFieldsOf } from '../../../tools/site-fields';
 import {
   STEP_ENTRY,
   type StepBreakdownEntry,
+  type StepGroupEntry,
   isLastClassificationRow,
   isLastRow,
   layOutStep,
@@ -34,6 +36,7 @@ import {
   withAddedRows,
 } from '../../../tools/step-layout';
 import { askedFields, askedInputsOf } from '../../../tools/step-applicability';
+import { TYPED_AXIS } from '../../../tools/typed-axis';
 import { outstandingDefaults, storedDraftOf, writeFor } from '../../../tools/values';
 import { isRowTotal } from '../../../tools/worked-out';
 import { useAutosaveActions } from '../../providers/autosave-context';
@@ -44,8 +47,10 @@ import { DerivationInputControl } from '../field/derivation-input-control';
 import { StepField } from '../field/step-field';
 import { ClassificationRow } from '../rows/classification-row';
 import { TargetChanges } from '../rows/target-changes';
+import { groupLegend } from '../shared/group-legend';
 import { FIELD_MESSAGES, GROUP_MESSAGES } from '../shared/step-messages';
 import { useInputWords } from '../shared/use-input-words';
+import { SiteCard } from '../site/site-card';
 import styles from '../styles/step.module.css';
 import { useFollowOnReread } from './use-follow-on-reread';
 import { useLeftOnly } from './use-left-only';
@@ -205,6 +210,22 @@ export function StepFields({
     [laidOut, classificationAxes, added],
   );
 
+  /**
+   * B1's sites by their place in the list, the added ones included, and where each says it is (task 292) — over the
+   * whole step rather than what is shown of it, since a hidden site is still where the company is.
+   */
+  const sites = useMemo(
+    () =>
+      new Map(
+        laid.flatMap((entry) => {
+          const site = entry.kind === STEP_ENTRY.GROUP ? siteFieldsOf(entry) : null;
+          return entry.kind === STEP_ENTRY.GROUP && site !== null ? [[entry.ordinal, site] as const] : [];
+        }),
+      ),
+    [laid],
+  );
+  const places = useMemo(() => [...sites.values()].map((site) => site.coordinates), [sites]);
+
   // *Show only what's left* (task 290), over the answers the section served the verdicts with. **What is drawn is
   // `entries`, and everything about a whole row reads `laid`**: a member an answered row took is still taken while hidden.
   const served = useMemo(() => servedAnswers({ fields, readOnly }), [fields, readOnly]);
@@ -318,41 +339,7 @@ export function StepFields({
           />
         )),
         entry.kind === STEP_ENTRY.GROUP ? (
-          <Fieldset
-            key={`${entry.axis} ${entry.ordinal}`}
-            className={styles.group}
-            legend={groupLegend(tGroup, {
-              name: rowNames[entry.axis] ?? tGroup('fallbackName'),
-              position: entry.ordinal + 1,
-              // What the report itself calls this row — B1's address or city for the site B5 is
-              // asking about (task 36.6). Every field of a group shares an ordinal, so they share
-              // the name; `null` where nothing has described it yet, and the position still says
-              // which row it is.
-              given: entry.fields[0]?.dimensionLabel ?? null,
-            })}
-            readOnly={readOnly}
-          >
-            {entry.fields.map((field) => renderField(field))}
-            {/*
-              **At the foot of the axis's last card, not beside its legend** (task 179.2): the artboard draws *Add a site*
-              under the sites, and `Fieldset`'s own `action` sits on the legend's line, where it lay over the first
-              field's marker. Named for what it adds where this app words the axis, and the neutral *add another row*
-              otherwise.
-            */}
-            {isLastRow(entries, entry) && !readOnly ? (
-              <div className={styles.groupFoot}>
-                <Button
-                  variant={BUTTON_VARIANT.SECONDARY}
-                  type="button"
-                  onClick={() =>
-                    setAdded((rows) => ({ ...rows, [entry.axis]: (rows[entry.axis] ?? 0) + 1 }))
-                  }
-                >
-                  {addWords[entry.axis] ?? tGroup('add')}
-                </Button>
-              </div>
-            ) : null}
-          </Fieldset>
+          renderGroup(entry)
         ) : entry.kind === STEP_ENTRY.BREAKDOWN ? (
           /*
            * A breakdown (task 36.4) — **the same `Fieldset`, and no inventory addition**. UX-89's
@@ -415,6 +402,66 @@ export function StepFields({
       ))}
     </div>
   );
+
+  /**
+   * One row of a typed axis: a site as its card (task 292), and any other row — or a site nobody may change, or one the
+   * standard asks something else of — as its questions one after another.
+   *
+   * *Add a site* stands **at the foot of the axis's last card, not beside its legend** (task 179.2): the artboard draws it
+   * under the sites, and `Fieldset`'s own `action` sits on the legend's line, where it lay over the first field's marker.
+   * Named for what it adds where this app words the axis, and the neutral *add another row* otherwise.
+   */
+  function renderGroup(entry: StepGroupEntry) {
+    const key = `${entry.axis} ${entry.ordinal}`;
+    const add =
+      isLastRow(entries, entry) && !readOnly ? (
+        <div className={styles.groupFoot}>
+          <Button
+            variant={BUTTON_VARIANT.SECONDARY}
+            type="button"
+            onClick={() => setAdded((rows) => ({ ...rows, [entry.axis]: (rows[entry.axis] ?? 0) + 1 }))}
+          >
+            {addWords[entry.axis] ?? tGroup('add')}
+          </Button>
+        </div>
+      ) : null;
+
+    const site = readOnly ? undefined : sites.get(entry.ordinal);
+    if (entry.axis === TYPED_AXIS.SITE && site !== undefined) {
+      return (
+        <SiteCard
+          key={key}
+          reportId={scope.reportId}
+          entityId={entityId}
+          site={site}
+          places={places}
+          position={entry.ordinal + 1}
+          priorValues={priorValues}
+        >
+          {add}
+        </SiteCard>
+      );
+    }
+
+    return (
+      <Fieldset
+        key={key}
+        className={styles.group}
+        legend={groupLegend(tGroup, {
+          name: rowNames[entry.axis] ?? tGroup('fallbackName'),
+          position: entry.ordinal + 1,
+          // What the report itself calls this row — B1's address or city for the site B5 is asking about (task 36.6).
+          // Every field of a group shares an ordinal, so they share the name; `null` where nothing has described it yet,
+          // and the position still says which row it is.
+          given: entry.fields[0]?.dimensionLabel ?? null,
+        })}
+        readOnly={readOnly}
+      >
+        {entry.fields.map((field) => renderField(field))}
+        {add}
+      </Fieldset>
+    );
+  }
 
   /**
    * One breakdown's `Fieldset` — and, on a target axis, its two worked-out changes (task 79.3). A row answered on another
@@ -499,26 +546,6 @@ export function StepFields({
   }
 }
 
-/**
- * A repeating group's legend: *Amplasament 2* where nothing names the row, *Amplasament 2 — Orhei*
- * where the report does (task 36.6).
- *
- * **The position stays either way**, which is what makes a repeated name usable: two sites in one
- * city are *Amplasament 1 — Orhei* and *Amplasament 2 — Orhei*, and the ordinal is the identity
- * §7.3 actually keys on. The name only helps a reader tell them apart.
- *
- * Two catalogue keys rather than one with an empty argument, because a message with a dangling
- * separator is a message the translator cannot fix.
- */
-function groupLegend(
-  t: ReturnType<typeof useTranslations<typeof GROUP_MESSAGES>>,
-  row: { readonly name: string; readonly position: number; readonly given: string | null },
-): string {
-  return row.given === null
-    ? t('legend', { name: row.name, position: row.position })
-    : t('legendNamed', { name: row.name, position: row.position, given: row.given });
-}
-
 /** No note stands before any entry — before the dismissals are read. Module-level for `NO_MEMBERS`' reason. */
 const NO_NOTES: ReadonlyMap<number, readonly ApplicabilityNoteShape[]> = new Map();
 
@@ -534,25 +561,10 @@ const NO_MEMBERS_BY_VALUE: ReadonlyMap<string, DisclosureOption> = new Map();
 /**
  * The classification axes this product has to name itself — the ones EFRAG's package words nowhere.
  *
- * Declared beside `TYPED_AXIS` and for its reasons: the value is EFRAG's axis key, used as a
+ * Declared here and unexported, being internal to this file: the value is EFRAG's axis key, used as a
  * **message key** and never rendered, written out so the catalogue lookup is type-checked.
  */
 const CLASSIFICATION_AXIS = {
   WASTE: 'TypeOfWasteAxis',
   COUNTRY: 'CountryOfEmploymentContractAxis',
-} as const;
-
-/**
- * The typed axes this product names a row of — B1's two and B7's, at `2026-05-01`.
- *
- * Declared here and unexported, because it is internal to this file (CLAUDE.md): the values are
- * EFRAG's axis keys, used as **message keys** and never rendered, and the literals are written out
- * so the catalogue lookup is type-checked. A dynamic `t(\`names.${axis}\`)` is not — next-intl's
- * translator takes a key from the catalogue's own shape, which is exactly the property that makes a
- * missing string a compile error here rather than a blank on a screen.
- */
-const TYPED_AXIS = {
-  SITE: 'IdentifierOfSiteTypedAxis',
-  SUBSIDIARY: 'IdentifierOfSubsidiaryTypedAxis',
-  MATERIAL: 'IdentifierOfMaterialTypedAxis',
 } as const;

@@ -143,3 +143,27 @@ describe('DisclosureControl — a country the picker does not offer (task 260)',
     expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 });
+
+describe('an answer that arrives from outside the control (tasks 35.2, 292)', () => {
+  const DEFAULTED = { kind: DISCLOSURE_KIND.TEXT, defaultValue: { valueNumeric: null, valueText: 'Orhei', valueBoolean: null, valueDate: null } };
+  const element = (over: Partial<DisclosureField>) => (
+    <NextIntlClientProvider locale="ro" messages={{ organization: ro.organization }}>
+      <span id="label">{NARRATIVE_LABEL}</span>
+      <DisclosureControl field={field(over)} labelledBy="label" describedBy="help" onCommit={vi.fn()} />
+    </NextIntlClientProvider>
+  );
+
+  it('replaces a default nobody touched — the town the record gave, once an address in another is chosen', () => {
+    const { rerender } = render(element(DEFAULTED));
+    expect(screen.getByRole('textbox')).toHaveValue('Orhei');
+    rerender(element({ kind: DISCLOSURE_KIND.TEXT, valueText: 'Bălți' }));
+    expect(screen.getByRole('textbox')).toHaveValue('Bălți');
+  });
+
+  it('never replaces what is being typed', () => {
+    const { rerender } = render(element(DEFAULTED));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Cahul' } });
+    rerender(element({ kind: DISCLOSURE_KIND.TEXT, valueText: 'Bălți' }));
+    expect(screen.getByRole('textbox')).toHaveValue('Cahul');
+  });
+});

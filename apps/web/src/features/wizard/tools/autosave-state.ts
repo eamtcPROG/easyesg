@@ -422,6 +422,15 @@ function without<T>(record: Readonly<Record<string, T>>, key: string): Readonly<
   return rest;
 }
 
+/**
+ * The answer a field shows and the api has not acknowledged (task 292): the write on its way, or the one a refusal set
+ * aside, whose words are still in the control. `undefined` where the stored answer is what the field shows.
+ */
+export function unacknowledgedAnswer(state: AutosaveState, key: string): DisclosureValueWrite | undefined {
+  const write = state.pending[key]?.write ?? state.setAside[key]?.write;
+  return write === undefined || isQueuedLine(write) || isDerivationInputWrite(write) ? undefined : write;
+}
+
 /** Whether anything is set aside — what keeps the indicator at *failed* once the rest has landed (task 218). */
 export const hasSetAside = (state: AutosaveState): boolean => Object.keys(state.setAside).length > 0;
 

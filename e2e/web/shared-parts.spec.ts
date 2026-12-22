@@ -63,6 +63,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
       expect(list.violations).toEqual([]);
       await page.keyboard.press('Escape');
 
+      // The search's list is drawn only while it is open too, with its icons and the note at its foot (task 292).
+      await page.getByRole('combobox', { name: 'Find the address' }).first().click();
+      await expect(page.getByRole('option', { name: /Orhei/ })).toBeVisible();
+      await settleAnimations(page);
+      const matches = await new AxeBuilder({ page })
+        .include('[role="dialog"]')
+        .withTags(WCAG)
+        .disableRules(['scrollable-region-focusable'])
+        .analyze();
+      expect(matches.violations).toEqual([]);
+      await page.keyboard.press('Escape');
+
       // So are the dialogue and the account menu (task 288), each on a surface the page itself never shows.
       await page.getByRole('button', { name: 'Lock the period' }).click();
       await expect(page.getByRole('alertdialog')).toBeVisible();

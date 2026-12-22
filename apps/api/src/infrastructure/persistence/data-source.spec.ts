@@ -54,6 +54,8 @@ const config: AppConfig = {
   web: { publicUrl: 'http://localhost:3100' },
   support: { attachmentSigningKey: undefined },
   scanner: { host: 'scanner', port: 3310, timeoutMs: 60_000 },
+  addressSearch: { url: null, timeoutMs: 2000 },
+  map: { file: null },
 };
 
 /**

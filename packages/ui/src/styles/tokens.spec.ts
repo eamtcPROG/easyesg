@@ -137,6 +137,8 @@ const composite = (layer: string, base: string): string => {
 
 const TEXT: Pairing[] = [
   { what: 'default text on a card', fg: '--text-default', bg: '--surface-default', floor: 4.5 },
+  // A street's or a town's name on the map (task 292), which carries a halo of the ground wherever it lies.
+  { what: 'map label on its halo', fg: '--map-label', bg: '--map-ground', floor: 4.5 },
   { what: 'default text on the page ground', fg: '--text-default', bg: '--surface-sunken', floor: 4.5 },
   { what: 'default text on a popover', fg: '--text-default', bg: '--surface-raised', floor: 4.5 },
   { what: 'body text on a card', fg: '--text-body', bg: '--surface-default', floor: 4.5 },
@@ -257,6 +259,11 @@ const NON_TEXT: Pairing[] = [
   // The Stepper's rings (task 286) on the strip it stands on: a finished or current step's, and one to come.
   { what: 'step ring, done or current', fg: '--accent', bg: '--surface-sunken', floor: 3 },
   { what: 'step ring, to come', fg: '--border-strong', bg: '--surface-sunken', floor: 3 },
+  // The map a site is placed on (task 292): the pin against each surface it may stand on, buildings and roads included.
+  { what: 'map pin on the ground', fg: '--map-pin', bg: '--map-ground', floor: 3 },
+  { what: 'map pin on a building', fg: '--map-pin', bg: '--map-building', floor: 3 },
+  { what: 'map pin on water', fg: '--map-pin', bg: '--map-water', floor: 3 },
+  { what: 'map pin on a park', fg: '--map-pin', bg: '--map-green', floor: 3 },
   { what: 'accent as an active marker', fg: '--accent', bg: '--surface-default', floor: 3 },
   { what: 'accent on its own tint', fg: '--accent', bg: '--accent-tint', floor: 3 },
   // The Enrolment code's modules on their plate (task 143). Held to 4.5 rather than 1.4.11's 3:

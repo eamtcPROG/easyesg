@@ -23,6 +23,7 @@
     "@fontsource/onest": "catalog:",
     "@tanstack/react-query": "catalog:",
     "lucide-react": "catalog:",
+    "maplibre-gl": "catalog:",
     "next": "catalog:",
     "next-intl": "catalog:",
     "papaparse": "catalog:",

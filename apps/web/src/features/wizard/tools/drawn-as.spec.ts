@@ -14,6 +14,12 @@ describe('drawnAs', () => {
     expect(as({}, true)).toBe(DRAWN_AS.GIVEN);
   });
 
+  it('asks for a subsidiary’s registered address with a search, and shows it as any answer where it may not be changed', () => {
+    const elementKey = 'RegisteredAddressOfTheSubsidiary';
+    expect(as({ elementKey })).toBe(DRAWN_AS.ADDRESS);
+    expect(as({ elementKey }, true)).toBe(DRAWN_AS.GIVEN);
+  });
+
   it('shows an emission the calculator wrote, or the reporter put in its place, as a figure', () => {
     expect(as({ elementKey: SCOPE_1, origin: 'calculated' })).toBe(DRAWN_AS.CALCULATOR_FIGURE);
     expect(as({ elementKey: SCOPE_1, origin: 'overridden' }, true)).toBe(DRAWN_AS.CALCULATOR_FIGURE);

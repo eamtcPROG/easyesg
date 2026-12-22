@@ -102,12 +102,14 @@ export function DisclosureControl({
   // **An acknowledgement this control did not send still reaches the input.** A queue restored from
   // an earlier tab drains after the page rendered, so the server's value arrives while the input
   // shows the old one; task 35.3's return-path journey is the case. Adopted only while the control
-  // holds no edit of its own (`draft === committed`), so typing is never overwritten. Adjusting
-  // state from a changed prop during render is React's own idiom for this, not an effect.
+  // holds no edit of its own, so typing is never overwritten: the draft is what it last sent, or what
+  // the field arrived showing — a default the record gave, which nobody has touched and a chosen
+  // address replaces (task 292). Adjusting state from a changed prop during render is React's own
+  // idiom for this, not an effect.
   const server = draftOf(field);
   if (server !== values.server) {
     setValues(
-      values.draft === values.committed
+      values.draft === values.committed || values.draft === values.server
         ? { draft: server, committed: server, server }
         : { ...values, server },
     );

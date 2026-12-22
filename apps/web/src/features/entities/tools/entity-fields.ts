@@ -1,5 +1,5 @@
 import type { CreateReportingEntityRequest, NaceCodeMatch, ReportingEntity } from '@easyesg/contracts';
-import { COORDINATES, formatCoordinates, parseCoordinates } from './coordinates';
+import { COORDINATES, formatCoordinates, parseCoordinates } from '@/lib/coordinates';
 import type { ConsolidationBasis } from './entities';
 
 /**

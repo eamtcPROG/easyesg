@@ -631,6 +631,11 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'PUT /reports/:id/calculator/sources/:sourceId': WRITING_MEMBERS,
   'DELETE /reports/:id/calculator/sources/:sourceId': WRITING_MEMBERS,
   'POST /reports/:id/calculator/runs': WRITING_MEMBERS,
+  // Task 292: a site found by its address and placed on a map. Both exist to fill an answer, so they are a writer's, and
+  // the search is a POST so that no address is in a URL (§12.5.6's task-292 row (7)).
+  'POST /addresses/search': WRITING_MEMBERS,
+  'GET /map': WRITING_MEMBERS,
+  'GET /map/tiles/:z/:x/:y': WRITING_MEMBERS,
   // Task 41.2: every member reads what the last run found, and an editor or the OA runs one (182/22) — and since task
   // 42.1 every member reads the rules a run would read, which is how the browser evaluates inline.
   'GET /reports/:id/validation': READERS_AND_MONITORS,

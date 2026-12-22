@@ -8,3 +8,12 @@
   gap: var(--space-3) var(--space-5);
   margin-block-end: calc(-1 * var(--space-4));
 }
+
+/* An address (task 292): its first part, the street, takes the whole line; the rest are wide enough for words. */
+.columns[data-field-columns='address'] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
+}
+
+.columns[data-field-columns='address'] > :first-child {
+  grid-column: 1 / -1;
+}

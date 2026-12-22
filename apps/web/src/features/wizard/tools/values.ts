@@ -236,7 +236,7 @@ export function withCommitted(
 ): DisclosureField {
   return value === undefined
     ? field
-    : {
+    : answeredAs(field, {
         ...field,
         valueNumeric: value.valueNumeric,
         valueText: value.valueText,
@@ -246,5 +246,36 @@ export function withCommitted(
         state: value.state,
         notAvailableReason: value.notAvailableReason,
         carriedForward: value.carriedForward,
-      };
+      });
+}
+
+/**
+ * A field as it stands with a write still in the queue (task 292) — a site's card draws its pin and its title from the
+ * answer the reader has just given, and a chosen address must be seen in the fields at once, offline too. **What the
+ * write leaves out is empty**, which is how the store reads an absent column.
+ */
+export function withPending(field: DisclosureField, write: DisclosureValueWrite | undefined): DisclosureField {
+  return write === undefined
+    ? field
+    : answeredAs(field, {
+        ...field,
+        valueNumeric: write.valueNumeric ?? null,
+        valueText: write.valueText ?? null,
+        valueBoolean: write.valueBoolean ?? null,
+        valueDate: write.valueDate ?? null,
+        unitCode: write.unitCode ?? null,
+        state: write.state,
+        notAvailableReason: write.notAvailableReason ?? null,
+        carriedForward: write.carriedForward ?? false,
+      });
+}
+
+/**
+ * A field given an answer since it was read (task 292), as the next read of the step would serve it: **it is still the
+ * company record's only while it says what the record gave**, and an answer emptied stays empty, because a row in any
+ * state is a decision and the record's default is offered to none (`read-wizard-step.use-case.ts`).
+ */
+function answeredAs(served: DisclosureField, answered: DisclosureField): DisclosureField {
+  const now = { ...answered, defaultValue: null };
+  return { ...now, fromRecord: served.fromRecord && draftOf(now) === draftOf(served) };
 }

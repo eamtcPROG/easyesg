@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, ChevronDown } from 'lucide-react';
+import { Check, ChevronDown, Info, X } from 'lucide-react';
 import { Popover } from 'radix-ui';
 import { useId, useMemo, useRef, useState } from 'react';
 import type { FocusEventHandler, KeyboardEvent, ReactNode, Ref } from 'react';
@@ -38,6 +38,12 @@ import styles from './combobox.module.css';
  * renders — which is a screen's arrangement of a control, not a second control. Building both at
  * once would ship an inventory entry with no consumer.
  *
+ * **And it is a search's box too, by five slots each absent unless given** (task 292): an **icon** in the chevron's place,
+ * since there is no list to open until something is typed; an icon on each option; a **clear** button named for what it
+ * empties; a **guide** between the label and the box, where the open list does not cover it; and beneath the matches a
+ * **note**, which is said and never chosen. Slots rather than a second control: the keyboard, the roles and the two
+ * empty states are the same, and a copy of those is what would drift.
+ *
  * States (§8.1 subset, all applicable): rest — on `--field-border-rest`, because a field must look
  * enterable · hover · focus, the two-layer ring · open · **loading**, while the caller is fetching,
  * with the list still readable rather than blanked (§8.1's *loading — refresh*) · **empty**, which
@@ -74,6 +80,19 @@ export interface ComboboxProps {
   labelHidden?: boolean;
   help?: ReactNode;
   /**
+   * How to use the box, said between its label and it — for what a reader needs while the list is open, which is drawn
+   * over `help`.
+   */
+  guide?: ReactNode;
+  /** The box's leading icon, drawn in place of the chevron: this is a search, not a list to open. Decorative. */
+  icon?: ReactNode;
+  /** The icon each option is drawn with. Decorative — an option is named by its words. */
+  optionIcon?: ReactNode;
+  /** The name of the button that empties the box, and what asks for one: *Clear the search*. */
+  clearLabel?: string;
+  /** Said beneath the matches and heard with the box while the list is open. Never an option: the arrow keys pass it. */
+  note?: ReactNode;
+  /**
    * The language the *options* are written in, where it is not the page's (WCAG 2.2 SC 3.1.2).
    *
    * A BCP 47 tag, applied to the listbox. Omitted is the ordinary case — the options are in the
@@ -84,6 +103,10 @@ export interface ComboboxProps {
   error?: ReactNode;
   /** The chosen option's value, or `''` for nothing chosen. */
   value: string;
+  /**
+   * An option was chosen. **Called after the box was given its label**, so a caller for whom a choice empties the box, or
+   * fills it with something else, says so here and is the last to say it.
+   */
   onValueChange: (value: string) => void;
   /** What the reader has typed. Controlled, so the caller can debounce and fetch against it. */
   query: string;
@@ -115,6 +138,11 @@ export function Combobox({
   label,
   labelHidden = false,
   help,
+  guide,
+  icon,
+  optionIcon,
+  clearLabel,
+  note,
   optionsLang,
   error,
   value,
@@ -138,13 +166,24 @@ export function Combobox({
   const listId = `${fieldId}-list`;
   const helpId = `${fieldId}-help`;
   const errorId = `${fieldId}-error`;
+  const guideId = `${fieldId}-guide`;
+  const noteId = `${fieldId}-note`;
 
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const describedBy =
-    [help ? helpId : null, error ? errorId : null, furtherDescribedBy ?? null].filter(Boolean).join(' ') || undefined;
+    [
+      guide ? guideId : null,
+      help ? helpId : null,
+      error ? errorId : null,
+      furtherDescribedBy ?? null,
+      // The note exists while the list does.
+      note && open ? noteId : null,
+    ]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   // The chosen option, when the caller still has it in view. It may not: a reader who selects a
   // code and then types a new query has a value the current page does not contain, and the tick
@@ -157,10 +196,10 @@ export function Combobox({
   const activeId = options[activeIndex] ? `${fieldId}-option-${activeIndex}` : undefined;
 
   const choose = (option: ComboboxOption): void => {
-    onValueChange(option.value);
     // The label goes into the input, which is what makes the control read as *chosen* rather than
     // as a search box that happens to have fired something.
     onQueryChange(option.label);
+    onValueChange(option.value);
     setOpen(false);
   };
 
@@ -198,12 +237,22 @@ export function Combobox({
       >
         {label}
       </label>
+      {guide ? (
+        <p id={guideId} className={styles.guide}>
+          {guide}
+        </p>
+      ) : null}
 
       <Popover.Root open={open} onOpenChange={setOpen}>
         {/* The anchor is the box, so the list lines up with the field rather than with the input's
             text box — which differ once the control carries a chevron. */}
         <Popover.Anchor asChild>
           <div className={`${styles.control} ${error ? styles.invalid : ''}`}>
+            {icon ? (
+              <span className={styles.icon} aria-hidden="true">
+                {icon}
+              </span>
+            ) : null}
             <input
               id={fieldId}
               name={name}
@@ -250,7 +299,21 @@ export function Combobox({
                 </>
               ) : null}
             </span>
-            <ChevronDown aria-hidden="true" className={styles.chevron} />
+            {clearLabel !== undefined && query !== '' && !disabled ? (
+              <button
+                type="button"
+                className={styles.clear}
+                aria-label={clearLabel}
+                onClick={() => {
+                  onQueryChange('');
+                  // The button leaves with what it cleared, so focus goes back to the box rather than to the page.
+                  inputRef.current?.focus();
+                }}
+              >
+                <X aria-hidden="true" />
+              </button>
+            ) : null}
+            {icon ? null : <ChevronDown aria-hidden="true" className={styles.chevron} />}
           </div>
         </Popover.Anchor>
 
@@ -297,8 +360,14 @@ export function Combobox({
                   }}
                   onMouseEnter={() => setActiveIndex(index)}
                 >
+                  {optionIcon ? (
+                    <span className={styles.optionIcon} aria-hidden="true">
+                      {optionIcon}
+                    </span>
+                  ) : null}
                   <span className={styles.optionText}>
-                    <span className={styles.optionLabel}>{option.label}</span>
+                    {/* The space is the name's: two lines on screen, and two words apart when the option is read out. */}
+                    <span className={styles.optionLabel}>{option.label}</span>{' '}
                     {option.description ? (
                       <span className={`t-caption ${styles.optionDescription}`}>
                         {option.description}
@@ -320,6 +389,12 @@ export function Combobox({
                 </li>
               ) : null}
             </ul>
+            {note ? (
+              <p id={noteId} className={styles.note}>
+                <Info aria-hidden="true" />
+                <span>{note}</span>
+              </p>
+            ) : null}
           </Popover.Content>
         </Popover.Portal>
       </Popover.Root>
@@ -336,8 +411,8 @@ export function Combobox({
       ) : null}
 
       {/* The chosen option's second line, kept under the field once the list is closed — otherwise
-          choosing a code discards the words that explained it. */}
-      {!open && selected?.description ? (
+          choosing a code discards the words that explained it. Not where the caller put them in the box. */}
+      {!open && selected?.description && !query.includes(selected.description) ? (
         <p className={`t-caption ${styles.selectedDescription}`}>{selected.description}</p>
       ) : null}
     </div>

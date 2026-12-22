@@ -90,6 +90,8 @@ function configFrom(config: ConfigService<AppConfig, true>): AppConfig {
     email: config.get('email', { infer: true }),
     support: config.get('support', { infer: true }),
     scanner: config.get('scanner', { infer: true }),
+    addressSearch: config.get('addressSearch', { infer: true }),
+    map: config.get('map', { infer: true }),
     renderer: config.get('renderer', { infer: true }),
     objectStorage: config.get('objectStorage', { infer: true }),
     web: config.get('web', { infer: true }),

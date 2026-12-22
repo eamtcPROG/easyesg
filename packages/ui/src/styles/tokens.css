@@ -306,6 +306,18 @@
   --badge-plain-surface: var(--state-neutral-tint);
   --badge-plain-text: var(--text-body);
 
+  /* The map a site is placed on (task 292). It is drawn by a library that takes colours rather than CSS, so the map
+     reads these values and hands them over — on tier 2, like the badge's, so the map moves with the scheme. */
+  --map-ground: var(--surface-sunken);
+  --map-green: var(--accent-tint);
+  --map-water: var(--state-pending-tint);
+  --map-building: var(--border-default);
+  --map-road: var(--surface-default);
+  --map-road-edge: var(--border-default);
+  --map-label: var(--text-body);
+  --map-pin: var(--accent);
+  --map-pin-edge: var(--surface-default);
+
   /* The checkbox's tick (task 97). Tier 3 so a second theme moves it with the accent it sits on —
      §11.7's MUD-approximating theme is a real deliverable, and a tick hardcoded white would be
      invisible on a light accent with nothing failing. */

@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import {
   Button,
   BUTTON_VARIANT,
+  COLUMNS_OF,
   DisclosureField,
   FIELD_TONE,
   FieldColumns,
@@ -59,6 +60,31 @@ function Question({ name, help, answer, flagged }: { name: string; help?: string
   );
 }
 
+/** One of an address's parts: text, so no unit, and no foot of its own — the card around the five has one (task 292). */
+function AddressPart({ name, help, answer, incomplete }: { name: string; help?: string; answer: string; incomplete?: boolean }) {
+  const id = useId();
+  return (
+    <DisclosureField
+      label={name}
+      labelId={`${id}-label`}
+      help={help ?? null}
+      helpId={`${id}-help`}
+      marker={incomplete ? 'Incomplete' : undefined}
+      markerTone={FIELD_TONE.WARNING}
+      message={incomplete ? 'The postal code is missing. Add it.' : undefined}
+      messageTone={FIELD_TONE.WARNING}
+      notAvailable={null}
+    >
+      <TextField
+        label={name}
+        labelHidden
+        defaultValue={answer}
+        aria-describedby={help === undefined ? undefined : `${id}-help`}
+      />
+    </DisclosureField>
+  );
+}
+
 /** The report's step as the design review drew it (task 290): the switch, a question's foot at rest, unanswered and
     flagged, a figure's parts side by side, and a group of steps folded to its heading line and open. */
 export function QuestionSpecimens() {
@@ -84,6 +110,17 @@ export function QuestionSpecimens() {
             <Question name="Renewable energy" answer="120" />
             <Question name="Non-renewable energy" answer="" />
             <Question name="Total renewable and non-renewable energy" answer="120" />
+          </FieldColumns>
+        </Fieldset>
+      </Specimen>
+      <Specimen name="An address’s parts, the street on a line of its own">
+        <Fieldset legend="Site 1 — Strada Independenței 12">
+          <FieldColumns of={COLUMNS_OF.ADDRESS}>
+            <AddressPart name="Address of site" help="Name, street, house number, building number" answer="Strada Independenței 12" />
+            <AddressPart name="Postal code of site" answer="" incomplete />
+            <AddressPart name="City of site" answer="Bălți" />
+            <AddressPart name="Country of site" answer="Republic of Moldova" />
+            <AddressPart name="GPS location of site" answer="47.7612, 27.9289" />
           </FieldColumns>
         </Fieldset>
       </Specimen>

@@ -13,7 +13,7 @@
 # PostgreSQL, Redis, the export store and the renderer. `public` carries the three published services and the worker's
 # route out to the mail relay. The api is on both, and so is the worker; web reaches the api by name over `public`.
 #
-# **One tag for all four images**, the commit sha the image job published. The migration runner and the seeder run the
+# **One tag for all five images**, the commit sha the image job published. The migration runner and the seeder run the
 # api image at that same tag, because a runner one build ahead of the application it migrates for is a schema mismatch
 # no `service_completed_successfully` can catch.
 #
@@ -142,6 +142,25 @@ services:
       start_period: 600s
     networks: [backend, public]
 
+  # The address search (task 292; §12.5.6's task-292 row), over an index built elsewhere and placed under DATA_DIR by
+  # docs/runbooks/address-search-and-map.md: building one takes a quarter of an hour of most of a machine. **It never
+  # stops a deploy**: with no index it waits for one, nothing depends on it, and S-07 says the search is unavailable.
+  addresses:
+    image: ghcr.io/eamtcprog/easyesg-addresses:${IMAGE_TAG}
+    restart: unless-stopped
+    init: true
+    # About 500 MB resident with Moldova and Romania loaded (measured, 22 Dec 2026).
+    mem_limit: 1g
+    volumes:
+      - ${DATA_DIR}/geo/index:/index
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2322/status"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    networks: [backend]
+
   # One-shot, as the migration owner (§7.6). Only this service holds the owner's credentials; a runtime service holding
   # them could disable the append-only triggers (§7.7).
   migrate:
@@ -214,6 +233,12 @@ services:
       # provider is unavailable, which is what the api does with a missing secret — never a refusal to start. The
       # HTTP tier's alone; the worker never talks to Google.
       AUTH_SOCIAL_GOOGLE_CLIENT_SECRET: ${AUTH_SOCIAL_GOOGLE_CLIENT_SECRET:-}
+      # A site's address search and its map (task 292). Neither is waited for: without them S-07 is filled by hand.
+      ADDRESS_SEARCH_URL: http://addresses:2322
+      MAP_FILE: /geo/map.pmtiles
+    # The directory and not the file: Docker makes a missing file a directory, and a map replaced is a new file.
+    volumes:
+      - ${DATA_DIR}/geo/map:/geo:ro
     ports:
       - "127.0.0.1:${API_PORT:-18101}:3000"
     healthcheck:

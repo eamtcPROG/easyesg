@@ -2608,6 +2608,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/addresses/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find an address, by its street and number and its town
+         * @description Searched by the platform itself over the map data it holds, which is OpenStreetMap’s: no address asked for here is sent to anybody else, and none is logged. Typed in Russian, an address is looked for as typed and in its Romanian spelling. At most six are answered, the likeliest first — the town typed before any other, then the number typed. Nothing found is an empty list. Show “© OpenStreetMap” beside what is answered.
+         */
+        post: operations["AddressesController_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the platform’s map covers
+         * @description Read before a map is drawn: a site outside it is given no map. The map is OpenStreetMap’s data, held and served by the platform; show “© OpenStreetMap” on it.
+         */
+        get: operations["MapController_extent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/map/tiles/{z}/{x}/{y}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One tile of the map
+         * @description A vector tile, in the layers of the Protomaps basemap.
+         */
+        get: operations["MapController_tile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/support-access": {
         parameters: {
             query?: never;
@@ -7903,6 +7963,74 @@ export interface components {
         ReportWatcherDto: {
             /** @description The monitoring organization’s name as its record reads now. */
             name: string;
+        };
+        /**
+         * @description A building, a street whose number was not given or is not held, or a town or village as a whole.
+         * @enum {string}
+         */
+        AddressKind: "house" | "street" | "settlement";
+        AddressMatchResponseDto: {
+            /** @description A building, a street whose number was not given or is not held, or a town or village as a whole. */
+            kind: components["schemas"]["AddressKind"];
+            /** @description The street with its kind, as signed — in Romanian wherever the map names it so; null for a settlement. */
+            street: string | null;
+            /** @description The building’s number, where the match is a building. */
+            houseNumber: string | null;
+            /** @description The town or village. */
+            settlement: string;
+            /** @description The district or county around the settlement, which tells two villages of one name apart. */
+            district: string | null;
+            postalCode: string | null;
+            /**
+             * @description ISO 3166 alpha-2.
+             * @example MD
+             */
+            countryCode: string;
+            /**
+             * @description Decimal degrees as a string (NFR-58).
+             * @example 47.760633
+             */
+            latitude: string;
+            /**
+             * @description Decimal degrees as a string (NFR-58).
+             * @example 27.926722
+             */
+            longitude: string;
+        };
+        NearbyPointDto: {
+            /**
+             * @description Decimal degrees as a string.
+             * @example 47.761200
+             */
+            latitude: string;
+            /**
+             * @description Decimal degrees as a string.
+             * @example 27.928900
+             */
+            longitude: string;
+        };
+        SearchAddressesRequestDto: {
+            /**
+             * @description The address as typed, in Romanian or in Russian, with or without diacritics.
+             * @example Strada Independenței 12, Bălți
+             */
+            query: string;
+            /** @description Where another site of the report is: of addresses alike, the nearer is answered first. */
+            near?: components["schemas"]["NearbyPointDto"];
+        };
+        MapExtentResponseDto: {
+            /** @example 26.6 */
+            west: number;
+            /** @example 45.44 */
+            south: number;
+            /** @example 30.2 */
+            east: number;
+            /** @example 48.52 */
+            north: number;
+            /** @example 0 */
+            minZoom: number;
+            /** @example 15 */
+            maxZoom: number;
         };
         SupportAccessReportResponseDto: {
             /** Format: uuid */
@@ -15850,6 +15978,113 @@ export interface operations {
                         objects?: components["schemas"]["ReportWatcherDto"][];
                     };
                 };
+            };
+        };
+    };
+    AddressesController_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchAddressesRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The likeliest addresses, best first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultListDto"] & {
+                        objects?: components["schemas"]["AddressMatchResponseDto"][];
+                    };
+                };
+            };
+            /** @description Fewer than two characters, more than two hundred, or a point off the map. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The search cannot be asked (address-search-unavailable); the address is typed by hand. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MapController_extent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The area covered and the zoom levels held. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["MapExtentResponseDto"];
+                    };
+                };
+            };
+            /** @description No map can be read (map-unavailable); coordinates are typed by hand. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MapController_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                z: number;
+                x: number;
+                y: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The tile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.mapbox-vector-tile": string;
+                };
+            };
+            /** @description The map is blank there. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No map can be read (map-unavailable). */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

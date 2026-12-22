@@ -33,6 +33,9 @@
   /* The field box `TextField` and `Select` draw — 40px, the target size everything a first-time user must hit
      carries (NFR-75). The token rather than its value, so a filter row of all three cannot drift apart again. */
   min-block-size: var(--field-block-size);
+  /* The token and the width are the whole box, as `Select`'s are. Said here because the applications' reset says it for
+     them and a page without one, this package's own specimens, drew the box 26px past its place's end (task 292). */
+  box-sizing: border-box;
   inline-size: 100%;
   padding-inline: var(--space-4);
   /* A field must look enterable — §11.5's second recorded addition, and the one token this
@@ -48,10 +51,9 @@
 
 /* The ring is on the BOX, not the input, because the input has no border of its own — without
    this the focus indicator would be a rectangle inside the field rather than the field. */
-.control:focus-within {
-  outline: none;
+.control:has(.input:focus-visible) {
   border-color: var(--field-border-focus);
-  box-shadow: 0 0 0 2px var(--border-focus), 0 0 0 4px var(--border-focus-halo);
+  box-shadow: 0 0 0 1px var(--field-border-focus), 0 0 0 4px var(--border-focus-halo);
 }
 
 .invalid {
@@ -65,7 +67,12 @@
   background: transparent;
   color: var(--text-default);
   font: 400 15px/24px var(--font-text);
+}
+
+/* Replaced by the box's own ring above, never removed — both the outline and the token sheet's shadow. */
+.input:focus-visible {
   outline: none;
+  box-shadow: none;
 }
 
 .input::placeholder {
@@ -75,6 +82,58 @@
 .input:disabled {
   color: var(--text-muted);
   cursor: not-allowed;
+}
+
+/* How to use the box, above it (task 292): read before typing, and still readable once the list is open below. */
+.guide {
+  margin: 0;
+  max-inline-size: var(--measure-text);
+  color: var(--text-body);
+  font: 400 14px/20px var(--font-text);
+}
+
+/* A search leads with its glyph, where a list to open ends with a chevron. */
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.icon > svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+/* 24px square, so a finger finds it (WCAG 2.5.8), pulled into the box's own inset so the cross stands where a chevron
+   would. */
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-inline-end: calc(-1 * var(--space-2));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-1);
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.clear:hover {
+  color: var(--text-default);
+}
+
+.clear:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 0;
+}
+
+.clear > svg {
+  inline-size: 16px;
+  block-size: 16px;
 }
 
 .busy {
@@ -127,6 +186,36 @@
   background: var(--accent-tint);
 }
 
+.optionIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-block-start: 2px;
+  color: var(--text-muted);
+}
+
+.optionIcon > svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.option[data-active] .optionIcon {
+  color: var(--accent);
+}
+
+/* What was found over what tells it apart (task 292): the first line is the answer, so it is the heavier of the two. */
+.optionIcon + .optionText {
+  flex: 1;
+  gap: 0;
+}
+
+.optionIcon + .optionText > .optionLabel {
+  font: 600 14px/20px var(--font-text);
+}
+
+.optionIcon + .optionText > .optionDescription {
+  color: var(--text-body);
+}
+
 .optionText {
   display: flex;
   flex-direction: column;
@@ -155,6 +244,28 @@
   block-size: 16px;
   flex-shrink: 0;
   color: var(--accent);
+}
+
+/* The list's foot, edge to edge and in view however far the matches scroll. */
+.note {
+  position: sticky;
+  inset-block-end: calc(-1 * var(--space-2));
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-2) calc(-1 * var(--space-2)) calc(-1 * var(--space-2));
+  padding: var(--space-3) var(--space-4);
+  border-block-start: 1px solid var(--border-default);
+  background: var(--surface-sunken);
+  color: var(--text-body);
+  font: 400 13px/19px var(--font-text);
+}
+
+.note > svg {
+  flex-shrink: 0;
+  inline-size: 14px;
+  block-size: 14px;
+  color: var(--text-muted);
 }
 
 .empty {

@@ -901,3 +901,10 @@ export type MetricFigure = components['schemas']['MetricFigureResponseDto'];
 export type FunnelRow = components['schemas']['FunnelRowResponseDto'];
 export type RuleFiring = components['schemas']['RuleFiringResponseDto'];
 export type SegmentOption = components['schemas']['SegmentOptionResponseDto'];
+
+// core — a site found by its address and placed on a map (task 292; UC-19; S-07): what is asked, an address found with
+// its parts apart, and what the platform's map covers. A match naming no street is a town or village as a whole.
+export type SearchAddressesRequest = components['schemas']['SearchAddressesRequestDto'];
+export type AddressMatch = components['schemas']['AddressMatchResponseDto'];
+export type NearbyPoint = components['schemas']['NearbyPointDto'];
+export type MapExtent = components['schemas']['MapExtentResponseDto'];

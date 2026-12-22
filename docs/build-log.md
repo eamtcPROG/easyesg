@@ -42120,3 +42120,65 @@ found one dead class.
 (3,133), `@easyesg/admin` (665) and `@easyesg/api` (3,918); `pnpm e2e` whole, 3,432; and `pnpm e2e:web` over all three projects, 510 of 511. The one that failed was the rename, above. It was fixed, the applications were built again, and the
 calculator's 23 journeys passed, then the scan written after them; the other journeys were not repeated on that build. Skipped: `pnpm e2e:worker`, `pnpm migrations:check` and `pnpm openapi:check`, no consumer, migration, controller or DTO having
 changed. The three review agents run when the Stage ends.
+
+## A site found by its address and placed on a map · 2026-12-22
+
+Task 292. Each of B1's sites is one card: a search that finds its address, a map with its pin, and the standard's five fields, which either fills and anybody may type. A subsidiary's
+registered address has the same search and no map. The choice of service is §12.5.6's task-292 row, the screen is `design_spec.md` S-07's amendment, and the host's half is
+`docs/runbooks/address-search-and-map.md`.
+
+**Four questions went to the project owner first, then one for the downloads**, and each took the recommended answer. The first decided the shape of the rest: the search and the map are the
+platform's own, so no address leaves it, no processor is added and the privacy notice stands as counsel approved it.
+
+**What it finds, measured on the full files with the code as shipped.** Forty real addresses in Romanian: 37 found, 36 of them first. Thirty-five in Russian: 34, of which 33 first. Thirty-eight typed without
+their town, with another of the company's sites near: 33, of which 31 first. The four missed with a town: a number OpenStreetMap does not have (*Ștefan cel Mare 62* in Bălți, asked in both languages, where
+only *62/A* exists), a street spelt two ways (*Tretiakov*, *Tretiacov*), and one address in Telenești it does not hold.
+
+**The Russian names are the files' own, not rules.** Respelling letter by letter finds *Хынчешты*, and never *Кишинёв* or *улица Мира*, which are different words. OpenStreetMap names both languages for most of
+the country, so the list was made from it: 612 towns, 276 streets. It is generated, and a wrong name is corrected at its source.
+
+**The town decides the order because the search engine would not.** Photon ranks by its own importance, so *Independenței 12* in Chișinău stood above the one in the town typed beside it. The api asks for more than
+it shows and orders them itself: the town among the words first, then the number.
+
+**A choice fills five fields and is kept nowhere else.** Nothing on record says an address was *found*. Moving the pin afterwards changes the coordinates and leaves the street alone, since a wrong street written silently is
+worse than one left to the member.
+
+**What only a real browser showed.** Four things, each now held by a test that was seen to fail:
+
+- The map's canvas is a tab stop even with its keyboard turned off, inside what is hidden from a screen reader.
+- The place names were drawn in a fallback font: the library reads the weight out of one name and hands the list to the browser as families, where that name matches nothing.
+- The canvas had no height, the library's own stylesheet having set its position over ours.
+- The card's title changed under the reader when an address was chosen. It keeps the company's own name for the site now, and follows the address only where there is none.
+
+**What the suites caught before the commit.** The permission table wanted the three new addresses written into it with who may use them. The specimen page was 10px too wide on a phone: the Combobox counted its padding outside
+its width. No screen had shown it, because the applications' reset hides it, and two stylesheets' comments said there was no such reset. They say what is true now.
+
+**Going back to an older release would have been refused.** `deploy.sh` checked a fixed list of images, and a commit from before this one has no fifth. It reads the list from the commit's own stack file now. The first
+pattern missed the api, whose image is named through a YAML alias; it was tried on the old and the new file, with both `sed`s, and the script itself has not run on the host since.
+
+**Found, and left.** The build writes copies of the map library nobody asks for (4.5 MB beside the 1.5 MB that is served); no page refers to them. MapLibre 6.23.1 was a day old, so the release-age policy installed 6.23.0.
+
+**Unlike the board on purpose.** The fields keep the names the api serves them under, longer than the board's *City* and *Postal code*. A match's second line is town, district, postal code and country, the order
+an address is said in. Five empty fields in one card do not each say *not answered*. *Edit in the company record* is said once.
+
+**Parts, and where each went.** The Combobox took five slots rather than a second control, since the keyboard and the roles are the same. Field columns took a second arrangement. The map is `apps/web`'s, S-07
+being its one reader. The coordinates' reading moved to `lib/`, S-13 and S-07 both needing it.
+
+**Read against the skills.** `bundle-conditional` and task 276.1's rule: the library is fetched when a reader comes near a map, and `first-load.spec.ts` names any chain that brings it back.
+`rerender-defer-reads` is why the search asks where the company's other sites are as it leaves, and the card does not follow them. `architecture-avoid-boolean-props` is why the Combobox's slots are nodes.
+`one-idea-per-file` cut the card, its field, its foot, its history and its declaration apart. `nestjs-best-practices`' `di-use-interfaces-tokens`: two ports, each with one reader of its vendor.
+
+**Searched for the shape.** Every place that counted the images or the services; every reader of a pair of coordinates; every locator that found a site's fields by a repeated marker, one of which now counts exactly one; every
+script outside `tools/` that lint did not read, of which this task had added two.
+
+**Owed.** Staging has neither the index nor the map until the runbook is followed on its host. Until then its site cards say both are unavailable, and the fields work. The workflow's fifth image has run on no CI yet.
+OQ-34's policy, when it is written, must let the map's worker run; the row says so. `design/screens/EasyESG Components.dc.html` does not hold these parts; the specimen page does.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row's sources ask that a person author them; nobody has read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; every workspace's typecheck; `pnpm boundaries`, `pnpm boundaries:prove` and `pnpm eslint:prove`; `pnpm image:check`; `pnpm facade:check`; `pnpm events:check`;
+`pnpm openapi:check`; `pnpm routes:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (677 tests), `@easyesg/i18n` (192), `@easyesg/contracts`, `@easyesg/web` (3,276), `@easyesg/admin` (665) and `@easyesg/api` (3,981); `pnpm e2e`, 3,461 of
+3,462; `pnpm e2e:worker`, 40; and `pnpm e2e:web` over all three projects, 514 of 515. The failures were three, each fixed or explained and run again alone: the permission table; the specimen page's width; and `outbox-prune`, which counted
+the notices of an organization this task's own photographs had left on the test stack, and passed on a fresh one. After the last change to a stylesheet both applications were built again and 58 journeys passed, B1's three
+among them; the other journeys and the api's whole run were not repeated. The screens were photographed on the shipped build in both schemes, at 1440 and 390, in three languages. Skipped: `pnpm migrations:check`, no migration having been
+written. The three review agents run when the Stage ends.

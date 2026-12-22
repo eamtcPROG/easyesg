@@ -262,13 +262,13 @@ test('opens B1 pre-filled, stores what the reporter accepts, and groups the site
   await expect(first.getByRole('textbox', { name: 'Localitatea amplasamentului' })).toHaveValue('Chișinău');
   await expect(second.getByRole('textbox', { name: 'Localitatea amplasamentului' })).toHaveValue('Bălți');
 
-  // Task 180.3: each site is called what the company calls it, and what the record gave says so. **Exactly two markers
-  // a site** — its town and its country, all the fixture's snapshot gives — so a marker on a field the record said
-  // nothing about, or one missing, fails here.
+  // Task 180.3: each site is called what the company calls it, and what the record gave says so. **Exactly one marker a
+  // site** since task 292, in the card's foot: everything answered in it — its town and its country, all the fixture's
+  // snapshot gives — came from one place, so the card says it once.
   await expect(page.getByRole('group', { name: 'Amplasament 1 — Hala' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Amplasament 2 — Depozit' })).toBeVisible();
-  await expect(first.getByText('Din fișa companiei', { exact: true })).toHaveCount(2);
-  await expect(second.getByText('Din fișa companiei', { exact: true })).toHaveCount(2);
+  await expect(first.getByText('Din fișa companiei', { exact: true })).toHaveCount(1);
+  await expect(second.getByText('Din fișa companiei', { exact: true })).toHaveCount(1);
 
   // Task 179.2: B1 opens with what the report is — its basis — and the sites come after the single questions, though
   // the standard orders them first. Measured on the page, because the order is the claim. **Since task 78.3 the basis is

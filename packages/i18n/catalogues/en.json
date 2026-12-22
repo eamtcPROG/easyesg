@@ -195,6 +195,12 @@
     },
     "monitor-requests-unavailable": {
       "title": "Requests to companies unavailable"
+    },
+    "address-search-unavailable": {
+      "title": "Address search is unavailable"
+    },
+    "map-unavailable": {
+      "title": "The map is unavailable"
     }
   },
   "validation": {
@@ -791,6 +797,10 @@
       "reminder_not_overdue": "One of the requests you chose is not overdue — its due date has not passed, or the report has been filed — so no reminder was sent. Reload the page and choose overdue requests only.",
       "reminder_throttled": "One of the companies you chose was reminded about this request in the last 24 hours, so no reminder was sent. Try again tomorrow, or leave it out of your selection.",
       "reminder_invalid": "A reminder's note can be at most 500 characters, so no reminder was sent. Shorten the note and send it again."
+    },
+    "location": {
+      "search_unavailable": "The address search is not answering right now, so nothing was filled in. Type the address into the fields, or try again a little later.",
+      "map_unavailable": "The map cannot be shown right now, so the pin cannot be placed on it. Type the coordinates into their field, or try again a little later."
     }
   },
   "notification": {

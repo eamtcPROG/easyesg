@@ -3,6 +3,7 @@ import { isAnswered, type FieldValue } from '@easyesg/validation';
 import { fieldAnchor } from '@/lib/field-href';
 import { answerOf } from './answers-held';
 import { writeKey } from './autosave-state';
+import { siteFieldsOf } from './site-fields';
 import { STEP_ENTRY, type StepClassificationEntry, type StepEntry } from './step-layout';
 import { draftOf } from './values';
 
@@ -88,7 +89,9 @@ export function answeredKeys(held: readonly FieldValue[]): ReadonlySet<string> {
  *
  * **`hidden` is what was answered when the switch was turned on**, never what is answered now: a card that vanished as
  * its answer left the field would take the reader's place with it. **A group keeps what is worked out beside a part
- * still to answer**, so a total stays with the figure it waits on, and goes whole once none of its parts is left.
+ * still to answer**, so a total stays with the figure it waits on, and goes whole once none of its parts is left. **A
+ * site stays whole while any of its five questions is open** (task 292): a chosen address and a moved pin write to the
+ * others, which must be there to be seen changing.
  */
 export function leftOf(input: {
   readonly entries: readonly StepEntry[];
@@ -98,10 +101,14 @@ export function leftOf(input: {
   if (hidden === null) return entries;
   return entries.flatMap((entry): readonly StepEntry[] => {
     if (entry.kind === STEP_ENTRY.FIELD) return hidden.has(writeKey(entry.field)) ? [] : [entry];
+    if (isSite(entry)) return entry.fields.some((field) => !hidden.has(writeKey(field))) ? [entry] : [];
     const fields = entry.fields.filter((field) => !isQuestion(field) || !hidden.has(writeKey(field)));
     return fields.some(isQuestion) ? [{ ...entry, fields }] : [];
   });
 }
+
+const isSite = (entry: StepEntry): boolean =>
+  entry.kind === STEP_ENTRY.GROUP && siteFieldsOf({ axis: entry.axis, fields: entry.fields }) !== null;
 
 /**
  * The hidden set less the field an address names. A finding's link leads to its field by the address's fragment (task

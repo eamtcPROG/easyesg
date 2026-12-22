@@ -2568,6 +2568,52 @@
         "locked": "It can be resolved once an organisation administrator reopens the reporting period.",
         "viewer": "An editor or an organisation administrator can resolve it.",
         "monitor": "The company resolves it in its report."
+      },
+      "addressSearch": {
+        "prompt": "Start typing the street and number.",
+        "searching": "Looking for the address",
+        "none": "No address found. Check how the street is spelled, or add the town.",
+        "unavailable": "Addresses can’t be searched right now.",
+        "credit": "Addresses: © OpenStreetMap contributors",
+        "registered": {
+          "placeholder": "Start typing the street and number",
+          "hint": "Choose it from the list, or type the full address if it isn’t there.",
+          "clear": "Clear the registered address",
+          "byHand": "Addresses can’t be searched right now. Type the full address here; it is saved as usual."
+        }
+      },
+      "site": {
+        "search": {
+          "label": "Find the site’s address",
+          "guide": "Type the street, number and town, then choose the address from the list. The pin and the fields below fill in from it.",
+          "guideWithoutMap": "Type the street, number and town, then choose the address from the list. The fields below fill in from it.",
+          "clear": "Clear the search for site {position}",
+          "pinYourself": "Not in the list? Put the pin on the map yourself.",
+          "byHand": "Addresses can’t be searched right now. Fill in the fields below; they are saved as usual."
+        },
+        "map": {
+          "label": "Map of site {position}",
+          "loading": "Loading the map",
+          "pin": "Pin of site {position}, at {coordinates}. Use the arrow keys to move it.",
+          "moved": "The pin is now at {coordinates}.",
+          "zoomIn": "Zoom in",
+          "zoomOut": "Zoom out",
+          "adjust": "Drag the pin onto the building if it isn’t quite right.",
+          "place": "Press the map where the site is.",
+          "placeInMiddle": "Put the pin in the middle of the map",
+          "twoFingers": "Use two fingers to move the map",
+          "outside": "The map covers the Republic of Moldova only. For this site, fill in the fields below.",
+          "unreadable": "The map can show one place, and the coordinates below don’t give a single one. Your answer stays as you wrote it.",
+          "unreachable": "The map can’t be loaded right now. Fill in the fields below; they are saved as usual.",
+          "again": "Try again",
+          "undrawable": "Your browser can’t show the map. Fill in the fields below; they are saved as usual.",
+          "credit": "Map: © OpenStreetMap"
+        },
+        "coordinatesFromPin": "Set by the pin. You can also type it, as latitude, longitude.",
+        "sameAsLastYear": "Same as last year",
+        "changed": "{count, plural, one {One field changed} other {# fields changed}} · history",
+        "declare": "Mark a field as not available",
+        "declaredField": "The field that is not available"
       }
     },
     "calculator": {

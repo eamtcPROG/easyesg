@@ -2568,6 +2568,52 @@
         "locked": "Se poate rezolva după ce un administrator al organizației redeschide perioada de raportare.",
         "viewer": "Rezolvarea revine unui editor sau unui administrator al organizației.",
         "monitor": "Rezolvarea revine companiei, în raportul ei."
+      },
+      "addressSearch": {
+        "prompt": "Începeți să scrieți strada și numărul.",
+        "searching": "Se caută adresa",
+        "none": "Nicio adresă găsită. Verificați cum este scrisă strada sau adăugați localitatea.",
+        "unavailable": "Adresele nu pot fi căutate acum.",
+        "credit": "Adrese: © contribuitorii OpenStreetMap",
+        "registered": {
+          "placeholder": "Începeți să scrieți strada și numărul",
+          "hint": "Alegeți adresa din listă sau scrieți-o întreagă dacă nu apare acolo.",
+          "clear": "Goliți sediul social",
+          "byHand": "Adresele nu pot fi căutate acum. Scrieți aici adresa întreagă; se salvează ca de obicei."
+        }
+      },
+      "site": {
+        "search": {
+          "label": "Găsiți adresa amplasamentului",
+          "guide": "Scrieți strada, numărul și localitatea, apoi alegeți adresa din listă. Marcajul de pe hartă și câmpurile de mai jos se completează după ea.",
+          "guideWithoutMap": "Scrieți strada, numărul și localitatea, apoi alegeți adresa din listă. Câmpurile de mai jos se completează după ea.",
+          "clear": "Goliți căutarea pentru amplasamentul {position}",
+          "pinYourself": "Nu este în listă? Puneți chiar dumneavoastră marcajul pe hartă.",
+          "byHand": "Adresele nu pot fi căutate acum. Completați câmpurile de mai jos; se salvează ca de obicei."
+        },
+        "map": {
+          "label": "Harta amplasamentului {position}",
+          "loading": "Se încarcă harta",
+          "pin": "Marcajul amplasamentului {position}, la {coordinates}. Folosiți tastele săgeată pentru a-l muta.",
+          "moved": "Marcajul este acum la {coordinates}.",
+          "zoomIn": "Măriți harta",
+          "zoomOut": "Micșorați harta",
+          "adjust": "Trageți marcajul pe clădire dacă nu este chiar la locul potrivit.",
+          "place": "Apăsați pe hartă acolo unde se află amplasamentul.",
+          "placeInMiddle": "Puneți marcajul în mijlocul hărții",
+          "twoFingers": "Folosiți două degete pentru a muta harta",
+          "outside": "Harta acoperă doar Republica Moldova. Pentru acest amplasament completați câmpurile de mai jos.",
+          "unreadable": "Harta poate arăta un singur loc, iar coordonatele de mai jos nu indică unul singur. Răspunsul rămâne cum l-ați scris.",
+          "unreachable": "Harta nu poate fi încărcată acum. Completați câmpurile de mai jos; se salvează ca de obicei.",
+          "again": "Încercați din nou",
+          "undrawable": "Browserul dumneavoastră nu poate afișa harta. Completați câmpurile de mai jos; se salvează ca de obicei.",
+          "credit": "Hartă: © OpenStreetMap"
+        },
+        "coordinatesFromPin": "Se completează din marcaj. Le puteți și scrie, ca latitudine, longitudine.",
+        "sameAsLastYear": "La fel ca anul trecut",
+        "changed": "{count, plural, one {Un câmp modificat} few {# câmpuri modificate} other {# de câmpuri modificate}} · istoric",
+        "declare": "Marcați un câmp ca indisponibil",
+        "declaredField": "Câmpul indisponibil"
       }
     },
     "calculator": {

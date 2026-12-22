@@ -183,6 +183,37 @@ services:
     networks:
       - easyesg-net
 
+  # The address search a site is found by (task 292; §12.5.6's task-292 row): Photon over OpenStreetMap's addresses, so no
+  # address a member types leaves the platform. **It searches a small cut of them** (`geo/fixture/addresses.jsonl`),
+  # indexed in seconds, for the scanner's reason above: the whole of Moldova and Romania is a quarter of an hour's build
+  # and a gigabyte of index, which `geo/README.md` says how to point ADDRESS_FILES at.
+  addresses:
+    build:
+      context: ./geo
+    image: easyesg-addresses:dev
+    container_name: easyesg-addresses
+    restart: unless-stopped
+    # PID 1 is the shell that builds the index before the search takes its place, and neither reaps.
+    init: true
+    # About 500 MB resident with both countries loaded, and 400 with the cut (measured 22 Dec 2026).
+    mem_limit: ${ADDRESS_MEMORY:-768m}
+    environment:
+      PHOTON_HEAP: ${ADDRESS_HEAP:-256m}
+    ports:
+      - 2322:2322
+    volumes:
+      - ${ADDRESS_FILES:-./geo/fixture}:/sources:ro
+      - addressindex:/index
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2322/status"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      # The index is built before anything listens.
+      start_period: 120s
+    networks:
+      - easyesg-net
+
   # §9.10's metrics pipeline, the two of it the dev stack runs (task 202; §12.5.10, §12.5.6's task-202 row): Prometheus
   # pulling the worker's `/metrics` and Grafana showing what it holds — NFR-106's raise-to-dispatch dashboard first.
   # **Behind the `observability` profile**, so `pnpm dev:up` starts what it always did on a memory-limited host;
@@ -250,6 +281,8 @@ volumes:
   redisdata:
     driver: local
   storagedata:
+    driver: local
+  addressindex:
     driver: local
   promdata:
     driver: local

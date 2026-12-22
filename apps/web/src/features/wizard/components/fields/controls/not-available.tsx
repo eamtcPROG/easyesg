@@ -1,16 +1,8 @@
 'use client';
 
-import { Button, BUTTON_VARIANT, TextField } from '@easyesg/ui';
-import { ANSWER_MAX_LENGTH, answerIsTooLong } from '@easyesg/validation';
-import { Ban } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
 import { FIELD_MESSAGES } from '../shared/step-messages';
-import styles from '../styles/step.module.css';
-
-const DECLARING = { CLOSED: 'closed', DRAFTING: 'drafting' } as const;
-
-type Declaring = { readonly kind: typeof DECLARING.CLOSED } | { readonly kind: typeof DECLARING.DRAFTING; readonly reason: string };
+import { Declaration } from './declaration';
 
 /**
  * UX-15's declaration: *"not available, with reason"*, on every field (UC-31, FR-32, D-4; task 36.5).
@@ -28,74 +20,11 @@ type Declaring = { readonly kind: typeof DECLARING.CLOSED } | { readonly kind: t
  * 2026): that flow names UC-30 in its own words, so it describes the deferred half rather than this
  * one.
  *
- * **A discriminated union rather than two `useState`s** (the root rule's first remedy): closed and
- * drafting cannot both hold, so the impossible pair is made unrepresentable instead of every reader
- * having to know not to write it. There are no named events worth a reducer here — the two
- * transitions are *open* and *close*.
- *
  * **At rest it is a line of quiet text at the foot's end** (task 290): always there, never louder than the question. A
  * field already declared draws its way back beside the reason instead, which is the field's own (`field/step-field.tsx`).
- *
- * **Its words are its own** (task 158), from the field namespace's `notAvailable` keys. This docblock
- * used to say *"the control owns the flow, the caller owns the words"*, but the caller never chose
- * them — it passed this control's own catalogue keys, resolved one level up.
+ * How it opens and what it asks is `declaration.tsx`'s, since a site declares one of its fields the same way (task 292).
  */
 export function NotAvailableDeclaration({ onDeclare }: { readonly onDeclare: (reason: string) => void }) {
   const t = useTranslations(`${FIELD_MESSAGES}.notAvailable`);
-  const [state, setState] = useState<Declaring>({ kind: DECLARING.CLOSED });
-
-  if (state.kind === DECLARING.CLOSED) {
-    return (
-      <button
-        type="button"
-        className={styles.declare}
-        onClick={() => setState({ kind: DECLARING.DRAFTING, reason: '' })}
-      >
-        <Ban aria-hidden="true" />
-        {t('declare')}
-      </button>
-    );
-  }
-
-  const { reason } = state;
-  // The reason a confirmation would send is the trimmed one, and it is held to the template's bound (task 259), which
-  // the write would refuse it past.
-  const tooLong = answerIsTooLong(reason.trim());
-  return (
-    <div className={styles.declaration}>
-      <TextField
-        label={t('reason')}
-        // §7.4's own promise, said where the reason is typed: *"the stated reason is carried into
-        // both export formats"*. **Not UX-30** (spec review, 8 Sep 2026) — that rule sits in §6.5
-        // beneath UX-29 and governs the *section* rationale, which is task 36.13's.
-        help={t('reasonHelp')}
-        error={tooLong ? t('tooLong', { maximum: ANSWER_MAX_LENGTH }) : undefined}
-        value={reason}
-        onChange={(event) => setState({ kind: DECLARING.DRAFTING, reason: event.currentTarget.value })}
-      />
-      <div className={styles.declarationActions}>
-        {/* **Disabled on an empty reason rather than refusing one afterwards.** FR-32's whole point
-            is that the gap is *explained*; a blank reason would be a gap wearing the word. The
-            store's `CHECK` refuses it too, and a refusal a reporter meets after typing is worse
-            than an action that was never offered. */}
-        <Button
-          type="button"
-          onClick={() => {
-            onDeclare(reason.trim());
-            setState({ kind: DECLARING.CLOSED });
-          }}
-          disabled={reason.trim() === '' || tooLong}
-        >
-          {t('confirm')}
-        </Button>
-        <Button
-          variant={BUTTON_VARIANT.SUBTLE}
-          type="button"
-          onClick={() => setState({ kind: DECLARING.CLOSED })}
-        >
-          {t('cancel')}
-        </Button>
-      </div>
-    </div>
-  );
+  return <Declaration words={t('declare')} onConfirm={onDeclare} />;
 }

@@ -1,6 +1,7 @@
 import { DISCLOSURE_ORIGIN, DISCLOSURE_KIND, DISCLOSURE_STATE } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
 import type { DisclosureField } from '@easyesg/contracts';
+import { siteField } from '@/test/site-fixture';
 import {
   BOOLEAN_CHOICE,
   confirmedWrite,
@@ -11,6 +12,7 @@ import {
   resumeWrite,
   storedDraftOf,
   unitOf,
+  withPending,
   writeFor,
 } from './values';
 
@@ -317,3 +319,40 @@ describe('confirming a carried value (task 191; FR-47 item 4, 182/29)', () => {
   });
 });
 
+describe('withPending', () => {
+  const town = siteField({ elementKey: 'CityOfSite', valueText: 'Orhei', state: DISCLOSURE_STATE.OK, carriedForward: true });
+
+  it('shows an answer still on its way as the field’s own (task 292)', () => {
+    expect(withPending(town, writeFor(town, 'Bălți'))).toEqual({ ...town, valueText: 'Bălți', carriedForward: false });
+  });
+
+  it('shows what a write leaves out as emptied, which is how the store reads it', () => {
+    expect(withPending(town, writeFor(town, null))).toMatchObject({ valueText: null, state: DISCLOSURE_STATE.OK });
+    expect(withPending(town, notAvailableWrite(town, 'Contractul nu îl precizează'))).toMatchObject({
+      valueText: null,
+      state: DISCLOSURE_STATE.NOT_AVAILABLE,
+      notAvailableReason: 'Contractul nu îl precizează',
+    });
+  });
+
+  it('is the field itself where nothing is on its way', () => {
+    expect(withPending(town, undefined)).toBe(town);
+  });
+
+  it('stops saying *from the company record* once the answer is another, and says it again if it comes back', () => {
+    const given = siteField({ elementKey: 'CityOfSite', valueText: 'Orhei', state: DISCLOSURE_STATE.OK, fromRecord: true });
+    expect(withPending(given, writeFor(given, 'Bălți')).fromRecord).toBe(false);
+    expect(withPending(given, writeFor(given, 'Orhei')).fromRecord).toBe(true);
+    expect(withPending(given, notAvailableWrite(given, 'Contractul nu îl precizează')).fromRecord).toBe(false);
+  });
+
+  it('keeps an emptied answer empty, where the record offered one', () => {
+    const offered = siteField({
+      elementKey: 'PostalCodeOfSite',
+      fromRecord: true,
+      defaultValue: { valueNumeric: null, valueText: 'MD-3505', valueBoolean: null, valueDate: null },
+    });
+    expect(draftOf(offered)).toBe('MD-3505');
+    expect(draftOf(withPending(offered, writeFor(offered, null)))).toBe('');
+  });
+});
