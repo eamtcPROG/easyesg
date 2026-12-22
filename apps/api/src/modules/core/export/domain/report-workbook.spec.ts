@@ -247,6 +247,61 @@ describe('the report as the Digital Template takes it', () => {
         [named('EnergyConsumptionFromFuels_RenewableEnergyMember'), 'RenewableEnergyMember', WORKBOOK_NOTE.OWN_FIGURE],
       ]);
     });
+
+    describe('a total the platform works out from its parts (task 290)', () => {
+      const TOTAL = 'TotalRenewableAndNonRenewableEnergyMember';
+      const total = (elementKey: string, over: Partial<DisclosureField> = {}) =>
+        field(elementKey, DISCLOSURE_KIND.NUMERIC, {
+          dimensionKey: TOTAL,
+          valueNumeric: '500',
+          derived: true,
+          origin: DISCLOSURE_ORIGIN.CALCULATED,
+          ...over,
+        });
+
+      it('is left to the template, which adds the same two cells', () => {
+        const parts = ['RenewableEnergyMember', 'NonRenewableEnergyMember'].map((dimensionKey) =>
+          field('EnergyConsumptionFromElectricity', DISCLOSURE_KIND.NUMERIC, { dimensionKey, valueNumeric: '250', unitCode: 'MWh' }),
+        );
+        const workbook = assembleReportWorkbook(sources([total('EnergyConsumptionFromElectricity'), ...parts]), map);
+        expect(writtenAt(workbook, named(`EnergyConsumptionFromElectricity_${TOTAL}`))).toBeUndefined();
+        expect(notesOn(workbook, 'EnergyConsumptionFromElectricity')).toEqual([]);
+      });
+
+      it('is noted where it was typed before it was worked out, the template’s sum being another figure', () => {
+        const typed = total('EnergyConsumptionFromElectricity', { origin: DISCLOSURE_ORIGIN.REPORTED, unitCode: 'MWh' });
+        expect(notesOn(assembleReportWorkbook(sources([typed]), map), 'EnergyConsumptionFromElectricity')).toEqual([
+          { kind: WORKBOOK_NOTE.OWN_FIGURE, figure: { value: '500', places: 2, unit: 'MWh' } },
+        ]);
+      });
+
+      it('is noted for fuels, whose two parts the template takes from its own converter and never from us', () => {
+        expect(notesOn(assembleReportWorkbook(sources([total('EnergyConsumptionFromFuels')]), map), 'EnergyConsumptionFromFuels')).toEqual([
+          { kind: WORKBOOK_NOTE.OWN_FIGURE, figure: { value: '500', places: null, unit: null } },
+        ]);
+      });
+
+      it('is noted for the second of a waste row’s two quantities, whichever comes first — the row’s cells hold one unit', () => {
+        const dimensionKey = 'W-010101-Non-Hazardous-WastesFromMineralMetalliferousExcavationMember';
+        const amount = (elementKey: string, valueNumeric: string, unitCode: string) =>
+          field(elementKey, DISCLOSURE_KIND.NUMERIC, { dimensionKey, valueNumeric, unitCode });
+        const added = (elementKey: string, valueNumeric: string, unitCodes: string[]) =>
+          field(elementKey, DISCLOSURE_KIND.NUMERIC, { dimensionKey, valueNumeric, unitCodes, derived: true, origin: DISCLOSURE_ORIGIN.CALCULATED });
+        const workbook = assembleReportWorkbook(
+          sources([
+            added('TotalWasteRecycledReusedAndDirectedToDisposalVolume', '2', ['m3']),
+            added('TotalWasteRecycledReusedAndDirectedToDisposalMass', '40', ['kg']),
+            amount('WasteDivertedToRecycleOrReuseMass', '40', 'kg'),
+            amount('WasteDivertedToRecycleOrReuseVolume', '2', 'm3'),
+          ]),
+          map,
+        );
+        expect(notesOn(workbook, 'TotalWasteRecycledReusedAndDirectedToDisposalMass')).toEqual([]);
+        expect(notesOn(workbook, 'TotalWasteRecycledReusedAndDirectedToDisposalVolume')).toEqual([
+          { kind: WORKBOOK_NOTE.OWN_FIGURE, figure: { value: '2', places: null, unit: 'm3' } },
+        ]);
+      });
+    });
   });
 
   describe('units (task-46 row (6))', () => {

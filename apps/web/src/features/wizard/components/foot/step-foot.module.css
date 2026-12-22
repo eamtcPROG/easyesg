@@ -4,7 +4,7 @@
 .foot {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: var(--space-4);
 }
 
@@ -22,8 +22,13 @@
   }
 }
 
+/* *Next* ends where the cards do, on a step with no *Back* before it too (task 290). */
+.foot .next {
+  margin-inline-start: auto;
+}
+
 @media (max-width: 39.999rem) {
-  .next {
+  .foot .next {
     flex: 1;
   }
 }

@@ -12,7 +12,6 @@ import {
 } from '../../tools/module-state';
 import { addedWords, groupCountWords, moduleLabel, moduleStatus, rollUpNote } from '../../tools/module-words';
 import { WIZARD_MESSAGES } from '../shared/wizard-messages';
-import styles from './module-rail.module.css';
 import { StepLink } from '../shared/step-link';
 import { ComprehensiveOffer } from './comprehensive-offer';
 
@@ -55,10 +54,13 @@ export async function ModuleRail({
 }) {
   const [t, format] = await Promise.all([getTranslations(WIZARD_MESSAGES), getFormatter()]);
 
+  const groups = moduleGroups(modules);
+
   return (
     <>
-      {moduleGroups(modules).map(({ group, modules: members }) => {
+      {groups.map(({ group, modules: members }) => {
         const counts = groupCount({ modules: members, checks });
+        const note = rollUpNote(t, format, counts);
         return (
           <WizardModuleGroup
             key={group}
@@ -69,7 +71,12 @@ export async function ModuleRail({
                 : groupCountWords(t, counts)
             }
             segments={members.map((summary) => ({ key: summary.module, state: moduleStateOf({ summary, checks }) }))}
-            note={rollUpNote(t, format, counts)}
+            // The order the Basic Module may be answered in stands under its own bar (task 290), before what is waiting.
+            note={
+              group === MODULE_GROUP.BASIC ? [t('rail.footer'), note].filter((part) => part !== null).join(' ') : note
+            }
+            // The group the reader is not in is a line they can open (task 290); theirs stands open, with no control.
+            folded={members.some((summary) => summary.module === current) ? undefined : true}
           >
             {members.map((summary) => {
               const state = moduleStateOf({ summary, checks });
@@ -91,7 +98,6 @@ export async function ModuleRail({
         );
       })}
       {offersComprehensive ? <ComprehensiveOffer reportId={reportId} /> : null}
-      <p className={styles.footer}>{t('rail.footer')}</p>
     </>
   );
 }

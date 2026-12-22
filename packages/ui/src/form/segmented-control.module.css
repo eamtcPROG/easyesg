@@ -18,10 +18,15 @@
 .segment {
   position: relative;
   display: inline-flex;
+  /* Where a caller stretches the strip — S-08's panel (task 290) — its segments share the width. */
+  flex: 1 1 auto;
   align-items: center;
+  justify-content: center;
   box-sizing: border-box;
   min-block-size: calc(var(--field-block-size) - 2px);
-  padding: 0 var(--space-4);
+  /* A narrow container may draw its segments tighter, through this rather than a size prop, as a list card's rows do
+     their buttons. */
+  padding: 0 var(--segment-inset, var(--space-4));
   border: 1px solid transparent;
   border-radius: var(--radius-1);
   color: var(--segment-text);

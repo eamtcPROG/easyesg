@@ -1,9 +1,9 @@
 import { Button, BUTTON_VARIANT, CALLOUT_INTENT, Callout } from '@easyesg/ui';
+import { ArrowRight } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { reportCalculatorRoute } from '@/lib/routes';
 import { StepLink } from '@/features/wizard/components/shared/step-link';
 import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
-import styles from '../styles/calculator.module.css';
 
 /**
  * S-09's way in from B3 (task 39.2; `design_spec.md` S-09's *entry points: S-07 from the B3 module step*; the
@@ -21,18 +21,19 @@ import styles from '../styles/calculator.module.css';
 export async function CalculatorEntry({ reportId, readOnly }: { readonly reportId: string; readonly readOnly: boolean }) {
   const t = await getTranslations(`${CALCULATOR_MESSAGES}.entry`);
   return (
-    <div className={styles.entry}>
       <Callout
         intent={CALLOUT_INTENT.TOOL}
         title={t('title')}
         action={
           <Button asChild variant={BUTTON_VARIANT.SECONDARY}>
-            <StepLink href={reportCalculatorRoute({ reportId })}>{t(readOnly ? 'reading.action' : 'action')}</StepLink>
+            <StepLink href={reportCalculatorRoute({ reportId })}>
+              {t(readOnly ? 'reading.action' : 'action')}
+              <ArrowRight aria-hidden="true" />
+            </StepLink>
           </Button>
         }
       >
         {t(readOnly ? 'reading.body' : 'body')}
       </Callout>
-    </div>
   );
 }

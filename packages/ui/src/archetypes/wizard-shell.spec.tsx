@@ -86,6 +86,15 @@ describe('WizardShell', () => {
     expect(within(main).getByRole('link', { name: 'Next: B3' })).toBeInTheDocument();
   });
 
+  it('stands the state beside the position, above the name (task 290)', () => {
+    shell();
+
+    const main = within(screen.getByRole('main'));
+    const state = main.getByText('In progress · 1 outstanding');
+    expect(state.closest('div')).toContainElement(main.getByText('Module 2 of 11'));
+    expect(state.compareDocumentPosition(main.getByRole('heading', { level: 1 }))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('takes a navigation as its position — S-09\'s crumb — without putting it inside a paragraph', () => {
     // A `<nav>` inside a `<p>` is not HTML: the browser's parser closes the paragraph before it, so the server's markup
     // and React's tree disagree and hydration fails (found on S-09, which passes its crumb here).

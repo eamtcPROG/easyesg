@@ -9,10 +9,12 @@
       "VSME Digital Template 1.3.0",
       "VSME taxonomy 2026-05-01",
       { "label": "Turnover", "figure": "1,250,000" },
+      { "label": "Total renewable and non-renewable energy", "figure": "500.00" },
       { "label": "Gross Scope 1 greenhouse gas emissions", "figure": "34.92" },
       { "label": "Gross location-based Scope 2 greenhouse gas emissions", "figure": "297.32" },
       { "label": "Total (gross) location-based Scope 1 and Scope 2 GHG emissions", "figure": "332.24" },
       { "label": "Location-based Scope 1 and Scope 2 Greenhouse Gas Emissions intensity", "figure": "0.0002658" },
+      { "label": "Total waste recycled, reused and directed to disposal (mass)", "figure": "4,500" },
       { "label": "Employee turnover rate", "figure": "10.20%" },
       { "label": "Percentage of employees covered by collective bargaining agreements", "figure": "60.00%" },
       "Nil return",
@@ -20,6 +22,7 @@
     ],
     "ro": [
       "Brutăria de Aur",
+      { "label": "Total energie regenerabilă și neregenerabilă", "figure": "500,00" },
       { "label": "Emisii brute de gaze cu efect de seră din domeniul de aplicare 1", "figure": "34,92" },
       { "label": "Emisii brute totale de GES din domeniile de aplicare 1 și 2, pe bază de amplasare", "figure": "332,24" },
       { "label": "Rata de fluctuație a personalului", "figure": "10,20 %" },
@@ -189,6 +192,16 @@
     }
   },
   "computed": [
+    {
+      "element": "EnergyConsumptionFromElectricity",
+      "dimensionKey": "TotalRenewableAndNonRenewableEnergyMember",
+      "cell": "Environmental Disclosures!K12"
+    },
+    {
+      "element": "TotalWasteRecycledReusedAndDirectedToDisposalMass",
+      "dimensionKey": "W-020601-Non-Hazardous-MaterialsUnsuitableForConsumptionOrProcessingMember",
+      "cell": "Environmental Disclosures!L323"
+    },
     {
       "element": "TotalGrossLocationBasedScope1AndScope2GHGEmissions",
       "cell": "Environmental Disclosures!D25"

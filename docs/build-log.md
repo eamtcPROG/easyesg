@@ -41960,3 +41960,65 @@ read them yet.
 draws; one pressed *Profil* in the phone's menu, which the closed menu holds twice, as its summary and as its link. Each was corrected and both files ran
 again, 17 journeys, on a build carrying every change. Two unit specs and the console's enrolment spec had failed the same way, on the old filter
 parameters, the dash and the key now drawn in groups; corrected, both suites passed whole.
+
+
+## The report's module step as the review drew it · 2026-12-22
+
+Task 290. S-07's step is a card per question under one line that counts the answers, its energy and waste totals are worked out as EFRAG's workbook works them out, and nothing
+on it shows a stored code. `design_spec.md` S-07, S-08 and §11.5 hold what it is now; how the totals are derived is §12.5.6's task-290 row.
+
+**Four questions went to the project owner first.** A total made of its parts is worked out and typed by nobody. A field the company's record filled stays editable, with a tag and a
+link to the record. The answered line counts every question asked. Of the smaller changes, *Use last year's answer* and the check staying in view were taken, and dropping the
+characters count was not, so it stays under a long text where the boards have none.
+
+**The first answer widened the row to the api.** The row said `web` and `packages/ui`; a total nobody types is a derivation, so the seed, the step's contract, the Excel map and
+the golden reports moved with it. A total typed before today stands until one of its parts is written.
+
+**Carrying last year's *Yes* forward had been saving *No*.** The act copied the stored word and the control read another. Found when *Prior period* was given words, since the same
+conversion was missing from both; one function words an answer now, for the comparison, the read-only step and the carry.
+
+**The order of a sum is the step's, not the formula's.** The store keeps an artefact as `jsonb`, which sorts its names, so B7 said *300 + 4.200* under fields asked the other way
+round. `derivation-sources.ts` promised the formula's order and says now that there is none to rely on.
+
+**A sum said nothing on a row the reporter had just named.** The line beneath a total looked for its parts among the figures the step was read with, and a kind of waste chosen in the
+browser is not one of them: the total arrived and *Worked out* did not, until the page was read again. That is B7's ordinary path, and the photographs were all of stored rows. The
+corrected B7 journey found it. The answered line had met the same case and handled it.
+
+**What only the photographs showed.** A basis given for a width was read as a height once the figure tile stacked, leaving 14rem of nothing between a figure and last year's on a phone. Russian's
+*Use last year's answer* was wider than a 320px card. A rule meant to part B7's columns from their title named the wrong child and did nothing. The note about added questions
+said *these questions* of one. The answered card and the worked-out box each sat one step of the spacing scale tighter than drawn, seen only when the last six boards were
+laid beside their photographs.
+
+**Unlike the boards on purpose.** C3 keeps its sentences for the change sought and the change so far, on every emission, where the board has an arrow on the totals alone. A column with no answer says
+*Not answered*, not a dash. The sentence under the Basic group's heading folds away with it. The electricity total reads *500,00*, the places FR-29 gives a figure in MWh and the PDF prints; the fuels' reads *500*, since the standard states no unit to round by. B7's totals
+keep EFRAG's own help, the sum's line beneath the box and not in its place. *Total energy consumption* and B7's three totals of waste generated are still typed.
+
+**Left open: OQ-22.** The boards draw MWh beside fuels and self-generated energy. The taxonomy states no unit for either; the Digital Template's own heading does. The boxes show none, and the
+finding is in the register for the owner to decide.
+
+**Parts, and where each went.** `packages/ui`: the Switch, `FieldColumns`, a field's foot and its quiet pill, a module group that folds, a Callout with a mark of its own, a Figure tile
+named by the card around it. `apps/web`: the figure worked out from its neighbours, which only this application draws. The marketing home's two pictures are made of the same parts and
+moved with them.
+
+**Read against the skills.** `rerender-` shaped the answered line: it selects two numbers from the queue, so an answer re-renders the count and not the questions beneath it. `one-kind-per-folder`
+moved the link to the company's record to the `shared/` its two readers surround. Declined: a prop telling a field it stands in a column, which every caller would have to remember; the
+stylesheet reads where it stands.
+
+**Searched for the shape.** Every reader of a stored yes or no, after the carry; every place that printed a member's name; every locator that found an energy total by its text box; every other
+flex basis under a direction that changes.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold these parts; the specimen page does.
+
+**For a person to read.** The new sentences were written in Romanian, then in English and Russian, by the implementer. The row asks that a person author them; nobody has
+read them yet.
+
+**Verified**, one suite at a time with no dev server running: `pnpm lint`; the typecheck of every workspace it reaches; `pnpm boundaries`; `pnpm routes:check`; `pnpm image:check`;
+`pnpm facade:check`; `pnpm events:check`; `pnpm openapi:check`; `pnpm docs:check`; the unit suites of `@easyesg/ui` (646 tests), `@easyesg/i18n`, `@easyesg/contracts`, `@easyesg/validation`,
+`@easyesg/web` (3,088), `@easyesg/admin` (665) and `@easyesg/api` (3,911); `pnpm e2e`, 3,429 of 3,430 tests; and `pnpm e2e:web`, 66 console journeys, then the 443 of `identity` and `expansion`
+whole with their axe scans, on a build carrying every change. Skipped: `pnpm migrations:check`, no migration having been written, and `pnpm e2e:worker`, no consumer having changed.
+
+**The one api test that failed was not the product's.** `outbox-prune` counted a notice raised for an organization this task's own photograph run had left on the test stack. The stack was
+discarded, and that suite and the two beside it passed on a fresh one, 24 tests. The whole run was not repeated.
+
+**Nine browser journeys failed first, all describing the old step.** A picker now drawn as tick tiles, a folded group of modules, a total that was a text box, a sentence that moved. Each was
+corrected to what `design_spec.md` says now. Eight then passed. The ninth, B7's, was right to fail again, and found the sum that said nothing.

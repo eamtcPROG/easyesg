@@ -33,18 +33,18 @@ export interface FigureComparison {
   readonly change: ReactNode;
 }
 
-/** Its own label, or the id of one the caller already draws — a disclosure field's question. Never neither (UX-110). */
-type FigureNaming =
-  | { readonly label: ReactNode; readonly labelledBy?: never }
-  | { readonly labelledBy: string; readonly label?: never };
-
 /** A figure with its unit, or the words that stand where one is not known yet. */
 type FigureContent =
   | { readonly figure: ReactNode; readonly unit?: ReactNode; readonly empty?: never }
   | { readonly empty: ReactNode; readonly figure?: never; readonly unit?: never };
 
-export type FigureTileProps = FigureNaming &
-  FigureContent & {
+export type FigureTileProps = FigureContent & {
+    /**
+     * The figure's own name, which makes the tile a group by it. **`null` where what stands around the tile is already a
+     * group by that name** — a disclosure field, whose question names the figure (task 290): the same group inside itself
+     * would be announced twice. Required, so a tile with no name is a decision (UX-110).
+     */
+    readonly label: ReactNode;
     /** Where the figure came from — *Worked out from your bills · factor set 2026.1*. */
     readonly origin?: ReactNode;
     readonly comparison?: FigureComparison;
@@ -61,7 +61,6 @@ const TRENDS: Record<FigureTrend, typeof TrendingUp> = {
 
 export function FigureTile({
   label,
-  labelledBy,
   figure,
   unit,
   empty,
@@ -73,14 +72,14 @@ export function FigureTile({
   const labelId = useId();
 
   return (
-    <div role="group" aria-labelledby={labelledBy ?? labelId} className={styles.figure}>
+    <div {...(label === null ? {} : { role: 'group', 'aria-labelledby': labelId })} className={styles.figure}>
       <div className={meaning === undefined ? styles.tile : `${styles.tile} ${styles[meaning]}`}>
         <div className={styles.main}>
-          {labelledBy === undefined ? (
+          {label === null ? null : (
             <p id={labelId} className={styles.label}>
               {label}
             </p>
-          ) : null}
+          )}
           {empty === undefined ? (
             <p className={styles.value}>
               <span className={styles.number}>{figure}</span>

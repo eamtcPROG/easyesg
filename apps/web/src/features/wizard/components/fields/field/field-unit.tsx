@@ -13,7 +13,6 @@ import { Select, UnitLabel } from '@easyesg/ui';
 export function FieldUnit({
   admitted,
   chosen,
-  readOnly,
   label,
   placeholder,
   nameOf,
@@ -22,15 +21,14 @@ export function FieldUnit({
   readonly admitted: readonly string[];
   /** The unit in force, or `null` where several are admitted and nobody has chosen yet. */
   readonly chosen: string | null;
-  readonly readOnly: boolean;
   readonly label: string;
   readonly placeholder: string;
   readonly nameOf: (code: string) => string;
   readonly onChoose: (code: string) => void;
 }) {
-  // One admitted unit is UX-14's *fixed by the taxonomy*: shown, never asked. Read-only takes the
-  // same branch — UX-13 keeps the layout and removes the affordance.
-  if (readOnly || admitted.length < 2) {
+  // One admitted unit is UX-14's *fixed by the taxonomy*: shown, never asked. A box nobody types in carries its unit
+  // inside itself since task 290, so nothing read-only reaches here.
+  if (admitted.length < 2) {
     return chosen === null ? null : <UnitLabel>{nameOf(chosen)}</UnitLabel>;
   }
   return (

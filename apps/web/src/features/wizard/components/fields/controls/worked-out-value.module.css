@@ -1,0 +1,72 @@
+/* A figure nobody types (task 290): the input's height and inset, a dashed edge and the page's own ground, so it reads
+   as a place where a number arrives rather than one where it is asked. Tokens only (UX-127). */
+.workedOut {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--field-block-size);
+  padding-inline-start: var(--space-4);
+  overflow: hidden;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-1);
+  background: var(--surface-sunken);
+}
+
+.icon {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  color: var(--text-muted);
+}
+
+.figure,
+.none {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block: var(--space-2);
+  color: var(--text-default);
+  font: var(--field-number-weight) 15px/22px var(--font-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.none {
+  color: var(--text-muted);
+}
+
+/* A dash for the eye, with no alternative of its own: the words beside it are what is read out. */
+.none::before {
+  content: '—' / '';
+}
+
+/* What the dash means, for a screen reader. */
+.spoken {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.unit {
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-4);
+  border-inline-start: 1px solid var(--border-default);
+  color: var(--text-body);
+  font: 400 14px/20px var(--font-text);
+}
+
+.line {
+  margin: 0;
+  color: var(--text-muted);
+  font: 400 13px/19px var(--font-text);
+}

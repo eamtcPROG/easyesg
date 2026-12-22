@@ -98,7 +98,7 @@ export function FormSpecimens() {
         <ReadOnlyValue kind={READ_ONLY_KIND.LOCKED} lockLabel="Locked: this report is filed" unit="MWh">
           900
         </ReadOnlyValue>
-        <ReadOnlyValue kind={READ_ONLY_KIND.COMPANY_RECORD}>1003600012345</ReadOnlyValue>
+        <ReadOnlyValue kind={READ_ONLY_KIND.ELSEWHERE}>1003600012345</ReadOnlyValue>
         <ReadOnlyValue kind={READ_ONLY_KIND.NOT_ANSWERED} lockLabel="Locked: this report is filed">
           Not answered
         </ReadOnlyValue>

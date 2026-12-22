@@ -348,11 +348,18 @@ export class DisclosureFieldDto {
   readonly derived: boolean;
 
   @ApiProperty({
+    description:
+      'Whether that figure is the values `derivedFrom` names, added up — a total of its parts, so a screen may print ' +
+      'the addition beneath it. False for a ratio, a rate or a yes/no, and for every figure the platform does not derive.',
+  })
+  readonly summed: boolean;
+
+  @ApiProperty({
     type: () => DerivationSourceDto,
     isArray: true,
     description:
       'What a computed figure is worked out from (FR-29), for a screen to name while it cannot yet be: each operand ' +
-      'the reporter answers, in the formula’s order. Empty for a figure the platform does not compute, and an operand ' +
+      'the reporter answers, in no order to rely on. Empty for a figure the platform does not compute, and an operand ' +
       'the platform offers a value for is left out, since the figure never waits on it.',
   })
   readonly derivedFrom: DerivationSourceDto[];
@@ -580,6 +587,7 @@ export class DisclosureFieldDto {
     this.dimensionLabel = field.dimensionLabel;
     this.origin = field.origin;
     this.derived = field.derived;
+    this.summed = field.summed;
     this.derivedFrom = field.derivedFrom.map((source) => new DerivationSourceDto(source));
     this.explanation = field.explanation;
     this.overriddenBy = field.overriddenBy === null ? null : new OverridingPersonDto(field.overriddenBy);
@@ -713,11 +721,22 @@ export class DerivationSourceDto {
   })
   readonly module: string | null;
 
+  @ApiProperty({
+    nullable: true,
+    type: String,
+    example: 'RenewableEnergyMember',
+    description:
+      'The breakdown member the disclosure is read at — a part of the figure’s own element, as B3’s energy totals ' +
+      'have (task 290). Null where it is read at the figure’s own row, and for an input.',
+  })
+  readonly dimensionKey: string | null;
+
   constructor(source: DerivationSource) {
     this.source = source.source;
     this.key = source.key;
     this.label = source.label;
     this.module = source.module;
+    this.dimensionKey = source.dimensionKey;
   }
 }
 

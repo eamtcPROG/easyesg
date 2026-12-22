@@ -142,7 +142,7 @@ test('S-08 checks the report when asked, lists what it found by module, and the 
   await expect(panel.getByText('Nicio verificare încă', { exact: true })).toHaveCount(1);
   const rail = page.getByRole('navigation', { name: 'Secțiunile raportului' });
   // The group's count, beside its name: no run has counted the Basic Module.
-  await expect(rail.locator('p', { hasText: 'Modulul de bază' })).toContainText('Neverificat încă');
+  await expect(rail.getByText('Neverificat încă', { exact: true })).toHaveCount(1);
 
   const check = panel.getByRole('button', { name: 'Verificați raportul' });
   await untilHydrated(check);
@@ -158,7 +158,7 @@ test('S-08 checks the report when asked, lists what it found by module, and the 
   await expect(turnover.getByRole('link', { name: 'Mergeți la câmp' })).toHaveCount(1);
   // The list now reads the run: B1 alone is in progress, its count the run's, and the group counts what the run found.
   await expect(rail.getByRole('list', { name: 'Modulul de bază' }).getByText(/^În lucru · /u)).toHaveCount(1);
-  await expect(rail.locator('p', { hasText: 'Modulul de bază' })).toContainText(/0 din \d+ finalizate/u);
+  await expect(rail.getByText(/^0 din \d+ finalizate$/u)).toHaveCount(1);
 
   // Answered, the finding stays in view, weighed cleared since the last check — no run in between (row (c)).
   await answerTurnover(page, '1000');

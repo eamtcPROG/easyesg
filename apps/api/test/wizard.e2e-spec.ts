@@ -74,6 +74,8 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
     elementKey: string; ordinal: number; kind: string; periodType: string; order: number;
     label: string | null; labelStanding: string | null; repeating: boolean; axes: string[];
     dimensionKey: string; dimensionLabel: string | null; origin: string;
+    /** Whether the platform works the row out, and from which rows (tasks 38.4, 290). */
+    derived: boolean; derivedFrom: { key: string; dimensionKey: string | null }[];
     valueText: string | null; valueNumeric: string | null; valueBoolean: boolean | null; state: string;
     carriedForward: boolean;
     /** The company record's value, shown or still stored as given (task 180.3). */
@@ -1133,10 +1135,9 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
       expect(fuels.every((f) => f.ordinal === 0)).toBe(true);
     });
 
-    it('stores the total the step serves first, beside its parts (task 217)', async () => {
-      // **The row the read offers is a row the write takes.** The total is keyed by the axis's default
-      // member, which the artefact lists apart from its members, and the write admitted only the latter —
-      // so this 200 was a 400 and the total typed on S-07 never saved, holding every edit behind it.
+    it('works out the total the step serves first from the parts beneath it, and takes none typed (task 290)', async () => {
+      // EFRAG's file adds the two cells itself, so a typed total could contradict the workbook the report is exported to.
+      // One part alone is the total, as the file's `SUM` has it.
       const reportId = await createReport(await openPeriod(2026));
       const write = (dimensionKey: string, valueNumeric: string) => ({
         elementKey: 'EnergyConsumptionFromElectricity',
@@ -1146,29 +1147,27 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
         state: DISCLOSURE_STATE.OK,
         carriedForward: false,
       });
-      await http().put(`/api/v1/reports/${reportId}/values`).set(editor.authorization).send({
-        values: [
-          write('TotalRenewableAndNonRenewableEnergyMember', '100'),
-          write('RenewableEnergyMember', '40'),
-          write('NonRenewableEnergyMember', '60'),
-        ],
-      }).expect(200);
+      const save = (values: ReturnType<typeof write>[]) =>
+        http().put(`/api/v1/reports/${reportId}/values`).set(editor.authorization).send({ values });
+      const electricity = async () =>
+        (await readStep(reportId, 'B3')).fields
+          .filter((f) => f.elementKey === 'EnergyConsumptionFromElectricity')
+          .map((f) => [f.dimensionKey, f.valueNumeric, f.derived, f.derivedFrom.map((source) => source.dimensionKey)]);
 
-      const step = objectOf<Step>(
-        (await http()
-          .get(`/api/v1/reports/${reportId}/modules/B3`)
-          .set(editor.authorization)
-          .expect(200)).body,
-      );
-      const electricity = step.fields.filter((f) => f.elementKey === 'EnergyConsumptionFromElectricity');
-      expect(electricity.map((f) => [f.dimensionKey, f.valueNumeric])).toEqual([
-        ['TotalRenewableAndNonRenewableEnergyMember', '100'],
-        ['RenewableEnergyMember', '40'],
-        ['NonRenewableEnergyMember', '60'],
+      await save([write('TotalRenewableAndNonRenewableEnergyMember', '100')]).expect(400);
+
+      const parts = ['RenewableEnergyMember', 'NonRenewableEnergyMember'];
+      await save([write('RenewableEnergyMember', '40')]).expect(200);
+      expect(await electricity()).toEqual([
+        ['TotalRenewableAndNonRenewableEnergyMember', '40', true, parts],
+        ['RenewableEnergyMember', '40', false, []],
+        ['NonRenewableEnergyMember', null, false, []],
       ]);
+      await save([write('NonRenewableEnergyMember', '60.5')]).expect(200);
+      expect((await electricity())[0]).toEqual(['TotalRenewableAndNonRenewableEnergyMember', '100.5', true, parts]);
 
-      // **And only a breakdown's default is an answer.** A classification's is its domain's head — a
-      // category — and stays refused, so the total's admission is not every default member's.
+      // **And no default member is an answer where it is a category**: a classification's is its domain's head, and stays
+      // refused.
       await http().put(`/api/v1/reports/${reportId}/values`).set(editor.authorization).send({
         values: [{
           elementKey: 'AmountOfEmissionToAir',
@@ -1545,6 +1544,30 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
           carriedForward: false,
         }],
       }).expect(200);
+    });
+
+    it('works out each kind’s total in mass and in volume, at that kind alone (task 290)', async () => {
+      const reportId = await createReport(await openPeriod(2026));
+      const PAPER = 'W-150101-Non-Hazardous-PaperAndCardboardPackagingMember';
+      const amount = (elementKey: string, valueNumeric: string) => ({
+        elementKey, dimensionKey: PAPER, ordinal: 0, valueNumeric, state: DISCLOSURE_STATE.OK, carriedForward: false,
+      });
+      const save = (values: ReturnType<typeof amount>[]) =>
+        http().put(`/api/v1/reports/${reportId}/values`).set(editor.authorization).send({ values });
+      await save([
+        amount('WasteDivertedToRecycleOrReuseMass', '4200'),
+        amount('WasteDirectedToDisposalMass', '300'),
+        amount('WasteDivertedToRecycleOrReuseVolume', '12'),
+      ]).expect(200);
+
+      const totals = (await stepOf(reportId, 'B7')).fields
+        .filter((f) => f.elementKey.startsWith('TotalWasteRecycled') && f.dimensionKey === PAPER)
+        .map((f) => [f.elementKey, f.valueNumeric, f.derived]);
+      expect(totals).toEqual([
+        ['TotalWasteRecycledReusedAndDirectedToDisposalVolume', '12', true],
+        ['TotalWasteRecycledReusedAndDirectedToDisposalMass', '4500', true],
+      ]);
+      await save([amount('TotalWasteRecycledReusedAndDirectedToDisposalMass', '1')]).expect(400);
     });
 
     it('says nothing about language where the members are named in the reader’s own', async () => {

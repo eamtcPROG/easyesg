@@ -2263,6 +2263,12 @@
           }
         }
       },
+      "answered": {
+        "of": "{answered, number} of {total, number} answered",
+        "left": "{left, number} not answered yet",
+        "all": "{total, plural, one {The one question is answered} other {All # answered}}",
+        "filter": "Show only what’s left"
+      },
       "step": {
         "outstanding": "{count, plural, =0 {Nothing left to answer} one {One field left} other {# fields left}}",
         "position": "Module {position} of {total}",
@@ -2321,7 +2327,7 @@
         "calculated": "Calculated",
         "fromRecord": "From the company record",
         "carried": "Carried from the prior period",
-        "carryForward": "Carry forward",
+        "carryForward": "Use last year’s answer",
         "carriedNote": {
           "body": "Carried forward from last year and not edited. It stays marked as carried until you change it or confirm it still holds.",
           "confirm": "Confirm unchanged"
@@ -2355,7 +2361,7 @@
           "resume": "Answer this field after all",
           "recorded": "Reason recorded · a reader of the report will see it"
         },
-        "prior": "Prior period: {value}",
+        "prior": "Prior period: <strong>{value}</strong>",
         "sync": {
           "queued": "Queued",
           "saving": "Saving",
@@ -2363,6 +2369,18 @@
         },
         "unanswered": "Not answered",
         "notWorkedOut": "Not worked out yet",
+        "editRecord": "Edit in the company record",
+        "workedOut": "Worked out: {sum}",
+        "workedOutBeside": "Worked out from the fields beside it.",
+        "typedTotal": "This total was typed in earlier. The sum replaces it as soon as you enter one of its parts.",
+        "chosen": "{count, number} of {total, number} chosen · choose all that apply",
+        "clearChosen": "Clear all",
+        "locked": {
+          "archived": "Cannot be changed: the entity is archived",
+          "locked": "Cannot be changed: the reporting period is locked",
+          "viewer": "Cannot be changed: you have view-only access",
+          "monitor": "Cannot be changed: you are reading another company’s report"
+        },
         "derivedFrom": {
           "waiting": "Worked out automatically once you answer:",
           "here": "{name}, on this step",
@@ -2503,11 +2521,14 @@
       },
       "applicability": {
         "note": {
-          "numericAtLeast": "Because you answered {answer} to “{driver}”{place, select, here {} other { in {module}}} — {threshold} or more — this step also asks for {fields}.",
-          "anyRowAnswered": "Because you answered {drivers}{place, select, here {} other { in {module}}}, this step also asks for {fields}.",
-          "memberWithin": "Because of your answer to “{driver}”{place, select, here {} other { in {module}}}, this step also asks for {fields}.",
-          "isTrue": "Because you answered Yes to “{driver}”{place, select, here {} other { in {module}}}, this step also asks for {fields}.",
-          "body": "If you change that answer, these questions go away again, and anything you have entered here is kept.",
+          "title": "{count, plural, one {# more question} other {# more questions}}, because of an answer {place, select, here {on this step} other {in {module}}}",
+          "why": {
+            "numericAtLeast": "You answered {answer} to “{driver}”{place, select, here {} other { in {module}}}. At {threshold} or more, this step also asks for:",
+            "anyRowAnswered": "You answered {drivers}{place, select, here {} other { in {module}}}, so this step also asks for:",
+            "memberWithin": "Because of your answer to “{driver}”{place, select, here {} other { in {module}}}, this step also asks for:",
+            "isTrue": "You answered Yes to “{driver}”{place, select, here {} other { in {module}}}, so this step also asks for:"
+          },
+          "body": "If you change that answer, {count, plural, one {this question goes} other {these questions go}} away again, and anything you have entered here is kept.",
           "see": "See the {place, select, here {answer} other {{module} answer}}",
           "dismiss": "Dismiss"
         },
@@ -2528,7 +2549,7 @@
       },
       "monitoring": {
         "title": "{count, plural, one {An organisation follows this report} other {# organisations follow this report}}",
-        "body": "{names} can read this report as you fill it in, unfinished answers included. Your organisation’s administrator can stop this on the access page."
+        "body": "<strong>{names}</strong> can read this report as you fill it in, unfinished answers included. Your organisation’s administrator can stop this on the access page."
       },
       "readerAction": {
         "archived": "It can no longer be resolved, because the entity has been archived.",
@@ -2815,13 +2836,22 @@
         }
       },
       "figure": {
-        "yours": "Your figure: {figure}",
         "superseded": "Computed: {figure} — replaced",
         "reason": "Reason",
         "from": "Worked out from your bills · factor set {label}, on {date}",
         "unknownSet": "an earlier set",
         "noteLabel": "Note",
         "how": "See how this was worked out",
+        "none": "Not worked out yet",
+        "sum": "Worked out: {sum}",
+        "scopes": {
+          "scope_1": "Scope 1 {value}",
+          "scope_2_location_based": "Scope 2 {value}"
+        },
+        "lastYear": "Last year",
+        "up": "Up {change}",
+        "down": "Down {change}",
+        "level": "No change",
         "replace": "Replace with my own figure",
         "change": "Change the figure or the reason",
         "restore": "Put the computed figure back",

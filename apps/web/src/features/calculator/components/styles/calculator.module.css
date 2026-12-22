@@ -4,11 +4,6 @@
  * below `wide`, and the monthly form inside a line. Colour, space and type from the token cascade only (UX-127).
  */
 
-/* S-09's way in, above B3's fields, with the fields' own spacing below it. */
-.entry {
-  margin-block-end: var(--space-5);
-}
-
 /* *B3 — Energy and emissions › Carbon calculator*, above the heading. */
 .crumb {
   display: flex;
@@ -508,9 +503,23 @@
   margin: 0;
 }
 
-.calculatedFigure {
-  color: var(--text-default);
-  font: 500 20px/28px var(--font-text);
+/* The way to the working, its arrow outside the underline. */
+.how {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--accent);
+}
+
+.how > svg {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+.superseded {
+  text-decoration: line-through;
+  text-decoration-color: var(--border-strong);
 }
 
 .calculatedSource,
@@ -519,9 +528,9 @@
   font-size: 13px;
 }
 
-.superseded {
-  text-decoration: line-through;
-  text-decoration-color: var(--border-strong);
+/* What the reader's own figure stands in for, then who put it there — a line each. */
+.originLine {
+  display: block;
 }
 
 .calculatedReason {

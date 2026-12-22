@@ -2,7 +2,7 @@ import type { DerivationInput, DisclosureField } from '@easyesg/contracts';
 
 /**
  * Which questions a reporter is actually asked — pure, so the rules that had already been got wrong
- * twice are three unit specs rather than three browser journeys (task 134's parent-close review;
+ * twice are unit specs rather than browser journeys (task 134's parent-close review;
  * they lived inside the step's section until then).
  *
  * **§7.3's third condition, which nothing implemented until task 36.9**: *"Not applicable — **Not
@@ -16,19 +16,6 @@ import type { DerivationInput, DisclosureField } from '@easyesg/contracts';
  */
 export const askedFields = (fields: readonly DisclosureField[]): DisclosureField[] =>
   fields.filter((field) => field.applicable);
-
-/**
- * The elements the step *derives*, which the reporter does not type (FR-29; tasks 36.10, 38.4). **Read off the
- * field's own `derived`**, which the api answers from the derivation artefact — the same artefact its write path
- * refuses a derived element against, so the screen and the refusal cannot disagree.
- *
- * **It was read off the derivation inputs until task 38.4**, on the reasoning that a figure is derived exactly when
- * something feeds it. True of B8's, B9's and B10's figures, which are fed by inputs; false of B3's total and GHG
- * intensity, whose operands are all disclosures and list no input — so read that way they rendered as fields to type,
- * and every write to them was refused.
- */
-export const derivedElements = (fields: readonly DisclosureField[]): ReadonlySet<string> =>
-  new Set(fields.filter((field) => field.derived).map((field) => field.elementKey));
 
 /**
  * The inputs actually worth asking — those feeding a figure this reporter is asked for (FR-28,

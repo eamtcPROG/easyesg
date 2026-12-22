@@ -5,9 +5,10 @@ import type {
   DisclosureField as DisclosureFieldShape,
   DisclosureOption,
 } from '@easyesg/contracts';
-import { Fieldset } from '@easyesg/ui';
+import { FieldColumns, Fieldset } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
+import { rowsOf } from '../../../tools/side-by-side';
 import type { StepClassificationEntry } from '../../../tools/step-layout';
 import { MemberPicker, memberName } from '../controls/member-picker';
 import { FIELD_MESSAGES, GROUP_MESSAGES } from '../shared/step-messages';
@@ -31,6 +32,7 @@ export function ClassificationRow({
   axisNames,
   byValue,
   taken,
+  pairs,
   readOnly,
   action,
   renderField,
@@ -49,9 +51,11 @@ export function ClassificationRow({
    */
   readonly byValue: ReadonlyMap<string, DisclosureOption>;
   readonly taken: ReadonlySet<string>;
+  /** Which of the row's figures stand side by side (`tools/side-by-side.ts`), from the row before anything was hidden. */
+  readonly pairs: ReadonlyMap<string, number>;
   readonly readOnly: boolean;
   readonly action: ReactNode;
-  readonly renderField: (field: DisclosureFieldShape, named?: string | null) => ReactNode;
+  readonly renderField: (field: DisclosureFieldShape) => ReactNode;
 }) {
   const tGroup = useTranslations(GROUP_MESSAGES);
   const tField = useTranslations(FIELD_MESSAGES);
@@ -122,7 +126,11 @@ export function ClassificationRow({
        */}
       {member === ''
         ? null
-        : entry.fields.map((field) => renderField({ ...field, dimensionKey: member }))}
+        : rowsOf({ fields: entry.fields, pairs }).map((row) => {
+            const cells = row.map((field) => renderField({ ...field, dimensionKey: member }));
+            // A quantity's volume beside its mass (task 290); alone — hidden half, or no pair at all — it is a row.
+            return row.length === 1 ? cells : <FieldColumns key={row[0]?.elementKey}>{cells}</FieldColumns>;
+          })}
       {/* At the card's foot, as a site's *Add a site* is (task 179.2) — `Fieldset`'s own `action` sat on the legend's
           line, over the first field's marker. */}
       {action !== undefined && !readOnly ? <div className={styles.groupFoot}>{action}</div> : null}

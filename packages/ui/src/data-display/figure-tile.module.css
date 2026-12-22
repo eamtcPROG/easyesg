@@ -18,8 +18,11 @@
   background: var(--surface-sunken);
 }
 
+/* It gives way before the comparison does, down to a width its figure reads at; narrower than that, last year stands
+   beneath it. */
 .main {
   display: flex;
+  flex: 1 1 14rem;
   flex-direction: column;
   gap: var(--space-2);
   min-inline-size: 0;
@@ -168,6 +171,11 @@
 @media (max-width: 39.9375rem) {
   .tile {
     flex-direction: column;
+  }
+
+  /* Its basis is a width; down the column it would be read as a height. */
+  .main {
+    flex: none;
   }
 
   .comparison {

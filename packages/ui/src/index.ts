@@ -58,10 +58,12 @@ export {
   type DisclosureFieldProps,
   type FieldTone,
 } from './disclosure/disclosure-field';
+export { FieldColumns } from './disclosure/field-columns';
 export { CodeField, type CodeFieldProps } from './form/code-field';
 export { Checkbox, type CheckboxProps } from './form/checkbox';
 export { DateField, type DateFieldProps } from './form/date-field';
 // Task 286, the design review's form parts. Each vocabulary directly from its own module, per the rule above.
+export { Switch, type SwitchProps } from './form/switch';
 export { SearchField, type SearchFieldProps } from './form/search-field';
 export { PhoneField, type PhoneFieldProps } from './form/phone-field';
 export { phoneCountries, type PhoneCountry } from './form/phone-countries';

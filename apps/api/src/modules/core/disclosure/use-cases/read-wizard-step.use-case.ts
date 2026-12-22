@@ -337,9 +337,14 @@ export class ReadWizardStep {
           // Off the report rather than off the element: it is the filing's answer, one per workbook
           // as EFRAG's template carries it, and `toField` gives it only to the monetary kinds.
           currency: report.reportingCurrency,
-          derived: derivations.has(element.key),
+          derivation: derivations.get(element.key),
           // Named while the figure waits on them (task 254): the operands a reporter answers, and where each is asked.
-          derivedFrom: derivationSources({ derivation: derivations.get(element.key), catalogue, moduleOf }),
+          derivedFrom: derivationSources({
+            derivation: derivations.get(element.key),
+            catalogue,
+            moduleOf,
+            memberLabel: (member) => members.labelFor(member),
+          }),
         };
         const perOrdinal = defaults.get(element.key) ?? [];
         // Asked once per element and answered to the screen as well as used here: a typed axis is

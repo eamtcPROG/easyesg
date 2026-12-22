@@ -17,10 +17,20 @@ describe('ReadOnlyValue', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
-  it('draws no lock on what the company’s record says', () => {
+  it('draws no lock on what is changed somewhere else', () => {
+    const { container } = render(<ReadOnlyValue kind={READ_ONLY_KIND.ELSEWHERE}>1003600012345</ReadOnlyValue>);
+
+    expect(container.querySelector('svg')).toBeNull();
+  });
+
+  it('draws no lock on an answer another page is still waiting for', () => {
     const { container } = render(
-      <ReadOnlyValue kind={READ_ONLY_KIND.COMPANY_RECORD}>1003600012345</ReadOnlyValue>,
+      <ReadOnlyValue kind={READ_ONLY_KIND.NOT_ANSWERED} lockLabel={null} unit="tCO₂e">
+        Not answered
+      </ReadOnlyValue>,
     );
+
+    expect(screen.getByText('Not answered')).toBeInTheDocument();
     expect(container.querySelector('svg')).toBeNull();
   });
 });

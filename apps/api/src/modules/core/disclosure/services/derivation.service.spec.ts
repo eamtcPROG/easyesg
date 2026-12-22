@@ -47,6 +47,9 @@ describe('the shipped derivations (tasks 36.10, 38.4, 79)', () => {
     // Exact: a derivation added or lost is a figure that stops or starts being typed, which is a decision.
     expect([...shipped().keys()].sort()).toEqual([
       'EmployeeTurnoverRate',
+      'EnergyConsumptionFromElectricity',
+      'EnergyConsumptionFromFuels',
+      'EnergyConsumptionFromSelfGeneratedElectricity',
       'FemaleToMaleRatioAtManagementLevelForTheReportingPeriod',
       'GenderDiversityRatioInGovernanceBody',
       'PercentageGapInPayBetweenFemaleAndMaleEmployees',
@@ -55,6 +58,8 @@ describe('the shipped derivations (tasks 36.10, 38.4, 79)', () => {
       'Scope1AndScope2GreenhouseGasEmissionsIntensityValueLocationBased',
       'TotalGrossLocationBasedScope1AndScope2GHGEmissions',
       'TotalRevenuesDerivedFromFossilFuelCoalOilAndGasSector',
+      'TotalWasteRecycledReusedAndDirectedToDisposalMass',
+      'TotalWasteRecycledReusedAndDirectedToDisposalVolume',
       'UndertakingsAreExcludedFromAnyEuReferenceBenchmarksThatAreAlignedWithTheParisAgreement',
     ]);
     expect(logged).toEqual([]);
@@ -79,6 +84,40 @@ describe('the shipped derivations (tasks 36.10, 38.4, 79)', () => {
         });
       }
     }
+  });
+
+  it.each(versions)('%s declares every member a derivation names, on an axis of its element (task 290)', (version) => {
+    // A mistyped member fails as silently as a mistyped element: the total is written at a row no step draws, and the
+    // row it was meant for stays one a reporter types into.
+    const taxonomy = registry.taxonomy({ standard: TAXONOMY_STANDARD.VSME, version });
+    const membersOf = (key: string) =>
+      (taxonomy?.elements.find((element) => element.key === key)?.axes ?? []).flatMap((axisKey) => {
+        const axis = registry.axis({ standard: TAXONOMY_STANDARD.VSME, version, key: axisKey });
+        return axis === null ? [] : [axis.defaultMember, ...axis.members.map((member) => member.key)];
+      });
+    const named = [...shipped().values()].flatMap((derivation) => [
+      { key: derivation.element, member: derivation.member },
+      ...Object.values(derivation.operands).map(({ key, member }) => ({ key, member })),
+    ]);
+    const stated = named.filter(({ member }) => member !== null);
+    expect(stated).toHaveLength(9);
+    expect(stated.filter(({ key, member }) => !membersOf(key).includes(member))).toEqual([]);
+  });
+
+  it('drops an entry whose member is not a key, whole', () => {
+    const service = new DerivationService({
+      get: () => ({
+        revision: 1,
+        payload: {
+          derivations: [
+            { element: 'Total', formula: 'sum_of_entered', member: 7, operands: { a: { from: 'disclosure', key: 'A' } } },
+            { element: 'Other', formula: 'sum_of_entered', operands: { a: { from: 'disclosure', key: 'A', member: '' } } },
+          ],
+        },
+      }),
+    } as unknown as ConfigurationStore);
+    expect(service.all({ standard: TAXONOMY_STANDARD.VSME }).size).toBe(0);
+    expect(logged.join()).toContain('Total, Other');
   });
 
   it.each(LOCALES)('names every input it is typed from in %s — S-07 asks it and the document prints it (task 80.3)', (locale) => {

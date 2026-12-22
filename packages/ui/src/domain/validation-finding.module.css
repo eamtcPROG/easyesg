@@ -14,13 +14,6 @@
   background: var(--surface-sunken);
 }
 
-.head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
 .field {
   display: flex;
   flex-direction: column;
@@ -35,7 +28,7 @@
 }
 
 .weight {
-  flex: none;
+  align-self: flex-start;
   padding: 0 var(--space-2);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-1);

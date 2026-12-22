@@ -11,12 +11,15 @@ describe('FigureTile', () => {
     render(
       <>
         <FigureTile label="Filed" figure="4" />
-        <h3 id="scope-1">Gross Scope 1</h3>
-        <FigureTile labelledBy="scope-1" figure="73.52" unit="t CO₂e" />
+        <div role="group" aria-label="Gross Scope 1">
+          <FigureTile label={null} figure="73.52" unit="t CO₂e" />
+        </div>
       </>,
     );
     expect(screen.getByRole('group', { name: 'Filed' })).toHaveTextContent('4');
+    // Named by the question around it, so the tile is no second group by the same name.
     expect(screen.getByRole('group', { name: 'Gross Scope 1' })).toHaveTextContent('73.52 t CO₂e');
+    expect(screen.getAllByRole('group')).toHaveLength(2);
   });
 
   it('draws the change in rust only while a check’s warning stands beneath it', () => {

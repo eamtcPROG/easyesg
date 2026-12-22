@@ -65,6 +65,8 @@
   flex: 1;
   min-inline-size: 0;
   overflow-y: auto;
+  /* The page ground the questions' white cards stand on (task 290). */
+  background: var(--surface-sunken);
   scroll-padding-block-start: var(--page-block);
   /* What an application floats at the window's foot, by the height it publishes (UX-86) — nothing where it publishes none. */
   scroll-padding-block-end: var(--floating-block-size, 0px);
@@ -75,25 +77,21 @@
   padding: var(--page-block) var(--page-gutter);
 }
 
-/* The heading beside its state while both fit the step's column, the state beneath it when they do not — a wrap rather
-   than a breakpoint, so the 834 and 390 frames need nothing of their own. */
+/* One column: the position and the state on a line that wraps, then the name and what the module covers. */
 .header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4) var(--space-6);
   max-width: var(--measure-text);
   margin-block-end: var(--space-6);
 }
 
-.heading {
-  flex: 1 1 22rem;
-  min-width: 0;
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin-block-end: var(--space-3);
 }
 
 .position {
-  margin: 0 0 var(--space-3);
   color: var(--text-muted);
   font: 400 11px/16px var(--font-mono);
   letter-spacing: 0.06em;
@@ -111,14 +109,6 @@
   margin: var(--space-3) 0 0;
   color: var(--text-body);
   font: 400 15.5px/24px var(--font-text);
-}
-
-.status {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--space-2);
 }
 
 /* The state as the artboard's chip: the list's mark and words in a bordered box, toned by the state it names. */
@@ -160,17 +150,9 @@
 }
 
 .note {
-  margin: 0;
+  margin: var(--space-2) 0 0;
   color: var(--text-muted);
   font: 400 13px/18px var(--font-text);
-}
-
-/* Under the fields, across the step's column: the way to the module before and after. */
-.foot {
-  max-width: var(--measure-text);
-  margin-block-start: var(--space-7);
-  padding-block-start: var(--space-5);
-  border-block-start: 1px solid var(--border-default);
 }
 
 .body {
@@ -179,16 +161,37 @@
   gap: var(--space-6);
 }
 
-/* S-08 beside the step content, simultaneously visible at `wide` and stacked below it otherwise. */
+/* S-08 beside the step content, simultaneously visible at `wide` and stacked below it otherwise. It stands beside the
+   step and its foot together, and the second row takes what a taller panel leaves over, so the foot stays under the
+   last card. */
 @media (min-width: 90rem) {
   .body:has(.panel) {
     grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem);
+    grid-template-rows: auto 1fr;
+  }
+
+  .body:has(.panel) .panel {
+    grid-area: 1 / 2 / span 2;
+  }
+
+  .body:has(.panel) .foot {
+    grid-area: 2 / 1;
+    align-self: start;
   }
 }
 
 .step {
   min-width: 0;
   max-width: var(--measure-text);
+}
+
+/* Under the fields, across the step's column: the way to the module before and after. */
+.foot {
+  min-width: 0;
+  max-width: var(--measure-text);
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--border-default);
 }
 
 /* The step's measure too: stacked below `wide`, the panel — S-09's summary, S-08's count — lines up with the step above

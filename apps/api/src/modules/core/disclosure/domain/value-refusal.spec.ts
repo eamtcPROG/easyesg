@@ -52,6 +52,8 @@ const AXES = new Map<string, TaxonomyAxis>([
 ]);
 
 const ELECTRICITY = anElement({ key: 'EnergyConsumptionFromElectricity', axes: [ENERGY_AXIS.key] });
+/** Its total is worked out from its two parts (task 290). */
+const FUELS = anElement({ key: 'EnergyConsumptionFromFuels', axes: [ENERGY_AXIS.key] });
 const EMISSION = anElement({ key: 'AmountOfEmissionToAir', axes: [POLLUTANT_AXIS.key], unitCodes: ['kg', 't'] });
 const RATE = anElement({ key: 'RateOfRecordableWorkRelatedAccidents' });
 const NAME = anElement({ key: 'NameOfTheUndertaking' });
@@ -97,6 +99,7 @@ const DOMAINS = new Map<string, ReadonlySet<string>>([
 const KNOWN = new Map<string, TaxonomyElement>(
   [
     ELECTRICITY,
+    FUELS,
     EMISSION,
     RATE,
     NAME,
@@ -139,7 +142,10 @@ const judged = (
     known: KNOWN,
     breakdowns: new Set([ENERGY_AXIS.key]),
     targets: report.targets ?? new Map(),
-    derived: new Set([RATE.key]),
+    derivations: new Map([
+      [RATE.key, { member: null }],
+      [FUELS.key, { member: 'TotalRenewableAndNonRenewableEnergyMember' }],
+    ]),
     domains: DOMAINS,
     offered: new Map([[RIGHTS.key, new Set(['ChildLabourMember', 'DiscriminationMember'])]]),
     axisOf: (key) => AXES.get(key) ?? null,
@@ -164,6 +170,13 @@ describe('valueRefusal', () => {
     expect(judged({ elementKey: ELECTRICITY.key, dimensionKey: 'WindMember', contents: numeric })).toBeInstanceOf(
       UnknownDisclosureDimensionError,
     );
+  });
+
+  it('refuses the total the platform adds up, and admits the parts it adds (task 290)', () => {
+    const numeric = contents({ valueText: null, valueNumeric: '100' });
+    const at = (dimensionKey: string) => judged({ elementKey: FUELS.key, dimensionKey, contents: numeric });
+    expect(at('TotalRenewableAndNonRenewableEnergyMember')).toBeInstanceOf(DerivedDisclosureNotWritableError);
+    expect(at('RenewableEnergyMember')).toBeNull();
   });
 
   it('refuses a classification’s domain head, which is a category', () => {

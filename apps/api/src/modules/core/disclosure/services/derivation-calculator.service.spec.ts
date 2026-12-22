@@ -22,10 +22,11 @@ describe('DerivationCalculator along a target axis (task 79.3)', () => {
     element: 'TotalGrossLocationBasedScope1AndScope2GHGEmissions',
     formula: DERIVATION_FORMULA.SUM,
     operands: {
-      scope1: { from: OPERAND_SOURCE.DISCLOSURE, key: 'GrossScope1GreenhouseGasEmissions', fallback: null },
-      scope2: { from: OPERAND_SOURCE.DISCLOSURE, key: 'GrossLocationBasedScope2GreenhouseGasEmissions', fallback: null },
+      scope1: { from: OPERAND_SOURCE.DISCLOSURE, key: 'GrossScope1GreenhouseGasEmissions', fallback: null, member: null },
+      scope2: { from: OPERAND_SOURCE.DISCLOSURE, key: 'GrossLocationBasedScope2GreenhouseGasEmissions', fallback: null, member: null },
     },
     along,
+    member: null,
   });
   const figure = (elementKey: string, dimensionKey: string, valueNumeric: string) =>
     aStoredValue({ elementKey, dimensionKey, valueNumeric });
@@ -46,7 +47,7 @@ describe('DerivationCalculator along a target axis (task 79.3)', () => {
         },
       } as unknown as DisclosureValueStore,
       { forReport: () => Promise.resolve([]) } as unknown as DerivationInputStore,
-      { targetAxes: () => input.targets },
+      { targetAxes: () => input.targets, classificationAxes: () => new Set() },
     );
     await calculator.recompute({
       reportId: 'report',
@@ -93,9 +94,10 @@ describe('DerivationCalculator for a yes/no derivation (task 79.8)', () => {
     element: EXCLUSION,
     formula: DERIVATION_FORMULA.ANY_AFFIRMED,
     operands: Object.fromEntries(
-      thresholds.map((name) => [name, { from: OPERAND_SOURCE.INPUT, key: `Threshold${name}`, fallback: null }]),
+      thresholds.map((name) => [name, { from: OPERAND_SOURCE.INPUT, key: `Threshold${name}`, fallback: null, member: null }]),
     ),
     along: null,
+    member: null,
   };
 
   const run = async (answers: Readonly<Record<string, string>>) => {
@@ -113,7 +115,7 @@ describe('DerivationCalculator for a yes/no derivation (task 79.8)', () => {
         forReport: () =>
           Promise.resolve(Object.entries(answers).map(([name, valueNumeric]) => ({ inputKey: `Threshold${name}`, valueNumeric }))),
       } as unknown as DerivationInputStore,
-      { targetAxes: () => new Map() },
+      { targetAxes: () => new Map(), classificationAxes: () => new Set() },
     );
     await calculator.recompute({ reportId: 'report', standard: 'vsme', touched: new Set(['ThresholdOil']) });
     return written;
@@ -138,10 +140,11 @@ describe('DerivationCalculator’s answer (task 254)', () => {
     element: 'PercentageOfEmployeesCoveredByCollectiveBargainingAgreements',
     formula: DERIVATION_FORMULA.SHARE_OF_HEADCOUNT,
     operands: {
-      part: { from: OPERAND_SOURCE.INPUT, key: 'NumberOfEmployeesCoveredByCollectiveBargainingAgreements', fallback: null },
-      whole: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfEmployees', fallback: null },
+      part: { from: OPERAND_SOURCE.INPUT, key: 'NumberOfEmployeesCoveredByCollectiveBargainingAgreements', fallback: null, member: null },
+      whole: { from: OPERAND_SOURCE.DISCLOSURE, key: 'NumberOfEmployees', fallback: null, member: null },
     },
     along: null,
+    member: null,
   };
   const calculator = (touchedStore: { readonly written: unknown[] }) =>
     new DerivationCalculator(
@@ -158,7 +161,7 @@ describe('DerivationCalculator’s answer (task 254)', () => {
         forReport: () =>
           Promise.resolve([{ inputKey: 'NumberOfEmployeesCoveredByCollectiveBargainingAgreements', valueNumeric: '10' }]),
       } as unknown as DerivationInputStore,
-      { targetAxes: () => new Map() },
+      { targetAxes: () => new Map(), classificationAxes: () => new Set() },
     );
 
   it('answers the rows it wrote, as the store returned them', async () => {
@@ -177,5 +180,96 @@ describe('DerivationCalculator’s answer (task 254)', () => {
     expect(
       await calculator(store).recompute({ reportId: 'report', standard: 'vsme', touched: new Set(['Turnover']) }),
     ).toEqual([]);
+  });
+});
+
+/**
+ * A total of its own parts (task 290; §12.5.6's task-290 row (1)): B3's energy groups, whose parts are the element's
+ * other members, and B7's kinds of waste, whose parts are two elements at the same kind.
+ */
+describe('DerivationCalculator over what is entered (task 290)', () => {
+  const FUELS = 'EnergyConsumptionFromFuels';
+  const TOTAL = 'TotalRenewableAndNonRenewableEnergyMember';
+  const part = (key: string, member: string | null) => ({ from: OPERAND_SOURCE.DISCLOSURE, key, fallback: null, member });
+  const energy: Derivation = {
+    element: FUELS,
+    formula: DERIVATION_FORMULA.SUM_OF_ENTERED,
+    operands: { renewable: part(FUELS, 'RenewableEnergyMember'), nonRenewable: part(FUELS, 'NonRenewableEnergyMember') },
+    along: null,
+    member: TOTAL,
+  };
+  const waste: Derivation = {
+    element: 'TotalWasteMass',
+    formula: DERIVATION_FORMULA.SUM_OF_ENTERED,
+    operands: { diverted: part('DivertedMass', null), disposed: part('DisposedMass', null) },
+    along: 'TypeOfWasteAxis',
+    member: null,
+  };
+
+  const run = async (input: {
+    readonly derivation: Derivation;
+    readonly stored: readonly DisclosureValue[];
+    readonly touched: string;
+    readonly members: readonly string[];
+  }) => {
+    const written: { dimensionKey: string; valueNumeric: string | null }[] = [];
+    const calculator = new DerivationCalculator(
+      { all: () => new Map([[input.derivation.element, input.derivation]]) } as unknown as Derivations,
+      {
+        forReport: () => Promise.resolve([...input.stored]),
+        writeDerived: (value: { key: DisclosureValueKey; valueNumeric: string | null }) => {
+          written.push({ dimensionKey: value.key.dimensionKey, valueNumeric: value.valueNumeric });
+          return Promise.resolve();
+        },
+      } as unknown as DisclosureValueStore,
+      { forReport: () => Promise.resolve([]) } as unknown as DerivationInputStore,
+      { targetAxes: () => new Map(), classificationAxes: () => new Set(['TypeOfWasteAxis']) },
+    );
+    await calculator.recompute({
+      reportId: 'report',
+      standard: 'vsme',
+      touched: new Set([input.touched]),
+      members: new Set(input.members),
+    });
+    return written;
+  };
+  const row = (elementKey: string, dimensionKey: string, valueNumeric: string | null) =>
+    aStoredValue({ elementKey, dimensionKey, valueNumeric });
+
+  it('adds an element’s two parts into its total’s row, and writes no other', async () => {
+    const stored = [row(FUELS, 'RenewableEnergyMember', '120'), row(FUELS, 'NonRenewableEnergyMember', '380')];
+    expect(await run({ derivation: energy, stored, touched: FUELS, members: ['RenewableEnergyMember'] })).toEqual([
+      { dimensionKey: TOTAL, valueNumeric: '500' },
+    ]);
+  });
+
+  it('replaces a total typed before it was worked out, and clears it once no part is left', async () => {
+    const typed = row(FUELS, TOTAL, '900');
+    const stored = [typed, row(FUELS, 'RenewableEnergyMember', '120')];
+    expect(await run({ derivation: energy, stored, touched: FUELS, members: ['RenewableEnergyMember'] })).toEqual([
+      { dimensionKey: TOTAL, valueNumeric: '120' },
+    ]);
+    const emptied = [typed, row(FUELS, 'RenewableEnergyMember', null)];
+    expect(await run({ derivation: energy, stored: emptied, touched: FUELS, members: ['RenewableEnergyMember'] })).toEqual([
+      { dimensionKey: TOTAL, valueNumeric: null },
+    ]);
+  });
+
+  it('adds a kind of waste at the kind that moved, and leaves every other kind’s total alone', async () => {
+    const stored = [
+      row('DivertedMass', 'Paper', '4200'),
+      row('DisposedMass', 'Paper', '300'),
+      row('DivertedMass', 'Glass', '10'),
+    ];
+    expect(await run({ derivation: waste, stored, touched: 'DisposedMass', members: ['Paper'] })).toEqual([
+      { dimensionKey: 'Paper', valueNumeric: '4500' },
+    ]);
+  });
+
+  it('writes nothing at a member no part is held at — a volume answered is no kilogram', async () => {
+    const stored = [row('DivertedMass', 'Paper', '4200')];
+    expect(await run({ derivation: waste, stored, touched: 'DivertedMass', members: ['Paper', 'Glass'] })).toEqual([
+      { dimensionKey: 'Paper', valueNumeric: '4200' },
+    ]);
   });
 });

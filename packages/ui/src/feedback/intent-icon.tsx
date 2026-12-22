@@ -1,4 +1,5 @@
 import { Calculator, CircleAlert, CircleCheck, Info, TriangleAlert } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { CALLOUT_INTENT, type CalloutIntent } from './callout-vocabulary';
 import styles from './intent-icon.module.css';
 
@@ -17,11 +18,18 @@ const ICONS: Record<CalloutIntent, typeof Info> = {
   [CALLOUT_INTENT.ERROR]: CircleAlert,
 };
 
-export function IntentIcon({ intent }: { readonly intent: CalloutIntent }) {
+export function IntentIcon({
+  intent,
+  children,
+}: {
+  readonly intent: CalloutIntent;
+  /** A mark of the caller's in place of the intent's (task 290). */
+  readonly children?: ReactNode;
+}) {
   const Icon = ICONS[intent];
   return (
     <span className={`${styles.circle} ${styles[intent]}`} aria-hidden="true">
-      <Icon className={styles.icon} />
+      {children ?? <Icon />}
     </span>
   );
 }

@@ -7,7 +7,7 @@ import {
   type DisclosureField,
 } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
-import { askedFields, askedInputsOf, derivedElements } from './step-applicability';
+import { askedFields, askedInputsOf } from './step-applicability';
 
 const field = (over: Partial<DisclosureField> & { elementKey: string }): DisclosureField => ({
   changeCount: 0,
@@ -16,6 +16,7 @@ const field = (over: Partial<DisclosureField> & { elementKey: string }): Disclos
   dimensionLabel: null,
   origin: DISCLOSURE_ORIGIN.REPORTED,
   derived: false,
+  summed: false,
   derivedFrom: [],
   explanation: null,
   overriddenBy: null,
@@ -67,20 +68,6 @@ const hours = input('HoursWorkedByOneFullTimeEmployee', 'NumberOfFullTimeEquival
 describe('askedFields', () => {
   it('drops a field the api marked not applicable — §7.3: not applicable is not rendered', () => {
     expect(askedFields([headcount, field({ elementKey: 'B10', applicable: false })])).toEqual([headcount]);
-  });
-});
-
-describe('derivedElements', () => {
-  it('names an element derived exactly when the api marks it so', () => {
-    const derived = derivedElements([field({ elementKey: 'EmployeeTurnoverRate', derived: true }), headcount]);
-    expect(derived.has('EmployeeTurnoverRate')).toBe(true);
-    expect(derived.has('NumberOfEmployees')).toBe(false);
-  });
-
-  it('names a figure derived from disclosures alone, which no input feeds (task 38.4)', () => {
-    // B3's total is Scope 1 plus Scope 2: two fields, no derivation input — read off the inputs it was missed.
-    const total = field({ elementKey: 'TotalGrossLocationBasedScope1AndScope2GHGEmissions', derived: true });
-    expect(derivedElements([total]).has(total.elementKey)).toBe(true);
   });
 });
 

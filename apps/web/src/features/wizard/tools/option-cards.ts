@@ -81,5 +81,16 @@ export function choiceOf(input: {
   };
 }
 
+/**
+ * Whether a list of several answers is short enough to be read whole, as tick-box tiles (task 290; `design_spec.md`
+ * S-07 as amended 22 Dec 2026) — B2's ten topics, C6's and C7's six. A longer one is searched: B1's 51 omitted
+ * disclosures, and NACE's thousand activities.
+ */
+export const isReadWhole = (options: DisclosureField['options']): boolean =>
+  options !== null && options.length > 0 && options.length <= TICKED_MOST;
+
+/** Four rows of three — what a card shows without becoming a page. */
+const TICKED_MOST = 12;
+
 /** The range of answers a single choice is drawn as cards over — the owner's line, declared once. */
 const OPTION_CARDS = { FEWEST: 2, MOST: 4 } as const;

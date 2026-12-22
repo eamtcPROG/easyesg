@@ -6,9 +6,9 @@
 export const READ_ONLY_KIND = {
   /** The report is filed, or its period closed. */
   LOCKED: 'locked',
-  /** It comes from the company's record and is changed there, so it carries no lock. */
-  COMPANY_RECORD: 'company-record',
-  /** Nothing was answered, and nothing can be any more. */
+  /** It is given somewhere else — the company's record, another module — and changed there, so it carries no lock. */
+  ELSEWHERE: 'elsewhere',
+  /** Nothing was answered: nothing can be any more, or the question is another page's. */
   NOT_ANSWERED: 'not-answered',
 } as const;
 

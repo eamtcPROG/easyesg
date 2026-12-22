@@ -165,6 +165,87 @@
           "key": "NumberOfMaleBoardMembersAtTheEndOfTheReportingPeriod"
         }
       }
+    },
+    {
+      "element": "EnergyConsumptionFromElectricity",
+      "formula": "sum_of_entered",
+      "member": "TotalRenewableAndNonRenewableEnergyMember",
+      "operands": {
+        "renewable": {
+          "from": "disclosure",
+          "key": "EnergyConsumptionFromElectricity",
+          "member": "RenewableEnergyMember"
+        },
+        "nonRenewable": {
+          "from": "disclosure",
+          "key": "EnergyConsumptionFromElectricity",
+          "member": "NonRenewableEnergyMember"
+        }
+      }
+    },
+    {
+      "element": "EnergyConsumptionFromSelfGeneratedElectricity",
+      "formula": "sum_of_entered",
+      "member": "TotalRenewableAndNonRenewableEnergyMember",
+      "operands": {
+        "renewable": {
+          "from": "disclosure",
+          "key": "EnergyConsumptionFromSelfGeneratedElectricity",
+          "member": "RenewableEnergyMember"
+        },
+        "nonRenewable": {
+          "from": "disclosure",
+          "key": "EnergyConsumptionFromSelfGeneratedElectricity",
+          "member": "NonRenewableEnergyMember"
+        }
+      }
+    },
+    {
+      "element": "EnergyConsumptionFromFuels",
+      "formula": "sum_of_entered",
+      "member": "TotalRenewableAndNonRenewableEnergyMember",
+      "operands": {
+        "renewable": {
+          "from": "disclosure",
+          "key": "EnergyConsumptionFromFuels",
+          "member": "RenewableEnergyMember"
+        },
+        "nonRenewable": {
+          "from": "disclosure",
+          "key": "EnergyConsumptionFromFuels",
+          "member": "NonRenewableEnergyMember"
+        }
+      }
+    },
+    {
+      "element": "TotalWasteRecycledReusedAndDirectedToDisposalVolume",
+      "formula": "sum_of_entered",
+      "along": "TypeOfWasteAxis",
+      "operands": {
+        "diverted": {
+          "from": "disclosure",
+          "key": "WasteDivertedToRecycleOrReuseVolume"
+        },
+        "disposed": {
+          "from": "disclosure",
+          "key": "WasteDirectedToDisposalVolume"
+        }
+      }
+    },
+    {
+      "element": "TotalWasteRecycledReusedAndDirectedToDisposalMass",
+      "formula": "sum_of_entered",
+      "along": "TypeOfWasteAxis",
+      "operands": {
+        "diverted": {
+          "from": "disclosure",
+          "key": "WasteDivertedToRecycleOrReuseMass"
+        },
+        "disposed": {
+          "from": "disclosure",
+          "key": "WasteDirectedToDisposalMass"
+        }
+      }
     }
   ]
 }

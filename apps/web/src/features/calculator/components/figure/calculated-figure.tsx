@@ -1,9 +1,10 @@
 'use client';
 
 import { DISCLOSURE_ORIGIN, type DisclosureField } from '@easyesg/contracts';
-import { Button, BUTTON_VARIANT, TextLink } from '@easyesg/ui';
+import { Button, BUTTON_VARIANT, FigureTile, TextLink } from '@easyesg/ui';
+import { ArrowRight, MessageSquare, Pencil } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { onDemandPart } from '@/client/on-demand/on-demand-part';
 import { useAutosaveSelector } from '@/features/wizard/components/providers/autosave-context';
 import { useStepFigures } from '@/features/wizard/components/providers/step-figures-context';
@@ -19,6 +20,7 @@ import { CALCULATOR_MESSAGES } from '../shared/calculator-messages';
 import { REFUSAL_ABOUT } from '../../tools/refusal-about';
 import { RequestRefusal } from '../shared/request-refusal';
 import { useCalculatorWords } from '../shared/use-calculator-words';
+import { useLastYear } from '../shared/use-last-year';
 import styles from '../styles/calculator.module.css';
 import { useFigureAction } from './use-figure-action';
 
@@ -41,23 +43,31 @@ const figureForms = onDemandPart(() => import('./figure-forms'));
  * library for a press it may never get; the acts need a connection already. Where they cannot be fetched the control
  * says so, with the way back to the acts beneath.
  */
-export function CalculatedFigure({ field, readOnly }: { readonly field: DisclosureField; readonly readOnly: boolean }) {
+export function CalculatedFigure({
+  field,
+  prior,
+  warning,
+  readOnly,
+}: {
+  readonly field: DisclosureField;
+  /** Last year's figure for the same emission, or `null` for none (FR-46). */
+  readonly prior: string | null;
+  /** What a check says of the figure, drawn beneath it — `undefined` while none does. */
+  readonly warning?: ReactNode;
+  readonly readOnly: boolean;
+}) {
   const t = useTranslations(`${CALCULATOR_MESSAGES}.figure`);
   const tOverride = useTranslations(`${CALCULATOR_MESSAGES}.override`);
   const tMeasure = useTranslations(CALCULATOR_MESSAGES);
   const format = useFormatter();
   const { unitName } = useCalculatorWords();
   const { reportId, precision, calculator } = useStepFigures();
+  const lastYear = useLastYear();
   const { run, pending, failure } = useFigureAction();
   const [open, setOpen] = useState<FigureForm | null>(null);
 
-  const tonnes = (value: string | null) =>
-    value === null
-      ? '—'
-      : tMeasure('measure', {
-          value: formatFigure({ value, places: precision[FIGURE_UNIT.TONNES], format }),
-          unit: unitName(FIGURE_UNIT.TONNES),
-        });
+  const figure = (value: string) => formatFigure({ value, places: precision[FIGURE_UNIT.TONNES], format });
+  const tonnes = (value: string) => tMeasure('measure', { value: figure(value), unit: unitName(FIGURE_UNIT.TONNES) });
   const overridden = field.origin === DISCLOSURE_ORIGIN.OVERRIDDEN;
   // Who replaced it (task 39.4; FR-36), named as the account reads now — nothing where the account is gone.
   const overrider = field.overriddenBy?.name ?? null;
@@ -70,37 +80,28 @@ export function CalculatedFigure({ field, readOnly }: { readonly field: Disclosu
 
   return (
     <div className={styles.calculated}>
-      {overridden ? (
-        <>
-          <p className={styles.calculatedFigure}>{t('yours', { figure: tonnes(field.valueNumeric) })}</p>
-          <p className={styles.superseded}>{t('superseded', { figure: tonnes(computed) })}</p>
-          {overrider === null ? null : <p className={styles.calculatedSource}>{tOverride('by', { name: overrider })}</p>}
-          <p className={styles.calculatedReason}>
-            <span className={styles.noFigure}>{t('reason')}</span> {field.explanation}
-          </p>
-        </>
-      ) : (
-        <>
-          <p className={styles.calculatedFigure}>{tonnes(field.valueNumeric)}</p>
-          {latest === null ? null : (
-            <p className={styles.calculatedSource}>
-              {t('from', {
-                label: latest.factorSet.label ?? t('unknownSet'),
-                date: format.dateTime(new Date(latest.recordedAt), 'long'),
-              })}
-            </p>
-          )}
-          {field.explanation === null ? null : (
-            <p className={styles.calculatedReason}>
-              <span className={styles.noFigure}>{t('noteLabel')}</span> {field.explanation}
-            </p>
-          )}
-        </>
+      <FigureTile
+        label={null}
+        {...(field.valueNumeric === null
+          ? { empty: t('none') }
+          : { figure: figure(field.valueNumeric), unit: unitName(FIGURE_UNIT.TONNES) })}
+        origin={overridden ? replacedWords() : sourceWords()}
+        comparison={lastYear({ current: field.valueNumeric, prior, tonnes })}
+        warning={warning}
+      />
+      {/* What the reader wrote beside the figure: why it was replaced (UX-43), or a note on the computed one. */}
+      {field.explanation === null ? null : (
+        <p className={styles.calculatedReason}>
+          <span className={styles.noFigure}>{overridden ? t('reason') : t('noteLabel')}</span> {field.explanation}
+        </p>
       )}
 
-      <TextLink asChild>
-        <StepLink href={reportCalculatorRoute({ reportId })}>{t('how')}</StepLink>
-      </TextLink>
+      <span className={styles.how}>
+        <TextLink asChild>
+          <StepLink href={reportCalculatorRoute({ reportId })}>{t('how')}</StepLink>
+        </TextLink>
+        <ArrowRight aria-hidden="true" />
+      </span>
 
       {readOnly ? null : open !== null ? (
         <FormOnDemand
@@ -144,11 +145,13 @@ export function CalculatedFigure({ field, readOnly }: { readonly field: Disclosu
               {t('restore')}
             </Button>
           ) : null}
-          <Button variant={BUTTON_VARIANT.SUBTLE} disabled={offline} onClick={() => setOpen(FIGURE_FORM.OVERRIDE)}>
+          <Button variant={BUTTON_VARIANT.SECONDARY} disabled={offline} onClick={() => setOpen(FIGURE_FORM.OVERRIDE)}>
+            <Pencil aria-hidden="true" />
             {overridden ? t('change') : t('replace')}
           </Button>
           {overridden ? null : (
-            <Button variant={BUTTON_VARIANT.SUBTLE} disabled={offline} onClick={() => setOpen(FIGURE_FORM.EXPLAIN)}>
+            <Button variant={BUTTON_VARIANT.SECONDARY} disabled={offline} onClick={() => setOpen(FIGURE_FORM.EXPLAIN)}>
+              <MessageSquare aria-hidden="true" />
               {field.explanation === null ? t('explain') : t('changeNote')}
             </Button>
           )}
@@ -158,4 +161,26 @@ export function CalculatedFigure({ field, readOnly }: { readonly field: Disclosu
       {failure === null ? null : <RequestRefusal failure={failure} about={REFUSAL_ABOUT.FIGURE} />}
     </div>
   );
+
+  /** *Worked out from your bills · factor set 2026.1, on 16 December 2026* — nothing before the run is read. */
+  function sourceWords(): string | undefined {
+    return latest === null
+      ? undefined
+      : t('from', {
+          label: latest.factorSet.label ?? t('unknownSet'),
+          date: format.dateTime(new Date(latest.recordedAt), 'long'),
+        });
+  }
+
+  /** The computed figure the reader's own replaced, and whose it is (UX-43; FR-36). */
+  function replacedWords(): ReactNode {
+    return (
+      <>
+        <span className={styles.originLine}>
+          {t('superseded', { figure: computed === null ? t('none') : tonnes(computed) })}
+        </span>
+        {overrider === null ? null : <span className={styles.originLine}>{tOverride('by', { name: overrider })}</span>}
+      </>
+    );
+  }
 }

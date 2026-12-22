@@ -32,15 +32,14 @@ export function ValidationFinding({ field, detail, weight, weightLabel, message,
     // `data-weight` rather than a conditional class: the stylesheet keys off it and a spec reads it, so deleting the
     // signal cannot leave tests green (`UsageCounter`'s reason).
     <li className={styles.finding} data-weight={weight}>
-      <div className={styles.head}>
-        <span className={styles.field}>
-          {field}
-          {detail ? <span className={styles.detail}>{detail}</span> : null}
-        </span>
-        <span className={styles.weight} data-weight={weight}>
-          {weightLabel}
-        </span>
-      </div>
+      {/* Above the name since task 290: beside it, a long label and its weight fought over a narrow panel's line. */}
+      <span className={styles.weight} data-weight={weight}>
+        {weightLabel}
+      </span>
+      <span className={styles.field}>
+        {field}
+        {detail ? <span className={styles.detail}>{detail}</span> : null}
+      </span>
       <p className={styles.message}>{message}</p>
       {actions ? <div className={styles.actions}>{actions}</div> : null}
     </li>

@@ -2,6 +2,7 @@
 
 import { Button, BUTTON_VARIANT, TextField } from '@easyesg/ui';
 import { ANSWER_MAX_LENGTH, answerIsTooLong } from '@easyesg/validation';
+import { Ban } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FIELD_MESSAGES } from '../shared/step-messages';
@@ -32,40 +33,27 @@ type Declaring = { readonly kind: typeof DECLARING.CLOSED } | { readonly kind: t
  * having to know not to write it. There are no named events worth a reducer here — the two
  * transitions are *open* and *close*.
  *
+ * **At rest it is a line of quiet text at the foot's end** (task 290): always there, never louder than the question. A
+ * field already declared draws its way back beside the reason instead, which is the field's own (`field/step-field.tsx`).
+ *
  * **Its words are its own** (task 158), from the field namespace's `notAvailable` keys. This docblock
  * used to say *"the control owns the flow, the caller owns the words"*, but the caller never chose
  * them — it passed this control's own catalogue keys, resolved one level up.
  */
-export function NotAvailableDeclaration({
-  declared,
-  onDeclare,
-  onResume,
-}: {
-  /** Whether this field already carries FR-32's state. Its reason is rendered by the anatomy. */
-  readonly declared: boolean;
-  readonly onDeclare: (reason: string) => void;
-  readonly onResume: () => void;
-}) {
+export function NotAvailableDeclaration({ onDeclare }: { readonly onDeclare: (reason: string) => void }) {
   const t = useTranslations(`${FIELD_MESSAGES}.notAvailable`);
   const [state, setState] = useState<Declaring>({ kind: DECLARING.CLOSED });
 
-  if (declared) {
-    return (
-      <Button variant={BUTTON_VARIANT.SUBTLE} type="button" onClick={onResume}>
-        {t('resume')}
-      </Button>
-    );
-  }
-
   if (state.kind === DECLARING.CLOSED) {
     return (
-      <Button
-        variant={BUTTON_VARIANT.SECONDARY}
+      <button
         type="button"
+        className={styles.declare}
         onClick={() => setState({ kind: DECLARING.DRAFTING, reason: '' })}
       >
+        <Ban aria-hidden="true" />
         {t('declare')}
-      </Button>
+      </button>
     );
   }
 

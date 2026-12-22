@@ -11,7 +11,7 @@
   background: var(--surface-default);
 }
 
-.icon {
+.circle > svg {
   inline-size: 18px;
   block-size: 18px;
 }

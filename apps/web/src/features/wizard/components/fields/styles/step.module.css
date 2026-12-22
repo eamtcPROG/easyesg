@@ -20,11 +20,49 @@
   inline-size: 100%;
   margin: 0;
   padding: var(--space-3) 0 0;
-  font-size: 16px;
+  font: 600 17px/26px var(--font-text);
 }
 
 .fields > .group > legend + * {
   clear: both;
+}
+
+/* Columns straight under the title — a waste's volume beside its mass — stand off it; padding, since the float leaves a
+   margin nothing to push against. */
+.fields > .group > legend + :has(> [data-field-columns]:first-child) {
+  padding-block-start: var(--space-4);
+}
+
+/* The help a group says once for all its parts (task 290), at the measure a question's own takes. */
+.groupHelp {
+  margin: 0 0 var(--space-4);
+  max-inline-size: var(--measure-text);
+  color: var(--text-muted);
+  font: 400 14px/21px var(--font-text);
+}
+
+/* The way to the company's record, beside the marker that says the answer came from it. */
+.recordLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--accent);
+  font: 500 13px/20px var(--font-text);
+  text-underline-offset: 2px;
+}
+
+.recordLink:hover {
+  color: var(--accent-hover);
+}
+
+.recordLink:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.recordLink > svg {
+  inline-size: 14px;
+  block-size: 14px;
 }
 
 /* The group's own control — *Add a site* — under its last question rather than on its legend's line. */
@@ -90,15 +128,8 @@
   margin-block-start: var(--space-2);
 }
 
-/* UX-13: read-only keeps the anatomy and shows the answer as text, not as a disabled box that reads
-   as a field someone failed to fill in. */
-.readOnlyValue {
-  margin: 0;
-  padding: 10px 0;
-  color: var(--text-default);
-}
-
-.readOnlyEmpty {
+/* A list of several answers with nothing in it yet. */
+.nothingChosen {
   margin: 0;
   padding: 10px 0;
   color: var(--text-muted);
@@ -136,6 +167,40 @@
   color: var(--text-body);
 }
 
+/* UX-15's declaration at rest (task 290): a line of quiet text at the foot's end, always there and never louder than the
+   question. A button, so a press opens the reason; 24 px high, so a finger finds it (WCAG 2.5.8). */
+.declare {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-1);
+  background: none;
+  color: var(--text-muted);
+  font: 500 13px/20px var(--font-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.declare:hover {
+  color: var(--text-default);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.declare:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.declare > svg {
+  flex: none;
+  inline-size: 15px;
+  block-size: 15px;
+}
+
 /* UX-15's declaration, while it is being written (task 36.5). Tokens only — no literal colour,
    no literal length — so the dark map task 82 adds reaches it without this file being touched. */
 .declaration {
@@ -148,14 +213,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-
-/* UX-27's note's two acts (task 95): the B1 answer's address, then *dismiss*, wrapping beneath each other when narrow. */
-.noteActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
 }
 
 /* UX-28's notice in a hidden field's place (task 95) — the field's label over a sunken, muted statement, so it reads as

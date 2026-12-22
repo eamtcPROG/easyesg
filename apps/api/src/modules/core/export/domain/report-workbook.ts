@@ -71,8 +71,9 @@ const ALWAYS_REPORTED = 'BasisForPreparation';
  *   the platform calculated, derived or had replaced is written exact** (row (10)) — EFRAG's own cell formats show it at
  *   the digits the PDF prints, and the template's formulas compute from it exactly. One the template computes is left
  *   to its formula (182/32), its inputs written, and the undertaking's own figure noted unless the platform derives it
- *   from those very inputs (row (3)). **A figure stored with no unit is in its element's one admitted unit**, where it
- *   admits one — B3's calculated tonnes.
+ *   from those very inputs (row (3)) — a total typed before the platform worked it out is not, so it is noted (task
+ *   290). **A figure stored with no unit is in its element's one admitted unit**, where it admits one — B3's calculated
+ *   tonnes.
  * - **A cell's unit governs every figure it covers**: written in one unit it offers, converted exactly where a figure
  *   was stored in another, the stored figure noted (row (6)).
  * - **Every gap is marked** (FR-44, 182/30): an omitted section is its ToC checkbox; a field not available, an
@@ -251,6 +252,16 @@ export function assembleReportWorkbook(sources: WorkbookSources, map: DigitalTem
   // ── Every field ────────────────────────────────────────────────────────────────────────────────────────────────
   /** The cells two elements share — B7's mass and volume — and which element took each first. */
   const sharedCells = new Map<string, string>();
+  /**
+   * The totals worked out for a table's rows — B7's mass and its volume, one row of one unit — judged once every row is
+   * written, since which of the two the template's own total adds is known only then (task 290).
+   */
+  const rowTotals: {
+    readonly field: DisclosureField;
+    readonly answer: WorkbookAnswer;
+    readonly place: { readonly at: TemplateCell; readonly dimension: string };
+    readonly group: string;
+  }[] = [];
   /** Every field answered, as the template's own yes/no questions read them. */
   const heldAnswers: HeldAnswers[] = [];
 
@@ -326,7 +337,10 @@ export function assembleReportWorkbook(sources: WorkbookSources, map: DigitalTem
         continue;
       }
       case TEMPLATE_PLACEMENT.COMPUTED: {
-        if (!placement.derived && place !== null) ownFigure(field, answers[0], place);
+        if (place !== null) {
+          if (!isComputedAlike(placement, field)) ownFigure(field, answers[0], place);
+          else if (placement.group !== undefined) rowTotals.push({ field, answer: answers[0], place, group: placement.group });
+        }
         // The template computes the figure and still asks its unit — B7's waste totals (row (b)).
         const stored = unitOf(field);
         if (placement.unit !== undefined && stored !== null && map.lists[placement.unit.list]?.[stored] !== undefined) {
@@ -337,7 +351,7 @@ export function assembleReportWorkbook(sources: WorkbookSources, map: DigitalTem
       case TEMPLATE_PLACEMENT.MEMBERS:
         if (place === null) throw new Error(`template ${map.templateVersion} has no cell for ${field.elementKey} ${field.dimensionKey}`);
         if (placement.computed.includes(field.dimensionKey)) {
-          if (!placement.derived) ownFigure(field, answers[0], place);
+          if (!isComputedAlike(placement, field)) ownFigure(field, answers[0], place);
           continue;
         }
         writeAnswer(field, placement, answers[0], place);
@@ -348,6 +362,14 @@ export function assembleReportWorkbook(sources: WorkbookSources, map: DigitalTem
         writeAnswer(field, placement, answers[0], place);
         continue;
     }
+  }
+
+  for (const { field, answer, place, group } of rowTotals) {
+    const unit = Object.values(map.elements)
+      .map((placement) => ('group' in placement && placement.group === group ? unitOfPlacement(placement) : null))
+      .find((candidate) => candidate?.perRow === true);
+    const row = 'name' in place.at ? (place.at.row ?? 0) : 0;
+    if (unit === undefined || unit === null || rowUnits.get(cellKey(offsetCell(unit.at, { row }))) !== unitOf(field)) ownFigure(field, answer, place);
   }
 
   function ownFigure(field: DisclosureField, answer: WorkbookAnswer, place: { readonly at: TemplateCell; readonly dimension: string }): void {
@@ -492,6 +514,13 @@ const optionLabel = (field: Pick<DisclosureField, 'options'>, member: string): s
   const option = field.options?.find((candidate) => candidate.value === member);
   return option?.label ?? option?.code ?? '';
 };
+
+/**
+ * Whether the template's formula comes to the figure the report states, both computing it from the same cells — so not
+ * for one typed before the platform worked it out, which the template's sum may contradict (task 290).
+ */
+const isComputedAlike = (placement: { readonly derived: boolean }, field: Pick<DisclosureField, 'origin'>): boolean =>
+  placement.derived && field.origin !== DISCLOSURE_ORIGIN.REPORTED;
 
 /**
  * A figure the platform calculated or derived, or one replacing a calculated figure — written exact, so the template's

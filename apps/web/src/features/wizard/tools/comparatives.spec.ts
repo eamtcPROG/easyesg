@@ -3,6 +3,7 @@ import { COMPARABILITY, DISCLOSURE_KIND, DISCLOSURE_STATE } from '@easyesg/contr
 import type { PriorPeriodComparatives } from '@easyesg/contracts';
 import { priorDraftOf, priorValuesOf } from './comparatives';
 import { writeKey } from './autosave-state';
+import { writeFor } from './values';
 
 /**
  * Last year's answers, indexed for this year's fields (FR-46, UC-45; task 36.14).
@@ -93,6 +94,14 @@ describe('priorDraftOf', () => {
     expect(priorDraftOf({ field: { kind: DISCLOSURE_KIND.MONETARY }, prior: prior({ valueNumeric: '5000' }) })).toBe(
       '5000',
     );
+  });
+
+  it('reads a yes or a no as the boolean control writes one, so carrying a yes writes a yes', () => {
+    const field = { elementKey: 'E', dimensionKey: '', ordinal: 0, kind: DISCLOSURE_KIND.BOOLEAN, unitCode: null };
+    for (const answered of [true, false]) {
+      const draft = priorDraftOf({ field, prior: prior({ valueBoolean: answered }) });
+      expect(writeFor(field, draft).valueBoolean).toBe(answered);
+    }
   });
 
   it('is empty where last year holds nothing in that column', () => {

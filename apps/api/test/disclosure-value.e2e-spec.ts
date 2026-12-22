@@ -439,6 +439,25 @@ describe('the disclosure value store (task 34.1)', () => {
       expect(written.state).toBe(DISCLOSURE_STATE.NOT_AVAILABLE);
     });
 
+    it('writes a worked-out figure over a row declared not available, whose reason goes with the declaration (task 290)', async () => {
+      // B3's and B7's totals were the reporter's until they were worked out, so a report may hold one *not available* the
+      // day its first part is entered — and the check above would refuse the figure beside a reason left standing.
+      const key = {
+        reportId,
+        elementKey: 'EnergyConsumptionFromElectricity',
+        dimensionKey: 'TotalRenewableAndNonRenewableEnergyMember',
+        ordinal: 0,
+      };
+      const total = await asTenant({ organizationId: ORG, actorId: editor.accountId }, async () => {
+        await store.write({
+          key,
+          contents: answered({ valueNumeric: null, unitCode: null, state: DISCLOSURE_STATE.NOT_AVAILABLE, notAvailableReason: 'not metered' }),
+        });
+        return store.writeDerived({ key, valueNumeric: '500', valueBoolean: null });
+      });
+      expect(total).toMatchObject({ valueNumeric: '500', state: DISCLOSURE_STATE.OK, notAvailableReason: null });
+    });
+
     it('refuses a state outside the vocabulary the CHECK declares', async () => {
       // `report_disclosure_value_state_known` had no test: dropping it left every suite green. The
       // model's `as const` claims to mirror it, and nothing checked that the two agree.

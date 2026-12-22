@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, History } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { HistoryRequest } from '../../tools/history-request';
 import { useHistory } from '../provider/history-context';
@@ -23,7 +23,7 @@ export function HistoryLink({ request, count }: { readonly request: HistoryReque
   return (
     <button
       type="button"
-      className={count === undefined ? `${styles.link} ${styles.onward}` : styles.link}
+      className={count === undefined ? `${styles.link} ${styles.onward}` : `${styles.link} ${styles.counted}`}
       onClick={() => history.open(request)}
     >
       {count === undefined ? (
@@ -32,7 +32,10 @@ export function HistoryLink({ request, count }: { readonly request: HistoryReque
           <ChevronRight className={styles.chevron} aria-hidden="true" />
         </>
       ) : (
-        t('fieldFooter', { count })
+        <>
+          <History className={styles.clock} aria-hidden="true" />
+          <span className={styles.countedWords}>{t('fieldFooter', { count })}</span>
+        </>
       )}
     </button>
   );

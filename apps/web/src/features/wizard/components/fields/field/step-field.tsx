@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  DISCLOSURE_ORIGIN,
   DISCLOSURE_STATE,
   isCalculatorFigure,
   type DisclosureField as DisclosureFieldShape,
@@ -17,36 +16,39 @@ import {
   type FieldTone,
   type SaveState,
 } from '@easyesg/ui';
+import { Pencil, Undo2 } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { memo } from 'react';
-import { decimalForReading } from '@/lib/decimal-input';
 import { syncStateOf, writeKey } from '../../../tools/autosave-state';
 import { fieldAnchor } from '@/lib/field-href';
+import { entityRoute } from '@/lib/routes';
+import { answerWords } from '../../../tools/answer-words';
 import { priorDraftOf, type PriorValue } from '../../../tools/comparatives';
 import { unitWords } from '@/lib/unit-words';
 import { markerFor } from '../../../tools/field-marker';
 import { TONE_OF_STATE } from '../../../tools/field-tone';
+import { DRAWN_AS, drawnAs, isEmissionTile } from '../../../tools/drawn-as';
+import { relativeChange } from '../../../tools/relative-change';
+import { isRowTotal } from '../../../tools/worked-out';
 import {
-  COLUMN_OF_KIND,
   confirmedWrite,
   notAvailableWrite,
   resumeWrite,
   storedDraftOf,
   unitOf,
   withCommitted,
-  VALUE_COLUMN,
   writeFor,
 } from '../../../tools/values';
 import { HISTORY_SUBJECT } from '@/client/history/history-subject';
-import { CalculatedFigure } from '@/features/calculator/components/figure/calculated-figure';
 import { HistoryLink } from '@/features/history/components/trigger/history-link';
 import { useAutosaveActions, useAutosaveSelector } from '../../providers/autosave-context';
 import { useFieldFindings } from '../../providers/validation-context';
-import { DisclosureControl } from '../controls/disclosure-control';
+import { EntityFieldLink } from '../../shared/entity-field-link';
 import { NotAvailableDeclaration } from '../controls/not-available';
 import { FIELD_MESSAGES } from '../shared/step-messages';
 import styles from '../styles/step.module.css';
 import { CarriedNote } from './carried-note';
+import { FieldAnswer } from './field-answer';
 import { FieldUnit } from './field-unit';
 import { DerivedFromNote } from './derived-from-note';
 import { FindingMessages } from './finding-messages';
@@ -67,8 +69,11 @@ import { FindingMessages } from './finding-messages';
  */
 export const StepField = memo(function StepField({
   reportId,
+  entityId,
   served,
   named,
+  saidAbove,
+  figures,
   readOnly,
   chosenUnit,
   onChooseUnit,
@@ -77,8 +82,14 @@ export const StepField = memo(function StepField({
 }: {
   /** The report the field is of — what its change history is addressed by (task 84). */
   readonly reportId: string;
+  /** The entity it reports on, whose record gave some of B1's answers and is where they are changed for good. */
+  readonly entityId: string;
   readonly served: DisclosureFieldShape;
   readonly named?: string | null;
+  /** The id of the help the group around it says once for all its parts (task 290), or `null` where the field says its own. */
+  readonly saidAbove: string | null;
+  /** The step's figures as it was read, by the write queue's key — what a sum says it added. */
+  readonly figures: ReadonlyMap<string, string | null>;
   readonly readOnly: boolean;
   /** The unit this field's ELEMENT is answered in, where the reporter has chosen one. */
   readonly chosenUnit: string | null;
@@ -129,10 +140,14 @@ export const StepField = memo(function StepField({
   // The unit is part of the value, so the control writes with it rather than with what is stored.
   const withUnit: DisclosureFieldShape = { ...field, unitCode: unit };
 
-  // **A figure a calculator run wrote is not typed over** (task 39.3; UC-34, UX-43): the ordinary write refuses it
-  // (§12.5.6's task-38.4 row (4)), so it takes the computed-figure control — replace with the reporter's figure and a
-  // reason, explain it, or put the computed figure back — and none of the controls whose write the api would refuse.
-  const calculatorFigure = isCalculatorFigure(field.elementKey) && field.origin !== DISCLOSURE_ORIGIN.REPORTED;
+  // The unit in words: the filing's currency, else the unit in force.
+  const unitWord = field.currency ?? (unit === null ? null : (unitNames[unit] ?? unit));
+  // What stands where the answer goes — and with it where last year's figure and a check's sentence are drawn (task 290).
+  const as = drawnAs({ field, readOnly });
+  const emission = isEmissionTile(as);
+  const declared = field.state === DISCLOSURE_STATE.NOT_AVAILABLE;
+  /** Nobody answers it here, so there is nothing to declare, carry, or be asked for. */
+  const shown = readOnly || emission;
   const syncLabels: Readonly<Record<Exclude<SaveState, typeof SAVE_STATE.SAVED>, string>> = {
     [SAVE_STATE.QUEUED]: t('queued'),
     [SAVE_STATE.SAVING]: t('saving'),
@@ -146,30 +161,43 @@ export const StepField = memo(function StepField({
           labels: markerLabels,
           provenance: {
             carried: tField('carried'),
-            calculated: tField('calculated'),
+            // A total beside the parts it adds says it is worked out in its own box; a tag would single it out among them.
+            calculated: isRowTotal(field) ? null : tField('calculated'),
             overridden: tField('overridden'),
             record: tField('fromRecord'),
           },
+          unanswered: shown ? null : tField('unanswered'),
         })
       : { label: syncLabels[sync], tone: SYNC_TONE[sync] };
   // FR-47 item 4's confirm (task 191): offered on a carried value the reporter writes, once nothing of it is unsent — a
   // pending write sends the flag off already, so the mark is on its way out and the offer would be a second copy of it.
   const carriedNote =
-    field.carriedForward && !readOnly && !calculatorFigure && sync === SAVE_STATE.SAVED ? (
+    field.carriedForward && !shown && sync === SAVE_STATE.SAVED ? (
       <CarriedNote onConfirm={() => change(confirmedWrite(field))} />
     ) : null;
   // Last year's answer in this field's own value column, or '' where it holds none there.
   const priorDraft = prior === null ? '' : priorDraftOf({ field, prior });
-  // Shown as the reader reads a number, as the field beside it is (task 220; UX-96); carried as the stored decimal.
-  const priorWords = COLUMN_OF_KIND[field.kind] === VALUE_COLUMN.NUMERIC ? decimalForReading({ value: priorDraft, format }) : priorDraft;
+  // In this year's words (task 290): *Yes*, never *true*; the activity, never its code; an emission rounded as this
+  // year's is, whichever of the two the calculator wrote (FR-29 behaviour 4).
+  const priorWords = answerWords({
+    field: { ...field, derived: field.derived || isCalculatorFigure(field.elementKey) },
+    draft: priorDraft,
+    words: { unnamed: tField('unnamed'), yes: tField('yes'), no: tField('no') },
+    format,
+  });
+  // An emission's tile draws last year's beside this year's, so the foot does not say it again.
+  const compared = emission && relativeChange({ base: priorDraft, later: field.valueNumeric }) !== null;
   const labelId = fieldAnchor(key);
+  // An inconsistent emission is a figure to look at again, and its sentence stands under the figure in the tile. Any
+  // other verdict on it — a figure still missing — is about the question, and keeps the question's place for it.
+  const flagged = emission && verdict === DISCLOSURE_STATE.INCONSISTENCY;
   const message =
     // A finding first (task 42.1): its three parts are what the reader has to act on, and the same sentence S-08
     // shows for it. A declared gap holds no presence finding, so the two meet only where a declared field still
     // breaks a rule — and then the rule is the message.
     // A carried value's note follows a finding rather than giving way to it: the finding is what to act on, and the
     // confirm stays reachable for a value that is right while another field is not.
-    verdict !== null ? (
+    verdict !== null && !flagged ? (
       <>
         <FindingMessages findings={findings} />
         {carriedNote}
@@ -177,8 +205,8 @@ export const StepField = memo(function StepField({
     ) : waitingOnOperands(field) ? (
       // A computed figure the platform cannot work out yet says what it waits on (task 254), where a finding once asked
       // for the figure itself — which no reporter can type.
-      <DerivedFromNote reportId={reportId} sources={field.derivedFrom} onStep={onStep} />
-    ) : field.state === DISCLOSURE_STATE.NOT_AVAILABLE ? (
+      <DerivedFromNote reportId={reportId} figure={field} onStep={onStep} />
+    ) : declared ? (
       // The artboard's line over the reason (task 179.2): it is not a note to self, a reader of the export sees it.
       <>
         <span className={styles.recorded}>{tField('notAvailable.recorded')}</span>
@@ -192,7 +220,12 @@ export const StepField = memo(function StepField({
   // both under these ids, and the message's is named only when there is a message, since its element exists only then.
   const helpId = `${labelId}-help`;
   const messageId = `${labelId}-message`;
-  const describedBy = message ? `${helpId} ${messageId}` : helpId;
+  // **The group's help where the group says it** (task 290), so a part of an energy figure is no less described than a
+  // question standing alone.
+  const help = saidAbove === null ? field.help : null;
+  const describedBy = [saidAbove ?? (help === null ? null : helpId), message ? messageId : null]
+    .filter((id) => id !== null)
+    .join(' ');
   const label = named === undefined ? (field.label ?? tField('unnamed')) : (named ?? tField('unnamed'));
 
   return (
@@ -218,9 +251,19 @@ export const StepField = memo(function StepField({
        * platform-authored by the api's artefact spec, so a release that documents the element
        * cannot silently replace it. Until then this slot fell back to a notice of the screen's.
        */
-      help={field.help}
+      help={help}
       marker={marker?.label}
       markerTone={marker?.tone}
+      // The answer is the company's, kept on its record (task 290): it may be changed here for this report, and there for
+      // every report after it.
+      source={
+        field.fromRecord && !readOnly ? (
+          <EntityFieldLink href={entityRoute(entityId)} className={styles.recordLink}>
+            <Pencil aria-hidden="true" />
+            {tField('editRecord')}
+          </EntityFieldLink>
+        ) : undefined
+      }
       // **Computed, not passed as an always-truthy element.** The anatomy renders
       // `{unit ? <NumberWithUnit unit={unit}>…</NumberWithUnit> : …}`, so a `<FieldUnit />` that returned
       // null would still lay out an empty box beside every text field — the slot has to be
@@ -233,13 +276,13 @@ export const StepField = memo(function StepField({
         // pins it, so a chooser would offer a decision this screen does not own. Rendered as the
         // code itself, which is the reference a reader can cite (ISO 4217), never a symbol: `L`
         // reads as several currencies and `€` as none of Moldova's.
-        field.currency !== null ? (
+        // **And inside the box where nobody types** (task 290): the unit there is part of what is shown.
+        as !== DRAWN_AS.CONTROL ? undefined : field.currency !== null ? (
           <UnitLabel>{field.currency}</UnitLabel>
-        ) : field.unitCodes.length > 0 && (unit !== null || (!readOnly && field.unitCodes.length > 1)) ? (
+        ) : field.unitCodes.length > 0 && (unit !== null || field.unitCodes.length > 1) ? (
           <FieldUnit
             admitted={field.unitCodes}
             chosen={unit}
-            readOnly={readOnly}
             label={tField('unitLabel')}
             placeholder={tField('choose')}
             nameOf={(code) => unitNames[code] ?? code}
@@ -254,7 +297,11 @@ export const StepField = memo(function StepField({
        * column: a field answered *not available* last year has a state and a reason and no value,
        * and *"Prior period:"* followed by nothing is worse than no row (task 36.14).
        */
-      priorPeriod={priorDraft === '' ? undefined : tField('prior', { value: priorWords })}
+      priorPeriod={
+        priorWords === '' || compared
+          ? undefined
+          : tField.rich('prior', { value: priorWords, strong: (chunks) => <strong>{chunks}</strong> })
+      }
       /*
        * FR-47 and UX-32's **per-field** action. The module-level bulk action that rule calls
        * *optional* is not built here and is named in `architecture.md` §12.5.6 — one action that
@@ -267,11 +314,12 @@ export const StepField = memo(function StepField({
        * that a value has not changed*.
        */
       carryForward={
-        readOnly || calculatorFigure || priorDraft === '' || storedDraftOf(field) !== '' ? undefined : (
+        shown || priorDraft === '' || storedDraftOf(field) !== '' ? undefined : (
           <Button
             variant={BUTTON_VARIANT.SUBTLE}
             onClick={() => change({ ...writeFor(field, priorDraft), carriedForward: true })}
           >
+            <Undo2 aria-hidden="true" />
             {tField('carryForward')}
           </Button>
         )
@@ -280,11 +328,11 @@ export const StepField = memo(function StepField({
       // The carried note alone takes the tone the artboard tints it with; a declared gap keeps the reasoned one, and the
       // basis's sentence is information, not a verdict.
       messageTone={
-        verdict !== null
+        verdict !== null && !flagged
           ? TONE_OF_STATE[verdict]
           : carriedNote !== null
             ? FIELD_TONE.OK
-            : field.state === DISCLOSURE_STATE.NOT_AVAILABLE
+            : declared
               ? FIELD_TONE.REASONED
               : FIELD_TONE.NEUTRAL
       }
@@ -293,14 +341,18 @@ export const StepField = memo(function StepField({
       // UC-30's *section* exclusion remains 36.13's (a different act, with storage FR-31 has not
       // been given yet; `architecture.md` §12.5.6 records the split).
       notAvailable={
-        // A computed figure is declared nothing: its absence is a run that measured nothing, which clears it (FR-30).
-        calculatorFigure ? null : (
-        <NotAvailableDeclaration
-          declared={field.state === DISCLOSURE_STATE.NOT_AVAILABLE}
-          onDeclare={(reason) => change(notAvailableWrite(field, reason))}
-          onResume={() => change(resumeWrite(field))}
-        />
+        // A figure the calculator worked out is declared nothing: its absence is a run that measured nothing, which clears
+        // it (FR-30). A field already declared draws its way back beside the reason instead.
+        shown || declared ? null : (
+          <NotAvailableDeclaration onDeclare={(reason) => change(notAvailableWrite(field, reason))} />
         )
+      }
+      act={
+        declared && !shown ? (
+          <Button variant={BUTTON_VARIANT.SUBTLE} onClick={() => change(resumeWrite(field))}>
+            {tField('notAvailable.resume')}
+          </Button>
+        ) : undefined
       }
       // S-12's way in (task 84; UX-68): where the field has changed, and for a reader who may read its trail — the link
       // draws nothing for anyone else. The count is the step read's, so it moves when the step is read again.
@@ -323,19 +375,18 @@ export const StepField = memo(function StepField({
       }
       readOnly={readOnly}
     >
-      {calculatorFigure ? (
-        <CalculatedFigure field={field} readOnly={readOnly} />
-      ) : (
-        <DisclosureControl
-          field={withUnit}
-          readOnly={readOnly}
-          labelledBy={labelId}
-          describedBy={describedBy}
-          // Said back with what a number was recorded as (task 221): the filing's currency, else the unit in force.
-          unit={field.currency ?? (unit === null ? null : (unitNames[unit] ?? unit))}
-          onCommit={change}
-        />
-      )}
+      <FieldAnswer
+        field={withUnit}
+        as={as}
+        unit={unitWord}
+        figures={figures}
+        prior={priorDraft === '' ? null : priorDraft}
+        warning={flagged ? <FindingMessages findings={findings} /> : undefined}
+        readOnly={readOnly}
+        labelledBy={labelId}
+        describedBy={describedBy}
+        onCommit={change}
+      />
     </DisclosureField>
   );
 });
@@ -350,8 +401,10 @@ const SYNC_TONE: Readonly<Record<Exclude<SaveState, typeof SAVE_STATE.SAVED>, Fi
 
 /**
  * Whether a computed figure is still waiting on what it is worked out from (task 254): derived, holding no figure, and
- * naming at least one operand — a figure whose only operand is offered never waits, and is not one.
+ * naming at least one operand — a figure whose only operand is offered never waits, and is not one. **Not a total beside
+ * the parts it adds** (task 290): *worked out from the fields beside it* is said in its box, and a list of links to the
+ * two inputs next to it would send the reader nowhere.
  */
 function waitingOnOperands(field: DisclosureFieldShape): boolean {
-  return field.derived && field.derivedFrom.length > 0 && field.valueNumeric === null && field.valueBoolean === null;
+  return field.derived && !isRowTotal(field) && field.derivedFrom.length > 0 && field.valueNumeric === null && field.valueBoolean === null;
 }

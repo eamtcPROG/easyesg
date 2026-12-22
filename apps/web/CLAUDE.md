@@ -58,7 +58,7 @@ untouched (`features/public/cookie-choice/`); §4.2's global tier with, since ta
 banner across every signed-in screen, and since task 50.2.1 the band's notification bell with the unread count, polled
 every minute, and its row in the compact drawer, the bell opening the panel of the latest notices since 50.2.2. **Drawn as the design review
 drew them since task 288** (`design_spec.md` §4.6, §4.2): S-05, S-06, S-39, S-13, S-14, S-15, UX-124's card and bar, and the account menu, with its
-*Appearance* kept on the account; **and since task 289** S-16, S-26, S-27 and S-28. **Not live:** those nine addresses alone.
+*Appearance* kept on the account; **and since task 289** S-16, S-26, S-27 and S-28; **and since task 290** S-07's step — a card per question under one line counting the answered, with *Show only what's left*, its foot a quiet row, the energy and waste totals worked out and never typed, a stored code never shown — with S-08 beside it, in view as the step scrolls, and the reader's own group of modules alone unfolded. **Not live:** those nine addresses alone.
 
 `docs/archived_tasks.md` says what each closed task shipped and `docs/task.md` what each remaining one must. What follows is what a reader needs in hand for each live slice, grouped by
 the seam it sits on rather than by the task that built it.
@@ -1060,7 +1060,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **414 files here are Client Components**, so the three
+  **423 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

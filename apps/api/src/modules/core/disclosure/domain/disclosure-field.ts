@@ -16,6 +16,7 @@ import type {
   DisclosureOption,
 } from '../models/wizard-step.model';
 import { B1_ELEMENT } from '../models/b1-element.model';
+import { derivesRow, isSum, type Derivation } from '../models/derivation.model';
 import type { FieldRow } from './field-rows';
 
 /** What the step read knows about one row before it becomes a field. */
@@ -43,8 +44,8 @@ export interface ResolvedElement {
   readonly drivesApplicability: boolean;
   /** The filing's own currency (task 36.12) — read by monetary elements and by no other kind. */
   readonly currency: string;
-  /** Whether the derivation artefact computes this element (task 38.4). */
-  readonly derived: boolean;
+  /** The derivation that computes this element, or one row of it (tasks 38.4, 290); absent for one the reporter answers. */
+  readonly derivation: Pick<Derivation, 'member' | 'formula'> | undefined;
   /** What it is worked out from, where it is computed (task 254; `derivationSources`). */
   readonly derivedFrom: readonly DerivationSource[];
 }
@@ -66,6 +67,7 @@ export function toField(element: TaxonomyElement, row: ResolvedRow, resolved: Re
   const { catalogue, standing: fallbackStanding } = resolved;
   const { value } = row;
   const label = catalogue?.[element.key] ?? null;
+  const derived = derivesRow({ derivation: resolved.derivation, dimensionKey: row.dimensionKey });
   return {
     elementKey: element.key,
     dimensionKey: row.dimensionKey,
@@ -73,8 +75,10 @@ export function toField(element: TaxonomyElement, row: ResolvedRow, resolved: Re
     // An unanswered field is `reported`: the reporter is the one who would answer it, and a
     // nullable origin would make every reader branch on a third case that means the default.
     origin: value?.origin ?? DEFAULT_DISCLOSURE_ORIGIN,
-    derived: resolved.derived,
-    derivedFrom: resolved.derivedFrom,
+    derived,
+    summed: derived && resolved.derivation !== undefined && isSum(resolved.derivation.formula),
+    // A row the reporter answers is worked out from nothing, though its element's total is.
+    derivedFrom: derived ? resolved.derivedFrom : [],
     explanation: value?.explanation ?? null,
     overriddenBy: value?.overriddenBy ?? null,
     ordinal: row.ordinal,

@@ -1,7 +1,13 @@
+/* The step's cards — what is said about the report, then the questions — each the same distance from the next. */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
 /*
  * A step change in flight (task 244): the prior step stays readable and recedes after 150 ms, so a change that lands
- * within a frame or two never flashes. The shell's `.step` lays its children out in plain block flow, so this box
- * changes nothing about where they sit.
+ * within a frame or two never flashes.
  */
 .refreshing {
   opacity: 0.55;

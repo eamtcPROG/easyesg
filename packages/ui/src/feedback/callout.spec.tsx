@@ -33,6 +33,18 @@ describe('Callout (§11.5)', () => {
     expect(content?.lastElementChild).toContainElement(screen.getByRole('button', { name: 'Reîncercați' }));
   });
 
+  it('takes the mark of what it is about in place of its intent’s, still decoration (task 290)', () => {
+    const { container } = render(
+      <Callout intent={CALLOUT_INTENT.INFO} icon={<svg data-testid="eye" />} title="O organizație urmărește raportul" action={null}>
+        Poate citi raportul pe măsură ce îl completați.
+      </Callout>,
+    );
+
+    expect(screen.getByTestId('eye').parentElement).toHaveAttribute('aria-hidden', 'true');
+    // In place of it, not beside it: one circle holds one mark.
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
+  });
+
   it.each([
     [CALLOUT_INTENT.WARNING, 'alert'],
     [CALLOUT_INTENT.ERROR, 'alert'],

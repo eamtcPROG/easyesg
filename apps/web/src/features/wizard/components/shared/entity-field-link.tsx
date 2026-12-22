@@ -1,16 +1,18 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
-import { isPlainClick } from '../../../tools/plain-click';
-import { useLeaveGuard } from '../../shared/use-leave-guard';
+import { isPlainClick } from '../../tools/plain-click';
+import { useLeaveGuard } from './use-leave-guard';
 
 /**
- * **A finding's way to a field the entity's record answers** (task 210; FR-42 behaviour 6; `architecture.md` §12.5.6's
- * task-210 row (2)) — the entity's IDNO, which no step holds: S-13's record at the field, where focus lands as the
- * record opens. **It leaves the wizard as the exit does** (UX-37): with answers not yet sent, the reader is asked first,
- * by the dialogue the hook draws beside the link.
+ * The way from the wizard to the entity's record: a finding on a field that record answers — the entity's IDNO, which no
+ * step holds (task 210; FR-42 behaviour 6; `architecture.md` §12.5.6's task-210 row (2)) — lands on it, and since task 290
+ * a question whose answer the record gave leads to the record itself.
+ *
+ * **It leaves the wizard as the exit does** (UX-37): with answers not yet sent, the reader is asked first, by the
+ * dialogue the hook draws beside the link.
  *
  * A component of its own because the guard is a hook, which `FindingLink` may not call for one arm of three. No
- * directive: drawn inside the panel's section, a client boundary already.
+ * directive: drawn inside the panel's section and a step's field, client boundaries already.
  */
 export function EntityFieldLink({
   href,

@@ -57,29 +57,37 @@ const note = (cause: ApplicabilityCause, labels: string[]): ApplicabilityNote =>
 describe('noteWords', () => {
   const { t, format } = words('en', en);
 
-  it('quotes the headcount and its threshold, and names every question the cause brought', () => {
+  it('counts the questions in its title and names where the answer is', () => {
     expect(noteWords(t, format, note(headcount('52'), ['Employee turnover rate']), ELSEWHERE).title).toBe(
-      'Because you answered 52 to “Number of employees” in B1 — 50 or more — this step also asks for Employee turnover rate.',
+      '1 more question, because of an answer in B1',
     );
     expect(noteWords(t, format, note(sites, ['In the area', 'Area']), ELSEWHERE).title).toBe(
-      'Because you answered Address of site or City of site in B1, this step also asks for In the area and Area.',
+      '2 more questions, because of an answer in B1',
     );
   });
 
+  it('quotes the headcount and its threshold, and lists every question the cause brought', () => {
+    const { reason, questions } = noteWords(t, format, note(headcount('52'), ['Employee turnover rate']), ELSEWHERE);
+    expect(reason).toBe('You answered 52 to “Number of employees” in B1. At 50 or more, this step also asks for:');
+    expect(questions).toEqual(['Employee turnover rate']);
+    expect(noteWords(t, format, note(sites, ['In the area', 'Area']), ELSEWHERE)).toMatchObject({
+      reason: 'You answered Address of site or City of site in B1, so this step also asks for:',
+      questions: ['In the area', 'Area'],
+    });
+  });
+
   it('never quotes a sector, whose stored form is an XBRL name', () => {
-    const title = noteWords(t, format, note(sector('nace:NACE_C1071'), ['Water withdrawn']), ELSEWHERE).title;
-    expect(title).toBe(
-      'Because of your answer to “NACE sector classification codes” in B1, this step also asks for Water withdrawn.',
-    );
-    expect(title).not.toContain('NACE_C');
+    const { reason } = noteWords(t, format, note(sector('nace:NACE_C1071'), ['Water withdrawn']), ELSEWHERE);
+    expect(reason).toBe('Because of your answer to “NACE sector classification codes” in B1, this step also asks for:');
+    expect(reason).not.toContain('NACE_C');
   });
 
   it('falls back to neutral words, never a key, where the catalogue named nothing', () => {
     const unnamed: ApplicabilityCause = { ...headcount('52'), drivers: [{ elementKey: 'NumberOfEmployees', label: null, module: 'B1' }] };
-    const title = noteWords(t, format, note(unnamed, []), ELSEWHERE).title;
-    expect(title).toContain('another question');
-    expect(title).toContain('a further question');
-    expect(title).not.toContain('NumberOfEmployees');
+    const { reason, questions } = noteWords(t, format, { ...note(unnamed, []), elementKeys: ['One'] }, ELSEWHERE);
+    expect(reason).toContain('another question');
+    expect(questions).toEqual(['a further question']);
+    expect(reason).not.toContain('NumberOfEmployees');
   });
 
   it.each(LOCALES)('words every kind, and says what a change does, in %s', (locale, messages) => {
@@ -88,8 +96,8 @@ describe('noteWords', () => {
       noteWords(local.t, local.format, note(cause, ['X']), ELSEWHERE),
     );
     // `request.ts`'s fallback renders a missing message as '' — so a non-empty, distinct sentence per kind is the check.
-    expect(new Set(rendered.map((words) => words.title)).size).toBe(3);
-    expect(rendered.every((words) => words.title !== '' && words.body !== '')).toBe(true);
+    expect(new Set(rendered.map((words) => words.reason)).size).toBe(3);
+    expect(rendered.every((words) => words.title.includes('B1') && words.reason !== '' && words.body !== '')).toBe(true);
   });
 });
 
@@ -139,15 +147,17 @@ describe('a follow-on’s cause', () => {
   const { t, format } = words('en', en);
 
   it('says the yes brought it, naming no module where the question is on this very step', () => {
-    expect(noteWords(t, format, note(published('true'), ['URL']), HERE).title).toBe(
-      'Because you answered Yes to “Publicly available disclosure”, this step also asks for URL.',
-    );
+    expect(noteWords(t, format, note(published('true'), ['URL']), HERE)).toMatchObject({
+      title: '1 more question, because of an answer on this step',
+      reason: 'You answered Yes to “Publicly available disclosure”, so this step also asks for:',
+    });
   });
 
   it('names the module where the question is another step’s — C2’s target after B2’s', () => {
-    expect(noteWords(t, format, note(published('true', 'B2'), ['Target']), ELSEWHERE).title).toBe(
-      'Because you answered Yes to “Publicly available disclosure” in B2, this step also asks for Target.',
-    );
+    expect(noteWords(t, format, note(published('true', 'B2'), ['Target']), ELSEWHERE)).toMatchObject({
+      title: '1 more question, because of an answer in B2',
+      reason: 'You answered Yes to “Publicly available disclosure” in B2, so this step also asks for:',
+    });
   });
 
   it('hides it after a no, and waits for a yes while unanswered', () => {
@@ -162,8 +172,8 @@ describe('a follow-on’s cause', () => {
   it.each(LOCALES)('words the note and both reasons, here and elsewhere, in %s', (locale, messages) => {
     const local = words(locale, messages);
     const sentences = [
-      noteWords(local.t, local.format, note(published('true'), ['X']), HERE).title,
-      noteWords(local.t, local.format, note(published('true', 'B2'), ['X']), ELSEWHERE).title,
+      noteWords(local.t, local.format, note(published('true'), ['X']), HERE).reason,
+      noteWords(local.t, local.format, note(published('true', 'B2'), ['X']), ELSEWHERE).reason,
       hiddenReason(local.t, local.format, published('false'), HERE),
       hiddenReason(local.t, local.format, published(null), HERE),
       hiddenReason(local.t, local.format, published(null), ELSEWHERE),

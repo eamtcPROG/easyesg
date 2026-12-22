@@ -23,6 +23,7 @@ const field = (over: Partial<DisclosureField>): DisclosureField => ({
   dimensionLabel: null,
   origin: DISCLOSURE_ORIGIN.REPORTED,
   derived: false,
+  summed: false,
   derivedFrom: [],
   explanation: null,
   overriddenBy: null,
@@ -77,7 +78,7 @@ const provenance = {
 
 /** The rule with no verdict, as most of these cases read it. */
 const marker = (shape: DisclosureField, verdict: (typeof VERDICT)[keyof typeof VERDICT] | null = null) =>
-  markerFor({ field: shape, verdict, labels, provenance });
+  markerFor({ field: shape, verdict, labels, provenance, unanswered: 'Fără răspuns' });
 
 describe('markerFor', () => {
   it('reads a finding’s verdict first, in §6.4’s tone, over every provenance (task 42.1; BR-VAL-1)', () => {
@@ -135,8 +136,19 @@ describe('markerFor', () => {
     });
   });
 
-  it('answers nothing for a field no finding names whose answer is ok — the absence of a marker', () => {
-    // Since task 42.1 an unanswered field reads `ok` too: whether it matters is a rule's, so no verdict, no marker.
-    expect(marker(field({ state: DISCLOSURE_STATE.OK }))).toBeUndefined();
+  it('tags a question nobody has answered, after everything a finding or a source says (task 290)', () => {
+    expect(marker(field({}))).toEqual({ label: 'Fără răspuns', tone: FIELD_TONE.UNANSWERED });
+    // What nobody answers here is not waiting for an answer.
+    expect(marker(field({ derived: true }))).toBeUndefined();
+    expect(marker(field({ followsScope: true }))).toBeUndefined();
+    expect(marker(field({ answeredIn: 'B3' }))).toBeUndefined();
+  });
+
+  it('tags nothing on a read-only step, whose empty value says so itself', () => {
+    expect(markerFor({ field: field({}), verdict: null, labels, provenance, unanswered: null })).toBeUndefined();
+  });
+
+  it('answers nothing for an answered field no finding names — the absence of a marker', () => {
+    expect(marker(field({ valueText: 'Da' }))).toBeUndefined();
   });
 });

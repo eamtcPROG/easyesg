@@ -27,6 +27,11 @@ import { IntentIcon } from './intent-icon';
  */
 export interface CalloutProps {
   intent: CalloutIntent;
+  /**
+   * The mark of what the callout is about, in place of its intent's — an eye where somebody can see the report (task
+   * 290). An SVG that takes its size and its colour from the circle; decoration, as the intent's own is.
+   */
+  icon?: ReactNode;
   /** What happened. Localized by the caller, like every string in this package. */
   title: ReactNode;
   /** So what — the consequence. */
@@ -40,7 +45,7 @@ export interface CalloutProps {
   action: ReactNode | null;
 }
 
-export function Callout({ intent, title, children, action }: CalloutProps) {
+export function Callout({ intent, icon, title, children, action }: CalloutProps) {
   return (
     <div
       role={
@@ -48,7 +53,7 @@ export function Callout({ intent, title, children, action }: CalloutProps) {
       }
       className={`${styles.callout} ${styles[intent]}`}
     >
-      <IntentIcon intent={intent} />
+      <IntentIcon intent={intent}>{icon}</IntentIcon>
       <div className={styles.content}>
         <div className={styles.message}>
           <p className={styles.title}>{title}</p>

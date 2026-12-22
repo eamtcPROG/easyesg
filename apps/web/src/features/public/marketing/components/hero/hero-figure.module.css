@@ -53,14 +53,6 @@
   }
 }
 
-/* The read-only value, as the wizard's own read-only arm draws it (`step.module.css`'s `.readOnlyValue`). */
-.value {
-  margin: 0;
-  padding: 10px 0;
-  color: var(--text-default);
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
 .caption {
   margin-block-start: var(--space-4);
   color: var(--text-muted);

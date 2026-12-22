@@ -12,6 +12,7 @@ function field(overrides: Partial<DisclosureField> & Pick<DisclosureField, 'elem
     dimensionLabel: null,
     origin: 'reported',
     derived: false,
+    summed: false,
     derivedFrom: [],
     explanation: null,
     overriddenBy: null,

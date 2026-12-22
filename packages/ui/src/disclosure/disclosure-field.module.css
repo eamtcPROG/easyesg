@@ -31,16 +31,59 @@
   border-block-end: 0;
 }
 
-.head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
+/* A part of a figure beside its siblings (`FieldColumns`, task 290): neither a card nor a row, and laid on its row's
+   shared lines — head, control, what follows — so the boxes stand level however long a name runs. */
+:where([data-field-columns]) .field {
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  padding: 0 0 var(--space-4);
+  border: 0;
 }
 
+/* A part that keeps help of its own has a line more: B7's volume and its mass each say what they count. */
+:where([data-field-columns]) .field:has(> .help) {
+  grid-row: span 4;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+:where([data-field-columns]) .head {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+/* What the field says about itself and the way to where its value came from, at the head's end. */
+.standing {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+/* Beside its marker while both fit, above it when they do not: the name takes the line's rest and never less than half
+   the narrowest card. */
 .label {
+  flex: 1 1 10rem;
+  min-width: 0;
   font: 600 16px/22px var(--font-text);
   color: var(--text-default);
+}
+
+/* A part's name is a step smaller than its group's (task 290). */
+:where(fieldset, [data-field-columns]) .label {
+  font-size: 15px;
+}
+
+:where([data-field-columns]) .label {
+  flex: none;
 }
 
 /* One selector per tone rather than an inline style: a colour computed in a component is a colour
@@ -61,6 +104,14 @@
 .marker[data-tone='pending'] { color: var(--state-pending); background: var(--state-pending-tint); }
 .marker[data-tone='neutral'] { color: var(--state-neutral); background: var(--state-neutral-tint); }
 
+/* Not a state: a pill with no edge, quieter than every tag above. */
+.marker[data-tone='unanswered'] {
+  border-color: transparent;
+  border-radius: 999px;
+  color: var(--text-body);
+  background: var(--surface-sunken);
+}
+
 .help {
   margin: 0;
   color: var(--text-body);
@@ -74,18 +125,14 @@
   min-width: 0;
 }
 
-.prior {
-  margin: 0;
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
-  flex-wrap: wrap;
-  color: var(--text-body);
-  font: 400 13.5px/20px var(--font-text);
+.after {
+  display: contents;
 }
 
-.carry {
-  flex: none;
+:where([data-field-columns]) .after {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
 }
 
 /* The field's message: a tinted box in its tone, the mark beside the words — the callout's pairings, measured in
@@ -117,7 +164,7 @@
 .message[data-tone='pending'] { color: var(--state-pending); background: var(--state-pending-tint); }
 .message[data-tone='neutral'] { color: var(--text-body); background: var(--state-neutral-tint); }
 
-.declare {
+.act {
   justify-self: start;
 }
 
@@ -136,10 +183,52 @@
   color: var(--text-muted);
 }
 
-/* The footer (task 84): S-12's way in, quiet and last, as the S-12 frame draws it beneath the field. */
-.history {
-  padding-block-start: var(--space-2);
+/* The foot (task 290): one quiet row under a hairline, wrapping where the card is narrow, the declaration at its end. */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-4);
   border-block-start: 1px solid var(--border-default);
   color: var(--text-muted);
-  font-size: 0.8125rem;
+  font: 400 13px/20px var(--font-text);
+}
+
+/* A hairline already parts a row from its neighbours, and a column has none at all. */
+:where(fieldset, [data-field-columns]) .foot {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.prior {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The caller marks the value among its own words; it is what the reader came to compare. */
+.prior strong {
+  color: var(--text-default);
+  font-weight: 600;
+}
+
+.history {
+  flex: none;
+}
+
+/* The longest translation of it is wider than a 320px card, so there it wraps inside the card. */
+.carry {
+  flex: 0 1 auto;
+  max-inline-size: 100%;
+}
+
+.declare {
+  margin-inline-start: auto;
+}
+
+/* The declaration being written is a form, not a button at a row's end. */
+.declare:has(input, textarea) {
+  flex: 1 1 100%;
 }

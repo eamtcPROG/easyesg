@@ -1,7 +1,8 @@
 import {
   DisclosureField,
   FIELD_TONE,
-  UnitLabel,
+  READ_ONLY_KIND,
+  ReadOnlyValue,
   WizardModuleGroup,
   WizardModuleItem,
   WIZARD_STEP_STATE,
@@ -67,14 +68,18 @@ export async function HeroFigure() {
             help={t('field.help')}
             marker={tField('markers.inconsistency')}
             markerTone={FIELD_TONE.WARNING}
-            unit={<UnitLabel>{t('field.unit')}</UnitLabel>}
-            priorPeriod={tField('prior', { value: t('field.prior', { value: 1187 }) })}
+            priorPeriod={tField.rich('prior', {
+              value: t('field.prior', { value: 1187 }),
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
             message={t('field.message')}
             messageTone={FIELD_TONE.WARNING}
             notAvailable={null}
             readOnly
           >
-            <p className={styles.value}>{format.number(1240)}</p>
+            <ReadOnlyValue kind={READ_ONLY_KIND.ELSEWHERE} unit={t('field.unit')}>
+              {format.number(1240)}
+            </ReadOnlyValue>
           </DisclosureField>
         </div>
       </div>

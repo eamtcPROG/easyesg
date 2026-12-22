@@ -208,6 +208,8 @@ export interface DisclosureField {
    * disclosures — B3's total and intensity — lists no derivation input a screen could infer it from.
    */
   readonly derived: boolean;
+  /** Whether that figure is what `derivedFrom` names, added up (task 290; `isSum`) — `false` wherever `derived` is. */
+  readonly summed: boolean;
   /**
    * What a computed figure is worked out from, for the screen to name while it cannot yet be (task 254; FR-29, UC-27) —
    * each operand the reporter answers, a disclosure by its label and module, an input by its key. Empty for a figure the
@@ -365,6 +367,8 @@ export interface DerivationSource {
   readonly label: string | null;
   /** The module whose step asks a disclosure; `null` for an input, which is on the figure's own step. */
   readonly module: string | null;
+  /** The breakdown member a disclosure is read at (task 290); `null` where it is read at the figure's own row. */
+  readonly dimensionKey: string | null;
 }
 
 /**

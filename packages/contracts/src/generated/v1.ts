@@ -6257,6 +6257,11 @@ export interface components {
              * @example B1
              */
             module: string | null;
+            /**
+             * @description The breakdown member the disclosure is read at — a part of the figure’s own element, as B3’s energy totals have (task 290). Null where it is read at the figure’s own row, and for an input.
+             * @example RenewableEnergyMember
+             */
+            dimensionKey: string | null;
         };
         DisclosureOptionDto: {
             /**
@@ -6300,7 +6305,9 @@ export interface components {
             overriddenBy: components["schemas"]["OverridingPersonDto"] | null;
             /** @description Whether the platform derives this figure rather than asking for it (FR-29): render it read-only, since a write to it is refused. From the same artefact the refusal reads. */
             derived: boolean;
-            /** @description What a computed figure is worked out from (FR-29), for a screen to name while it cannot yet be: each operand the reporter answers, in the formula’s order. Empty for a figure the platform does not compute, and an operand the platform offers a value for is left out, since the figure never waits on it. */
+            /** @description Whether that figure is the values `derivedFrom` names, added up — a total of its parts, so a screen may print the addition beneath it. False for a ratio, a rate or a yes/no, and for every figure the platform does not derive. */
+            summed: boolean;
+            /** @description What a computed figure is worked out from (FR-29), for a screen to name while it cannot yet be: each operand the reporter answers, in no order to rely on. Empty for a figure the platform does not compute, and an operand the platform offers a value for is left out, since the figure never waits on it. */
             derivedFrom: components["schemas"]["DerivationSourceDto"][];
             /** @description Position within a repeating group; 0 where there is none. */
             ordinal: number;

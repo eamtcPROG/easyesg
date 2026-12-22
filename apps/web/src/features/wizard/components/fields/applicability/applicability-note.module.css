@@ -1,0 +1,83 @@
+/* UX-27's note (task 290): the Callout with its close laid over its end, and the questions it brought on a ground of
+   their own inside it. Tokens only, so the dark map reaches it. */
+.frame {
+  display: grid;
+}
+
+.frame > * {
+  grid-area: 1 / 1;
+}
+
+/* The title wraps before the close rather than under it. */
+.frame > :first-child {
+  padding-inline-end: var(--space-8);
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: start;
+  justify-self: end;
+  inline-size: 40px;
+  block-size: 40px;
+  margin: var(--space-1);
+  border: 0;
+  border-radius: var(--radius-1);
+  background: none;
+  color: var(--text-body);
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--text-default);
+}
+
+.close svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.reason {
+  margin: 0;
+}
+
+.questions {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-1);
+  background: var(--surface-default);
+  color: var(--text-default);
+  font-weight: 500;
+  list-style: none;
+}
+
+.question {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* A line of the question's own text high, so it stands level with the first line of a name that wraps. */
+.mark {
+  flex: none;
+  inline-size: 16px;
+  block-size: 21px;
+  color: var(--state-pending);
+}
+
+/* The way to the answer, its arrow outside the underline. */
+.see {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--accent);
+}
+
+.see > svg {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+}

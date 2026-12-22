@@ -12,16 +12,50 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: 0 var(--space-5) var(--space-5);
-  border-block-end: 1px solid var(--border-default);
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+/* A `<summary>`: the whole line opens the list, and the browser's own triangle gives way to the square at its end. */
+summary.rollUp {
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.rollUp::-webkit-details-marker {
+  display: none;
 }
 
 .heading {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-4);
-  margin: 0;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* The control as the board draws it: a square with a chevron, turned while the list is open. The press is the line's. */
+.control {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-1);
+  background: var(--surface-default);
+  color: var(--text-body);
+}
+
+summary.rollUp:hover .control {
+  background: var(--surface-sunken);
+}
+
+.chevron {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
+.group[open] .chevron {
+  rotate: 180deg;
 }
 
 /* The artboard's mono eyebrow. */
@@ -34,6 +68,7 @@
 
 .count {
   flex-shrink: 0;
+  margin-inline-start: auto;
   color: var(--text-body);
   font: 400 13px/18px var(--font-text);
   font-variant-numeric: tabular-nums;
@@ -69,6 +104,7 @@
 
 .note {
   margin: 0;
+  padding: 0 var(--space-5) var(--space-4);
   color: var(--text-muted);
   font: 400 13px/19px var(--font-text);
 }
@@ -78,5 +114,6 @@
   flex-direction: column;
   margin: 0;
   padding: var(--space-3) 0 0;
+  border-block-start: 1px solid var(--border-default);
   list-style: none;
 }

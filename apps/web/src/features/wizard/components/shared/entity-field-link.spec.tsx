@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EntityFieldLink } from './entity-field-link';
 
 const leave = vi.fn();
-vi.mock('../../shared/use-leave-guard', () => ({
+vi.mock('./use-leave-guard', () => ({
   useLeaveGuard: () => ({ leave, guard: <p>the guard’s question</p> }),
 }));
 vi.mock('@/i18n/navigation', () => ({

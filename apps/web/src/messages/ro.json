@@ -2263,6 +2263,12 @@
           }
         }
       },
+      "answered": {
+        "of": "Ați răspuns la {answered, number} din {total, number}",
+        "left": "{left, plural, one {o întrebare fără răspuns} few {# întrebări fără răspuns} other {# de întrebări fără răspuns}}",
+        "all": "{total, plural, one {Ați răspuns la singura întrebare} few {Ați răspuns la toate cele # întrebări} other {Ați răspuns la toate cele # de întrebări}}",
+        "filter": "Arătați doar ce a rămas"
+      },
       "step": {
         "outstanding": "{count, plural, =0 {Nimic de completat} one {Un câmp rămas} few {# câmpuri rămase} other {# de câmpuri rămase}}",
         "position": "Modulul {position} din {total}",
@@ -2321,7 +2327,7 @@
         "calculated": "Calculat",
         "fromRecord": "Din fișa companiei",
         "carried": "Preluat din perioada anterioară",
-        "carryForward": "Preluați valoarea",
+        "carryForward": "Folosiți răspunsul de anul trecut",
         "carriedNote": {
           "body": "Valoarea a fost preluată din perioada anterioară și nu a fost modificată. Rămâne marcată ca preluată până când o modificați sau confirmați că este în continuare valabilă.",
           "confirm": "Confirmați valoarea neschimbată"
@@ -2352,10 +2358,10 @@
           "tooLong": "Motivul depășește {maximum, plural, one {# caracter} few {# caractere} other {# de caractere}}, cât poate cuprinde fișierul Excel al raportului, așa că nu poate fi confirmat. Scurtați-l.",
           "confirm": "Confirmați",
           "cancel": "Renunțați",
-          "resume": "Reveniți la completare",
+          "resume": "Completați totuși acest câmp",
           "recorded": "Motiv înregistrat · cititorul raportului îl va vedea"
         },
-        "prior": "Perioada precedentă: {value}",
+        "prior": "Perioada precedentă: <strong>{value}</strong>",
         "sync": {
           "queued": "În așteptare",
           "saving": "Se salvează",
@@ -2363,6 +2369,18 @@
         },
         "unanswered": "Fără răspuns",
         "notWorkedOut": "Încă necalculat",
+        "editRecord": "Modificați în fișa companiei",
+        "workedOut": "Calculat: {sum}",
+        "workedOutBeside": "Se calculează din câmpurile alăturate.",
+        "typedTotal": "Total introdus anterior. Suma îl va înlocui de îndată ce completați una dintre părți.",
+        "chosen": "{count, number} din {total, number} alese · alegeți tot ce se aplică",
+        "clearChosen": "Ștergeți alegerile",
+        "locked": {
+          "archived": "Nu se poate modifica: entitatea este arhivată",
+          "locked": "Nu se poate modifica: perioada de raportare este blocată",
+          "viewer": "Nu se poate modifica: aveți acces doar pentru citire",
+          "monitor": "Nu se poate modifica: citiți raportul altei companii"
+        },
         "derivedFrom": {
           "waiting": "Se calculează automat, după ce completați:",
           "here": "{name}, la acest pas",
@@ -2503,11 +2521,14 @@
       },
       "applicability": {
         "note": {
-          "numericAtLeast": "Pentru că la „{driver}”{place, select, here {} other { în {module}}} ați răspuns {answer}, adică {threshold} sau mai mult, acest pas vă întreabă și: {fields}.",
-          "anyRowAnswered": "Pentru că {place, select, here {aici} other {în {module}}} ați completat {drivers}, acest pas vă întreabă și: {fields}.",
-          "memberWithin": "Ca urmare a răspunsului dat la „{driver}”{place, select, here {} other { în {module}}}, acest pas vă întreabă și: {fields}.",
-          "isTrue": "Pentru că la „{driver}”{place, select, here {} other { în {module}}} ați răspuns „Da”, acest pas vă întreabă și: {fields}.",
-          "body": "Dacă schimbați acel răspuns, aceste întrebări dispar din nou, iar ce ați completat aici se păstrează.",
+          "title": "{count, plural, one {Încă o întrebare} few {Încă # întrebări} other {Încă # de întrebări}}, în urma unui răspuns {place, select, here {de la acest pas} other {din {module}}}",
+          "why": {
+            "numericAtLeast": "La „{driver}”{place, select, here {} other { în {module}}} ați răspuns {answer}. De la {threshold} în sus, acest pas vă întreabă și:",
+            "anyRowAnswered": "{place, select, here {Aici} other {În {module}}} ați completat {drivers}, așa că acest pas vă întreabă și:",
+            "memberWithin": "Ca urmare a răspunsului dat la „{driver}”{place, select, here {} other { în {module}}}, acest pas vă întreabă și:",
+            "isTrue": "La „{driver}”{place, select, here {} other { în {module}}} ați răspuns „Da”, așa că acest pas vă întreabă și:"
+          },
+          "body": "Dacă schimbați acel răspuns, {count, plural, one {această întrebare dispare} other {aceste întrebări dispar}} din nou, iar ce ați completat aici se păstrează.",
           "see": "Vedeți răspunsul{place, select, here {} other { din {module}}}",
           "dismiss": "Ascundeți nota"
         },
@@ -2528,7 +2549,7 @@
       },
       "monitoring": {
         "title": "{count, plural, one {O organizație urmărește acest raport} few {# organizații urmăresc acest raport} other {# de organizații urmăresc acest raport}}",
-        "body": "{count, plural, one {{names} poate citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.} other {{names} pot citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.}} Administratorul organizației dumneavoastră poate opri acest lucru din pagina de acces."
+        "body": "{count, plural, one {<strong>{names}</strong> poate citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.} other {<strong>{names}</strong> pot citi acest raport pe măsură ce îl completați, inclusiv răspunsurile neterminate.}} Administratorul organizației dumneavoastră poate opri acest lucru din pagina de acces."
       },
       "readerAction": {
         "archived": "Nu se mai poate rezolva, pentru că entitatea a fost arhivată.",
@@ -2815,13 +2836,22 @@
         }
       },
       "figure": {
-        "yours": "Cifra dumneavoastră: {figure}",
         "superseded": "Calculată: {figure} — înlocuită",
         "reason": "Motivul",
         "from": "Calculată din facturile dumneavoastră · setul de factori {label}, la {date}",
         "unknownSet": "un set anterior",
         "noteLabel": "Notă",
         "how": "Vedeți cum a fost calculată",
+        "none": "Încă necalculat",
+        "sum": "Calculat: {sum}",
+        "scopes": {
+          "scope_1": "Domeniul 1 {value}",
+          "scope_2_location_based": "Domeniul 2 {value}"
+        },
+        "lastYear": "Anul trecut",
+        "up": "Creștere cu {change}",
+        "down": "Scădere cu {change}",
+        "level": "Neschimbat",
         "replace": "Înlocuiți cu cifra mea",
         "change": "Modificați cifra sau motivul",
         "restore": "Reveniți la cifra calculată",

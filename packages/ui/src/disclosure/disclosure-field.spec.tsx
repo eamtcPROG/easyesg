@@ -117,4 +117,56 @@ describe('DisclosureField (§6.2, §11.5)', () => {
     expect(document.getElementById('energy-help')).toHaveTextContent(base.help);
     expect(document.getElementById('energy-message')).toBeNull();
   });
+
+  it('ends in one quiet row: last year, its reuse, the history, then the declaration at the end (task 290)', () => {
+    const { container } = render(
+      <DisclosureField
+        {...base}
+        priorPeriod={<span>Prior period: 1 240 MWh</span>}
+        carryForward={<button type="button">Use last year’s answer</button>}
+        history={<button type="button">Changed once · history</button>}
+        more={<p>Standard reference.</p>}
+      />,
+    );
+
+    // The reading order is the drawn one: what stood before, what may be done with it, what changed, then the way out.
+    const foot = container.querySelector('[data-field-foot]');
+    expect(foot).toHaveTextContent(/^Prior period: 1 240 MWhUse last year’s answerChanged once · historyMark not available$/u);
+  });
+
+  it('draws no foot where a field has nothing to put in it', () => {
+    const { container } = render(<DisclosureField {...base} notAvailable={null} readOnly />);
+
+    expect(container.querySelector('[data-field-foot]')).toBeNull();
+  });
+
+  it('puts what the reader can do about the message between it and the foot', () => {
+    render(
+      <DisclosureField
+        {...base}
+        notAvailable={null}
+        message="Not measured this year."
+        act={<button type="button">Answer after all</button>}
+        history={<button type="button">Changed once · history</button>}
+      />,
+    );
+
+    const act = screen.getByRole('button', { name: 'Answer after all' });
+    expect(screen.getByRole('status').compareDocumentPosition(act)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(act.compareDocumentPosition(screen.getByRole('button', { name: /history/u }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('leaves the help out where the group around the field has said it', () => {
+    const { container } = render(<DisclosureField {...base} help={null} />);
+
+    expect(container.querySelector('section > p')).toBeNull();
+  });
+
+  it('says where the value may be changed at its source, beside the marker', () => {
+    render(<DisclosureField {...base} marker="From the company record" source={<a href="/entities/1">Edit in the record</a>} />);
+
+    expect(screen.getByRole('link', { name: 'Edit in the record' })).toBeInTheDocument();
+  });
 });

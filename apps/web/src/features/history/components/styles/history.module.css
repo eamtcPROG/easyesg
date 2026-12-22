@@ -186,8 +186,35 @@
   cursor: pointer;
 }
 
+/* In a question's foot it is a quiet fact with a way in, so it reads in the text's colour and only its words are
+   underlined (task 290). */
+.link.counted {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-body);
+  text-decoration: none;
+}
+
+.countedWords {
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.clock {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  color: var(--text-muted);
+}
+
 .link:hover {
   color: var(--accent-hover);
+}
+
+.link.counted:hover {
+  color: var(--text-default);
 }
 
 /* Standing under a side column's words, it leads on by a chevron, as `OnwardLink` does (task 288). */

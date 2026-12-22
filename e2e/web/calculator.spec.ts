@@ -430,7 +430,7 @@ test('a B3 scope is replaced and explained on S-07, both figures shown, and put 
   await expect
     .poll(() => disclosureValueOf({ organizationId, reportId, elementKey: SCOPE_1 }))
     .toMatchObject({ origin: 'overridden', valueNumeric: '1.75', explanation: 'Cifra contabilului, din citiri ale contorului.' });
-  await expect(scope1.getByText('Cifra dumneavoastră: 1,75 t CO₂e')).toBeVisible();
+  await expect(scope1.getByText('1,75', { exact: true })).toBeVisible();
   await expect(scope1.getByText('Calculată: 0,97 t CO₂e — înlocuită')).toBeVisible();
   await expect(scope1.getByText('Înlocuită de Ana Popescu.', { exact: true })).toBeVisible();
   await expect(scope1.getByText('Cifra dumneavoastră', { exact: true })).toBeVisible();

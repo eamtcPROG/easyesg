@@ -362,8 +362,12 @@ test('a view-only member sees the same step read-only, told why and what restore
   const { reportId } = await signedInWithReport(page, 'viewer', 'viewer');
   await openB1(page, reportId);
 
-  await expect(page.getByText('Aveți acces doar pentru citire')).toBeVisible();
-  // Affordances removed, not disabled: no input for the question, and no save state to report.
+  await expect(page.getByText('Aveți acces doar pentru citire', { exact: true })).toBeVisible();
+  // Affordances removed, not disabled: no input for the question, and no save state to report. The answer is behind a
+  // lock that says why in the same words, for a reader who meets the field before the banner (task 290).
+  await expect(
+    page.getByRole('group', { name: EMPLOYEES.label }).getByText('Nu se poate modifica: aveți acces doar pentru citire', { exact: false }),
+  ).toHaveCount(1);
   await expect(input(page, EMPLOYEES.label)).toHaveCount(0);
   await expect(page.getByRole('status', { name: SAVE_STATE_REGION })).toHaveCount(0);
   // The question is still on the screen, with its answer state.

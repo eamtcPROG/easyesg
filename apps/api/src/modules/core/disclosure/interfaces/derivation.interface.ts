@@ -42,6 +42,12 @@ export interface DerivationRecalculator {
     readonly standard: string;
     /** Element keys, input keys, or both — a derivation reads from either kind. */
     readonly touched: ReadonlySet<string>;
+    /**
+     * The members the rows that moved were held at (task 290) — a figure worked out per kind of waste is recomputed at
+     * these alone, or one cell of a long table would rewrite every row's total. Left out by a write that reaches no
+     * classification: a calculator figure, a derivation input.
+     */
+    readonly members?: ReadonlySet<string>;
   }): Promise<readonly DisclosureValue[]>;
 }
 

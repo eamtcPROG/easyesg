@@ -46,7 +46,48 @@ describe('WizardModuleGroup', () => {
       </WizardModuleGroup>,
     );
 
-    // The heading line and nothing else: the roll-up holds one paragraph where a note would make two.
-    expect(container.querySelectorAll('p')).toHaveLength(1);
+    // The note is the group's one paragraph: its heading line is phrasing content, which a `<summary>` can hold.
+    expect(container.querySelector('p')).toBeNull();
+  });
+
+  it('folds to its heading line, and opens from it with no script (task 290)', () => {
+    const { container } = render(
+      <WizardModuleGroup name="Comprehensive Module" count="8 of 9 done" segments={segments} note="Any order." folded>
+        <li>C1</li>
+      </WizardModuleGroup>,
+    );
+
+    // A native disclosure: the browser folds it, so the list opens before the page is interactive.
+    const group = container.querySelector('details');
+    expect(group).not.toHaveAttribute('open');
+    const heading = container.querySelector('summary');
+    expect(heading).toHaveTextContent('Comprehensive Module8 of 9 done');
+    expect(screen.getByText('C1')).not.toBeVisible();
+    expect(screen.getByText('Any order.')).not.toBeVisible();
+    // The bar stays: it is the group's progress, which is what a folded line is for.
+    expect(heading?.querySelectorAll('[data-state]')).toHaveLength(3);
+  });
+
+  it('stands open, with no control, where the caller folds nothing', () => {
+    const { container } = render(
+      <WizardModuleGroup name="Basic Module" count="1 of 2 done" segments={segments}>
+        <li>B1</li>
+      </WizardModuleGroup>,
+    );
+
+    // The marketing home draws one group and nothing to choose between, so it takes no control.
+    expect(container.querySelector('details')).toBeNull();
+    expect(screen.getByText('B1')).toBeVisible();
+  });
+
+  it('is open and may be folded where it holds the open step', () => {
+    const { container } = render(
+      <WizardModuleGroup name="Basic Module" count="1 of 2 done" segments={segments} folded={false}>
+        <li>B1</li>
+      </WizardModuleGroup>,
+    );
+
+    expect(container.querySelector('details')).toHaveAttribute('open');
+    expect(screen.getByText('B1')).toBeVisible();
   });
 });

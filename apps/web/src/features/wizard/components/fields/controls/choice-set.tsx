@@ -36,7 +36,6 @@ export function ChoiceSet({
   draft,
   onCommit,
   label,
-  readOnly,
   labelledBy,
   describedBy,
 }: {
@@ -48,7 +47,6 @@ export function ChoiceSet({
   readonly onCommit: (draft: string) => void;
   /** The field's name as the api serves it, for the combobox's hidden label. */
   readonly label: string;
-  readonly readOnly: boolean;
   readonly labelledBy: string;
   /** The disclosure field's help and message, which the combobox is described by (task 241). */
   readonly describedBy?: string;
@@ -73,14 +71,6 @@ export function ChoiceSet({
     const option = wording.get(member);
     return option?.label ?? option?.code ?? unnamed;
   };
-
-  if (readOnly) {
-    return chosen.length === 0 ? (
-      <p className={styles.readOnlyEmpty}>{t('unanswered')}</p>
-    ) : (
-      <p className={styles.readOnlyValue}>{chosen.map(wordFor).join(', ')}</p>
-    );
-  }
 
   // Local filtering over the domain the step already carries. Matches the reader's own words and
   // the classification's code, because a bookkeeper reading a bill knows `10.71` and not its name.
@@ -111,7 +101,7 @@ export function ChoiceSet({
   return (
     <div className={styles.choiceSet}>
       {chosen.length === 0 ? (
-        <p className={styles.readOnlyEmpty}>{t('unanswered')}</p>
+        <p className={styles.nothingChosen}>{t('unanswered')}</p>
       ) : (
         <ul className={styles.chosen}>
           {chosen.map((member) => (

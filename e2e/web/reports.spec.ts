@@ -454,6 +454,9 @@ test('the creation flow asks the scope, Basic chosen, and a report made with the
 
   // Opened with the Comprehensive Module listed after the Basic — C1 through C9 — and no offer to add what it holds.
   const rail = page.getByRole('navigation', { name: 'Secțiunile raportului' });
+  // Folded while the reader is in the Basic one, and opened by its heading (task 290).
+  await expect(rail.getByRole('link', { name: /^C\d — /u })).toHaveCount(0);
+  await rail.getByText('Modulul cuprinzător', { exact: true }).click();
   await expect(rail.getByRole('link', { name: /^C\d — /u })).toHaveCount(9);
   await expect(rail.getByRole('link', { name: 'C1 — Strategie și model de afaceri', exact: true })).toBeVisible();
   await expect(rail.getByRole('button', { name: 'Adăugați C1 – C9' })).toHaveCount(0);

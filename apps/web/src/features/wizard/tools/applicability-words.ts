@@ -54,35 +54,56 @@ function driversOf(t: ApplicabilityTranslator, format: Formatter, cause: Applica
 /** A decimal string as the reader writes numbers — a headcount or a threshold, never arithmetic. */
 const numberOf = (format: Formatter, decimal: string): string => format.number(Number(decimal), 'exact');
 
-/** UX-27's note: what brought these questions, and what happens if that answer changes. */
+/**
+ * UX-27's note (as amended 22 Dec 2026, task 290): how many questions an answer brought and where that answer is, why
+ * they are asked, the questions by name, and what happens if the answer changes.
+ *
+ * **The count is of the questions, the list of the ones that have a name**: a label the catalogue does not publish is
+ * said to be *a further question* rather than left out, so the two never disagree in front of a reader.
+ */
 export function noteWords(
   t: ApplicabilityTranslator,
   format: Formatter,
   note: ApplicabilityNote,
   onStep: ReadonlySet<string>,
-): { readonly title: string; readonly body: string } {
-  const fields = note.labels.length === 0 ? t('unnamedFields') : format.list(note.labels, 'enumeration');
-  const { cause } = note;
+): NoteWords {
+  const { cause, labels, elementKeys } = note;
   const where = placeOf({ cause, onStep });
-  const body = t('note.body');
+  return {
+    title: t('note.title', { count: elementKeys.length, ...where }),
+    reason: whyAsked(t, format, cause, where),
+    questions: labels.length < elementKeys.length ? [...labels, t('unnamedFields')] : labels,
+    body: t('note.body', { count: elementKeys.length }),
+  };
+}
+
+export interface NoteWords {
+  readonly title: string;
+  readonly reason: string;
+  readonly questions: readonly string[];
+  readonly body: string;
+}
+
+function whyAsked(
+  t: ApplicabilityTranslator,
+  format: Formatter,
+  cause: ApplicabilityCause,
+  where: ReturnType<typeof placeOf>,
+): string {
   switch (cause.condition) {
     case APPLICABILITY_CONDITION.NUMERIC_AT_LEAST:
-      return {
-        title: t('note.numericAtLeast', {
-          driver: driverOf(t, cause),
-          answer: numberOf(format, cause.answer ?? '0'),
-          threshold: numberOf(format, cause.threshold ?? '0'),
-          fields,
-          ...where,
-        }),
-        body,
-      };
+      return t('note.why.numericAtLeast', {
+        driver: driverOf(t, cause),
+        answer: numberOf(format, cause.answer ?? '0'),
+        threshold: numberOf(format, cause.threshold ?? '0'),
+        ...where,
+      });
     case APPLICABILITY_CONDITION.ANY_ROW_ANSWERED:
-      return { title: t('note.anyRowAnswered', { drivers: driversOf(t, format, cause), fields, ...where }), body };
+      return t('note.why.anyRowAnswered', { drivers: driversOf(t, format, cause), ...where });
     case APPLICABILITY_CONDITION.MEMBER_WITHIN:
-      return { title: t('note.memberWithin', { driver: driverOf(t, cause), fields, ...where }), body };
+      return t('note.why.memberWithin', { driver: driverOf(t, cause), ...where });
     case APPLICABILITY_CONDITION.IS_TRUE:
-      return { title: t('note.isTrue', { driver: driverOf(t, cause), fields, ...where }), body };
+      return t('note.why.isTrue', { driver: driverOf(t, cause), ...where });
   }
 }
 

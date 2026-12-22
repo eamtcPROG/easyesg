@@ -1,6 +1,7 @@
 import { COMPARABILITY, VALUE_COLUMN, COLUMN_OF_KIND } from '@easyesg/contracts';
 import type { DisclosureField, PriorPeriodComparatives } from '@easyesg/contracts';
 import { writeKey } from './autosave-state';
+import { BOOLEAN_CHOICE } from './values';
 
 /**
  * Last year's answers, indexed the way this year's fields are addressed (FR-46, UC-45; task 36.14).
@@ -56,7 +57,9 @@ export function priorDraftOf(input: {
     case VALUE_COLUMN.DATE:
       return input.prior.valueDate ?? '';
     case VALUE_COLUMN.BOOLEAN:
-      return input.prior.valueBoolean === null ? '' : String(input.prior.valueBoolean);
+      // In `BOOLEAN_CHOICE`'s words, which `writeFor` reads back: `String(true)` was carried into this year as a *no*.
+      if (input.prior.valueBoolean === null) return '';
+      return input.prior.valueBoolean ? BOOLEAN_CHOICE.YES : BOOLEAN_CHOICE.NO;
     default:
       return input.prior.valueText ?? '';
   }

@@ -4,6 +4,7 @@ import {
   computeAffirmation,
   computeDerivation,
   derivedAnswer,
+  derivesRow,
   inputAnswerOf,
   type DerivationFormula,
 } from './derivation.model';
@@ -361,5 +362,42 @@ describe('C8 — the fossil-fuel total (task 79.8)', () => {
 
   it('is no total while any of the three is unanswered — B3’s rule, not the template’s sum of what is entered', () => {
     expect(total('1200.50', null, '0')).toBeNull();
+  });
+});
+
+describe('B3’s energy groups and B7’s kinds of waste — what is entered, added (task 290)', () => {
+  const added = (operands: Record<string, string | null>) =>
+    computeDerivation({ formula: DERIVATION_FORMULA.SUM_OF_ENTERED, operands });
+
+  it('adds the two parts exactly', () => {
+    expect(added({ renewable: '120.1', nonRenewable: '380.2' })).toBe('500.3');
+  });
+
+  it('is the one part answered while the other is not, as the template’s SUM over its two cells is', () => {
+    expect(added({ renewable: '120', nonRenewable: null })).toBe('120');
+    expect(added({ renewable: null, nonRenewable: '380' })).toBe('380');
+  });
+
+  it('is no total while neither is answered — EFRAG’s "-", never a zero nobody stated', () => {
+    expect(added({ renewable: null, nonRenewable: null })).toBeNull();
+    expect(added({ renewable: '', nonRenewable: null })).toBeNull();
+  });
+
+  it('is a total of zero where a part answered is zero, which is a nil return', () => {
+    expect(added({ renewable: '0', nonRenewable: null })).toBe('0');
+  });
+});
+
+describe('derivesRow — which of an element’s rows the platform computes (task 290)', () => {
+  const total = { member: 'TotalRenewableAndNonRenewableEnergyMember' };
+
+  it('is the total’s row alone where the derivation names one member, so its parts stay the reporter’s', () => {
+    expect(derivesRow({ derivation: total, dimensionKey: 'TotalRenewableAndNonRenewableEnergyMember' })).toBe(true);
+    expect(derivesRow({ derivation: total, dimensionKey: 'RenewableEnergyMember' })).toBe(false);
+  });
+
+  it('is every row where it names none, and none where the element has no derivation', () => {
+    expect(derivesRow({ derivation: { member: null }, dimensionKey: 'BaselineYearMember' })).toBe(true);
+    expect(derivesRow({ derivation: undefined, dimensionKey: '' })).toBe(false);
   });
 });
