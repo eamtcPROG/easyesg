@@ -8,6 +8,7 @@ const column = (element: string, overrides: Partial<OfferedColumn> = {}): Offere
   label: element,
   memberLabel: null,
   additive: true,
+  unitCodes: [],
   ...overrides,
 });
 const row = (requestId: string, figuresFrom: SharedRow['figuresFrom']): SharedRow => ({
@@ -67,6 +68,47 @@ describe('combineFigures (FR-224; the task-250 row (4), (6) … (8))', () => {
     expect(rows[0].figures[0]).toEqual({ value: '2', unit: 't', reported: { value: '2000', unit: 'kg' } });
     expect(rows[1].figures[0]).toEqual({ value: '3', unit: 't', reported: null });
     expect(totals[0]).toEqual([{ unit: 't', value: '5', rows: 2, draftRows: 1, fromDrafts: '2' }]);
+  });
+
+  it('reads a figure stored with no unit in its element’s one unit, so a worked-out figure and a typed one make one total', () => {
+    const { rows, totals } = combineFigures({
+      rows: [row('a', FILED), row('b', DRAFT)],
+      figures: [
+        figure('a', { elementKey: 'Scope1', value: '34.92', unitCode: null }),
+        figure('b', { elementKey: 'Scope1', value: '5.08', unitCode: 'tCO2e' }),
+      ],
+      columns: [column('Scope1', { unitCodes: ['tCO2e'] })],
+    });
+    expect(rows[0].figures[0]).toEqual({ value: '34.92', unit: 'tCO2e', reported: null });
+    expect(totals[0]).toEqual([{ unit: 'tCO2e', value: '40', rows: 2, draftRows: 1, fromDrafts: '5.08' }]);
+  });
+
+  it('settles that unit before it converts, so a waste total worked out in kilograms reaches tonnes with the rest', () => {
+    const { rows, totals } = combineFigures({
+      rows: [row('a', FILED), row('b', FILED)],
+      figures: [
+        figure('a', { elementKey: 'Waste', ordinal: 0, value: '1500', unitCode: null }),
+        figure('a', { elementKey: 'Waste', ordinal: 1, value: '500', unitCode: 'kg' }),
+        figure('b', { elementKey: 'Waste', value: '1000', unitCode: 'kg' }),
+      ],
+      columns: [column('Waste', { unitCodes: ['kg'] })],
+    });
+    expect(rows[0].figures[0]).toEqual({ value: '2', unit: 't', reported: { value: '2000', unit: 'kg' } });
+    expect(totals[0]).toEqual([{ unit: 't', value: '3', rows: 2, draftRows: 0, fromDrafts: '0' }]);
+  });
+
+  it('names no unit for a figure stored with none where the element admits several, and totals it apart', () => {
+    const { rows, totals } = combineFigures({
+      rows: [row('a', FILED), row('b', FILED)],
+      figures: [
+        figure('a', { elementKey: 'Generated', value: '7', unitCode: null }),
+        figure('b', { elementKey: 'Generated', value: '3', unitCode: 't' }),
+      ],
+      columns: [column('Generated', { unitCodes: ['kg', 't'] })],
+    });
+    expect(rows[0].figures[0]).toEqual({ value: '7', unit: null, reported: null });
+    expect(totals[0].map((total) => [total.unit, total.value])).toEqual(expect.arrayContaining([[null, '7'], ['t', '3']]));
+    expect(totals[0]).toHaveLength(2);
   });
 
   it('totals units that do not convert apart, the unit most rows hold first (row (6))', () => {

@@ -18,7 +18,8 @@ import type { FigureColumn, OfferedColumn } from '../models/portfolio.model';
  * `FIGURE_VOCABULARY` over the taxonomy registry and the labels (task 250.2; `architecture.md` §12.5.6's task-250 row
  * (4), (7)): **the taxonomy a new report pins today** — the newest adopted, never the newest registered (DR-4's
  * `pinFor`) — offers every numeric element at its default member, in the standard's order, each followed by the members
- * the monitor's copy holds of it. An element the copy holds and today's version lacks is not offered.
+ * the monitor's copy holds of it, each with the units the element admits. An element the copy holds and today's version
+ * lacks is not offered.
  *
  * **A member is worded as S-07 words it**: the platform's catalogue first, then the classification's own published
  * name in the reader's language or English, then a country's name, then the classification's code — never its key.
@@ -62,13 +63,14 @@ export class FigureVocabularyProvider implements FigureVocabulary {
       const label = labels[element.key]?.text;
       if (!isFigureKind(element.kind) || label === undefined) return [];
       const additive = isAdditive(element);
+      const { unitCodes } = element;
       const members = input.held
         .filter((column) => column.element === element.key && column.member !== NO_DIMENSION)
         .flatMap((column) => {
           const memberLabel = memberWords(element, column.member);
-          return memberLabel === null ? [] : [{ ...column, label, memberLabel, additive }];
+          return memberLabel === null ? [] : [{ ...column, label, memberLabel, additive, unitCodes }];
         });
-      return [{ element: element.key, member: NO_DIMENSION, label, memberLabel: null, additive }, ...members];
+      return [{ element: element.key, member: NO_DIMENSION, label, memberLabel: null, additive, unitCodes }, ...members];
     });
   }
 }

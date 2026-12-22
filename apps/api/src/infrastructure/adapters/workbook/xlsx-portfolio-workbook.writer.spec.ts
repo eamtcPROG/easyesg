@@ -31,6 +31,7 @@ const column = (element: string, overrides: Partial<OfferedColumn> = {}): Offere
   label: element,
   memberLabel: null,
   additive: true,
+  unitCodes: [],
   ...overrides,
 });
 

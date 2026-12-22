@@ -42051,3 +42051,26 @@ and one client's calculated Scope 1 is totalled apart from another's typed in to
 `@easyesg/validation` (312 tests), `@easyesg/vsme`, `@easyesg/api` (3,913) and `@easyesg/web` (3,088); `pnpm e2e` whole, 3,431 tests; `pnpm e2e:web`'s `identity` and `expansion`, 326 and 117 journeys. The four artefact
 cases and the validation case were seen to fail on the artefacts as they were; the step read's and the browser's were changed with them and not run against the old ones. B3 was photographed on the shipped build at 1440 and 390, one of its figures saved with no unit: it reads in MWh. Skipped: `pnpm e2e:worker` and `pnpm migrations:check`, no consumer and no
 migration having changed, and the console's journeys, which no part of this reaches.
+
+## The combined figures read a worked-out figure in its unit · 2026-12-22
+
+The defect the entry above found on S-48 and left, fixed on the project owner's *"Fix it here"*. The decision is §12.5.6's task-250 row (6), amended; FR-224 and FR-29 cite it.
+
+**The rule was there and one reader had not taken it.** `presentedUnit`, a stored unit or else the element's one, has served the PDF and the Excel file since task 46 and S-07's rounding since 211. S-48 came with task 250, read the
+stored column, and no spec gave it a figure without a unit. It calls the same function now, and a column carries the units its element admits. The wire did not change.
+
+**It was worse than the entry above says.** That entry has the figure *totalled apart*. Two more effects came out of writing the tests. A waste total worked out in kilograms was shown unconverted beside tonnes. And where one
+report's rows at a column were some stored with no unit and some in kilograms, the rows after the first unit were left out of that client's figure: 1,500 where the report says 2,000. The guard that drops them is for two currencies
+and stays; the unit is settled before it now.
+
+**The copy still holds no unit, deliberately.** Writing it there would have been the shorter change, and the night's check compares the copy with the client's report unit for unit, so every such figure would have been reported as a
+disagreement. The end-to-end case asserts both halves: the copy's `null` and the table's MWh.
+
+**One assumption, with a check that fails when it stops holding.** A column's units are the newest adopted taxonomy version's, and the copy does not say which version a figure was reported under. Both registered versions agree
+on every element. `taxonomy-artefact.spec.ts` now says so, and was seen to fail with one element's unit changed in one of them.
+
+**Searched for the shape**: every reader of a stored unit in the api and the web. The change history shows the unit as stored, and is left: it records what a write stored. The checks that compare units were settled with OQ-22.
+
+**Verified**, one suite at a time: `pnpm lint`; the api's typecheck; `pnpm docs:check`; `pnpm openapi:check`, the contract unchanged; the api's unit suite, 3,917 tests; `pnpm e2e` whole, 3,432. Two of the three new unit cases and the
+end-to-end case were seen to fail before the fix. The third, an element that admits several units, passed before it and holds what must not change. Skipped: `pnpm e2e:web`, since no file of the web changed and S-48 draws whatever unit it is
+served; `pnpm e2e:worker` and `pnpm migrations:check`, no consumer and no migration having changed.

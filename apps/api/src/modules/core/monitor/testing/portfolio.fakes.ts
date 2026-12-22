@@ -47,7 +47,7 @@ export class FakePortfolioReads implements PortfolioReads {
 /** The one offered column the fake says does not add up. */
 const NOT_ADDED = { element: 'PayGap', member: '' } as const;
 
-/** Offers the seven defaults and every held member, labelled by their key, each adding up but `PayGap`. */
+/** Offers the seven defaults and every held member, labelled by their key, each adding up but `PayGap`, none with a unit of its own. */
 export class FakeFigureVocabulary implements FigureVocabulary {
   readonly locales: Locale[] = [];
 
@@ -58,6 +58,7 @@ export class FakeFigureVocabulary implements FigureVocabulary {
       label: column.element,
       memberLabel: column.member === '' ? null : column.member,
       additive: column.element !== NOT_ADDED.element,
+      unitCodes: [],
     }));
   }
 }

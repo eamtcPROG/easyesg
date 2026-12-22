@@ -55,6 +55,8 @@ export interface OfferedColumn extends FigureColumn {
   /** The member's words, `null` for the default member. */
   readonly memberLabel: string | null;
   readonly additive: boolean;
+  /** The units the element admits — one, several or none — which say what a figure stored with no unit is in (row (6)). */
+  readonly unitCodes: readonly string[];
 }
 
 /** An amount in a unit, a decimal string — never a float, these are summed (NFR-58). */

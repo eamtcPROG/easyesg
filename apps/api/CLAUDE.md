@@ -407,7 +407,9 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   `officerReach`'s. **A request's state is one function**, `domain/progress-board.ts`'s `progressOf`, and a column of
   the figures is an element at one member (`domain/figure-column.ts`), its totals per unit (`domain/combined-figures.ts`,
   converting only mass to tonnes and area to hectares, `domain/figure-units.ts`' `inColumnUnit`) and none for a figure
-  `isAdditive` refuses. **What is offered comes from `pinFor`**, never the newest registered version
+  `isAdditive` refuses. **A figure stored with no unit, as every worked-out one is, is read in its element's one unit**
+  (`presentedUnit`, the exports' own function) where it is shown, never in the copy, whose unit `copyAgrees` compares
+  with the client's. **What is offered comes from `pinFor`**, never the newest registered version
   (`providers/figure-vocabulary.provider.ts`, which carries no spec of its own — the e2e suite reads its columns). Both
   `…/export` routes are the read again written synchronously by `XlsxPortfolioWorkbookWriter`
   (`infrastructure/adapters/workbook/`, task 118's one-sheet writer) and not kept; the progress workbook is the whole

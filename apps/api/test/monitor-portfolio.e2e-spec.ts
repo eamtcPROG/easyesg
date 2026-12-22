@@ -39,6 +39,8 @@ const CHISINAU = 'Europe/Chisinau';
 const MONITOR_NAME = 'Fondul Portofoliu SA';
 const NAMED_NAME = 'Livada Nouă SRL';
 const WAITING_NAME = 'Moara Albă SRL';
+const FUELS = 'EnergyConsumptionFromFuels';
+const FUELS_TOTAL = `${FUELS}~TotalRenewableAndNonRenewableEnergyMember`;
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 interface BoardBody {
@@ -219,6 +221,9 @@ describe('the monitoring workspace (task 250)', () => {
         values: [
           { elementKey: 'Turnover', valueNumeric: '840000', state: DISCLOSURE_STATE.OK },
           { elementKey: 'NumberOfEmployees', valueNumeric: '14', state: DISCLOSURE_STATE.OK },
+          // Their total is worked out, and so stored with no unit (task 290).
+          { elementKey: FUELS, dimensionKey: 'RenewableEnergyMember', valueNumeric: '12.5', unitCode: 'MWh', state: DISCLOSURE_STATE.OK },
+          { elementKey: FUELS, dimensionKey: 'NonRenewableEnergyMember', valueNumeric: '380', unitCode: 'MWh', state: DISCLOSURE_STATE.OK },
         ],
       })
       .expect(200);
@@ -293,6 +298,21 @@ describe('the monitoring workspace (task 250)', () => {
       expect(read.columns.map((column) => column.key)).toEqual(['Turnover', 'NumberOfEmployees']);
       expect(read.rows[0].figures[0]).toMatchObject({ value: '840000' });
       expect(read.offered.map((column) => column.key)).toEqual(expect.arrayContaining(['Turnover', 'NumberOfEmployees']));
+    });
+
+    it('shows a worked-out figure in its element’s unit, on the table and in the file, though the copy holds none (row (6))', async () => {
+      const held = await asOrganization(application, monitorId, (run) =>
+        run(`SELECT value_numeric::float8 AS value, unit_code FROM core.monitor_shared_figure WHERE element_key = $1 AND dimension_key = $2`, FUELS_TOTAL.split('~')),
+      );
+      expect(held).toEqual([{ value: 392.5, unit_code: null }]);
+
+      const read = await figures(monitor, `?columns=${FUELS_TOTAL}`);
+      expect(read.rows[0].figures[0]).toMatchObject({ unit: 'MWh' });
+      expect(Number(read.rows[0].figures[0]?.value)).toBe(392.5);
+      expect(read.totals[0]).toMatchObject([{ unit: 'MWh', rows: 1 }]);
+
+      const { rows } = await workbook(`/api/v1/monitor/figures/export?columns=${FUELS_TOTAL}`);
+      expect(rows[0][3]).toMatch(/\(MWh\)$/u);
     });
 
     it('filters by where the figures come from and by name, and shows nothing for a year with none', async () => {

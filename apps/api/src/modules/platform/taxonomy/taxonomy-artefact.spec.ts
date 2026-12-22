@@ -422,6 +422,25 @@ describe('the shipped VSME taxonomy artefacts', () => {
     }
   });
 
+  /**
+   * What S-48 assumes (`architecture.md` §12.5.6's task-250 row (6)): its columns are the newest adopted version's, and
+   * the monitor's copy does not say which version a figure was reported under. **A version that changes an element's
+   * units fails here**, and the copy then has to carry the report's version before that version is adopted.
+   */
+  it('gives an element the same units in every registered version', () => {
+    const taxonomy = registry();
+    const unitsByElement = new Map<string, Set<string>>();
+    const versions = taxonomy.registeredVersions({ standard: TAXONOMY_STANDARD.VSME });
+    for (const version of versions) {
+      for (const element of taxonomy.taxonomy({ standard: TAXONOMY_STANDARD.VSME, version })?.elements ?? []) {
+        const units = unitsByElement.get(element.key) ?? new Set<string>();
+        unitsByElement.set(element.key, units.add(element.unitCodes.join(' ')));
+      }
+    }
+    expect(versions.length).toBeGreaterThan(1);
+    expect([...unitsByElement].filter(([, units]) => units.size > 1)).toEqual([]);
+  });
+
   it('pins new reports to a version that is actually registered', () => {
     const taxonomy = registry();
     const pin = taxonomy.pinFor({});

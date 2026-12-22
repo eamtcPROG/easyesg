@@ -418,7 +418,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 
 ### FR-224 — The combined figures
 
-**Status.** Built — delivered 249.1 (the table the figures are read from, `core.monitor_shared_figure` beside one progress row per named report, under the monitor's tenant predicate alone), 250.2 (`GET /monitor/figures`, a row per named request of one year, a column per element at one member, the totals per unit with their coverage; S-48 under *Figures*)
+**Status.** Built — delivered 249.1 (the table the figures are read from, `core.monitor_shared_figure` beside one progress row per named report, under the monitor's tenant predicate alone), 250.2 (`GET /monitor/figures`, a row per named request of one year, a column per element at one member, the totals per unit with their coverage; S-48 under *Figures*), 290 (a figure stored with no unit read in its element's one unit)
 
 **Obligation.** The system shall present to the monitoring organization a table of each client's figures and the portfolio's totals, live and including drafts, every numeric figure in the standard being available with Scope 1 emissions, Scope 2 emissions, energy, water, waste, headcount and accidents as the default columns, each figure carrying whether it is from a draft or a filed report and the totals saying how many clients they cover and how much comes from drafts, by queries over rows that belong to the monitor's own tenant.
 
@@ -433,7 +433,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 **Behaviour.**
 1. The table has a row per client and a column per figure (UC-229 step 2); **every numeric figure in the standard is available** (monitoring row (13)). The default columns are Scope 1 emissions, Scope 2 emissions, energy, water, waste, headcount and accidents; every other numeric figure can be added by the officer. The defaults are **a recorded assumption** (OQ-11, closed 17 Nov 2026).
 2. Each figure carries its state — from a draft, or from a filed report (step 3).
-3. The totals say how many clients they cover and how much of the total comes from drafts (step 4).
+3. The totals say how many clients they cover and how much of the total comes from drafts (step 4). There is one total per unit, and a figure stored with no unit, as a worked-out one is, counts in its element's one unit (FR-29 behaviour 4; §12.5.6's task-250 row (6)).
 4. The monitor sorts and filters (step 5). **The queries are ordinary tenant-scoped queries over the monitor's own rows** and no query spans tenants (D-18; monitoring row (6)).
 5. An officer's table and totals cover only their assigned clients (FR-214).
 
@@ -449,6 +449,7 @@ Added 17 Nov 2026 (project owner) with the promotion of **monitoring by a lender
 **History.**
 - 17 Nov 2026 · project owner · added with UC-229; default columns recorded as an assumption · monitoring row (1), (2), (6), (13)
 - 8 Dec 2026 · project owner, task 250.2 · built; *a row per client* read as a row per named request of one year under a year filter, a column as an element at one member, the seven defaults mapped to elements, units converted only where exact, and no total for a percentage, an intensity, an average, a rate or a ratio · `architecture.md` §12.5.6's task-250 row (3) … (8)
+- 22 Dec 2026 · project owner, after task 290 · amended: a figure stored with no unit is shown and totalled in its element's one unit, where it had no unit and a total of its own · task-250 row (6)
 
 ### FR-225 — Open a client's report read-only
 
