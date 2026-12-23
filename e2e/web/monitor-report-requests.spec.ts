@@ -260,9 +260,11 @@ test('a monitor asks for a report, the company names it, S-07 says who reads it,
   // Its page names each opening the officer made (FR-220).
   await page.goto(monitorPage);
   const openings = page.getByRole('region', { name: 'Cine v-a deschis rapoartele' });
-  await expect(openings.getByRole('listitem').first()).toContainText(`Ana Popescu a deschis ${entityName} · 2026`);
+  await expect(openings.getByRole('listitem')).toHaveCount(1);
+  await expect(openings.getByRole('listitem')).toContainText(`Ana Popescu a deschis ${entityName} · 2026`);
   await main.getByRole('button', { name: 'Retrageți accesul…' }).click();
-  await page.getByRole('button', { name: 'Retrageți accesul', exact: true }).click();
+  const revocation = page.getByRole('alertdialog', { name: 'Retrageți accesul organizației?' });
+  await revocation.getByRole('button', { name: 'Retrageți accesul', exact: true }).click();
   await expect(main.getByText(`Accesul pentru ${monitorName} a fost retras`)).toBeVisible();
 
   await officer.reload();

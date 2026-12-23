@@ -554,7 +554,7 @@ issues a session and is never gated:
 | `(app)/(workspace)` | Global tier + workspace tier | S-05, S-06, S-13…S-26 |
 | `(app)/(workspace)/organization/users/(views)` | **S-16's title and row of tabs, once for its four views** (task 289). A group because a firm's page and a monitoring organization's lie beneath the same addresses and are drawn without them; the tabs stay on screen while a view is read | S-16's *People*, *Advisors*, *Monitoring*, *Support access* |
 | `(app)/(account)` | Global tier + the account rail — the workspace sections, a rule, *Profile* and *Credentials* — which replaces the band (§4.2, amended 24 Sep 2026) | S-27, S-28 |
-| `(app)/(wizard)` | Global tier only; module rail replaces the workspace tier. No `<main>`: each screen's shell or frame brings it and the page's `<h1>`, so a state drawn in the shell's place is a `shared/stand-in-screen.tsx`, which brings both (15 Dec 2026; `src/test/stand-in-screens.spec.tsx`) | S-07…S-12 |
+| `(app)/(wizard)` | Global tier only; module rail replaces the workspace tier. No `<main>`: each screen's shell or frame brings it and the page's `<h1>`, so a state drawn in the shell's place is a `shared/stand-in-screen.tsx`, which brings both (15 Dec 2026; `src/test/stand-in-screens.spec.tsx`, which since task 298 fails on such a state it does not draw) | S-07…S-12 |
 
 `(workspace)` and `(wizard)` are siblings, not parent and child, because **UX-5** says the wizard
 *suppresses* the workspace tier. `/reports` and `/reports/:id/:module` therefore sit under

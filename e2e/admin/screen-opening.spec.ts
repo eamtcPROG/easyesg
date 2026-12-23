@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type BrowserContext, type Page } from '../support/test';
+import { screenAddresses } from './support/console-addresses';
 import { OPERATOR_ROLE, cleanupOperators, provisionOperator } from './support/provision';
 import { currentTotpCode } from './support/totp';
 
@@ -108,6 +109,11 @@ function readsOf(page: Page): string[] {
   });
   return sent;
 }
+
+test('every screen of the console is among the openings', () => {
+  const opened = OPENINGS.map(({ address }) => address.split('?')[0]);
+  expect(screenAddresses().filter((address) => !opened.includes(address))).toEqual([]);
+});
 
 for (const { address, reads, leaves = [] } of OPENINGS) {
   test(`${address} asks for its data before the session has answered, and once`, async () => {

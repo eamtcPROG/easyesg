@@ -132,7 +132,11 @@ describe('MonitorActs — the report named in answer (task 247.2; UC-227)', () =
 
     await userEvent.click(screen.getByRole('button', { name: words.nameDialog.submit }));
 
-    expect((await screen.findAllByText(words.nameDialog.required)).length).toBeGreaterThan(0);
+    // Said twice on purpose (UX-111): the summary's link to the field, and beneath the field itself.
+    expect(await screen.findByRole('link', { name: words.nameDialog.required })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: words.nameDialog.report })).toHaveAccessibleDescription(
+      expect.stringContaining(words.nameDialog.required),
+    );
     expect(nameReportAction).not.toHaveBeenCalled();
   });
 

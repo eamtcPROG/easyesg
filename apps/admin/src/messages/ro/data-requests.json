@@ -133,7 +133,7 @@
       "body": "Cererea {reference} are deja înregistrarea unei ștergeri, așa că nu se mai poate șterge nimic prin ea. Dacă persoana a scris din nou, deschideți cererea nouă."
     },
     "submit": "Ștergeți datele…",
-    "close": "Închideți",
+    "close": "Închideți fără ștergere",
     "cancel": "Renunțați",
     "confirm": {
       "title": "Ștergeți definitiv datele persoanei?",

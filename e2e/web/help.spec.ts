@@ -862,9 +862,10 @@ test.describe('S-34, writing to support', () => {
 
     await expect(page.getByText('Cererea a fost trimisă')).toBeVisible();
     await expect(page.getByText(/^Verificăm fișierele atașate de programe malițioase/u)).toBeVisible();
-    // Recorded as sent, awaiting the worker's scan: the refused file never left the browser.
-    expect(await supportAttachmentsFrom(email)).toEqual([
-      { file_name: 'consum.csv', kind: 'csv', byte_size: consumption.length, verdict: 'pending' },
-    ]);
+    // Recorded alone, the refused file never having left the browser, and judged by the worker this run starts. The
+    // verdict is waited for: read once, it was `pending` or `clean` by whichever came first (task 298).
+    await expect
+      .poll(() => supportAttachmentsFrom(email), { timeout: 30_000 })
+      .toEqual([{ file_name: 'consum.csv', kind: 'csv', byte_size: consumption.length, verdict: 'clean' }]);
   });
 });

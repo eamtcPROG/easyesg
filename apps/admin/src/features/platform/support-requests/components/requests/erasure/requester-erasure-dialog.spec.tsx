@@ -148,6 +148,12 @@ describe('erasing a requester’s account data (task 197)', () => {
     expect(within(dialog).getByText(/Lactis SRL și Panilino SRL/u)).toBeTruthy();
     expect(within(dialog).getByText(categories.profile)).toBeTruthy();
     expect(submit()).toBeNull();
+    // The way out is the footer's one button then, named apart from the dialogue's × (task 298).
+    expect(within(dialog).getAllByRole('button').map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual([
+      ro.chrome.dialog.close,
+      words.close,
+    ]);
+    expect(words.close).not.toBe(ro.chrome.dialog.close);
   });
 
   it('offers nothing once the request has an erasure on record', async () => {

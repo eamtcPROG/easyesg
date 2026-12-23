@@ -157,15 +157,17 @@ test('an operator records a data-subject request from its row, then corrects the
   await expect(form).toHaveCount(0);
   await expect(page).toHaveURL(/[?&]view=data(&|$)/u);
   await expect(page.getByRole('heading', { level: 1, name: 'Cereri privind datele personale' })).toBeVisible();
-  const first = page.getByRole('row').nth(1);
-  await expect(first).toContainText(dataReference);
-  await expect(first).toContainText('Ștergere');
-  await expect(first).toContainText('Profilul contului');
-  await expect(first).toContainText('Cererile către suport');
+  const latest = page.getByRole('row').nth(1);
+  await expect(latest).toContainText(dataReference);
+  const records = page.getByRole('row', { name: new RegExp(dataReference, 'u') });
+  await expect(records).toHaveCount(1);
+  await expect(records).toContainText('Ștergere');
+  await expect(records).toContainText('Profilul contului');
+  await expect(records).toContainText('Cererile către suport');
   await expectNoViolations(page);
 
   // A correction starts from the record, is listed first, and leaves the first one readable and replaced.
-  await first.getByRole('button', { name: new RegExp(`^Corectați înregistrarea ${dataReference} din`, 'u') }).click();
+  await records.getByRole('button', { name: new RegExp(`^Corectați înregistrarea ${dataReference} din`, 'u') }).click();
   const correction = page.getByRole('dialog', { name: `Corectați înregistrarea ${dataReference}` });
   await expect(correction.getByLabel('Referința cererii de suport')).toHaveValue(dataReference);
   await correction.getByRole('group', { name: 'Ce s-a șters' }).getByLabel('Sesiunile de conectare').check();
@@ -173,12 +175,12 @@ test('an operator records a data-subject request from its row, then corrects the
 
   await expect(correction).toHaveCount(0);
   await expect(page.locator('#main-content')).toBeFocused();
-  const standing = page.getByRole('row').nth(1);
-  const replaced = page.getByRole('row').nth(2);
-  await expect(standing).toContainText('Profilul contului și Sesiunile de conectare');
-  await expect(standing).toContainText(`Corectează înregistrarea ${dataReference} din`);
-  await expect(replaced).toContainText(dataReference);
-  await expect(replaced).toContainText('Înlocuită');
+  await expect(records).toHaveCount(2);
+  const correcting = `Corectează înregistrarea ${dataReference} din`;
+  await expect(latest).toContainText(correcting);
+  await expect(records.filter({ hasText: correcting })).toContainText('Profilul contului și Sesiunile de conectare');
+  const replaced = records.filter({ hasText: 'Înlocuită' });
+  await expect(replaced).toHaveCount(1);
   await expect(replaced.getByRole('button')).toHaveCount(0);
 
   // The choice of list is the address's.
@@ -217,7 +219,7 @@ test('an operator erases a requester’s account data once nothing is in the way
   await expectNoViolations(page);
   // The plan is a recorded read: returning to the tab reads the list behind it again, and never the plan (task 278.1).
   expect(await afterReturningTo(page, operator)).toEqual({ recorded: 0, asked: ['/admin/support-requests'] });
-  await dialog.getByRole('button', { name: 'Închideți', exact: true }).last().click();
+  await dialog.getByRole('button', { name: 'Închideți fără ștergere' }).click();
   await expect(dialog).toHaveCount(0);
 
   // A colleague promoted, it is offered — and waits for the person's word, the request having been sent signed out.
@@ -249,10 +251,10 @@ test('an operator erases a requester’s account data once nothing is in the way
   await expect(dialog).toHaveCount(0);
   await expect(page).toHaveURL(/[?&]view=data(&|$)/u);
   await expect(page.locator('#main-content')).toBeFocused();
-  const first = page.getByRole('row').nth(1);
-  await expect(first).toContainText(erasureReference);
-  await expect(first).toContainText('Profilul contului');
-  await expect(first).toContainText('Cererile către suport');
+  await expect(page.getByRole('row').nth(1)).toContainText(erasureReference);
+  const record = page.getByRole('row', { name: new RegExp(erasureReference, 'u') });
+  await expect(record).toContainText('Profilul contului');
+  await expect(record).toContainText('Cererile către suport');
   expect(await organizationIdsForAccount(REQUESTER)).toEqual([]);
   expect(await organizationIdsForAccount(COLLEAGUE)).toEqual([organizationId]);
 

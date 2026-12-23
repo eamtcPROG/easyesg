@@ -42551,3 +42551,63 @@ certificate issued before 2027 carries a Rev. 2 code, which the search may not f
 **Seen and left**: the api's unit run prints *A FileHandle object was closed during garbage collection* and passes. It is
 `pmtiles-map-tiles.spec.ts` (task 292), whose cases open the map file and never close it; the application holds one for
 its life.
+
+## Task 298 — Hand lists and ambiguous locators in the suites, held to what they stand for · 2026-12-23
+
+Four suites opened what somebody had written in a list, three told two controls apart by where they stood, and two guards
+of the database could be removed with every test green. Nothing a reader sees changed but one Romanian button.
+
+**What the lists had left out, once they were read from the sources**
+
+- **The console's**: `page-frame.spec.ts` had every screen and lacked a migration run's page. What it measured was the
+  gap: on a fresh stack the help searches, the fallback queue, the migration runs, the rule firings, the support access
+  log and the data-subject records are empty, so CI had been measuring a sentence where a table goes. All of them fit
+  once they had rows, and so does `/rules` with a draft open. `recorded-reads.spec.ts` lacked five views: A-03's queue
+  and locales, A-05's thresholds and validation rules, A-06's firings. None records a read on return.
+- **The web's**: three states that are a whole screen were drawn by no spec — S-03's unusable invitation, and S-16's
+  page of a grant that is not running and the same page while it is read. All three had their heading.
+
+**What shaped it**
+
+- **The addresses come from the generated route tree**, which `routes:check` holds current, and the views from the tabs
+  the open screen draws. A count of the screens that draw tabs, read from the sources, is what notices a walk that found
+  none.
+- **What is left out is named with why, and checked both ways**: an address said to open no screen is opened to see that
+  it still opens none, and a view said to draw no table fails the day it draws one. The eight billing addresses will
+  fail there as their screens are built, which is when they should be measured.
+- **`screen-opening.spec.ts` was a third list of the same kind**, not in the row. It keeps its list, because each entry
+  says what the screen reads, and one test now holds the list to the route tree.
+- **The rows a fresh stack lacks are written as the owner** (`filled-lists.ts`). Three of them stay in the test stack: a
+  firing, a request for support access and a data-subject record are append-only for the owner too.
+
+**One of the ambiguous buttons was a defect in the product, not in the test.** The erasure dialogue had two buttons
+called *Închideți*, its × and its foot's, so a screen reader announced the same name for both. The foot's now says
+*Închideți fără ștergere*. It is the implementer's Romanian and **nobody has read it yet**.
+
+**Each check was seen to fail**, by hand and once: a screen named as opening none; the fallback queue left empty; a view
+taken out of the no-table list; a screen taken out of `screen-opening.spec.ts`'s list; a new `StandInScreen` nobody
+draws; `field_change_acting_through_array` dropped on the test stack; the erasure's column scan answering a fixed list;
+and `requester-erasure` taken out of the list of suites that run alone, which it joined because its new case issues DDL.
+
+**The red pipeline, closed in passing.** Gates run 51299075263 failed on `help.spec.ts`'s attachment journey, which read
+the scanner's verdict once, straight after the page had answered. The verdict is the worker's and comes when it comes,
+so the journey waits for it now. `e2e/playwright.config.ts` still said no worker is started, which is corrected.
+
+**Searched for the same shape**: every `.first()`, `.last()`, `.nth()` in `e2e/` (74 lines when it opened) and every indexed
+`getAllBy…` in the unit suites. Most are a check whose subject is the order. Four that may not be were left, being
+outside the row: `registration.spec.ts:37`, `accessibility.spec.ts:604`, `users-access.spec.ts:110` and
+`packages/ui/src/forms/forms.spec.tsx:117`. The erasure's was the only dialogue with two buttons of one name.
+
+**The first whole browser run failed, and what it met is the api's, not this task's.** About 130 journeys in, the api
+stopped answering and nearly everything after it timed out. All ten connections of its `core` pool were held by requests whose
+transaction `TenantTransactionGuard` had opened, each waiting for a second connection from the same pool: a store that
+opens a transaction of its own, `GET /memberships`' among them, asks for one while the request still holds the first, and
+the wait has no limit. A probe reproduced it alone — 12 such requests at once were answered, 20 were not, and nor was
+one sent by itself afterwards. No file under `apps/api/src` is in this diff. The second whole run, on a fresh test stack, met no
+such wait. The defect stands, and its fix is a task of its own, taken next.
+
+**What ran, all green**: `pnpm lint`, `docs:check`, `routes:check`; `typecheck` for the web, the console and the api, and
+over `e2e/`; the unit suites — api 4,045, web 3,291, admin 837; `pnpm e2e` 1,262 and 2,285; `pnpm e2e:web` whole, 331 and
+191, the second run. **Not run**: `e2e:worker`, `migrations:check`, `openapi:check`, `facade:check`, `events:check`,
+`boundaries`, `image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean` — no consumer, controller,
+migration or package changed, and the Stage's end runs them all. The three review agents are the Stage's end's too.

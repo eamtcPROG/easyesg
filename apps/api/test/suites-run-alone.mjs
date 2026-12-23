@@ -39,6 +39,7 @@ export const SUITES_RUN_ALONE = {
   'notification-retention': 'DDL; runs the global purge',
   'partition-upkeep': 'DDL; makes and cuts partitions of every append-only store',
   'pdf-export': "DDL; counts the shared renderer's browser processes",
+  'requester-erasure': 'DDL, to prove the scan of columns naming a person finds a new one',
   'schema-invariants': 'DDL',
   'taxonomy-console': 'DDL; publishes',
   'tenant-isolation': 'DDL',

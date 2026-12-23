@@ -33,9 +33,10 @@ import { STACK_API_BASE, STACK_EXPANSION_API_BASE, STACK_ORIGIN, STACK_PORT, WEB
  * its own port, the same built artefact with one environment value different, and only the padded
  * web server is pointed at it.
  *
- * No worker is started, deliberately. The journey needs the verification token, and the token
- * is IN the outbox row the moment registration commits (P-8, OQ-54) — the worker would only
- * turn it into an email. The spec reads the row as `esg_worker`, exactly like the api e2e.
+ * **A worker runs beside them since task 150**, so anything a journey leaves for it — a notice, an uploaded file's
+ * scan — is settled at a moment of its own: assert it by polling, never by one read. A verification token needs no
+ * worker: it is IN the outbox row the moment registration commits (P-8, OQ-54), and the specs read it there as
+ * `esg_worker`, exactly like the api e2e.
  */
 
 /**
@@ -202,8 +203,8 @@ export default defineConfig({
       env: {
         ...apiEnv,
         PORT: String(STACK_PORT.API),
-        // Read today only by the worker's mail consumers, which this run does not start — set so
-        // that a later reader in the HTTP tier cannot send a browser to a developer's server.
+        // Read today only by the worker's mail consumers — set here too, so that a later reader in the
+        // HTTP tier cannot send a browser to a developer's server.
         PUBLIC_WEB_URL: STACK_ORIGIN.WEB,
       },
     },
