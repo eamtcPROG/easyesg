@@ -7,7 +7,7 @@ import type {
   GrantedReads,
 } from '@api/modules/platform/support-access/interfaces/granted-reads.interface';
 import { SUPPORT_ACCESS_ENTRY_KIND } from '@api/modules/platform/support-access/models/support-access-log.model';
-import { CORE_DATA_SOURCE } from '../data-source';
+import { CORE_DATA_SOURCE, REQUEST_DATA_SOURCE } from '../data-source';
 import { requestContext } from '../request-context';
 import { insertLogRow, requestHistory, type Run } from './support-access.queries';
 
@@ -22,12 +22,17 @@ import { insertLogRow, requestHistory, type Run } from './support-access.queries
  *
  * **The access row commits first, on a connection of its own, before the read runs**, and a failed write
  * refuses the read — `admin-readonly.ts`'s stance, because *what was accessed* (FR-79) is the condition of
- * the access. **The binding is taken back in `finally`**, so neither the response pipeline's commit nor the
- * exception filter's rollback ever finds this runner, and nothing after the work runs bound.
+ * the access. **The two connections come from two pools** — the one held for the work is
+ * `REQUEST_DATA_SOURCE`'s, the row's is `core`'s — so many reads at once never wait on each other (task 300).
+ * **The binding is taken back in `finally`**, so neither the response pipeline's commit nor the exception
+ * filter's rollback ever finds this runner, and nothing after the work runs bound.
  */
 @Injectable()
 export class SupportAccessGrantedReads implements GrantedReads {
-  constructor(@InjectDataSource(CORE_DATA_SOURCE) private readonly core: DataSource) {}
+  constructor(
+    @InjectDataSource(REQUEST_DATA_SOURCE) private readonly held: DataSource,
+    @InjectDataSource(CORE_DATA_SOURCE) private readonly core: DataSource,
+  ) {}
 
   private readonly unbound: Run = (sql, parameters) => this.core.query(sql, parameters as unknown[]);
 
@@ -41,7 +46,7 @@ export class SupportAccessGrantedReads implements GrantedReads {
       throw new Error('A read under a support-access grant never runs inside another tenant binding.');
     }
 
-    const runner = this.core.createQueryRunner();
+    const runner = this.held.createQueryRunner();
     await runner.connect();
     try {
       await runner.startTransaction();

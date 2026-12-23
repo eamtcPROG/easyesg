@@ -42611,3 +42611,41 @@ over `e2e/`; the unit suites — api 4,045, web 3,291, admin 837; `pnpm e2e` 1,2
 191, the second run. **Not run**: `e2e:worker`, `migrations:check`, `openapi:check`, `facade:check`, `events:check`,
 `boundaries`, `image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean` — no consumer, controller,
 migration or package changed, and the Stage's end runs them all. The three review agents are the Stage's end's too.
+
+## Task 300 — An api that stops answering when enough requests arrive at once · 2026-12-23
+
+Task 298's first browser run met it: about 130 journeys in, the api stopped answering and stayed so. The owner asked for
+it to be fixed next. The decision, its measurements and what was declined are `architecture.md` §12.5.6's task-300 row.
+
+**What shaped it**
+
+- **Three cases failed first, each alone, on the code as it was**: forty requests at once all timed out, and so did one
+  sent afterwards; forty reads under a support-access grant never finished; and with every `core` connection held, a
+  request was still waiting when `apps/web` would have given up.
+- **The time limit alone is not the fix, which was measured rather than argued.** With both takers put back on `core` and
+  the limit kept, one of the forty requests was answered and thirty-nine were refused.
+- **The leak check would have gone quiet.** `tenant-context.e2e-spec.ts` counted transactions left open on
+  `easyesg-http-core`, and the request's transaction has left that pool. With a commit made to leave its connection open,
+  the check as it stood passed; it counts every pool of the api's now, and fails on the same leak.
+- **The support-access case calls the port**, not the route, which would need an operator, a grant and a report to reach
+  the same two connections. Its log rows stay in the test stack, the log being append-only.
+
+**Searched for the same shape**: a temporary probe, kept outside the repository, recorded every connection asked for
+while its caller held another, over the whole api suite. No transaction on `core` asked for a second `core` connection,
+which is the order the decision rests on. It found 30 places where two `core` reads overlap, and those are reads started
+side by side by one `Promise.all`, each giving its connection back when it ends. The probe was seen to catch the nesting
+first, with the support-access read put back on `core`. What it cannot see is a path no api test takes. The worker does
+nest one unit inside another on its one pool, and was left as it is: its two queues, `OUTBOX_QUEUE` and `EXPORT_QUEUE`,
+set no concurrency, so BullMQ gives each one job at a time and ten connections are never all held.
+
+**What the change does not settle.** The connection count in §12.5 was, and is, for one replica of each process; §10.3's
+four of `api` and three of `worker` pass PostgreSQL's default of 100 with this pool or without it. The row says what has
+to happen before then. And task 54.5's entitlement answer must not take a `core` connection of its own, since an
+invitation's acceptance asks for it inside one.
+
+**What ran, all green**: the api's 4,055 unit tests; `pnpm e2e`, 1,266 and 2,285, the four new cases among them;
+`pnpm e2e:worker`, 40; `pnpm e2e:web` whole, where the freeze was met, over a fresh test stack, 331 and 191, the first
+run; `pnpm lint`, the api's `typecheck`, `boundaries`, `docs:check`, and `openapi:check` with no change to the contract.
+**Not run**: the web's and the console's unit suites, `migrations:check`, `facade:check`, `events:check`, `routes:check`,
+`image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean` — no migration, package, screen or
+generated artefact changed, and the Stage's end runs them all. The three review agents are the Stage's end's too.

@@ -15,7 +15,7 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
 
 - **The request pipeline**: the response envelope, the problem+json filter, `TenantTransactionGuard`
   binding `app.current_org` / `app.current_user` transaction-locally, commit in
-  `TransactionInterceptor` and rollback in `ProblemDetailsFilter`, both `DataSource`s registered —
+  `TransactionInterceptor` and rollback in `ProblemDetailsFilter`, the `DataSource`s registered —
   "The request pipeline" below.
 - **The port surface** in `contracts/`, OpenAPI emission diffed by `pnpm openapi:check`, and message
   resolution (`app/messages/`) — locale negotiation plus catalogue lookup over `packages/i18n`'s
@@ -2094,7 +2094,12 @@ because a trigger that never fires looks exactly like one that was never created
 3. **Two `DataSource`s** — `coreDataSource`, `billingDataSource`, with `audit` entities on both so
    an outbox row commits in the same transaction as the billing state change. A **third**,
    `migration.data-source.ts`, runs the migrations and is not one of them: it connects as
-   `esg_migrator`, a role the runtime never holds (§7.6, §7.7).
+   `esg_migrator`, a role the runtime never holds (§7.6, §7.7). **Two is the contexts; `core` holds two pools on the
+   api since task 300** (§12.5.6's task-300 row). A connection held for a request's length — the guard's transaction, a
+   read under a support-access grant — comes from `REQUEST_DATA_SOURCE`; a store opening a transaction of its own takes
+   `CORE_DATA_SOURCE`, **and calls no other such store from inside it**. Put both on one pool and ten requests at once
+   each hold a connection and wait for another none gives back. Every pool waits five seconds for a connection, then
+   fails; `test/connection-pools.e2e-spec.ts` holds all three.
 4. `numeric` stays a **string** (NFR-58). A `transformer` calling `parseFloat` is the failure mode.
 5. `RETURNING old.*, new.*` is raw `queryRunner.query()` — not expressible in the query builder.
    **Per-field capture itself is a trigger, not an application function** (AD-14 amended 20 Aug

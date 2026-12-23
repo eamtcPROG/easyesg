@@ -4,9 +4,11 @@ import {
   ADMIN_READONLY_DATA_SOURCE,
   BILLING_DATA_SOURCE,
   CORE_DATA_SOURCE,
+  REQUEST_DATA_SOURCE,
   adminReadOnlyDataSourceOptions,
   billingDataSourceOptions,
   coreDataSourceOptions,
+  requestDataSourceOptions,
 } from './data-source';
 
 const config: AppConfig = {
@@ -68,9 +70,11 @@ const config: AppConfig = {
  * restarts first.
  */
 describe('runtime data source options', () => {
+  /** Each source's name, its options and the schema it is bound to. */
   const sources = [
-    ['core', coreDataSourceOptions(config), 'core'],
-    ['billing', billingDataSourceOptions(config), 'billing'],
+    [CORE_DATA_SOURCE, coreDataSourceOptions(config), 'core'],
+    [REQUEST_DATA_SOURCE, requestDataSourceOptions(config), 'core'],
+    [BILLING_DATA_SOURCE, billingDataSourceOptions(config), 'billing'],
   ] as const;
 
   it.each(sources)('%s never synchronizes (AD-14 constraint 1)', (_label, options) => {
@@ -98,8 +102,9 @@ describe('runtime data source options', () => {
     );
   });
 
-  it('names the two connections distinctly for the tokens task 11 injects by', () => {
-    expect(CORE_DATA_SOURCE).not.toBe(BILLING_DATA_SOURCE);
+  it('names every connection distinctly, for the tokens they are injected by', () => {
+    const names = [...sources.map(([name]) => name), ADMIN_READONLY_DATA_SOURCE];
+    expect(new Set(names).size).toBe(names.length);
   });
 
   /**
@@ -109,18 +114,29 @@ describe('runtime data source options', () => {
    * anything. `main.http.ts` enables shutdown hooks, so that is a failed SIGTERM in production,
    * not a test-only annoyance.
    */
-  it.each(sources)('%s carries its name, which @nestjs/typeorm needs at shutdown', (_l, o, n) => {
-    expect(o).toMatchObject({ name: n });
+  it.each(sources)('%s carries its name, which @nestjs/typeorm needs at shutdown', (name, options) => {
+    expect(options).toMatchObject({ name });
   });
 
   it.each(sources)('%s bounds concurrency explicitly rather than by inherited default', (_l, o) => {
-    // §12.5: four pools at peak across api and worker, 40 of max_connections 100.
+    // §12.5: five pools at peak across one api and one worker, 50 of max_connections 100.
     expect(o).toMatchObject({ poolSize: 10 });
   });
 
+  // §12.5: unset, `pg-pool` waits without end — and half of the ten seconds `apps/web` gives an answer.
+  it.each([...sources.map(([, options]) => options), adminReadOnlyDataSourceOptions(config)])(
+    '$name waits five seconds for a connection, never for ever',
+    (options) => {
+      expect(options).toMatchObject({ connectTimeoutMS: 5_000 });
+    },
+  );
+
   it('never enables the query-result cache, TypeORM’s one ioredis consumer', () => {
-    expect(coreDataSourceOptions(config)).not.toHaveProperty('cache');
-    expect(billingDataSourceOptions(config)).not.toHaveProperty('cache');
+    for (const [, options] of sources) expect(options).not.toHaveProperty('cache');
+  });
+
+  it('tells a request’s own connections from the stores’ in pg_stat_activity', () => {
+    expect(requestDataSourceOptions(config)).toMatchObject({ applicationName: 'easyesg-http-request' });
   });
 
   it('distinguishes the http and worker tiers in pg_stat_activity', () => {
@@ -147,7 +163,7 @@ describe('runtime data source options', () => {
       expect(ADMIN_READONLY_DATA_SOURCE).not.toBe(CORE_DATA_SOURCE);
     });
 
-    it('holds a pool of two, outside the four application pools', () => {
+    it('holds a pool of two, outside the application pools', () => {
       expect(options).toMatchObject({ poolSize: 2, applicationName: 'easyesg-http-admin-readonly' });
     });
 
