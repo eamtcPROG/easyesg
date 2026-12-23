@@ -40,6 +40,16 @@ export class ClientReportRequestStoreRepository extends TenantRepository<never> 
     return rows.map(toReportRequest);
   }
 
+  /** The period first and in a statement of its own, the order its lock takes the two in. */
+  async holdReport(input: { readonly reportId: string }): Promise<void> {
+    await this.manager.query(
+      `SELECT 1 FROM core.reporting_period p
+        WHERE p.id = (SELECT rep.reporting_period_id FROM core.report rep WHERE rep.id = $1) FOR SHARE`,
+      [input.reportId],
+    );
+    await this.manager.query(`SELECT 1 FROM core.report rep WHERE rep.id = $1 FOR SHARE`, [input.reportId]);
+  }
+
   async lockClients(input: { readonly id: string }): Promise<ReportRequest | null> {
     const rows = await this.manager.query<ReportRequestRow[]>(
       `SELECT ${REPORT_REQUEST_COLUMNS} FROM ${REPORT_REQUEST_FROM} WHERE q.id = $1 AND ${CLIENTS} FOR UPDATE OF q`,

@@ -31,8 +31,8 @@ export type WriteCalcSourceCommand = CalcSourceWrite;
  * form at all is the report's question, asked once the report is read.
  *
  * **The lock is not checked here.** FR-22 is the trigger's, which the repository turns into
- * `ReportNotEditableError`: a check here would be a second copy of it. The report is not held, so a line being written as
- * the period locks can still land after it (§12.5.6's task-302 row (4)).
+ * `ReportNotEditableError`: a check here would be a second copy of it. The trigger holds the report until this
+ * write commits, so a period locking meanwhile waits for the line (§12.5.6's task-303 row).
  */
 export class WriteCalcSource {
   constructor(

@@ -382,12 +382,12 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   the Organization Administrator's. **The due date is a day in Chișinău** (`MONITOR_DAY_TIMEZONE`), refused before its today.
   **The naming's match is the database's**: the client's update policy admits a named report only of the request's year
   at its scope or wider, a guard trigger keeps each side to its own columns (the monitor what it asked, the client the
-  naming) and since task 283 the insert policy refuses an ask that names one, and triggers on `core.report` and
-  `core.reporting_period` un-name it when the
-  report's scope narrows, the report is deleted or its period's year moves; a change the report no longer meets clears it
-  in the same statement, and a withdrawal always does, which `monitor_report_request_withdrawn_unnamed` holds since task
-  282. A partial unique index holds one open request per relationship
-  and year, an ask over several clients refused whole, 409. `GET /reports/{id}/monitoring` names, to every member, the
+  naming) and since task 283 the insert policy refuses an ask that names one — **and since task 303 a naming holds the
+  period, then the report, before the request's row**, the order a change of either takes — and triggers on
+  `core.report` and `core.reporting_period` un-name it when the report's scope narrows, the report is deleted or its
+  period's year moves; a change the report no longer meets clears it in the same statement, and a withdrawal always
+  does, which `monitor_report_request_withdrawn_unnamed` holds since task 282. A partial unique index holds one open
+  request per relationship and year, an ask over several clients refused whole, 409. `GET /reports/{id}/monitoring` names, to every member, the
   organizations whose active access and open request name the report — S-07's notice — and answers an empty list for a
   report none names.
   **An officer's read-only entry** (task 248; §12.5.6's task-248 row): `PUT /session/organization` and `AuthGuard` judge a
@@ -857,11 +857,13 @@ Four things to know before touching it:
   names no item and holds the reporter's whole queue.
 - **A write judged by the report holds it** (task 302; §12.5.6's task-302 row). `ReportStore.holdReport` is
   `findReport` under a `FOR SHARE` lock kept until the transaction ends, so a change of scope, a period's lock or a
-  deletion waits for the save, and a later save reads what they left; both of S-07's writes read through it. **The
-  guard trigger alone does not order them** — it reads the status as it stands — and the calculator's writes still
-  rest on it alone. Three things follow: a new write judged by a report's scope or status takes `holdReport`; one
-  that also changes `core.report` must not, since two would deadlock; and `test/report-write-order.e2e-spec.ts` is
-  how an order is tested — hold one side open, and read who waits on whom from PostgreSQL.
+  deletion waits for the save, and a later save reads what they left; both of S-07's writes read through it. **Since
+  task 303 the guard trigger takes the same lock** (§12.5.6's task-303 row), which is what orders the calculator's
+  writes against a period's lock, and any table given the guard. Three things follow: a new write judged by a report's
+  **scope** takes `holdReport`, the guard asking only about the lock and the archive; one that also changes
+  `core.report` must not, since two would deadlock; and `test/report-write-order.e2e-spec.ts` is how an order is
+  tested — hold one side open, on something that is not the report, and read who waits on whom from PostgreSQL. **The
+  archive is still read without being held** (that row's (4)).
 - **The scope drives what a report holds** (task 78; §12.5.6's task-182 report-authoring row (10), (11) and its task-78
   row). `scopeAsks` over an element's **modules** decides: a write to an element no module of which the scope asks is
   refused per value, 409 `conflict` (`valueRefusal`), and the step read for such a module is refused 409 too — the eight

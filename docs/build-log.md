@@ -42783,3 +42783,45 @@ deadlock in PostgreSQL's log; `pnpm e2e:worker`; `docs:check`. **Not run**: `e2e
 nothing on the wire changed; `openapi:check`, `migrations:check`, `facade:check`, `events:check`, `routes:check`,
 `boundaries`, `image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean`, which the Stage's end runs
 with the three review agents.
+
+## Task 303 — Every write beneath the lock guard holds its report, and so does a naming · 2026-12-23
+
+Task 302's row (4), two gaps it had found and left. The project owner asked for both.
+
+**What was done** is `architecture.md` §12.5.6's task-303 row: one line in the guard's function, by a migration, and a
+hold on the period and the report at the head of `NameReport`. No contract change. The migration's two bodies are
+written from one text, so its revert restores task 214's; the two were compared in the database after a revert and
+differ by that line.
+
+**Eight cases joined `test/report-write-order.e2e-spec.ts`**, seven of them on the calculator and on a naming. Six were
+red on the code as it was, the first with an invoice line landing in a locked report. The seventh, that a naming takes
+the period before the report, was written with the fix. A calculation is written by the suite's own session and rolled
+back, since a report a run rests on cannot be deleted; the routes' own run is `calculator.e2e-spec.ts`'s.
+
+**The older cases had to change what they hold.** They stopped a save by writing its value row from the suite's own
+session, and the guard now gives that session the report as well, so the second request would have waited on the suite
+and proved nothing. They wait on the metering lock both saves take at their end, the two-people case on an answer
+already stored, and the invoice line on its own id, taken by another report. **The new guard had also hidden what one
+of them proved**: with task 302's hold taken out of the derived figures' inputs the suite stayed green, though the hold
+is still what judges an input by the report's modules. The eighth case is that one, and fails without it.
+
+**Each part was weakened and seen to fail**: the guard on `FOR NO KEY UPDATE`, which fails the two-people case alone;
+the naming without the period's hold, without the report's, with the report first, and with both after the request's
+row.
+
+**A third gap, found and left**: the guard's other question, whether the entity is archived, is asked the same way and
+holds nothing. A save held open while its entity was archived was stored after it. It is row (4)'s, and was not among
+the two the owner had approved.
+
+**One failure of this task's own making.** The first full `pnpm e2e` failed in the outbox prune's suite: 27 rows waited
+that it had not written. A naming's notice is filed under the company and this suite's cleanup named only the monitor,
+so each run left two. Reproduced alone, corrected, and the shared helper's comment, which said every such row is the
+monitor's, says otherwise now.
+
+**What ran**: `pnpm lint`, red once on an untyped query result in the new suite and then clean; the api's `typecheck`;
+its unit suite, 4,055; `pnpm migrations:check`, 97 on the test stack after a revert and 97 on the dev stack; `pnpm
+e2e`, 2,285 and 1,278, with no deadlock in PostgreSQL's log, and after it the eighth case, with its own suite of 13 and
+the prune's run alone; `pnpm e2e:worker`, 40; `docs:check`. **Not run**: `e2e:web` and the front ends' suites, since
+nothing on the wire changed; `openapi:check`, `facade:check`, `events:check`, `routes:check`, `boundaries`,
+`image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean`, which the Stage's end runs with the
+three review agents.

@@ -8,7 +8,7 @@ import {
 import { TenantRepository } from '../tenant-repository';
 
 /** The advisory lock's namespace, so a metering key never shares a lock with another kind's. */
-const METERING_LOCK_NAMESPACE = 'metering-event';
+export const METERING_LOCK_NAMESPACE = 'metering-event';
 
 /**
  * `METERING_STREAM` — one statement on the caller's own transaction (tasks 62.1, 62.4; §12.5.6's task-62 row (4)).

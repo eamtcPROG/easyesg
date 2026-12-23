@@ -354,6 +354,10 @@ export class FakeClientReportRequestStore implements ClientReportRequestStore {
     return Promise.resolve(this.rows.filter((row) => row.clientOrganizationId === CLIENT_ID && row.withdrawnAt === null));
   }
 
+  holdReport(): Promise<void> {
+    return Promise.resolve();
+  }
+
   lockClients(input: { readonly id: string }): Promise<ReportRequest | null> {
     return Promise.resolve(this.rows.find((row) => row.id === input.id && row.clientOrganizationId === CLIENT_ID) ?? null);
   }

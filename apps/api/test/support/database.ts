@@ -120,7 +120,7 @@ export const ENDING = `state = 'ended', ${MOVED_NOW}`;
  * the owner may write neither an active row nor an answer (task 283). Leaves the owner bound.
  */
 export const grantedRelationship = async (
-  { bind, run }: SeveralSides,
+  { bind, run }: Pick<SeveralSides, 'bind' | 'run'>,
   relationship: { readonly ownerId: string; readonly clientId: string; readonly organizationType: string },
 ): Promise<string> => {
   await bind({ organizationId: relationship.ownerId });
@@ -287,9 +287,10 @@ export const deleteRelationshipChangesOf = async (input: {
 
 /**
  * Deletes the events a suite's monitors' relationships left in the outbox, for `deleteRelationshipChangesOf`'s reason:
- * an api e2e run has no worker, so every row stays pending and `outbox.e2e-spec.ts` names it. Two kinds, each filed
- * under its monitor: the invitation to register (task 245.1), and the shared-figures copy gone stale (task 249.1) —
- * written by the database on a grant, a naming, a withdrawal, a revocation and a save or run of a named report.
+ * an api e2e run has no worker, so every row stays pending and `outbox.e2e-spec.ts` names it. Three kinds. Two are filed
+ * under the monitor: the invitation to register (task 245.1), and the shared-figures copy gone stale (task 249.1) —
+ * written by the database on a grant, a naming, a withdrawal, a revocation and a save or run of a named report. **The
+ * third, a change either side is told of (task 251.1), is filed under the company**, so a suite passes the company too.
  */
 export const deleteMonitorEventsOf = async (input: {
   /** A connection as `esg_migrator` — the only role holding DELETE on `audit.outbox_event`. */

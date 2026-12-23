@@ -122,6 +122,7 @@ import { RelationshipStateDates1797206400000 } from './1797206400000-relationshi
 import { AccountAppearance1797292800000 } from './1797292800000-account-appearance';
 import { ApplicabilityReachCount1797379200000 } from './1797379200000-applicability-reach-count';
 import { ActivityCodeRevision1797465600000 } from './1797465600000-activity-code-revision';
+import { LockGuardHoldsReport1797552000000 } from './1797552000000-lock-guard-holds-report';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -264,4 +265,5 @@ export const migrations = [
   AccountAppearance1797292800000,
   ApplicabilityReachCount1797379200000,
   ActivityCodeRevision1797465600000,
+  LockGuardHoldsReport1797552000000,
 ];

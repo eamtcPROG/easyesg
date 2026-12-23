@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -6,45 +7,64 @@ import type { DataSource, QueryRunner } from 'typeorm';
 import { AppModule } from '../src/app.module';
 import { initialiseCatalogue } from '../src/app/messages/catalogue';
 import { configureHttpApp } from '../src/main.http';
-import { REPORT_SCOPE } from '../src/modules/core/disclosure/models/report.model';
-import { asOrganization, connectAs, deleteNoticeWithdrawalsOf } from './support/database';
+import { REPORT_SCOPE, type ReportScope } from '../src/modules/core/disclosure/models/report.model';
+import { METERED_ACTION, meteringEventKey } from '../src/contracts/metering.port';
+import { METERING_LOCK_NAMESPACE } from '../src/infrastructure/persistence/platform/metering-stream.repository';
+import {
+  asOrganization,
+  connectAs,
+  deleteMonitorEventsOf,
+  deleteNoticeWithdrawalsOf,
+  grantedRelationship,
+} from './support/database';
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
- * A reporter's save and a change of the report it is saved to, arriving together (task 302; `architecture.md`
- * §12.5.6's task-302 row). A save is judged by the report as it reads it — which modules it carries, whether its period
- * is locked — so the report has to stay as read until the save commits, and a save that comes second has to read what
- * the change left.
+ * A write judged by a report and a change of that report, arriving together (tasks 302 and 303; `architecture.md`
+ * §12.5.6's rows of those tasks). A save, a calculator's line and a report's naming for a monitor are each judged by the
+ * report as they read it — which modules it carries, which year, whether its period is locked — so the report has to
+ * stay as read until the write commits, and a write that comes second has to read what the change left.
  *
  * **Each case holds one side open and asks what the other does**, rather than racing two requests and hoping: a session
- * of the suite's own holds a row the first request needs, so that request is stopped after its read and before its
- * commit. Who waits on whom is read from PostgreSQL, never inferred from a pause of some length.
+ * of the suite's own holds something the first request needs late, so that request is stopped after its read and before
+ * its commit. **What it holds is never the report**, or the second request would be waiting on the suite and prove
+ * nothing. Who waits on whom is read from PostgreSQL, never inferred from a pause of some length.
  */
 const EMAIL = 'oa@report-write-order.test';
 const CHISINAU = 'Europe/Chisinau';
-/** Each case takes a year of its own, from the first the taxonomy in force is pinned for. */
-const FIRST_YEAR = 2026;
+/** The one year the seeded factor set covers, kept for the case that writes an invoice line. */
+const FACTORS_YEAR = 2026;
 
 const BASIS = 'BasisForPreparation';
 const OPTION_A = 'vsme:OptionABasicModuleOnlyMember';
 const OPTION_B = 'vsme:OptionBBasicModuleAndComprehensiveModuleMember';
 /** One of B8's turnover inputs: an answer the reporter types that is not a disclosure (task 36.10). */
-const INPUT = 'NumberOfEmployeesAtTheBeginningOfTheReportingPeriod';
+const TURNOVER = { inputKey: 'NumberOfEmployeesAtTheBeginningOfTheReportingPeriod', valueNumeric: '40' };
+/** A yes or no that C8 alone asks. */
+const COMPREHENSIVE_INPUT = 'OnePercentOrMoreOfRevenuesFromHardCoalAndLignite';
+
+const SCOPE_1 = 'GrossScope1GreenhouseGasEmissions';
+const GAS = { siteOrdinal: 0, sourceKey: 'natural_gas', quantity: '500', unitCode: 'm3' };
 
 /** What a request did while another transaction was open. */
 const PROGRESS = { ANSWERED: 'answered', WAITING: 'waiting' } as const;
 type Progress = (typeof PROGRESS)[keyof typeof PROGRESS];
 
-describe('a save and a change of its report, at once (task 302)', () => {
+describe('a write and a change of the report it is judged by, at once (tasks 302, 303)', () => {
   let app: NestExpressApplication;
   let owner: DataSource;
   let worker: DataSource;
   let administrator: SignedInAccount;
   let organizationId: string;
+  let monitorId: string;
+  let relationshipId: string;
+  /** A report no case is about, which a holding session may write to. */
+  let elsewhere: string;
   let periodId: string;
   let reportId: string;
   let entityId: string;
-  let year = FIRST_YEAR;
+  /** Each case takes a year of its own, after the one kept above. */
+  let year = FACTORS_YEAR;
   let holder: QueryRunner;
 
   const http = () => request(app.getHttpServer());
@@ -54,6 +74,17 @@ describe('a save and a change of its report, at once (task 302)', () => {
     return (response.body as { object: { id: string } }).object.id;
   };
 
+  /** A year's period and its report, Basic. */
+  const openReport = async (fiscalYear: number): Promise<{ readonly periodId: string; readonly reportId: string }> => {
+    const period = await created('periods', {
+      reportingEntityId: entityId,
+      fiscalYear,
+      periodStart: { date: `${fiscalYear}-01-01`, timezone: CHISINAU },
+      periodEnd: { date: `${fiscalYear}-12-31`, timezone: CHISINAU },
+    });
+    return { periodId: period, reportId: await created('reports', { reportingPeriodId: period }) };
+  };
+
   /** What opening B1 saves on a Basic report (task 36.2). */
   const saveBasis = () =>
     http()
@@ -61,24 +92,65 @@ describe('a save and a change of its report, at once (task 302)', () => {
       .set(administrator.authorization)
       .send({ values: [{ elementKey: BASIS, valueText: OPTION_A, state: 'ok' }] })
       .then((response) => response);
-  const saveInput = () =>
+  const saveInput = (input: { readonly inputKey: string; readonly valueNumeric: string }) =>
     http()
       .put(`/api/v1/reports/${reportId}/derivation-inputs`)
       .set(administrator.authorization)
-      .send({ values: [{ inputKey: INPUT, valueNumeric: '40' }] })
+      .send({ values: [input] })
       .then((response) => response);
-  const addComprehensive = () =>
+  const changeScope = (scope: ReportScope) =>
     http()
       .patch(`/api/v1/reports/${reportId}`)
       .set(administrator.authorization)
-      .send({ scope: REPORT_SCOPE.BASIC_AND_COMPREHENSIVE })
+      .send({ scope })
       .then((response) => response);
+  const addComprehensive = () => changeScope(REPORT_SCOPE.BASIC_AND_COMPREHENSIVE);
+  const removeComprehensive = () => changeScope(REPORT_SCOPE.BASIC);
   const lockPeriod = () =>
     http().post(`/api/v1/periods/${periodId}/lock`).set(administrator.authorization).then((response) => response);
 
+  const calculator = () => `/api/v1/reports/${reportId}/calculator`;
+  const putLine = (lineId: string) =>
+    http()
+      .put(`${calculator()}/sources/${lineId}`)
+      .set(administrator.authorization)
+      .send(GAS)
+      .then((response) => response);
+  const replaceFigure = () =>
+    http()
+      .put(`${calculator()}/figures/${SCOPE_1}/override`)
+      .set(administrator.authorization)
+      .send({ valueNumeric: '1.75', explanation: 'The accountant’s figure' })
+      .then((response) => response);
+
+  const nameReport = (requestId: string) =>
+    http()
+      .put(`/api/v1/monitoring-access/requests/${requestId}/named-report`)
+      .set(administrator.authorization)
+      .send({ reportId })
+      .then((response) => response);
+  /** The monitor's request for the case's year, both modules asked. */
+  const askedFor = async (fiscalYear: number): Promise<string> => {
+    const rows = await asOrganization(owner, monitorId, (statement) =>
+      statement(
+        `INSERT INTO core.monitor_report_request
+           (organization_id, relationship_id, client_organization_id, fiscal_year, scope, due_date, due_date_tz)
+         VALUES ($1, $2, $3, $4, $5, '2045-06-30', $6) RETURNING id`,
+        [monitorId, relationshipId, organizationId, fiscalYear, REPORT_SCOPE.BASIC_AND_COMPREHENSIVE, CHISINAU],
+      ),
+    );
+    return (rows as { id: string }[])[0].id;
+  };
+  const namedIn = async (requestId: string): Promise<string | null> => {
+    const rows = await asOrganization(owner, monitorId, (statement) =>
+      statement(`SELECT named_report_id FROM core.monitor_report_request WHERE id = $1`, [requestId]),
+    );
+    return (rows as { named_report_id: string | null }[])[0].named_report_id;
+  };
+
   const storedBasis = async (): Promise<string | null> => {
-    const rows = await asOrganization(owner, organizationId, (run) =>
-      run(`SELECT value_text FROM core.report_disclosure_value WHERE report_id = $1 AND element_key = $2`, [reportId, BASIS]),
+    const rows = await asOrganization(owner, organizationId, (statement) =>
+      statement(`SELECT value_text FROM core.report_disclosure_value WHERE report_id = $1 AND element_key = $2`, [reportId, BASIS]),
     );
     return (rows as { value_text: string }[])[0]?.value_text ?? null;
   };
@@ -121,8 +193,8 @@ describe('a save and a change of its report, at once (task 302)', () => {
   };
 
   /**
-   * A save stopped between its read of the report and its commit: the suite's own transaction holds the row it is about
-   * to write. Answers the request and the session serving it.
+   * A write stopped between its read of the report and its commit: the suite's own transaction holds what it needs next.
+   * Answers the request and the session serving it.
    */
   const stoppedSave = async <T>(input: {
     readonly hold: (runner: QueryRunner) => Promise<unknown>;
@@ -132,16 +204,24 @@ describe('a save and a change of its report, at once (task 302)', () => {
     const saved = input.save();
     return { saved, pid: await awaitWaiterOn(await processOf(holder)) };
   };
-  const holdBasis = (runner: QueryRunner) =>
+
+  /** The report's first save counted once (task 62.1), under a lock both of S-07's writes take after storing. */
+  const holdFirstSave = (runner: QueryRunner) =>
+    runner.query(`SELECT pg_advisory_xact_lock(hashtextextended($1, 0))`, [
+      `${METERING_LOCK_NAMESPACE}:${meteringEventKey({ action: METERED_ACTION.FIRST_VALUE_SAVED, subjectId: reportId })}`,
+    ]);
+  /** An answer already stored, which the write is about to replace. */
+  const holdAnswer = (elementKey: string) => (runner: QueryRunner) =>
+    runner.query(`SELECT 1 FROM core.report_disclosure_value WHERE report_id = $1 AND element_key = $2 FOR UPDATE`, [
+      reportId,
+      elementKey,
+    ]);
+  /** The line's own id, taken by another report of the organization: a line's key is the organization's. */
+  const holdLineId = (lineId: string) => (runner: QueryRunner) =>
     runner.query(
-      `INSERT INTO core.report_disclosure_value (report_id, organization_id, element_key, value_text, state)
-       VALUES ($1, $2, $3, $4, 'ok')`,
-      [reportId, organizationId, BASIS, OPTION_A],
-    );
-  const holdInput = (runner: QueryRunner) =>
-    runner.query(
-      `INSERT INTO core.report_derivation_input (report_id, organization_id, input_key, value_numeric) VALUES ($1, $2, $3, 1)`,
-      [reportId, organizationId, INPUT],
+      `INSERT INTO core.calc_source (id, organization_id, report_id, site_ordinal, source_key, quantity, unit_code)
+       VALUES ($1, $2, $3, 0, 'natural_gas', 1, 'm3')`,
+      [lineId, organizationId, elsewhere],
     );
 
   beforeAll(async () => {
@@ -158,17 +238,30 @@ describe('a save and a change of its report, at once (task 302)', () => {
     organizationId = await created('organizations', { name: 'Ordinea SRL', countryCode: 'MD' });
     const entities = await http().get('/api/v1/entities').set(administrator.authorization).expect(200);
     entityId = (entities.body as { objects: { id: string }[] }).objects[0].id;
+    year += 1;
+    elsewhere = (await openReport(year)).reportId;
+
+    monitorId = randomUUID();
+    await asOrganization(owner, monitorId, async (statement) => {
+      await statement(`INSERT INTO core.organization (id, name, country_code, type) VALUES ($1, $2, 'MD', 'monitor')`, [
+        monitorId,
+        'Banca Ordinii SA',
+      ]);
+      relationshipId = await grantedRelationship(
+        {
+          bind: async (side) => {
+            await statement(`SELECT set_config('app.current_org', $1, true)`, [side.organizationId]);
+          },
+          run: statement,
+        },
+        { ownerId: monitorId, clientId: organizationId, organizationType: 'monitor' },
+      );
+    });
   }, 180_000);
 
   beforeEach(async () => {
-    periodId = await created('periods', {
-      reportingEntityId: entityId,
-      fiscalYear: year,
-      periodStart: { date: `${year}-01-01`, timezone: CHISINAU },
-      periodEnd: { date: `${year}-12-31`, timezone: CHISINAU },
-    });
     year += 1;
-    reportId = await created('reports', { reportingPeriodId: periodId });
+    ({ periodId, reportId } = await openReport(year));
     holder = owner.createQueryRunner();
     await holder.connect();
     await holder.startTransaction();
@@ -183,16 +276,18 @@ describe('a save and a change of its report, at once (task 302)', () => {
   afterAll(async () => {
     await deleteNoticeWithdrawalsOf({ owner, organizationIds: [organizationId] });
     await cleanupSignedInAccounts({ owner });
-    await asOrganization(owner, organizationId, (run) =>
-      run(`DELETE FROM core.organization WHERE id = $1`, [organizationId]),
-    );
+    for (const id of [organizationId, monitorId]) {
+      await asOrganization(owner, id, (statement) => statement(`DELETE FROM core.organization WHERE id = $1`, [id]));
+    }
+    // A naming's notice is filed under the company that named, the copy's under the monitor.
+    await deleteMonitorEventsOf({ owner, organizationIds: [organizationId, monitorId] });
     await owner.query(`DELETE FROM identity.account WHERE email = $1`, [EMAIL]);
     await app?.close();
     for (const source of [owner, worker]) if (source?.isInitialized) await source.destroy();
   });
 
   it('adds the module after the answer being saved, and the basis states the modules the report ends with', async () => {
-    const { saved, pid } = await stoppedSave({ hold: holdBasis, save: saveBasis });
+    const { saved, pid } = await stoppedSave({ hold: holdFirstSave, save: saveBasis });
 
     const changed = addComprehensive();
     const progress = await progressOf({ answer: changed, pid });
@@ -215,11 +310,26 @@ describe('a save and a change of its report, at once (task 302)', () => {
     expect(progress).toBe(PROGRESS.WAITING);
   });
 
+  it('judges an input by the modules a change under way leaves too, and stores none they do not ask', async () => {
+    expect((await addComprehensive()).status).toBe(200);
+    await holder.query(`UPDATE core.report SET scope = $2 WHERE id = $1`, [reportId, REPORT_SCOPE.BASIC]);
+    const saved = saveInput({ inputKey: COMPREHENSIVE_INPUT, valueNumeric: '1' });
+    const progress = await progressOf({ answer: saved, pid: await processOf(holder) });
+    await holder.commitTransaction();
+
+    expect((await saved).status).toBe(409);
+    const stored = await asOrganization(owner, organizationId, (statement) =>
+      statement(`SELECT input_key FROM core.report_derivation_input WHERE report_id = $1`, [reportId]),
+    );
+    expect(stored).toEqual([]);
+    expect(progress).toBe(PROGRESS.WAITING);
+  });
+
   it.each([
-    { what: 'an answer', hold: holdBasis, save: () => saveBasis() },
-    { what: 'an input of a derived figure', hold: holdInput, save: () => saveInput() },
-  ])('locks the period after $what being saved, so nothing reaches a locked report (FR-22)', async ({ hold, save }) => {
-    const { saved, pid } = await stoppedSave<{ status: number }>({ hold, save });
+    { what: 'an answer', save: () => saveBasis() },
+    { what: 'an input of a derived figure', save: () => saveInput(TURNOVER) },
+  ])('locks the period after $what being saved, so nothing reaches a locked report (FR-22)', async ({ save }) => {
+    const { saved, pid } = await stoppedSave<{ status: number }>({ hold: holdFirstSave, save });
 
     const locked = lockPeriod();
     const progress = await progressOf({ answer: locked, pid });
@@ -230,15 +340,132 @@ describe('a save and a change of its report, at once (task 302)', () => {
     expect(progress).toBe(PROGRESS.WAITING);
   });
 
-  it('lets two people save to one report at once, neither waiting for the other', async () => {
-    const { saved: first, pid } = await stoppedSave({ hold: holdBasis, save: saveBasis });
+  it('locks the period after a new line being saved, so no invoice reaches a locked report (FR-22)', async () => {
+    ({ periodId, reportId } = await openReport(FACTORS_YEAR));
+    // A line belongs to one of B1's sites, so B1 lists one.
+    await http()
+      .put(`/api/v1/reports/${reportId}/values`)
+      .set(administrator.authorization)
+      .send({ values: [{ elementKey: 'CityOfSite', ordinal: 0, valueText: 'Cahul', state: 'ok' }] })
+      .expect(200);
+    const lineId = randomUUID();
+    const { saved, pid } = await stoppedSave({ hold: holdLineId(lineId), save: () => putLine(lineId) });
 
-    const second = saveInput();
+    const locked = lockPeriod();
+    const progress = await progressOf({ answer: locked, pid });
+    await holder.rollbackTransaction();
+
+    expect((await saved).status).toBe(200);
+    expect((await locked).status).toBe(200);
+    expect(progress).toBe(PROGRESS.WAITING);
+  });
+
+  it('locks the period after a computed figure being replaced (FR-22)', async () => {
+    // As a run stores it: only a figure the calculator worked out can be replaced (UC-34).
+    await asOrganization(owner, organizationId, (statement) =>
+      statement(
+        `INSERT INTO core.report_disclosure_value (report_id, organization_id, element_key, value_numeric, state, origin)
+         VALUES ($1, $2, $3, 2, 'ok', 'calculated')`,
+        [reportId, organizationId, SCOPE_1],
+      ),
+    );
+    const { saved, pid } = await stoppedSave({ hold: holdAnswer(SCOPE_1), save: replaceFigure });
+
+    const locked = lockPeriod();
+    const progress = await progressOf({ answer: locked, pid });
+    await holder.rollbackTransaction();
+
+    expect((await saved).ok).toBe(true);
+    expect((await locked).status).toBe(200);
+    expect(progress).toBe(PROGRESS.WAITING);
+  });
+
+  it('locks the period after a calculation being recorded (FR-22)', async () => {
+    // Written by the suite's session and never committed: a report a run rests on cannot be deleted (OQ-20).
+    await holder.query(
+      `INSERT INTO core.calc_run (organization_id, report_id, factor_set_country, factor_set_revision)
+       VALUES ($1, $2, 'md', 1)`,
+      [organizationId, reportId],
+    );
+
+    const locked = lockPeriod();
+    const progress = await progressOf({ answer: locked, pid: await processOf(holder) });
+    await holder.rollbackTransaction();
+
+    expect((await locked).status).toBe(200);
+    expect(progress).toBe(PROGRESS.WAITING);
+  });
+
+  it('lets two people save to one report at once, neither waiting for the other', async () => {
+    expect((await saveBasis()).status).toBe(200);
+    const { saved: first, pid } = await stoppedSave({ hold: holdAnswer(BASIS), save: saveBasis });
+
+    const second = saveInput(TURNOVER);
     const progress = await progressOf({ answer: second, pid });
     await holder.rollbackTransaction();
 
     expect((await first).status).toBe(200);
     expect((await second).status).toBe(200);
     expect(progress).toBe(PROGRESS.ANSWERED);
+  });
+
+  describe('a report named for a monitor’s request (FR-222)', () => {
+    let requestId: string;
+
+    beforeEach(async () => {
+      expect((await addComprehensive()).status).toBe(200);
+      requestId = await askedFor(year);
+    });
+
+    it.each([
+      {
+        what: 'its modules',
+        change: () => holder.query(`UPDATE core.report SET scope = $2 WHERE id = $1`, [reportId, REPORT_SCOPE.BASIC]),
+      },
+      {
+        what: 'its year',
+        change: () => holder.query(`UPDATE core.reporting_period SET fiscal_year = 2044 WHERE id = $1`, [periodId]),
+      },
+    ])('is judged by what a change of $what under way leaves, and is not named', async ({ change }) => {
+      await change();
+      const named = nameReport(requestId);
+      const progress = await progressOf({ answer: named, pid: await processOf(holder) });
+      await holder.commitTransaction();
+
+      expect((await named).status).toBe(409);
+      expect(await namedIn(requestId)).toBeNull();
+      expect(progress).toBe(PROGRESS.WAITING);
+    });
+
+    it('is held after its period, the order the period’s lock takes the two in', async () => {
+      await holder.query(`SELECT 1 FROM core.reporting_period WHERE id = $1 FOR UPDATE`, [periodId]);
+      const named = nameReport(requestId);
+      await awaitWaiterOn(await processOf(holder));
+
+      // Free still: a naming holding it here would wait on a lock that waits on the naming.
+      const report: unknown = await holder.query(`SELECT 1 FROM core.report WHERE id = $1 FOR UPDATE NOWAIT`, [
+        reportId,
+      ]);
+      await holder.rollbackTransaction();
+
+      expect(report).toHaveLength(1);
+      expect((await named).status).toBe(200);
+    });
+
+    it('stays as it was judged until the naming is stored, and a change after it un-names it', async () => {
+      const { saved: named, pid } = await stoppedSave({
+        hold: (runner) => runner.query(`SELECT 1 FROM core.monitor_report_request WHERE id = $1 FOR UPDATE`, [requestId]),
+        save: () => nameReport(requestId),
+      });
+
+      const lowered = removeComprehensive();
+      const progress = await progressOf({ answer: lowered, pid });
+      await holder.rollbackTransaction();
+
+      expect((await named).status).toBe(200);
+      expect((await lowered).status).toBe(200);
+      expect(await namedIn(requestId)).toBeNull();
+      expect(progress).toBe(PROGRESS.WAITING);
+    });
   });
 });

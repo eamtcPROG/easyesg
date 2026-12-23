@@ -1,7 +1,7 @@
 # Tasks
 
 **What is left, in the order it will be delivered.** The closed rows are in
-[archived_tasks.md](archived_tasks.md) — 273 numbers and 386 of them — and moving them out is what
+[archived_tasks.md](archived_tasks.md) — 274 numbers and 387 of them — and moving them out is what
 lets this file answer *what is left* without a reader filtering a third of it away first.
 
 The order is the **Stage** sequence below, authored 12 Sep 2026 and **independent of the task
@@ -245,7 +245,7 @@ with it**. Selling monitoring is Stage 9's and has no row.
 
 §15.4 #5's milestone, placed after every Stage that needs no billing (re-cut 17 Nov 2026), so a pilot SME meets the whole product but its billing. **Task 75 is a precondition of task 48** — §15.4's third scheduling fact, not this file's opinion: the legal slice binds at the pilot rather than at step 9. **Task 75 closed on 13 Oct 2026**, its text drafted in the repository and its operator kept on A-21. **Counsel checked the text on 30 Oct 2026** (task 226), so what still stands between it and task 48 is the rest of the release-checklist item, the owner entering the operating company above all — a person's step, not a row here.
 
-**Tasks `296` … `299` were appended 23 Dec 2026** at Stage 7's close, from its three reviews and from task `295`: none needs billing, so they sit here rather than reopening the Stage they found, as tasks `269` and `270` sat in Stage 7. **`297` is wanted before the pilot**, since a pilot company picks its activity in B1; `298` and `299` change nothing a reader sees. All four closed the same day. **Task `300` was appended and closed 23 Dec 2026**, by task `298`, whose browser run met the api not answering, and **task `301` the same day**, by task `299`, whose browser run met a save refused; **task `302`**, the api's half of that, was appended and closed after it.
+**Tasks `296` … `299` were appended 23 Dec 2026** at Stage 7's close, from its three reviews and from task `295`: none needs billing, so they sit here rather than reopening the Stage they found, as tasks `269` and `270` sat in Stage 7. **`297` is wanted before the pilot**, since a pilot company picks its activity in B1; `298` and `299` change nothing a reader sees. All four closed the same day. **Task `300` was appended and closed 23 Dec 2026**, by task `298`, whose browser run met the api not answering, and **task `301` the same day**, by task `299`, whose browser run met a save refused; **task `302`**, the api's half of that, was appended and closed after it, and **task `303`** after that, the two gaps of the same kind `302` had found.
 
 | # | Name | Scope | Description | Expected result | Related documents | Covered FR | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
