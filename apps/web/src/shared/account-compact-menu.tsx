@@ -17,6 +17,9 @@ import styles from './account-compact-menu.module.css';
  * **A `<details>`**, so it opens before the page has hydrated and with no scripting at all. **Keyed by the address**,
  * which closes it once it has taken the reader somewhere: it stands in the layout, which a navigation between the two
  * pages does not remount.
+ *
+ * **In `shared/` because no feature owns it**: the `(account)` layout draws it over S-27 and S-28, which are two
+ * features' screens.
  */
 export function AccountCompactMenu() {
   const t = useTranslations('chrome.accountMenu');

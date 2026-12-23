@@ -13,7 +13,7 @@ import { SETUP_GRANT_LAPSED } from '../../tools/password-step';
 import { SETUP_STEP } from '../../tools/setup-step';
 import styles from '../../../shared/styles/identity-screens.module.css';
 import { SETUP_MESSAGES } from '../shared/setup-messages';
-import { SetupSteps } from '../shared/setup-steps';
+import { SetupSteps } from './setup-steps';
 import { CredentialSubmit } from '@/shared/credential-submit';
 import { ScriptingRequired } from '@/shared/scripting-required';
 import { FocusCard } from '@/shared/focus-card';

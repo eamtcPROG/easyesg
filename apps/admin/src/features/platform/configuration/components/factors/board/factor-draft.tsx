@@ -1,7 +1,8 @@
 import type { RuleFamilySet, RuleRevision } from '@easyesg/contracts';
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import type { RuleSetEditing } from '../../../queries/use-rule-set';
 import { changedRows, keptItems, type EditedRow } from '../../../tools/editing/edited-rows';
 import { SET_ACT, SET_ACT_EVENT } from '../../../tools/editing/set-acts';

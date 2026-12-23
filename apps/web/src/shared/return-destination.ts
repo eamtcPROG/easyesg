@@ -15,6 +15,8 @@ import { readSession } from '@/server/session/session';
  * to pass the wrong one — and the failure is silent, because `/home` handed to a
  * signed-out reader does not error, it bounces through the proxy to sign-in with a `?return=`
  * they never asked for.
+ *
+ * **In `shared/` beside `return-link.tsx`**, which draws what it answers.
  */
 export const RETURN_DESTINATION = {
   HOME: 'home',

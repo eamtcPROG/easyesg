@@ -4,7 +4,8 @@ import { BUTTON_VARIANT, Button, useDismissible } from '@easyesg/ui';
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import { HELP_SEARCHES_QUERY_KEY, removeHelpSearchChip } from '../../../queries/help-searches';
 import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
 

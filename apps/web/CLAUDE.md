@@ -752,6 +752,10 @@ conditional render, which is how it ends up half-suppressed on one screen.
   file once. **Two exemptions, each exactly one path**: `app/`, which is Next's route tree, and the
   `src/` root, which holds the entrypoints Next places by name beside every folder. It was scoped to `features/organization/` until the last mixed site was fixed (task 134), per *fix the sites first, then turn the gate on*.
 
+  **What a file holds has one too since task 299**: `src/test/file-shape.spec.ts` refuses a file that declares two
+  components, and a file under a `shared/` whose docblock names neither that folder nor the admission test. It cannot
+  see whether the readers a docblock names are its readers, so read them when a file moves or gains one.
+
   **The spec lives in `src/test/`, beside the setup file** — a files-only leaf that is nobody's
   feature — because a spec whose subject is the tree cannot sit at a root the rule governs without
   failing on its own placement. `organization/tools/` was its first home and became one folder
@@ -1080,7 +1084,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **464 files here are Client Components**, so the three
+  **471 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

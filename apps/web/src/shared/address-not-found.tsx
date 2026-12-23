@@ -12,6 +12,8 @@ import styles from './address-not-found.module.css';
  *
  * **Its way back is decided in the browser** (task 74.4): this renders inside `[locale]/not-found.tsx`, which every page
  * beneath it renders eagerly, so it may read nothing per request — `address-notice.tsx` says why.
+ *
+ * **In `shared/` because no feature owns it**: `[locale]/not-found.tsx` draws it for an address that is nobody's.
  */
 export async function AddressNotFound() {
   const t = await getTranslations('chrome.notFound');

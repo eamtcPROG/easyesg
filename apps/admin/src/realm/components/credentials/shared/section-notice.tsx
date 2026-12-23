@@ -1,7 +1,7 @@
 import { CALLOUT_INTENT, ExpiringCallout, useDismissible } from '@easyesg/ui';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
-import { ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import {
   CREDENTIALS_NOTICE,
   noticeSection,

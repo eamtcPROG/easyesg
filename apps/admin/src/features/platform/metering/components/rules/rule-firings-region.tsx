@@ -2,7 +2,9 @@ import type { RuleFiring } from '@easyesg/contracts';
 import { COLUMN_ALIGN, DataTable, TABLE_CAPTION } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import { ConfidenceMark } from '../shared/confidence-mark';
 import { METRICS_MESSAGES } from '../shared/metrics-messages';
 

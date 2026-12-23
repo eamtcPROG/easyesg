@@ -2,7 +2,8 @@ import type { SupportAccessLogEntry } from '@easyesg/contracts';
 import type { IndexPage } from '@easyesg/ui';
 import { useCallback } from 'react';
 import { useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardTable } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import type { SearchChange } from '~/shared/search-change';
 import {
   withEntry,

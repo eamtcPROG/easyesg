@@ -3,7 +3,10 @@ import { FILING_STEP, type FilingStep } from '../../../tools/filing-step';
 import { OVERVIEW_MESSAGES } from './overview-messages';
 import styles from '../../styles/home.module.css';
 
-/** Why a filing offers no way to start its report (UX-13; `tools/filing-step.ts`) — read by both regions that end in one. */
+/**
+ * Why a filing offers no way to start its report (UX-13; `tools/filing-step.ts`) — in `shared/` because both regions
+ * that end in one draw it.
+ */
 export async function FilingBarred({
   kind,
 }: {

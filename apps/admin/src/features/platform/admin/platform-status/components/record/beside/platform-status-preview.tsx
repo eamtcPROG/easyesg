@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import { useWatch, type Control } from 'react-hook-form';
 import { useFormatter, useNow, useTranslations } from 'use-intl';
-import { SCREEN_CARD_HEADING, ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { SCREEN_CARD_HEADING, ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import type { PlatformStatusFields } from '../../../tools/platform-status-fields';
 import { platformStatusPreviewOf } from '../../../tools/platform-status-preview';
 import { PLATFORM_STATUS_MESSAGES } from '../shared/platform-status-messages';

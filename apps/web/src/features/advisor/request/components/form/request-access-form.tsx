@@ -15,7 +15,7 @@ import { RequestCard } from '@/shared/request-card';
 import { SendingSteps } from '@/shared/sending-steps';
 import { requestClientAccessAction } from '../../actions/actions';
 import { REQUEST_ACCESS_MESSAGES } from '../shared/request-access-messages';
-import styles from '../shared/request-access.module.css';
+import styles from './request-access.module.css';
 
 /**
  * S-41's form (task 116.7; UC-198, FR-192; `design_spec.md` S-41): how the firm identifies the client — the client's

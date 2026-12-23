@@ -12,6 +12,7 @@ import { useCredentials, useSectionBusy } from '../shared/credentials-context';
 import styles from '../styles/credentials.module.css';
 import { CopyButton } from './copy-button';
 import { StepHeading } from './step-heading';
+import { TaskNumber } from './task-number';
 
 /**
  * The enrolment's second step (`design_spec.md` S-28; task 289): two boxes of one size — the QR symbol to scan, with the
@@ -97,14 +98,5 @@ export function FactorEnrolment({ secret, enrolmentUri }: { readonly secret: str
         </div>
       </div>
     </form>
-  );
-}
-
-/** Which of the step's two things comes first — drawn alone, since the headings are read in that order. */
-function TaskNumber({ children }: { readonly children: number }) {
-  return (
-    <span className={styles.taskNumber} aria-hidden="true">
-      {children}
-    </span>
   );
 }

@@ -2,13 +2,15 @@
 
 import type { Locale } from '@easyesg/i18n';
 import { useTranslations } from 'next-intl';
-import { Suspense, use, type ReactNode } from 'react';
+import { Suspense } from 'react';
 import { useWatch, type Control } from 'react-hook-form';
 import type { ContactReport } from '../../tools/contact-reports';
 import type { ContactFields } from '../../tools/contact-request';
 import type { KnownReader } from '../../tools/known-reader';
 import { CONTACT_MESSAGES } from '../shared/contact-messages';
 import styles from '../shared/contact.module.css';
+import { FactorSetFact } from './factor-set-fact';
+import { KnownFact } from './known-fact';
 
 /** Where a role is worded — S-16's own, so the request names a role as the users screen does. */
 const ROLE_NAMES = 'organization.access.roles';
@@ -49,45 +51,28 @@ export function KnownFacts({
       <dl className={styles.facts}>
         {reader === null ? null : (
           <>
-            <Fact term={t('known.name')}>{reader.name}</Fact>
-            <Fact term={t('known.email')}>{reader.email}</Fact>
+            <KnownFact term={t('known.name')}>{reader.name}</KnownFact>
+            <KnownFact term={t('known.email')}>{reader.email}</KnownFact>
             {reader.organizationName === null ? null : (
-              <Fact term={t('known.organization')}>{reader.organizationName}</Fact>
+              <KnownFact term={t('known.organization')}>{reader.organizationName}</KnownFact>
             )}
-            {reader.role === null ? null : <Fact term={t('known.role')}>{tRoles(reader.role)}</Fact>}
+            {reader.role === null ? null : <KnownFact term={t('known.role')}>{tRoles(reader.role)}</KnownFact>}
           </>
         )}
         {report === null ? null : (
           <>
-            <Fact term={t('known.report')}>
+            <KnownFact term={t('known.report')}>
               {t('report.option', { entity: report.entityName, year: String(report.fiscalYear) })}
-            </Fact>
-            <Fact term={t('known.taxonomy')}>{report.taxonomyVersion}</Fact>
+            </KnownFact>
+            <KnownFact term={t('known.taxonomy')}>{report.taxonomyVersion}</KnownFact>
             <Suspense fallback={null}>
               <FactorSetFact label={report.factorSet} />
             </Suspense>
           </>
         )}
-        <Fact term={t('known.interface')}>{t(`replyLocale.options.${locale}`)}</Fact>
-        {browser === null ? null : <Fact term={t('known.browser')}>{browser}</Fact>}
+        <KnownFact term={t('known.interface')}>{t(`replyLocale.options.${locale}`)}</KnownFact>
+        {browser === null ? null : <KnownFact term={t('known.browser')}>{browser}</KnownFact>}
       </dl>
     </section>
-  );
-}
-
-/** The factor set the report's figures use, once it is read — nothing where none could be. */
-function FactorSetFact({ label }: { readonly label: ContactReport['factorSet'] }) {
-  const t = useTranslations(CONTACT_MESSAGES);
-  const read = use(label);
-  return read === null ? null : <Fact term={t('known.factorSet')}>{read}</Fact>;
-}
-
-/** One fact as a term and its value — this file's part, read by nothing else. */
-function Fact({ term, children }: { readonly term: string; readonly children: ReactNode }) {
-  return (
-    <div>
-      <dt>{term}</dt>
-      <dd>{children}</dd>
-    </div>
   );
 }

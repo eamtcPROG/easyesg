@@ -62,30 +62,3 @@ export function ScreenCard({
     </Panel>
   );
 }
-
-/**
- * A card's inset content — a form, a sentence, a list of acts, or records each in a `Panel` of its own inset. Directly
- * under the heading it closes up to it; under a table it stands apart, the table's last rule between them.
- */
-export function ScreenCardBody({ children }: { readonly children: ReactNode }) {
-  return (
-    <div className="flex flex-col gap-[var(--space-5)] [--filter-bar-edge:0] [--filter-bar-inset:0] [--panel-inset:initial] px-[var(--console-card-inset)] pb-[var(--console-card-inset)] peer-data-[flush=true]/table:border-t peer-data-[flush=true]/table:border-[var(--border-default)] peer-data-[flush=true]/table:pt-[var(--space-6)]">
-      {children}
-    </div>
-  );
-}
-
-/**
- * A card's `DataTable` or `IndexView`, edge to edge under a rule, on the insets a list card gives its own. The heading
- * names it on screen, so a bare table passes its caption as `heard`.
- */
-export function ScreenCardTable({ children }: { readonly children: ReactNode }) {
-  return (
-    <div
-      data-flush="true"
-      className="peer/table border-t border-[var(--border-default)] [--table-cell-block:var(--list-row-inset-block)] [--table-cell-inline:var(--list-row-inset-inline)] [--list-card-edge:0] [--list-card-radius:0] [--table-caption-color:var(--text-default)] [--table-caption-font:600_15px/22px_var(--font-text)] [--table-edge:0] [--table-radius:0]"
-    >
-      {children}
-    </div>
-  );
-}

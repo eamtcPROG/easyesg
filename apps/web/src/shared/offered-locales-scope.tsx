@@ -10,6 +10,8 @@ import { OfferedLocalesProvider } from './offered-locales';
  *
  * **It reads what `proxy.ts` routed this request by and asks for nothing** (task 274; the task-274 row (4)), so the
  * chrome renders without a wait outside any boundary and lists exactly the locales the proxy serves.
+ *
+ * **In `shared/`** for those three layouts, being no feature's.
  */
 export async function OfferedLocalesScope({ children }: { readonly children: ReactNode }) {
   const offered = offeredLocalesFromHeader((await headers()).get(OFFERED_LOCALES_HEADER));

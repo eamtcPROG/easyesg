@@ -1,15 +1,10 @@
-import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import type { ReactNode } from 'react';
-import { SCREEN_CARD_HEADING, ScreenCard, ScreenCardBody } from '~/shared/screen-card';
-import {
-  cardMayOpen,
-  stageSection,
-  type CredentialsSection,
-  type OpenableStage,
-} from '../../../tools/credentials-state';
+import { SCREEN_CARD_HEADING, ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { stageSection, type CredentialsSection } from '../../../tools/credentials-state';
+import { CredentialTrigger, type CredentialTriggerProps } from './credential-trigger';
 import { useCredentials } from './credentials-context';
 import { SectionNotice } from './section-notice';
-import { useFocusOnArrival } from './use-focus-on-arrival';
 
 /**
  * **Admission test** (`shared-admission-test`): every one of A-19's three region folders draws one.
@@ -20,15 +15,7 @@ import { useFocusOnArrival } from './use-focus-on-arrival';
  *
  * **The trigger is drawn at rest and gives way to what it opens**, whose own submit commits it, so one card never shows
  * two controls for one act. Focus follows: the opened form takes it, and the trigger takes it back when the card closes.
- *
- * **A trigger is inert while another card's write runs or its codes are on screen** (`cardMayOpen`), said by the control
- * rather than by a press that does nothing.
  */
-export interface CredentialTriggerProps {
-  readonly label: string;
-  readonly stage: OpenableStage;
-}
-
 export function CredentialCard({
   section,
   title,
@@ -70,22 +57,5 @@ export function CredentialCard({
         </ScreenCardBody>
       )}
     </ScreenCard>
-  );
-}
-
-function CredentialTrigger({ section, label, stage }: CredentialTriggerProps & { readonly section: CredentialsSection }) {
-  const credentials = useCredentials();
-  const ref = useFocusOnArrival<HTMLButtonElement>(credentials.returnTo === section);
-
-  return (
-    <Button
-      ref={ref}
-      type="button"
-      variant={BUTTON_VARIANT.SECONDARY}
-      disabled={!cardMayOpen(credentials)}
-      onClick={() => credentials.open(stage)}
-    >
-      {label}
-    </Button>
   );
 }

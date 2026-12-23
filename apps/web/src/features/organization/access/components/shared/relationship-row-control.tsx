@@ -14,6 +14,8 @@ import { RELATIONSHIP_MESSAGES } from './relationship-messages';
  *
  * **Not `RowActions`**: that keeps a slot for a row's overflow, and no row of these tables has one, so every control
  * would stand an empty button short of the table's edge.
+ *
+ * **In `shared/` because both tables' rows end in it.**
  */
 export function RelationshipRowControl({
   state,

@@ -1,7 +1,8 @@
 import type { RuleFamilySet, RuleRevision } from '@easyesg/contracts';
 import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import type { RuleSetEditing } from '../../../queries/use-rule-set';
 import { SET_ACT, SET_ACT_EVENT } from '../../../tools/editing/set-acts';
 import { SET_MESSAGES } from '../../shared/set/set-messages';

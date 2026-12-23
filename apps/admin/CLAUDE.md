@@ -135,7 +135,8 @@ src/
 │               task 203.1, when the tenant lists took the same choice
 ├─ messages/    ro/ — one catalogue, by decision, in a file per screen: console.json (the chrome's and the realm's, the
 │               only one in the first load), names.json (the sets several screens read), and one per `platform` namespace
-└─ test/        the setup file, folder-shape.spec.ts — the folder invariant's failing state — and, since task 277.2,
+└─ test/        the setup file, folder-shape.spec.ts and file-shape.spec.ts — the folder skill's failing state and,
+                since task 299, that of one component a file and a `shared/`'s admission test — and, since task 277.2,
                 screen-words.spec.ts and whole-catalogue.ts, every screen's words at once, for specs alone; since task
                 278.4 list-redraws.spec.tsx, and address-after.ts, the address a spec's screen asked for
 ```
@@ -313,7 +314,9 @@ The other three of the seven are cross-app — `admin-not-to-api-src`, `admin-no
   it spells a pathless layout) and is not entered, and `route-tree.gen.ts`, the one file the router
   generates beside `app/`'s folders. **The root is not exempt**: nothing places `main.tsx` there but
   `index.html`, which this project wrote. Proven to bite by a stray file at the root, in `realm/` and
-  in `app/`, and by a folder added to a scaffold — and not to fire on a file inside `app/routes/`.
+  in `app/`, and by a folder added to a scaffold — and not to fire on a file inside `app/routes/`. **What a file holds has
+  one too since task 299**: `src/test/file-shape.spec.ts` refuses a file that declares two components, and a file under a
+  `shared/` whose docblock names neither that folder nor the admission test.
 
 - **A list is `memo()`, and what it is handed must hold still** (task 278.4; §12.5.6's task-278 row (4)), since no compiler
   is doing it for you: `reactCompiler` is off across the repo with a recorded reason (AD-9). Opening a record is a change

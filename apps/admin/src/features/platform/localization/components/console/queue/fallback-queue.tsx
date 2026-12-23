@@ -3,7 +3,9 @@ import { isLocale } from '@easyesg/i18n';
 import { COLUMN_ALIGN, DataTable, TABLE_CAPTION, type DataTableColumn } from '@easyesg/ui';
 import { memo, useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import { wholeDate } from '~/shared/whole-date';
 
 const QUEUE_COLUMN = { ITEM: 'item', LOCALE: 'locale', COUNT: 'count', LAST: 'last' } as const;

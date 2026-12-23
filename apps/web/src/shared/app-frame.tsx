@@ -15,10 +15,11 @@ import { GlobalTier } from './global-tier';
 import styles from './app-frame.module.css';
 
 /**
- * The signed-in chrome around a page — §4.2's global tier and the providers every signed-in screen sits beneath — read
- * by two layouts: `(app)`'s, on every authenticated screen, and since task 77 `(help)`'s, which draws it for a signed-in
- * reader of the help centre (§12.5.6's task-77 row (10); S-32's one screen with a session-dependent shell). **Here rather
- * than in either layout** for `PublicFrame`'s reason: a frame composed twice is two frames free to drift.
+ * The signed-in chrome around a page — §4.2's global tier and the providers every signed-in screen sits beneath — in
+ * `shared/` because two layouts draw it: `(app)`'s, on every authenticated screen, and since task 77 `(help)`'s, which
+ * draws it for a signed-in reader of the help centre (§12.5.6's task-77 row (10); S-32's one screen with a
+ * session-dependent shell). **Here rather than in either layout** for `PublicFrame`'s reason: a frame composed twice is
+ * two frames free to drift.
  */
 export async function AppFrame({ children }: { readonly children: ReactNode }) {
   // The real §4.2 global tier since task 30.1. Task 22's interim `SessionStrip` is deleted, not

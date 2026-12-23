@@ -1,6 +1,8 @@
 import type { TaxonomyConsole } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import { AdoptionForm } from '../form/adoption-form';
 import { AdoptionSchedule } from '../schedule/adoption-schedule';
 import { ADOPTION_MESSAGES } from '../shared/adoption-messages';

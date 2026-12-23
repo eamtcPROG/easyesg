@@ -149,8 +149,10 @@ const SRC = join(import.meta.dirname, '..');
 const PATTERN = /<(?:StandInScreen|DeadEnd|AddressNotice)\b/u;
 const OWN_HEADING = /<(?:h1|[A-Z]\w*Heading)\b/u;
 
-/** The states held somewhere other than here, with where. */
+/** The states held somewhere other than here, with where — and a part of a state, which the states it is in hold. */
 const HELD_ELSEWHERE: Readonly<Record<string, string>> = {
+  'features/report-migration/components/states/migration-heading':
+    'no state but the heading of two: S-49 with nothing to decide and S-49 decided, both drawn here',
   'shared/not-yet-available': 'its way back asks for the session: `e2e/web/address-states.spec.ts` opens it',
 };
 

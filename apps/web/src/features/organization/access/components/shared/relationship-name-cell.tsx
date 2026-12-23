@@ -10,6 +10,8 @@ type Asked = Pick<ClientAccessEntry | MonitoringAccessEntry, 'state' | 'requeste
  * A firm's or a monitoring organization's name, and under it who there asked and when — or, once it was answered no,
  * when that was and the reason the organization kept, which the other side never sees (OQ-26 (4)). A declined row has no
  * page of its own, so its reason stands here (project owner, 21 Dec 2026; FR-196 AC-2).
+ *
+ * In `shared/` because the advisor firms' table and the monitoring organizations' both have the column.
  */
 export function RelationshipNameCell({ name, entry }: { readonly name: string; readonly entry: Asked }) {
   const t = useTranslations(RELATIONSHIP_MESSAGES);

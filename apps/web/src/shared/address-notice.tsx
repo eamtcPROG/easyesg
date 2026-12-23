@@ -22,6 +22,9 @@ import styles from './address-notice.module.css';
  * in the browser (`ProbedReturnLink`): `[locale]/not-found.tsx` is handed to its layout as an element, which a Server
  * Component renders eagerly on every page beneath it, so a cookie read there made every page under `[locale]` dynamic and
  * the marketing home could not be prerendered (`architecture.md` §12.5.6's task-74 row (4)).
+ *
+ * **In `shared/` because more than one feature's address can be in such a state**: `not-yet-available.tsx` beside it
+ * draws it, and so does S-33's unreadable article.
  */
 export function AddressNotice({
   title,

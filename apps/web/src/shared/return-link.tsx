@@ -9,6 +9,8 @@ import { RETURN_DESTINATION, returnDestination } from './return-destination';
  * **Server-side, unlike the 404's** (`probed-return-link.tsx`): this renders only on the page that answers *not yet
  * available*, never as a boundary every page renders, so its cookie read makes dynamic only a page that is dynamic
  * anyway — and the reader gets the right link in the first paint.
+ *
+ * **In `shared/` beside `not-yet-available.tsx`**, whose way on it is.
  */
 export async function ReturnLink({
   actionHome,

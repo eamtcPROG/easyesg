@@ -10,6 +10,8 @@ export type ParentTab = typeof ACCESS_TAB.ADVISORS | typeof ACCESS_TAB.MONITORIN
 /**
  * The way back from a firm's page or a monitoring organization's (task 289; UX-139): *Users & access › Advisors ›
  * Prut Consult SRL*, *Back* leading to the tab the row was on.
+ *
+ * In `shared/` because both pages stand under it, and so do the states drawn in their place.
  */
 export function AccessBackBar({ tab, current }: { readonly tab: ParentTab; readonly current: string }) {
   const t = useTranslations(ACCESS_MESSAGES);

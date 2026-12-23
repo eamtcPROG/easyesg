@@ -8,6 +8,9 @@ import { refusalCopy } from '../../tools/refusal-copy';
  * request is for, an invitation that can no longer be used. **It stands**: a refused read is the state of the screen,
  * not a message about the reader's last press. A refused submit is `ExpiringRefusal`, the same words, which leaves
  * after a while (`design_spec.md` §8.1, 28 Sep 2026). The words themselves are `refusalCopy`'s.
+ *
+ * **In `realm/components/shared/`** because A-20's refused invitation is the realm's and the other reads are the
+ * features', which may reach into `realm/` where it may not reach into them.
  */
 export function RefusalCallout({
   failure,

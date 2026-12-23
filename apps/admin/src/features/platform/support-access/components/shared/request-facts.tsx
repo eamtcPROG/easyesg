@@ -2,8 +2,8 @@ import type { SupportAccessLogEntry } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
 
 /**
- * A request's ticket and reason, as the operator wrote them for the organization (task 67.9) — read by the list of
- * what is in progress and by the log's record, which is its admission here.
+ * A request's ticket and reason, as the operator wrote them for the organization (task 67.9). In `components/shared/`
+ * because the list of what is in progress and the log's record both draw it.
  *
  * **Label over value below `sm`, side by side above it, and an unbroken value wraps anywhere** (task 170; UX-77 as
  * amended): a ticket reference is one word as long as the operator typed it, and must not widen the page.

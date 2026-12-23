@@ -13,7 +13,7 @@ import { saveSetupProfileAction } from '../../actions/actions';
 import { SETUP_STEP } from '../../tools/setup-step';
 import styles from '../../../shared/styles/identity-screens.module.css';
 import { SETUP_MESSAGES } from '../shared/setup-messages';
-import { SetupSteps } from '../shared/setup-steps';
+import { SetupSteps } from './setup-steps';
 import { SignOut } from '../../../shared/components/sign-out';
 import { FocusCard } from '@/shared/focus-card';
 

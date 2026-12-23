@@ -6,6 +6,8 @@ import { PersonLine } from './person-line';
 /**
  * The people on the other side of a grant who can use it today, each under the organization they belong to — a firm's
  * page and a monitoring organization's draw them alike (task 289). Nobody yet is `none`, in words.
+ *
+ * In `shared/` for those two pages.
  */
 export function PeopleList({
   people,

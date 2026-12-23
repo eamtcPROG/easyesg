@@ -4,7 +4,8 @@ import { STATUS_MEANING, StatusChip, type StatusMeaning } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import { RefusalCallout } from '~/realm/components/shared/refusal-callout';
 import { organizationEntitiesQuery } from '../../../queries/organization-entities';
-import { RecordRow, RecordRows } from './record-rows';
+import { RecordRow } from './record-row';
+import { RecordRows } from './record-rows';
 
 /** An archived entity is an ending, not something to put right. */
 const STANDING_MEANING = {

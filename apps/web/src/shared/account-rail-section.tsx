@@ -10,6 +10,9 @@ import { workspaceSectionsFor } from './workspace-sections';
  * **Its own Server Component because the layout is a shell** and the rail is a Client Component, which cannot read.
  * **No request of its own**: `readActiveMembership` is built on the `cache()`d read the global tier makes in the same
  * render, so `GET /memberships` still goes out once.
+ *
+ * **In `shared/` because no feature owns it**: the `(account)` layout draws it beside S-27 and S-28, which are two
+ * features' screens.
  */
 export async function AccountRailSection() {
   const membership = await readActiveMembership();

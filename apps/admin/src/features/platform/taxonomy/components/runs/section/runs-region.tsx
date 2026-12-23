@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import type { TaxonomyConsole } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import { migrationRunsQuery } from '../../../queries/migration-runs';
 import { TaxonomyReadArms } from '../../states/taxonomy-read-arms';
 import { RunsList } from '../list/runs-list';

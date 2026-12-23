@@ -2,9 +2,11 @@ import type { UnansweredSearch } from '@easyesg/contracts';
 import { COLUMN_ALIGN, COLUMN_SIZE, DataTable, TABLE_CAPTION } from '@easyesg/ui';
 import { memo, useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import { wholeDate } from '~/shared/whole-date';
-import { ChooseAction } from '../shared/choose-action';
+import { ChooseAction } from './choose-action';
 import { HELP_SEARCHES_MESSAGES } from '../shared/help-searches-messages';
 
 /**

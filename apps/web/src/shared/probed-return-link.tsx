@@ -21,6 +21,8 @@ import { SESSION_STANDING } from '@/lib/session-standing';
  * **An effect, not a query**: one read on arrival with nothing to refetch or share, on a surface rendered outside every
  * group's layout, where no Query provider is mounted. A probe that cannot reach the web tier answers *held* by its own
  * rule, and the home link then bounces a visitor to sign-in through the proxy — the same place, one hop later.
+ *
+ * **In `shared/` beside `address-not-found.tsx`**, whose way on it is.
  */
 export function ProbedReturnLink({
   actionHome,

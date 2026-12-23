@@ -46,6 +46,8 @@ import { useLocaleNames } from './use-locale-names';
  * closing — and being above it is also what lets a sign-out wait for unsent answers (UX-37, task 93).
  * The race was found by `e2e/web/global-tier.spec.ts`, which exists for it; no unit test and no type
  * could have seen it.
+ *
+ * **In `shared/` beside `global-tier.tsx`**, whose corner it is.
  */
 
 export interface AccountCornerProps {

@@ -42649,3 +42649,54 @@ run; `pnpm lint`, the api's `typecheck`, `boundaries`, `docs:check`, and `openap
 **Not run**: the web's and the console's unit suites, `migrations:check`, `facade:check`, `events:check`, `routes:check`,
 `image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean` — no migration, package, screen or
 generated artefact changed, and the Stage's end runs them all. The three review agents are the Stage's end's too.
+
+## Task 299 — Stage 7's files, one idea each · 2026-12-23
+
+The row named seven places from Stage 7. Its expected result says *each file* and *every file in a `shared/`*, so both
+front ends were measured whole, and files older than the Stage were put right with the rest. Nothing a reader sees changed.
+
+**What was found and done**
+
+- **Thirteen files declared more than one component** and hold one now, each part with a docblock of its own. One had
+  hidden from a search for JSX: `last-way-in-note.tsx`'s second component answers a sentence and no element.
+- **86 files under a `shared/` did not say why they were there.** Each names its folder and its readers now, read from its
+  imports rather than from what the old docblock claimed. Several claimed wrongly: `overview-messages.ts` named folders
+  that had moved, `account-sections.ts` counted three readers and has four, `record-card-controls.tsx` named S-14, which
+  does not use it.
+- **Six files had one sibling reading them**, which writing the readers down is what showed. Each moved to it:
+  `request-access.module.css`, `add-client.module.css`, `setup-steps.tsx`, `migration-heading.tsx`, `choose-action.tsx`
+  and `grant-failure.tsx`.
+
+**The rule has a failing state now**: `src/test/file-shape.spec.ts` in each app, beside `folder-shape.spec.ts`, refuses a
+second component in a file, and a file under a `shared/` whose docblock names neither the folder nor the admission test.
+Seen to fail in both apps on a stray file breaking both. **What it cannot see** is whether the readers a docblock names are
+its readers, so a file that loses all but one still passes; the two skills say so. A stylesheet is exempt, being its
+component's.
+
+**Left as they are**: the lowercase functions that fill a catalogue's rich text (`strong` in `report-openings.tsx`,
+`optional` in `identity-section.tsx`), which are not components; and a component beside its own `memo`, or a context
+beside its provider, which is one idea.
+
+**`packages/ui` was measured and not touched**, the row being the two front ends'. `one-idea-per-file` binds it too, and
+fourteen of its files hold more than one component — `record-shell.tsx`, `record-aside.tsx`, `record-fields.tsx`,
+`list-card.tsx`, `data-table.tsx`, `figure-tile.tsx`, `choice-cards.tsx`, `phone-field.tsx`, `account-menu.tsx`,
+`account-menu-row.tsx`, `breadcrumb.tsx`, `stepper.tsx`, `wizard-step-mark.tsx` and `overflow-menu.tsx`. Some are a
+compound a caller composes, which may be one idea; nobody has decided.
+
+**One check caught a move**: `stand-in-screens.spec.tsx` (task 298) takes a file in `states/` that draws an `<h1>` for a
+whole screen, and `migration-heading.tsx` is only the heading two of them draw. It is named there with that reason.
+
+**The first browser run was red, and the failure is not this task's.** `wizard.spec.ts`'s C1 journey (UC-183) typed its
+narrative and read *Salvarea nu a reușit*: the failure task 268's entry left unexplained, met a second time in the same
+pass. No trace was kept, a local run keeping none. What the log does say is that the indicator read *failed* on every
+one of its 34 polls, without the seconds of retrying an unreachable api gets, so the api most likely answered and refused
+the write. In this diff only comments changed on that path. The journey passed 24 times of 24 by itself, two at a time, and the whole
+pass was green on the same build the second time, with `CI=1` set so that a failure would have kept its trace. **The cause
+is still not known**, and a refused save is worth finding: a reader would lose the acknowledgement, not only a test.
+
+**What ran**: `pnpm lint`, the web's and the console's `typecheck`, `routes:check`, `docs:check`; the unit suites — web
+3,303, admin 848; `pnpm e2e:web` over `identity`, `expansion` and `admin` — the together pass 330 of 331 and then 331, the
+alone pass 191. The web server's *destination stream closed early* lines carry the one digest earlier closes recorded.
+**Not run**: the api's suites, `migrations:check`, `openapi:check`, `facade:check`, `events:check`, `boundaries`,
+`image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean` — nothing outside the two front ends
+changed but documents, and the Stage's end runs them all. The three review agents are the Stage's end's too.

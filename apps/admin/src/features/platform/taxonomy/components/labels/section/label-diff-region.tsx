@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import type { Locale } from '@easyesg/i18n';
 import { useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import { labelDiffQuery } from '../../../queries/taxonomy-console';
 import { TaxonomyReadArms } from '../../states/taxonomy-read-arms';
 import { LabelDiffList } from '../list/label-diff-list';

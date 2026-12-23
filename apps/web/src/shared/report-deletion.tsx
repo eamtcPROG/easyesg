@@ -37,6 +37,8 @@ const DELETE_ITEM = 'delete-report';
  * **A deletion lands the reader on S-06, which says so**, from either screen. **A refusal or a failure keeps the
  * dialogue open with the api's words in it** — the reader is looking there, and S-07's bar has no notice region of its
  * own; the menu's reason is what usually stops a refused deletion being asked at all, so this is a race or an outage.
+ *
+ * **In `shared/` because two features offer it**: S-06's rows, and S-07's bar.
  */
 export function useReportDeletion(report: DeletableReport): { readonly item: OverflowMenuItem; readonly dialogue: ReactNode } {
   const t = useTranslations('organization.reports.deletion');

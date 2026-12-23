@@ -25,9 +25,3 @@ export function RunPage({
     </ScreenPage>
   );
 }
-
-/** The page while its run is not known — loading, refused or unread: titled as what it is one of. */
-export function RunUnread({ children }: { readonly children: ReactNode }) {
-  const t = useTranslations('platform.taxonomy.runs');
-  return <RunPage title={t('title')}>{children}</RunPage>;
-}

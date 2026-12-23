@@ -12,6 +12,9 @@ import { useTranslations } from 'next-intl';
  *
  * `action={null}` because the body already ends with that instruction; a second copy beneath it is
  * the duplication `Callout`'s own docblock records.
+ *
+ * **In `components/shared/` because more than one sibling reads it**: the password's row, the factor's, and the linked
+ * identities' group.
  */
 export function SectionUnavailable() {
   const t = useTranslations('identity.credentials.unreachable');

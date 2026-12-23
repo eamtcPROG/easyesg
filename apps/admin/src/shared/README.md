@@ -6,7 +6,7 @@ page frame (`design_spec.md` §5.2):
 | Part | What it is |
 | --- | --- |
 | `screen-page.tsx` · `screen-tabs.tsx` · `back-link.tsx` | A page: its title, its one act, its views as addresses, its way back |
-| `screen-card.tsx` · `form-actions.tsx` · `form-fields.tsx` | A section on a white card, and a form inside one |
+| `screen-card.tsx` · `screen-card-body.tsx` · `screen-card-table.tsx` · `form-actions.tsx` · `form-fields.tsx` | A section on a white card, what it holds inset or edge to edge, and a form inside one |
 | `index-view.tsx` · `whole-list.tsx` · `filter-bar.tsx` · `row-actions.tsx` · `search-change.ts` | A list, paged or answered whole, its filters and its rows' controls |
 | `unbounded-text.tsx` · `email-address.tsx` · `whole-date.ts` | What a table's cell holds, so that the table fits at 1024 px |
 | `list-loading.tsx` · `record-loading.tsx` | What stands while either is read |

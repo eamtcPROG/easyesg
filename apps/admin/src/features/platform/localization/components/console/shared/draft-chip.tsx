@@ -12,7 +12,10 @@ const LABEL = {
   [CONTENT_DRAFT_STATE.IN_REVIEW]: 'inReview',
 } as const satisfies Record<ContentDraftState, string>;
 
-/** Where an item's draft stands (task 67.5): being edited, or waiting for review. The word carries it; the colour repeats it. */
+/**
+ * Where an item's draft stands (task 67.5): being edited, or waiting for review. The word carries it; the colour
+ * repeats it. In `shared/` because the list and the editor both draw it.
+ */
 export function DraftChip({ state }: { readonly state: ContentDraftState }) {
   const t = useTranslations('platform.content.draftState');
   return <StatusChip meaning={MEANING_OF[state]}>{t(LABEL[state])}</StatusChip>;

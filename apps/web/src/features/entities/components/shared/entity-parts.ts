@@ -1,6 +1,7 @@
 /**
  * The record's parts, by the id each one's section carries — which the create form's side column links to and a
- * finding's link may name. Declared once, since the sections and the links must agree on every one.
+ * finding's link may name. Declared once, in `components/shared/`, since the sections and the links must agree on every
+ * one.
  */
 export const ENTITY_PART = {
   IDENTITY: 'identity',

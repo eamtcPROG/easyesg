@@ -16,7 +16,7 @@ import { RequestCard } from '@/shared/request-card';
 import { SendingSteps } from '@/shared/sending-steps';
 import { addMonitorClientAction } from '../../actions/actions';
 import { ADD_CLIENT_MESSAGES } from '../shared/add-client-messages';
-import styles from '../shared/add-client.module.css';
+import styles from './add-client.module.css';
 
 interface AddClientFields {
   name: string;

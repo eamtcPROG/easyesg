@@ -2,7 +2,9 @@ import type { AdminRosterRow, SystemAuditLogEntry } from '@easyesg/contracts';
 import type { IndexPage } from '@easyesg/ui';
 import { useCallback, useId } from 'react';
 import { useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import type { SearchChange } from '~/shared/search-change';
 import {
   NO_LOG_FILTERS,

@@ -29,8 +29,8 @@ import styles from './workspace-drawer.module.css';
  * their sign-in now costs a tap. That is the design's trade at this frame rather than this file's,
  * and UX-76 is satisfied because nothing is unavailable — it moved.
  *
- * **The query arrives as a prop since task 74.4**, read by `PublicDrawer` beside this file, so a prerendered page can
- * render this menu as its `<Suspense>` fallback — `locale-choice-menu.tsx` says why.
+ * **The query arrives as a prop since task 74.4**, read by `PublicDrawer`, beside this file in `shared/`, so a
+ * prerendered page can render this menu as its `<Suspense>` fallback — `locale-choice-menu.tsx` says why.
  *
  * **Its words are its own** (task 158), read from `chrome` rather than passed down by
  * `PublicHeader`; the query is the one thing it is handed.

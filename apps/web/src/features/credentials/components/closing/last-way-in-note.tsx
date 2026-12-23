@@ -1,11 +1,9 @@
 'use client';
 
-import { useFormatter, useTranslations } from 'next-intl';
-import { providerLabel } from '@/features/identity/social/tools/social';
-import { LAST_WAY_IN, lastWayIn, type LastWayIn } from '../../tools/last-way-in';
-import { LAST_WAY_IN_MESSAGES } from '../shared/credentials-messages';
+import { lastWayIn } from '../../tools/last-way-in';
 import { useCredentials } from '../shared/credentials-context';
 import styles from '../styles/credentials.module.css';
+import { LastWayInWords } from './last-way-in-words';
 
 /**
  * S-28's closing note (task 169; OQ-19 closed): which of the account's ways in cannot be removed, and why — said
@@ -23,25 +21,7 @@ export function LastWayInNote() {
 
   return (
     <p className={styles.note}>
-      <NoteText way={way} />
+      <LastWayInWords way={way} />
     </p>
   );
-}
-
-function NoteText({ way }: { readonly way: LastWayIn }) {
-  const t = useTranslations(LAST_WAY_IN_MESSAGES);
-  const format = useFormatter();
-
-  switch (way.kind) {
-    case LAST_WAY_IN.PASSWORD_ONLY:
-      return t('passwordOnly');
-    case LAST_WAY_IN.PASSWORD_AND_PROVIDERS:
-      return t('passwordAndProviders', {
-        providers: format.list(way.providers.map(providerLabel), 'enumeration'),
-      });
-    case LAST_WAY_IN.LAST_PROVIDER:
-      return t('lastProvider', { provider: providerLabel(way.provider) });
-    case LAST_WAY_IN.PROVIDERS_ONLY:
-      return t('providersOnly');
-  }
 }

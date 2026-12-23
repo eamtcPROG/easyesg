@@ -4,7 +4,9 @@ import { BUTTON_VARIANT, Button, DataTable, TABLE_CAPTION, useDismissible } from
 import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
-import { ScreenCard, ScreenCardBody, ScreenCardTable } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
+import { ScreenCardTable } from '~/shared/screen-card-table';
 import {
   MAPPING_PROPOSAL_SCOPE,
   registerTaxonomyVersion,

@@ -6,7 +6,8 @@ import styles from './record-card-controls.module.css';
 
 /**
  * A record card's Controls row (task 288; `design_spec.md` §4.6) — whether anything is unsaved, then *discard* and
- * *save* at the foot's end, the save last. S-13's, S-14's, S-15's and, since task 289, S-27's.
+ * *save* at the foot's end, the save last. In `shared/` because S-13's, S-15's and, since task 289, S-27's records all
+ * end in it.
  *
  * The words are `forms.record`'s, which every record says alike; `submitLabel` is for the one press that is not a save —
  * adding an entity.

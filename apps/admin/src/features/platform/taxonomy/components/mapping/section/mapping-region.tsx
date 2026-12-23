@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { API_OUTCOME, type TaxonomyConsole } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import { mappingProposalQuery } from '../../../queries/taxonomy-console';
 import { MappingEditor } from '../editor/mapping-editor';
 import { MappingPair } from '../pair/mapping-pair';

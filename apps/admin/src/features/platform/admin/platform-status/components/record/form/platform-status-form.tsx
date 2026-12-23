@@ -5,7 +5,8 @@ import { useId } from 'react';
 import { useFormState, type UseFormReturn } from 'react-hook-form';
 import { useTranslations } from 'use-intl';
 import { FormActions } from '~/shared/form-actions';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import {
   platformStatusFieldsOf,
   publicationRequestOf,

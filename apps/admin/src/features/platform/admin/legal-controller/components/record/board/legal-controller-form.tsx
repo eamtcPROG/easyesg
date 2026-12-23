@@ -7,7 +7,8 @@ import { useTranslations } from 'use-intl';
 import { EMAIL_SHAPE } from '~/realm/tools/email-shape';
 import { FormActions } from '~/shared/form-actions';
 import { FormFields } from '~/shared/form-fields';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import {
   IDNO_FIELD_VERDICT,
   idnoFieldVerdict,

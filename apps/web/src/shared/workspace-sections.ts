@@ -20,6 +20,8 @@ import { ROUTES, type RoutePath } from '@/lib/routes';
  * is shown locked, and the screen still answers its own address from the api's refusal. The two move
  * together — a guard loosened in the api and left marked here leaves a section locked that would open,
  * which is the assumption §4.2's amendment records.
+ *
+ * **In `shared/` because the band, the drawer and the account rail are all drawn from it.**
  */
 export const WORKSPACE_SECTIONS = [
   // S-05, added with task 104 — §4.2 opens the tier with *Home*, and every Workspace artboard draws

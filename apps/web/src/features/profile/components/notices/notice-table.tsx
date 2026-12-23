@@ -1,13 +1,10 @@
 'use client';
 
-import { NOTIFICATION_CHANNEL, type NotificationChannel } from '@easyesg/contracts';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { PROFILE_MESSAGES } from '../shared/profile-messages';
 import styles from '../styles/notices.module.css';
-
-/** The grid's two columns, in the order they are drawn. */
-const CHANNELS: readonly NotificationChannel[] = [NOTIFICATION_CHANNEL.IN_APP, NOTIFICATION_CHANNEL.EMAIL];
+import { NOTICE_CHANNELS } from './notice-channels';
 
 /**
  * A grid of notices by where they arrive (task 289; `design_spec.md` S-27) — a row per category, *In the app* and *By
@@ -37,7 +34,7 @@ export function NoticeTable({
       <thead>
         <tr>
           <th scope="col">{column}</th>
-          {CHANNELS.map((channel) => (
+          {NOTICE_CHANNELS.map((channel) => (
             <th key={channel} scope="col" className={styles.channel}>
               {t(channel)}
             </th>
@@ -46,30 +43,5 @@ export function NoticeTable({
       </thead>
       <tbody>{children}</tbody>
     </table>
-  );
-}
-
-/** One category: its name, a line saying what it sends where there is one to say, and what stands under each channel. */
-export function NoticeRow({
-  name,
-  line,
-  cell,
-}: {
-  readonly name: string;
-  readonly line?: string;
-  readonly cell: (channel: NotificationChannel) => ReactNode;
-}) {
-  return (
-    <tr>
-      <th scope="row">
-        <span className={styles.name}>{name}</span>
-        {line === undefined ? null : <span className={styles.line}>{line}</span>}
-      </th>
-      {CHANNELS.map((channel) => (
-        <td key={channel} className={styles.channel}>
-          {cell(channel)}
-        </td>
-      ))}
-    </tr>
   );
 }

@@ -2,7 +2,10 @@ import { BUTTON_VARIANT, Button, CALLOUT_INTENT, Callout } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
 import type { SupportViewMessages } from './support-requests-messages';
 
-/** A view's *error — recoverable* (tasks 239, 196), in its own words, with a retry. */
+/**
+ * A view's *error — recoverable* (tasks 239, 196), in its own words, with a retry. In `components/shared/` because both
+ * views draw it.
+ */
 export function SupportViewUnavailable({
   messages,
   onRetry,

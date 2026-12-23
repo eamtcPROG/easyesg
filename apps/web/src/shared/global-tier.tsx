@@ -52,6 +52,8 @@ import styles from './global-tier.module.css';
  * **And with none open there is no drawer either** (task 287; `design_spec.md` §4.2): it is the workspace's tier at
  * `compact`, and there is no workspace yet. The band shows help and the account's initials there, whose menu holds
  * everything the drawer held for such a reader.
+ *
+ * **In `shared/` beside `app-frame.tsx`**, which draws it over every signed-in screen.
  */
 export async function GlobalTier() {
   const [session, memberships, t] = await Promise.all([

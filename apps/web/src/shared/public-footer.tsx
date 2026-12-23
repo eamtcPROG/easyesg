@@ -17,6 +17,8 @@ import styles from './public-footer.module.css';
  * screens: one `contentinfo` landmark per page.
  *
  * Its links open the three legal documents since task 75, as they do from the identity and workspace screens.
+ *
+ * **In `shared/` beside `public-frame.tsx`**, which draws it under every page of the public tier.
  */
 export function PublicFooter() {
   return (

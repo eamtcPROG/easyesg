@@ -31,7 +31,7 @@ export function LineHead({
 }: {
   readonly line: LineView;
   readonly source: CalcFactorSource | undefined;
-  /** What the card is headed (`line-name.ts`). */
+  /** What the card is headed (`line-name.tsx`). */
   readonly name: string;
   readonly readOnly: boolean;
   readonly edit: Pick<LineEntryActions, 'entry' | 'onEntry' | 'onName' | 'onRemove'>;

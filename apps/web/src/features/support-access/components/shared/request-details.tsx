@@ -9,7 +9,8 @@ export interface RequestDetail {
 /**
  * What a request says about itself — its ticket, its reason, who made it (tasks 67.9, 288) — as terms and their values.
  * **A fact the request does not carry is not drawn**: a grant given with a request to support has no reason of its own
- * (task 238), the request being its reason. Shared by the running bar and the waiting card, which is its admission.
+ * (task 238), the request being its reason. In `components/shared/` because the running bar and the waiting card both
+ * draw it.
  */
 export function RequestDetails({ entries }: { readonly entries: readonly RequestDetail[] }) {
   return (

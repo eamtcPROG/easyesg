@@ -34,6 +34,8 @@ import { currentSectionKey, type WorkspaceSection } from './workspace-sections';
  * A Client Component for one reason: `usePathname`. Marking the current section is the tier's
  * whole navigational job, and the alternative — every page passing its own key down through the
  * layout — is a prop that one screen eventually forgets to pass, with no way to notice.
+ *
+ * **In `shared/` beside `workspace-navigation-section.tsx`**, which reads the sections it draws.
  */
 
 export function WorkspaceNavigation({ sections }: { readonly sections: readonly WorkspaceSection[] }) {

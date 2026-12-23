@@ -6,7 +6,8 @@ import { useState } from 'react';
 import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
 import { FormActions } from '~/shared/form-actions';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import { CONTENT_CONSOLE_QUERY_KEY, publishLocaleRegistration } from '../../../queries/content-console';
 
 /**

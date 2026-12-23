@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { API_OUTCOME } from '@easyesg/contracts';
 import { useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import type { SearchChange } from '~/shared/search-change';
 import { grantsWithRequestsQuery } from '../../../queries/support-access';
 import { withGrant, type SupportAccessSearch } from '../../../tools/support-access-search';

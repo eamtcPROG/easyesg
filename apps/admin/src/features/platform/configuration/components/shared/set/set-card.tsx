@@ -1,7 +1,8 @@
 import type { RuleFamilySet } from '@easyesg/contracts';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import type { RuleSetEditing } from '../../../queries/use-rule-set';
 import { inForceOf } from '../../../tools/editing/in-force';
 import { SET_ACT } from '../../../tools/editing/set-acts';

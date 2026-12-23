@@ -47,6 +47,8 @@ import styles from './public-header.module.css';
  *
  * **`LocaleChoice` and `PublicDrawer` take nothing from here** (task 158): both are Client Components
  * that read `chrome` themselves, so this band resolves only the words it renders.
+ *
+ * **In `shared/` beside `public-frame.tsx`**, which draws it over every page of the public tier.
  */
 export async function PublicHeader() {
   const t = await getTranslations('chrome');

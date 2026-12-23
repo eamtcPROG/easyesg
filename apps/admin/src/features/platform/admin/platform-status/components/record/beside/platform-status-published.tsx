@@ -1,7 +1,8 @@
 import type { PlatformStatusRecord } from '@easyesg/contracts';
 import { useId } from 'react';
 import { useTranslations } from 'use-intl';
-import { SCREEN_CARD_HEADING, ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { SCREEN_CARD_HEADING, ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import { PLATFORM_STATUS_MESSAGES } from '../shared/platform-status-messages';
 import { PlatformStatusAttribution } from './platform-status-attribution';
 

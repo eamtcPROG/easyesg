@@ -10,6 +10,8 @@ import { CALCULATOR_MESSAGES } from './calculator-messages';
  * Last year's emission beside this year's, as the figure tile takes it (task 290): the figure, which way it moved and by
  * how much. `undefined` where there is no last year, or nothing to measure a change against — a prior period of zero has
  * no percentage, and the tile then says nothing rather than a figure with no movement.
+ *
+ * In `components/shared/` because the calculated figure shows it, and so does the emissions total in S-07's step.
  */
 export function useLastYear(): (input: {
   readonly current: string | null;

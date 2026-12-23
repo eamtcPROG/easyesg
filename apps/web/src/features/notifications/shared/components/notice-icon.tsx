@@ -16,6 +16,8 @@ import {
  * What stands for each category in a list of them (task 289) — decoration, since the category's name is written beside
  * it. A category with none of its own takes the bell, so one an operator lets into the centre tomorrow is still drawn:
  * which categories travel in-app is configuration (`centre-categories.ts`).
+ *
+ * **In `shared/` beside `notification-item.tsx`**, its one reader, which S-26's list and the panel's both draw.
  */
 const ICON: Readonly<Partial<Record<NotificationCategoryKey, LucideIcon>>> = {
   [NOTIFICATION_CATEGORY.INVITATION]: UserPlus,

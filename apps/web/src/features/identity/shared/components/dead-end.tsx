@@ -11,7 +11,8 @@ import styles from '../styles/identity-screens.module.css';
  * **No callout**, though both screens drew one: the reader did nothing wrong and nothing here can be put right, so there
  * is no error to report — there is a sentence and a way on.
  *
- * Here because S-03's unusable invitation and S-35 are both this, and differ in their words alone.
+ * In `identity/shared/components/` because S-03's unusable invitation and S-35 are both this, and differ in their words
+ * alone.
  */
 export function DeadEnd({
   title,

@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { PROFILE_MESSAGES } from '../shared/profile-messages';
 import styles from '../styles/notices.module.css';
 import { NoticeMark } from './notice-mark';
-import { NoticeRow, NoticeTable } from './notice-table';
+import { NoticeRow } from './notice-row';
+import { NoticeTable } from './notice-table';
 
 /**
  * The notices nobody may switch off, and why (UX-65, FR-163; task 289). **The reason is said once, over the grid**: it is

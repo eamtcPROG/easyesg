@@ -1,8 +1,8 @@
 'use client';
 
-import { ARIA_CURRENT, LockedNavEntry } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
-import { Link, usePathname } from '@/i18n/navigation';
+import { usePathname } from '@/i18n/navigation';
+import { AccountRailLinks } from './account-rail-links';
 import { ACCOUNT_SECTIONS } from './account-sections';
 import type { WorkspaceSection } from './workspace-sections';
 import styles from './account-rail.module.css';
@@ -31,6 +31,8 @@ import styles from './account-rail.module.css';
  * `packages/ui`'s `LockedNavEntry`, since the icon set is that package's alone.
  *
  * A Client Component for `usePathname` alone — marking the current destination is the rail's whole navigational job.
+ *
+ * **In `shared/` beside `account-rail-section.tsx`**, which reads the sections it draws.
  */
 export function AccountRail({ sections }: { readonly sections: readonly WorkspaceSection[] }) {
   const tSections = useTranslations('chrome.workspaceNav');
@@ -40,7 +42,7 @@ export function AccountRail({ sections }: { readonly sections: readonly Workspac
   return (
     <div className={styles.rail}>
       <nav aria-label={tSections('label')}>
-        <RailLinks
+        <AccountRailLinks
           pathname={pathname}
           links={sections.map((section) => ({
             href: section.href,
@@ -50,43 +52,11 @@ export function AccountRail({ sections }: { readonly sections: readonly Workspac
         />
       </nav>
       <nav className={styles.account} aria-label={tAccount('label')}>
-        <RailLinks
+        <AccountRailLinks
           pathname={pathname}
           links={ACCOUNT_SECTIONS.map((section) => ({ href: section.href, label: tAccount(section.key) }))}
         />
       </nav>
     </div>
-  );
-}
-
-/**
- * One half of the rail. Every destination is a leaf address, so the current one is an exact match. A row carrying a
- * `lockedNote` is drawn locked and is never current — the band's rule.
- */
-function RailLinks({
-  links,
-  pathname,
-}: {
-  readonly links: readonly { readonly href: string; readonly label: string; readonly lockedNote?: string }[];
-  readonly pathname: string;
-}) {
-  return (
-    <ul className={styles.list}>
-      {links.map((link) => (
-        <li key={link.href}>
-          {link.lockedNote === undefined ? (
-            <Link
-              className={styles.link}
-              href={link.href}
-              aria-current={link.href === pathname ? ARIA_CURRENT.PAGE : undefined}
-            >
-              {link.label}
-            </Link>
-          ) : (
-            <LockedNavEntry label={link.label} note={link.lockedNote} className={styles.locked} />
-          )}
-        </li>
-      ))}
-    </ul>
   );
 }

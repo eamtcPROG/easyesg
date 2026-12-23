@@ -13,7 +13,8 @@ import { useTranslations } from 'use-intl';
 import { ExpiringRefusal } from '~/realm/components/shared/expiring-refusal';
 import { FormActions } from '~/shared/form-actions';
 import { FormFields } from '~/shared/form-fields';
-import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
+import { ScreenCard } from '~/shared/screen-card';
+import { ScreenCardBody } from '~/shared/screen-card-body';
 import { SUPPORT_ACCESS_QUERY_KEY, raiseSupportAccess } from '../../../queries/support-access';
 import { isUnknownTicket } from '../../../tools/support-access-request-refusal';
 

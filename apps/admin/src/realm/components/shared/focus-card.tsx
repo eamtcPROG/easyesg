@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 
 /**
  * The one card of a signed-out console screen (task 294, as the design review's `A-01` and `A-20` boards draw it): the
- * realm's name over the title, what the screen asks, the step, and beneath it what the realm says about itself. A-01 and
- * A-20 share this anatomy and nothing else.
+ * realm's name over the title, what the screen asks, the step, and beneath it what the realm says about itself. In
+ * `components/shared/` because A-01 and A-20 both stand on it: they share this anatomy and nothing else.
  *
  * **The realm's name comes before the title**, because the band above holds the wordmark alone: an operator reads whose
  * sign-in this is before typing a credential into it.

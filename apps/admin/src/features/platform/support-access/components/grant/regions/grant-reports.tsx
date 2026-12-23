@@ -5,7 +5,7 @@ import { useTranslations } from 'use-intl';
 import { grantReportsQuery } from '../../../queries/support-access';
 import type { GrantScope } from '../../../tools/support-access-search';
 import { SupportAccessLoading } from '../../shared/support-access-loading';
-import { GrantFailure } from '../shared/grant-failure';
+import { GrantFailure } from '../states/grant-failure';
 
 /**
  * The organization's reports under a grant (task 67.9) — the list its own S-06 shows, by entity and year, each

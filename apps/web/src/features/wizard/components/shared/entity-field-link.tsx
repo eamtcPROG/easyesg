@@ -13,6 +13,8 @@ import { useLeaveGuard } from './use-leave-guard';
  *
  * A component of its own because the guard is a hook, which `FindingLink` may not call for one arm of three. No
  * directive: drawn inside the panel's section and a step's field, client boundaries already.
+ *
+ * **In `components/shared/` because two regions draw it**: the panel's finding, and the fields' own findings and site.
  */
 export function EntityFieldLink({
   href,

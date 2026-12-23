@@ -40,6 +40,8 @@ import styles from './workspace-drawer.module.css';
  * account menu, so a locale switch omitted here would be a task made unavailable by viewport, which
  * UX-76 prohibits without an explicit statement of why and what device to use. The appearance and *Write to support* are
  * here since task 288 for the same reason.
+ *
+ * **In `shared/` beside `global-tier.tsx`**, whose band opens it.
  */
 export interface WorkspaceDrawerProps {
   /**

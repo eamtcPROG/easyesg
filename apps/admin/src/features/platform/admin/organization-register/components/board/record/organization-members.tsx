@@ -6,7 +6,8 @@ import { organizationMembersQuery } from '../../../queries/organization-members'
 import { MEMBER_ROLE_LABEL } from '../../../tools/member-role-labels';
 import { MemberLockout } from './member-lockout';
 import { MemberPhone } from './member-phone';
-import { RecordRow, RecordRows } from './record-rows';
+import { RecordRow } from './record-row';
+import { RecordRows } from './record-rows';
 
 /**
  * The organization's people, in its record (task 167; §12.5.6's task-167 row, `design_spec.md` A-02) — who each account

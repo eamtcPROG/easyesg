@@ -8,7 +8,8 @@ import { categoryLine } from '../../tools/category-lines';
 import { switchIndex, type ProfileFields } from '../../tools/profile-fields';
 import { PROFILE_MESSAGES } from '../shared/profile-messages';
 import { NoticeMark } from './notice-mark';
-import { NoticeRow, NoticeTable } from './notice-table';
+import { NoticeRow } from './notice-row';
+import { NoticeTable } from './notice-table';
 
 /**
  * The notices a reader may switch off (UC-168, FR-163; task 289): a box per category and channel, bound to the switch at
