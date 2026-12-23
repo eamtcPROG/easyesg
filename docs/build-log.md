@@ -42750,3 +42750,36 @@ of 25. **Not run**: the console's suites and `routes:check`, the api's suites, `
 `facade:check`, `events:check`, `boundaries`, `image:check`, the two `*:prove` gates, `test:coverage` and a cold
 `gates:clean` — only `apps/web`, its journeys and documents changed, and the Stage's end runs them all. The three review
 agents are the Stage's end's too.
+
+## Task 302 — An answer's write holds the report it is judged by · 2026-12-23
+
+Task 301's row (4), left open that morning: the api could still store a basis the report's modules do not allow, where
+two people or two tabs act at once. The project owner asked for it to be fixed.
+
+**What was done** is `architecture.md` §12.5.6's task-302 row: `ReportStore.holdReport`, read by both of the writes S-07's
+queue sends. No migration, no contract change, one more short statement per save.
+
+**The order was forced, not raced.** Task 301 had only reached it in SQL, and sixty overlapping pairs of requests had
+missed it. `test/report-write-order.e2e-spec.ts` holds the row a save is about to write, so the save stops after reading
+the report, and then sends the other request; who waits on whom is read from PostgreSQL. Four of its five cases were red
+on the code as it was, through the api's own routes. The fifth, two people saving at once, was green before and is there
+to stay so.
+
+**Reading the guard found a second gap, and the same lock closes it.** Two comments and a row of §12.5.6 said the
+database's lock trigger cannot lose this race. It can: it reads the report's status as it stands, so a save it had passed
+could reach the report after its period locked. The three sentences are corrected.
+
+**Each part was weakened and seen to fail**: either write reading without holding; `FOR KEY SHARE`, which a change of scope
+does not wait for; and `FOR NO KEY UPDATE`, which fails the fifth case alone.
+
+**The same shape, searched for**: every reader of a report's scope or status that then writes, and every table beneath the
+guard. A validation run, an export and the filed mark are left: none is undone by the change that lands beside it, and
+the lock's guard exempts them. Two others have the gap, were shown by a throwaway probe, and are row (4)'s: an invoice
+line landing after the period locks, and a report named for a monitor's Comprehensive request while it is being lowered.
+Both were left because each needs a different change — a migration, and a different order of locks.
+
+**What ran**: `pnpm lint` and the api's `typecheck`; the api's unit suite, 4,055; `pnpm e2e`, 2,285 and 1,271, with no
+deadlock in PostgreSQL's log; `pnpm e2e:worker`; `docs:check`. **Not run**: `e2e:web` and the front ends' suites, since
+nothing on the wire changed; `openapi:check`, `migrations:check`, `facade:check`, `events:check`, `routes:check`,
+`boundaries`, `image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean`, which the Stage's end runs
+with the three review agents.

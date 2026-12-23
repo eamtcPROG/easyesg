@@ -28,6 +28,14 @@ export interface ReportStore {
   findReport(input: { readonly reportId: string }): Promise<Report | null>;
 
   /**
+   * `findReport` for a write **judged by the report**: it stays as answered until the caller's transaction ends (task
+   * 302; `architecture.md` §12.5.6's task-302 row). A change of its modules, a lock of its period or its deletion waits
+   * for that write, and a write that comes after one of those reads what it left. Two such writes do not wait for each
+   * other. **The caller may not then change the report itself**: two callers doing so would each wait on the other.
+   */
+  holdReport(input: { readonly reportId: string }): Promise<Report | null>;
+
+  /**
    * FR-18's snapshot behind a report — the master data in force when its period opened, which is
    * what B1 pre-populates from (task 91.2; FR-27). **Here rather than on the entity store**,
    * because the question is asked of a report: it is one hop through the period this store already

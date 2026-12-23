@@ -101,6 +101,11 @@ export class FakeReportStore implements ReportStore {
     return Promise.resolve(this.rows.find((row) => row.id === input.reportId) ?? null);
   }
 
+  /** The read alone: what holding adds is PostgreSQL's, which `test/report-write-order.e2e-spec.ts` asks. */
+  holdReport(input: { reportId: string }): Promise<Report | null> {
+    return this.findReport(input);
+  }
+
   entitySnapshotOf(input: { reportId: string }): Promise<EntitySnapshot | null> {
     // Through the report's period, as the real store's join does — never a snapshot keyed by report.
     const report = this.rows.find((row) => row.id === input.reportId);

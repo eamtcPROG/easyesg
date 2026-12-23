@@ -56,11 +56,12 @@ export interface WriteDisclosureValuesCommand {
  *
  * **The lock is not checked here.** FR-22 is enforced by the trigger beneath the store, which the
  * repository translates into `ReportNotEditableError` (task 31.3, P-4). A read-then-write check here
- * would be a second copy of the rule and would lose the race the trigger cannot.
+ * would be a second copy of the rule. **The trigger reads the report's status as it stands**, so what keeps a period
+ * from locking between that and this write's commit is the report being held (`holdReport`, task 302).
  */
 export class WriteDisclosureValues {
   constructor(
-    private readonly reports: ReportStore,
+    private readonly reports: Pick<ReportStore, 'holdReport'>,
     private readonly values: DisclosureValueStore,
     private readonly taxonomy: TaxonomyRegistry,
     private readonly derivations: Derivations,
@@ -70,7 +71,8 @@ export class WriteDisclosureValues {
   ) {}
 
   async write(command: WriteDisclosureValuesCommand): Promise<WriteDisclosureValuesOutcome> {
-    const report = await this.reports.findReport({ reportId: command.reportId });
+    // Held, not only read: what follows is judged by the report's scope and its lock (task 302).
+    const report = await this.reports.holdReport({ reportId: command.reportId });
     // RLS makes "not yours" and "not there" one answer (task 31.3).
     if (report === null) throw new ReportNotFoundError();
 

@@ -314,6 +314,14 @@ export class ReportStoreRepository extends TenantRepository<never> implements Re
     });
   }
 
+  async holdReport(input: { reportId: string }): Promise<Report | null> {
+    // `FOR SHARE`: the weakest row lock an `UPDATE` of the row waits for, and one any number of saves hold together.
+    // **A statement of its own, before the read**: one that waited would answer the row as the change left it beside
+    // joins and subqueries as they stood before the wait.
+    await this.manager.query(`SELECT 1 FROM core.report WHERE id = $1 FOR SHARE`, [input.reportId]);
+    return this.findReport(input);
+  }
+
   /**
    * DR-4's pin, written **from the period's own columns inside the inserting statement**.
    *

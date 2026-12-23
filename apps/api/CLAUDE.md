@@ -855,6 +855,13 @@ Four things to know before touching it:
   (`isLineRefusal`) name the line. **That extension is how autosave tells an item's refusal from the report's**, so a
   new per-value check belongs in `valueRefusal` and a new line refusal in `isLineRefusal` — thrown anywhere else, it
   names no item and holds the reporter's whole queue.
+- **A write judged by the report holds it** (task 302; §12.5.6's task-302 row). `ReportStore.holdReport` is
+  `findReport` under a `FOR SHARE` lock kept until the transaction ends, so a change of scope, a period's lock or a
+  deletion waits for the save, and a later save reads what they left; both of S-07's writes read through it. **The
+  guard trigger alone does not order them** — it reads the status as it stands — and the calculator's writes still
+  rest on it alone. Three things follow: a new write judged by a report's scope or status takes `holdReport`; one
+  that also changes `core.report` must not, since two would deadlock; and `test/report-write-order.e2e-spec.ts` is
+  how an order is tested — hold one side open, and read who waits on whom from PostgreSQL.
 - **The scope drives what a report holds** (task 78; §12.5.6's task-182 report-authoring row (10), (11) and its task-78
   row). `scopeAsks` over an element's **modules** decides: a write to an element no module of which the scope asks is
   refused per value, 409 `conflict` (`valueRefusal`), and the step read for such a module is refused 409 too — the eight
