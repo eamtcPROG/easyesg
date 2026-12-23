@@ -10,6 +10,7 @@ import {
   type SeedReportInput,
   verificationTokenFor,
 } from './support/db';
+import { untilCookieBanner } from './support/cookie-banner';
 import { untilHydrated } from './support/hydration';
 
 /**
@@ -510,6 +511,7 @@ test('C1 opens by saying when the Comprehensive Module was added, then renders a
   const rail = page.getByRole('navigation', { name: 'Secțiunile raportului' });
   const add = rail.getByRole('button', { name: 'Adăugați C1 – C9' });
   await untilHydrated(add);
+  await untilCookieBanner(page);
   await add.click();
   await page.waitForURL(`**/reports/${reportId}/C1`);
 
@@ -571,6 +573,86 @@ test('C1 opens by saying when the Comprehensive Module was added, then renders a
   await expect(
     page.getByRole('textbox', { name: 'Описание значимых групп предлагаемых продуктов и/или услуг' }),
   ).toHaveValue('Pâine și covrigi, 61 % din venituri.');
+});
+
+/**
+ * Holds every save of the report's answers on its way for `delayMs` — a slow connection, which is when a change of the
+ * report's modules can overtake an answer already given.
+ */
+async function slowSaves(page: Page, input: { readonly reportId: string; readonly delayMs: number }): Promise<void> {
+  await page.route(`**/api/v1/reports/${input.reportId}/values`, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, input.delayMs));
+    await route.continue();
+  });
+}
+
+/**
+ * What the wizard holds unsent goes before a change of the report's modules (task 301; UX-37; `architecture.md`
+ * §12.5.6's task-301 row). Opening B1 saves the answers it shows, the basis for preparation among them, and that basis
+ * is the scope's: arriving after the scope moved, it was refused, and every step read *failed* over nothing the reader
+ * had done.
+ *
+ * **The store is asked before the indicator**, which reads *saved* while a save is inside its budget.
+ */
+test('adding the Comprehensive Module waits for what B1 is still saving, and nothing is refused (task 301)', async ({
+  page,
+}) => {
+  const reportId = await signedInWithReport(page, 'raise-unsent');
+  const organizationId = organizationOf.get(reportId) ?? '';
+  await slowSaves(page, { reportId, delayMs: 2_000 });
+  await page.goto(`/reports/${reportId}/B1`);
+  const add = page
+    .getByRole('navigation', { name: 'Secțiunile raportului' })
+    .getByRole('button', { name: 'Adăugați C1 – C9' });
+  await untilHydrated(add);
+  await untilCookieBanner(page);
+  await add.click();
+  await page.waitForURL(`**/reports/${reportId}/C1`);
+
+  await expect
+    .poll(async () => (await disclosureValueOf({ organizationId, reportId, elementKey: 'BasisForPreparation' }))?.valueText, {
+      timeout: 15_000,
+    })
+    .toBe('vsme:OptionBBasicModuleAndComprehensiveModuleMember');
+  await expect(page.getByRole('status', { name: 'Starea salvării' })).toHaveText(/sunt salvate/u);
+});
+
+/**
+ * And removing it, where what would be refused is the reader's own answer: the dialogue says every answer is kept, and
+ * one given in C1 a moment before is among them.
+ */
+test('removing the Comprehensive Module keeps an answer that was still being saved (task 301)', async ({ page }) => {
+  const reportId = await signedInWithReport(page, 'lower-unsent', { comprehensive: true });
+  const organizationId = organizationOf.get(reportId) ?? '';
+  await slowSaves(page, { reportId, delayMs: 3_000 });
+  await page.goto(`/reports/${reportId}/C1`);
+  const products = page.getByRole('textbox', {
+    name: 'Descrierea grupelor semnificative de produse și/sau servicii oferite',
+  });
+  await untilHydrated(products);
+  await products.fill('Pâine și covrigi.');
+  await products.blur();
+  await page.getByRole('button', { name: 'Mai multe acțiuni pentru acest raport' }).click();
+  await page.getByRole('menuitem', { name: 'Eliminați Modulul cuprinzător…' }).click();
+  await page
+    .getByRole('alertdialog', { name: 'Eliminați Modulul cuprinzător din acest raport?' })
+    .getByRole('button', { name: 'Eliminați modulul' })
+    .click();
+  await page.waitForURL(new RegExp(`/reports/${reportId}/B\\d+$`, 'u'));
+
+  await expect
+    .poll(
+      async () =>
+        (
+          await disclosureValueOf({
+            organizationId,
+            reportId,
+            elementKey: 'DescriptionOfSignificantGroupsOfProductsAndOrServicesOffered',
+          })
+        )?.valueText,
+      { timeout: 15_000 },
+    )
+    .toBe('Pâine și covrigi.');
 });
 
 /**

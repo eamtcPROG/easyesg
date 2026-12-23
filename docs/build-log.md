@@ -42700,3 +42700,53 @@ alone pass 191. The web server's *destination stream closed early* lines carry t
 **Not run**: the api's suites, `migrations:check`, `openapi:check`, `facade:check`, `events:check`, `boundaries`,
 `image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean` — nothing outside the two front ends
 changed but documents, and the Stage's end runs them all. The three review agents are the Stage's end's too.
+
+## Task 301 — A report's modules changed after what is still being saved · 2026-12-23
+
+The failure tasks 268 and 299 left unexplained: C1's journey reading *Salvarea nu a reușit*, once in a whole browser run
+and never alone. The project owner asked for the cause.
+
+**The cause.** Opening B1 saves the answers it shows, *Option A (Basic Module only)* among them. *Add C1 – C9* changed the
+scope without waiting for that save. When the save reached the api second, the api refused it, rightly, since the basis
+is the scope's (the task-78 row (1)); the browser set it aside, and C1 read *failed* whatever was typed there. It needed a
+slow machine to lose the race, which is why it came only under the whole suite. **A reader on a slow connection would meet
+it too**, so it was a defect of the product and not of the test.
+
+**How it was shown.** A throwaway probe logged each request and its answer. With B1's save held three seconds: the press,
+the save, the scope change, then 409 on the basis. With nothing held and the processor six times slower: the same order
+and the same 409. The strongest guess before that, a 503 from the pass-through read as a refusal, was not it.
+
+**The same shape, searched for.** Every act S-07 and S-09 send was read. *Remove the Comprehensive Module* had it, and
+lost more: an answer just given in C1 was refused after the dialogue said every answer is kept. *Check my report*, the
+exit, the organization switch and the calculator's run already waited or asked; replacing, explaining and restoring a
+figure change nothing an unsent answer is judged by. One comment in the code had given the wrong reason for not waiting —
+*the queue drains on the next step's mount*, which is true and is exactly what arrives too late.
+
+**What was done** is `architecture.md` §12.5.6's task-301 row: one hook, `useScopeChange`, read by both controls. Two
+journeys were written first and seen red, one per control, and each guard in the hook was removed in turn and seen to fail
+its spec. **That found a spec that could not fail**: a press over a standing failure passed with the guard gone, because
+the test's queue published at once where the provider publishes after its commit. The test publishes as the provider does now.
+
+**A second failure of the same journeys, found by the first whole run and fixed in the tests.** The scope control's journey
+in `reports.spec.ts` waited out its time on B1 with no request sent. The trace put the press where the cookie banner
+stands. The banner is drawn once the page has hydrated, over the strip a control below the fold is scrolled to: it arrived
+between the press and its release, and the browser gave the click to `BODY`. With the processor six times slower two
+presses in three were lost, and none in three with the banner awaited. `support/cookie-banner.ts` is that wait, used at the
+four places that press *Add C1 – C9*, and the banner's name is declared there once in place of three times. **About twenty
+other journeys press soon after a load** and were left: most press at the top of the window, and none has failed so.
+
+**Two things found and left**
+
+- **The api can still store a basis the scope does not allow**, where two people or two tabs act at once: the write reads
+  the scope, the raise commits, and the write then stores *Option A*. Forced statement by statement in SQL it happens;
+  sixty overlapping pairs of requests did not meet it. Row (4) says so.
+- **The indicator says *saved* while a save is inside its quarter-second budget**, as designed, so the journeys ask the
+  store before they ask the indicator.
+
+**What ran**: `pnpm lint`, the web's `typecheck`, `docs:check`; the web's unit suite, 3,316; `pnpm e2e:web` over `identity`
+and `expansion` — 332 of 333 and 120, the one failure being the lost press above, then the whole again with the journeys
+corrected, 333 and 120. Before that the five journeys that change a report's modules, five times each and two at a time, 25
+of 25. **Not run**: the console's suites and `routes:check`, the api's suites, `migrations:check`, `openapi:check`,
+`facade:check`, `events:check`, `boundaries`, `image:check`, the two `*:prove` gates, `test:coverage` and a cold
+`gates:clean` — only `apps/web`, its journeys and documents changed, and the Stage's end runs them all. The three review
+agents are the Stage's end's too.

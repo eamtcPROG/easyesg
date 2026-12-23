@@ -468,6 +468,10 @@ Six things to know before touching it:
   change* (`SetAsideBanner`) empties. **A problem without `refused` is about the report** and holds the queue as before.
   `saveStateOf` reads *failed* while anything is set aside, so the indicator never says *saved* over a refused answer,
   and a set-aside write is not *unsynced*: it is not on its way, it survives a reload, and leaving abandons nothing.
+- **An act that moves what the api judges an answer by goes after the queue** (task 301; §12.5.6's task-301 row). A change
+  of the report's scope sent past an unsent answer had that answer refused, and the step read *failed* for good.
+  `useScopeChange` waits for `isSettled` — nothing unsent **and the stored queue read** — sends, and says why where it
+  cannot. A new act of that kind takes the same wait; a step change needs none.
 - **Every field's help is the api's** (tasks 91.1, 94): EFRAG's documentation label where it publishes
   one, the platform's own sentence for every other element, with `helpStanding` beside it — so
   `StepField` passes `field.help` and adds nothing of its own. UX-30's statement on the
@@ -1084,7 +1088,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **471 files here are Client Components**, so the three
+  **472 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

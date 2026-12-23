@@ -8,6 +8,7 @@ import {
   seedReport,
   verificationTokenFor,
 } from './support/db';
+import { untilCookieBanner } from './support/cookie-banner';
 import { untilHydrated } from './support/hydration';
 
 /**
@@ -478,6 +479,7 @@ test('a Basic report adds the Comprehensive Module from its list and lands on C1
   await expect(rail.getByRole('link', { name: /^C\d — /u })).toHaveCount(0);
   const add = rail.getByRole('button', { name: 'Adăugați C1 – C9' });
   await untilHydrated(add);
+  await untilCookieBanner(page);
   await add.click();
 
   await page.waitForURL(`**/reports/${reportId}/C1`);
@@ -497,6 +499,7 @@ test('the bar takes the Comprehensive Module off behind a dialogue, and the repo
   const rail = page.getByRole('navigation', { name: 'Secțiunile raportului' });
   const add = rail.getByRole('button', { name: 'Adăugați C1 – C9' });
   await untilHydrated(add);
+  await untilCookieBanner(page);
   await add.click();
   await page.waitForURL(`**/reports/${reportId}/C1`);
 

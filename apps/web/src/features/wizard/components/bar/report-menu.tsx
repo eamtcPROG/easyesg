@@ -15,8 +15,8 @@ import { useScopeLowering } from './use-scope-lowering';
  * draws this only where one of the two is offered.
  *
  * **Leaving is not guarded here**, as the exit's link and the preview's are: a deletion lands the reader on S-06 only
- * once the report is gone, and an answer still queued for a report being deleted has nowhere to go; lowering lands on
- * the report itself, a step change, which abandons nothing.
+ * once the report is gone, and an answer still queued for a report being deleted has nowhere to go; lowering sends what
+ * is queued before it changes anything (`useScopeChange`, task 301), and lands on the report itself.
  */
 export function ReportMenu({
   report,

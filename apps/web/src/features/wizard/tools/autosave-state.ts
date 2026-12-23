@@ -439,6 +439,12 @@ export const hasUnsynced = (state: AutosaveState): boolean =>
 
 export const unsyncedCount = (state: AutosaveState): number => Object.keys(state.pending).length;
 
+/**
+ * Whether everything the step holds has been acknowledged (task 301) — nothing unsent, **and the durable queue read**:
+ * until then nothing leaves and what an earlier step left is not yet known, so an empty pending set says nothing.
+ */
+export const isSettled = (state: AutosaveState): boolean => state.hydrated && !hasUnsynced(state);
+
 /** Whether a flush may leave now: something to send, nothing on the wire, a network and a session to send it on, and no standing refusal. */
 export const canFlush = (state: AutosaveState): boolean =>
   hasUnsynced(state) &&
