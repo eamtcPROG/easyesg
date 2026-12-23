@@ -1406,6 +1406,7 @@
       "window_undated": "Pragurile și regulile de verificare se aplică fără limită de timp, așa că o schimbare cu dată de început sau de sfârșit nu a fost salvată. Reîncărcați consola și salvați din nou.",
       "window_overlaps": "Perioada se suprapune cu cea a reviziei {revision}, care este publicată, așa că nimic nu s-a publicat. Începeți după sfârșitul ei sau corectați acea revizie.",
       "nothing_to_revert": "Revizia este prima din perioada ei, așa că nu există una anterioară la care să se revină și nimic nu s-a schimbat. Pentru a o modifica, publicați o corecție.",
+      "reach_unknown": "Numărătoarea aceasta nu mai există — una se păstrează o zi —, așa că nu se poate spune câte rapoarte atinge schimbarea. Cereți o numărătoare nouă.",
       "sections": {
         "A": "Agricultură, silvicultură și pescuit",
         "B": "Industria extractivă și exploatarea în cariere",

@@ -10,6 +10,7 @@ import { VOCABULARY_COUNTRY } from '../constants/classification.constants';
 import { admittedMembers } from '../domain/admitted-members';
 import { evaluateApplicability, type MemberAncestry } from '../domain/applicability';
 import { moduleResolver, toCause } from '../domain/applicability-cause';
+import { applicabilityMoved } from '../domain/applicability-change';
 import { stepDrivers } from '../domain/step-drivers';
 import { chosenMembers } from '../domain/chosen-members';
 import { derivationInputsFor } from '../domain/derivation-inputs';
@@ -588,23 +589,28 @@ export class ReadWizardStep {
   }
 
   /**
-   * FR-28's verdicts for a report under rules handed in rather than the rules in force (task 67.8; FR-166; 182/135 …
-   * 182/137) — what a threshold change's notice compares, the revision leaving against the one entering, over the same
-   * stored answers and classification walk the wizard evaluates with. Each element a rule governs, applicable or not.
+   * The reports two rule sets judge differently (tasks 67.8, 296; FR-166; 182/135 … 182/137) — FR-28's verdicts under
+   * rules handed in rather than the rules in force, over the same stored answers and classification walk the wizard
+   * evaluates with. **One read of the reports' answers serves both sets**, the list read `resumeModules` makes: whole
+   * rows were read once per report and set, of which a verdict asks only what was answered (§12.5.6's task-296 row (10)).
    */
-  async applicabilityUnder(query: {
-    readonly reportId: string;
-    readonly rules: readonly ApplicabilityRule[];
-  }): Promise<ReadonlyMap<string, boolean>> {
-    if (query.rules.length === 0) return new Map();
-    const { registered } = await this.pinned(query.reportId);
-    const { byElement } = await this.stored(query.reportId);
-    const verdicts = evaluateApplicability({
-      rules: query.rules,
-      answers: byElement,
-      ancestry: this.ancestryOf({ rules: query.rules, registered, byElement }),
-    });
-    return new Map([...verdicts].map(([element, verdict]) => [element, verdict.applicable]));
+  async judgedDifferently(query: {
+    readonly reportIds: readonly string[];
+    readonly before: readonly ApplicabilityRule[];
+    readonly after: readonly ApplicabilityRule[];
+  }): Promise<readonly string[]> {
+    const byReport = Map.groupBy(await this.values.answersOf({ reportIds: query.reportIds }), (answer) => answer.reportId);
+    const moved: string[] = [];
+    for (const reportId of query.reportIds) {
+      const { registered } = await this.pinned(reportId);
+      const byElement = Map.groupBy(byReport.get(reportId) ?? [], (answer) => answer.elementKey);
+      const verdictsUnder = (rules: readonly ApplicabilityRule[]): ReadonlyMap<string, boolean> =>
+        new Map(
+          [...this.evaluatedUnder({ rules, registered, byElement })].map(([element, verdict]) => [element, verdict.applicable]),
+        );
+      if (applicabilityMoved({ before: verdictsUnder(query.before), after: verdictsUnder(query.after) })) moved.push(reportId);
+    }
+    return moved;
   }
 
   /**
@@ -619,13 +625,17 @@ export class ReadWizardStep {
     readonly registered: RegisteredTaxonomy;
     readonly byElement: ReadonlyMap<string, readonly StoredAnswer[]>;
   }): ReadonlyMap<string, EvaluatedApplicability> {
-    const rules = this.applicability.rulesFor({ standard: input.registered.standard });
-    if (rules.length === 0) return new Map();
-    return evaluateApplicability({
-      rules,
-      answers: input.byElement,
-      ancestry: this.ancestryOf({ rules, ...input }),
-    });
+    return this.evaluatedUnder({ ...input, rules: this.applicability.rulesFor({ standard: input.registered.standard }) });
+  }
+
+  /** A report's answers judged under one set of rules, whichever set that is. */
+  private evaluatedUnder(input: {
+    readonly rules: readonly ApplicabilityRule[];
+    readonly registered: RegisteredTaxonomy;
+    readonly byElement: ReadonlyMap<string, readonly StoredAnswer[]>;
+  }): ReadonlyMap<string, EvaluatedApplicability> {
+    if (input.rules.length === 0) return new Map();
+    return evaluateApplicability({ rules: input.rules, answers: input.byElement, ancestry: this.ancestryOf(input) });
   }
 
   /**

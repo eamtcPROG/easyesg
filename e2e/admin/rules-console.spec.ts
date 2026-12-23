@@ -12,7 +12,9 @@ import { currentTotpCode } from './support/totp';
  * revision, saved as a draft, found again after a reload and published; the applicability thresholds, where a colleague's
  * draft in between is refused rather than overwritten, published and taken back beside a draft; and the verification
  * rules, where a rule lacking what it needs holds the publication back at its fields. A-08's log holds each act. The api
- * suites prove what is refused and what a publication does to the schedule; this proves the tables send what they show.
+ * suites prove what is refused and what a publication does to the schedule; this proves the tables send what they show,
+ * and that each change is confirmed over how many it reaches (task 296) — the thresholds' number counted by the worker
+ * this suite starts, the others' in the request.
  *
  * **What it needs and does not create**: the three sets, which the test stack's `config:seed` publishes. Each is put
  * back as it was found, and so is what the worker wrote from one of them.
@@ -53,6 +55,19 @@ const rowOf = (page: Page, name: RegExp): Locator =>
   page.getByRole('row').filter({ has: page.getByRole('rowheader', { name }) });
 
 const publishButton = (page: Page) => page.getByRole('button', { name: /^Publicați revizia \d+$/u });
+
+/** What the dialogue says once it knows: how many, or that it is none. */
+const REACHED = /Schimbarea ajunge la .+ raport|Acum nu ajunge la niciun raport deschis/u;
+
+/** Presses *Publicați*, reads how many it reaches, and confirms; `within` looks at the question first. */
+async function publish(page: Page, within?: (question: Locator) => Promise<void>): Promise<void> {
+  await publishButton(page).click();
+  const question = page.getByRole('alertdialog');
+  await expect(question.getByRole('status')).toHaveText(REACHED, { timeout: 30_000 });
+  await within?.(question);
+  await publishButton(page).click();
+  await expect(question).toHaveCount(0);
+}
 
 /** The number the next publication takes, read off the button that makes it. */
 const nextRevision = async (page: Page): Promise<number> =>
@@ -113,7 +128,10 @@ test('each set is changed in its table, saved, published and taken back, and the
     await expect(page.getByRole('textbox', { name: 'Eticheta' })).toBeFocused();
     await page.keyboard.type('2027.1');
     await expect(page.getByRole('alert')).toHaveCount(0);
-    await publishButton(page).click();
+    await publish(page, async (question) => {
+      await expect(question).toContainText('Calculele făcute deja păstrează factorii după care au fost făcute');
+      await expectNoAxeViolations(page);
+    });
     await expect(page.getByText(`Revizia ${revision} a fost publicată`)).toBeVisible();
     // It applies to the periods after the seeded set's, which ends as 2027 begins, and until a revision ends it.
     const card = page.getByRole('radio', { name: new RegExp(`^Revizia ${revision} · 2027\\.1`, 'u') });
@@ -159,7 +177,12 @@ test('each set is changed in its table, saved, published and taken back, and the
     await page.getByRole('button', { name: 'Detaliile pentru Cantitatea totală de apă prelevată de la toate amplasamentele' }).click();
     await expect(page.getByRole('group', { name: 'Secțiunile NACE care cer aceste întrebări' }).getByRole('checkbox')).toHaveCount(22);
     await expectNoAxeViolations(page);
+    // Asked and left: nothing is published, and what was typed stays.
     await publishButton(page).click();
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Înapoi la editare' }).click();
+    await expect(page.getByRole('alertdialog')).toHaveCount(0);
+    await expect(limit).toHaveValue('60');
+    await publish(page);
     await expect(page.getByText(`Revizia ${revision} a fost publicată`)).toBeVisible();
     await expect(limit).toHaveValue('60');
 
@@ -171,6 +194,7 @@ test('each set is changed in its table, saved, published and taken back, and the
     const question = page.getByRole('alertdialog');
     await expect(question).toContainText(`Revizia ${revision} nu se șterge`);
     await expect(question).toContainText('Ciorna salvată rămâne.');
+    await expect(question.getByRole('status')).toHaveText(REACHED, { timeout: 30_000 });
     await question.getByRole('button', { name: /^Reveniți la revizia \d+$/u }).click();
     await expect(page.getByText(/^Revizia \d+ este din nou în vigoare$/u)).toBeVisible();
     await expect(limit).toHaveValue('65');
@@ -193,7 +217,7 @@ test('each set is changed in its table, saved, published and taken back, and the
     await expect(held).toHaveCount(0);
 
     await page.getByRole('textbox', { name: 'Pragul de schimbare față de anul trecut, în procente' }).fill('40');
-    await publishButton(page).click();
+    await publish(page);
     await expect(page.getByText(`Revizia ${revision} a fost publicată`)).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Pragul de schimbare față de anul trecut, în procente' })).toHaveValue('40');
   });

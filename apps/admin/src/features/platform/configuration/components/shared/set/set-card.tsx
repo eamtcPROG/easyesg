@@ -4,7 +4,7 @@ import { useTranslations } from 'use-intl';
 import { ScreenCard, ScreenCardBody } from '~/shared/screen-card';
 import type { RuleSetEditing } from '../../../queries/use-rule-set';
 import { inForceOf } from '../../../tools/editing/in-force';
-import { SET_ACT, SET_ACT_EVENT } from '../../../tools/editing/set-acts';
+import { SET_ACT } from '../../../tools/editing/set-acts';
 import { SET_EVENT } from '../../../tools/editing/set-editor';
 import { SetConfirmation } from './set-confirmation';
 import { SetFooter } from './set-footer';
@@ -46,7 +46,7 @@ export function SetCard<T>({
   readonly children: ReactNode;
 }) {
   const t = useTranslations(SET_MESSAGES);
-  const { dispatch, unsaved, acts, act, busy, send } = editing;
+  const { dispatch, unsaved, acts, busy, ask } = editing;
   const inForce = inForceOf(set);
   const revision = inForce?.revision ?? 0;
 
@@ -71,23 +71,14 @@ export function SetCard<T>({
           drafted={set.draft !== null}
           revertsTo={inForce?.revertsTo ?? null}
           onUndo={() => dispatch({ type: SET_EVENT.UNDONE })}
-          onAsk={(question) => act({ type: SET_ACT_EVENT.ASKED, act: question })}
+          onAsk={(wayBack) => {
+            if (wayBack === SET_ACT.DISCARD && set.draft !== null) ask({ act: wayBack, draftedAt: set.draft.draftedAt });
+            if (wayBack === SET_ACT.REVERT && inForce !== null) ask({ act: wayBack, revision: inForce.revision });
+          }}
           onSave={() => onSubmit(SET_ACT.SAVE)}
           onPublish={() => onSubmit(SET_ACT.PUBLISH)}
         />
-        <SetConfirmation
-          asked={acts.asked}
-          set={set}
-          revision={inForce}
-          busy={busy}
-          onConfirm={() => {
-            if (acts.asked === SET_ACT.DISCARD && set.draft !== null) {
-              send({ act: SET_ACT.DISCARD, draftedAt: set.draft.draftedAt });
-            }
-            if (acts.asked === SET_ACT.REVERT && inForce !== null) send({ act: SET_ACT.REVERT, revision: inForce.revision });
-          }}
-          onCancel={() => act({ type: SET_ACT_EVENT.WITHDRAWN })}
-        />
+        <SetConfirmation set={set} revision={inForce} editing={editing} />
       </ScreenCard>
       <SetLeaveGuard unsaved={unsaved} scope={set.scope} />
     </>

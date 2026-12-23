@@ -112,22 +112,44 @@
         "confirm": "Renunțați la ciornă",
         "cancel": "Păstrați ciorna"
       },
+      "publish": {
+        "title": "Publicați revizia {to}?",
+        "consequence": {
+          "factor_set": "Rapoartele ale căror perioade încep în intervalul ei se calculează după factorii din revizia {to}. Organizațiile cu un raport deschis calculat după factorii înlocuiți sunt anunțate să recalculeze.",
+          "applicability": "Rapoartele deschise pun întrebările după regulile din revizia {to}. Organizațiile ale căror rapoarte cer de acum alte întrebări sunt anunțate.",
+          "validation_rules": "Rapoartele deschise se verifică după regulile din revizia {to}, de la următoarea verificare. Nimeni nu este anunțat."
+        },
+        "undo": "Puteți reveni apoi la revizia {from}, tot de pe această pagină.",
+        "confirm": "Publicați revizia {to}",
+        "confirmUnknown": "Publicați fără acest număr",
+        "cancel": "Înapoi la editare"
+      },
       "revert": {
         "title": "Reveniți la revizia {to}?",
         "consequence": {
           "factor_set": "Calculele noi folosesc factorii din revizia {to}. Organizațiile cu un raport deschis calculat după revizia {from} sunt anunțate să recalculeze.",
           "applicability": "Rapoartele deschise pun întrebările după regulile din revizia {to}. Organizațiile ale căror rapoarte cer de acum alte întrebări sunt anunțate.",
-          "validation_rules": "Rapoartele deschise se verifică după regulile din revizia {to}, de la următoarea verificare."
-        },
-        "retained": {
-          "factor_set": "Calculele făcute deja păstrează factorii după care au fost făcute, iar rapoartele depuse nu se schimbă.",
-          "applicability": "Răspunsurile date deja se păstrează, iar rapoartele depuse nu se schimbă.",
-          "validation_rules": "Perioadele blocate își păstrează verificarea, iar rapoartele depuse nu se schimbă."
+          "validation_rules": "Rapoartele deschise se verifică după regulile din revizia {to}, de la următoarea verificare. Nimeni nu este anunțat."
         },
         "draftKept": "Ciorna salvată rămâne.",
         "undo": "Revizia {from} nu se șterge, dar ca să fie din nou în vigoare trebuie publicată ca revizie nouă.",
         "confirm": "Reveniți la revizia {to}",
+        "confirmUnknown": "Reveniți fără acest număr",
         "cancel": "Păstrați revizia {from}"
+      },
+      "retained": {
+        "factor_set": "Calculele făcute deja păstrează factorii după care au fost făcute, iar rapoartele depuse nu se schimbă.",
+        "applicability": "Răspunsurile date deja se păstrează, iar rapoartele depuse nu se schimbă.",
+        "validation_rules": "Perioadele blocate își păstrează verificarea, iar rapoartele depuse nu se schimbă."
+      },
+      "reach": {
+        "counting": "Se numără organizațiile și rapoartele deschise…",
+        "counted": "{reports, plural, =0 {Acum nu ajunge la niciun raport deschis, deci la nicio organizație.} other {Schimbarea ajunge la {organizations, plural, one {o organizație} few {# organizații} other {# de organizații}}, cu {reports, plural, one {un raport deschis} few {# rapoarte deschise} other {# de rapoarte deschise}}.}}",
+        "unknown": {
+          "title": "Nu se știe la câte organizații ajunge",
+          "body": "Platforma nu a putut număra la timp organizațiile și rapoartele deschise la care ajunge schimbarea. Puteți număra din nou sau continua fără acest număr.",
+          "again": "Numărați din nou"
+        }
       },
       "leave": {
         "title": "Plecați fără să salvați?",

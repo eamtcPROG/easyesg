@@ -15,7 +15,7 @@ import {
 } from './configuration-slot';
 import { lockSlot, windowLiteral } from './configuration-sql';
 import { inTransaction } from './configuration-transaction';
-import { ConfigurationWindowOverlapError } from './configuration-window-overlap.error';
+import { endWindow, windowMet } from './configuration-window';
 
 interface Slot {
   readonly kind: string;
@@ -39,6 +39,14 @@ export interface RevisionRequest extends Slot {
   readonly read: SlotReading;
 }
 
+/** What a change would take out of force, and what would stand in its place — a preview's answer (task 296). */
+export interface RevisionLeaving {
+  readonly leavingRevision: number;
+  /** The day it leaves from, where a later revision only ends its window; null where it leaves the whole of it. */
+  readonly from: string | null;
+  readonly entering: Record<string, unknown>;
+}
+
 /**
  * **A slot worked on a revision at a time** (task 295; FR-71 … FR-73; `architecture.md` §12.5.6's task-295 row): one
  * draft shared by the operators who may publish it, published in place, and a revision reverted.
@@ -51,6 +59,9 @@ export interface RevisionRequest extends Slot {
  * **The closed window's version is not restated**, unlike `openWindow`'s: the schedule row narrows and the version keeps
  * its number and the window it recorded, so a calculation pinned to that revision still reads the set it used (DR-4).
  * That is why a revert finds its slot by the day it starts.
+ *
+ * **A publication and a revert may each be judged without being made** (task 296; §12.5.6's task-296 row (6)): the same
+ * refusals in the same order, under the same lock, and the revision that would leave in place of a write.
  */
 @Injectable()
 export class ConfigurationRevisions {
@@ -91,7 +102,11 @@ export class ConfigurationRevisions {
     return inTransaction(this.dataSource, async (runner) => {
       await lockSlot(runner, request);
       const draft = await refuseStale(runner, request);
-      const ended = await endOpenWindow(runner, request);
+      const met = await windowMet(runner, request);
+      const ended = met === null || met.same ? null : met;
+      if (ended !== null) {
+        await endWindow(runner, { kind: request.kind, scope: request.scope, validity: ended.validity, on: request.validFrom });
+      }
       const published =
         draft === null
           ? await putInForce(runner, { entry: request, publicationId: null })
@@ -101,13 +116,25 @@ export class ConfigurationRevisions {
           kind: request.kind,
           replaced: {
             scope: request.scope,
-            leavingRevision: ended,
+            leavingRevision: ended.revision,
             enteringRevision: published.revision,
             from: request.validFrom,
           },
         });
       }
       return published;
+    });
+  }
+
+  /** What `publish` would take out of force, refused where it would be; null where the window is free. */
+  async judgePublication(request: RevisionRequest): Promise<RevisionLeaving | null> {
+    refuseUnreadable(request);
+    return inTransaction(this.dataSource, async (runner) => {
+      await lockSlot(runner, request);
+      await refuseStale(runner, request);
+      const met = await windowMet(runner, request);
+      if (met === null) return null;
+      return { leavingRevision: met.revision, from: met.same ? null : request.validFrom, entering: request.payload };
     });
   }
 
@@ -118,27 +145,20 @@ export class ConfigurationRevisions {
   async revert(request: Slot & { readonly revision: number }): Promise<PublishedVersion | null> {
     return inTransaction(this.dataSource, async (runner) => {
       await lockSlot(runner, request);
-      const slots = (await runner.query(
-        `SELECT s.validity::text AS validity, v.revision,
-                earlier.id AS earlier_id, earlier.revision AS earlier_revision
-           FROM config.entry_schedule s
-           JOIN config.entry_version v ON v.id = s.version_id
-           LEFT JOIN LATERAL (${EARLIER_IN_WINDOW}) earlier ON true
-          WHERE s.kind = $1 AND s.scope = $2 AND v.revision = $3`,
-        [request.kind, request.scope, request.revision],
-      )) as { validity: string; revision: number; earlier_id: string | null; earlier_revision: number | null }[];
-      if (slots.length === 0) {
-        throw new ConfigurationReadingStaleError({
-          kind: request.kind,
-          scope: request.scope,
-          moved: STALE_READING.REVISIONS,
-        });
-      }
-      const [slot] = slots;
-      if (slot.earlier_id === null || slot.earlier_revision === null) return null;
-      const target = { id: slot.earlier_id, revision: slot.earlier_revision };
-      await moveSlotBack(runner, { kind: request.kind, scope: request.scope, slot, target });
+      const back = await stepBack(runner, request);
+      if (back === null) return null;
+      const target = { id: back.earlier.id, revision: back.earlier.revision };
+      await moveSlotBack(runner, { kind: request.kind, scope: request.scope, slot: back.slot, target });
       return target;
+    });
+  }
+
+  /** What `revert` would take out of force, refused where it would be; null where there is none before it. */
+  async judgeRevert(request: Slot & { readonly revision: number }): Promise<RevisionLeaving | null> {
+    return inTransaction(this.dataSource, async (runner) => {
+      await lockSlot(runner, request);
+      const back = await stepBack(runner, request);
+      return back === null ? null : { leavingRevision: back.slot.revision, from: null, entering: back.earlier.payload };
     });
   }
 }
@@ -149,7 +169,7 @@ export class ConfigurationRevisions {
  * goes back to, which A-05's read asks as well, so the control is offered exactly where the act succeeds.
  */
 export const EARLIER_IN_WINDOW = `
-  SELECT e.id, e.revision FROM config.entry_version e
+  SELECT e.id, e.revision, e.payload FROM config.entry_version e
    WHERE e.kind = s.kind AND e.scope = s.scope AND e.state = 'superseded' AND e.revision < v.revision
      AND e.validity IS NOT NULL AND lower(e.validity) IS NOT DISTINCT FROM lower(s.validity)
    ORDER BY e.revision DESC LIMIT 1`;
@@ -175,36 +195,36 @@ async function refuseStale(runner: QueryRunner, request: Slot & { readonly read:
 }
 
 /**
- * The window made free for the revision about to be published. Nothing in force overlaps it, or it is held as it stands
- * and will be replaced: nothing to do. One open-ended window it starts inside: **ended on that day**, and the revision
- * it holds answered. Anything else is refused, naming the first revision met.
+ * The window `revision` is in force for and the version a revert puts back there. Refused where the revision is no
+ * longer in force; null where it is the first of its window.
  */
-async function endOpenWindow(
+async function stepBack(
   runner: QueryRunner,
-  request: Pick<RevisionRequest, 'kind' | 'scope' | 'validFrom' | 'validTo'>,
-): Promise<number | null> {
-  const window = windowLiteral({ from: request.validFrom, to: request.validTo });
-  const met = (await runner.query(
-    `SELECT v.revision, s.validity::text AS validity, s.validity = $3::daterange AS same,
-            upper_inf(s.validity) AND NOT lower_inf($3::daterange)
-              AND (lower_inf(s.validity) OR lower(s.validity) < lower($3::daterange)) AS open_before
-       FROM config.entry_schedule s JOIN config.entry_version v ON v.id = s.version_id
-      WHERE s.kind = $1 AND s.scope = $2 AND s.validity && $3::daterange
-      ORDER BY lower(s.validity) NULLS FIRST`,
-    [request.kind, request.scope, window],
-  )) as { revision: number; validity: string; same: boolean; open_before: boolean }[];
-
-  if (met.length === 0 || (met.length === 1 && met[0].same)) return null;
-  const [first] = met;
-  if (met.length > 1 || !first.open_before) {
-    throw new ConfigurationWindowOverlapError({ kind: request.kind, scope: request.scope, revision: first.revision, window });
-  }
-  await runner.query(
-    `UPDATE config.entry_schedule SET validity = daterange(lower(validity), $4::date)
-      WHERE kind = $1 AND scope = $2 AND validity = $3::daterange`,
-    [request.kind, request.scope, first.validity, request.validFrom],
-  );
-  return first.revision;
+  request: Slot & { readonly revision: number },
+): Promise<{
+  readonly slot: { readonly validity: string; readonly revision: number };
+  readonly earlier: PublishedVersion & { readonly payload: Record<string, unknown> };
+} | null> {
+  const { kind, scope } = request;
+  const slots = (await runner.query(
+    `SELECT s.validity::text AS validity, v.revision,
+            earlier.id AS earlier_id, earlier.revision AS earlier_revision, earlier.payload AS earlier_payload
+       FROM config.entry_schedule s
+       JOIN config.entry_version v ON v.id = s.version_id
+       LEFT JOIN LATERAL (${EARLIER_IN_WINDOW}) earlier ON true
+      WHERE s.kind = $1 AND s.scope = $2 AND v.revision = $3`,
+    [kind, scope, request.revision],
+  )) as {
+    validity: string;
+    revision: number;
+    earlier_id: string | null;
+    earlier_revision: number | null;
+    earlier_payload: Record<string, unknown> | null;
+  }[];
+  if (slots.length === 0) throw new ConfigurationReadingStaleError({ kind, scope, moved: STALE_READING.REVISIONS });
+  const [{ validity, revision, earlier_id: id, earlier_revision: earlier, earlier_payload: payload }] = slots;
+  if (id === null || earlier === null || payload === null) return null;
+  return { slot: { validity, revision }, earlier: { id, revision: earlier, payload } };
 }
 
 /**

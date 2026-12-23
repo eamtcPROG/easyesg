@@ -43,6 +43,7 @@ export const SUITES_RUN_ALONE = {
   'taxonomy-console': 'DDL; publishes',
   'tenant-isolation': 'DDL',
   'xlsx-export': 'DDL',
+  'rules-reach': "DDL; publishes thresholds; counts every organization's open reports",
   // DDL, through `support/notification-store.ts`'s cleanups.
   'notification-address-notices': 'DDL through deleteNoticesAbout',
   'notification-centre': 'DDL through deleteNotificationsOf',

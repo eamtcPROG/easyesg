@@ -15,6 +15,7 @@ import {
   RulesPayloadRefusedError,
   RulesWindowOverlapsError,
 } from '@api/modules/platform/configuration/errors/rules-console.errors';
+import type { RulesChangeJudge } from '@api/modules/platform/configuration/interfaces/rules-change-judge.interface';
 import type { RulesConsoleStore } from '@api/modules/platform/configuration/interfaces/rules-console-store.interface';
 import {
   RULE_FAMILY,
@@ -25,6 +26,7 @@ import {
   type RuleRevisionInput,
   type RuleVersion,
 } from '@api/modules/platform/configuration/models/rules-console.model';
+import type { RuleLeaving } from '@api/modules/platform/configuration/models/rules-reach.model';
 import { CORE_DATA_SOURCE } from '../data-source';
 
 /** Each family's store kind — the one mapping between the console's word and the store's. */
@@ -41,9 +43,12 @@ const FAMILY_OF = new Map<string, RuleFamily>(Object.entries(KIND_OF).map(([fami
  * `config.entry_*`, A-03's and A-04's arrangement, and every change through `ConfigurationRevisions`, against what its
  * author read. **The store's errors become this module's refusals here**, and the cache is polled after a change to
  * what is in force so this replica reads it at once.
+ *
+ * **It judges a change for a preview too** (task 296, `RULES_CHANGE_JUDGE`): the same store and the same refusals, so
+ * a preview cannot admit what the act then refuses.
  */
 @Injectable()
-export class RulesConsoleStoreRepository implements RulesConsoleStore {
+export class RulesConsoleStoreRepository implements RulesConsoleStore, RulesChangeJudge {
   constructor(
     @InjectDataSource(CORE_DATA_SOURCE) private readonly dataSource: DataSource,
     private readonly revisions: ConfigurationRevisions,
@@ -116,6 +121,16 @@ export class RulesConsoleStoreRepository implements RulesConsoleStore {
       if (reverted !== null) await this.configurationStore.poll();
       return reverted;
     });
+  }
+
+  judgePublication(input: RuleRevisionInput): Promise<RuleLeaving | null> {
+    return this.refusing(() => this.revisions.judgePublication(toRequest(input)));
+  }
+
+  judgeRevert(input: { readonly family: RuleFamily; readonly scope: string; readonly revision: number }): Promise<RuleLeaving | null> {
+    return this.refusing(() =>
+      this.revisions.judgeRevert({ kind: KIND_OF[input.family], scope: input.scope, revision: input.revision }),
+    );
   }
 
   private async refusing<T>(act: () => Promise<T>): Promise<T> {

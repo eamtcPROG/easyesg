@@ -11,6 +11,7 @@ import { TaxonomyConsoleModule } from '@api/modules/platform/taxonomy/taxonomy-c
 import { TaxonomyMigrationModule } from '@api/modules/platform/taxonomy/taxonomy-migration.module';
 import { AdminMigrationRunsController } from './controllers/admin-migration-runs.controller';
 import { AdminRulesController } from './controllers/admin-rules.controller';
+import { AdminRulesReachController } from './controllers/admin-rules-reach.controller';
 import { ConfigurationModule } from '@api/modules/platform/configuration/configuration.module';
 import { AdminTaxonomyController } from './controllers/admin-taxonomy.controller';
 import { AdminContentController } from './controllers/admin-content.controller';
@@ -510,6 +511,7 @@ const workerProviders: Provider[] = [AdminInvitationEmailHandler];
           AdminTaxonomyController,
           AdminMigrationRunsController,
           AdminRulesController,
+          AdminRulesReachController,
         ],
   providers: mode === APP_MODE.WORKER ? workerProviders : httpProviders,
   // Since task 67.9, for `SupportAccessModule`. **`AdminSessionService`, not the guards**: a guard named in

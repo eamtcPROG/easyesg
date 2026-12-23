@@ -47,7 +47,7 @@ export function VerificationSet({
   const t = useTranslations(VERIFICATION_MESSAGES);
   const format = useFormatter();
   const editing = useRuleSet<VerificationRule, null>({ set, open: (reading) => openVerifications({ set: reading, format }) });
-  const { state, dispatch, acts, act, send } = editing;
+  const { state, dispatch, acts, act, save, ask } = editing;
   const inForce = inForceOf(set);
   const base = useMemo(() => readVerificationRules({ payload: inForce?.payload ?? {}, format }), [inForce, format]);
   const rows = editedRows({
@@ -74,11 +74,9 @@ export function VerificationSet({
       return;
     }
     if (state.working === null) return;
-    send({
-      act: sent,
-      working: state.working,
-      content: { payload: verificationPayload({ rules: kept, format }), validFrom: null, validTo: null },
-    });
+    const content = { payload: verificationPayload({ rules: kept, format }), validFrom: null, validTo: null };
+    if (sent === SET_ACT.SAVE) save({ working: state.working, content });
+    else ask({ act: sent, content });
   };
 
   const add = () => {

@@ -80,6 +80,23 @@ describe('ConsequenceDialogue (UX-70, UX-69)', () => {
     expect(onCancel).not.toHaveBeenCalled();
   });
 
+  /** Task 296: what is awaited holds the act and not the reader. */
+  it('cannot be confirmed before its facts are in, and can still be left', async () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    const { rerender } = render(<ConsequenceDialogue {...props} confirmable={false} onConfirm={onConfirm} onCancel={onCancel} />);
+    expect(screen.getByRole('button', { name: 'Keep access' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    await userEvent.keyboard('{Escape}');
+    expect(onCancel).toHaveBeenCalledOnce();
+
+    rerender(<ConsequenceDialogue {...props} onConfirm={onConfirm} onCancel={onCancel} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
   /**
    * The regression `AlertDialog.Action` would have caused. That part closes the dialogue itself,
    * firing `onOpenChange(false)` while `busy` is still false — so the confirm would arrive at the

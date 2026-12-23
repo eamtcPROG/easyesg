@@ -4396,6 +4396,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/rules/reach/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A count of how many a threshold change reaches
+         * @description Task 296. Its reach is null until the worker has counted it. A count is kept for a day.
+         */
+        get: operations["AdminRulesReachController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/{family}/{scope}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * How many publishing a set would reach
+         * @description Task 296 (UX-123). Judged as the publication would be and refused where it would be; nothing is put in force. A factor set reaches the reports last calculated with the revision it replaces, the thresholds the reports whose questions they change, the validation rules every open report.
+         */
+        post: operations["AdminRulesReachController_ofPublication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/{family}/{scope}/reversion/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * How many going back a revision would reach
+         * @description Task 296 (UX-123, NFR-85). Judged as the revert would be; nothing is put back.
+         */
+        post: operations["AdminRulesReachController_ofReversion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/content/help/topics": {
         parameters: {
             query?: never;
@@ -9960,6 +10020,21 @@ export interface components {
         RevertRulesRequestDto: {
             /** @description The revision in force that is gone back from. */
             revision: number;
+        };
+        RuleReachDto: {
+            /** @description The organizations with an open report the change reaches. */
+            organizations: number;
+            /** @description The open reports the change reaches. */
+            reports: number;
+        };
+        RuleReachResponseDto: {
+            /**
+             * Format: uuid
+             * @description The count to ask after again; null where the reach was found at once.
+             */
+            id: string | null;
+            /** @description Null while it is being counted. */
+            reach: components["schemas"]["RuleReachDto"] | null;
         };
         HelpTopicResponseDto: {
             /**
@@ -21264,6 +21339,196 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
                         object?: components["schemas"]["RuleVersionResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The revision is no longer in force, or is the first of its window (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesReachController_read: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The count as it stands. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleReachResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description There is no such count (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesReachController_ofPublication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleRevisionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The organizations and open reports reached — or, for the thresholds, the count to ask after while the worker makes it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleReachResponseDto"];
+                    };
+                };
+            };
+            /** @description A payload the family’s reader refuses, or a window it cannot have (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A colleague changed it since it was read, or its window overlaps a published revision’s (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesReachController_ofReversion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevertRulesRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The organizations and open reports reached — or, for the thresholds, the count to ask after while the worker makes it. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleReachResponseDto"];
                     };
                 };
             };

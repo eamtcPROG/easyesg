@@ -44,7 +44,8 @@ import { useReturnFocus } from './use-return-focus';
  * Distinguished from an ordinary confirmation by the destructive button variant and by naming the
  * object in the heading (UX-71's principle, applied to the reversible-but-consequential case).
  *
- * States (§8.1, the applicable subset): rest · confirming (pending-async on the primary action).
+ * States (§8.1, the applicable subset): rest · confirming (pending-async on the primary action) · not yet confirmable,
+ * while part of what the reader decides on is still being found out (task 296) — the act alone is held, never the way out.
  * There is no error state — a failed confirmation is the *screen's* to report, beside the thing
  * that failed, because the dialogue is gone by then.
  */
@@ -71,6 +72,12 @@ export interface ConsequenceDialogueProps {
    */
   readonly failure?: ReactNode;
   readonly busy?: boolean;
+  /**
+   * False while the facts above are not all in — a count still running (task 296). The confirming button is drawn and
+   * cannot be pressed; the caller's `consequence` says what is awaited. Not `busy`, which also holds the reader in:
+   * nothing has been asked for yet, so leaving is still theirs.
+   */
+  readonly confirmable?: boolean;
   readonly onConfirm: () => void;
   readonly onCancel: () => void;
 }
@@ -87,6 +94,7 @@ export function ConsequenceDialogue({
   cancelLabel,
   failure,
   busy = false,
+  confirmable = true,
   onConfirm,
   onCancel,
 }: ConsequenceDialogueProps) {
@@ -157,7 +165,7 @@ export function ConsequenceDialogue({
             {/* Deliberately NOT `AlertDialog.Action`: that part closes the dialogue itself, which
                 fires `onOpenChange(false)` while `busy` is still false — so a confirmation would
                 report a cancellation on its way out. The caller closes by setting `open`. */}
-            <Button variant={BUTTON_VARIANT.DESTRUCTIVE} busy={busy} onClick={onConfirm}>
+            <Button variant={BUTTON_VARIANT.DESTRUCTIVE} busy={busy} disabled={!confirmable} onClick={onConfirm}>
               {confirmLabel}
             </Button>
           </div>

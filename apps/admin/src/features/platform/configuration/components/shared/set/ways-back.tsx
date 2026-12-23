@@ -1,6 +1,6 @@
 import { BUTTON_VARIANT, Button, keepFocus } from '@easyesg/ui';
 import { useTranslations } from 'use-intl';
-import { SET_ACT, type AskedAct } from '../../../tools/editing/set-acts';
+import { SET_ACT, type WayBack } from '../../../tools/editing/set-acts';
 import { SET_MESSAGES } from './set-messages';
 
 /**
@@ -19,7 +19,7 @@ export function WaysBack({
   readonly busy: boolean;
   readonly drafted: boolean;
   readonly revertsTo: number | null;
-  readonly onAsk: (act: AskedAct) => void;
+  readonly onAsk: (act: WayBack) => void;
 }) {
   const t = useTranslations(SET_MESSAGES);
   return (

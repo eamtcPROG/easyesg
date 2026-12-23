@@ -393,6 +393,10 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'DELETE /admin/rules/:family/:scope/draft': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
   'PUT /admin/rules/:family/:scope': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
   'POST /admin/rules/:family/:scope/reversion': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  // Task 296 — how many a publication or a way back reaches, asked before either is confirmed.
+  'POST /admin/rules/:family/:scope/preview': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'POST /admin/rules/:family/:scope/reversion/preview': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'GET /admin/rules/reach/:id': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
   'GET /admin/credentials': OPERATORS,
   'POST /admin/credentials/password': OPERATORS,
   'POST /admin/credentials/totp/enrolment': OPERATORS,
@@ -798,6 +802,9 @@ export const ADMIN_REALM_POST_READS: ReadonlySet<string> = new Set([
   'POST /admin/content/publication/preview',
   // Task 67.23 — A-04's blast radius before a run starts (UX-123); it starts nothing.
   'POST /admin/taxonomy/migration-runs/preview',
+  // Task 296 — how many a change on A-05 reaches (UX-123); a threshold's leaves the worker a question, and no change.
+  'POST /admin/rules/:family/:scope/preview',
+  'POST /admin/rules/:family/:scope/reversion/preview',
 ]);
 
 export function computeSurface(): Record<string, Permission | null> {

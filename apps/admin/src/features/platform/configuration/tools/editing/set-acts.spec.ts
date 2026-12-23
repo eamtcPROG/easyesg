@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { NO_ACT, SET_ACT, SET_ACT_EVENT, SET_NOTICE, setActsReducer, type SetActEvent, type SetNotice } from './set-acts';
+import { NO_ACT, SET_ACT, SET_ACT_EVENT, SET_NOTICE, setActsReducer, type AskedAct, type SetActEvent, type SetNotice } from './set-acts';
 
+const REVERTING: AskedAct = { act: SET_ACT.REVERT, revision: 4 };
 const DONE: SetNotice = { kind: SET_NOTICE.DONE, act: SET_ACT.REVERT, revision: 3 };
 const after = (...events: SetActEvent[]) => events.reduce(setActsReducer, NO_ACT);
 
 describe('an act on a set', () => {
   it('is asked about, stays asked while it is sent, and is answered by one notice', () => {
-    const sent = after({ type: SET_ACT_EVENT.ASKED, act: SET_ACT.REVERT }, { type: SET_ACT_EVENT.SENT });
-    expect(sent.asked).toBe(SET_ACT.REVERT);
+    const sent = after({ type: SET_ACT_EVENT.ASKED, asked: REVERTING }, { type: SET_ACT_EVENT.SENT });
+    expect(sent.asked).toBe(REVERTING);
     expect(setActsReducer(sent, { type: SET_ACT_EVENT.ANSWERED, notice: DONE })).toEqual({ ...NO_ACT, notice: DONE });
     expect(setActsReducer(sent, { type: SET_ACT_EVENT.WITHDRAWN })).toEqual(NO_ACT);
   });

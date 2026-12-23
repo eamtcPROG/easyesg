@@ -13,8 +13,8 @@ import {
   RulesConsoleResponseDto,
 } from '@api/modules/platform/configuration/dto/rules-console.dto';
 import { RulesVocabularyResponseDto } from '@api/modules/platform/configuration/dto/rules-vocabulary.dto';
-import { RulesFamilyUnknownError } from '@api/modules/platform/configuration/errors/rules-console.errors';
-import { RULE_FAMILY, isRuleFamily, type RuleFamily } from '@api/modules/platform/configuration/models/rules-console.model';
+import { familyOf, revisionOf } from '@api/modules/platform/configuration/dto/rules-request';
+import { RULE_FAMILY } from '@api/modules/platform/configuration/models/rules-console.model';
 import { RulesConsoleService } from '@api/modules/platform/configuration/services/rules-console.service';
 import { RulesVocabularyService } from '@api/modules/platform/configuration/services/rules-vocabulary.service';
 import { RequiresAdminPermission } from '../decorators/requires-admin-permission.decorator';
@@ -33,23 +33,6 @@ const NOT_PERMITTED = {
   content: PROBLEM,
 } as const;
 const NO_FAMILY = { status: 404, description: 'No such rule family (problem type not-found).', content: PROBLEM } as const;
-
-/**
- * The set's family, judged here rather than by `ParseEnumPipe`: beside an `@ApiParam` the pipe reorders the served
- * document's path parameters against the emitted contract, which `docs.e2e-spec.ts` refuses.
- */
-const familyOf = (family: string): RuleFamily => {
-  if (!isRuleFamily(family)) throw new RulesFamilyUnknownError();
-  return family;
-};
-
-/** The body as the revision its author wrote — the two dates and the draft's moment absent on the wire where they are none. */
-const revisionOf = (body: RuleRevisionRequestDto) => ({
-  payload: body.payload,
-  validFrom: body.validFrom ?? null,
-  validTo: body.validTo ?? null,
-  read: { revisions: body.read.revisions, draftedAt: body.read.draftedAt ?? null },
-});
 
 /**
  * `/api/v1/admin/rules` — A-05's factor sets, applicability thresholds and validation rule set (tasks 67.8, 295;

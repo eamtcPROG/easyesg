@@ -1406,6 +1406,7 @@
       "window_undated": "Thresholds and validation rules apply with no time limit, so a change with a start or an end date was not saved. Reload the console and save again.",
       "window_overlaps": "The period overlaps that of revision {revision}, which is published, so nothing was published. Start after it ends, or correct that revision.",
       "nothing_to_revert": "The revision is the first of its period, so there is no earlier one to go back to and nothing changed. To change it, publish a correction.",
+      "reach_unknown": "This count no longer exists — one is kept for a day — so how many reports the change reaches cannot be said. Ask for a new count.",
       "sections": {
         "A": "Agriculture, forestry and fishing",
         "B": "Mining and quarrying",

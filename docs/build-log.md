@@ -42426,3 +42426,58 @@ known to be red and the fixes were not in.
 server, 198 times, a browser leaving a page still streaming; the calculator's *revision 999999*, a mail address reported
 as suppressed and an export *not enqueued*, each a suite's own refusal; and the partition job naming rows its suite had
 put outside every range.
+
+## Task 296 — How many a publication reaches, said before it is confirmed · 2026-12-23
+
+The first row of Stage 8, and the fourth finding of Stage 7's specification review: UX-123 asks for *preview → how many
+organizations and reports → confirm*, and A-05 had published in one press since task 67.8. The decisions are
+`architecture.md` §12.5.6's task-296 row, the console's behaviour `design_spec.md` A-05's amendment, the acceptance
+criteria FR-71's, FR-72's and FR-73's.
+
+**Asked, in one batch before anything was written**: when the count is made, what confirms, which families have one, and
+what happens when there is no number. The owner took the recommended option on all four: the worker on *Publicați*, a
+dialogue, all three families and a revert, and going on without the number once told.
+
+**What shaped it**
+
+- **The number is the notice's, not an estimate beside it.** The notice already knew whom it would tell, in two places: a
+  statement for factor sets and a comparison for thresholds. Each became one function that both the notice and the count
+  call (`reports-on-factor-set.ts`, `find-obliged-reports.ts`), so a rule changed there changes both. A second reading
+  written for the dialogue would have been right until the first time either moved.
+- **A preview is refused as the act is.** `ConfigurationRevisions` judged and wrote in one step; the judging came out as
+  its own functions, called by the act and by the preview. So a colleague's publication in between is found as the
+  dialogue opens and not after it is confirmed.
+- **One read of a report's answers now serves both rule sets.** The threshold comparison read every open report twice,
+  once per rule set. It reads each once, which the notice gains too.
+- **The answer has three standings, not two.** *Unknown* is drawn as a warning beside a button that says it goes on
+  without the number. An api that cannot be reached is unknown; one that refuses the change is a refusal. They must not
+  be mixed: the first may be passed, the second may not.
+- **The dialogue holds what it will send.** The question carries the content that was counted, so what is confirmed is
+  what the number is about.
+
+**In `packages/ui`**: `ConsequenceDialogue` gained `confirmable`. It is not `busy`, which locks the way out as well: here
+nothing has been asked for yet, so leaving stays the reader's.
+
+**Searched for the same gap**: every other screen whose act reaches across organizations. A-03 says how many
+organizations a set reaches, A-04 shows a run's blast radius, A-17 counts the people whose choice stops counting, A-18
+says whom a disable reaches. A-05 was the one without. A-09, not built, already has it in its specification.
+
+**What the number does not say**, recorded in the row's (5): work saved between the count and the publication, an
+organization with nobody to tell (counted, and told nothing), and a person's own switched-off category.
+
+**Two mistakes of the build, both in tests.** The console's new spec first waited for ever on a clock it had stopped
+itself: `user-event` waits on a timer, so a spec that holds the clock presses with `fireEvent`. And `packages/ui`'s new
+case looked for focus on *Cancel* after pressing the disabled button, a press that moves focus to the dialogue; it now
+looks before.
+
+**For a person to read.** The dialogue's Romanian was written by the implementer and nobody has read it yet. No artboard
+draws the dialogue; it was looked at in the built console, counting and counted. A count that takes two lines moves the
+buttons down by half a line as it arrives.
+
+**Ran, each green, one suite at a time**: `pnpm lint`, `pnpm typecheck`, `pnpm boundaries`, `pnpm routes:check`,
+`pnpm docs:check`; the units of `packages/i18n`, `packages/ui` (690), the api (4,020), the console (837) and the web
+(3,276); `pnpm openapi:check`; `pnpm migrations:check` on both stacks; `pnpm e2e`, 1,271 and 2,263; `pnpm e2e:worker`,
+40; `pnpm e2e:web`, 331 and 189. After them the counting sentence was shortened and one comment corrected, and the
+console's and the design system's specs of the dialogue ran again, not the browser suite. **Not run**, for the Stage's end
+or for CI: `eslint:prove`, `boundaries:prove`, `image:check`, `events:check`, `facade:check`, the coverage floors, a cold
+tree and the three reviews.

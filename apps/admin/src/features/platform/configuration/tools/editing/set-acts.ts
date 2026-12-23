@@ -20,8 +20,24 @@ export const SET_ACT = {
 
 export type SetAct = (typeof SET_ACT)[keyof typeof SET_ACT];
 
-/** The acts that are asked about first. */
-export type AskedAct = typeof SET_ACT.DISCARD | typeof SET_ACT.REVERT;
+/** The acts that take something back, which the foot of a set offers beside the ones that send it on. */
+export type WayBack = typeof SET_ACT.DISCARD | typeof SET_ACT.REVERT;
+
+/** What a set goes out as. A family with no windows states none. */
+export interface RuleSetContent {
+  readonly payload: Record<string, unknown>;
+  readonly validFrom: string | null;
+  readonly validTo: string | null;
+}
+
+/**
+ * An act that is asked about first, **with what it will send** (task 296): the dialogue's number is of this content, so
+ * confirming sends this and not whatever the set holds by then.
+ */
+export type AskedAct =
+  | { readonly act: typeof SET_ACT.PUBLISH; readonly content: RuleSetContent }
+  | { readonly act: typeof SET_ACT.DISCARD; readonly draftedAt: number }
+  | { readonly act: typeof SET_ACT.REVERT; readonly revision: number };
 
 export const SET_NOTICE = { DONE: 'done', REFUSED: 'refused' } as const;
 
@@ -61,7 +77,7 @@ export const SET_ACT_EVENT = {
 } as const;
 
 export type SetActEvent =
-  | { readonly type: typeof SET_ACT_EVENT.ASKED; readonly act: AskedAct }
+  | { readonly type: typeof SET_ACT_EVENT.ASKED; readonly asked: AskedAct }
   | { readonly type: typeof SET_ACT_EVENT.WITHDRAWN }
   | {
       readonly type: typeof SET_ACT_EVENT.HELD_BACK;
@@ -79,7 +95,7 @@ export type SetActEvent =
 export function setActsReducer(state: SetActsState, event: SetActEvent): SetActsState {
   switch (event.type) {
     case SET_ACT_EVENT.ASKED:
-      return { ...state, asked: event.act, notice: null };
+      return { ...state, asked: event.asked, notice: null };
     case SET_ACT_EVENT.WITHDRAWN:
       return { ...state, asked: null };
     case SET_ACT_EVENT.HELD_BACK:

@@ -274,6 +274,38 @@ describe('a configuration slot worked on a revision at a time (task 295)', () =>
     });
   });
 
+  /** Task 296: a preview asks what a change would take out of force, and must refuse what the change would. */
+  describe('judged without being made', () => {
+    it('answers what a publication would replace or end, and nothing where its window is free', async () => {
+      const read = { revisions: [1], draftedAt: null };
+      expect(await revisions.judgePublication(slot())).toBeNull();
+      await revisions.publish(slot({ validFrom: '2026-01-01' }));
+
+      const entering = { v: 'proposed' };
+      expect(await revisions.judgePublication(slot({ validFrom: '2026-01-01', payload: entering, read }))).toEqual({ leavingRevision: 1, from: null, entering });
+      expect(await revisions.judgePublication(slot({ validFrom: '2027-01-01', payload: entering, read }))).toEqual({ leavingRevision: 1, from: '2027-01-01', entering });
+
+      // Judged twice and nothing moved: the window is still open, and one version is all there is.
+      expect(await inForce()).toEqual([expect.objectContaining({ revision: 1, validity: '[2026-01-01,)' })]);
+      expect(await versions()).toHaveLength(1);
+      await expect(revisions.judgePublication(slot({ validFrom: '2025-01-01', read }))).rejects.toBeInstanceOf(ConfigurationWindowOverlapError);
+      await expect(revisions.judgePublication(slot())).rejects.toBeInstanceOf(ConfigurationReadingStaleError);
+      await expect(
+        revisions.judgePublication(slot({ kind: FACTORS, scope: COUNTRY, payload: { label: '' } })),
+      ).rejects.toBeInstanceOf(ConfigurationPayloadRefusedError);
+    });
+
+    it('answers what a revert would put back, and leaves the later revision in force', async () => {
+      await revisions.publish(slot({ payload: { v: 'first' } }));
+      expect(await revisions.judgeRevert({ kind: KIND, scope: 'md', revision: 1 })).toBeNull();
+      await revisions.publish(slot({ payload: { v: 'second' }, read: { revisions: [1], draftedAt: null } }));
+
+      expect(await revisions.judgeRevert({ kind: KIND, scope: 'md', revision: 2 })).toEqual({ leavingRevision: 2, from: null, entering: { v: 'first' } });
+      expect((await inForce()).map(({ revision }) => revision)).toEqual([2]);
+      await expect(revisions.judgeRevert({ kind: KIND, scope: 'md', revision: 1 })).rejects.toBeInstanceOf(ConfigurationReadingStaleError);
+    });
+  });
+
   /**
    * Shown rather than raced: two operators at once each need to see the other's commit, which holds only if every act
    * takes the slot's lock before it reads. The lock is taken here from outside, and each act is seen waiting for it.

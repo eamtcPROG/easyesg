@@ -8,7 +8,7 @@ import { SET_ACT, SET_ACT_EVENT } from '../../../tools/editing/set-acts';
 import { SET_EVENT } from '../../../tools/editing/set-editor';
 import type { VocabularyNames } from '../../../tools/editing/vocabulary-names';
 import { FACTOR_FIELD, factorFaults, factorFaultsInDraft } from '../../../tools/factors/factor-faults';
-import type { FactorWorking } from '../../../tools/factors/factor-revision';
+import { WINDOW_EFFECT, windowEffect, type FactorWorking } from '../../../tools/factors/factor-revision';
 import {
   factorSetPayload,
   newFactorSource,
@@ -51,11 +51,14 @@ export function FactorDraft({
   const t = useTranslations(FACTOR_MESSAGES);
   const format = useFormatter();
   const [adding, setAdding] = useState(false);
-  const { dispatch, unsaved, acts, act, busy, send } = editing;
+  const { dispatch, unsaved, acts, act, busy, save, ask } = editing;
   const { header } = working;
   const kept = keptItems(rows);
   const faults = factorFaults({ header, sources: kept, revisions: set.revisions, format });
   const asked = acts.heldBack === SET_ACT.PUBLISH;
+  const effect = windowEffect({ revisions: set.revisions, window: header });
+  const replaced =
+    effect.kind === WINDOW_EFFECT.REPLACES ? set.revisions.find(({ revision }) => revision === effect.revision) : undefined;
 
   const rowActs = useRowActs({ dispatch, act });
 
@@ -71,15 +74,13 @@ export function FactorDraft({
       showAll();
       return;
     }
-    send({
-      act: sent,
-      working,
-      content: {
-        payload: factorSetPayload({ label: header.label, sources: kept, format }),
-        validFrom: header.validFrom === '' ? null : header.validFrom,
-        validTo: header.validTo === '' ? null : header.validTo,
-      },
-    });
+    const content = {
+      payload: factorSetPayload({ label: header.label, sources: kept, format }),
+      validFrom: header.validFrom === '' ? null : header.validFrom,
+      validTo: header.validTo === '' ? null : header.validTo,
+    };
+    if (sent === SET_ACT.SAVE) save({ working, content });
+    else ask({ act: sent, content });
   };
 
   const add = (key: string) => {
@@ -138,20 +139,18 @@ export function FactorDraft({
         canPublish
         revertsTo={null}
         onUndo={() => dispatch({ type: SET_EVENT.UNDONE })}
-        onAsk={(question) => act({ type: SET_ACT_EVENT.ASKED, act: question })}
+        onAsk={() => {
+          if (set.draft !== null) ask({ act: SET_ACT.DISCARD, draftedAt: set.draft.draftedAt });
+        }}
         drafted={set.draft !== null}
         onSave={() => submit(SET_ACT.SAVE)}
         onPublish={() => submit(SET_ACT.PUBLISH)}
       />
       <SetConfirmation
-        asked={acts.asked}
         set={set}
-        revision={null}
-        busy={busy}
-        onConfirm={() => {
-          if (set.draft !== null) send({ act: SET_ACT.DISCARD, draftedAt: set.draft.draftedAt });
-        }}
-        onCancel={() => act({ type: SET_ACT_EVENT.WITHDRAWN })}
+        revision={replaced ?? null}
+        effect={<WindowEffectWords revisions={set.revisions} header={header} />}
+        editing={editing}
       />
     </ScreenCard>
   );

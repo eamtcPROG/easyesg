@@ -72,3 +72,13 @@ export class RulesNothingToRevertError extends DomainError {
     super('platform.rules.nothing_to_revert');
   }
 }
+
+/** A count of a change's reach that was never asked for, or was removed a day after it was (task 296). */
+export class RulesReachUnknownError extends DomainError {
+  readonly problemType: ProblemTypeSlug = ProblemType.NotFound;
+  readonly status = 404;
+
+  constructor() {
+    super('platform.rules.reach_unknown');
+  }
+}

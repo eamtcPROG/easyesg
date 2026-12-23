@@ -903,6 +903,9 @@ export type RuleRevisionRequest = components['schemas']['RuleRevisionRequestDto'
 export type RevertRulesRequest = components['schemas']['RevertRulesRequestDto'];
 export type RuleVersion = components['schemas']['RuleVersionResponseDto'];
 export type DiscardedRuleDraft = components['schemas']['DiscardedRuleDraftResponseDto'];
+/** How many a change reaches, and the answer to having it counted (task 296): `reach` is null while the worker counts. */
+export type RuleReach = components['schemas']['RuleReachDto'];
+export type RuleReachAnswer = components['schemas']['RuleReachResponseDto'];
 export type RulesVocabulary = components['schemas']['RulesVocabularyResponseDto'];
 export type RuleQuestion = components['schemas']['RuleQuestionDto'];
 export type RuleMessage = components['schemas']['RuleMessageDto'];

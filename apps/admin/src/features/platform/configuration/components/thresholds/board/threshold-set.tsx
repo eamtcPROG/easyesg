@@ -44,7 +44,7 @@ export function ThresholdSet({
   const t = useTranslations(THRESHOLD_MESSAGES);
   const format = useFormatter();
   const editing = useRuleSet<ThresholdRule, null>({ set, open: (reading) => openThresholds({ set: reading, format }) });
-  const { state, dispatch, acts, act, send } = editing;
+  const { state, dispatch, acts, act, save, ask } = editing;
   const inForce = inForceOf(set);
   const base = useMemo(() => readThresholds({ payload: inForce?.payload ?? {}, format }), [inForce, format]);
   const rows = editedRows({
@@ -70,11 +70,9 @@ export function ThresholdSet({
       return;
     }
     if (state.working === null) return;
-    send({
-      act: sent,
-      working: state.working,
-      content: { payload: thresholdsPayload({ rules: kept, format }), validFrom: null, validTo: null },
-    });
+    const content = { payload: thresholdsPayload({ rules: kept, format }), validFrom: null, validTo: null };
+    if (sent === SET_ACT.SAVE) save({ working: state.working, content });
+    else ask({ act: sent, content });
   };
 
   const add = () => {

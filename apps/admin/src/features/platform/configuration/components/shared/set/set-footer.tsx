@@ -2,7 +2,7 @@ import { BUTTON_VARIANT, Button, keepFocus } from '@easyesg/ui';
 import { Info } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'use-intl';
-import type { AskedAct } from '../../../tools/editing/set-acts';
+import type { WayBack } from '../../../tools/editing/set-acts';
 import { SET_MESSAGES } from './set-messages';
 import { WaysBack } from './ways-back';
 
@@ -43,7 +43,7 @@ export function SetFooter({
   readonly revertsTo: number | null;
   readonly onUndo: () => void;
   /** Asks before the two acts that cannot be taken back by typing. */
-  readonly onAsk: (act: AskedAct) => void;
+  readonly onAsk: (act: WayBack) => void;
   readonly onSave: () => void;
   readonly onPublish: () => void;
 }) {

@@ -4,15 +4,18 @@ import type {
   RevertRulesRequest,
   RuleDraft,
   RuleFamily,
+  RuleReachAnswer,
   RuleRevisionRequest,
   RuleVersion,
   RulesConsole,
   RulesVocabulary,
 } from '@easyesg/contracts';
 import { api } from '~/realm/api/api-client';
+import { REACH_STANDING, followedStanding } from '../tools/editing/rules-reach';
 
 /**
- * A-05's two reads and its four acts (tasks 67.8, 295), through the realm's one client.
+ * A-05's reads and its four acts (tasks 67.8, 295), with how many an act reaches (task 296), through the realm's one
+ * client.
  *
  * **The sets are read once and not again behind the operator's back** (UX-116 has no poll here): the console's client
  * reads afresh when a window comes back into view, and a read that failed then would put an error where an hour's edits
@@ -59,3 +62,30 @@ export const discardRuleDraft = ({ draftedAt, ...set }: RuleSetAddress & { reado
 
 export const revertRules = ({ revision, ...set }: RuleSetAddress & RevertRulesRequest) =>
   api.post<RevertRulesRequest, RuleVersion>(`${setPath(set)}/reversion`, { revision });
+
+/** How many a publication would reach, judged as the publication would be and putting nothing in force (task 296). */
+export const previewPublication = ({ request, ...set }: Revised) =>
+  api.post<RuleRevisionRequest, RuleReachAnswer>(`${setPath(set)}/preview`, request);
+
+export const previewReversion = ({ revision, ...set }: RuleSetAddress & RevertRulesRequest) =>
+  api.post<RevertRulesRequest, RuleReachAnswer>(`${setPath(set)}/reversion/preview`, { revision });
+
+/** How often a count the worker is making is asked after (`architecture.md` §12.5.6's task-296 row (1)). */
+const REACH_POLL_MS = 1000;
+
+/**
+ * A count the worker is making, asked after until it is in or has been waited for long enough — by `followedStanding`,
+ * which the dialogue reads too, so what it says and whether anything is still asked cannot part. `id` is null while there is
+ * none to follow. A count in is never read again: it is of one question, and is not kept for ever.
+ */
+export const rulesReachQuery = ({ id, askedAt }: { readonly id: string | null; readonly askedAt: number }) =>
+  queryOptions({
+    queryKey: ['admin', 'rules', 'reach', id] as const,
+    queryFn: () => api.get<RuleReachAnswer>(`/admin/rules/reach/${encodeURIComponent(id ?? '')}`),
+    enabled: id !== null,
+    staleTime: Infinity,
+    refetchInterval: ({ state: { data, dataUpdatedAt } }) =>
+      data !== undefined && followedStanding({ followed: data, waitedMs: dataUpdatedAt - askedAt }).kind === REACH_STANDING.COUNTING
+        ? REACH_POLL_MS
+        : false,
+  });

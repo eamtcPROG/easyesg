@@ -45,7 +45,7 @@ export function PublishedFactors({
   const t = useTranslations(FACTOR_MESSAGES);
   const tSet = useTranslations(SET_MESSAGES);
   const format = useFormatter();
-  const { state, unsaved, acts, act, busy, send } = editing;
+  const { state, unsaved, acts, act, busy, ask } = editing;
   const rows = openFactors({ from: revision, format }).items.map(({ id, value }) => ({
     id,
     base: value,
@@ -81,7 +81,7 @@ export function PublishedFactors({
               type="button"
               variant={BUTTON_VARIANT.SECONDARY}
               disabled={busy}
-              onClick={() => act({ type: SET_ACT_EVENT.ASKED, act: SET_ACT.REVERT })}
+              onClick={() => ask({ act: SET_ACT.REVERT, revision: revision.revision })}
             >
               {tSet('acts.revert', { revision: revision.revertsTo })}
             </Button>
@@ -105,14 +105,7 @@ export function PublishedFactors({
           )}
         </div>
       </div>
-      <SetConfirmation
-        asked={acts.asked}
-        set={set}
-        revision={revision}
-        busy={busy}
-        onConfirm={() => send({ act: SET_ACT.REVERT, revision: revision.revision })}
-        onCancel={() => act({ type: SET_ACT_EVENT.WITHDRAWN })}
-      />
+      <SetConfirmation set={set} revision={revision} editing={editing} />
     </ScreenCard>
   );
 }

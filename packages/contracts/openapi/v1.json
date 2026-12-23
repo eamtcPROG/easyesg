@@ -14007,6 +14007,255 @@
         ]
       }
     },
+    "/api/v1/admin/rules/reach/{id}": {
+      "get": {
+        "description": "Task 296. Its reach is null until the worker has counted it. A count is kept for a day.",
+        "operationId": "AdminRulesReachController_read",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The count as it stands.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleReachResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "There is no such count (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "A count of how many a threshold change reaches",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/{family}/{scope}/preview": {
+      "post": {
+        "description": "Task 296 (UX-123). Judged as the publication would be and refused where it would be; nothing is put in force. A factor set reaches the reports last calculated with the revision it replaces, the thresholds the reports whose questions they change, the validation rules every open report.",
+        "operationId": "AdminRulesReachController_ofPublication",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleRevisionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The organizations and open reports reached — or, for the thresholds, the count to ask after while the worker makes it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleReachResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A payload the family’s reader refuses, or a window it cannot have (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "A colleague changed it since it was read, or its window overlaps a published revision’s (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "How many publishing a set would reach",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/{family}/{scope}/reversion/preview": {
+      "post": {
+        "description": "Task 296 (UX-123, NFR-85). Judged as the revert would be; nothing is put back.",
+        "operationId": "AdminRulesReachController_ofReversion",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevertRulesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The organizations and open reports reached — or, for the thresholds, the count to ask after while the worker makes it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleReachResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The revision is no longer in force, or is the first of its window (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "How many going back a revision would reach",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
     "/api/v1/content/help/topics": {
       "get": {
         "description": "UC-180. What a reader may be doing, each a group of articles, in order.",
@@ -28225,6 +28474,48 @@
         },
         "required": [
           "revision"
+        ]
+      },
+      "RuleReachDto": {
+        "type": "object",
+        "properties": {
+          "organizations": {
+            "type": "integer",
+            "description": "The organizations with an open report the change reaches."
+          },
+          "reports": {
+            "type": "integer",
+            "description": "The open reports the change reaches."
+          }
+        },
+        "required": [
+          "organizations",
+          "reports"
+        ]
+      },
+      "RuleReachResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The count to ask after again; null where the reach was found at once."
+          },
+          "reach": {
+            "nullable": true,
+            "description": "Null while it is being counted.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleReachDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "reach"
         ]
       },
       "HelpTopicResponseDto": {
