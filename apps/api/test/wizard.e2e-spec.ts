@@ -394,18 +394,22 @@ describe('the wizard surface (S-07; UC-19, UC-35)', () => {
     expect(basis?.options?.some((o) => /\[(?:member|abstract)\]/u.test(o.label ?? ''))).toBe(false);
 
     // NACE: the classification the package ships, coded as CAEM prints it, named by the platform's
-    // own classifier in the request's locale.
+    // own classifier of the same revision in the request's locale — whichever is in force for new codes (task 297).
     const nace = step.fields.find((f) => f.elementKey === 'NaceSectorClassificationCodes');
     expect(nace?.options?.length).toBe(1047);
     const cereals = nace?.options?.find((o) => o.value === 'nace:NACE_A0111');
     expect(cereals?.code).toBe('01.11');
-    // The platform's own Romanian for 01.11 — `nace-code.md.json`'s — not EFRAG's English fallback,
+    // The platform's own Romanian for 01.11 — `nace-code.md.2.1.json`'s — not EFRAG's English fallback,
     // which `toBeTruthy()` could not tell apart (gate-integrity review). The suite negotiates `ro`.
     const caem = JSON.parse(
-      readFileSync(resolve(__dirname, '../../../config/seed/nace-code.md.json'), 'utf8'),
+      readFileSync(resolve(__dirname, '../../../config/seed/nace-code.md.2.1.json'), 'utf8'),
     ) as { codes: Record<string, Record<string, string>> };
     expect(cereals?.label).toBe(caem.codes['01.11']?.ro);
     expect(cereals?.label).not.toBe(caem.codes['01.11']?.en);
+    // 47.91 is one of the codes both revisions hold for different activities: mail order in Rev. 2, retail intermediation
+    // in Rev. 2.1. Named by the wrong one, a reporter would have picked the other business.
+    const intermediation = nace?.options?.find((o) => o.code === '47.91');
+    expect(intermediation?.label).toBe('Servicii de intermediere pentru vânzarea cu amănuntul nespecializată');
 
     // ISO 3166 is referenced and not shipped: the countries the platform registers, named by the shared catalogue in the
     // negotiated locale since task 260 — so the PDF, which reads this step, prints the country as S-07 shows it.

@@ -25,8 +25,19 @@ describe('RuleWordsService (task 295)', () => {
     for (const { code } of sections) expect(words.section({ locale, code })).toEqual(expect.stringMatching(/\S/u));
   });
 
-  it('names a section by the revision reports store, not by the national classifier of the same letters', () => {
-    // CAEM Rev. 2 calls M professional activities; NACE Rev. 2.1, which B1 stores, calls it real estate.
+  it.each(LOCALES)('names each section as the classifier of that revision does, in sentence case, in %s', (locale) => {
+    const { codes } = seeded<{ codes: Record<string, Record<string, string>> }>('nace-code.md.2.1.json');
+    // The classifier prints its sections in capitals; an operator reads the same words B1 and the exports print (task 297).
+    const plain = (text: string | null) => text?.toLocaleLowerCase(locale).replace(' –', '-');
+    const sections = Object.entries(codes).filter(([code]) => /^[A-Z]$/u.test(code));
+    expect(sections).toHaveLength(22);
+    for (const [code, names] of sections) {
+      expect(plain(words.section({ locale, code }))).toBe(plain(names[locale]));
+    }
+  });
+
+  it('names a section by the revision reports store, not by the one before it', () => {
+    // Rev. 2 calls M professional activities; Rev. 2.1, which B1 stores, calls it real estate.
     expect(words.section({ locale: 'en', code: 'M' })).toBe('Real estate activities');
     expect(words.section({ locale: 'ro', code: 'N' })).toBe('Activități profesionale, științifice și tehnice');
   });

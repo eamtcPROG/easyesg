@@ -1,9 +1,17 @@
-/** One activity code and its wording, as the classifier registers them (FR-17, §9.6). */
+import type { NaceCodeRef } from '../models/nace-code.model';
+
+/** One activity code and its wording, as one revision of the classifier registers them (FR-17, §9.6). */
 export interface NaceCode {
-  /** CAEM Rev.2, 1:1 with NACE Rev.2 to four characters — `A`, `01`, `01.1`, `01.11`. */
+  /** CAEM, 1:1 with NACE of the same revision to four characters — `A`, `01`, `01.1`, `01.11`. */
   readonly code: string;
   /** Locale tag → the name in that language. Not every locale need be present. */
   readonly labels: Readonly<Record<string, string>>;
+}
+
+/** One revision of a country's classifier (task 297). */
+export interface NaceRevision {
+  readonly countryCode: string;
+  readonly revision: string;
 }
 
 /**
@@ -55,16 +63,35 @@ export interface OrganizationVocabulary {
   legalFormMemberFor(input: { readonly countryCode: string; readonly legalForm: string }): string | null;
 
   /**
-   * The activity codes registered for a country — CAEM Rev.2 for Moldova (FR-17).
+   * The revision of the country's classifier **new activity codes are taken from today**, or `null` where the country
+   * adopts none — CAEM Rev. 2 in Moldova until 31 December 2026, Rev. 2.1 from 1 January 2027 (task 297).
+   *
+   * It decides what S-13 offers and what a write admits, and nothing else: a code already recorded is named in its own
+   * revision whatever is in force, and B1's members are named in the revision EFRAG's classification is of.
+   */
+  naceRevisionFor(countryCode: string): string | null;
+
+  /**
+   * What a code became in another revision, in code order — itself where the revision is its own, several where the
+   * activity was split, and none where the correspondence says nothing about it or is not registered (task 297).
+   */
+  naceSuccessorsOf(input: {
+    readonly countryCode: string;
+    readonly code: NaceCodeRef;
+    readonly revision: string;
+  }): readonly string[];
+
+  /**
+   * The activity codes one revision of a country's classifier registers (FR-17).
    *
    * **A set rather than a list, because the only question asked of it is membership.** S-13 renders
    * a picker from the same configuration entry, but validation asks "is this one of them" 996 times
    * over an entity's codes, and a linear scan per code is the shape that reads as fine and is not.
    *
-   * Null when the country registers no classifier, matching `legalFormsFor` — the platform does not
+   * Null when the country registers no such revision, matching `legalFormsFor` — the platform does not
    * operate there, rather than operating there with nothing permitted.
    */
-  naceCodesFor(countryCode: string): ReadonlySet<string> | null;
+  naceCodesFor(revision: NaceRevision): ReadonlySet<string> | null;
 
   /**
    * The same classifier **with its wording**, for the picker S-13 offers (task 30.4.1).
@@ -76,10 +103,10 @@ export interface OrganizationVocabulary {
    *
    * Labels are keyed by locale. **A locale the entry does not carry is not an error**: OQ-43's
    * stated trade is that a value registered ahead of its wording renders what there is, so the
-   * caller falls back rather than hiding the code. Null when the country registers no classifier,
+   * caller falls back rather than hiding the code. Null when the country registers no such revision,
    * matching the two methods above.
    */
-  naceClassifierFor(countryCode: string): readonly NaceCode[] | null;
+  naceClassifierFor(revision: NaceRevision): readonly NaceCode[] | null;
 
   /**
    * FR-14's organization types, `direct_sme` alone at MVP.

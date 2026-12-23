@@ -681,7 +681,8 @@
           "explanation": "Explanation of the figure"
         }
       },
-      "activity": "{code} · {label}"
+      "activity": "{code} · {label}",
+      "activityEarlier": "{code} · {label} (NACE Rev. {revision})"
     },
     "advisor": {
       "relationship_not_found": "Your organisation is not part of that advisor relationship, so nothing was changed. Open the list of advisor firms again and choose from it.",

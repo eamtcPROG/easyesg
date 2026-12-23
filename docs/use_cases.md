@@ -1528,6 +1528,7 @@ Specified in the brief-to-casual form the sources support. Fields absent from th
 - **Trigger:** Entity master data changes — a new site, a revised NACE classification, a change of legal form.
 - **Main success scenario:**
   1. The Administrator updates the entity's master data.
+- **Alternate flows:** 1a. **The classifier has a new revision** (added 23 Dec 2026, task 297; `architecture.md` §12.5.6's task-297 row). The record shows each activity code of the earlier one by its old name with what it became. The Administrator takes the clear ones in one press, chooses among the successors of a split one, and saves; until then the codes stay as they are and any other change can be saved.
 - **Business rules:** Reports already filed for closed periods retain the values in force at the time, so a later correction does not retroactively alter a distributed report.
 - **Related FRs:** FR-17, FR-18
 - **Related UCs:** UC-19, UC-52, UC-57

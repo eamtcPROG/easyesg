@@ -345,7 +345,7 @@ describe('a request body’s limit and a text answer’s bound (tasks 259, 261)'
         registeredPostalCode: widest.repeat(20),
         reportContactName: widest.repeat(200),
         reportContactEmail: `${'a'.repeat(64)}@${'b'.repeat(251)}.md`,
-        naceCodes: Array.from({ length: 50 }, (_, index) => `${String(10 + (index % 90)).padStart(2, '0')}.71`),
+        naceCodes: Array.from({ length: 50 }, (_, index) => `2.1:${String(10 + (index % 90)).padStart(2, '0')}.71`),
         consolidationBasis: 'consolidated',
         sites: Array.from({ length: 200 }, () => ({ id: '01930000-0000-7000-8000-000000000261', ...site(widest) })),
         consolidationMembers: Array.from({ length: 500 }, () => ({

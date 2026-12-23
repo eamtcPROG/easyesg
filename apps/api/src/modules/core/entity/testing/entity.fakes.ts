@@ -24,7 +24,7 @@ export const anEntity = (overrides: Partial<ReportingEntity> = {}): ReportingEnt
   registeredPostalCode: null,
   reportContactName: null,
   reportContactEmail: null,
-  naceCodes: ['10.71'],
+  naceCodes: ['2:10.71'],
   status: ENTITY_STATUS.ACTIVE,
   consolidationBasis: null,
   consolidationMembers: [],

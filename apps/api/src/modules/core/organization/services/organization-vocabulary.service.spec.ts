@@ -1,5 +1,7 @@
+import { LOCALES } from '@easyesg/i18n';
 import { Logger } from '@nestjs/common';
 import type { ConfigurationStore } from '@api/infrastructure/configuration/configuration-store.service';
+import { readSeedEntries, seedConfigurationStore } from '@api/testing/seed-configuration-store';
 import { OrganizationVocabularyService } from './organization-vocabulary.service';
 
 /**
@@ -127,6 +129,73 @@ describe('OrganizationVocabularyService (FR-14, FR-15, NFR-9)', () => {
       const service = build([legalForms('md', ['srl', 'sa'], { srl: 'PrivateLimitedLiabilityUndertakingMember', sa: 7 })]);
 
       expect(service.legalFormMemberFor({ countryCode: 'md', legalForm: 'srl' })).toBeNull();
+    });
+  });
+
+  describe('activity codes, a revision at a time (FR-17; task 297)', () => {
+    const classifier = (revision: string, codes: unknown) => ({ kind: 'nace_code', scope: `md.${revision}`, payload: { codes } });
+    const correspondence = (successors: unknown) => ({ kind: 'nace_correspondence', scope: 'md.2_2.1', payload: { successors } });
+    const adoption = (payload: Record<string, unknown>) => ({ kind: 'nace_adoption', scope: 'md', payload });
+    const of = (code: string, revision = '2') => ({ countryCode: 'MD', code: { revision, code }, revision: '2.1' });
+
+    it('reads each revision’s classifier apart, so a shared code answers its own revision’s name', () => {
+      const service = build([
+        classifier('2', { '47.91': { ro: 'Prin internet' } }),
+        classifier('2.1', { '47.91': { ro: 'Intermediere' }, V: { ro: 'Organizații' } }),
+      ]);
+      expect(service.naceClassifierFor({ countryCode: 'MD', revision: '2' })).toEqual([{ code: '47.91', labels: { ro: 'Prin internet' } }]);
+      expect(service.naceClassifierFor({ countryCode: 'MD', revision: '2.1' })?.map((entry) => entry.code)).toEqual(['47.91', 'V']);
+      expect(service.naceCodesFor({ countryCode: 'MD', revision: '2' })?.has('V')).toBe(false);
+      expect(service.naceCodesFor({ countryCode: 'MD', revision: '3' })).toBeNull();
+    });
+
+    it('answers what a code became, itself in its own revision, and nothing where nothing is recorded', () => {
+      const service = build([correspondence({ '56.10': ['56.11', '56.12'] })]);
+      expect(service.naceSuccessorsOf(of('56.10'))).toEqual(['56.11', '56.12']);
+      expect(service.naceSuccessorsOf(of('56.10', '2.1'))).toEqual(['56.10']);
+      expect(service.naceSuccessorsOf(of('99.99'))).toEqual([]);
+      expect(build([]).naceSuccessorsOf(of('56.10'))).toEqual([]);
+    });
+
+    it('offers no successor from a malformed correspondence, rather than the letters of a string', () => {
+      expect(build([correspondence({ '56.10': '56.11' })]).naceSuccessorsOf(of('56.10'))).toEqual([]);
+    });
+
+    it('answers no revision where a country adopts none, or the adoption names none', () => {
+      expect(build([adoption({ revision: '2.1' })]).naceRevisionFor('MD')).toBe('2.1');
+      expect(build([adoption({ revision: 2.1 })]).naceRevisionFor('MD')).toBeNull();
+      expect(build([]).naceRevisionFor('MD')).toBeNull();
+    });
+  });
+
+  describe('Moldova’s classifier, as the release seeds it (task 297)', () => {
+    const service = new OrganizationVocabularyService(seedConfigurationStore(readSeedEntries()));
+    const at = (instant: string) => jest.useFakeTimers({ now: new Date(instant) });
+    afterEach(() => jest.useRealTimers());
+
+    it('changes revision at midnight in Chișinău on 1 January 2027, not at midnight UTC', () => {
+      at('2026-12-31T21:59:59.000Z');
+      expect(service.naceRevisionFor('MD')).toBe('2');
+      at('2026-12-31T22:00:00.000Z');
+      expect(service.naceRevisionFor('MD')).toBe('2.1');
+    });
+
+    it('names every code of both revisions in every language the platform offers', () => {
+      for (const revision of ['2', '2.1']) {
+        const entries = service.naceClassifierFor({ countryCode: 'MD', revision }) ?? [];
+        expect(entries.length).toBeGreaterThan(900);
+        const unnamed = entries.filter((entry) => LOCALES.some((locale) => !entry.labels[locale]?.trim()));
+        expect(unnamed).toEqual([]);
+      }
+    });
+
+    it('says what every Rev. 2 code became, and only in codes Rev. 2.1 holds', () => {
+      const later = service.naceCodesFor({ countryCode: 'MD', revision: '2.1' });
+      const lost = [...(service.naceCodesFor({ countryCode: 'MD', revision: '2' }) ?? [])].filter((code) => {
+        const became = service.naceSuccessorsOf({ countryCode: 'MD', code: { revision: '2', code }, revision: '2.1' });
+        return became.length === 0 || became.some((successor) => !later?.has(successor));
+      });
+      expect(lost).toEqual([]);
     });
   });
 });

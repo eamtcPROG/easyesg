@@ -16,7 +16,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 ### FR-24 — The guided wizard
 
-**Status.** Built — delivered 35.1, 35.2, 35.3, 36.1 … 36.14, 89, 91.1 … 91.4, 94 (help for every element), 179, 180, 183, 292 (B1's sites found by their address and placed on a map)
+**Status.** Built — delivered 35.1, 35.2, 35.3, 36.1 … 36.14, 89, 91.1 … 91.4, 94 (help for every element), 179, 180, 183, 292 (B1's sites found by their address and placed on a map), 297 (each activity named in its own revision)
 
 **Obligation.** The system shall provide a guided, stepped wizard over every VSME Basic Module disclosure B1 … B11, one step per module, capturing a module's structured and narrative content together, and entering a report at the module where work last happened or, where nothing is answered, at the first incomplete step.
 
@@ -126,7 +126,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 ### FR-27 — B1 pre-filled from the company record
 
-**Status.** Built — delivered 31.1, 36.2, 91.2, 180.2, 180.3, 78.3
+**Status.** Built — delivered 31.1, 36.2, 91.2, 180.2, 180.3, 78.3, 297 (an earlier activity code as what it became)
 
 **Obligation.** The system shall pre-fill B1 from the reporting entity's point-in-time snapshot (FR-18), keep every pre-filled value editable in the report without altering the entity record, and refresh the snapshot from the entity until B1 is first opened. The basis for preparation is the report's scope rather than the record's, and follows it (FR-177).
 
@@ -138,18 +138,19 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 **Behaviour.**
 1. The step read serves a `defaultValue` per field, resolved from the period's snapshot and the report's scope. It is `null` once any row for that field exists, in any state. The api never writes on a read (task-91.2 row).
-2. Legal form maps to EFRAG's five members through the country's legal-form artefact. An activity code with no NACE member is left out and logged. The basis for preparation defaults from the scope (Basic → Option A; Basic-and-Comprehensive → Option B), **and follows it**: it is not typed into in B1, a scope change rewrites it where B1 holds it, and a write naming the other option is refused (§12.5.6 task-78 row (1)).
+2. Legal form maps to EFRAG's five members through the country's legal-form artefact. **An activity code of an earlier revision of the classifier pre-fills what it became** — the one code that replaced it, or the same code where the activity was split and one part kept it; one with neither, or with no NACE member, is left out and logged (§12.5.6 task-297 row (2)). The basis for preparation defaults from the scope (Basic → Option A; Basic-and-Comprehensive → Option B), **and follows it**: it is not typed into in B1, a scope change rewrites it where B1 holds it, and a write naming the other option is refused (§12.5.6 task-78 row (1)).
 3. A shown default becomes the report's answer when the reporter leaves the field, and otherwise **when its step opens**. An unvisited step holds nothing (task-36.2 row).
 4. **The snapshot follows the entity until B1 is opened.** Saving the entity re-takes the snapshot of each unlocked period whose report holds none of B1's record answers. After that, a correction does not re-fill. A locked period's snapshot never moves (task-180.2 row).
 5. A pre-filled value is marked as coming from the company record (task-180.3 row).
 
-**Configuration-held values.** The legal-form classification (`organization-legal-form.md.json`), the NACE mapping (`nace-code.md.json`, `vsme-nace-classification.*.json`) and the template default (`disclosure-template-default.vsme.json`).
+**Configuration-held values.** The legal-form classification (`organization-legal-form.md.json`), the NACE mapping (`nace-code.md.*.json`, `nace-correspondence.md.*.json`, `vsme-nace-classification.*.json`) and the template default (`disclosure-template-default.vsme.json`).
 
 **Acceptance criteria.**
 - **AC-1** Given an entity with legal form, NACE codes and sites, when B1 is opened for the first time, then those values show pre-filled and marked as from the record. *(source: FR text; §12.5.6 task-91.2 and task-180.3 rows)*
 - **AC-2** Given a pre-filled value, when it is edited in the report, then the entity record is unchanged. *(source: FR text; D-2)*
 - **AC-3** Given B1 has not been opened, when the entity is saved with new values, then B1 opens showing the new values. *(source: §12.5.6 task-180.2 row)*
 - **AC-4** Given B1 has been opened, when the entity is corrected, then B1's answers are unchanged. *(source: §12.5.6 task-180.2 row)*
+- **AC-5** Given an entity holding 62.01 and 56.10 of Rev. 2, when B1 is opened for the first time, then it shows 62.10, which replaced the first, and leaves the second, split into two, to the reporter. *(source: §12.5.6 task-297 row (2))*
 - **AC-5** Given B1 was opened and left without an edit, then its shown defaults are stored as answers. *(source: §12.5.6 task-36.2 row)*
 
 **History.**

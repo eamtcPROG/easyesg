@@ -1,4 +1,5 @@
 import type { ConsolidationBasis } from '@api/modules/core/entity/models/reporting-entity.model';
+import type { NaceCodeRef } from '@api/modules/core/organization/models/nace-code.model';
 
 /**
  * FR-18's point-in-time master data, as B1's defaults read it (task 91.2; FR-27, UX-109).
@@ -33,7 +34,11 @@ export interface SnapshotConsolidationMember {
 export interface EntitySnapshot {
   readonly takenAt: Date;
   readonly legalForm: string | null;
-  readonly naceCodes: readonly string[];
+  /**
+   * Each with the classifier revision it was recorded from (task 297), which a snapshot taken before then does not say
+   * and which is Rev. 2 there — the reading is the adapter's, since a snapshot is immutable and cannot be corrected.
+   */
+  readonly naceCodes: readonly NaceCodeRef[];
   readonly consolidationBasis: ConsolidationBasis | null;
   /** In the snapshot's own order — by name, then id — which is the order B1's rows take. */
   readonly consolidationMembers: readonly SnapshotConsolidationMember[];

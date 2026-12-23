@@ -1,6 +1,7 @@
 {
   "taxonomy": "nace",
   "version": "2026-05-01",
+  "revision": "2.1",
   "source": "https://xbrl.efrag.org/downloads/vsme/VSME-XBRL-Taxonomy-May-2026.zip",
   "root": "NACE_AllEconomicActivitiesNAMember",
   "members": {

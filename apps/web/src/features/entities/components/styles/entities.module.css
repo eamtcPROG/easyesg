@@ -111,6 +111,11 @@
   border-radius: var(--radius-1);
 }
 
+/* The name's line, and beneath it what a code of an earlier classifier became, inset to the name's own edge. */
+.activityItem + .activityItem {
+  border-block-start: 1px solid var(--border-default);
+}
+
 .activityRow {
   display: flex;
   align-items: center;
@@ -118,8 +123,17 @@
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
 }
 
-.activityRow + .activityRow {
-  border-block-start: 1px solid var(--border-default);
+.activityEarlier {
+  padding: 0 var(--space-5) var(--space-4);
+}
+
+.activityBecame {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  font: 400 14px/20px var(--font-text);
 }
 
 /* The code beside the words, in the mono face every identifier uses (UX-82's `code` role). */

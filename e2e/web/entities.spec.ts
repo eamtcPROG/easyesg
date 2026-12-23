@@ -11,7 +11,7 @@ import {
  * S-13 in a real browser (UC-51 … UC-55; FR-16 … FR-20; tasks 30.4.2, 30.4.3, 175 and 177).
  *
  * What only a round trip shows here is the classifier reaching the screen as **words**: the picker
- * searches a 996-entry vocabulary through a Server Action, the list resolves the codes an entity
+ * searches a vocabulary of a thousand entries through a Server Action, the list resolves the codes an entity
  * already holds through a second mode of the same route, and the code that gets stored is the key
  * while everything the reader sees is a sentence. Three tasks' code has to agree for that, and
  * nothing hermetic can see it.

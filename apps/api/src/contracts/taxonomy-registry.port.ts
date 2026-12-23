@@ -219,6 +219,13 @@ export interface TaxonomyEnumeration {
   readonly taxonomy: EnumerationTaxonomy;
   /** A classification the package does not ship, by name (`iso3166`); `null` where members resolve. */
   readonly external: string | null;
+  /**
+   * Which revision of its classification these members are — `2.1` for the NACE list EFRAG ships — or `null` where the
+   * domain is no revised classification (task 297). **A code means nothing without it**: NACE Rev. 2 and Rev. 2.1 share
+   * most of their codes and not what they name, so a national classifier's names and a stored activity are matched to a
+   * member by code *and* revision.
+   */
+  readonly revision: string | null;
   readonly members: readonly TaxonomyMember[];
 }
 

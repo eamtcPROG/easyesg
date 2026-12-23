@@ -37,6 +37,7 @@ const ENTITY: ReportingEntity = {
   reportContactName: null,
   reportContactEmail: null,
   naceCodes: [],
+  activitiesToReview: 0,
   status: ENTITY_STATUS.ACTIVE,
   archivedAt: null,
   consolidationBasis: null,

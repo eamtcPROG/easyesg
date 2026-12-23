@@ -28,13 +28,13 @@ import { OrganizationHoldsNoReportsError } from '@api/modules/core/organization/
 describe('ManageReportingEntity', () => {
   const at = new Date('2026-08-28T09:00:00.000Z');
 
-  const build = (rows = [anEntity()]) => {
+  const build = (rows = [anEntity()], vocabulary = new FakeOrganizationVocabulary()) => {
     const store = new FakeReportingEntityStore(rows);
     const snapshots = new FakeEntitySnapshotRefresh();
     const useCase = new ManageReportingEntity(
       store,
       new FakeOrganizationStore(),
-      new FakeOrganizationVocabulary(),
+      vocabulary,
       snapshots,
       () => at,
     );
@@ -107,7 +107,39 @@ describe('ManageReportingEntity', () => {
 
       const created = await useCase.create({ entity: { ...NEW, naceCodes: ['10.11', '62.01'] } });
 
-      expect(created.naceCodes).toEqual(['10.11', '62.01']);
+      // Sent bare, stored with the revision in force: what they name is fixed at the moment they are chosen.
+      expect(created.naceCodes).toEqual(['2:10.11', '2:62.01']);
+    });
+
+    it('stores a code once, however many times and ways it was sent', async () => {
+      const { useCase } = build();
+      const created = await useCase.create({ entity: { ...NEW, naceCodes: ['10.11', '2:10.11', '10.11'] } });
+      expect(created.naceCodes).toEqual(['2:10.11']);
+    });
+
+    describe('once a new revision is in force (task 297)', () => {
+      const later = () =>
+        build([anEntity({ naceCodes: ['2:62.01'] })], new FakeOrganizationVocabulary(undefined, undefined, undefined, undefined, { md: '2.1' }));
+
+      it('admits its codes, and refuses one of the revision before it that the entity never held', async () => {
+        const { useCase } = later();
+        expect((await useCase.create({ entity: { ...NEW, naceCodes: ['62.10'] } })).naceCodes).toEqual(['2.1:62.10']);
+        await expect(useCase.create({ entity: { ...NEW, naceCodes: ['2:62.01'] } })).rejects.toBeInstanceOf(NaceCodeUnknownError);
+      });
+
+      it('lets an entity keep an earlier code it holds, so nothing else about it is blocked', async () => {
+        const { store, useCase } = later();
+        const [entity] = store.all;
+        const updated = await useCase.update({
+          entityId: entity.id,
+          patch: { name: 'Alt nume', naceCodes: ['2:62.01', '2.1:10.11'] },
+        });
+        expect(updated).toMatchObject({ name: 'Alt nume', naceCodes: ['2:62.01', '2.1:10.11'] });
+        // Another earlier code is a new choice, whoever makes it.
+        await expect(
+          useCase.update({ entityId: entity.id, patch: { naceCodes: ['2:62.01', '2:10.11'] } }),
+        ).rejects.toBeInstanceOf(NaceCodeUnknownError);
+      });
     });
 
     it('refuses a code the classifier does not register, writing nothing', async () => {

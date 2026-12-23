@@ -122,10 +122,11 @@ describe('the shipped taxonomy versions (task 258)', () => {
       registered,
       scope: REPORT_SCOPE.BASIC_AND_COMPREHENSIVE,
       legalFormMember: 'PrivateLimitedLiabilityUndertakingMember',
+      successorsOf: () => [],
       snapshot: {
         takenAt: new Date('2026-01-01T00:00:00.000Z'),
         legalForm: 'srl',
-        naceCodes: ['10.71', '47.11'],
+        naceCodes: ['10.71', '47.11'].map((code) => ({ revision: '2.1', code })),
         consolidationBasis: CONSOLIDATION_BASIS.CONSOLIDATED,
         consolidationMembers: [{ name: 'Filiala', countryCode: 'ro' }],
         sites: ['md', 'ro'].map((countryCode) => ({

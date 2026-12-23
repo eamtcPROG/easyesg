@@ -17,6 +17,7 @@ const entity = (over: Partial<ReportingEntity>): ReportingEntity => ({
   reportContactName: null,
   reportContactEmail: null,
   naceCodes: [],
+  activitiesToReview: 0,
   status: ENTITY_STATUS.ACTIVE,
   archivedAt: null,
   consolidationBasis: null,
@@ -106,7 +107,11 @@ describe('toRequest', () => {
         sites: [{ ...EMPTY_SITE, name: 'Sediu ' }],
         consolidationMembers: [{ ...EMPTY_MEMBER, id: 'm1', name: 'Filiala' }],
       },
-      [{ code: '10.71', label: 'Fabricarea pâinii' }],
+      [
+        { key: '2.1:10.71', code: '10.71', label: 'Fabricarea pâinii', successors: null },
+        // One of the earlier classifier, not replaced: it goes back exactly as it came.
+        { key: '2:56.10', code: '56.10', label: 'Restaurante', successors: [] },
+      ],
     );
     // Strict, so a `{ id: undefined }` on the new row — which `toEqual` would forgive — fails the
     // name of this case: the row is sent *without* an id, not with an empty one.
@@ -121,7 +126,7 @@ describe('toRequest', () => {
       registeredPostalCode: null,
       reportContactName: null,
       reportContactEmail: null,
-      naceCodes: ['10.71'],
+      naceCodes: ['2.1:10.71', '2:56.10'],
       consolidationBasis: null,
       sites: [
         {

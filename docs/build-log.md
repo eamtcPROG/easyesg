@@ -42481,3 +42481,73 @@ buttons down by half a line as it arrives.
 console's and the design system's specs of the dialogue ran again, not the browser suite. **Not run**, for the Stage's end
 or for CI: `eslint:prove`, `boundaries:prove`, `image:check`, `events:check`, `facade:check`, the coverage floors, a cold
 tree and the three reviews.
+
+## Task 297 — An activity named in its own revision, and an entity's codes carried to the new one · 2026-12-23
+
+Found by task 295, wanted before the pilot: B1 offered EFRAG's NACE Rev. 2.1 members under the Romanian and Russian
+names CAEM Rev. 2 gives the same codes, and so did every export. The decisions are `architecture.md` §12.5.6's task-297
+row, the screen `design_spec.md` S-13's amendment, the acceptance criteria FR-17's and FR-27's.
+
+**Asked, in two batches before anything was written**: which published names, what an old code pre-fills, what becomes of
+S-13, and who replaces the old codes. The answers were the recommended ones but for S-13, recommended as a row of its own
+and taken into this one by the owner. The reason to ask at all surfaced on the way: the Bureau of Statistics had approved
+CAEM Rev. 2.1 in August, in force on 1 January 2027, nine days after this task opened.
+
+**What was measured, not assumed**
+
+- **227 codes, where the row says 225**, are worded differently in English of the 867 both revisions hold. The count was
+  made again from the two artefacts; the row was left as it was written.
+- **The old pre-fill was wrong more often than the picker was.** Of 615 classes, 23 pre-filled another activity and 110
+  nothing. By what each became, 563 pre-fill and 52 are left to the reporter.
+- **The Bureau's codes are EFRAG's**, all 1,047, in both registered taxonomy versions, and its correspondence is the
+  EU's published table but for one row naming no code. Its reverse sheet contradicts its forward one in 20 places, so
+  only the forward one is read.
+
+**What shaped it**
+
+- **The revision is in the code, not beside it.** `2:10.71` in the column there was, held by a `CHECK`. A second column
+  would have to stay in step with the first, and a bare code is wrong silently: read in the wrong revision it is an
+  ordinary code for another activity. A bare code is therefore read by where it stands, and only a record made before
+  this task may hold one.
+- **The migration says which revision a code is from and converts nothing.** 161 classes were split. The trail would have
+  shown changes nobody made, and a guess in the company's record.
+- **Three questions became three artefacts**: the names, the date, what became what. The date is a schedule, so
+  1 January needs nobody.
+- **A new kind of slot rather than windows over the old one.** The seed loader refuses to turn an unbounded slot into
+  windows, so each revision has its own scope. **A store seeded before today keeps the slot `nace_code/md`**: nothing
+  reads it and a published version is never deleted.
+- **The web decides nothing about revisions.** `successors` says it: `null`, one, several, none.
+
+**Found and closed in passing: a failed read could empty a company's activities.** S-13's record dropped a code whose
+name it could not resolve, and a save sends back the codes the form holds. With the classifier unreadable, the next save
+of anything else would have deleted them all. A code with no name is now shown as itself and kept.
+
+**Searched for the same shape**: every place that names a classification's member by a bare code — B1's picker, both
+exports, the change trail, S-13's list and record, A-05's sections, the sector rules of the thresholds. The sector rules
+already matched Rev. 2.1's own members (task 80.1). The waste list and the countries have one edition each.
+
+**The date is a trap for the suites, and nine days away.** A test that types a Rev. 2 code passes until 31 December.
+Every suite here now uses codes both revisions hold, and the two that need a revision in force publish it, put back what
+they found and run alone. **Proven on both sides**: the whole api e2e suite and the four browser specs that
+touch activities also ran with the adoption's date moved back to 1 December in the seed, on a fresh test stack, and passed;
+the seed was then restored.
+
+**Not regenerated**: EFRAG's package is not on this machine, so the `revision` its NACE artefacts state was written by a
+script into the two committed files, and the extractor writes it from now on.
+
+**Read against the web's checklist.** `rerender-move-effect-to-event` was declined for one effect: focus moves to the
+list of activities after a replacement has been drawn, which no handler can know. No artboard draws these states; the
+warning, the rows, the open choice and the list's mark were looked at in the built application at 1280 and 390 pixels.
+
+**For a person to read.** The Romanian of S-13's new sentences was written by the implementer, as were the Russian and the
+English, and nobody has read them yet. The search's empty answer no longer suggests *the code from the certificate*: a
+certificate issued before 2027 carries a Rev. 2 code, which the search may not find.
+
+**What ran, all green**: `pnpm lint`, `typecheck`, `boundaries`, `image:check`, `openapi:check`, `facade:check`,
+`routes:check`, `migrations:check` on both stacks; the unit suites — api 4,045, web 3,287, admin 837, ui 690, i18n 206;
+`pnpm e2e` 1,271 and 2,273, `e2e:worker` 40; `pnpm e2e:web` whole, 331 and 190. **Not run**: `events:check`, the two
+`*:prove` gates, `test:coverage` and a cold `gates:clean`, which are the Stage's end's. The three review agents are too.
+
+**Seen and left**: the api's unit run prints *A FileHandle object was closed during garbage collection* and passes. It is
+`pmtiles-map-tiles.spec.ts` (task 292), whose cases open the map file and never close it; the application holds one for
+its life.

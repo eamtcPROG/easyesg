@@ -35,6 +35,9 @@ import {
 
 const ORG = '01930000-0000-7000-8000-0000000000c1';
 
+/** Codes without the revision they were stored with, which is the one in force on the day the suite runs (task 297). */
+const bare = (codes: readonly string[]): string[] => codes.map((code) => code.replace(/^[\d.]+:/u, ''));
+
 const EMAILS = {
   admin: 'oa@entities.test',
   editor: 'rc@entities.test',
@@ -140,7 +143,8 @@ describe('reporting entities (UC-52, UC-53, UC-55)', () => {
       const entity = (created.body as { object: EntityBody }).object;
       entityId = entity.id;
 
-      expect(entity.naceCodes).toEqual(['10.71']);
+      expect(bare(entity.naceCodes)).toEqual(['10.71']);
+      expect(entity.naceCodes[0]).toMatch(/^[\d.]+:10\.71$/u);
       expect(entity.status).toBe(ENTITY_STATUS.ACTIVE);
       expect(entity.sites).toHaveLength(1);
       // A decimal string, not a number — the column is `numeric` because NFR-58 forbids float, and
@@ -156,7 +160,7 @@ describe('reporting entities (UC-52, UC-53, UC-55)', () => {
         .send({ name: 'Nowhere SRL', naceCodes: ['99.99'] })
         .expect(400);
 
-      // Well-formed as a NACE code and absent from CAEM Rev.2 — the case a shape check cannot see.
+      // Well-formed as a NACE code and absent from CAEM — the case a shape check cannot see.
       expect((refused.body as Problem).type).toBe(`${PROBLEM_BASE_URI}/nace-code-unknown`);
     });
 
@@ -171,7 +175,7 @@ describe('reporting entities (UC-52, UC-53, UC-55)', () => {
         .patch(`/api/v1/entities/${entityId}`)
         .set(admin.authorization)
         .send({
-          naceCodes: ['10.71', '56.10'],
+          naceCodes: ['10.71', '11.02'],
           sites: [
             { id: siteId, name: 'Fabrica Chișinău', locality: 'Chișinău' },
             { name: 'Punct de desfacere Bălți', locality: 'Bălți' },
@@ -180,7 +184,7 @@ describe('reporting entities (UC-52, UC-53, UC-55)', () => {
         .expect(200);
 
       const entity = (updated.body as { object: EntityBody }).object;
-      expect(entity.naceCodes).toEqual(['10.71', '56.10']);
+      expect(bare(entity.naceCodes)).toEqual(['10.71', '11.02']);
       expect(entity.sites).toHaveLength(2);
       // The kept site keeps its id, which is what makes the change history record a changed field
       // rather than one site vanishing and an unrelated one appearing (FR-54).
@@ -223,7 +227,7 @@ describe('reporting entities (UC-52, UC-53, UC-55)', () => {
       (body as { objects: { code: string }[] }).objects.map((match) => match.code);
 
     it('finds a code by its digits, however the reader punctuated it', async () => {
-      // The three spellings of one query, over the real 996-entry seed rather than a fixture.
+      // The three spellings of one query, over the real seed rather than a fixture.
       for (const typed of ['10.71', '1071', '10 71']) {
         const response = await search(admin, typed);
         expect(codes(response.body)).toContain('10.71');
@@ -243,7 +247,7 @@ describe('reporting entities (UC-52, UC-53, UC-55)', () => {
 
       const label = (body: unknown) => (body as { objects: { label: string }[] }).objects[0].label;
       // Three locales, three different sentences, and none of them the code — the English half
-      // being sourced from NACE Rev. 2 itself rather than composed (§12.5.6's task-30.4.1 row).
+      // being sourced from NACE itself rather than composed (§12.5.6's task-30.4.1 row).
       expect(label(en.body)).toBe('Manufacture of bread; manufacture of fresh pastry goods and cakes');
       expect(new Set([label(ro.body), label(en.body), label(ru.body)]).size).toBe(3);
       expect(label(ro.body)).not.toBe('10.71');
@@ -257,7 +261,7 @@ describe('reporting entities (UC-52, UC-53, UC-55)', () => {
         '01.11', '01.12', '01.13', '01.14', '01.15', '01.16', '01.19', '01.21', '01.22', '01.23',
       ]);
 
-      // A one-character query matches broadly; the page is what keeps 996 rows off the wire.
+      // A one-character query matches broadly; the page is what keeps a thousand rows off the wire.
       const broad = await http()
         .get('/api/v1/entities/nace-codes?q=a&limit=5')
         .set(admin.authorization)

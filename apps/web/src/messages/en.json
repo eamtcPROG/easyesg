@@ -1019,7 +1019,8 @@
         "standing": "Status",
         "actions": "Actions",
         "unclassified": "No activity recorded",
-        "activityMore": "and {count} more"
+        "activityMore": "and {count} more",
+        "activitiesToReview": "{count, plural, one {One code to check} other {# codes to check}}"
       },
       "rowActions": {
         "periods": "Periods",
@@ -1110,11 +1111,22 @@
           "activityHelp": "Type the activity’s name or its code. The activity decides which water and pollution questions appear in the report.",
           "activityPlaceholder": "for example: bakery or 10.71",
           "activityPrompt": "Start typing to search for an activity.",
-          "activityEmpty": "No activity matches. Try another word, or the code from your certificate.",
+          "activityEmpty": "No activity matches. Try another word from its name.",
           "activitySearching": "Searching activities",
           "activityRemove": "Remove the activity {activity}",
           "activityRemoveShort": "Remove",
-          "activityNone": "No activity chosen yet."
+          "activityNone": "No activity chosen yet.",
+          "activityList": "Chosen activities",
+          "earlier": {
+            "title": "{count, plural, one {One activity is from the earlier edition of NACE} other {# activities are from the earlier edition of NACE}}",
+            "body": "NACE has a new edition, in which some codes changed or were split. Check below what each activity became, then save. Until then, you can save any other change as usual.",
+            "accept": "{count, plural, one {Take the new code} other {Take the # new codes}}",
+            "became": "In the new edition:",
+            "split": "What code {code} became in the new edition",
+            "splitHelp": "The code was split into several activities. Choose the entity’s; if it does more than one of them, add the others through the search above.",
+            "splitPlaceholder": "Choose the activity",
+            "unknown": "The new edition has no matching code. Search above for the right activity, then remove this one."
+          }
         },
         "address": {
           "heading": "Registered address",

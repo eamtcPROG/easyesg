@@ -20,6 +20,7 @@ const ROW: EntityRow = {
   idno: null,
   codes: [],
   activity: [],
+  activitiesToReview: 0,
   siteCount: 1,
   consolidationBasis: null,
   standing: ENTITY_STATUS.ACTIVE,

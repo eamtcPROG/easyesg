@@ -5,6 +5,7 @@ import type { CountryNames } from '@api/contracts/country-names.port';
 import type { DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import type { RegisteredTaxonomy, TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import type { OrganizationVocabulary } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
+import { naceCodeKey } from '@api/modules/core/organization/models/nace-code.model';
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { VOCABULARY_COUNTRY } from '../constants/classification.constants';
 import { admittedMembers } from '../domain/admitted-members';
@@ -62,7 +63,7 @@ import { OptionResolver } from './option-resolver';
  */
 export type WizardVocabulary = Pick<
   OrganizationVocabulary,
-  'registeredLegalForms' | 'naceClassifierFor' | 'legalFormMemberFor'
+  'registeredLegalForms' | 'naceClassifierFor' | 'naceSuccessorsOf' | 'legalFormMemberFor'
 >;
 
 export interface ReadModulesQuery {
@@ -505,8 +506,8 @@ export class ReadWizardStep {
    * What the platform already knows, for the fields it can answer (task 91.2; FR-27, UX-109).
    *
    * The snapshot is the period's, the scope the report's, and the legal-form member the country's
-   * configuration — three sources this tier joins, none of which the screen holds. A code the pinned
-   * NACE domain has no member for is logged rather than refused (the owner's decision, §12.5.6).
+   * configuration — three sources this tier joins, none of which the screen holds. An activity code the
+   * pinned NACE domain has no one member for is logged rather than refused (the owner's decision, §12.5.6).
    */
   private async defaultsFor(
     report: Report,
@@ -528,6 +529,8 @@ export class ReadWizardStep {
       snapshot,
       scope: report.scope,
       legalFormMember,
+      successorsOf: ({ code, revision }) =>
+        this.vocabulary.naceSuccessorsOf({ countryCode: VOCABULARY_COUNTRY, code, revision }),
     });
     // **The template's own answers, under the entity's** (task 36.11). EFRAG ships B10's
     // minimum-wage affirmation already holding YES, and a value the template prints is EFRAG's
@@ -542,8 +545,8 @@ export class ReadWizardStep {
 
     if (unmappedActivityCodes.length > 0) {
       this.warnings.warn(
-        `Report ${report.id}: activity code(s) ${unmappedActivityCodes.join(', ')} have no member in ` +
-          `${registered.standard} ${registered.version}'s NACE domain and were not pre-filled`,
+        `Report ${report.id}: activity code(s) ${unmappedActivityCodes.map(naceCodeKey).join(', ')} have no one ` +
+          `member in ${registered.standard} ${registered.version}'s NACE domain and were not pre-filled`,
       );
     }
     return { defaults: merged, record: defaults, snapshot };

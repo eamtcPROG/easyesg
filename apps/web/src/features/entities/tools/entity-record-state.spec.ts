@@ -10,8 +10,8 @@ import {
   visibleNotice,
 } from './entity-record-state';
 
-const bread = { code: '10.71', label: 'Fabricarea pâinii' };
-const pastry = { code: '10.72', label: 'Fabricarea biscuiților' };
+const bread = { key: '2.1:10.71', code: '10.71', label: 'Fabricarea pâinii', successors: null };
+const pastry = { key: '2.1:10.72', code: '10.72', label: 'Fabricarea biscuiților', successors: null };
 const saved: Notice = { intent: CALLOUT_INTENT.SUCCESS, title: 'Salvat', body: 'Modificările au fost salvate.', action: null };
 const refused: Notice = { intent: CALLOUT_INTENT.ERROR, title: 'Refuzat', body: 'Denumirea este obligatorie.', action: null };
 

@@ -1,4 +1,4 @@
-import { bareCode, isClass } from './nace-code';
+import { bareCode, isClass, supersededCount } from './nace-code';
 
 /** Task 208: what a NACE code's characters say. No store, no classifier. */
 describe('bareCode', () => {
@@ -19,5 +19,14 @@ describe('isClass', () => {
 
   it('is false of a section, a division and a group', () => {
     expect(['C', '10', '10.7'].map(isClass)).toEqual([false, false, false]);
+  });
+});
+
+describe('supersededCount', () => {
+  it('counts the codes of a revision other than the one in force, a bare one read as recorded (task 297)', () => {
+    const codes = ['2:10.71', '2.1:10.71', '01.11'];
+    expect(supersededCount({ codes, inForce: '2.1' })).toBe(2);
+    expect(supersededCount({ codes, inForce: '2' })).toBe(1);
+    expect(supersededCount({ codes: [], inForce: '2' })).toBe(0);
   });
 });

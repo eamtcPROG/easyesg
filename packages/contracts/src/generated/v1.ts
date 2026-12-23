@@ -905,7 +905,7 @@ export interface paths {
         };
         /**
          * Search the activity classifier registered for the organization’s country
-         * @description FR-17’s NACE code(s), offered rather than only validated. The classifier is CAEM Rev.2 for Moldova, 1:1 with NACE Rev.2, and it is configuration (AD-4) — so the set moves without a redeploy. **This searches server-side and answers a bounded page**: the classifier is 996 entries across three languages, and shipping it to a browser to filter there is a payload no screen budget admits. The query matches a code by its digits — 10.71, 1071 and 10 71 are one query — and a label by its words, in any order, without regard to case, diacritics or an inflected ending, because a reader types paine for pâinii. Results are ranked: a code match, then a label beginning with the query, then every word beginning a word of the label, then its stem doing so, then every word appearing inside it — each rank in classifier order. An empty query answers the classifier’s first classes, the four-character codes B1 exports, in code order. Labels arrive in the request’s negotiated language.
+         * @description FR-17’s NACE code(s), offered rather than only validated. The classifier is CAEM for Moldova, 1:1 with NACE of the same revision, and it is configuration (AD-4) — so the set moves without a redeploy, on the day a new revision comes into force. A search offers the revision in force. **This searches server-side and answers a bounded page**: the classifier is a thousand entries across three languages, and shipping it to a browser to filter there is a payload no screen budget admits. The query matches a code by its digits — 10.71, 1071 and 10 71 are one query — and a label by its words, in any order, without regard to case, diacritics or an inflected ending, because a reader types paine for pâinii. Results are ranked: a code match, then a label beginning with the query, then every word beginning a word of the label, then its stem doing so, then every word appearing inside it — each rank in classifier order. An empty query answers the classifier’s first classes, the four-character codes B1 exports, in code order. Labels arrive in the request’s negotiated language.
          */
         get: operations["EntitiesController_searchNaceCodes"];
         put?: never;
@@ -5812,7 +5812,18 @@ export interface components {
             reportContactName: string | null;
             /** Format: email */
             reportContactEmail: string | null;
+            /**
+             * @description Its activity codes, each with the revision of the classifier it was chosen from. GET /entities/nace-codes?codes= names them.
+             * @example [
+             *       "2.1:10.71"
+             *     ]
+             */
             naceCodes: string[];
+            /**
+             * @description How many of its activity codes are of a classifier revision no longer in force, for an administrator to check. Zero for an archived entity, whose master data is read-only.
+             * @example 0
+             */
+            activitiesToReview: number;
             /**
              * @description Archived entities leave active selection and keep their reports and exports (FR-20). They remain readable here; their master data is read-only.
              * @enum {string}
@@ -5833,17 +5844,41 @@ export interface components {
             /** @description Unix epoch milliseconds. */
             updatedAt: number;
         };
-        NaceCodeResponseDto: {
+        NamedActivityDto: {
             /**
-             * @description CAEM Rev.2, 1:1 with NACE Rev.2 to four characters. Sections are one character, divisions two, groups four and classes five including the dot.
+             * @description What an entity stores: the code with the revision of the classifier it is from.
+             * @example 2.1:10.71
+             */
+            key: string;
+            /**
+             * @description CAEM, 1:1 with NACE of the same revision to four characters. Sections are one character, divisions two, groups four and classes five including the dot.
              * @example 10.71
              */
             code: string;
             /**
-             * @description The activity’s name in the request’s negotiated language, falling back to a language the classifier does carry rather than hiding the entry.
+             * @description The activity’s name in its own revision, in the request’s negotiated language, falling back to a language the classifier does carry rather than hiding the entry.
              * @example Fabricarea pâinii; fabricarea prăjiturilor
              */
             label: string;
+        };
+        NaceCodeResponseDto: {
+            /**
+             * @description What an entity stores: the code with the revision of the classifier it is from.
+             * @example 2.1:10.71
+             */
+            key: string;
+            /**
+             * @description CAEM, 1:1 with NACE of the same revision to four characters. Sections are one character, divisions two, groups four and classes five including the dot.
+             * @example 10.71
+             */
+            code: string;
+            /**
+             * @description The activity’s name in its own revision, in the request’s negotiated language, falling back to a language the classifier does carry rather than hiding the entry.
+             * @example Fabricarea pâinii; fabricarea prăjiturilor
+             */
+            label: string;
+            /** @description Null for a code of the revision in force. For an earlier one, what it became there: one entry where the change is clear, several where the activity was split, none where the correspondence does not say. */
+            successors: components["schemas"]["NamedActivityDto"][] | null;
         };
         SiteRequestDto: {
             /**
@@ -5910,10 +5945,10 @@ export interface components {
             /** Format: email */
             reportContactEmail?: string | null;
             /**
-             * @description CAEM Rev.2 codes — 1:1 with NACE Rev.2 to four characters, which is what B1 exports. Each is admitted against the classifier registered for the organization’s country; an empty array means the entity is not classified yet, which FR-17 permits.
+             * @description Activity codes, each with the revision of the classifier it is from — the `key` GET /entities/nace-codes answers. A code sent without a revision is read as the one in force. Each is admitted against the revision in force for the organization’s country, or because the entity already holds it: a code of an earlier revision stays until it is replaced. Repeats are kept once. An empty array means the entity is not classified yet, which FR-17 permits.
              * @example [
-             *       "10.71",
-             *       "56.10"
+             *       "2.1:10.71",
+             *       "2.1:49.33"
              *     ]
              */
             naceCodes?: string[];
@@ -5953,10 +5988,10 @@ export interface components {
             /** Format: email */
             reportContactEmail?: string | null;
             /**
-             * @description CAEM Rev.2 codes — 1:1 with NACE Rev.2 to four characters, which is what B1 exports. Each is admitted against the classifier registered for the organization’s country; an empty array means the entity is not classified yet, which FR-17 permits.
+             * @description Activity codes, each with the revision of the classifier it is from — the `key` GET /entities/nace-codes answers. A code sent without a revision is read as the one in force. Each is admitted against the revision in force for the organization’s country, or because the entity already holds it: a code of an earlier revision stays until it is replaced. Repeats are kept once. An empty array means the entity is not classified yet, which FR-17 permits.
              * @example [
-             *       "10.71",
-             *       "56.10"
+             *       "2.1:10.71",
+             *       "2.1:49.33"
              *     ]
              */
             naceCodes?: string[];
@@ -12320,7 +12355,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description An activity code the organization’s country does not register (problem type nace-code-unknown) — the classifier is CAEM Rev.2 for Moldova, 1:1 with NACE Rev.2 — a legal form it does not register (legal-form-unknown), a consolidated basis with nothing inside the boundary (consolidation-boundary-empty), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
+            /** @description An activity code that is not in the classifier in force for the organization’s country (problem type nace-code-unknown), a legal form it does not register (legal-form-unknown), a consolidated basis with nothing inside the boundary (consolidation-boundary-empty), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -12354,7 +12389,7 @@ export interface operations {
             query?: {
                 /** @description At most 50; values outside the range are clamped rather than refused. */
                 limit?: number;
-                /** @description Comma-separated codes a record already holds, resolved to their words in the negotiated language. Takes precedence over q, matches exactly rather than by prefix, answers in the order given, and drops a code the classifier no longer carries rather than inventing a label for it. */
+                /** @description Comma-separated codes a record already holds, as it holds them, resolved to their words in the negotiated language. Takes precedence over q, matches exactly rather than by prefix, answers in the order given, and drops a code no registered classifier carries rather than inventing a label for it. Each is named in its own revision, and one of an earlier revision comes with what it became in the one in force. */
                 codes?: unknown;
                 /** @description What the reader typed. Empty answers the first classes, in code order. */
                 q?: unknown;
@@ -12437,7 +12472,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description A consolidated basis with nothing inside the boundary (problem type consolidation-boundary-empty), an unregistered activity code (nace-code-unknown) or legal form (legal-form-unknown), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
+            /** @description A consolidated basis with nothing inside the boundary (problem type consolidation-boundary-empty), an activity code neither in the classifier in force nor already held by the entity (nace-code-unknown), an unregistered legal form (legal-form-unknown), or an identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO or an LEI (identifier-check-digits). */
             400: {
                 headers: {
                     [name: string]: unknown;

@@ -4,6 +4,7 @@ import { ENUMERATION_TAXONOMY, type TaxonomyEnumeration } from '@api/contracts/t
 import { TAXONOMY_STANDARD } from '@api/modules/platform/taxonomy/constants/taxonomy.constants';
 import { TaxonomyRegistryService } from '@api/modules/platform/taxonomy/services/taxonomy-registry.service';
 import { readSeedEntries, seedConfigurationStore } from '@api/testing/seed-configuration-store';
+import type { NaceCode } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
 import { admittedMembers } from '../domain/admitted-members';
 import { qualifiedDomainOf } from '../domain/qualified-domain';
 import { OfferedMembersService } from '../services/offered-members.service';
@@ -22,6 +23,7 @@ const LEGAL_FORMS = anEnumeration({
 const NACE = anEnumeration({
   key: 'nace:NACE_AllEconomicActivitiesNAMember',
   taxonomy: ENUMERATION_TAXONOMY.NACE,
+  revision: '2.1',
   members: [
     aMember({ key: 'NACE_C1071', code: '10.71', labels: { en: 'Manufacture of bread' } }),
     aMember({
@@ -38,16 +40,27 @@ const COUNTRIES = anEnumeration({ key: 'country:CountryMember', taxonomy: ENUMER
 class RecordingEnumerations {
   readonly asked: string[] = [];
 
+  constructor(private readonly nace: TaxonomyEnumeration = NACE) {}
+
   enumeration(query: { readonly key: string }): TaxonomyEnumeration | null {
     this.asked.push(query.key);
-    return [LEGAL_FORMS, NACE, COUNTRIES].find((enumeration) => enumeration.key === query.key) ?? null;
+    return [LEGAL_FORMS, this.nace, COUNTRIES].find((enumeration) => enumeration.key === query.key) ?? null;
   }
 }
 
+const CLASSIFIERS: Readonly<Record<string, readonly NaceCode[]>> = {
+  '2': [
+    { code: '10.71', labels: { ro: 'Denumirea veche', ru: 'Прежнее название' } },
+    { code: '47.11', labels: { ro: 'Comerț cu amănuntul, denumirea veche' } },
+  ],
+  '2.1': [{ code: '10.71', labels: { ro: 'Fabricarea pâinii', ru: 'Производство хлеба' } }],
+};
+
 const vocabulary: OptionVocabulary = {
   registeredLegalForms: () => [{ countryCode: 'md', legalForms: ['srl', 'sa'] }],
-  naceClassifierFor: (countryCode) =>
-    countryCode === 'md' ? [{ code: '10.71', labels: { ro: 'Fabricarea pâinii', ru: 'Производство хлеба' } }] : null,
+  // Each revision's own names, so a member named from the wrong one is visible (task 297).
+  naceClassifierFor: ({ countryCode, revision }) =>
+    countryCode === 'md' ? (CLASSIFIERS[revision] ?? null) : null,
 };
 
 const resolver = (
@@ -128,6 +141,18 @@ describe('OptionResolver', () => {
       hazardous: null,
       label: 'Fabricarea pâinii',
     });
+    // A code the classifier of the members' own revision does not name keeps EFRAG's English — never the name another
+    // revision gives the same code, which is another activity's (task 297).
+    expect(resolver({ locale: 'ro' }).optionsFor(activity)?.[1].label).toBe('Retail sale in non-specialised stores');
+  });
+
+  it('names a member of no stated revision, or of one the country does not register, as published (task 297)', () => {
+    const activity = anElement({ key: 'Activity', kind: DISCLOSURE_KIND.ENUMERATION_SET, domain: NACE.key });
+
+    for (const revision of [null, '3']) {
+      const registry = new RecordingEnumerations({ ...NACE, revision });
+      expect(resolver({ registry }).optionsFor(activity)?.[0].label).toBe('Manufacture of bread');
+    }
   });
 
   it('offers the countries the platform registers, by code, named by the shared catalogue (task 260)', () => {

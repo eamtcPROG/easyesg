@@ -533,7 +533,7 @@ const axesForElement = (name) => [...(elementAxes.get(name) ?? [])];
  * between them is the one OQ-43 draws. A VSME element's label is product UI text — the wording on a
  * form field — so it ships in `packages/i18n`'s catalogues with the release. A waste category's
  * name is the *value's own name*, part of the datum like a country's, which is why the CAEM
- * classifier carries its labels in `config/seed/nace-code.md.json` too. **EFRAG publishes English
+ * classifier carries its labels in `config/seed/nace-code.md.<revision>.json` too. **EFRAG publishes English
  * only for this taxonomy**, so `ro` and `ru` are outstanding and platform-authored — T-14's standing
  * for the Russian VSME labels, reaching one taxonomy further. Never machine-translated.
  */
@@ -607,7 +607,7 @@ const externalTaxonomy = (taxonomy, taxonomyVersion, root) => {
    * - **NACE** (task 91.1): the member name is `NACE_A0111` — the code without its point — and the
    *   label carries the section letter, the pointed code and the activity's name:
    *   `A - 01.11 Growing of cereals…`, or `A - AGRICULTURE, FORESTRY AND FISHING` at section level.
-   *   The pointed code is what CAEM prints and what `nace-code.md.json` is keyed by, so it is the
+   *   The pointed code is what CAEM prints and what `nace-code.md.<revision>.json` is keyed by, so it is the
    *   code carried here; the section letter is its own code where no number follows it.
    */
   const MEMBER_PARSERS = {
@@ -655,9 +655,26 @@ const externalTaxonomy = (taxonomy, taxonomyVersion, root) => {
     process.exit(1);
   }
 
+  /**
+   * Which revision of NACE these members are (task 297), which the api matches the national classifier's names and an
+   * entity's stored codes by: Rev. 2 and Rev. 2.1 share most of their codes and not what they name. EFRAG states it
+   * nowhere in the package, so it is proved from the members — Rev. 2.1 alone has a section V, and Rev. 2 ends at U —
+   * and a list this cannot place fails the run rather than being named by the wrong revision.
+   */
+  const REVISION_OF = {
+    nace: (codes) => (codes.has('V') && !codes.has('W') ? '2.1' : null),
+  };
+  const codes = new Set(entries.map(([, entry]) => entry.code));
+  const revision = REVISION_OF[taxonomy]?.(codes);
+  if (revision === null) {
+    console.error(`the ${taxonomy} classification is of no revision this script knows — name it rather than defaulting`);
+    process.exit(1);
+  }
+
   return {
     taxonomy,
     version: taxonomyVersion,
+    ...(revision === undefined ? {} : { revision }),
     source: SOURCE,
     root,
     members: Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b))),

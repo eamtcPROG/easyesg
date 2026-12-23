@@ -121,6 +121,7 @@ import { OwnerSideWrites1797120000000 } from './1797120000000-owner-side-writes'
 import { RelationshipStateDates1797206400000 } from './1797206400000-relationship-state-dates';
 import { AccountAppearance1797292800000 } from './1797292800000-account-appearance';
 import { ApplicabilityReachCount1797379200000 } from './1797379200000-applicability-reach-count';
+import { ActivityCodeRevision1797465600000 } from './1797465600000-activity-code-revision';
 import { AddressNotices1790726400000 } from './1790726400000-address-notices';
 
 /**
@@ -262,4 +263,5 @@ export const migrations = [
   RelationshipStateDates1797206400000,
   AccountAppearance1797292800000,
   ApplicabilityReachCount1797379200000,
+  ActivityCodeRevision1797465600000,
 ];

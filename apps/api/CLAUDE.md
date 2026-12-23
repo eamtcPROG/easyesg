@@ -69,7 +69,15 @@ Live: identity, organization and the reporting core (tasks 19 … 36, 89, 91, 13
   `POST /invitations/{id}/email`, `DELETE /invitations/{id}`,
   `POST /invitations/{preview,acceptance}`); and S-16's union read model (`GET /access`, 131).
 - **Organization** (`core/organization`, `core/entity`; task 29): organizations and reporting
-  entities, with the country's legal forms and NACE classifier as configuration artefacts. **Since task 175 the
+  entities, with the country's legal forms and NACE classifier as configuration artefacts. **Since task 297 the
+  classifier has revisions** (§12.5.6's task-297 row): `nace_code` is scoped `md.<revision>`, `nace_adoption` says which is
+  in force at Chișinău's day, `nace_correspondence` what an old code became, all three read through
+  `OrganizationVocabulary`. **A stored code carries its revision** (`2:10.71`), which a `CHECK` on
+  `core.reporting_entity.nace_codes` requires, so SQL that writes one writes the prefix; a snapshot or a trail row made
+  before it holds a bare code, read as Rev. 2's by `naceCodeOf` with `RECORDED_WITHOUT_REVISION`. A save admits a code
+  of the revision in force or one the record already holds, and `activitiesToReview` counts the others. **The date is
+  real**: a suite whose codes must be admitted on either side of 1 January 2027 uses codes both revisions hold, and one
+  that needs a revision in force publishes it and reverts, alone (`test/activity-revision.e2e-spec.ts`). **Since task 175 the
   IDNO and LEI are each entity's** (`core.reporting_entity`), and `POST /organizations` writes the organization's
   first entity, named after it, in the founding transaction (§12.5.6's task-175 row). **Since task 215 a subsidiary's
   two are judged by the same function**, `admitIdentifiers` in `ManageReportingEntity`, under refusals naming the

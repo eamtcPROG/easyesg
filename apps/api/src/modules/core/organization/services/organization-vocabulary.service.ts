@@ -1,12 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigurationStore } from '@api/infrastructure/configuration/configuration-store.service';
+import { calendarDateIn } from '@api/contracts/types/time';
 import {
+  NACE_ADOPTION_CONFIG_KIND,
+  NACE_ADOPTION_TIMEZONE,
   NACE_CODE_CONFIG_KIND,
+  NACE_CORRESPONDENCE_CONFIG_KIND,
   ORGANIZATION_LEGAL_FORM_CONFIG_KIND,
   ORGANIZATION_RELATIONSHIP_TYPE_CONFIG_KIND,
   ORGANIZATION_RELATIONSHIP_TYPE_CONFIG_SCOPE,
 } from '../constants/organization.constants';
-import type { NaceCode, OrganizationVocabulary } from '../interfaces/organization-vocabulary.interface';
+import type { NaceCode, NaceRevision, OrganizationVocabulary } from '../interfaces/organization-vocabulary.interface';
+import type { NaceCodeRef } from '../models/nace-code.model';
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((entry) => typeof entry === 'string');
@@ -16,6 +21,9 @@ const isStringRecord = (value: unknown): value is Record<string, string> =>
   value !== null &&
   !Array.isArray(value) &&
   Object.values(value).every((entry) => typeof entry === 'string');
+
+/** A classifier's scope in the store: the country, then the revision — `md.2.1`. */
+const classifierScope = (input: NaceRevision): string => `${input.countryCode.toLowerCase()}.${input.revision}`;
 
 /**
  * `OrganizationVocabulary` over the configuration store — the adapter half of AD-4 for FR-14's
@@ -99,7 +107,7 @@ export class OrganizationVocabularyService implements OrganizationVocabulary {
   }
 
   /**
-   * **Cached per configuration revision**, because the payload is 996 entries and a request that
+   * **Cached per configuration revision**, because the payload is a thousand entries and a request that
    * validates several codes would otherwise rebuild the set for each one. Keyed on the revision, so
    * a publication invalidates it without any invalidation logic: a new revision is a new key.
    */
@@ -115,7 +123,7 @@ export class OrganizationVocabularyService implements OrganizationVocabulary {
    * entity write would then admit no code for the country, which is loud rather than silent. The
    * per-entry check is `Record<string, string>` because a label that is not a string would reach a
    * screen as `[object Object]`, and an entry whose labels are unreadable is dropped rather than
-   * failing the whole classifier: one bad row must not remove 995 good ones from the picker.
+   * failing the whole classifier: one bad row must not remove a thousand good ones from the picker.
    */
   private readNaceEntry(
     scope: string,
@@ -162,12 +170,52 @@ export class OrganizationVocabularyService implements OrganizationVocabulary {
     return value;
   }
 
-  naceCodesFor(countryCode: string): ReadonlySet<string> | null {
-    return this.readNaceEntry(countryCode.toLowerCase())?.codes ?? null;
+  naceRevisionFor(countryCode: string): string | null {
+    const scope = countryCode.toLowerCase();
+    const entry = this.configurationStore.get({
+      kind: NACE_ADOPTION_CONFIG_KIND,
+      scope,
+      on: calendarDateIn({ instant: new Date(), timezone: NACE_ADOPTION_TIMEZONE }),
+    });
+    if (!entry) return null;
+    if (typeof entry.payload.revision === 'string') return entry.payload.revision;
+    this.logger.error(
+      `Configuration entry ${NACE_ADOPTION_CONFIG_KIND}/${scope} (revision ${entry.revision}) names no ` +
+        `classifier revision; no activity code will be offered or admitted for this country`,
+    );
+    return null;
   }
 
-  naceClassifierFor(countryCode: string): readonly NaceCode[] | null {
-    return this.readNaceEntry(countryCode.toLowerCase())?.classifier ?? null;
+  naceSuccessorsOf(input: {
+    readonly countryCode: string;
+    readonly code: NaceCodeRef;
+    readonly revision: string;
+  }): readonly string[] {
+    if (input.code.revision === input.revision) return [input.code.code];
+
+    const scope = `${input.countryCode.toLowerCase()}.${input.code.revision}_${input.revision}`;
+    const entry = this.configurationStore.get({ kind: NACE_CORRESPONDENCE_CONFIG_KIND, scope });
+    if (!entry) return [];
+    const successors = entry.payload.successors;
+    const became =
+      typeof successors === 'object' && successors !== null && !Array.isArray(successors)
+        ? (successors as Record<string, unknown>)[input.code.code]
+        : null;
+    if (became === undefined) return [];
+    if (isStringArray(became)) return became;
+    this.logger.error(
+      `Configuration entry ${NACE_CORRESPONDENCE_CONFIG_KIND}/${scope} (revision ${entry.revision}) is malformed; ` +
+        `no successor will be offered for activity code ${input.code.code}`,
+    );
+    return [];
+  }
+
+  naceCodesFor(revision: NaceRevision): ReadonlySet<string> | null {
+    return this.readNaceEntry(classifierScope(revision))?.codes ?? null;
+  }
+
+  naceClassifierFor(revision: NaceRevision): readonly NaceCode[] | null {
+    return this.readNaceEntry(classifierScope(revision))?.classifier ?? null;
   }
 
   relationshipTypes(): readonly string[] {

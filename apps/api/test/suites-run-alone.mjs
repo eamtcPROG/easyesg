@@ -55,6 +55,7 @@ export const SUITES_RUN_ALONE = {
   'report-reminder': 'DDL through deleteNotificationsOf',
   // A configuration publication.
   'energy-worksheet': 'publishes and reverts a factor set, and publishes the worksheet as the worker',
+  'activity-revision': "publishes the revision of Moldova's classifier in force",
   'account-setup': 'publishes an identity provider',
   'admin-identity-providers': 'publishes an identity provider',
   'admin-legal-controller': 'publishes the platform operator',

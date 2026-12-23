@@ -16,7 +16,7 @@ import styles from './combobox.module.css';
  * explain itself.
  *
  * **The options come from the caller and this component never filters them.** That is the
- * difference from `Select` and the whole reason a separate entry exists: CAEM Rev.2 is 996 entries
+ * difference from `Select` and the whole reason a separate entry exists: CAEM is a thousand entries
  * in three languages, so the search runs server-side (`GET /entities/nace-codes`) and this reports
  * what the reader typed through `onQueryChange`. A version that filtered a list it was handed would
  * work beautifully for twenty options and be unusable for the one screen it was built for.

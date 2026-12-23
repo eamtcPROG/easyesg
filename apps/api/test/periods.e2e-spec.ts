@@ -423,7 +423,8 @@ describe('reporting periods (UC-56)', () => {
         consolidation_members: unknown[];
       };
       expect(payload.name).toBe('Brutăria Lina');
-      expect(payload.nace_codes).toEqual(['10.71']);
+      // As the record holds it, with the revision in force the day it was chosen (task 297).
+      expect(payload.nace_codes).toEqual([expect.stringMatching(/^[\d.]+:10\.71$/u)]);
       expect(payload.sites.map((site) => site.name)).toEqual(['Fabrica Chișinău']);
       expect(payload.consolidation_members).toEqual([]);
     });

@@ -1,6 +1,7 @@
 import type { OrganizationFoundingStore } from '../interfaces/organization-founding-store.interface';
 import type { OrganizationStore } from '../interfaces/organization-store.interface';
-import type { NaceCode, OrganizationVocabulary } from '../interfaces/organization-vocabulary.interface';
+import type { NaceCode, NaceRevision, OrganizationVocabulary } from '../interfaces/organization-vocabulary.interface';
+import { naceCodeKey, type NaceCodeRef } from '../models/nace-code.model';
 import type { WaitingRequestBinding } from '../interfaces/waiting-request-binding.interface';
 import type {
   NewOrganization,
@@ -106,13 +107,22 @@ export class FakeOrganizationVocabulary implements OrganizationVocabulary {
   constructor(
     private readonly legalForms: Record<string, readonly string[]> = { md: ['srl', 'sa', 'ii'] },
     private readonly types: readonly string[] = ['direct_sme'],
-    /** A handful of real CAEM codes, enough to tell membership from its absence. */
+    /** Country and revision → a handful of real CAEM codes, enough to tell membership from its absence. */
     private readonly naceCodes: Record<string, readonly string[]> = {
-      md: ['A', '01', '01.1', '01.11', '10.11', '62.01'],
+      'md.2': ['A', '01', '01.1', '01.11', '10.11', '62.01'],
+      'md.2.1': ['A', '01', '01.1', '01.11', '10.11', '62.10', '62.20', 'V'],
     },
     /** Country → form → EFRAG member; a form absent here maps to nothing, as the port says. */
     private readonly members: Record<string, Readonly<Record<string, string>>> = {
       md: { srl: 'PrivateLimitedLiabilityUndertakingMember', sa: 'OtherUndertakingsLegalFormMember' },
+    },
+    /** Country → the revision in force there, which a spec moves to stand on either side of an adoption (task 297). */
+    private readonly naceRevisions: Record<string, string> = { md: '2' },
+    /** A code's key → what it became in the revision after its own. A code absent here has no recorded successor. */
+    private readonly naceSuccessors: Record<string, readonly string[]> = {
+      '2:01.11': ['01.11'],
+      '2:10.11': ['10.11', '01.11'],
+      '2:62.01': ['62.10'],
     },
   ) {}
 
@@ -130,8 +140,21 @@ export class FakeOrganizationVocabulary implements OrganizationVocabulary {
       .map((countryCode) => ({ countryCode, legalForms: this.legalForms[countryCode] }));
   }
 
-  naceCodesFor(countryCode: string): ReadonlySet<string> | null {
-    const codes = this.naceCodes[countryCode.toLowerCase()];
+  naceRevisionFor(countryCode: string): string | null {
+    return this.naceRevisions[countryCode.toLowerCase()] ?? null;
+  }
+
+  naceSuccessorsOf(input: {
+    readonly countryCode: string;
+    readonly code: NaceCodeRef;
+    readonly revision: string;
+  }): readonly string[] {
+    if (input.code.revision === input.revision) return [input.code.code];
+    return this.naceSuccessors[naceCodeKey(input.code)] ?? [];
+  }
+
+  naceCodesFor(input: NaceRevision): ReadonlySet<string> | null {
+    const codes = this.naceCodes[`${input.countryCode.toLowerCase()}.${input.revision}`];
     return codes ? new Set(codes) : null;
   }
 
@@ -141,10 +164,13 @@ export class FakeOrganizationVocabulary implements OrganizationVocabulary {
    * fake carries `ro` always and `en` only for codes that ask for it, letting a spec exercise the
    * missing-locale path without a 996-entry payload.
    */
-  naceClassifierFor(countryCode: string): readonly NaceCode[] | null {
-    const codes = this.naceCodes[countryCode.toLowerCase()];
+  naceClassifierFor(input: NaceRevision): readonly NaceCode[] | null {
+    const codes = this.naceCodes[`${input.countryCode.toLowerCase()}.${input.revision}`];
     if (!codes) return null;
-    return codes.map((code) => ({ code, labels: { ro: `${code} activitate`, en: `${code} activity` } }));
+    return codes.map((code) => ({
+      code,
+      labels: { ro: `${code} activitate ${input.revision}`, en: `${code} activity ${input.revision}` },
+    }));
   }
 
   relationshipTypes(): readonly string[] {

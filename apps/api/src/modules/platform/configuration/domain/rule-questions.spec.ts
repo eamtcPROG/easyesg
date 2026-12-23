@@ -41,6 +41,7 @@ const domain = (taxonomy: EnumerationTaxonomy, name: string, members: readonly s
   key: `${taxonomy}:${name}`,
   taxonomy,
   external: null,
+  revision: null,
   members: members.map(member),
 });
 

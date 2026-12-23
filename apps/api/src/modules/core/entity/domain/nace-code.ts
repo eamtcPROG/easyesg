@@ -1,3 +1,5 @@
+import { RECORDED_WITHOUT_REVISION, naceCodeOf } from '@api/modules/core/organization/models/nace-code.model';
+
 /**
  * What a NACE code's own characters say (FR-17, task 30.4.1): its digits, which a code is matched on, and whether it is
  * a **class**, the code B1 exports.
@@ -15,3 +17,12 @@ export const bareCode = (value: string): string => value.replace(/[^0-9a-z]/giu,
  * suggestions leave out.
  */
 export const isClass = (code: string): boolean => /^\d{4}$/u.test(bareCode(code));
+
+/**
+ * How many of a record's codes are of a revision other than the one in force (task 297) — the ones S-13 asks an
+ * Administrator to look at, since what they name in the new revision is a person's to confirm.
+ */
+export const supersededCount = (input: { readonly codes: readonly string[]; readonly inForce: string }): number =>
+  input.codes.filter(
+    (text) => naceCodeOf({ text, unqualified: RECORDED_WITHOUT_REVISION }).revision !== input.inForce,
+  ).length;

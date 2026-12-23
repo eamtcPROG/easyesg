@@ -3,6 +3,7 @@ import {
   CONSOLIDATION_BASIS,
   type ConsolidationBasis,
 } from '@api/modules/core/entity/models/reporting-entity.model';
+import type { NaceCodeRef } from '@api/modules/core/organization/models/nace-code.model';
 import { B1_ELEMENT } from '../models/b1-element.model';
 import { DISCLOSURE_STATE, type DisclosureValueContents } from '../models/disclosure-value.model';
 import type { EntitySnapshot } from '../models/entity-snapshot.model';
@@ -68,7 +69,15 @@ export interface EntityDefaultsInput {
    * nothing, in which case the field opens empty and the reporter chooses.
    */
   readonly legalFormMember: string | null;
+  /**
+   * What an activity code became in another revision of the classifier, in code order
+   * (`OrganizationVocabulary.naceSuccessorsOf`) — asked only of a code recorded from a revision B1's members are not of.
+   */
+  readonly successorsOf: SuccessorsOf;
 }
+
+/** What a code of one revision became in another. */
+type SuccessorsOf = (input: { readonly code: NaceCodeRef; readonly revision: string }) => readonly string[];
 
 /**
  * Defaults by element key, then by ordinal.
@@ -109,30 +118,52 @@ function memberOf(
 }
 
 /**
+ * The code an activity is disclosed under where the member list is of `revision`, or `null` where the platform cannot
+ * say (task 297, the owner's decision): a code of that revision is itself; an earlier one is what it became where it
+ * became one thing, and the same code where it was split and one part kept it. **A split whose parts all moved is the
+ * reporter's to resolve** — choosing among them would disclose an activity nobody chose.
+ */
+function disclosedCode(input: {
+  readonly code: NaceCodeRef;
+  readonly revision: string;
+  readonly successorsOf: SuccessorsOf;
+}): string | null {
+  const { code, revision } = input;
+  if (code.revision === revision) return code.code;
+  const became = input.successorsOf({ code, revision });
+  if (became.length === 1) return became[0];
+  return became.includes(code.code) ? code.code : null;
+}
+
+/**
  * The entity's activity codes as the members that carry them (architecture.md §12.5.6, task 91.1's
- * NACE row). **A code with no member is left out, not refused** — the owner's decision on task
+ * NACE row, and task 297's). **A code with no member is left out, not refused** — the owner's decision on task
  * 91.2: the reporter sees the members that map and adds the rest from the picker, which offers all
  * 1 047. The dropped codes are named in the result so the caller can log them, since a silent
- * drop is the failure the Rev. 2 / Rev. 2.1 assumption row warns about.
+ * drop leaves nobody able to say why a field opened short. Two codes that became one activity are one member.
  */
-function activityCodes(
-  registered: RegisteredTaxonomy,
-  codes: readonly string[],
-): { readonly value: string | null; readonly unmapped: readonly string[] } {
+function activityCodes(input: {
+  readonly registered: RegisteredTaxonomy;
+  readonly codes: readonly NaceCodeRef[];
+  readonly successorsOf: SuccessorsOf;
+}): { readonly value: string | null; readonly unmapped: readonly NaceCodeRef[] } {
+  const { registered, codes, successorsOf } = input;
   const enumeration = registered.enumerations.find((candidate) => candidate.key === B1_DOMAIN.ACTIVITY_CODES);
-  if (enumeration === undefined) return { value: null, unmapped: [...codes] };
+  if (enumeration === undefined || enumeration.revision === null) return { value: null, unmapped: codes };
+  const { revision, taxonomy } = enumeration;
   const byCode = new Map(
     enumeration.members.flatMap((member) => (member.code === null ? [] : [[member.code, member.key] as const])),
   );
-  const mapped: string[] = [];
-  const unmapped: string[] = [];
+  const mapped = new Set<string>();
+  const unmapped: NaceCodeRef[] = [];
   for (const code of codes) {
-    const key = byCode.get(code);
+    const disclosed = disclosedCode({ code, revision, successorsOf });
+    const key = disclosed === null ? undefined : byCode.get(disclosed);
     if (key === undefined) unmapped.push(code);
-    else mapped.push(`${enumeration.taxonomy}:${key}`);
+    else mapped.add(`${taxonomy}:${key}`);
   }
   // An `enumeration_set` stores its chosen members space-separated (task 91.1).
-  return { value: mapped.length === 0 ? null : mapped.join(' '), unmapped };
+  return { value: mapped.size === 0 ? null : [...mapped].join(' '), unmapped };
 }
 
 /** `country:MD` — the qualified form the country domain's options take (task 91.1). */
@@ -154,8 +185,8 @@ const gps = (site: { readonly latitude: string | null; readonly longitude: strin
  */
 export function entityDefaults(input: EntityDefaultsInput): {
   readonly defaults: EntityDefaults;
-  /** Activity codes the pinned version's NACE domain has no member for — for the caller's log. */
-  readonly unmappedActivityCodes: readonly string[];
+  /** Activity codes the pinned version's NACE domain has no one member for — for the caller's log. */
+  readonly unmappedActivityCodes: readonly NaceCodeRef[];
 } {
   const { registered, snapshot, scope } = input;
   const defaults = new Map<string, readonly (DisclosureDefault | null)[]>();
@@ -181,7 +212,7 @@ export function entityDefaults(input: EntityDefaultsInput): {
           member: BASIS_MEMBER[snapshot.consolidationBasis],
         }),
   );
-  const codes = activityCodes(registered, snapshot.naceCodes);
+  const codes = activityCodes({ registered, codes: snapshot.naceCodes, successorsOf: input.successorsOf });
   scalar(B1_ELEMENT.ACTIVITY_CODES, codes.value);
 
   if (snapshot.sites.length > 0) {

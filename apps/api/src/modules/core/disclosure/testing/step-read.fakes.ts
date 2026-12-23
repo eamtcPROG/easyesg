@@ -79,6 +79,7 @@ export const anEnumeration = (
   over: Partial<TaxonomyEnumeration> & Pick<TaxonomyEnumeration, 'key' | 'taxonomy'>,
 ): TaxonomyEnumeration => ({
   external: null,
+  revision: null,
   members: [],
   ...over,
 });

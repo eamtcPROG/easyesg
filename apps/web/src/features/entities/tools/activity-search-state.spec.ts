@@ -7,9 +7,9 @@ import {
   type ActivitySearchEvent,
 } from './activity-search-state';
 
-const BREAD = { code: '10.71', label: 'Fabricarea pâinii' };
-const RUSKS = { code: '10.72', label: 'Fabricarea biscuiţilor' };
-const CEREALS = { code: '01.11', label: 'Cultivarea cerealelor' };
+const BREAD = { key: '2.1:10.71', code: '10.71', label: 'Fabricarea pâinii', successors: null };
+const RUSKS = { key: '2.1:10.72', code: '10.72', label: 'Fabricarea biscuiților', successors: null };
+const CEREALS = { key: '2.1:01.11', code: '01.11', label: 'Cultivarea cerealelor', successors: null };
 
 const run = (...events: ActivitySearchEvent[]) => events.reduce(activitySearchReducer, INITIAL_ACTIVITY_SEARCH);
 const typed = (query: string, asked: number): ActivitySearchEvent => ({

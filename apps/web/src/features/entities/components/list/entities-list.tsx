@@ -1,6 +1,6 @@
 'use client';
 
-import { COLUMN_ALIGN, COLUMN_SIZE, toPageSize, StatusChip } from '@easyesg/ui';
+import { COLUMN_ALIGN, COLUMN_SIZE, STATUS_MEANING, toPageSize, StatusChip } from '@easyesg/ui';
 import type { DataTableColumn } from '@easyesg/ui';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useTransition } from 'react';
@@ -40,7 +40,8 @@ import { EntityRowActions } from './entity-row-actions';
  *
  * **Every row ends in one labelled action, *Open*** (29 Sep 2026, project owner: *"to be clear for the user how to edit
  * it"*) — `EntityRowActions`. **An entity's activity is its first, with how many more it holds**: a full list made a
- * row as tall as its longest answer, and the record says them all.
+ * row as tall as its longest answer, and the record says them all. **A row whose codes need checking says how many**
+ * (task 297): the classifier has a new revision, and *Open* is where they are replaced.
  */
 /**
  * The columns that are not sort dimensions, declared rather than written into a union — the
@@ -121,6 +122,13 @@ export function EntitiesList({ page, view, legalForms }: EntitiesListProps) {
               <span className={styles.activity}>{row.activity[0]}</span>
               {row.activity.length > 1 ? (
                 <span className={styles.quiet}>{t('columns.activityMore', { count: row.activity.length - 1 })}</span>
+              ) : null}
+              {row.activitiesToReview > 0 ? (
+                <span>
+                  <StatusChip meaning={STATUS_MEANING.ATTENTION}>
+                    {t('columns.activitiesToReview', { count: row.activitiesToReview })}
+                  </StatusChip>
+                </span>
               ) : null}
             </span>
           ) : (

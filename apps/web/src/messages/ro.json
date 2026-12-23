@@ -1019,7 +1019,8 @@
         "standing": "Starea",
         "actions": "Acțiuni",
         "unclassified": "Fără activitate stabilită",
-        "activityMore": "și încă {count}"
+        "activityMore": "și încă {count}",
+        "activitiesToReview": "{count, plural, one {Un cod de verificat} few {# coduri de verificat} other {# de coduri de verificat}}"
       },
       "rowActions": {
         "periods": "Perioade",
@@ -1110,11 +1111,22 @@
           "activityHelp": "Scrieți denumirea activității sau codul. Activitatea decide ce întrebări despre apă și poluare apar în raport.",
           "activityPlaceholder": "de exemplu: brutărie sau 10.71",
           "activityPrompt": "Începeți să scrieți ca să căutați o activitate.",
-          "activityEmpty": "Nicio activitate nu corespunde. Încercați alt cuvânt sau codul din certificat.",
+          "activityEmpty": "Nicio activitate nu corespunde. Încercați alt cuvânt din denumirea ei.",
           "activitySearching": "Se caută activități",
           "activityRemove": "Ștergeți activitatea {activity}",
           "activityRemoveShort": "Ștergeți",
-          "activityNone": "Nicio activitate aleasă încă."
+          "activityNone": "Nicio activitate aleasă încă.",
+          "activityList": "Activitățile alese",
+          "earlier": {
+            "title": "{count, plural, one {O activitate este din ediția anterioară a CAEM} few {# activități sunt din ediția anterioară a CAEM} other {# de activități sunt din ediția anterioară a CAEM}}",
+            "body": "CAEM are o ediție nouă, în care unele coduri s-au schimbat sau s-au împărțit. Verificați mai jos ce a devenit fiecare activitate și salvați. Până atunci puteți salva ca de obicei orice altă modificare.",
+            "accept": "{count, plural, one {Preluați codul nou} few {Preluați cele # coduri noi} other {Preluați cele # de coduri noi}}",
+            "became": "În ediția nouă:",
+            "split": "Ce a devenit codul {code} în ediția nouă",
+            "splitHelp": "Codul s-a împărțit în mai multe activități. Alegeți-o pe cea a entității; dacă face mai multe dintre ele, adăugați-le pe celelalte prin căutarea de mai sus.",
+            "splitPlaceholder": "Alegeți activitatea",
+            "unknown": "Ediția nouă nu are un cod corespunzător. Căutați mai sus activitatea potrivită, apoi ștergeți-o pe aceasta."
+          }
         },
         "address": {
           "heading": "Adresa juridică",

@@ -87,9 +87,10 @@ export class EntitiesController {
   @ApiOperation({
     summary: 'Search the activity classifier registered for the organization’s country',
     description:
-      'FR-17’s NACE code(s), offered rather than only validated. The classifier is CAEM Rev.2 for ' +
-      'Moldova, 1:1 with NACE Rev.2, and it is configuration (AD-4) — so the set moves without a ' +
-      'redeploy. **This searches server-side and answers a bounded page**: the classifier is 996 ' +
+      'FR-17’s NACE code(s), offered rather than only validated. The classifier is CAEM for ' +
+      'Moldova, 1:1 with NACE of the same revision, and it is configuration (AD-4) — so the set moves ' +
+      'without a redeploy, on the day a new revision comes into force. A search offers the revision in ' +
+      'force. **This searches server-side and answers a bounded page**: the classifier is a thousand ' +
       'entries across three languages, and shipping it to a browser to filter there is a payload ' +
       'no screen budget admits. The query matches a code by its digits — 10.71, 1071 and 10 71 ' +
       'are one query — and a label by its words, in any order, without regard to case, diacritics ' +
@@ -108,10 +109,11 @@ export class EntitiesController {
     name: 'codes',
     required: false,
     description:
-      'Comma-separated codes a record already holds, resolved to their words in the negotiated ' +
-      'language. Takes precedence over q, matches exactly rather than by prefix, answers in the ' +
-      'order given, and drops a code the classifier no longer carries rather than inventing a ' +
-      'label for it.',
+      'Comma-separated codes a record already holds, as it holds them, resolved to their words in the ' +
+      'negotiated language. Takes precedence over q, matches exactly rather than by prefix, answers in ' +
+      'the order given, and drops a code no registered classifier carries rather than inventing a ' +
+      'label for it. Each is named in its own revision, and one of an earlier revision comes with what ' +
+      'it became in the one in force.',
   })
   @ApiQuery({
     name: 'limit',
@@ -167,8 +169,8 @@ export class EntitiesController {
   @ApiResponse({
     status: 400,
     description:
-      'An activity code the organization’s country does not register (problem type ' +
-      'nace-code-unknown) — the classifier is CAEM Rev.2 for Moldova, 1:1 with NACE Rev.2 — a legal ' +
+      'An activity code that is not in the classifier in force for the organization’s country ' +
+      '(problem type nace-code-unknown), a legal ' +
       'form it does not register (legal-form-unknown), a consolidated basis with nothing inside the ' +
       'boundary (consolidation-boundary-empty), or an ' +
       'identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO ' +
@@ -235,7 +237,8 @@ export class EntitiesController {
     status: 400,
     description:
       'A consolidated basis with nothing inside the boundary (problem type ' +
-      'consolidation-boundary-empty), an unregistered activity code (nace-code-unknown) or legal ' +
+      'consolidation-boundary-empty), an activity code neither in the classifier in force nor already ' +
+      'held by the entity (nace-code-unknown), an unregistered legal ' +
       'form (legal-form-unknown), or an ' +
       'identifier that is malformed (identifier-malformed) or whose check digits disagree — an IDNO ' +
       'or an LEI (identifier-check-digits).',

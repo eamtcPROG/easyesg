@@ -285,12 +285,29 @@ describe('the shipped VSME taxonomy artefacts', () => {
       expect(nace?.external).toBeNull();
       // Sections A–V, divisions, groups and classes: NACE Rev. 2.1's own structure.
       expect(nace?.members).toHaveLength(1047);
+      // Which revision they are, said by the registry (task 297): a code names nothing without it.
+      expect(nace?.revision).toBe('2.1');
       const cereals = nace?.members.find((m) => m.key === 'NACE_A0111');
-      // The pointed code is what CAEM prints and what `nace-code.md.json` is keyed by.
+      // The pointed code is what CAEM prints and what `nace-code.md.2.1.json` is keyed by.
       expect(cereals?.code).toBe('01.11');
       expect(cereals?.labels.en).toBe('Growing of cereals, other than rice, leguminous crops and oil seeds');
       expect(nace?.members.find((m) => m.key === 'NACE_A')?.code).toBe('A');
       expect(errors).not.toHaveBeenCalled();
+    });
+
+    it('holds exactly the codes of the classifier that names them, in every registered version (task 297)', () => {
+      // A member the classifier of its own revision lacks shows a Romanian reader English; one it holds and EFRAG
+      // does not is a code S-13 stores and B1 cannot say.
+      const versions = registry().registeredVersions({ standard: TAXONOMY_STANDARD.VSME });
+      expect(versions.length).toBeGreaterThan(1);
+      for (const version of versions) {
+        const nace = registry().enumeration({ ...at, version, key: 'nace:NACE_AllEconomicActivitiesNAMember' });
+        const named = entries.find((entry) => entry.kind === 'nace_code' && entry.scope === `md.${nace?.revision}`);
+        expect(named).toBeDefined();
+        expect((nace?.members.map((member) => member.code) ?? []).sort()).toEqual(
+          Object.keys(named?.payload.codes as Record<string, unknown>).sort(),
+        );
+      }
     });
   });
 

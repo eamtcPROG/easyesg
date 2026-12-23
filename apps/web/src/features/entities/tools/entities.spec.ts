@@ -26,6 +26,7 @@ const entity = (over: Partial<ReportingEntity> & { id: string; name: string }): 
   reportContactName: null,
   reportContactEmail: null,
   naceCodes: [],
+  activitiesToReview: 0,
   status: ENTITY_STATUS.ACTIVE,
   archivedAt: null,
   consolidationBasis: null,
@@ -52,14 +53,15 @@ describe('toEntityRows', () => {
     // `resolve` drops a code the classifier has retired, so the two lists differ in length —
     // zipping them would label the wrong code, which reads as a plausible sentence and is wrong.
     const [row] = toEntityRows({
-      entities: [entity({ id: 'e1', name: 'Brutăria', naceCodes: ['99.99', '10.71'] })],
-      activity: new Map([['10.71', 'Fabricarea pâinii']]),
+      entities: [entity({ id: 'e1', name: 'Brutăria', naceCodes: ['2:99.99', '2:10.71'], activitiesToReview: 2 })],
+      activity: new Map([['2:10.71', { key: '2:10.71', code: '10.71', label: 'Fabricarea pâinii', successors: [] }]]),
       periods: new Map(),
     });
 
     expect(row.activity).toEqual(['Fabricarea pâinii']);
     // The code survives even where the word does not: the screen still holds what is stored.
-    expect(row.codes).toEqual(['99.99', '10.71']);
+    expect(row.codes).toEqual(['2:99.99', '2:10.71']);
+    expect(row.activitiesToReview).toBe(2);
   });
 
   it('counts sites and carries the standing the API stated', () => {

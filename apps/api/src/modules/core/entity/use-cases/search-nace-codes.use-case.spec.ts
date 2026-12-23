@@ -2,8 +2,10 @@ import {
   FakeOrganizationStore,
   anOrganization,
 } from '@api/modules/core/organization/testing/organization.fakes';
-import type { NaceCode } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
-import type { OrganizationVocabulary } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
+import type {
+  NaceCode,
+  OrganizationVocabulary,
+} from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
 import { NaceCodeLookup } from './search-nace-codes.use-case';
 import { NACE_SEARCH_DEFAULT_LIMIT } from '../constants/nace-search.constants';
 
@@ -27,19 +29,39 @@ const CLASSIFIER: NaceCode[] = [
   { code: '49.41', labels: { ro: 'Transporturi rutiere de mărfuri' } },
 ];
 
-const vocabulary = (classifier: readonly NaceCode[] | null): OrganizationVocabulary => ({
+/** The revision after it: `10.71` renamed, `49.41` split in two, and `10.72` gone with no successor recorded. */
+const LATER: NaceCode[] = [
+  { code: '10.71', labels: { ro: 'Fabricarea pâinii proaspete', en: 'Manufacture of fresh bread' } },
+  { code: '49.41', labels: { ro: 'Transport rutier de mărfuri' } },
+  { code: '52.24', labels: { ro: 'Manipulări' } },
+];
+const SUCCESSORS: Readonly<Record<string, readonly string[]>> = {
+  '10.71': ['10.71'],
+  // The last is a code the later classifier does not hold, which nobody can be offered.
+  '49.41': ['49.41', '52.24', '00.00'],
+};
+
+const vocabulary = (input: {
+  readonly classifier: readonly NaceCode[] | null;
+  readonly inForce: string | null;
+}): OrganizationVocabulary => ({
   legalFormsFor: () => null,
   registeredLegalForms: () => [],
   legalFormMemberFor: () => null,
+  naceRevisionFor: () => input.inForce,
+  naceSuccessorsOf: ({ code }) => SUCCESSORS[code.code] ?? [],
   naceCodesFor: () => null,
-  naceClassifierFor: () => classifier,
+  naceClassifierFor: ({ revision }) => (revision === '2.1' ? LATER : input.classifier),
   relationshipTypes: () => [],
 });
 
-const search = (classifier: readonly NaceCode[] | null = CLASSIFIER) => {
+const search = (classifier: readonly NaceCode[] | null = CLASSIFIER, inForce: string | null = '2') => {
   const organizations = new FakeOrganizationStore(anOrganization({ countryCode: 'MD' }));
-  return new NaceCodeLookup(organizations, vocabulary(classifier));
+  return new NaceCodeLookup(organizations, vocabulary({ classifier, inForce }));
 };
+
+/** A match of the revision in force, as the picker offers it. */
+const offered = (code: string, label: string) => ({ key: `2:${code}`, code, label, successors: null });
 
 const run = (query: string, locale = 'ro', limit = NACE_SEARCH_DEFAULT_LIMIT) =>
   search().search({ query, locale, limit });
@@ -81,17 +103,17 @@ describe('NaceCodeLookup — search (FR-17)', () => {
     // OQ-43's trade: a value registered ahead of its wording renders what there is. Asking in
     // English for an entry that carries only Romanian answers the Romanian rather than hiding it.
     const matches = await run('rutiere', 'en');
-    expect(matches).toEqual([{ code: '49.41', label: 'Transporturi rutiere de mărfuri' }]);
+    expect(matches).toEqual([offered('49.41', 'Transporturi rutiere de mărfuri')]);
   });
 
   it('answers the first classes for an empty query, and nothing above a class', async () => {
     // The picker's first focus (28 Sep 2026). The section, the division and the group come first in
     // code order and are left out: B1 exports a four-character code, so the easiest pick must be one.
     await expect(run('')).resolves.toEqual([
-      { code: '10.71', label: 'Fabricarea pâinii; fabricarea prăjiturilor' },
-      { code: '10.72', label: 'Fabricarea biscuiţilor şi pişcoturilor' },
-      { code: '33.15', label: 'Repararea mijloacelor de transport naval' },
-      { code: '49.41', label: 'Transporturi rutiere de mărfuri' },
+      offered('10.71', 'Fabricarea pâinii; fabricarea prăjiturilor'),
+      offered('10.72', 'Fabricarea biscuiţilor şi pişcoturilor'),
+      offered('33.15', 'Repararea mijloacelor de transport naval'),
+      offered('49.41', 'Transporturi rutiere de mărfuri'),
     ]);
     expect((await run('   ', 'ro', 2)).map((m) => m.code)).toEqual(['10.71', '10.72']);
   });
@@ -147,8 +169,8 @@ describe('NaceCodeLookup — resolve (FR-17, task 30.4.2)', () => {
     // The record's order, not the classifier's: this is rendering one entity's own list, and
     // re-sorting it would silently reorder what the reader entered.
     await expect(resolve(['10.72', '10.71'])).resolves.toEqual([
-      { code: '10.72', label: 'Fabricarea biscuiţilor şi pişcoturilor' },
-      { code: '10.71', label: 'Fabricarea pâinii; fabricarea prăjiturilor' },
+      offered('10.72', 'Fabricarea biscuiţilor şi pişcoturilor'),
+      offered('10.71', 'Fabricarea pâinii; fabricarea prăjiturilor'),
     ]);
   });
 
@@ -156,7 +178,7 @@ describe('NaceCodeLookup — resolve (FR-17, task 30.4.2)', () => {
     // The reason this is a second flow rather than a search per code: `10.7` searched answers
     // three rows, and resolved answers the one that was asked for.
     await expect(resolve(['10.7'])).resolves.toEqual([
-      { code: '10.7', label: 'Fabricarea produselor de brutărie' },
+      offered('10.7', 'Fabricarea produselor de brutărie'),
     ]);
   });
 
@@ -164,17 +186,63 @@ describe('NaceCodeLookup — resolve (FR-17, task 30.4.2)', () => {
     // AD-4 lets the set move without a redeploy, so a stored code with no entry is a real state.
     // The screen still holds the code; a label made up here would make a retired entry look live.
     await expect(resolve(['10.71', '99.99'])).resolves.toEqual([
-      { code: '10.71', label: 'Fabricarea pâinii; fabricarea prăjiturilor' },
+      offered('10.71', 'Fabricarea pâinii; fabricarea prăjiturilor'),
     ]);
   });
 
   it('falls back to a language the entry does carry', async () => {
     await expect(resolve(['49.41'], 'en')).resolves.toEqual([
-      { code: '49.41', label: 'Transporturi rutiere de mărfuri' },
+      offered('49.41', 'Transporturi rutiere de mărfuri'),
     ]);
   });
 
   it('answers nothing for no codes, and reads no classifier to say so', async () => {
     await expect(resolve([])).resolves.toEqual([]);
+  });
+});
+
+describe('NaceCodeLookup — on the day a new revision is in force (task 297)', () => {
+  const later = search(CLASSIFIER, '2.1');
+
+  it('offers the revision in force, and none of the one before it', async () => {
+    const matches = await later.search({ query: '', locale: 'ro', limit: NACE_SEARCH_DEFAULT_LIMIT });
+    expect(matches.map((m) => m.key)).toEqual(['2.1:10.71', '2.1:49.41', '2.1:52.24']);
+    expect(matches.map((m) => m.successors)).toEqual([null, null, null]);
+  });
+
+  it('names a recorded code in its own revision, with what it became in the one in force', async () => {
+    await expect(later.resolve({ codes: ['2:10.71', '2:49.41'], locale: 'ro' })).resolves.toEqual([
+      {
+        ...offered('10.71', 'Fabricarea pâinii; fabricarea prăjiturilor'),
+        successors: [{ key: '2.1:10.71', code: '10.71', label: 'Fabricarea pâinii proaspete' }],
+      },
+      {
+        ...offered('49.41', 'Transporturi rutiere de mărfuri'),
+        successors: [
+          { key: '2.1:49.41', code: '49.41', label: 'Transport rutier de mărfuri' },
+          { key: '2.1:52.24', code: '52.24', label: 'Manipulări' },
+        ],
+      },
+    ]);
+  });
+
+  it('answers an empty list where the correspondence does not say, so the screen still asks', async () => {
+    // Null would read as a code of the revision in force, and nobody would be asked to replace it.
+    await expect(later.resolve({ codes: ['2:10.72'], locale: 'ro' })).resolves.toEqual([
+      { ...offered('10.72', 'Fabricarea biscuiţilor şi pişcoturilor'), successors: [] },
+    ]);
+  });
+
+  it('reads a code recorded without a revision as the one there was, never as the one in force', async () => {
+    const [match] = await later.resolve({ codes: ['10.71'], locale: 'ro' });
+    expect(match).toMatchObject({ key: '2:10.71', label: 'Fabricarea pâinii; fabricarea prăjiturilor' });
+  });
+
+  it('offers nothing where the country adopts no revision, and still names what a record holds', async () => {
+    const none = search(CLASSIFIER, null);
+    await expect(none.search({ query: '', locale: 'ro', limit: 10 })).resolves.toEqual([]);
+    await expect(none.resolve({ codes: ['2:10.71'], locale: 'ro' })).resolves.toEqual([
+      offered('10.71', 'Fabricarea pâinii; fabricarea prăjiturilor'),
+    ]);
   });
 });

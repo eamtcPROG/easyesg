@@ -18,7 +18,10 @@ export interface ChangeWords {
   field(key: string): string;
   /** A closed vocabulary's word from the shared catalogue, or `null` where it has none (row (e)). */
   term(vocabulary: Vocabulary, term: string): string | null;
-  /** An activity code with its label — the code alone, a reference a reader can cite, where the classifier lost it. */
+  /**
+   * An activity code with its name in the revision it was chosen from — the code alone, a reference a reader can cite,
+   * where the classifier lost it.
+   */
   activity(code: string): string;
   /** A disclosure answer as the document prints it (row (d)). */
   answer(answer: RawAnswer): string | null;
