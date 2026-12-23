@@ -117,12 +117,9 @@ describe('the factor set at publication and its replacement notice (tasks 37.3, 
       (row) => row.payload.categoryKey === NOTIFICATION_CATEGORY.REPORT_UPDATE,
     );
 
-  /** The worker's handler over its own role, handed the newest replacement the publisher announced. */
-  const handleLatestReplacement = async (): Promise<Record<string, unknown>> => {
-    const rows = await outbox(FACTOR_SET_REPLACED, null);
-    const row = rows.at(-1);
-    if (row === undefined) throw new Error('The publication announced no replacement');
-    const handler = new FactorSetReplacedHandler(
+  /** The worker's handler over its own role. */
+  const replacedHandler = () =>
+    new FactorSetReplacedHandler(
       new NotifyFactorSetReplaced(
         new FactorSetUsersRepository(worker),
         new ReportUpdateAudienceRepository(),
@@ -131,7 +128,13 @@ describe('the factor set at publication and its replacement notice (tasks 37.3, 
         new NotificationOutboxRepository(),
       ),
     );
-    await handler.handle(asJob(row));
+
+  /** That handler, handed the newest replacement the publisher announced. */
+  const handleLatestReplacement = async (): Promise<Record<string, unknown>> => {
+    const rows = await outbox(FACTOR_SET_REPLACED, null);
+    const row = rows.at(-1);
+    if (row === undefined) throw new Error('The publication announced no replacement');
+    await replacedHandler().handle(asJob(row));
     return row.payload;
   };
 
@@ -283,6 +286,22 @@ describe('the factor set at publication and its replacement notice (tasks 37.3, 
       expect(ids(await worker.query(using, [[ALPHA, BETA]]))).toEqual([ALPHA, BETA]);
       expect(ids(await asOrganization(worker, ALPHA, (run) => run(using, [[ALPHA, BETA]])))).toEqual([ALPHA]);
       expect(ids(await application.query(using, [[ALPHA, BETA]]))).toEqual([]);
+    });
+
+    it('tells nobody whose period the set leaving still serves, where a revision only ended its window (task 295)', async () => {
+      // Alpha's report is for 2026: a set that takes over from 2027 leaves its factors where they were.
+      const event = { scope: 'md', leavingRevision: inForce.revision, enteringRevision: inForce.revision + 1, from: '2027-01-01' };
+      await replacedHandler().handle({ ...event, occurredAtMicros: 1 });
+      expect(await reportUpdates(NOTIFICATION_RAISED, ALPHA)).toEqual([]);
+    });
+
+    it('finds a report whose period starts on the day a set takes over, and not one that started the day before', async () => {
+      const pin = { country: 'md', revision: inForce.revision };
+      const affectedFrom = (periodsFrom: string) =>
+        new WorkerTenantWork(worker).inOrganization({ organizationId: ALPHA }, () => new ReportUpdateAudienceRepository().affectedReports({ pin, periodsFrom }));
+
+      expect((await affectedFrom('2026-01-01')).map((report) => report.reportId)).toEqual([alphaReport]);
+      expect(await affectedFrom('2026-01-02')).toEqual([]);
     });
 
     it('tells the open report’s editors and administrator, not its viewer, and nobody in a locked one’s organization', async () => {

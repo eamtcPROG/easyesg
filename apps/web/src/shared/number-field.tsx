@@ -4,7 +4,7 @@ import { TextField } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useReducer, type FocusEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { decimalForEditing, decimalForReading, parseDecimalInput, type DecimalReading } from '@/lib/decimal-input';
+import { decimalForEditing, decimalForReading, parseDecimalInput, type DecimalReading } from '@easyesg/i18n';
 import {
   NUMBER_EVENT,
   NUMBER_PROBLEM,

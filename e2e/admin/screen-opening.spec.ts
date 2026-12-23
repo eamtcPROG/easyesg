@@ -48,7 +48,7 @@ const OPENINGS: readonly { readonly address: string; readonly reads: readonly st
       `/admin/taxonomy/label-diff/${PAIR.from}/${PAIR.to}`,
     ],
   },
-  { address: '/rules', reads: ['/admin/rules'] },
+  { address: '/rules', reads: ['/admin/rules', '/admin/rules/vocabulary'] },
   { address: '/metrics', reads: ['/admin/metrics'] },
   { address: '/support-access', reads: ['/admin/support-access', '/admin/support-access/with-requests'] },
   {

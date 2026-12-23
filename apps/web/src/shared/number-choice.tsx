@@ -1,6 +1,6 @@
 import { BUTTON_VARIANT, Button } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { decimalForReading } from '@/lib/decimal-input';
+import { decimalForReading } from '@easyesg/i18n';
 import type { NumberReadings } from '@/lib/number-entry';
 import styles from './number-choice.module.css';
 

@@ -2,7 +2,7 @@ import { createFormatter } from 'next-intl';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { formats } from '@/i18n/formats';
 import { dateRange } from './date-range';
-import { calendarDay, calendarDayOf } from './legal-date';
+import { NAMED_DAY, calendarDay, calendarDayOf, namedDayOf } from './legal-date';
 
 describe('calendarDay', () => {
   // **The host's zone, set east of UTC for this file** (task 179's gate-integrity review): CI's runners are on UTC,
@@ -53,5 +53,17 @@ describe('calendarDayOf (task 255)', () => {
   it('is calendarDay for a day held without its zone — the same midnight UTC', () => {
     expect(calendarDayOf('2027-05-31').toISOString()).toBe('2027-05-31T00:00:00.000Z');
     expect(calendarDayOf('2027-05-31')).toEqual(calendarDay({ date: '2027-05-31', timezone: 'Europe/Chisinau' }));
+  });
+});
+
+describe('namedDayOf', () => {
+  it.each([
+    ['the day itself', '2026-12-23', '2026-12-23', NAMED_DAY.TODAY],
+    ['the day before, across a year’s end', '2026-12-31', '2027-01-01', NAMED_DAY.YESTERDAY],
+    ['the day before, across a clock change', '2026-10-25', '2026-10-26', NAMED_DAY.YESTERDAY],
+    ['any day before that', '2026-12-21', '2026-12-23', NAMED_DAY.EARLIER],
+    ['a day still to come, to a clock behind', '2026-12-24', '2026-12-23', NAMED_DAY.TODAY],
+  ])('names %s', (_case, day, today, named) => {
+    expect(namedDayOf({ day, today })).toBe(named);
   });
 });

@@ -15,8 +15,8 @@ import styles from './focus-card.module.css';
  * **`beneath` is whatever leads elsewhere** — *Sign in*, *Sign out*, *Create another organisation* — centred under the
  * card. Here rather than beside it in each screen, so the distance between the two is one decision.
  *
- * **A composition of the inventory's `Panel`, not an addition to it** (UX-89): only the tenant app draws this layout. It
- * moves to `packages/ui` the day the console needs it.
+ * **A composition of the inventory's `Panel`, not an addition to it** (UX-89). The console's card of the same name (task
+ * 294) is another anatomy, holding the realm's name and the screen's title, where these stand above this one.
  *
  * In `shared/` because `identity` and `organization` both draw it.
  */

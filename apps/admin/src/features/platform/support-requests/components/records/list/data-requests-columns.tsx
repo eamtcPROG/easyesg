@@ -2,8 +2,8 @@ import type { DataSubjectRequestRecord } from '@easyesg/contracts';
 import { COLUMN_SIZE, BUTTON_VARIANT, Button, STATUS_MEANING, StatusChip, type DataTableColumn } from '@easyesg/ui';
 import { useMemo } from 'react';
 import { useFormatter, useTranslations } from 'use-intl';
+import { instantOfLegalDay } from '~/i18n/legal-day';
 import { dayWithMonth, wholeDate } from '~/shared/whole-date';
-import { instantOfLegalDay } from '../../../tools/legal-day';
 import { DATA_REQUESTS_MESSAGES } from '../../shared/support-requests-messages';
 import { RecordedData } from './recorded-data';
 

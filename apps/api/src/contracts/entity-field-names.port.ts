@@ -15,3 +15,10 @@ export interface EntityFieldNames {
 }
 
 export const ENTITY_FIELD_NAMES = Symbol('ENTITY_FIELD_NAMES');
+
+/**
+ * The module the template asks for the undertaking's identifier in (task 210, row (1)): B1, its basis for preparation.
+ * Beside the names since task 295, for a second reader — a run places a finding on the field there, and A-05 lists a
+ * rule on it there.
+ */
+export const ENTITY_FIELD_MODULE = 'B1';

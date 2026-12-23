@@ -10,6 +10,8 @@ import { DATA_REQUESTS_MESSAGES } from './support-requests-messages';
  *
  * **`id` lands on the first box**, so the form summary's link to this set has an element to reach and to focus, as
  * A-08's console roles do.
+ *
+ * In `shared/` beside the dialogue that draws it, which both of A-22's views open.
  */
 export function PersonalDataChoice({
   id,

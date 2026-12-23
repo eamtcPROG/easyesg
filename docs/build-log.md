@@ -42283,3 +42283,146 @@ record's loading stay two parts, since one holds a table's place in its card and
 **Verified**, one suite at a time with no dev server running: `pnpm lint`; `pnpm boundaries`; `pnpm routes:check`; `pnpm docs:check`; the ui, admin, web and browser-suite typechecks; the unit suites of `@easyesg/ui` (688 tests), `@easyesg/admin` (701) and
 `@easyesg/web` (3,285); `pnpm e2e:web`'s console project, 70 of 70, axe among them; and its tenant projects, 449 of 450, the one being the journey above, which passed when run again alone. Skipped: `pnpm e2e`, `pnpm e2e:worker`, `pnpm openapi:check` and
 `pnpm migrations:check`, since nothing in the api, the contract or the database changed. The three review agents run when the Stage ends.
+
+## A-05 edited as tables, a revision at a time · 2026-12-23
+
+Task 295. A-05's three JSON boxes are three tables, each set saved as a shared draft and published later, and a published
+revision can be gone back from. What it does is `design_spec.md`'s A-05 block, FR-71 … FR-74 and FR-166; why is
+`architecture.md` §12.5.6's task-295 row, whose items (1), (3), (4) and (5) are the project owner's four answers of
+23 Dec 2026, each the recommended one.
+
+**Why the boards were not enough.** They draw a factor revision for next year, and the store refused any window that
+overlapped one in force. The seeded set ends as 2027 begins, so next year's fits beside it today; a set an operator
+publishes with no end, which the board's own *optional end* invites, would have refused every one after it. The owner's
+answer is that the open set ends on the day the new one starts, and its own factors do not change. `openWindow`, which the
+taxonomy uses for the same move, restates the closed window as a new revision; for a factor set that would have cut every
+stored run off from the revision it is pinned to, so the narrowing touches the schedule row alone.
+
+**Defects this found, all fixed here.**
+
+- **The first press on *Publicați* could be lost.** A number that cannot be read says so as its field is left, and
+  pressing a button leaves it: the sentence was drawn between the press and its release, the button moved 82 px, and the
+  click landed on the card, with nothing said. The journey found it as a failed expectation, and a trace of the pointer
+  events showed where the click went. S-05's *Remove* had met the same (29 Sep 2026), and the remedy is the same: the
+  control takes no focus, `keepFocus` in `packages/ui` since both applications need it. **The shape is wider**: every
+  form that validates as a field is left has its submit beneath those fields. There the first press shows the errors and
+  the second submits, a lost press but never a silent one, so it is recorded here and not changed.
+- **The foot counted with the wrong number.** *9 regulă schimbată față de revizia 9* for one change: in a plural inside a
+  plural, `#` is the inner one's value. The factors' screen read right only because its count and its revision were both 1.
+- **A changed row's quiet words were 4.49:1 on its ground**, a hundredth under the minimum. The row says once that they
+  take the body's ink.
+- **`factor-sets.e2e-spec.ts` left a test country in force** in the stack the browser suite shares, and A-05, which now
+  lists every set, showed it as a second table. The suite clears up after its last test.
+- **The journey left S-32's worksheet computing next year's factors.** `energy-worksheet.e2e-spec.ts` failed twice when it
+  followed the browser suite and passed on every rerun, which put it back. The browser run has had a worker since task
+  150: it wrote the worksheet from the set the journey published, and the journey put the set back by its rows, which
+  announces nothing. It puts the worksheet back too now. Both suites run in the failing order are green.
+
+**Unlike the board on purpose.**
+
+- The sectors are NACE Rev. 2.1's twenty-two, which is what a report stores; the board has the national classifier's
+  twenty-one (row (9)).
+- *Schimbate* is a filter on all three sets; the board has it on the factors alone. The thresholds and the rules can be
+  saved as a draft too, so what the draft changed has to be findable there.
+- A unit is added from a list, where the board has a text button, and a message is chosen, where the board could be read
+  as writing one: names ship with a release (OQ-43).
+- *Neconcordanță* and *Adresă invalidă* take the red of what must be put right. The board has an orange between it and the
+  amber of *De completat*, which the design system does not hold.
+- A row's ⋯ is the console's bordered one, and the headings are the console's, not the board's capitals.
+
+**What an operator is told that is not on the boards.** A save or a publication over something another operator changed
+meanwhile is refused, what was typed stays, and undoing it shows theirs. Leaving with something unsaved is asked about, to
+another screen or out of the page. A revision with an end of its own that starts inside an open one says from when no set
+will apply. A revision in force can be gone back from while a draft is waiting, and the draft stays.
+
+**Read against the skills.** `one-idea-per-file`: a set is read into rows that hold text and written from them in `tools/`,
+apart from what draws them, so what a half-typed number becomes is tested with no screen. `one-kind-per-folder`: one
+folder per family, and what two of them read in `shared/{table,set,fields}`. `patterns-explicit-variants`: a table that is
+only read is a component of its own rather than the edited one with a flag. `rerender-memo`: the tables are long, and a
+key press redraws one row's fields, not sixty rows. **Considered and left:** the table stays in the console, where only
+A-05 has rows that open and are typed in (UX-89).
+
+**Searched for the shape.** Every nested plural in the three applications' catalogues and the api's; every field that says
+what is wrong as it is left; every reader of a typed decimal, which found the web's five and moved the one reading to
+`packages/i18n`; every e2e suite that publishes under a test country; every journey that puts configuration back by its
+rows, of which A-04's is the only other and nothing is written from what it publishes; every breakpoint that sizes a
+column inside an opened row, where three were wrong at 1024 px, since the navigation takes a quarter of the window.
+
+**Found and not fixed here: S-07 names an activity by the older classification's code** (task 297). From section J on it
+calls some activities by another's name, and 225 of the 867 codes the two share are worded differently: *38.32* is
+*Landfilling* to EFRAG and *Recuperarea materialelor reciclabile sortate* on the screen. Task 91.1 recorded the assumption
+that the wording may differ; it did not say that the activity does.
+
+**Owed.** `design/screens/EasyESG Components.dc.html` does not hold a segment's count or a text field's glyph.
+
+**For a person to read.** The console's new sentences are Romanian, written by the implementer, and so are the sections'
+names in Russian; nobody has read them yet.
+
+**Verified**: by Stage 7's close, below.
+
+## Stage 7 closes · 2026-12-23
+
+**Stage 7 — The design review's screens — is empty, and closes with task 295.** It began as the edge, the deploy and the
+runbooks, which moved to Stage 10 on 18 Dec 2026. What closed in it is the record, the erasure and the export of a
+person's data (196 … 198), what is cut and pruned by the night (262, 279), the rows earlier Stages left it (264 … 266,
+269, 270 and 280), the performance rows (273 … 278), those the release and its reviews found (271, 272, 281 … 285), and
+the design review's ten (286 … 295).
+
+**The Stage diff** runs from `28a72d95`, the commit that ended Stage 6 (task 251's), to the commit carrying this entry,
+task 295's (`git log --grep '^A-05 edited as tables'`): 66 commits before that one. The next Stage's diff starts there.
+
+**The order was Stage 6's**: the three reviews over the Stage diff with task 295 uncommitted in the tree, then every fix
+and record, then one `pnpm gates:clean` over the final tree.
+
+### The three review agents, on `opus`, over the whole Stage diff
+
+- **`spec-review` — eight findings.** (1) thresholds and rules refused any date, where FR-72, FR-73 and AD-4's table call
+  them effective-dated, unrecorded; (2) the way back hidden while a draft is saved; (3) a factor revision with an end,
+  starting inside an open one, leaving the periods after it with no factors and nobody told; (4) UX-123's counts of
+  organizations and reports missing before a publication, since task 67.8; (5) one success sentence for three sets,
+  promising a recalculation that only a factor set asks for; (6) *CAEM* on the sections of NACE; (7) task 292's address
+  search and map in no requirement, use case or coverage row; (8) stale text in five places.
+- **`gate-integrity-review` — fourteen findings.** The largest: A-05's four new routes missing from the permission table,
+  so its spec was red; the revert's use case, the closing window's notice, the worksheet's undated case and the draft's
+  refusal of a moved set each without a test that fails when it is removed; the colleague's draft, the leave question and
+  the published window untested in a browser; `.last()` and `.first()` standing for a named row in this task's journey;
+  and hand-written lists in two of the console's browser suites.
+- **`convention-review` — eleven findings.** A vocabulary's question answered at its callers (`isConditionKind`,
+  `takesCondition`, `selectsMembers`, a number's kind, a maintenance window's phase); adjacent parameters of one type;
+  a named day read three ways in the web; what both applications need held in one (`keepFocus`, a frame's document); six
+  files of this task defining more than one component; and files in a `shared/` not saying what admitted them.
+
+### What was done with them
+
+**Fixed** — spec 2, 3, 5 … 8, and 1 as a recorded decision with its cost (§12.5.6's task-295 row (10)); every test finding
+on this task's own code; and all eleven convention findings on it. The vocabulary's questions moved beside the
+vocabularies for every caller, A-24's and S-32's included.
+
+**Recorded as rows of their own**, each Stage 8, appended 23 Dec 2026: task **296**, how many a publication reaches
+(spec 4), whose shape is the owner's to decide; task **297**, the activity's name, above; task **298**, the hand lists and
+the ambiguous locators of the Stage's other suites; task **299**, the Stage's other files with more than one component or
+an unexplained place in a `shared/`.
+
+**Declined, with the reason**: three boards that begin alike, since what they share is already in `shared/` and what is
+left is each family's own; and `rule-questions.ts` reading a core module's `domain/`, which the boundary rules allow and
+which keeps one reading of what a rule may ask.
+
+**The one break that reached the Stage's end** is the permission table. The close's narrower runs had not included
+`route-permissions.spec.ts`, and the review found it before the full run did. Four lines put it right, so it does not
+falsify the per-change rule.
+
+### `pnpm gates:clean`
+
+**Green over the final tree, in one cold run**, the third started. All seventeen: the api's 4,004 unit tests, the web's
+3,276, the console's 827, `packages/ui`'s 689 and the other packages', each floor met; `migrations:check` on both stacks;
+`pnpm e2e` in its two passes, 1,256 and 2,254; `pnpm e2e:worker`, 40; `pnpm e2e:web` in its two, 331 and 189.
+
+**The two before it stopped, each with a cause.** The first at lint, on a sentence this task wrote three times, now a
+constant. The second at `test:coverage`, where `list-redraws.spec.tsx`'s A-02 case waited past its limit on a loaded
+machine; it passes alone and passed here, unchanged. That run was ended by hand, since the permission table was by then
+known to be red and the fixes were not in.
+
+**What the run printed besides its results**, read and not defects: *The destination stream closed early* from the web
+server, 198 times, a browser leaving a page still streaming; the calculator's *revision 999999*, a mail address reported
+as suppressed and an export *not enqueued*, each a suite's own refusal; and the partition job naming rows its suite had
+put outside every range.

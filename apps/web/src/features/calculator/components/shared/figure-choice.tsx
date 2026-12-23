@@ -1,6 +1,6 @@
 import { useFormatter } from 'next-intl';
 import { get, useFormState, useWatch, type Control, type FieldPathByValue, type FieldValues } from 'react-hook-form';
-import { decimalForEditing } from '@/lib/decimal-input';
+import { decimalForEditing } from '@easyesg/i18n';
 import { NumberChoice } from '@/shared/number-choice';
 import { readFigure } from '../../tools/figure-input';
 

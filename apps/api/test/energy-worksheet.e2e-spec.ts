@@ -43,13 +43,14 @@ const MOVED_LABEL = '2026.9';
 const MOVED_FACTOR = '0.31';
 
 interface FactorSlot {
-  readonly family: string;
-  readonly scope: string;
   readonly revision: number;
   readonly validFrom: string | null;
   readonly validTo: string | null;
   readonly payload: { label: string; sources: { emissionFactor: string }[] } & Record<string, unknown>;
 }
+
+/** What the trigger on both of the store's tables says to the worker's role. */
+const DOWNLOADS_ONLY = 'the worker may publish help downloads only';
 
 describe('the energy worksheet follows a factor set published on A-05 (task 266)', () => {
   let app: NestExpressApplication;
@@ -81,11 +82,11 @@ describe('the energy worksheet follows a factor set published on A-05 (task 266)
     figures: readPart(workbook, 'xl/worksheets/sheet1.xml') ?? '',
   });
 
-  /** The latest window of Moldova's set, as A-05 reads it — its slots are listed by start, an open start first. */
+  /** The latest window of Moldova's set, as A-05 reads it — its revisions are listed by start, an open start first. */
   const latestFactorSlot = async (): Promise<FactorSlot> => {
     const response = await http().get('/api/v1/admin/rules').set(operator.cookie).set('origin', ADMIN_ORIGIN).expect(200);
-    const slots = (response.body as { object: { slots: FactorSlot[] } }).object.slots;
-    const slot = slots.filter((each) => each.family === 'factor_set' && each.scope === COUNTRY).at(-1);
+    const { sets } = (response.body as { object: { sets: { family: string; scope: string; revisions: FactorSlot[] }[] } }).object;
+    const slot = sets.find((set) => set.family === 'factor_set' && set.scope === COUNTRY)?.revisions.at(-1);
     if (slot === undefined) throw new Error('A-05 lists no factor set for md');
     return slot;
   };
@@ -169,7 +170,7 @@ describe('the energy worksheet follows a factor set published on A-05 (task 266)
       .put(`/api/v1/admin/rules/factor_set/${COUNTRY}`)
       .set(operator.cookie)
       .set('origin', ADMIN_ORIGIN)
-      .send({ payload, validFrom: seeded.validFrom, validTo: seeded.validTo, expectedRevision: seeded.revision })
+      .send({ payload, validFrom: seeded.validFrom, validTo: seeded.validTo, read: { revisions: [seeded.revision], draftedAt: null } })
       .expect(200);
     moved = true;
 
@@ -208,5 +209,26 @@ describe('the energy worksheet follows a factor set published on A-05 (task 266)
       [EMISSION_FACTOR_SET_CONFIG_KIND, `zz${RUN}`.slice(0, 32)],
     );
     expect(leftBehind[0].n).toBe(0);
+  });
+
+  it.each([
+    ['a version written', `INSERT INTO config.entry_version (kind, scope, revision, state, payload) VALUES ($1, 'zz', 1, 'draft', '{}')`],
+    ['a window opened', `INSERT INTO config.entry_schedule (kind, scope, validity, version_id) SELECT kind, 'zz', validity, version_id FROM config.entry_schedule WHERE kind = $1`],
+    ['a window moved', `UPDATE config.entry_schedule SET validity = validity WHERE kind = $1`],
+  ])('refuses the worker %s for a factor set, by the rule and not for want of a grant', async (_, statement) => {
+    await expect(worker.query(statement, [EMISSION_FACTOR_SET_CONFIG_KIND])).rejects.toThrow(DOWNLOADS_ONLY);
+  });
+
+  it('refuses the worker a draft of any other kind changed', async () => {
+    // A draft of a kind of this run's own: a published version refuses every change before this rule is asked.
+    const kind = `worksheet_test_${RUN}`;
+    const written = `INSERT INTO config.entry_version (kind, scope, revision, state, payload) VALUES ($1, 'md', 1, 'draft', '{}')`;
+    await owner.query(written, [kind]);
+    try {
+      const change = worker.query(`UPDATE config.entry_version SET payload = '{"v":1}' WHERE kind = $1`, [kind]);
+      await expect(change).rejects.toThrow(DOWNLOADS_ONLY);
+    } finally {
+      await owner.query(`DELETE FROM config.entry_version WHERE kind = $1`, [kind]);
+    }
   });
 });

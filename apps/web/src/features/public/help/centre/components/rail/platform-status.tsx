@@ -1,9 +1,9 @@
-import type { PlatformStatus as PublishedStatus } from '@easyesg/contracts';
+import { maintenancePhaseOf, type PlatformStatus as PublishedStatus } from '@easyesg/contracts';
 import type { Locale } from '@easyesg/i18n';
 import { getFormatter, getNow, getTranslations } from 'next-intl/server';
 import { dateRange } from '@/lib/date-range';
 import pageStyles from '../../../shared/help-page.module.css';
-import { maintenancePhaseOf, publishedDayOf } from '../../tools/platform-status';
+import { publishedDayOf } from '../../tools/platform-status';
 import { HELP_CENTRE_MESSAGES } from '../shared/help-centre-messages';
 import styles from './rail.module.css';
 

@@ -1,7 +1,7 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
-import { calendarDayOf } from '@/lib/legal-date';
+import { NAMED_DAY, calendarDayOf } from '@/lib/legal-date';
 import { NotificationItem } from '../../../shared/components/notification-item';
-import { NOTICE_DAY, type NoticeDay } from '../../tools/notice-days';
+import type { NoticeDay } from '../../tools/notice-days';
 import { CENTRE_MESSAGES } from '../shared/centre-messages';
 import styles from '../styles/centre.module.css';
 import { NoticeControls } from './notice-controls';
@@ -20,7 +20,7 @@ export async function CentreDay({ day }: { readonly day: NoticeDay }) {
   return (
     <>
       <h2 id={headingId} className={styles.day}>
-        {day.kind === NOTICE_DAY.EARLIER ? format.dateTime(calendarDayOf(day.date), 'calendar') : t(day.kind)}
+        {day.kind === NAMED_DAY.EARLIER ? format.dateTime(calendarDayOf(day.date), 'calendar') : t(day.kind)}
       </h2>
       <ul className={styles.notices} aria-labelledby={headingId}>
         {day.notices.map((notice) => (

@@ -265,7 +265,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 
 ### FR-166 — The report-update notice
 
-**Status.** Built — delivered 37.3, 67.24 (a version change), 67.8 (a threshold change)
+**Status.** Built — delivered 37.3, 67.24 (a version change), 67.8 (a threshold change), 295 (a set that ends an open one)
 
 **Obligation.** The system shall raise a report-update notice to affected organizations wherever a taxonomy or template version change, an applicability threshold change or an emission factor update means an existing report must be reviewed or re-exported, naming the change and what it obliges.
 
@@ -278,7 +278,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 **Behaviour.**
 1. The notice is the mechanised form of UC-79: affected organizations learn what a change obliges rather than discovering it at export (UC-171).
 2. **Each class belongs to the task that makes the change it reports** (task-49.1 row (6)): the version half to task 67.7's migration runs, the factor half to task 37.3 and the threshold half to task 67.8, because A-05 is where a threshold is published.
-3. **Factor half:** a published factor set that supersedes one a stored calculation used raises a notice to the affected organizations, naming the change and that the figure must be recalculated. An organization no run of which used the set receives none (task 37.3; FR-35).
+3. **Factor half:** a published factor set that supersedes one a stored calculation used raises a notice to the affected organizations, naming the change and that the figure must be recalculated. An organization no run of which used the set receives none (task 37.3; FR-35). A set that ends an open-ended one on the day it starts supersedes it from that day: only an open report whose period starts on or after it is reached (§12.5.6's task-295 row (4)).
 4. **Version half:** a run that moves reports to another taxonomy or template version notifies the organizations it reaches (task 67.7).
 5. **Threshold half:** publishing an applicability threshold change notifies the organizations whose existing reports it obliges to be reviewed or re-exported (task 67.8). A report is obliged when the new threshold changes its applicability outcome, found by evaluating the old and the new rule over the stored B1 answers (§12.5.6 task-182 notifications row, 182/137).
 6. **The three halves share one category**, `reporting.report_update`, registered by task 37.3 and used by 67.7 and 67.8. It is optional and delivered in-app and by email, and it is one row on S-27, for one audience and one obligation. FR-163's list names none of the three, so a person may switch it off (§12.5.6 task-182 notifications row, 182/136).
@@ -299,6 +299,7 @@ Business rules held here: BR-NOT-1 … BR-NOT-8 (§3). Entities held here: §4.
 - 5 Oct 2026 · project owner · members with edit access receive it; one optional category serves all three halves; a threshold change obliges the reports whose outcome it changes · §12.5.6 task-182 notifications row (182/135, 182/136, 182/137)
 - 6 Oct 2026 · project owner · task 37.3 · the factor half: an open report's latest run on the set replaced; a publication or a revert replaces; the set restored withdraws its notices; the worker reads who used a revision under a policy of its own · §12.5.6 task-37.3/37.4 row
 - 18 Nov 2026 · project owner · the notice's wording chooses on a `cause`; a migration run raises it per organization, and a threshold change to each organization whose open report it obliges · §12.5.6's task-67.23/67.24 and task-67.8 rows
+- 23 Dec 2026 · project owner · a factor set that ends an open-ended one reaches the open reports from the day it starts · §12.5.6's task-295 row (4)
 
 ### FR-167 — Cancel when the condition clears; deduplicate on category and subject
 

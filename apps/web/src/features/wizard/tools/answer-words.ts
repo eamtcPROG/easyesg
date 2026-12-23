@@ -1,6 +1,6 @@
 import { DISCLOSURE_KIND, type DisclosureField } from '@easyesg/contracts';
 import type { useFormatter } from 'next-intl';
-import { decimalForReading } from '@/lib/decimal-input';
+import { decimalForReading } from '@easyesg/i18n';
 import { calendarDay, legalDate } from '@/lib/legal-date';
 import { computedFigureOf, computedFigureWords } from './computed-figure';
 import { BOOLEAN_CHOICE, COLUMN_OF_KIND, membersOf, VALUE_COLUMN } from './values';

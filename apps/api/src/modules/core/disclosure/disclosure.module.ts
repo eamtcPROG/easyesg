@@ -14,6 +14,7 @@ import {
   type ReportingPeriodStore,
 } from '@api/modules/core/period/interfaces/reporting-period-store.interface';
 import { COUNTRY_NAMES, type CountryNames } from '@api/contracts/country-names.port';
+import { DERIVATION_INPUT_OWNERS } from '@api/contracts/derivation-input-owners.port';
 import { DISCLOSURE_LABELS, type DisclosureLabelResolver } from '@api/contracts/disclosure-label.port';
 import { TAXONOMY_REGISTRY, type TaxonomyRegistry } from '@api/contracts/taxonomy-registry.port';
 import { ORGANIZATION_VOCABULARY } from '@api/modules/core/organization/interfaces/organization-vocabulary.interface';
@@ -30,6 +31,7 @@ import { AxisShapeService } from './services/axis-shape.service';
 import { OFFERED_MEMBERS, type OfferedMembers } from './interfaces/offered-members.interface';
 import { OfferedMembersService } from './services/offered-members.service';
 import { DerivationCalculator } from './services/derivation-calculator.service';
+import { DerivationInputOwnersService } from './services/derivation-input-owners.service';
 import { DerivationService } from './services/derivation.service';
 import { TemplateDefaultService } from './services/template-default.service';
 import {
@@ -370,6 +372,8 @@ const httpProviders: Provider[] = [
     useFactory: (reports: ReportStore, parties: ReminderParties, notifications: NotificationPort) =>
       new SendReportReminder(reports, parties, notifications, randomUUID),
   },
+  // Task 295: where each derivation input is asked, for A-05 to list a rule on one under its module.
+  { provide: DERIVATION_INPUT_OWNERS, useClass: DerivationInputOwnersService },
   // Task 67.20: the organization's decision on a migrated report — on the request's transaction, the decline through
   // `core.restore_report_migration`; the changed fields read from the pair's mapping and named by the pinned labels.
   { provide: REPORT_MIGRATION_DECISION_STORE, useClass: ReportMigrationDecisionStoreRepository },
@@ -444,6 +448,7 @@ const thresholdNoticeProviders: Provider[] = [
           CALCULATED_FIGURES,
           ReadWizardStep,
           REPORT_STORE,
+          DERIVATION_INPUT_OWNERS,
         ],
 })
 export class DisclosureModule {}

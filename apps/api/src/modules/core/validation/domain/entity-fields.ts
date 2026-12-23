@@ -1,7 +1,5 @@
 import { ENTITY_FIELD, type FieldValue } from '@easyesg/validation';
-
-/** The module the template asks for the undertaking's identifier in (row (1)): B1, its basis for preparation. */
-const IDENTIFIER_MODULE = 'B1';
+import { ENTITY_FIELD_MODULE } from '@api/contracts/entity-field-names.port';
 
 /**
  * **The report's scope, with the fields the entity's record answers** (task 210; FR-16 behaviour 6; `architecture.md`
@@ -19,8 +17,8 @@ export function withEntityFields(input: {
   /** The modules the report lists — the roll-up's, waiting ones included. */
   readonly modules: readonly string[];
 }): ReadonlyMap<string, readonly string[]> {
-  if (!input.modules.includes(IDENTIFIER_MODULE)) return input.scope;
-  return new Map([...input.scope, [ENTITY_FIELD.IDNO, [IDENTIFIER_MODULE]]]);
+  if (!input.modules.includes(ENTITY_FIELD_MODULE)) return input.scope;
+  return new Map([...input.scope, [ENTITY_FIELD.IDNO, [ENTITY_FIELD_MODULE]]]);
 }
 
 /**

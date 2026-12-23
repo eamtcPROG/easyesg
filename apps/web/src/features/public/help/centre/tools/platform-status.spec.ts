@@ -1,5 +1,6 @@
+import { MAINTENANCE_PHASE, maintenancePhaseOf } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
-import { MAINTENANCE_PHASE, maintenancePhaseOf, PUBLISHED_DAY, publishedDayOf } from './platform-status';
+import { PUBLISHED_DAY, publishedDayOf } from './platform-status';
 
 describe('the platform status card’s time', () => {
   it('calls a publication today by Chișinău’s calendar, not UTC’s', () => {

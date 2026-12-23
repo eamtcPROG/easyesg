@@ -53,11 +53,15 @@ const build = (world: World) => {
 
   // Task 121.2: the reports whose entities an advisor's grant must name to be told.
   const audienceAsked: (readonly string[])[] = [];
+  const reportsAsked: Parameters<ReportUpdateAudience['affectedReports']>[0][] = [];
   const users: FactorSetUsers = {
     organizationsUsing: (pin: FactorSetPin) => Promise.resolve(world.usersOf[pin.revision] ?? []),
   };
   const audience: ReportUpdateAudience = {
-    affectedReports: () => Promise.resolve(world.reportsOf?.[boundOrganization()] ?? []),
+    affectedReports: (query) => {
+      reportsAsked.push(query);
+      return Promise.resolve(world.reportsOf?.[boundOrganization()] ?? []);
+    },
     editors: (query) => {
       audienceAsked.push(query.reportIds);
       return Promise.resolve(world.editorsOf?.[boundOrganization()] ?? [ANA]);
@@ -95,10 +99,10 @@ const build = (world: World) => {
   };
 
   const useCase = new NotifyFactorSetReplaced(users, audience, factorSets, tenantWork, notifications);
-  return { useCase, raised, cancelled, order, audienceAsked };
+  return { useCase, raised, cancelled, order, audienceAsked, reportsAsked };
 };
 
-const replaced = { country: 'md', leavingRevision: 1, enteringRevision: 2 };
+const replaced = { country: 'md', leavingRevision: 1, enteringRevision: 2, periodsFrom: null };
 
 describe('NotifyFactorSetReplaced (task 37.3)', () => {
   it('raises one notice naming the report, the set its run used and the set now in force, to its editors', async () => {
@@ -133,6 +137,18 @@ describe('NotifyFactorSetReplaced (task 37.3)', () => {
         },
       },
     ]);
+  });
+
+  it('asks for the periods from the day a set ended an open one, and for every period where it took the window whole', async () => {
+    const world = { usersOf: { 1: [ALPHA] }, reportsOf: { [ALPHA]: [report('r-1')] } };
+    const whole = build(world);
+    await whole.useCase.execute(replaced);
+    expect(whole.reportsAsked).toEqual([{ pin: { country: 'md', revision: 1 }, periodsFrom: null }]);
+
+    // Task 295: the set leaving still serves the periods before that day, so a report on one of them is not told.
+    const ended = build(world);
+    await ended.useCase.execute({ ...replaced, periodsFrom: '2027-01-01' });
+    expect(ended.reportsAsked).toEqual([{ pin: { country: 'md', revision: 1 }, periodsFrom: '2027-01-01' }]);
   });
 
   it('says several and opens the reports list where more than one report is reached', async () => {
@@ -186,7 +202,7 @@ describe('NotifyFactorSetReplaced (task 37.3)', () => {
       reportsOf: { [BETA]: [report('r-9')] },
     });
 
-    await useCase.execute({ country: 'md', leavingRevision: 2, enteringRevision: 1 });
+    await useCase.execute({ country: 'md', leavingRevision: 2, enteringRevision: 1, periodsFrom: null });
 
     expect(cancelled).toEqual([
       {

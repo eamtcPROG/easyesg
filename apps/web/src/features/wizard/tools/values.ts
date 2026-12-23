@@ -236,16 +236,19 @@ export function withCommitted(
 ): DisclosureField {
   return value === undefined
     ? field
-    : answeredAs(field, {
-        ...field,
-        valueNumeric: value.valueNumeric,
-        valueText: value.valueText,
-        valueBoolean: value.valueBoolean,
-        valueDate: value.valueDate,
-        unitCode: value.unitCode,
-        state: value.state,
-        notAvailableReason: value.notAvailableReason,
-        carriedForward: value.carriedForward,
+    : answeredAs({
+        served: field,
+        answered: {
+          ...field,
+          valueNumeric: value.valueNumeric,
+          valueText: value.valueText,
+          valueBoolean: value.valueBoolean,
+          valueDate: value.valueDate,
+          unitCode: value.unitCode,
+          state: value.state,
+          notAvailableReason: value.notAvailableReason,
+          carriedForward: value.carriedForward,
+        },
       });
 }
 
@@ -257,16 +260,19 @@ export function withCommitted(
 export function withPending(field: DisclosureField, write: DisclosureValueWrite | undefined): DisclosureField {
   return write === undefined
     ? field
-    : answeredAs(field, {
-        ...field,
-        valueNumeric: write.valueNumeric ?? null,
-        valueText: write.valueText ?? null,
-        valueBoolean: write.valueBoolean ?? null,
-        valueDate: write.valueDate ?? null,
-        unitCode: write.unitCode ?? null,
-        state: write.state,
-        notAvailableReason: write.notAvailableReason ?? null,
-        carriedForward: write.carriedForward ?? false,
+    : answeredAs({
+        served: field,
+        answered: {
+          ...field,
+          valueNumeric: write.valueNumeric ?? null,
+          valueText: write.valueText ?? null,
+          valueBoolean: write.valueBoolean ?? null,
+          valueDate: write.valueDate ?? null,
+          unitCode: write.unitCode ?? null,
+          state: write.state,
+          notAvailableReason: write.notAvailableReason ?? null,
+          carriedForward: write.carriedForward ?? false,
+        },
       });
 }
 
@@ -275,7 +281,13 @@ export function withPending(field: DisclosureField, write: DisclosureValueWrite 
  * company record's only while it says what the record gave**, and an answer emptied stays empty, because a row in any
  * state is a decision and the record's default is offered to none (`read-wizard-step.use-case.ts`).
  */
-function answeredAs(served: DisclosureField, answered: DisclosureField): DisclosureField {
+function answeredAs({
+  served,
+  answered,
+}: {
+  readonly served: DisclosureField;
+  readonly answered: DisclosureField;
+}): DisclosureField {
   const now = { ...answered, defaultValue: null };
   return { ...now, fromRecord: served.fromRecord && draftOf(now) === draftOf(served) };
 }

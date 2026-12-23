@@ -1,6 +1,7 @@
 import { SUPPORT_REQUEST_STATUS, type SupportRequestStatus } from '@easyesg/contracts';
 import { STATUS_MEANING, type StatusMeaning } from '@easyesg/ui';
-import { dayNumberIn } from '../../shared/support-promise';
+import { SUPPORT_TIME_ZONE } from '@/i18n/formats';
+import { namedDayOf, todayIn, type NamedDay } from '@/lib/legal-date';
 
 /**
  * S-34's *Your earlier requests* (task 239; `architecture.md` §12.5.6's task-239 row (6)), as artboard 04 draws it: each
@@ -17,13 +18,6 @@ export const EARLIER_REQUEST_MEANING = {
   [SUPPORT_REQUEST_STATUS.CLOSED]: STATUS_MEANING.INACTIVE,
 } as const satisfies Record<SupportRequestStatus, StatusMeaning>;
 
-export const CHANGED_DAY = { TODAY: 'today', YESTERDAY: 'yesterday', EARLIER: 'earlier' } as const;
-
-export type ChangedDay = (typeof CHANGED_DAY)[keyof typeof CHANGED_DAY];
-
 /** Which day a change is named by: today, yesterday, or its date. */
-export const changedDayOf = (input: { readonly changedAt: Date; readonly now: Date }): ChangedDay => {
-  const days = dayNumberIn(input.now) - dayNumberIn(input.changedAt);
-  if (days <= 0) return CHANGED_DAY.TODAY;
-  return days === 1 ? CHANGED_DAY.YESTERDAY : CHANGED_DAY.EARLIER;
-};
+export const changedDayOf = (input: { readonly changedAt: Date; readonly now: Date }): NamedDay =>
+  namedDayOf({ day: todayIn(SUPPORT_TIME_ZONE, input.changedAt), today: todayIn(SUPPORT_TIME_ZONE, input.now) });

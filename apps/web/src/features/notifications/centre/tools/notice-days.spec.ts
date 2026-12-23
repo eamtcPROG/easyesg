@@ -1,6 +1,7 @@
 import type { NotificationItem as Notice } from '@easyesg/contracts';
 import { describe, expect, it } from 'vitest';
-import { NOTICE_DAY, noticesByDay } from './notice-days';
+import { NAMED_DAY } from '@/lib/legal-date';
+import { noticesByDay } from './notice-days';
 
 const ZONE = 'Europe/Chisinau';
 
@@ -26,9 +27,9 @@ describe('noticesByDay (S-26, task 289)', () => {
       received('d', '2026-12-02T09:00:00Z'),
     ];
     expect(shape(noticesByDay({ notices, now, timeZone: ZONE }))).toEqual([
-      ['2026-12-21', NOTICE_DAY.TODAY, ['a', 'b']],
-      ['2026-12-20', NOTICE_DAY.YESTERDAY, ['c']],
-      ['2026-12-02', NOTICE_DAY.EARLIER, ['d']],
+      ['2026-12-21', NAMED_DAY.TODAY, ['a', 'b']],
+      ['2026-12-20', NAMED_DAY.YESTERDAY, ['c']],
+      ['2026-12-02', NAMED_DAY.EARLIER, ['d']],
     ]);
     expect(shape(noticesByDay({ notices: notices.toReversed(), now, timeZone: ZONE })).map(([date]) => date)).toEqual([
       '2026-12-02',
@@ -40,8 +41,8 @@ describe('noticesByDay (S-26, task 289)', () => {
   it('puts a notice of half past midnight in Chișinău on that day, not on the one still running in UTC', () => {
     const notices = [received('a', '2026-12-20T22:30:00Z'), received('b', '2026-12-20T21:30:00Z')];
     expect(shape(noticesByDay({ notices, now, timeZone: ZONE }))).toEqual([
-      ['2026-12-21', NOTICE_DAY.TODAY, ['a']],
-      ['2026-12-20', NOTICE_DAY.YESTERDAY, ['b']],
+      ['2026-12-21', NAMED_DAY.TODAY, ['a']],
+      ['2026-12-20', NAMED_DAY.YESTERDAY, ['b']],
     ]);
   });
 
@@ -51,13 +52,13 @@ describe('noticesByDay (S-26, task 289)', () => {
       now: new Date('2027-03-01T10:00:00Z'),
       timeZone: ZONE,
     });
-    expect(across[0]?.kind).toBe(NOTICE_DAY.YESTERDAY);
+    expect(across[0]?.kind).toBe(NAMED_DAY.YESTERDAY);
     const change = noticesByDay({
       notices: [received('a', '2026-10-25T00:30:00Z')],
       now: new Date('2026-10-26T06:00:00Z'),
       timeZone: ZONE,
     });
-    expect(change[0]?.kind).toBe(NOTICE_DAY.YESTERDAY);
+    expect(change[0]?.kind).toBe(NAMED_DAY.YESTERDAY);
   });
 
   it('draws no day for a page with nothing on it', () => {

@@ -10011,6 +10011,9 @@
                 "admin.taxonomy.migration_run_retried",
                 "admin.taxonomy.migration_run_reverted",
                 "admin.rules.published",
+                "admin.rules.draft_saved",
+                "admin.rules.draft_discarded",
+                "admin.rules.reverted",
                 "admin.metrics.exported",
                 "admin.help_search.chip_chosen",
                 "admin.help_search.chip_removed",
@@ -13541,8 +13544,8 @@
     },
     "/api/v1/admin/rules": {
       "get": {
-        "description": "Task 67.8.",
-        "operationId": "AdminRulesController_slots",
+        "description": "Tasks 67.8, 295. One set per family and scope: its revisions in force with their windows, and its open draft.",
+        "operationId": "AdminRulesController_sets",
         "parameters": [],
         "responses": {
           "200": {
@@ -13579,7 +13582,238 @@
             }
           }
         },
-        "summary": "The factor sets, thresholds and validation rules in force",
+        "summary": "The factor sets, thresholds and validation rules in force, each with its draft",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/vocabulary": {
+      "get": {
+        "description": "Task 295. The questions of every registered version of the standard, their choices, the sections of activity, the energy sources and units, and the messages a check may give — what the release can word, and nothing else.",
+        "operationId": "AdminRulesController_vocabulary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The names A-05’s tables read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RulesVocabularyResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "What a rule may name, in the operator’s language",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/{family}/{scope}/draft": {
+      "put": {
+        "description": "Task 295 (FR-71 … FR-73). Creates the set’s one draft or edits it, against what was read. A draft applies to no report until it is published, and may be saved before it could be.",
+        "operationId": "AdminRulesController_saveDraft",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuleRevisionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The draft as saved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleDraftResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A window the family cannot have (problem type validation-failed).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "A colleague changed the set or its draft since it was read (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Save a set’s draft",
+        "tags": [
+          "platform"
+        ]
+      },
+      "delete": {
+        "description": "Task 295. What is in force is untouched.",
+        "operationId": "AdminRulesController_discardDraft",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          },
+          {
+            "name": "draftedAt",
+            "required": true,
+            "in": "query",
+            "description": "When the draft was last saved, as read — epoch milliseconds.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The draft given up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/DiscardedRuleDraftResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "There is no such draft, or a colleague saved it since (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Give up a set’s draft",
         "tags": [
           "platform"
         ]
@@ -13587,7 +13821,7 @@
     },
     "/api/v1/admin/rules/{family}/{scope}": {
       "put": {
-        "description": "Task 67.8 (UC-80 … UC-82; 182/50, 182/51). Put in force for the window read, against the revision read. A payload the family’s reader would refuse is refused, and nothing is published.",
+        "description": "Tasks 67.8, 295 (UC-80 … UC-82; 182/50, 182/51). Put in force for its window as sent, the draft becoming the revision where there is one. A window that starts inside a published one with no end ends that one on the day; any other overlap is refused, as is a payload the family’s reader would refuse, and nothing is published.",
         "operationId": "AdminRulesController_publish",
         "parameters": [
           {
@@ -13618,7 +13852,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/PublishRulesRequestDto"
+                "$ref": "#/components/schemas/RuleRevisionRequestDto"
               }
             }
           }
@@ -13636,7 +13870,7 @@
                     {
                       "properties": {
                         "object": {
-                          "$ref": "#/components/schemas/PublishedRulesResponseDto"
+                          "$ref": "#/components/schemas/RuleVersionResponseDto"
                         }
                       }
                     }
@@ -13646,7 +13880,7 @@
             }
           },
           "400": {
-            "description": "A payload the family’s reader refuses (problem type validation-failed).",
+            "description": "A payload the family’s reader refuses, or a window it cannot have (problem type validation-failed).",
             "content": {
               "application/problem+json": {}
             }
@@ -13670,13 +13904,104 @@
             }
           },
           "409": {
-            "description": "A colleague changed it since it was read (problem type conflict).",
+            "description": "A colleague changed it since it was read, or its window overlaps a published revision’s (problem type conflict).",
             "content": {
               "application/problem+json": {}
             }
           }
         },
         "summary": "Publish a factor set, the thresholds or the validation rule set",
+        "tags": [
+          "platform"
+        ]
+      }
+    },
+    "/api/v1/admin/rules/{family}/{scope}/reversion": {
+      "post": {
+        "description": "Task 295 (NFR-85; UX-123). In the window the named revision is in force for; the later one is kept. The organizations a publication would tell are told.",
+        "operationId": "AdminRulesController_revert",
+        "parameters": [
+          {
+            "name": "family",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "factor_set",
+                "applicability",
+                "validation_rules"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "scope",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "example": "md",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RevertRulesRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The revision put back in force.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/components/schemas/ResultObjectDto"
+                    },
+                    {
+                      "properties": {
+                        "object": {
+                          "$ref": "#/components/schemas/RuleVersionResponseDto"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No usable operator session (problem type authentication-required).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "403": {
+            "description": "The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "404": {
+            "description": "No such rule family (problem type not-found).",
+            "content": {
+              "application/problem+json": {}
+            }
+          },
+          "409": {
+            "description": "The revision is no longer in force, or is the first of its window (problem type conflict).",
+            "content": {
+              "application/problem+json": {}
+            }
+          }
+        },
+        "summary": "Go back to the revision before the one in force",
         "tags": [
           "platform"
         ]
@@ -24080,6 +24405,9 @@
               "admin.taxonomy.migration_run_retried",
               "admin.taxonomy.migration_run_reverted",
               "admin.rules.published",
+              "admin.rules.draft_saved",
+              "admin.rules.draft_discarded",
+              "admin.rules.reverted",
               "admin.metrics.exported",
               "admin.help_search.chip_chosen",
               "admin.help_search.chip_removed",
@@ -27416,7 +27744,93 @@
           "organizations"
         ]
       },
-      "RulesSlotResponseDto": {
+      "RuleRevisionResponseDto": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "number"
+          },
+          "validFrom": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-01",
+            "description": "The first day it applies to, a calendar day; null where it applies from the start or carries no dates."
+          },
+          "validTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-01",
+            "description": "The day it stops applying — the first it does not reach; null for no end."
+          },
+          "publishedAt": {
+            "type": "integer",
+            "description": "When it was published — epoch milliseconds."
+          },
+          "revertsTo": {
+            "type": "integer",
+            "nullable": true,
+            "description": "The revision a revert puts back; null where this one opened its window."
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The artefact in force."
+          }
+        },
+        "required": [
+          "revision",
+          "validFrom",
+          "validTo",
+          "publishedAt",
+          "revertsTo",
+          "payload"
+        ]
+      },
+      "RuleDraftResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The version the draft is."
+          },
+          "validFrom": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-01",
+            "description": "The first day it applies to, a calendar day; null where it applies from the start or carries no dates."
+          },
+          "validTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2028-01-01",
+            "description": "The day it stops applying — the first it does not reach; null for no end."
+          },
+          "draftedAt": {
+            "type": "integer",
+            "description": "When it was last saved — epoch milliseconds, and what the next change to it is made against."
+          },
+          "draftedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "The operator who saved it last, by address."
+          },
+          "payload": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The artefact as saved, complete or not."
+          }
+        },
+        "required": [
+          "id",
+          "validFrom",
+          "validTo",
+          "draftedAt",
+          "draftedBy",
+          "payload"
+        ]
+      },
+      "RuleFamilySetResponseDto": {
         "type": "object",
         "properties": {
           "family": {
@@ -27432,50 +27846,358 @@
             "example": "md",
             "description": "A factor set’s country; the standard for the other two families."
           },
-          "revision": {
-            "type": "number",
-            "description": "The revision a change is made against."
+          "nextRevision": {
+            "type": "integer",
+            "description": "The number the next publication takes, the draft’s included."
           },
-          "validFrom": {
-            "type": "string",
+          "revisions": {
+            "description": "The revisions in force, earliest window first.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleRevisionResponseDto"
+            }
+          },
+          "draft": {
             "nullable": true,
-            "description": "Inclusive; null for an undated slot or a window open to the past."
-          },
-          "validTo": {
-            "type": "string",
-            "nullable": true,
-            "description": "Exclusive; null for an open window."
-          },
-          "payload": {
+            "description": "The set’s one draft; null where there is none.",
             "type": "object",
-            "additionalProperties": true,
-            "description": "The artefact in force."
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RuleDraftResponseDto"
+              }
+            ]
           }
         },
         "required": [
           "family",
           "scope",
-          "revision",
-          "validFrom",
-          "validTo",
-          "payload"
+          "nextRevision",
+          "revisions",
+          "draft"
         ]
       },
       "RulesConsoleResponseDto": {
         "type": "object",
         "properties": {
-          "slots": {
+          "sets": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/RulesSlotResponseDto"
+              "$ref": "#/components/schemas/RuleFamilySetResponseDto"
             }
           }
         },
         "required": [
-          "slots"
+          "sets"
         ]
       },
-      "PublishedRulesResponseDto": {
+      "NamedKeyDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "As a rule stores it."
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name"
+        ]
+      },
+      "RuleQuestionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "As a rule stores it."
+          },
+          "name": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string",
+            "nullable": true,
+            "example": "B1",
+            "description": "The module it is asked in."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "text",
+              "text_block",
+              "boolean",
+              "date",
+              "year",
+              "monetary",
+              "numeric",
+              "percent",
+              "enumeration",
+              "enumeration_set"
+            ],
+            "nullable": true,
+            "description": "What it is answered with; null for a value that is no disclosure."
+          },
+          "rows": {
+            "type": "boolean",
+            "description": "Answered once per row of a list the organization adds to."
+          },
+          "choices": {
+            "type": "string",
+            "nullable": true,
+            "description": "The member list its choices come from."
+          },
+          "breakdown": {
+            "type": "string",
+            "nullable": true,
+            "description": "The member list it is broken down by."
+          },
+          "bySection": {
+            "type": "boolean",
+            "description": "Answered from the economic classification, whose sections a threshold may name."
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "module",
+          "kind",
+          "rows",
+          "choices",
+          "breakdown",
+          "bySection"
+        ]
+      },
+      "NamedMemberDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "As a rule stores it."
+          },
+          "name": {
+            "type": "string"
+          },
+          "qualified": {
+            "type": "string",
+            "description": "The same member as a threshold names it."
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "qualified"
+        ]
+      },
+      "MemberListDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedMemberDto"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "members"
+        ]
+      },
+      "SectorSectionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "As a rule stores it."
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "example": "C",
+            "description": "The section’s letter in the classification."
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "code"
+        ]
+      },
+      "RuleMessageDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "happened": {
+            "type": "string"
+          },
+          "consequence": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "quotes": {
+            "description": "The values it quotes; a check that fills them all may name it.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locales": {
+            "type": "array",
+            "description": "The languages it is written in.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "ro",
+                "en",
+                "ru"
+              ]
+            }
+          }
+        },
+        "required": [
+          "key",
+          "happened",
+          "consequence",
+          "action",
+          "quotes",
+          "locales"
+        ]
+      },
+      "RulesVocabularyResponseDto": {
+        "type": "object",
+        "properties": {
+          "modules": {
+            "description": "The standard’s modules, in its order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedKeyDto"
+            }
+          },
+          "questions": {
+            "description": "The questions a rule may name, in the standard’s order.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleQuestionDto"
+            }
+          },
+          "memberLists": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MemberListDto"
+            }
+          },
+          "sections": {
+            "description": "The sections of the economic classification reports store.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectorSectionDto"
+            }
+          },
+          "sources": {
+            "description": "The energy sources the calculator names.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedKeyDto"
+            }
+          },
+          "units": {
+            "description": "The units an amount may be entered in.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedKeyDto"
+            }
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RuleMessageDto"
+            }
+          }
+        },
+        "required": [
+          "modules",
+          "questions",
+          "memberLists",
+          "sections",
+          "sources",
+          "units",
+          "messages"
+        ]
+      },
+      "RuleSetReadingDto": {
+        "type": "object",
+        "properties": {
+          "revisions": {
+            "description": "The revisions in force, as read.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "draftedAt": {
+            "type": "integer",
+            "nullable": true,
+            "description": "When the draft was last saved, as read — epoch milliseconds; null where there was none."
+          }
+        },
+        "required": [
+          "revisions"
+        ]
+      },
+      "RuleRevisionRequestDto": {
+        "type": "object",
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The artefact, whole."
+          },
+          "validFrom": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-01-01",
+            "description": "The first day it applies to, a calendar day; null where it applies from the start or carries no dates."
+          },
+          "validTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2028-01-01",
+            "description": "The day it stops applying — the first it does not reach; null for no end."
+          },
+          "read": {
+            "$ref": "#/components/schemas/RuleSetReadingDto"
+          }
+        },
+        "required": [
+          "payload",
+          "read"
+        ]
+      },
+      "DiscardedRuleDraftResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The version the draft was."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "RuleVersionResponseDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -27492,33 +28214,17 @@
           "revision"
         ]
       },
-      "PublishRulesRequestDto": {
+      "RevertRulesRequestDto": {
         "type": "object",
         "properties": {
-          "payload": {
-            "type": "object",
-            "additionalProperties": true,
-            "description": "The artefact to put in force, whole."
-          },
-          "validFrom": {
-            "type": "string",
-            "nullable": true,
-            "description": "The window it is published for, as read."
-          },
-          "validTo": {
-            "type": "string",
-            "nullable": true,
-            "description": "The window’s exclusive end, as read."
-          },
-          "expectedRevision": {
-            "type": "number",
-            "minimum": 0,
-            "description": "The slot’s revision as read."
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The revision in force that is gone back from."
           }
         },
         "required": [
-          "payload",
-          "expectedRevision"
+          "revision"
         ]
       },
       "HelpTopicResponseDto": {

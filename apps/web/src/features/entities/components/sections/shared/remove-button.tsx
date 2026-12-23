@@ -1,8 +1,7 @@
 'use client';
 
-import { Button, BUTTON_VARIANT } from '@easyesg/ui';
+import { Button, BUTTON_VARIANT, keepFocus } from '@easyesg/ui';
 import { X } from 'lucide-react';
-import type { MouseEvent } from 'react';
 import styles from '../../styles/entities.module.css';
 
 /**
@@ -17,8 +16,6 @@ import styles from '../../styles/entities.module.css';
  * **Its visible word is short and its accessible name is whole** — *Remove* on screen, *Remove the site Depot Strășeni*
  * to a screen reader, which begins with the visible word as WCAG's *label in name* asks.
  */
-const keepFocus = (event: MouseEvent<HTMLButtonElement>): void => event.preventDefault();
-
 export function RemoveButton({
   word,
   name,

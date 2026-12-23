@@ -4300,13 +4300,57 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The factor sets, thresholds and validation rules in force
-         * @description Task 67.8.
+         * The factor sets, thresholds and validation rules in force, each with its draft
+         * @description Tasks 67.8, 295. One set per family and scope: its revisions in force with their windows, and its open draft.
          */
-        get: operations["AdminRulesController_slots"];
+        get: operations["AdminRulesController_sets"];
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/vocabulary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What a rule may name, in the operator’s language
+         * @description Task 295. The questions of every registered version of the standard, their choices, the sections of activity, the energy sources and units, and the messages a check may give — what the release can word, and nothing else.
+         */
+        get: operations["AdminRulesController_vocabulary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/{family}/{scope}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save a set’s draft
+         * @description Task 295 (FR-71 … FR-73). Creates the set’s one draft or edits it, against what was read. A draft applies to no report until it is published, and may be saved before it could be.
+         */
+        put: operations["AdminRulesController_saveDraft"];
+        post?: never;
+        /**
+         * Give up a set’s draft
+         * @description Task 295. What is in force is untouched.
+         */
+        delete: operations["AdminRulesController_discardDraft"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4322,10 +4366,30 @@ export interface paths {
         get?: never;
         /**
          * Publish a factor set, the thresholds or the validation rule set
-         * @description Task 67.8 (UC-80 … UC-82; 182/50, 182/51). Put in force for the window read, against the revision read. A payload the family’s reader would refuse is refused, and nothing is published.
+         * @description Tasks 67.8, 295 (UC-80 … UC-82; 182/50, 182/51). Put in force for its window as sent, the draft becoming the revision where there is one. A window that starts inside a published one with no end ends that one on the day; any other overlap is refused, as is a payload the family’s reader would refuse, and nothing is published.
          */
         put: operations["AdminRulesController_publish"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rules/{family}/{scope}/reversion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Go back to the revision before the one in force
+         * @description Task 295 (NFR-85; UX-123). In the window the named revision is in force for; the later one is kept. The organizations a publication would tell are told.
+         */
+        post: operations["AdminRulesController_revert"];
         delete?: never;
         options?: never;
         head?: never;
@@ -8526,7 +8590,7 @@ export interface components {
              * @description What happened.
              * @enum {string}
              */
-            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
+            action: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.rules.draft_saved" | "admin.rules.draft_discarded" | "admin.rules.reverted" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
             /**
              * Format: uuid
              * @description The operator who acted. Null for the provisioning command, and for a sign-in attempt against an address that matches no account.
@@ -9718,7 +9782,53 @@ export interface components {
             /** @description Per organization, by name — counts only. */
             organizations: components["schemas"]["MigrationRunOrganizationResponseDto"][];
         };
-        RulesSlotResponseDto: {
+        RuleRevisionResponseDto: {
+            revision: number;
+            /**
+             * @description The first day it applies to, a calendar day; null where it applies from the start or carries no dates.
+             * @example 2027-01-01
+             */
+            validFrom: string | null;
+            /**
+             * @description The day it stops applying — the first it does not reach; null for no end.
+             * @example 2027-01-01
+             */
+            validTo: string | null;
+            /** @description When it was published — epoch milliseconds. */
+            publishedAt: number;
+            /** @description The revision a revert puts back; null where this one opened its window. */
+            revertsTo: number | null;
+            /** @description The artefact in force. */
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        RuleDraftResponseDto: {
+            /**
+             * Format: uuid
+             * @description The version the draft is.
+             */
+            id: string;
+            /**
+             * @description The first day it applies to, a calendar day; null where it applies from the start or carries no dates.
+             * @example 2027-01-01
+             */
+            validFrom: string | null;
+            /**
+             * @description The day it stops applying — the first it does not reach; null for no end.
+             * @example 2028-01-01
+             */
+            validTo: string | null;
+            /** @description When it was last saved — epoch milliseconds, and what the next change to it is made against. */
+            draftedAt: number;
+            /** @description The operator who saved it last, by address. */
+            draftedBy: string | null;
+            /** @description The artefact as saved, complete or not. */
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        RuleFamilySetResponseDto: {
             /** @enum {string} */
             family: "factor_set" | "applicability" | "validation_rules";
             /**
@@ -9726,21 +9836,120 @@ export interface components {
              * @example md
              */
             scope: string;
-            /** @description The revision a change is made against. */
-            revision: number;
-            /** @description Inclusive; null for an undated slot or a window open to the past. */
-            validFrom: string | null;
-            /** @description Exclusive; null for an open window. */
-            validTo: string | null;
-            /** @description The artefact in force. */
+            /** @description The number the next publication takes, the draft’s included. */
+            nextRevision: number;
+            /** @description The revisions in force, earliest window first. */
+            revisions: components["schemas"]["RuleRevisionResponseDto"][];
+            /** @description The set’s one draft; null where there is none. */
+            draft: components["schemas"]["RuleDraftResponseDto"] | null;
+        };
+        RulesConsoleResponseDto: {
+            sets: components["schemas"]["RuleFamilySetResponseDto"][];
+        };
+        NamedKeyDto: {
+            /** @description As a rule stores it. */
+            key: string;
+            name: string;
+        };
+        RuleQuestionDto: {
+            /** @description As a rule stores it. */
+            key: string;
+            name: string;
+            /**
+             * @description The module it is asked in.
+             * @example B1
+             */
+            module: string | null;
+            /**
+             * @description What it is answered with; null for a value that is no disclosure.
+             * @enum {string|null}
+             */
+            kind: "text" | "text_block" | "boolean" | "date" | "year" | "monetary" | "numeric" | "percent" | "enumeration" | "enumeration_set" | null;
+            /** @description Answered once per row of a list the organization adds to. */
+            rows: boolean;
+            /** @description The member list its choices come from. */
+            choices: string | null;
+            /** @description The member list it is broken down by. */
+            breakdown: string | null;
+            /** @description Answered from the economic classification, whose sections a threshold may name. */
+            bySection: boolean;
+        };
+        NamedMemberDto: {
+            /** @description As a rule stores it. */
+            key: string;
+            name: string;
+            /** @description The same member as a threshold names it. */
+            qualified: string;
+        };
+        MemberListDto: {
+            key: string;
+            members: components["schemas"]["NamedMemberDto"][];
+        };
+        SectorSectionDto: {
+            /** @description As a rule stores it. */
+            key: string;
+            name: string;
+            /**
+             * @description The section’s letter in the classification.
+             * @example C
+             */
+            code: string;
+        };
+        RuleMessageDto: {
+            key: string;
+            happened: string;
+            consequence: string;
+            action: string;
+            /** @description The values it quotes; a check that fills them all may name it. */
+            quotes: string[];
+            /** @description The languages it is written in. */
+            locales: ("ro" | "en" | "ru")[];
+        };
+        RulesVocabularyResponseDto: {
+            /** @description The standard’s modules, in its order. */
+            modules: components["schemas"]["NamedKeyDto"][];
+            /** @description The questions a rule may name, in the standard’s order. */
+            questions: components["schemas"]["RuleQuestionDto"][];
+            memberLists: components["schemas"]["MemberListDto"][];
+            /** @description The sections of the economic classification reports store. */
+            sections: components["schemas"]["SectorSectionDto"][];
+            /** @description The energy sources the calculator names. */
+            sources: components["schemas"]["NamedKeyDto"][];
+            /** @description The units an amount may be entered in. */
+            units: components["schemas"]["NamedKeyDto"][];
+            messages: components["schemas"]["RuleMessageDto"][];
+        };
+        RuleSetReadingDto: {
+            /** @description The revisions in force, as read. */
+            revisions: number[];
+            /** @description When the draft was last saved, as read — epoch milliseconds; null where there was none. */
+            draftedAt?: number | null;
+        };
+        RuleRevisionRequestDto: {
+            /** @description The artefact, whole. */
             payload: {
                 [key: string]: unknown;
             };
+            /**
+             * @description The first day it applies to, a calendar day; null where it applies from the start or carries no dates.
+             * @example 2027-01-01
+             */
+            validFrom?: string | null;
+            /**
+             * @description The day it stops applying — the first it does not reach; null for no end.
+             * @example 2028-01-01
+             */
+            validTo?: string | null;
+            read: components["schemas"]["RuleSetReadingDto"];
         };
-        RulesConsoleResponseDto: {
-            slots: components["schemas"]["RulesSlotResponseDto"][];
+        DiscardedRuleDraftResponseDto: {
+            /**
+             * Format: uuid
+             * @description The version the draft was.
+             */
+            id: string;
         };
-        PublishedRulesResponseDto: {
+        RuleVersionResponseDto: {
             /**
              * Format: uuid
              * @description The version put in force.
@@ -9748,17 +9957,9 @@ export interface components {
             id: string;
             revision: number;
         };
-        PublishRulesRequestDto: {
-            /** @description The artefact to put in force, whole. */
-            payload: {
-                [key: string]: unknown;
-            };
-            /** @description The window it is published for, as read. */
-            validFrom?: string | null;
-            /** @description The window’s exclusive end, as read. */
-            validTo?: string | null;
-            /** @description The slot’s revision as read. */
-            expectedRevision: number;
+        RevertRulesRequestDto: {
+            /** @description The revision in force that is gone back from. */
+            revision: number;
         };
         HelpTopicResponseDto: {
             /**
@@ -17854,7 +18055,7 @@ export interface operations {
                 /** @description Unix epoch milliseconds; only events at or after it. */
                 from?: number;
                 /** @description Only this kind of event. */
-                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
+                action?: "admin.sign_in.succeeded" | "admin.sign_in.credential_refused" | "admin.sign_in.factor_refused" | "admin.sign_in.blocked" | "admin.sign_in.throttled" | "admin.sign_in.recovered" | "admin.sign_in.recovery_refused" | "admin.invitation.issued" | "admin.invitation.resent" | "admin.invitation.revoked" | "admin.invitation.accepted" | "admin.account.suspended" | "admin.account.reactivated" | "admin.account.removed" | "admin.account.lockout_released" | "admin.account.provisioned" | "admin.password.changed" | "admin.factor.reenrolment_started" | "admin.factor.reenrolled" | "admin.recovery_codes.issued" | "admin.support_access.requested" | "admin.support_access.ended" | "admin.identity_provider.configured" | "admin.identity_provider.enabled" | "admin.identity_provider.disabled" | "admin.notification_category.published" | "admin.notification_category.reverted" | "admin.member_phone.disclosed" | "admin.legal_controller.published" | "admin.member_lockout.released" | "admin.account.console_roles_changed" | "admin.content.draft_saved" | "admin.content.draft_submitted" | "admin.content.draft_discarded" | "admin.content.published" | "admin.content.reverted" | "admin.locale_registration.published" | "admin.taxonomy.version_registered" | "admin.taxonomy.mapping_published" | "admin.taxonomy.adoption_changed" | "admin.taxonomy.migration_run_started" | "admin.taxonomy.migration_run_retried" | "admin.taxonomy.migration_run_reverted" | "admin.rules.published" | "admin.rules.draft_saved" | "admin.rules.draft_discarded" | "admin.rules.reverted" | "admin.metrics.exported" | "admin.help_search.chip_chosen" | "admin.help_search.chip_removed" | "admin.platform_status.published" | "admin.support_request.marked" | "admin.data_subject_request.recorded" | "admin.account_data.erased" | "admin.member_data.exported";
                 /** @description Only what this operator account did (uuid). */
                 operator?: unknown;
             };
@@ -20747,7 +20948,7 @@ export interface operations {
             };
         };
     };
-    AdminRulesController_slots: {
+    AdminRulesController_sets: {
         parameters: {
             query?: never;
             header?: never;
@@ -20787,7 +20988,47 @@ export interface operations {
             };
         };
     };
-    AdminRulesController_publish: {
+    AdminRulesController_vocabulary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The names A-05’s tables read. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RulesVocabularyResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesController_saveDraft: {
         parameters: {
             query?: never;
             header?: never;
@@ -20799,22 +21040,22 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PublishRulesRequestDto"];
+                "application/json": components["schemas"]["RuleRevisionRequestDto"];
             };
         };
         responses: {
-            /** @description Put in force. */
+            /** @description The draft as saved. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["ResultObjectDto"] & {
-                        object?: components["schemas"]["PublishedRulesResponseDto"];
+                        object?: components["schemas"]["RuleDraftResponseDto"];
                     };
                 };
             };
-            /** @description A payload the family’s reader refuses (problem type validation-failed). */
+            /** @description A window the family cannot have (problem type validation-failed). */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -20850,7 +21091,210 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
-            /** @description A colleague changed it since it was read (problem type conflict). */
+            /** @description A colleague changed the set or its draft since it was read (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesController_discardDraft: {
+        parameters: {
+            query: {
+                /** @description When the draft was last saved, as read — epoch milliseconds. */
+                draftedAt: number;
+            };
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The draft given up. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["DiscardedRuleDraftResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description There is no such draft, or a colleague saved it since (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleRevisionRequestDto"];
+            };
+        };
+        responses: {
+            /** @description Put in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleVersionResponseDto"];
+                    };
+                };
+            };
+            /** @description A payload the family’s reader refuses, or a window it cannot have (problem type validation-failed). */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description A colleague changed it since it was read, or its window overlaps a published revision’s (problem type conflict). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    AdminRulesController_revert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                family: "factor_set" | "applicability" | "validation_rules";
+                scope: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevertRulesRequestDto"];
+            };
+        };
+        responses: {
+            /** @description The revision put back in force. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultObjectDto"] & {
+                        object?: components["schemas"]["RuleVersionResponseDto"];
+                    };
+                };
+            };
+            /** @description No usable operator session (problem type authentication-required). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The operator is not a Platform Administrator, or their roles do not hold the permission (problem type insufficient-role). */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description No such rule family (problem type not-found). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description The revision is no longer in force, or is the first of its window (problem type conflict). */
             409: {
                 headers: {
                     [name: string]: unknown;

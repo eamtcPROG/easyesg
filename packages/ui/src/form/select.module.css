@@ -36,7 +36,8 @@
   /* The token is the whole box, borders included — said here, since a page without the applications' reset would not. */
   box-sizing: border-box;
   inline-size: 100%;
-  padding-inline: var(--space-4);
+  /* The block padding is a long choice's (task 295): one line is centred by the box's own height, two would touch it. */
+  padding: 7px var(--space-4);
   /* `--field-border-rest` resolves to `border-strong`: a field must look enterable (§11.5's second
      recorded addition). */
   border: 1px solid var(--field-border-rest);
@@ -73,8 +74,10 @@
   border-color: var(--field-border-invalid);
 }
 
+/* Never narrower for a long choice beside it. */
 .chevron {
   display: flex;
+  flex-shrink: 0;
   inline-size: 16px;
   block-size: 16px;
   color: var(--text-muted);

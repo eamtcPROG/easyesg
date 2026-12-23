@@ -1,8 +1,9 @@
 import type { AccountSupportRequests } from '@easyesg/contracts';
 import { StatusChip } from '@easyesg/ui';
 import { getFormatter, getNow, getTranslations } from 'next-intl/server';
+import { NAMED_DAY } from '@/lib/legal-date';
 import pageStyles from '../../../shared/help-page.module.css';
-import { CHANGED_DAY, EARLIER_REQUEST_MEANING, changedDayOf } from '../../tools/earlier-requests';
+import { EARLIER_REQUEST_MEANING, changedDayOf } from '../../tools/earlier-requests';
 import { CONTACT_MESSAGES } from '../shared/contact-messages';
 import styles from '../shared/contact.module.css';
 
@@ -46,7 +47,7 @@ export async function EarlierRequests({ requests }: { readonly requests: Account
                   {t('earlier.changed', {
                     day,
                     time: format.dateTime(changedAt, 'supportClock'),
-                    date: day === CHANGED_DAY.EARLIER ? format.dateTime(changedAt, 'supportDay') : '',
+                    date: day === NAMED_DAY.EARLIER ? format.dateTime(changedAt, 'supportDay') : '',
                   })}
                 </span>
               </span>

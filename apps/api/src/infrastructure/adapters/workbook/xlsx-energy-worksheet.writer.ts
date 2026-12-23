@@ -45,7 +45,6 @@ const number = (value: string): FormattedContent => ({ kind: CELL_VALUE_KIND.NUM
 const formula = (expression: string): FormattedContent => ({ kind: FORMATTED_CONTENT_KIND.FORMULA, expression });
 const blank: FormattedContent = { kind: FORMATTED_CONTENT_KIND.BLANK };
 const cell = (column: number, content: FormattedContent, style?: CellStyle): FormattedCell => ({ column, content, style });
-const at = (column: number, row: number): string => formatCell({ column, row });
 /** A sheet's name as a formula quotes it: in single quotes, a quote inside doubled. */
 const quoted = (name: string): string => `'${name.replaceAll("'", "''")}'`;
 
@@ -83,9 +82,9 @@ export class XlsxEnergyWorksheetWriter implements EnergyWorksheetWriter {
           cell(SOURCE, text(words.sourceName(line.source.key))),
           cell(UNIT, text(words.unitName(line.unit))),
           ...Array.from({ length: 12 }, (_, month) => cell(MONTH + month, blank, CELL_STYLE.INPUT)),
-          cell(TOTAL, formula(`SUM(${at(MONTH, row)}:${at(MONTH + 11, row)})`), CELL_STYLE.FIGURE),
-          cell(ENERGY, formula(`${at(TOTAL, row)}*${factors}!${at(3, factorRow)}`), CELL_STYLE.FIGURE),
-          cell(EMISSIONS, formula(`${at(ENERGY, row)}*${factors}!${at(4, factorRow)}`), CELL_STYLE.FIGURE),
+          cell(TOTAL, formula(`SUM(${formatCell({ column: MONTH, row })}:${formatCell({ column: MONTH + 11, row })})`), CELL_STYLE.FIGURE),
+          cell(ENERGY, formula(`${formatCell({ column: TOTAL, row })}*${factors}!${formatCell({ column: 3, row: factorRow })}`), CELL_STYLE.FIGURE),
+          cell(EMISSIONS, formula(`${formatCell({ column: ENERGY, row })}*${factors}!${formatCell({ column: 4, row: factorRow })}`), CELL_STYLE.FIGURE),
         ],
       };
     });
@@ -93,7 +92,7 @@ export class XlsxEnergyWorksheetWriter implements EnergyWorksheetWriter {
     const scopes = [...new Set(set.sources.map((source) => source.ghgScope))];
     const totalsAt = last + 2;
     const scopeTotals: FormattedRow[] = scopes.map((scope, index) => {
-      const emissions = lines.flatMap((line, offset) => (line.source.ghgScope === scope ? [at(EMISSIONS, FIRST + offset)] : []));
+      const emissions = lines.flatMap((line, offset) => (line.source.ghgScope === scope ? [formatCell({ column: EMISSIONS, row: FIRST + offset })] : []));
       return {
         row: totalsAt + index,
         cells: [
@@ -106,7 +105,7 @@ export class XlsxEnergyWorksheetWriter implements EnergyWorksheetWriter {
       row: totalsAt + scopes.length,
       cells: [
         cell(SOURCE, text(words.totalEnergy), CELL_STYLE.TOTAL_LABEL),
-        cell(ENERGY, formula(`SUM(${at(ENERGY, FIRST)}:${at(ENERGY, last)})`), CELL_STYLE.TOTAL),
+        cell(ENERGY, formula(`SUM(${formatCell({ column: ENERGY, row: FIRST })}:${formatCell({ column: ENERGY, row: last })})`), CELL_STYLE.TOTAL),
       ],
     };
 

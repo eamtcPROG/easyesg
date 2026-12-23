@@ -6,7 +6,6 @@ import { REPORT_STATUS } from '@api/modules/core/disclosure/models/report.model'
 import { TenantRepository } from '../tenant-repository';
 import { editAudience, entitiesOfReports } from './edit-audience';
 
-/** The roles that hold edit access — who a report-update notice reaches (182/135). */
 /**
  * `REPORT_UPDATE_AUDIENCE` (task 37.3) — one organization's affected reports and its editors, **on the transaction
  * `TENANT_WORK` bound to it**, so row-level security scopes both reads to that organization and nothing here names it.
@@ -20,7 +19,11 @@ import { editAudience, entitiesOfReports } from './edit-audience';
 export class ReportUpdateAudienceRepository extends TenantRepository<never> implements ReportUpdateAudience {
   protected readonly entity = 'core.report' as never;
 
-  async affectedReports(pin: FactorSetPin): Promise<readonly AffectedReport[]> {
+  async affectedReports(query: {
+    readonly pin: FactorSetPin;
+    readonly periodsFrom: string | null;
+  }): Promise<readonly AffectedReport[]> {
+    const { pin, periodsFrom } = query;
     const rows = await this.manager.query<{ id: string; entity_name: string; fiscal_year: number }[]>(
       `SELECT r.id, e.name AS entity_name, p.fiscal_year
          FROM core.report r
@@ -34,8 +37,9 @@ export class ReportUpdateAudienceRepository extends TenantRepository<never> impl
             LIMIT 1
          ) latest ON true
         WHERE r.status = $1 AND latest.factor_set_country = $2 AND latest.factor_set_revision = $3
+          AND ($4::date IS NULL OR p.period_start >= $4::date)
         ORDER BY r.id`,
-      [REPORT_STATUS.OPEN, pin.country, pin.revision],
+      [REPORT_STATUS.OPEN, pin.country, pin.revision, periodsFrom],
     );
     return rows.map((row) => ({ reportId: row.id, entityName: row.entity_name, fiscalYear: row.fiscal_year }));
   }

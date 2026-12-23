@@ -85,6 +85,15 @@
   font-weight: 600;
 }
 
+/* How many a segment holds (task 295, `A-05-rules`): the muted ink, equal-width numerals so a count that changes as the
+   reader types moves nothing, and never the chosen weight — the word is what was chosen. */
+.count {
+  margin-inline-start: 6px;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Forced colours replace every surface and shadow, which are all that tell the chosen segment from the rest — so the
    edge is the system's highlight there, and the resting segments' edge their canvas. */
 @media (forced-colors: active) {

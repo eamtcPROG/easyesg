@@ -3,7 +3,7 @@
 import type { DisclosureField } from '@easyesg/contracts';
 import { Calculator, Sigma } from 'lucide-react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { decimalForReading } from '@/lib/decimal-input';
+import { decimalForReading } from '@easyesg/i18n';
 import { answerWords } from '../../../tools/answer-words';
 import { storedDraftOf } from '../../../tools/values';
 import { isRowTotal, WORKED_OUT, type WorkedOut } from '../../../tools/worked-out';

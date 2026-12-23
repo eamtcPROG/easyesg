@@ -52,8 +52,23 @@
   /* The height is the token's, less the control's two 1px borders; the line box centres in it. */
   padding: 0;
   min-block-size: calc(var(--field-block-size) - 2px);
-  font: 400 15px/24px var(--font-text);
+  font: 400 15px/24px var(--field-font, var(--font-text));
+  text-align: var(--field-align, start);
   color: var(--text-default);
+}
+
+/* Both are the caller's to set on what it wraps the field in, `--field-surface`'s arrangement: a column of numbers typed
+   in place is read down its last digit (task 295, `A-05-rules`), and a field on its own is not. */
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.icon > svg {
+  inline-size: 16px;
+  block-size: 16px;
 }
 
 /* A number's value (task 221; §11.5's Number-with-unit, `field.value.font`): equal-width lining numerals a step heavier,

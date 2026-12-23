@@ -130,4 +130,21 @@ describe('SegmentedControl (§11.5)', () => {
     expect(firstName).not.toBe(secondName);
     expect(screen.getAllByRole('radio', { checked: true })).toHaveLength(2);
   });
+
+  it('says how many a segment holds after its word, and reads it with it', () => {
+    render(
+      <SegmentedControl
+        label="Show"
+        options={[
+          { value: 'all', label: 'All', count: '11' },
+          { value: 'changed', label: 'Changed' },
+        ]}
+        value="all"
+        onValueChange={() => undefined}
+      />,
+    );
+
+    expect(screen.getByRole('radio', { name: 'All 11' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Changed' })).not.toBeChecked();
+  });
 });

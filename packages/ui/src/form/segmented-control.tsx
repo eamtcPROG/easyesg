@@ -36,6 +36,8 @@ export interface SegmentedOption<T extends string | null> {
   readonly value: T;
   /** One short line, localized by the caller — the segment's words and its radio's name. */
   readonly label: string;
+  /** How many the segment holds, said quietly after its word and read with it — already formatted (task 295). */
+  readonly count?: string;
 }
 
 export interface SegmentedControlProps<T extends string | null> {
@@ -70,6 +72,8 @@ export function SegmentedControl<T extends string | null>({
           <span className={styles.words} data-label={option.label}>
             {option.label}
           </span>
+          {/* The space is for the name read aloud; between two flex items it draws nothing. */}
+          {option.count === undefined ? null : <> <span className={styles.count}>{option.count}</span></>}
         </label>
       ))}
     </div>

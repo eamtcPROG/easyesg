@@ -2,7 +2,7 @@
 
 import { Callout, CALLOUT_INTENT } from '@easyesg/ui';
 import { useFormatter, useTranslations } from 'next-intl';
-import { decimalForReading } from '@/lib/decimal-input';
+import { decimalForReading } from '@easyesg/i18n';
 import { IMPORT_PLAN, type ImportPlan } from '../../../tools/import-plan';
 import styles from '../../styles/calculator.module.css';
 import { IMPORT_MESSAGES } from '../shared/import-messages';

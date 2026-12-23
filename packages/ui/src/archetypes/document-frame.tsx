@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import styles from './document-shell.module.css';
+import { framedDocumentOf } from './framed-document';
 
 /**
  * The frame a rendered document is shown in (§4.6; task 43.2), and its one piece of client code: it says the document
@@ -16,9 +17,6 @@ import styles from './document-shell.module.css';
  * markup starts the load, and a `load` event fired before React attached its handler would otherwise leave the
  * pending state up for good.
  */
-/** What a frame's own document says of itself, as the mount reads it. Internal to this file. */
-const FRAMED = { LOADED: 'complete', NOTHING_YET: 'about:blank' } as const;
-
 export function DocumentFrame(props: {
   readonly src: string;
   /** The frame's name — what `DocumentPages` opens a page in. */
@@ -32,8 +30,7 @@ export function DocumentFrame(props: {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    const document = frame.current?.contentDocument;
-    if (document?.readyState === FRAMED.LOADED && document.URL !== FRAMED.NOTHING_YET) setLoaded(true);
+    if (framedDocumentOf(frame.current) !== null) setLoaded(true);
   }, []);
 
   return (

@@ -90,6 +90,11 @@ export {
   type UrlRule,
   type YearOverYearRule,
   elementsOf,
+  isConditionKind,
+  isRelation,
+  isRuleKind,
+  selectsMembers,
+  takesCondition,
 } from './rules/rule-definition.js';
 export {
   RULE_PROBLEM,
@@ -128,4 +133,6 @@ export {
   wordsFindingMessage,
   type FindingMessagePart,
 } from './rules/finding-message.js';
+/** What a finding of each kind quotes, so a message is offered only to a rule that fills it (task 295). */
+export { FINDING_PARAMS, fillsMessage } from './rules/finding-params.js';
 export { VERDICT, VERDICT_SEVERITY, mostSevereVerdict, type Verdict } from './rules/verdict.js';

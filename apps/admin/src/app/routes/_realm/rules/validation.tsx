@@ -5,7 +5,7 @@
  * address leads to it, so nothing that ever pointed at it is a dead link.
  */
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { RULES_VIEW } from '~/features/platform/configuration/tools/rules-search';
+import { RULES_VIEW } from '~/features/platform/configuration/tools/address/rules-search';
 
 export const Route = createFileRoute('/_realm/rules/validation')({
   beforeLoad: () => {

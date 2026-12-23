@@ -5,7 +5,12 @@ import { Download } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { WorkbookExport } from './use-workbook-export';
 
-/** The toolbar's *Export to Excel*: it waits while the file is written, and `WorkbookExportNotice` says what came of it. */
+/**
+ * The toolbar's *Export to Excel*: it waits while the file is written, and `WorkbookExportNotice` says what came of
+ * it.
+ *
+ * In `shared/` because the advisor's board and the monitor's two lists each write a workbook.
+ */
 export function WorkbookExportButton({
   workbook,
   children,

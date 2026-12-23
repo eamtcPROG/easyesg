@@ -32,20 +32,21 @@ export function stepOf(key: { readonly key: string; readonly shiftKey: boolean }
   return { x: direction.x * length + 0, y: direction.y * length + 0 };
 }
 
-const between = (value: number, low: number, high: number): number => Math.min(Math.max(value, low), high);
+const between = ({ value, low, high }: { readonly value: number; readonly low: number; readonly high: number }): number =>
+  Math.min(Math.max(value, low), high);
 
 /** The nearest place in the box: a pointer dragged past the edge leaves the pin on it. */
 export const keptIn = ({ at, box }: { readonly at: Place; readonly box: Box }): Place => ({
-  x: between(at.x, 0, box.width),
-  y: between(at.y, 0, box.height),
+  x: between({ value: at.x, low: 0, high: box.width }),
+  y: between({ value: at.y, low: 0, high: box.height }),
 });
 
 /** The nearest place in what the map covers. */
 export function keptWithin({ point, extent }: { readonly point: NearbyPoint; readonly extent: MapExtent }): NearbyPoint {
   const { longitude, latitude } = onMap(point);
   return pointFromMap({
-    lng: between(longitude, extent.west, extent.east),
-    lat: between(latitude, extent.south, extent.north),
+    lng: between({ value: longitude, low: extent.west, high: extent.east }),
+    lat: between({ value: latitude, low: extent.south, high: extent.north }),
   });
 }
 

@@ -21,6 +21,17 @@ const STATES: readonly string[] = Object.values(PLATFORM_STATE);
 export const isPlatformState = (value: unknown): value is PlatformState =>
   typeof value === 'string' && STATES.includes(value);
 
+/**
+ * Whether a maintenance window not yet ended is still to come or under way. Here because both applications ask it: S-32
+ * tells a reader, and A-24 shows the operator what S-32 would.
+ */
+export const MAINTENANCE_PHASE = { PLANNED: 'planned', UNDER_WAY: 'ongoing' } as const;
+
+export type MaintenancePhase = (typeof MAINTENANCE_PHASE)[keyof typeof MAINTENANCE_PHASE];
+
+export const maintenancePhaseOf = (input: { readonly startsAt: Date; readonly now: Date }): MaintenancePhase =>
+  input.startsAt.getTime() <= input.now.getTime() ? MAINTENANCE_PHASE.UNDER_WAY : MAINTENANCE_PHASE.PLANNED;
+
 export const PLATFORM_STATE_MIRRORS_WIRE: SameSet<
   PlatformState,
   components['schemas']['PlatformStatusResponseDto']['state']

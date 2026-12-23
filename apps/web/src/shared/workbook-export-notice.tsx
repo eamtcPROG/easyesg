@@ -14,6 +14,8 @@ interface NoticeWords {
 /**
  * What came of an export, above the list it was asked from: the file saved, the api's refusal in its own words, or that
  * no file was written. It leaves after a while, or when closed (`design_spec.md` §8.1).
+ *
+ * In `shared/` because the advisor's board and the monitor's two lists each write a workbook.
  */
 export function WorkbookExportNotice({
   workbook,

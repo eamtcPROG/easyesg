@@ -54,23 +54,9 @@ describe('emission factor sets (task 37)', () => {
   const publish = (payload: Record<string, unknown>, window: { validFrom: string; validTo: string }) =>
     publisher.publish({ kind: EMISSION_FACTOR_SET_CONFIG_KIND, scope: COUNTRY, payload, ...window });
 
-  beforeAll(async () => {
-    app = await connectAs('DB_USER', 'DB_PASSWORD', 'easyesg-factor-sets-app');
-    owner = await connectAs('DB_MIGRATOR_USER', 'DB_MIGRATOR_PASSWORD', 'easyesg-factor-sets-owner');
-    publisher = new ConfigurationPublisher(app);
-    began = await databaseNow(owner);
-  });
-
-  afterAll(async () => {
-    // A correction or a revert announces a replacement (task 37.3), which no worker drains here.
-    if (owner?.isInitialized && began !== undefined) {
-      await deleteFactorSetReplacements({ owner, scope: COUNTRY, since: began });
-    }
-    if (app?.isInitialized) await app.destroy();
-    if (owner?.isInitialized) await owner.destroy();
-  });
-
-  beforeEach(async () => {
+  /** Takes the country out of the store, its schedule and its versions — before each test, and after the last: a set
+   *  left in force is one A-05 lists, beside Moldova's (task 295). */
+  const unregister = async (): Promise<void> => {
     await owner.query(`ALTER TABLE config.entry_version DISABLE TRIGGER reject_published_edit`);
     await owner.query(`DELETE FROM config.entry_schedule WHERE kind = $1 AND scope = $2`, [
       EMISSION_FACTOR_SET_CONFIG_KIND,
@@ -81,7 +67,26 @@ describe('emission factor sets (task 37)', () => {
       COUNTRY,
     ]);
     await owner.query(`ALTER TABLE config.entry_version ENABLE TRIGGER reject_published_edit`);
+  };
+
+  beforeAll(async () => {
+    app = await connectAs('DB_USER', 'DB_PASSWORD', 'easyesg-factor-sets-app');
+    owner = await connectAs('DB_MIGRATOR_USER', 'DB_MIGRATOR_PASSWORD', 'easyesg-factor-sets-owner');
+    publisher = new ConfigurationPublisher(app);
+    began = await databaseNow(owner);
   });
+
+  afterAll(async () => {
+    // A correction or a revert announces a replacement (task 37.3), which no worker drains here.
+    if (owner?.isInitialized && began !== undefined) {
+      await unregister();
+      await deleteFactorSetReplacements({ owner, scope: COUNTRY, since: began });
+    }
+    if (app?.isInitialized) await app.destroy();
+    if (owner?.isInitialized) await owner.destroy();
+  });
+
+  beforeEach(unregister);
 
   it('registers a set as data, resolved by the period it serves', async () => {
     await publish(set('2026.1', '0.202'), window2026);

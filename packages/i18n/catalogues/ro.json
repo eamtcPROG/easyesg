@@ -1400,8 +1400,36 @@
     },
     "rules": {
       "payload_refused": "Conținutul nu poate fi citit de platformă — o regulă sau un factor are o formă pe care calculul ori verificarea n-ar înțelege-o —, așa că nimic nu a fost publicat. Corectați conținutul și publicați din nou.",
-      "changed": "Un coleg a publicat o schimbare după ce ați deschis-o, așa că a dumneavoastră nu a fost salvată. Reîncărcați consola și refaceți schimbarea.",
-      "family_unknown": "Nu există o asemenea familie de reguli, așa că nimic nu a fost publicat. Reîncărcați consola și alegeți una dintre familiile afișate."
+      "changed": "Un coleg a publicat sau a salvat o schimbare după ce ați deschis consola, așa că a dumneavoastră nu a fost salvată. Reîncărcați consola și refaceți schimbarea.",
+      "family_unknown": "Nu există o asemenea familie de reguli, așa că nimic nu a fost publicat. Reîncărcați consola și alegeți una dintre familiile afișate.",
+      "window_invalid": "Perioada se încheie înainte să înceapă, așa că nimic nu s-a salvat. Alegeți o dată de sfârșit de după cea de început.",
+      "window_undated": "Pragurile și regulile de verificare se aplică fără limită de timp, așa că o schimbare cu dată de început sau de sfârșit nu a fost salvată. Reîncărcați consola și salvați din nou.",
+      "window_overlaps": "Perioada se suprapune cu cea a reviziei {revision}, care este publicată, așa că nimic nu s-a publicat. Începeți după sfârșitul ei sau corectați acea revizie.",
+      "nothing_to_revert": "Revizia este prima din perioada ei, așa că nu există una anterioară la care să se revină și nimic nu s-a schimbat. Pentru a o modifica, publicați o corecție.",
+      "sections": {
+        "A": "Agricultură, silvicultură și pescuit",
+        "B": "Industria extractivă și exploatarea în cariere",
+        "C": "Industria prelucrătoare",
+        "D": "Producția și furnizarea de energie electrică, gaze, abur și aer condiționat",
+        "E": "Distribuția apei; salubritate, gestionare a deșeurilor și activități de decontaminare",
+        "F": "Construcții",
+        "G": "Comerțul cu ridicata și cu amănuntul",
+        "H": "Transport și depozitare",
+        "I": "Servicii de cazare și restaurante",
+        "J": "Activități de editare, de radiodifuziune și televiziune și de producție și distribuție de conținut",
+        "K": "Activități de telecomunicații, programare informatică, consultanță, infrastructură informatică și alte servicii informatice",
+        "L": "Activități financiare și de asigurări",
+        "M": "Tranzacții imobiliare",
+        "N": "Activități profesionale, științifice și tehnice",
+        "O": "Activități de servicii administrative și activități de servicii suport",
+        "P": "Administrație publică și apărare; servicii de asigurări sociale din sistemul public",
+        "Q": "Învățământ",
+        "R": "Sănătate și asistență socială",
+        "S": "Activități de spectacole, culturale, sportive și recreative",
+        "T": "Alte activități de servicii",
+        "U": "Activități ale gospodăriilor private în calitate de angajatori; activități ale gospodăriilor private de producere de bunuri și servicii pentru uz propriu",
+        "V": "Activități ale organizațiilor și organismelor extrateritoriale"
+      }
     },
     "entitlement": {
       "quota_exceeded": "Organizația a atins limita planului său, de {limit}, așa că nu s-a creat nimic. Eliminați ceva de care nu mai aveți nevoie sau întrebați administratorul organizației despre plan.",

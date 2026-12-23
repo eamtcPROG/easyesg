@@ -16,7 +16,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 
 ### FR-24 — The guided wizard
 
-**Status.** Built — delivered 35.1, 35.2, 35.3, 36.1 … 36.14, 89, 91.1 … 91.4, 94 (help for every element), 179, 180, 183
+**Status.** Built — delivered 35.1, 35.2, 35.3, 36.1 … 36.14, 89, 91.1 … 91.4, 94 (help for every element), 179, 180, 183, 292 (B1's sites found by their address and placed on a map)
 
 **Obligation.** The system shall provide a guided, stepped wizard over every VSME Basic Module disclosure B1 … B11, one step per module, capturing a module's structured and narrative content together, and entering a report at the module where work last happened or, where nothing is answered, at the first incomplete step.
 
@@ -24,7 +24,7 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 |---|---|
 | **Actors** | Editor or OA writes. A view-only member reads the same steps read-only. |
 | **Traces** | UC-18, UC-19 … UC-29 (UC-20 named, OQ-4) · D-2 · AD-3 · AD-9 · UX-9, UX-10, UX-13 · FR-155 |
-| **Surfaces** | S-07 (Wizard archetype) · `GET /reports/{id}/modules` · `GET /reports/{id}/modules/{module}` · `PUT /reports/{id}/values` · `PUT /reports/{id}/derivation-inputs` |
+| **Surfaces** | S-07 (Wizard archetype) · `GET /reports/{id}/modules` · `GET /reports/{id}/modules/{module}` · `PUT /reports/{id}/values` · `PUT /reports/{id}/derivation-inputs` · `POST /addresses/search` · `GET /map` · `GET /map/tiles/{z}/{x}/{y}` |
 
 **Preconditions.** A report exists for an open or locked period (FR-21). A locked period serves its steps read-only.
 
@@ -36,10 +36,12 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 5. The module list derives each module's state in the browser — omitted, not applicable (waiting on B1 / ruled out), complete, in progress, not started — and never gates navigation (task-179.1 row).
 6. Entry follows FR-39's position rule.
 7. Every field shows help (UX-17): EFRAG's documentation label where one exists, and the platform's own sentence for every other element, authored in three locales. Each help carries its own standing, so an English field can show EFRAG's label above a platform-authored sentence (task-91.1 and task-94 rows).
+8. **A site in B1 is found by its address and placed on a map** (owner, 22 Dec 2026). The search is the platform's own, over OpenStreetMap's data for Moldova and Romania, typed in Romanian or in Russian; no address leaves the platform (NFR-27). A match chosen fills the site's address, postal code, city, country and coordinates as ordinary answers the reporter may change, and moving the pin writes the coordinates alone. **Neither is ever needed**: where the search or the map is missing, the card says so and the fields are filled by hand (§12.5.6's task-292 row).
 
 **Refusals.**
 - A step read for a module the pinned taxonomy lacks → 404 `not-found` (`core.report.module_not_found`; task 183; §12.5.6's task-182 row (6))
 - A report pinned to a withdrawn taxonomy version → 500 `taxonomy-version-unavailable` (task-89 row)
+- The address search out of reach → 503 `address-search-unavailable`; the map not held → 503 `map-unavailable`; the step's fields stay editable (§12.5.6's task-292 row (8))
 - Unknown report, or one outside the active organization → 404 `not-found`
 
 **Boundaries.** Conditional display is FR-28. Saving is FR-37. The Comprehensive modules are FR-177. Validation findings are FR-40 and FR-41.
@@ -51,12 +53,14 @@ Business rules held here: BR-APP-1 … BR-APP-5, BR-DIS-1 … BR-DIS-4, BR-CALC-
 - **AC-4** Given a view-only member, then every step reads with no editable control and a banner naming the cause. *(source: §12.5.6 task-35.2 row; UX-13)*
 - **AC-5** Given a module code the pinned taxonomy lacks, when its step is read, then the answer is 404. *(source: §12.5.6 task-182 row (6))*
 - **AC-6** Given any element of the pinned version, when its step is read in any locale, then the field carries help and the help's own standing — official only where EFRAG wrote it, in English. *(source: §12.5.6 task-94 row (1); UX-17)*
+- **AC-7** Given a site in B1, when the reporter types its address and chooses a match, then its address, postal code, city, country and coordinates are filled and each stays editable; and when the search or the map cannot be reached, then the same fields can be filled by hand. *(source: §12.5.6 task-292 row (6), (8))*
 
 **History.**
 - 18 Aug 2026 · OQ-4 closed · UC-20 named explicitly in Source UC · index §10
 - 2 Sep 2026 · project owner · entry at the module of last work, with the first incomplete step only where nothing is answered · §12.5.6 task-35.3 row; UC-18, UX-10
 - 5 Oct 2026 · project owner · an unknown module is a 404 · §12.5.6 task-182 row (6)
 - 9 Oct 2026 · project owner · help for every element, EFRAG's or the platform's, with its standing per entry · §12.5.6 task-94 row; UX-17
+- 22 Dec 2026 · project owner · a site found by its address and placed on a map, on the platform's own search and map · §12.5.6 task-292 row (written here on 23 Dec 2026, by Stage 7's specification review)
 
 ### FR-25 — The reports list
 

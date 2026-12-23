@@ -4,7 +4,7 @@ import { Button, BUTTON_VARIANT } from '@easyesg/ui';
 import { FormSummary, FormTextArea, FormTextField } from '@easyesg/ui/forms';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
-import { decimalForEditing } from '@/lib/decimal-input';
+import { decimalForEditing } from '@easyesg/i18n';
 import { readFigure } from '../../tools/figure-input';
 import { figureRule } from '../../tools/figure-rule';
 import { CALCULATOR_MESSAGES } from './calculator-messages';

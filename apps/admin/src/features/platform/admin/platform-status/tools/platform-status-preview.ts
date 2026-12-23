@@ -1,4 +1,4 @@
-import type { PlatformState } from '@easyesg/contracts';
+import { maintenancePhaseOf, type MaintenancePhase, type PlatformState } from '@easyesg/contracts';
 import { instantOf, minutesOf, type PlatformStatusFields } from './platform-status-fields';
 
 /**
@@ -7,10 +7,6 @@ import { instantOf, minutesOf, type PlatformStatusFields } from './platform-stat
  *
  * **In Romanian**, the language every other falls back to (`architecture.md` §12.5.6's task-233 row (3)).
  */
-export const MAINTENANCE_PHASE = { PLANNED: 'planned', UNDER_WAY: 'ongoing' } as const;
-
-export type MaintenancePhase = (typeof MAINTENANCE_PHASE)[keyof typeof MAINTENANCE_PHASE];
-
 export interface PlatformStatusPreview {
   /** `null` where none is chosen, which draws no card at all. */
   readonly state: PlatformState | null;
@@ -40,7 +36,7 @@ const maintenanceOf = ({
   const startsAt = typedInstant({ day: fields.startDay, time: fields.startTime });
   const endsAt = typedInstant({ day: fields.endDay, time: fields.endTime });
   if (startsAt === null || endsAt === null || endsAt <= startsAt || endsAt <= now) return null;
-  return { phase: startsAt <= now ? MAINTENANCE_PHASE.UNDER_WAY : MAINTENANCE_PHASE.PLANNED, startsAt, endsAt };
+  return { phase: maintenancePhaseOf({ startsAt, now }), startsAt, endsAt };
 };
 
 export const platformStatusPreviewOf = ({

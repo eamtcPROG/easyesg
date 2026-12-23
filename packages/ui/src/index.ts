@@ -32,6 +32,7 @@ export {
   type ButtonVariant,
 } from './primitives/button-vocabulary';
 export { Button, type ButtonProps } from './primitives/button';
+export { keepFocus } from './primitives/keep-focus';
 export { Panel } from './primitives/panel';
 export { ProviderButton, type ProviderButtonProps } from './primitives/provider-button';
 export { Skeleton, type SkeletonProps } from './primitives/skeleton';
@@ -120,12 +121,15 @@ export { ContentWide } from './archetypes/content-wide';
 export { DocumentShell, type DocumentShellProps } from './archetypes/document-shell';
 export { DocumentPages, type DocumentPage, type DocumentPageGroup } from './archetypes/document-pages';
 export { DocumentFrame } from './archetypes/document-frame';
+export { framedDocumentOf } from './archetypes/framed-document';
 
 export { PasswordField, type PasswordFieldProps } from './form/password-field';
 export { Select, type SelectOption, type SelectProps } from './form/select';
 export { RadioGroup, type RadioGroupProps, type RadioOption } from './form/radio-group';
 // A part rather than an inventory entry: S-04's list, an app component, draws its own answers around it.
 export { RadioMark } from './form/radio-mark';
+// The same, for A-05's sections (task 295): a console component draws the rows around it.
+export { CheckboxMark } from './form/checkbox-mark';
 export { SegmentedControl, type SegmentedControlProps, type SegmentedOption } from './form/segmented-control';
 export { RequirementList, type RequirementItem, type RequirementListProps } from './form/requirement-list';
 export { TextField, type TextFieldProps } from './form/text-field';

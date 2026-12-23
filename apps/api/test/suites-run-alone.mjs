@@ -24,6 +24,7 @@ export const SUITES_RUN_ALONE = {
   'append-only': 'DDL',
   calculator: 'DDL; publishes and reverts a factor set',
   'configuration-publication': 'DDL; publishes',
+  'configuration-revisions': 'DDL; publishes',
   'configuration-store': 'DDL; publishes',
   'content-console': 'DDL; publishes',
   'disclosure-value': 'DDL',

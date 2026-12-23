@@ -1400,8 +1400,36 @@
     },
     "rules": {
       "payload_refused": "The platform cannot read the content — a rule or a factor has a shape the calculation or the check would not understand — so nothing was published. Correct the content and publish again.",
-      "changed": "A colleague published a change after you opened it, so yours was not saved. Reload the console and make the change again.",
-      "family_unknown": "There is no such family of rules, so nothing was published. Reload the console and choose one of the families shown."
+      "changed": "A colleague published or saved a change after you opened the console, so yours was not saved. Reload the console and make the change again.",
+      "family_unknown": "There is no such family of rules, so nothing was published. Reload the console and choose one of the families shown.",
+      "window_invalid": "The period ends before it starts, so nothing was saved. Choose an end date after the start date.",
+      "window_undated": "Thresholds and validation rules apply with no time limit, so a change with a start or an end date was not saved. Reload the console and save again.",
+      "window_overlaps": "The period overlaps that of revision {revision}, which is published, so nothing was published. Start after it ends, or correct that revision.",
+      "nothing_to_revert": "The revision is the first of its period, so there is no earlier one to go back to and nothing changed. To change it, publish a correction.",
+      "sections": {
+        "A": "Agriculture, forestry and fishing",
+        "B": "Mining and quarrying",
+        "C": "Manufacturing",
+        "D": "Electricity, gas, steam and air conditioning supply",
+        "E": "Water supply; sewerage, waste management and remediation activities",
+        "F": "Construction",
+        "G": "Wholesale and retail trade",
+        "H": "Transportation and storage",
+        "I": "Accommodation and food service activities",
+        "J": "Publishing, broadcasting, and content production and distribution activities",
+        "K": "Telecommunication, computer programming, consulting, computing infrastructure and other information service activities",
+        "L": "Financial and insurance activities",
+        "M": "Real estate activities",
+        "N": "Professional, scientific and technical activities",
+        "O": "Administrative and support service activities",
+        "P": "Public administration and defence; compulsory social security",
+        "Q": "Education",
+        "R": "Human health and social work activities",
+        "S": "Arts, sports and recreation",
+        "T": "Other service activities",
+        "U": "Activities of households as employers and undifferentiated goods- and service-producing activities of households for own use",
+        "V": "Activities of extraterritorial organisations and bodies"
+      }
     },
     "entitlement": {
       "quota_exceeded": "Your organisation has reached its plan’s limit of {limit}, so nothing was created. Remove one you no longer need, or ask your organisation’s administrator about the plan.",

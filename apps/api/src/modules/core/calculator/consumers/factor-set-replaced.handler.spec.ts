@@ -14,13 +14,21 @@ describe('FactorSetReplacedHandler (task 37.3)', () => {
     const { handler, execute } = build();
     await handler.handle(payload);
 
-    expect(execute).toHaveBeenCalledWith({ country: 'md', leavingRevision: 1, enteringRevision: 2 });
+    expect(execute).toHaveBeenCalledWith({ country: 'md', leavingRevision: 1, enteringRevision: 2, periodsFrom: null });
+  });
+
+  it('hands on the day a set that ended an open one starts from (task 295)', async () => {
+    const { handler, execute } = build();
+    await handler.handle({ ...payload, from: '2027-01-01' });
+
+    expect(execute).toHaveBeenCalledWith({ country: 'md', leavingRevision: 1, enteringRevision: 2, periodsFrom: '2027-01-01' });
   });
 
   it.each([
     ['no scope', { ...payload, scope: undefined }],
     ['a revision as text', { ...payload, leavingRevision: '1' }],
     ['a revision of zero', { ...payload, enteringRevision: 0 }],
+    ['a day that is not one', { ...payload, from: 'next year' }],
   ])('refuses a payload with %s', async (_, malformed) => {
     const { handler, execute } = build();
 

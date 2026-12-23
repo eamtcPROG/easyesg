@@ -386,9 +386,13 @@ export const SURFACE: Readonly<Record<string, Permission>> = {
   'GET /admin/taxonomy/migration-runs/:runId': platformAdministratorsWith(ADMIN_PERMISSION.MIGRATION_RUNS_MANAGE),
   'POST /admin/taxonomy/migration-runs/:runId/retry': platformAdministratorsWith(ADMIN_PERMISSION.MIGRATION_RUNS_MANAGE),
   'POST /admin/taxonomy/migration-runs/:runId/reversion': platformAdministratorsWith(ADMIN_PERMISSION.MIGRATION_RUNS_MANAGE),
-  // Task 67.8 — A-05: the three rule families read and published.
+  // Tasks 67.8 and 295 — A-05: the three rule families read and published, each set's draft, and the way back.
   'GET /admin/rules': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'GET /admin/rules/vocabulary': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'PUT /admin/rules/:family/:scope/draft': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'DELETE /admin/rules/:family/:scope/draft': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
   'PUT /admin/rules/:family/:scope': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
+  'POST /admin/rules/:family/:scope/reversion': platformAdministratorsWith(ADMIN_PERMISSION.RULES_MANAGE),
   'GET /admin/credentials': OPERATORS,
   'POST /admin/credentials/password': OPERATORS,
   'POST /admin/credentials/totp/enrolment': OPERATORS,
