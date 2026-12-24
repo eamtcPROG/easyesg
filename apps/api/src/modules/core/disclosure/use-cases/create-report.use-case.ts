@@ -30,8 +30,9 @@ export interface CreateReportCommand {
  *
  * **The period lock is checked here and enforced below.** FR-26 grants an editable session only
  * where the period is open, and FR-22's lock refuses every write including the administrator's — so
- * this refuses with a message naming the way out, and the trigger refuses again for the caller who
- * arrived between the read and the write.
+ * this refuses with a message naming the way out. The period is held from this read until the report is
+ * stored, and its entity with it (task 304), so a lock or an archive comes wholly before or after: no trigger refuses a
+ * new report, and one left open inside a locked period would take answers.
  *
  * **An archived entity's period takes no new report** (FR-20; §12.5.6's task-187 row), refused with the
  * `entity-archived` a new period on it meets, from the entity status the period's read already joins. S-39 stops
@@ -50,7 +51,7 @@ export class CreateReport {
     // to the bound tenant, that it exists, and that it is not locked. A locked period is FR-26's
     // refusal rather than FR-22's — the caller is asking for an editable session, not editing the
     // shell — so it answers the report's own error, which names reopening.
-    const period = await this.periods.findPeriod({ periodId: command.reportingPeriodId });
+    const period = await this.periods.holdPeriod({ periodId: command.reportingPeriodId });
     if (!period) throw new PeriodNotFoundError();
     // The entity before the lock: the entity's state is the outer fact, and reopening the period would not answer it.
     if (period.entityStatus === ENTITY_STATUS.ARCHIVED) throw new EntityArchivedError();

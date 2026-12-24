@@ -122,7 +122,7 @@ export class ManageReportingEntity {
     const at = this.now();
     const patch = naceCodes === undefined ? command.patch : { ...command.patch, naceCodes };
     const updated = await this.store.update({ entityId: command.entityId, patch, at });
-    if (!updated) throw new EntityNotFoundError();
+    if (!updated) throw await this.unwritten(command.entityId);
     await this.snapshots.followRecord({ reportingEntityId: command.entityId, at });
     return updated;
   }
@@ -135,8 +135,13 @@ export class ManageReportingEntity {
     if (existing.status === ENTITY_STATUS.ARCHIVED) throw new EntityArchivedError();
 
     if (!(await this.store.archive({ entityId: command.entityId, at: this.now() }))) {
-      throw new EntityNotFoundError();
+      throw await this.unwritten(command.entityId);
     }
+  }
+
+  /** Why a write found no active entity where the read before it had: archived in between, or gone. */
+  private async unwritten(entityId: string): Promise<EntityArchivedError | EntityNotFoundError> {
+    return (await this.store.findEntity(entityId)) === null ? new EntityNotFoundError() : new EntityArchivedError();
   }
 
   /**

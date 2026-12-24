@@ -20,10 +20,11 @@ import {
 import { cleanupSignedInAccounts, signInFreshAccount, type SignedInAccount } from './support/signed-in-account';
 
 /**
- * A write judged by a report and a change of that report, arriving together (tasks 302 and 303; `architecture.md`
+ * A write judged by a report and a change of that report, arriving together (tasks 302 … 304; `architecture.md`
  * §12.5.6's rows of those tasks). A save, a calculator's line and a report's naming for a monitor are each judged by the
- * report as they read it — which modules it carries, which year, whether its period is locked — so the report has to
- * stay as read until the write commits, and a write that comes second has to read what the change left.
+ * report as they read it — which modules it carries, which year, whether its period is locked or its company archived —
+ * so all of that has to stay as read until the write commits, and a write that comes second has to read what the change
+ * left. A new report, a new period and an edit of the company's record are judged by the archive alike.
  *
  * **Each case holds one side open and asks what the other does**, rather than racing two requests and hoping: a session
  * of the suite's own holds something the first request needs late, so that request is stopped after its read and before
@@ -46,11 +47,14 @@ const COMPREHENSIVE_INPUT = 'OnePercentOrMoreOfRevenuesFromHardCoalAndLignite';
 const SCOPE_1 = 'GrossScope1GreenhouseGasEmissions';
 const GAS = { siteOrdinal: 0, sourceKey: 'natural_gas', quantity: '500', unitCode: 'm3' };
 
+const ENTITY_ARCHIVED = 'https://easyesg.md/problems/entity-archived';
+const RENAMED = 'Ordinea Redenumită SRL';
+
 /** What a request did while another transaction was open. */
 const PROGRESS = { ANSWERED: 'answered', WAITING: 'waiting' } as const;
 type Progress = (typeof PROGRESS)[keyof typeof PROGRESS];
 
-describe('a write and a change of the report it is judged by, at once (tasks 302, 303)', () => {
+describe('a write and a change of the report it is judged by, at once (tasks 302 … 304)', () => {
   let app: NestExpressApplication;
   let owner: DataSource;
   let worker: DataSource;
@@ -74,16 +78,19 @@ describe('a write and a change of the report it is judged by, at once (tasks 302
     return (response.body as { object: { id: string } }).object.id;
   };
 
+  const periodOf = (fiscalYear: number) => ({
+    reportingEntityId: entityId,
+    fiscalYear,
+    periodStart: { date: `${fiscalYear}-01-01`, timezone: CHISINAU },
+    periodEnd: { date: `${fiscalYear}-12-31`, timezone: CHISINAU },
+  });
   /** A year's period and its report, Basic. */
   const openReport = async (fiscalYear: number): Promise<{ readonly periodId: string; readonly reportId: string }> => {
-    const period = await created('periods', {
-      reportingEntityId: entityId,
-      fiscalYear,
-      periodStart: { date: `${fiscalYear}-01-01`, timezone: CHISINAU },
-      periodEnd: { date: `${fiscalYear}-12-31`, timezone: CHISINAU },
-    });
+    const period = await created('periods', periodOf(fiscalYear));
     return { periodId: period, reportId: await created('reports', { reportingPeriodId: period }) };
   };
+  const post = (collection: string, body: Record<string, unknown>) =>
+    http().post(`/api/v1/${collection}`).set(administrator.authorization).send(body).then((response) => response);
 
   /** What opening B1 saves on a Basic report (task 36.2). */
   const saveBasis = () =>
@@ -108,6 +115,16 @@ describe('a write and a change of the report it is judged by, at once (tasks 302
   const removeComprehensive = () => changeScope(REPORT_SCOPE.BASIC);
   const lockPeriod = () =>
     http().post(`/api/v1/periods/${periodId}/lock`).set(administrator.authorization).then((response) => response);
+
+  const deleteReport = () =>
+    http().delete(`/api/v1/reports/${reportId}`).set(administrator.authorization).then((response) => response);
+  const renameEntity = () =>
+    http()
+      .patch(`/api/v1/entities/${entityId}`)
+      .set(administrator.authorization)
+      .send({ name: RENAMED })
+      .then((response) => response);
+  const archiveEntity = () => post(`entities/${entityId}/archive`, {});
 
   const calculator = () => `/api/v1/reports/${reportId}/calculator`;
   const putLine = (lineId: string) =>
@@ -223,6 +240,20 @@ describe('a write and a change of the report it is judged by, at once (tasks 302
        VALUES ($1, $2, $3, 0, 'natural_gas', 1, 'm3')`,
       [lineId, organizationId, elsewhere],
     );
+
+  /** A report of the period, by the suite's session: a period holds one, so another waits to learn whether it does. */
+  const holdReportOf = (period: () => string) => (runner: QueryRunner) =>
+    runner.query(
+      `INSERT INTO core.report (organization_id, reporting_period_id, scope, template_version, taxonomy_version)
+       SELECT organization_id, id, 'basic', template_version, taxonomy_version
+         FROM core.reporting_period WHERE id = $1`,
+      [period()],
+    );
+  /** The case's report, named for a monitor's request: what a deletion un-names once it has judged the report. */
+  const nameForMonitor = async (): Promise<void> => {
+    expect((await addComprehensive()).status).toBe(200);
+    expect((await nameReport(await askedFor(FACTORS_YEAR))).status).toBe(200);
+  };
 
   beforeAll(async () => {
     await initialiseCatalogue();
@@ -424,7 +455,7 @@ describe('a write and a change of the report it is judged by, at once (tasks 302
       },
       {
         what: 'its year',
-        change: () => holder.query(`UPDATE core.reporting_period SET fiscal_year = 2044 WHERE id = $1`, [periodId]),
+        change: () => holder.query(`UPDATE core.reporting_period SET fiscal_year = 2099 WHERE id = $1`, [periodId]),
       },
     ])('is judged by what a change of $what under way leaves, and is not named', async ({ change }) => {
       await change();
@@ -466,6 +497,132 @@ describe('a write and a change of the report it is judged by, at once (tasks 302
       expect((await lowered).status).toBe(200);
       expect(await namedIn(requestId)).toBeNull();
       expect(progress).toBe(PROGRESS.WAITING);
+    });
+  });
+
+  describe('a report opened as its period is locked (FR-22)', () => {
+    let emptyPeriodId: string;
+
+    beforeEach(async () => {
+      year += 1;
+      emptyPeriodId = await created('periods', periodOf(year));
+    });
+
+    it('is refused where the lock came first, and none is left open inside it', async () => {
+      await holder.query(`UPDATE core.reporting_period SET locked_at = now() WHERE id = $1`, [emptyPeriodId]);
+      const opened = post('reports', { reportingPeriodId: emptyPeriodId });
+      const progress = await progressOf({ answer: opened, pid: await processOf(holder) });
+      await holder.commitTransaction();
+
+      expect((await opened).status).toBe(409);
+      expect(progress).toBe(PROGRESS.WAITING);
+    });
+
+    it('is locked with its period where it came first', async () => {
+      const { saved: opened, pid } = await stoppedSave({
+        hold: holdReportOf(() => emptyPeriodId),
+        save: () => post('reports', { reportingPeriodId: emptyPeriodId }),
+      });
+
+      periodId = emptyPeriodId;
+      const locked = lockPeriod();
+      const progress = await progressOf({ answer: locked, pid });
+      await holder.rollbackTransaction();
+
+      const response = await opened;
+      expect(response.status).toBe(201);
+      expect((await locked).status).toBe(200);
+      const read = await http()
+        .get(`/api/v1/reports/${(response.body as { object: { id: string } }).object.id}`)
+        .set(administrator.authorization)
+        .expect(200);
+      expect((read.body as { object: { locked: boolean } }).object.locked).toBe(true);
+      expect(progress).toBe(PROGRESS.WAITING);
+    });
+  });
+
+  describe('a company being archived (FR-20)', () => {
+    let shared: string;
+    let emptyPeriodId: string;
+
+    /** An archive is not undone, so each case has a company of its own. */
+    beforeEach(async () => {
+      shared = entityId;
+      const name = `Filiala ${randomUUID().slice(0, 8)}`;
+      entityId = await created('entities', { name, legalForm: 'srl', naceCodes: [] });
+      ({ periodId, reportId } = await openReport(FACTORS_YEAR));
+      emptyPeriodId = await created('periods', periodOf(FACTORS_YEAR + 1));
+    });
+
+    afterEach(() => {
+      entityId = shared;
+    });
+
+    it.each([
+      { what: 'an answer', write: () => saveBasis() },
+      { what: 'an input of a derived figure', write: () => saveInput(TURNOVER) },
+      { what: 'a change of its report’s modules', write: () => addComprehensive() },
+      { what: 'the deletion of its report', write: () => deleteReport() },
+      { what: 'a new report', write: () => post('reports', { reportingPeriodId: emptyPeriodId }) },
+      { what: 'a new period', write: () => post('periods', periodOf(FACTORS_YEAR + 2)) },
+      { what: 'an edit of its own record', write: () => renameEntity() },
+      { what: 'a second archive', write: () => archiveEntity() },
+    ])('refuses $what that comes while the archive is under way', async ({ write }) => {
+      await holder.query(`UPDATE core.reporting_entity SET status = 'archived', archived_at = now() WHERE id = $1`, [
+        entityId,
+      ]);
+      const written = write();
+      const progress = await progressOf({ answer: written, pid: await processOf(holder) });
+      await holder.commitTransaction();
+
+      const response = await written;
+      expect([response.status, (response.body as { type?: string }).type]).toEqual([409, ENTITY_ARCHIVED]);
+      expect(progress).toBe(PROGRESS.WAITING);
+    });
+
+    it.each([
+      { what: 'an answer', hold: holdFirstSave, write: () => saveBasis() },
+      {
+        what: 'a change of its report’s modules',
+        before: () => saveBasis(),
+        hold: holdAnswer(BASIS),
+        write: () => addComprehensive(),
+      },
+      {
+        what: 'the deletion of its report',
+        before: () => nameForMonitor(),
+        hold: (runner: QueryRunner) =>
+          runner.query(`SELECT 1 FROM core.monitor_report_request WHERE named_report_id = $1 FOR UPDATE`, [reportId]),
+        write: () => deleteReport(),
+      },
+      {
+        what: 'a new report',
+        hold: holdReportOf(() => emptyPeriodId),
+        write: () => post('reports', { reportingPeriodId: emptyPeriodId }),
+      },
+    ])('is archived after $what under way', async ({ before, hold, write }) => {
+      await before?.();
+      const { saved, pid } = await stoppedSave<{ ok: boolean; status: number }>({ hold, save: write });
+
+      const archived = archiveEntity();
+      const progress = await progressOf({ answer: archived, pid });
+      await holder.rollbackTransaction();
+
+      expect((await saved).ok).toBe(true);
+      expect((await archived).status).toBe(204);
+      expect(progress).toBe(PROGRESS.WAITING);
+    });
+
+    it('lets its own record be edited while an answer is being saved, neither waiting for the other', async () => {
+      const { saved, pid } = await stoppedSave({ hold: holdFirstSave, save: saveBasis });
+
+      const renamed = renameEntity();
+      const progress = await progressOf({ answer: renamed, pid });
+      await holder.rollbackTransaction();
+
+      expect((await saved).status).toBe(200);
+      expect((await renamed).status).toBe(200);
+      expect(progress).toBe(PROGRESS.ANSWERED);
     });
   });
 });

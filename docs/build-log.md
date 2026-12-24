@@ -42825,3 +42825,44 @@ the prune's run alone; `pnpm e2e:worker`, 40; `docs:check`. **Not run**: `e2e:we
 nothing on the wire changed; `openapi:check`, `facade:check`, `events:check`, `routes:check`, `boundaries`,
 `image:check`, the two `*:prove` gates, `test:coverage` and a cold `gates:clean`, which the Stage's end runs with the
 three review agents.
+
+## Task 304 — An archive and what it refuses wait for each other, and so do a lock and a new report · 2026-12-24
+
+Task 303's row (4), the gap it had found and left. The project owner asked for it.
+
+**What was done** is `architecture.md` §12.5.6's task-304 row: a migration that makes the archive's question hold the
+entity and an archive take the lock that waits for it, two holds in the stores, and one conditional update. No contract
+change, and no refusal a client had not met, but for a second archive arriving during the first, which answered 404.
+
+**The lock was chosen by reading what an edit goes on to write.** The first shape was `FOR SHARE` on the entity, the
+hold tasks 302 and 303 take on the report, and it needs no trigger. An edit of the entity's record carries on into its
+periods, a period's lock into its report, and a save already holds the report when it asks about the entity, so the
+three could each wait on the next. That circle was read from the statements and never produced; what a case does hold
+is the simpler half, that an edit and a save do not wait on each other, and it fails under `FOR SHARE`.
+
+**The search was for every rule that reads the archive and then writes.** Eight were found. The three the database asks
+were the owner's; a new period, a new report, an edit of the record and a second archive had the same fault and the
+same remedy, and are closed with them. The eighth, a migration run, is row (5)'s and stays, with a reminder, which
+writes nothing.
+
+**It found a worse one beside it.** `CreateReport` said a trigger refuses a report whose period locks after the read.
+No such trigger exists on an insert, so the report was created `open` in a locked period, where every write reads the
+lock from the report's own status. The dev database holds no such report, of seven; staging was not looked at.
+
+**Fifteen cases joined `test/report-write-order.e2e-spec.ts`**, two in the lock's group and thirteen in the archive's,
+and two the unit spec of the entity's use case. Twelve were red on the code as it was, each for its own reason. Two had
+their red seen by putting the old behaviour back: the second archive's, written with the fix, and the lock that comes
+after a new report, whose first run failed in its own setup. The fifteenth, the edit and the save, was green and is
+there for the lock's strength. One older case moved a period to 2044, a year the longer suite now reaches, and moves it
+to 2099.
+
+**Each part was removed and seen to fail its own cases**: the question's hold; the question filtered on the status,
+which locks nothing; `FOR SHARE` in its place; the archive's trigger; the new period's hold; the new report's, on the
+entity and on the period apart; the edit's condition; and the second archive's word. Parts reaching separate cases were
+removed together, four at once at most.
+
+**What ran**: `pnpm lint` and the api's `typecheck`; its unit suite, 4,057; `pnpm migrations:check`, 97 on the test
+stack after a revert and 97 on the dev stack; `pnpm e2e`, 2,285 and 1,294, with no deadlock in PostgreSQL's log; `pnpm
+e2e:worker`, 40; `docs:check`. **Not run**: `e2e:web` and the front ends' suites, since nothing on the wire changed;
+`openapi:check`, `facade:check`, `events:check`, `routes:check`, `boundaries`, `image:check`, the two `*:prove` gates,
+`test:coverage` and a cold `gates:clean`, which the Stage's end runs with the three review agents.

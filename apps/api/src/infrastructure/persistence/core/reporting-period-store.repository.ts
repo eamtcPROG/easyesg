@@ -253,6 +253,17 @@ export class ReportingPeriodStoreRepository
     return rows.length === 0 ? null : toPeriod(rows[0]);
   }
 
+  async holdPeriod(input: { periodId: string }): Promise<ReportingPeriod | null> {
+    // The period as a save holds its report, against the lock's `UPDATE`; its entity as `holdEntity` does. A statement
+    // of its own, before the read, for `holdReport`'s reason.
+    await this.manager.query(
+      `SELECT 1 FROM core.reporting_period p JOIN core.reporting_entity e ON e.id = p.reporting_entity_id
+        WHERE p.id = $1 FOR SHARE OF p FOR KEY SHARE OF e`,
+      [input.periodId],
+    );
+    return this.findPeriod(input);
+  }
+
   /**
    * An index probe over the entity's few periods — through the no-overlap GiST index today, measured, and
    * `reporting_period_fiscal_year_unique`'s own where that one is absent. `IS DISTINCT FROM` so an absent exception

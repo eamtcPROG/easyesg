@@ -50,6 +50,10 @@ export class FakeReportingEntityStore implements ReportingEntityStore {
     return Promise.resolve(this.rows.find((row) => row.id === entityId) ?? null);
   }
 
+  holdEntity(entityId: string): Promise<ReportingEntity | null> {
+    return this.findEntity(entityId);
+  }
+
   create(input: { entity: NewReportingEntity; at: Date }): Promise<ReportingEntity> {
     const created = anEntity({
       id: `00000000-0000-0000-0000-0000000000${String(this.rows.length + 2).padStart(2, '0')}`,
@@ -82,7 +86,7 @@ export class FakeReportingEntityStore implements ReportingEntityStore {
     patch: ReportingEntityPatch;
     at: Date;
   }): Promise<ReportingEntity | null> {
-    const index = this.rows.findIndex((row) => row.id === input.entityId);
+    const index = this.rows.findIndex((row) => row.id === input.entityId && row.status === ENTITY_STATUS.ACTIVE);
     if (index === -1) return Promise.resolve(null);
     const { sites, consolidationMembers, ...fields } = input.patch;
     this.rows[index] = {

@@ -358,7 +358,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-20 — Archive an entity
 
-**Status.** Built — delivered 29.3, 30.4.3, 187 (the pickers that start new work, and a report refused on an archived entity's period), 214 (a report in progress read-only from the archive)
+**Status.** Built — delivered 29.3, 30.4.3, 187 (the pickers that start new work, and a report refused on an archived entity's period), 214 (a report in progress read-only from the archive), 304 (an archive and a write it refuses wait for each other)
 
 **Obligation.** The system shall allow a reporting entity to be archived, removing it from active selection while retaining its historical reports and exports intact.
 
@@ -468,7 +468,7 @@ Business rules held here: BR-PER-1 … BR-PER-3 (§4.1) and BR-ACC-1 (§4.2). En
 
 ### FR-22 — Lock and reopen a period
 
-**Status.** Built — delivered 31.2, 31.3, 31.4, 32.1.2, 34.1, 41.1 (the rule set a lock pins)
+**Status.** Built — delivered 31.2, 31.3, 31.4, 32.1.2, 34.1, 41.1 (the rule set a lock pins), 303 and 304 (a lock and a write or a new report wait for each other)
 
 **Obligation.** The system shall allow a reporting period to be locked, after which it refuses every write, **the Organization Administrator's included**, and to be reopened with acting user, timestamp and stated reason recorded.
 

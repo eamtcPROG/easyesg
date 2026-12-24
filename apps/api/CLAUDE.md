@@ -862,8 +862,12 @@ Four things to know before touching it:
   writes against a period's lock, and any table given the guard. Three things follow: a new write judged by a report's
   **scope** takes `holdReport`, the guard asking only about the lock and the archive; one that also changes
   `core.report` must not, since two would deadlock; and `test/report-write-order.e2e-spec.ts` is how an order is
-  tested — hold one side open, on something that is not the report, and read who waits on whom from PostgreSQL. **The
-  archive is still read without being held** (that row's (4)).
+  tested — hold one side open, on something that is not the report, and read who waits on whom from PostgreSQL.
+- **What an archive refuses holds the entity** (task 304; §12.5.6's task-304 row). `core.report_entity_archived` takes
+  `FOR KEY SHARE` on it, so whatever asks it holds it, and `hold_archived_entity` makes a change of the entity's status
+  take `FOR UPDATE`, which waits for that; an edit of the record takes neither. **Never a stronger hold on the entity**:
+  an edit goes on to write its periods, and a save holding its report would close a circle. New work under an entity
+  reads it through `holdEntity`, a new report its period through `holdPeriod`, which holds the period against its lock.
 - **The scope drives what a report holds** (task 78; §12.5.6's task-182 report-authoring row (10), (11) and its task-78
   row). `scopeAsks` over an element's **modules** decides: a write to an element no module of which the scope asks is
   refused per value, 409 `conflict` (`valueRefusal`), and the step read for such a module is refused 409 too — the eight

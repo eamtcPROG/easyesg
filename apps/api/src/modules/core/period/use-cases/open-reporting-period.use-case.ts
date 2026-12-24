@@ -73,8 +73,9 @@ export class OpenReportingPeriod {
 
     // FR-20: an archived entity keeps its history and takes no new work. Reading the entity here
     // also proves it belongs to the bound tenant — RLS answers null for another organization's id,
-    // which is the same "not found" a made-up one gets.
-    const entity = await this.entities.findEntity(period.reportingEntityId);
+    // which is the same "not found" a made-up one gets. Held until the period is stored, so an archive
+    // comes wholly before this answer or after the period (task 304).
+    const entity = await this.entities.holdEntity(period.reportingEntityId);
     if (!entity) throw new EntityNotFoundError();
     if (entity.status === ENTITY_STATUS.ARCHIVED) throw new EntityArchivedError();
 

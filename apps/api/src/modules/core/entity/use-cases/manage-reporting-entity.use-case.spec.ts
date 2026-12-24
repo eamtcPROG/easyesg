@@ -338,6 +338,30 @@ describe('ManageReportingEntity', () => {
       );
     });
 
+    it.each([
+      {
+        what: 'an edit',
+        write: (useCase: ManageReportingEntity, entityId: string) =>
+          useCase.update({ entityId, patch: { name: 'Alt nume' } }),
+      },
+      {
+        what: 'a second archive',
+        write: (useCase: ManageReportingEntity, entityId: string) => useCase.archive({ entityId }),
+      },
+    ])('refuses $what as archived where the archive landed after its read, writing nothing', async ({ write }) => {
+      const { store, snapshots, useCase } = build();
+      const [active] = store.all;
+      const elsewhere = new Date('2026-08-28T08:59:59.000Z');
+      jest.spyOn(store, 'findEntity').mockImplementationOnce(async () => {
+        await store.archive({ entityId: active.id, at: elsewhere });
+        return active;
+      });
+
+      await expect(write(useCase, active.id)).rejects.toBeInstanceOf(EntityArchivedError);
+      expect(store.all[0]).toMatchObject({ name: active.name, archivedAt: elsewhere });
+      expect(snapshots.calls).toEqual([]);
+    });
+
     it('refuses to edit an archived entity, which stays readable', async () => {
       const { store, useCase } = build([anEntity({ status: ENTITY_STATUS.ARCHIVED, archivedAt: at })]);
 
