@@ -3821,7 +3821,7 @@
     "cookieChoice": {
       "banner": {
         "title": "Cookie-uri pe acest site",
-        "body": "Acest site setează doar cookie-urile de care are nevoie ca să funcționeze: ca să rămâneți conectat, ca să vă rețină limba aleasă și ca să păstreze pașii unei autentificări în curs. Nu există nimic opțional de activat sau de dezactivat. <policy>Citiți politica de cookie-uri</policy>",
+        "body": "Acest site setează doar cookie-urile necesare. <detail>Ele vă mențin conectat, vă rețin limba aleasă și păstrează pașii unei autentificări în curs. Nu există nimic opțional de activat sau de dezactivat.</detail> <policy>Citiți politica de cookie-uri</policy>",
         "understood": "Am înțeles",
         "settings": "Setări cookie-uri"
       },

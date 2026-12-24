@@ -42946,3 +42946,29 @@ sixteen widths, axe at a phone's width, and the desktop's opening at 1440 px com
 same but for the leaf's eyes, which move. **Not run**: `pnpm e2e`, `pnpm e2e:worker`, `migrations:check` and the contract
 checks, since nothing in the api, the wire or the schema changed; the admin project, `gates:clean` and the review agents,
 which are the Stage's. The page has not been read on a real phone.
+
+## Task 307 — The cookie banner on a phone · 2026-12-24
+
+Task 306's opening went to staging, and the first look at it there, in a browser that had answered nothing, showed the
+banner over most of the picture. The owner was told and asked for the banner to be made small on phones. `architecture.md`
+§12.5.6's task-223 row (10) holds the decision; S-31 and FR-206 say what the reader sees.
+
+**It took 35% of the screen, and every check of the opening had been made with it hidden.** The scripts that photograph
+the page remove the banner, so that a picture shows the page; the browser suite answers it first, so that a press lands.
+Both are right, and between them nobody saw what a visitor sees first. What a page opens on is looked at with nothing
+answered from here on.
+
+**One message, not two.** What the cookies do is marked `detail` inside the sentence each language already had, and the
+stylesheet hides it: a second, shorter message would be a claim about the build kept in two places. The first sentence
+had to end earlier for that, so the full text reads a little differently on a desktop too, and says the same.
+
+**The two actions share a width unless a word needs more**, and stand one above the other only where the two do not fit.
+At 320 px in Russian they fit by nothing to spare, which is why their gap stays 4 px.
+
+**What ran**: `pnpm lint`; the web typecheck; `@easyesg/web`'s unit suite (3,333 tests); `pnpm e2e:web` over `identity` and
+`expansion`, 346 and 120 tests, all passing, three of them new — the banner under 15% of a phone's screen in each
+language, its actions side by side, its full text on a desktop; `docs:check`. Beside them, on a dev server: ten sizes from
+320 to 1440 px and a phone held sideways, in three languages, for height, cut text and control size, with axe at 390 px.
+**Not run**: the api's suites, `migrations:check` and the contract checks, since nothing in the api, the wire or the
+schema changed; the admin project, the console showing no banner; `gates:clean` and the review agents, which are the
+Stage's. Not read on a real phone.

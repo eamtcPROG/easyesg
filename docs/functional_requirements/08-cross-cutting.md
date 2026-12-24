@@ -349,7 +349,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 ### FR-206 — The cookie choice
 
-**Status.** Built — delivered 75.1, 75.2 (the inventory and its gate), 75.5 (the disclosure in the cookie policy), 223 (the banner, the settings and the record)
+**Status.** Built — delivered 75.1, 75.2 (the inventory and its gate), 75.5 (the disclosure in the cookie policy), 223 (the banner, the settings and the record), 307 (the banner on a phone)
 
 **Obligation.** The system shall tell a reader every cookie the site sets by purpose, what it does not set, and any browser storage that is not a cookie; shall show a banner offering cookie settings on the first visit to the tenant site and after the cookie policy changes; and shall record each answer. It sets no non-essential storage, so the banner and the settings inform and offer no decline. Adding any non-essential storage re-opens this requirement, and a real choice ships in the same change.
 
@@ -361,7 +361,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 **Behaviour.**
 1. The reader is shown what the site sets and what it does not. There are no non-essential categories: the settings show one, *Necessary*, always on (UC-179 steps; OQ-23; OQ-27).
-2. **A banner is shown on the first visit to any screen of the tenant site, and on the first visit after the cookie policy changes**, until it is answered — though every cookie is strictly necessary, by the owner's reading of the law (OQ-27). It blocks nothing: it sits at the foot of the viewport and the page reserves its height.
+2. **A banner is shown on the first visit to any screen of the tenant site, and on the first visit after the cookie policy changes**, until it is answered — though every cookie is strictly necessary, by the owner's reading of the law (OQ-27). It blocks nothing: it sits at the foot of the viewport and the page reserves its height. On a phone it is one sentence, the policy's link and the two actions (§12.5.6's task-223 row (10)).
 3. **The banner and the settings inform; they offer no decline.** *I understand*, and *Save* in the settings, record the same answer, since a decline would set exactly what an acceptance sets (OQ-27).
 4. **Each answer is recorded** in a cookie of its own — strictly necessary, and on the policy — and in a server row holding the cookie policy version the reader was shown and the moment, naming the account when the reader is signed in and holding no address or browser string. A row is deleted after 12 months, as long as the cookie it proves (§12.5.6's task-223 row (2) … (4)). An answer naming a version no longer in force is refused and recorded nowhere.
 5. The disclosure is **a factual claim about the shipped build**, so it is verified against the code and not authored as copy (UC-179 rule; `design_spec.md` S-31). Task 75.2 produces the enumerated, verified inventory; **it is the single source**, and a test fails when a cookie is added that it does not list. the site sets nine cookies, the two latest being `easyesg_setup_grant` (task 155) and `easyesg_cookie_choice` (task 223); the application also keeps three session-storage stores and the autosave queue in IndexedDB, which are not cookies. There is no analytics, advertising or third-party code, and the fonts are self-hosted. Every one of the nine is treated as strictly necessary: that is the owner's assumption and not a verified fact (§12.5.6 task-182 public tier row, 182/122).
@@ -389,6 +389,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 - 5 Oct 2026 · project owner · written to close G-9 for UC-179, from UC-179 and S-31 as OQ-23 settled them · index §9.4 G-9
 - 5 Oct 2026 · project owner · S-31 folds into the cookie policy, with no first-arrival overlay · §12.5.6 task-182 public tier row (182/117)
 - 23 Oct 2026 · project owner · a banner and cookie settings on the tenant site, each answer recorded, though nothing optional is set; 182/117 reversed · `design_spec.md` OQ-27; §12.5.6's task-223 row
+- 24 Dec 2026 · project owner (task 307) · on a phone the banner is one sentence, the policy's link and its two actions · §12.5.6's task-223 row (10)
 
 ### FR-212 — Write to support
 

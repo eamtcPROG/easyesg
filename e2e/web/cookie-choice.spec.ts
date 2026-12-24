@@ -11,7 +11,7 @@ import {
 import { cookieBanner } from './support/cookie-banner';
 
 /**
- * S-31, the cookie choice, in a real browser (task 223; FR-206 AC-2, AC-3, AC-5, AC-8, AC-10; `design_spec.md` S-31,
+ * S-31, the cookie choice, in a real browser (tasks 223 and 307; FR-206 AC-2, AC-3, AC-5, AC-8, AC-10; `design_spec.md` S-31,
  * OQ-27).
  *
  * What only a browser can say: **the banner shows on a first visit and blocks nothing** — the page reserves its height,
@@ -74,6 +74,34 @@ test('a first visit shows the banner, which covers nothing; an answer is kept, a
   await page.goto('/legal/cookies');
   await expect(page.getByText(/^Ați răspuns la anunțul despre cookie-uri pe /u)).toBeVisible();
 });
+
+for (const { path, name, detail } of [
+  { path: '/', name: 'Cookie-uri pe acest site', detail: 'Nu există nimic opțional' },
+  { path: '/en', name: 'Cookies on this site', detail: 'There is nothing optional' },
+  { path: '/ru', name: 'Cookie на этом сайте', detail: 'Включать или отключать здесь нечего' },
+]) {
+  test(`on a phone ${path} is told in one sentence, and the banner takes under 15% of the screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(path);
+    // Found by the title it no longer draws, which is still what names it.
+    const banner = page.getByRole('region', { name });
+    await expect(banner).toBeVisible();
+    await expect(banner.getByText(detail)).toBeHidden();
+    await expect(banner.getByRole('link')).toBeVisible();
+
+    const [frame, understood, settings] = await Promise.all([
+      banner.boundingBox(),
+      banner.getByRole('button').first().boundingBox(),
+      banner.getByRole('button').last().boundingBox(),
+    ]);
+    expect(frame!.height).toBeLessThan(844 * 0.15);
+    expect(understood!.y).toBe(settings!.y);
+    expect(understood!.height).toBeGreaterThanOrEqual(44);
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(banner.getByText(detail)).toBeVisible();
+  });
+}
 
 test('the settings open from a footer, offer one category always on and nothing to switch, and Save answers', async ({
   page,

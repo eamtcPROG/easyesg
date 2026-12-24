@@ -3821,7 +3821,7 @@
     "cookieChoice": {
       "banner": {
         "title": "Cookies on this site",
-        "body": "This site sets only the cookies it needs to work: to keep you signed in, to remember your language and to hold the steps of a sign-in in progress. There is nothing optional to turn on or off. <policy>Read the cookie policy</policy>",
+        "body": "This site sets only the cookies it needs. <detail>They keep you signed in, remember your language and hold the steps of a sign-in in progress. There is nothing optional to turn on or off.</detail> <policy>Read the cookie policy</policy>",
         "understood": "I understand",
         "settings": "Cookie settings"
       },

@@ -1,5 +1,5 @@
 /* S-31's banner (task 223): the Public Legal artboard's band at the foot of the page — a raised surface under a rule,
-   its words beside its two actions at `wide`, the actions beneath them, full width, below. Fixed to the viewport and
+   its words beside its two actions at `wide`, the actions side by side beneath them below. Fixed to the viewport and
    unlayered: what a page opens over it — a dialogue, a menu — comes later in the document and paints above it, and the
    page reserves its height (`use-reserved-block.ts`), so it covers nothing at rest. */
 .banner {
@@ -33,10 +33,16 @@
   color: var(--text-body);
 }
 
+/* Side by side at one width, a longer word taking what it needs, and one under the other where the two do not fit. */
 .actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.actions > * {
+  flex: 1 1 0;
+  min-inline-size: max-content;
 }
 
 @media (min-width: 48rem) {
@@ -48,7 +54,54 @@
   }
 
   .actions {
+    flex-flow: column nowrap;
     flex-shrink: 0;
     inline-size: 15rem;
+  }
+
+  .actions > * {
+    flex: none;
+  }
+}
+
+/* A phone, either way up (task 307): a required notice that is not in the way of what the reader came for. The detail is
+   the policy's to give; the title is still what names the region. */
+@media (max-width: 39.9375rem), (max-height: 30rem) {
+  .inner {
+    gap: var(--space-3);
+    padding-block: var(--space-3);
+  }
+
+  .title {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .detail {
+    display: none;
+  }
+
+  .body {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .actions {
+    --button-block-size: 44px;
+  }
+}
+
+@media (min-width: 48rem) and (max-height: 30rem) {
+  .inner {
+    align-items: center;
+  }
+
+  .actions {
+    flex-flow: row nowrap;
+    inline-size: auto;
   }
 }
