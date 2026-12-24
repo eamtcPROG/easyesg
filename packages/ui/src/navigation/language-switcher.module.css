@@ -19,6 +19,13 @@
   color: var(--focus-header-text);
 }
 
+/* Among a band's bare links, drawn as they are: the band's own size and weight, and no box. */
+.code {
+  border-color: transparent;
+  font: inherit;
+  color: inherit;
+}
+
 .chevron {
   inline-size: 14px;
   block-size: 14px;

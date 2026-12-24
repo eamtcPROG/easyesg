@@ -1,0 +1,14 @@
+/* Larger than any type role, which is this page's exception and no other's (`design_spec.md` UX-82, S-29). */
+.title {
+  margin: 0;
+  font: 600 clamp(36px, 4.4vw, 64px) / 1.02 var(--font-text);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+/* One long word fills a small phone's line at 36px in Russian. */
+@media (max-width: 23.4375rem) {
+  .title {
+    font-size: 33px;
+  }
+}

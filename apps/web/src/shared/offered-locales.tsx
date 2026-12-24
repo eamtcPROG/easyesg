@@ -5,7 +5,7 @@ import { createContext, use, type ReactNode } from 'react';
 
 /**
  * **Every built locale where no layout says otherwise** — the public zone's answer (task 252; `architecture.md`
- * §12.5.6's task-252 row (3)): the marketing home is prerendered and the legal pages share its layout, so nothing there
+ * §12.5.6's task-252 row (3)): the marketing home is prerendered and the legal pages share its zone, so nothing there
  * can read the offer, and a choice not offered lands on the source locale's address through the proxy.
  */
 const OfferedLocalesContext = createContext<readonly Locale[]>(LOCALES);

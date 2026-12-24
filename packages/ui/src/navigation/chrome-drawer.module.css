@@ -16,7 +16,8 @@
   border: 0;
   border-radius: var(--radius-1);
   background: none;
-  color: var(--globalbar-text);
+  /* A light band, the marketing home's (task 305), names its own. */
+  color: var(--drawer-trigger-color, var(--globalbar-text));
   cursor: pointer;
 }
 

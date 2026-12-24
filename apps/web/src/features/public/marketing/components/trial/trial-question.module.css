@@ -1,0 +1,8 @@
+.question {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: clamp(210px, 32vw, 440px);
+  padding: clamp(28px, 4.6vw, 64px) clamp(22px, 4.6vw, 64px);
+  background: var(--marketing-pale);
+}

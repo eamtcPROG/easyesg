@@ -1,0 +1,33 @@
+/* Wrapping, for a phone whose line is narrower than a long name beside its figure. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding-block: 13px;
+  border-block-end: 1px solid var(--border-default);
+}
+
+.line dt {
+  min-inline-size: 0;
+}
+
+/* The mark is a ground swept in from the line's start, as a highlighter goes. */
+.figure {
+  flex: none;
+  margin-inline: auto -6px;
+  padding: 2px 6px;
+  background: linear-gradient(var(--marketing-sun), var(--marketing-sun)) no-repeat 0 50% / 0 100%;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.figure[data-marked] {
+  background-size: 100% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .figure {
+    transition: background-size 0.45s var(--motion-ease);
+  }
+}

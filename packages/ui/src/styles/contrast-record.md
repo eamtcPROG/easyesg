@@ -7,7 +7,7 @@ both; UX-101 sets the floors. This table is the record that deliverable asks for
 spec that generates it is the gate — so a token change that breaks a floor fails the build
 rather than silently making this file wrong.
 
-97 pairings, each measured in both schemes.
+101 pairings, each measured in both schemes.
 
 | Pairing | Tokens | Light | Dark | Floor | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -54,6 +54,10 @@ rather than silently making this file wrong.
 | console nav destination | `--consolenav-text` on `--consolenav-surface` | 10.06:1 | 11.36:1 | 4.5:1 | pass |
 | console nav destination, hovered | `--consolenav-text-strong` on `--consolenav-hover` | 16:1 | 17.24:1 | 4.5:1 | pass |
 | console nav current destination | `--consolenav-current-text` on `--consolenav-current-surface` | 7.73:1 | 7.4:1 | 4.5:1 | pass |
+| marketing text on the deep ground | `--marketing-on-deep` on `--marketing-deep` | 11.51:1 | 11.51:1 | 4.5:1 | pass |
+| marketing muted text on the deep ground | `--marketing-on-deep-muted` on `--marketing-deep` | 9.02:1 | 9.02:1 | 4.5:1 | pass |
+| marketing highlighted text on the deep ground | `--marketing-sun` on `--marketing-deep` | 9.11:1 | 9.11:1 | 4.5:1 | pass |
+| marketing caption on the deep floor | `--marketing-on-deep` on `--marketing-deep-floor` | 14.88:1 | 14.88:1 | 4.5:1 | pass |
 | ok text on its tint | `--state-ok` on `--state-ok-tint` | 7.73:1 | 7.4:1 | 4.5:1 | pass |
 | attention text on its tint | `--state-attention` on `--state-attention-tint` | 4.53:1 | 7.48:1 | 4.5:1 | pass |
 | warning text on its tint | `--state-warning` on `--state-warning-tint` | 4.58:1 | 6.32:1 | 4.5:1 | pass |

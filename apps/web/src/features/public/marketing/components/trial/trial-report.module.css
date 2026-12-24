@@ -1,0 +1,59 @@
+.desk {
+  display: flex;
+  padding: clamp(150px, 17.2vw, 246px) clamp(22px, 4.6vw, 64px) 0;
+  background: var(--marketing-soft);
+}
+
+.paper {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+  padding: clamp(18px, 2.4vw, 32px) clamp(18px, 2.6vw, 36px) 8px;
+  background: var(--surface-default);
+  box-shadow: 12px 12px 0 color-mix(in srgb, var(--marketing-deep) 13%, transparent);
+  font: 400 clamp(17px, 1.5vw, 21px) / 1.4 var(--marketing-paper-font);
+}
+
+/* Sitting on the paper's top edge: the seat is a seventh of the way up the drawing. */
+.leaf {
+  position: absolute;
+  inset-inline-end: 7%;
+  inset-block-end: 100%;
+  block-size: clamp(156px, 18.2vw, 260px);
+  inline-size: auto;
+  max-inline-size: none;
+  translate: 0 19%;
+}
+
+.title {
+  padding-block-end: 12px;
+  border-block-end: 3px solid var(--text-default);
+  font-size: clamp(22px, 2.2vw, 32px);
+  font-weight: 600;
+}
+
+.sub {
+  font-size: 0.68em;
+  line-height: 0;
+}
+
+@keyframes sit {
+  0% {
+    scale: 1.05 0.9;
+  }
+
+  55% {
+    scale: 0.98 1.04;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leaf {
+    transform-origin: 50% 81%;
+    animation: sit 0.5s var(--motion-ease);
+  }
+}

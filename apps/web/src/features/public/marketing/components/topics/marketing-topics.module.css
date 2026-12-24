@@ -1,0 +1,18 @@
+.head {
+  margin-block-end: clamp(20px, 6vw, 88px);
+}
+
+.shelves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+@media (max-width: 45rem) {
+  .shelves {
+    flex-wrap: nowrap;
+    gap: 12px;
+    inline-size: max-content;
+    padding: 16px var(--page-gutter) 0;
+  }
+}

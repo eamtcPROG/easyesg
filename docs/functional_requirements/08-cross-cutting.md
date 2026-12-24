@@ -245,7 +245,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 ### FR-204 — The marketing home
 
-**Status.** Partial — delivered 74.1 (the public band and footer), 74.2 (the Content archetype), 74.3 (the home), 74.4 (its static rendering), 74.5 (its canonical and alternates), 74.6 (the home shipped without its pricing section), 76 (the content read path the pricing section reads) · remaining 222 (the pricing section, which waits for 53.3)
+**Status.** Partial — delivered 74.1 (the public band and footer), 74.2 (the Content archetype), 74.3 (the home), 74.4 (its static rendering), 74.5 (its canonical and alternates), 74.6 (the home shipped without its pricing section), 76 (the content read path the pricing section reads), 305 (the home redrawn) · remaining 222 (the pricing section, which waits for 53.3)
 
 **Obligation.** The system shall let a visitor with no account and no session read, in the language they choose, what the platform produces and for whom, what it costs and what is asked of them before they sign up, and then proceed to registration or sign-in, while storing nothing against the visitor.
 
@@ -259,9 +259,9 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 
 **Behaviour.**
 1. The home holds the locale root, as `architecture.md` OQ-31 records for the time being: if a host split is confirmed, `/home` becomes `/` behind a redirect.
-2. It shows what the platform produces and for whom, the eleven Basic sections named, how the work is sequenced, what it costs per company per reporting year, what is asked before signing up, and where the answers sit and who can see them (`design_spec.md` S-29).
+2. It shows what the platform produces and for whom, the eleven Basic sections named — by short plain names of the page's own since 24 Dec 2026 — how the work is sequenced, what it costs per company per reporting year, what is asked before signing up, and where the answers sit and who can see them (`design_spec.md` S-29).
 3. The pricing section presents the plan presentation copy held under FR-61. It reads them through the content read path (task 76) once that and the plan copy (task 53.3) exist. **Until both exist the home ships without the section** and writes no price into the page, because a price written here would be a second source of truth for what task 53.1 versions on purpose (task-74.6 row; §12.5.6 task-182 public tier row, 182/118).
-4. Its controls are register, sign in, language choice, and routes to the help centre and the legal set.
+4. Its controls are register, sign in, language choice, and routes to the help centre and the legal set. Since 24 Dec 2026 a visitor may also answer one of the report's questions on the page and see what it becomes; the answer is worked out in the browser, sent nowhere and kept nowhere (§12.5.6's task-305 row).
 5. If the content read path is unavailable, the page degrades to itself without its pricing section and does not become an error page (S-29, error — system).
 6. Nothing is stored against the visitor, and personal data stays out of any analytics that records the visit (UC-177; NFR-30).
 7. It is the one screen the framework may cache, and the caching is static rendering: the home is prerendered in each locale and revalidated, no page outside the public zone is prerendered, and a gate proves both from the built application. `"use cache"` is prohibited everywhere, the public zone included, because it needs the application-wide Cache Components flag (`architecture.md` §14.2, amended 23 Oct 2026; §12.5.6's task-74 row (3)).
@@ -290,6 +290,7 @@ What is built of each screen is its requirement's Status line. S-34 (the route t
 - 5 Oct 2026 · project owner · a canonical per locale, `hreflang` for all three with Romanian as `x-default`, written into §10.8 · §12.5.6 task-182 public tier row (182/119)
 - 5 Oct 2026 · project owner · the home is the same page for a signed-in member · §12.5.6 task-182 public tier row (182/120)
 - 23 Oct 2026 · project owner · the home is cached by static rendering, not by `"use cache"`, which needs Cache Components · §12.5.6's task-74 row (3)
+- 24 Dec 2026 · project owner · the home redrawn: less text, *ESG reporting* in place of *VSME*, the eleven sections by plain names, a question to try, two carousels on a phone · §12.5.6's task-305 row
 
 ### FR-205 — The legal documents
 

@@ -1,0 +1,5 @@
+.example {
+  padding: 24px var(--page-gutter);
+  font: 400 14px/1.5 var(--font-text);
+  color: var(--text-muted);
+}

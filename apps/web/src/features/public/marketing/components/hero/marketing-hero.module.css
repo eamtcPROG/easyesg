@@ -1,0 +1,13 @@
+.title {
+  margin: 0;
+  font: 600 clamp(46px, 5vw, 76px) / 1 var(--font-text);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0;
+  font: 400 clamp(19px, 1.6vw, 23px) / 1.4 var(--font-text);
+  color: var(--text-body);
+  text-wrap: balance;
+}

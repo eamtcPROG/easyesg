@@ -1,0 +1,6 @@
+.title {
+  margin: 0;
+  font: 600 clamp(42px, 4.9vw, 74px) / 1.02 var(--font-text);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}

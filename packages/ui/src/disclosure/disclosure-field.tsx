@@ -39,8 +39,8 @@ import styles from './disclosure-field.module.css';
  * **And it describes the control, not only sits beside it** (task 241). The slot's control is the caller's, so the
  * anatomy gives its help and message the ids the caller names — `helpId`, `messageId`, as `labelId` names the question —
  * and the control points `aria-describedby` at them, help first. A context the controls read was declined: it would
- * teach every generic form control the disclosure anatomy and make this a client boundary, which the marketing home's
- * Server Components render.
+ * teach every generic form control the disclosure anatomy and make this a client boundary, which a Server Component
+ * could then not hand its children to.
  *
  * **No text, no router, no colour of its own** (the package rule, and UX-80). Every string arrives as
  * a node and every colour comes from a semantic token, which is what makes the dark scheme task 82

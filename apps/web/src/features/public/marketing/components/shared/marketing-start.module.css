@@ -1,0 +1,7 @@
+/* The class twice, so it outranks the button's own in any load order (`stylesheet-order.spec.ts`). */
+.start.start {
+  min-height: 60px;
+  padding-inline: 30px;
+  font-size: 19px;
+  text-decoration: none;
+}

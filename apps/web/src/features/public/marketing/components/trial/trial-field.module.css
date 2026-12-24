@@ -1,0 +1,47 @@
+.label {
+  display: block;
+  margin-block-end: 22px;
+  font: 600 clamp(26px, 2.5vw, 36px) / 1.12 var(--font-text);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.box {
+  display: flex;
+  min-block-size: 68px;
+  border: 1px solid var(--field-border-rest);
+  border-radius: var(--radius-1);
+  background: var(--surface-default);
+}
+
+/* A figure is short, and its unit stands beside it; a reason takes the line. */
+.box:has(.unit) {
+  max-inline-size: 380px;
+}
+
+.input {
+  flex: 1;
+  min-inline-size: 0;
+  padding-inline: 20px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--text-default);
+  font: 600 28px/1.2 var(--font-text);
+}
+
+.input:only-child {
+  font-size: clamp(18px, 1.6vw, 22px);
+  font-weight: 500;
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  padding-inline: 20px;
+  border-inline-start: 1px solid var(--field-border-rest);
+  border-start-end-radius: var(--radius-1);
+  border-end-end-radius: var(--radius-1);
+  background: var(--surface-sunken);
+  font: 500 18px/1.2 var(--font-text);
+}

@@ -1,0 +1,55 @@
+.air {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.place {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  inline-size: var(--size);
+  rotate: var(--turn);
+}
+
+.leaf {
+  inline-size: 100%;
+}
+
+/* A phone has three, clear of the title and the files. */
+@media (max-width: 56.25rem) {
+  .place:nth-child(-n + 2),
+  .place:nth-child(6) {
+    display: none;
+  }
+
+  .place:nth-child(3) {
+    inset: 89% auto auto 62%;
+  }
+
+  .place:nth-child(4) {
+    inset: 92% auto auto 24%;
+  }
+
+  .place:nth-child(5) {
+    inset: 11% auto auto 83%;
+  }
+}
+
+@keyframes blow {
+  from {
+    translate: -140px -120px;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .place {
+      animation: blow linear both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--order) * 6%) cover calc(28% + var(--order) * 3%);
+    }
+  }
+}

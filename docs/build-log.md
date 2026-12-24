@@ -42866,3 +42866,58 @@ stack after a revert and 97 on the dev stack; `pnpm e2e`, 2,285 and 1,294, with 
 e2e:worker`, 40; `docs:check`. **Not run**: `e2e:web` and the front ends' suites, since nothing on the wire changed;
 `openapi:check`, `facade:check`, `events:check`, `routes:check`, `boundaries`, `image:check`, the two `*:prove` gates,
 `test:coverage` and a cold `gates:clean`, which the Stage's end runs with the three review agents.
+
+## Task 305 — The marketing home redrawn · 2026-12-24
+
+The project owner asked for the home to be redesigned, approved the design on a canvas over several rounds — less text,
+the leaf, trees, three languages, two carousels on a phone — and then asked for it to be built. `design_spec.md` S-29
+says what the page draws and what it departs from; `architecture.md` §12.5.6's task-305 row holds what the drawing left
+open, each settled in the build and named there as what to change.
+
+**Four of those are choices the owner may want otherwise**, and were told so at the close: the new bar on the home
+alone, a page light for everyone, a menu where the phone's drawing had *EN*, and emission factors fixed in the page.
+
+**A drawing at one width is not a page.** The canvas held at 1440 and 390 and in three languages, and four things broke
+between and beneath those: the readers' rows wrapped from 901 to 1001 px, the Romanian caption *Echipa dumneavoastră* was
+cut at a tablet's width, Russian names ran out of the trial report at 320, and the sideways overflow a page usually shows
+was hidden in every one of them, since a shelf clips what leaves it. A script measuring cut text at sixteen widths in
+three languages found three; its first form missed the caption, whose column had grown under its neighbour instead of
+overflowing, and a screenshot found that. The expansion spec measures the shelves apart from the page for that reason.
+
+**The faint neighbours failed contrast.** The canvas drew the steps on either side of the current one at 38% opacity,
+2.34:1 on its ground. The leaf keeps the fade and the name does not.
+
+**What the checks caught that looking did not**: the skip link's shadow, which reached a light band's corner from off
+the screen on every page and had only ever stood over a dark one; `stylesheet-order.spec.ts`, two rules of the bar's
+button tied with the shared button's; and the contrast record, stale until the new pairings were written into it.
+
+**Said once, wrong elsewhere.** `architecture.md` §10.7 counted nine route groups where there were ten; it says twelve
+now, the two new ones with the one it had missed.
+
+**Not applied, with the reason.** The Number-with-unit and the Segmented control in *Try a question* (the row's (8)).
+`rendering-content-visibility`, since a page of eight bands is no long list and the scroll-driven pictures need their
+places measured. A second artboard in `design/screens/`: the design is on the owner's canvas, as the design review's was,
+and `HANDOFF.md` marks the old one superseded.
+
+**What the browser suite caught**, seventeen of its tests over two passes and three causes. The help link carried
+`from=/`, since the page had taken the bands' `HelpCentreLink`, whose origin tells the help what work the reader left; a
+visitor on the home left none, so it is a plain link again. `settleAnimations` waited for every finite animation to
+finish, and one the scroll drives finishes only when the reader scrolls: it waits now for those on the document's clock
+alone, and the home's axe scans run with less motion, where each picture is drawn in place. And the carousel tests
+pressed a dot under the cookie banner, which Playwright answers by scrolling the page and the slide out of view: the
+banner is answered first. A dot that says a slide is current does not say the track went there, so each step now asserts
+both.
+
+**Found and left: A-07's log is two pixels too wide for some support references.** `page-frame.spec.ts` failed on
+`/support-access?view=log` at 1024 px, twice. The *Ticket* column keeps to one line and its digits are not of one width:
+with every reference `SR-000040` the table asks for 736 px of 734, with `SR-000111`, `SR-000001` or `SR-000258` it fits,
+and the date makes no difference. No change here reaches that table. The test stack's log had grown for a day, so a fresh
+one may pass; the owner was told, and it is not fixed in this task.
+
+**What ran**: `pnpm lint`; the web, admin and ui typechecks; the unit suites of `@easyesg/web` (3,333 tests),
+`@easyesg/admin` (848) and `@easyesg/ui` (702); `pnpm boundaries`; `pnpm routes:check`; `docs:check`; `pnpm e2e:web`
+over all three projects, 533 tests, then the 154 in the files its failures and their fixes reach, on a fresh build: 153
+passed, the one left being A-07's above. Beside them, on a dev server: cut text at sixteen widths, a touch
+swipe of each carousel, and axe at three widths, each in three languages. **Not run**: `gates:clean` and the review
+agents, which are the Stage's; `pnpm e2e`, `pnpm e2e:worker`, `migrations:check` and the contract checks, since nothing
+in the api, the wire or the schema changed; `image:check`, which CI runs. The page has not been read on a real phone.

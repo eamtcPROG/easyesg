@@ -4,13 +4,12 @@ import { expect, test } from '../support/test';
 import { exactlyPadded, overflowWithin } from './support/expansion';
 
 /**
- * S-29 at +40% (UX-94; task 74.3, FR-204's AC-6), at UX-73's three frames.
+ * S-29 at +40% (UX-94; tasks 74.3 and 305, FR-204's AC-6), at UX-73's three frames.
  *
- * **The home is the page in the product made most of sentences** — a hero, eleven sections each with its sentence, six
- * questions answered, two pictures of the wizard — so it is where a padded catalogue finds a layout that only fitted
- * its own words. The padded text is checked to have arrived before anything is measured, or this asserts nothing; and
- * the figures are measured on their own as well as the page, since a picture clipped by its frame would not widen the
- * document and would still be broken.
+ * **The home is set in the largest type in the product**, over cards whose columns are an eighth of a line, so it is
+ * where a padded catalogue finds a layout that only fitted its own words. The padded text is checked to have arrived
+ * before anything is measured, or this asserts nothing; and the topic shelves are measured on their own as well as the
+ * page, since each clips at its rounded corners and what it cut would not widen the document.
  *
  * **Rendered through draft mode, from the same bundle** (task 74.4). The padded catalogue is a runtime switch on the
  * expansion server, and the home is prerendered at build time, so that server's cache holds the home in plain
@@ -33,7 +32,7 @@ const FRAMES = [
   { width: 390, height: 844 },
 ] as const;
 
-const HEADING = 'Raportul de durabilitate îl puteți întocmi chiar dumneavoastră.';
+const HEADING = 'Raportul ESG din facturi';
 const START = 'Începeți raportul';
 
 for (const frame of FRAMES) {
@@ -49,11 +48,12 @@ for (const frame of FRAMES) {
     );
     expect(overflow).toBeLessThanOrEqual(0);
 
-    // The question in each picture, which a frame with `overflow: hidden` would cut without widening the page.
-    for (const question of await page.getByRole('main').locator('figure [role="group"]').all()) {
-      expect(await overflowWithin(question)).toBeLessThanOrEqual(0);
+    const shelves = page.getByRole('main').locator('[data-group]');
+    await expect(shelves).toHaveCount(4);
+    for (const shelf of await shelves.all()) {
+      expect(await overflowWithin(shelf)).toBeLessThanOrEqual(1);
     }
 
-    await expect(page.getByRole('main').getByRole('link', { name: new RegExp(START) })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link', { name: new RegExp(START) })).toHaveCount(2);
   });
 }

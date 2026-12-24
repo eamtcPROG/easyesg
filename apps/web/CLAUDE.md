@@ -12,8 +12,8 @@ every screen. Cite them; do not re-derive them.
 
 Identity, organization, periods, reports, entities, the wizard with its validation, the calculator, the notification centre and
 the profile are live, and preview and export since tasks 43 and 47, and S-12's change history since task 84, and S-29 the marketing home since task 74, and the help centre since task 77; checkout and billing are the
-nine addresses `AddressNotice` answers for — every one of them signed in, so the state's signed-out way back is drawn for no address today. What exists: 62 page routes across ten route groups,
-11 layouts, a not-found boundary, 10 route handlers, the next-intl wiring, 21 feature folders (18 built),
+nine addresses `AddressNotice` answers for — every one of them signed in, so the state's signed-out way back is drawn for no address today. What exists: 62 page routes across twelve route groups,
+12 layouts, a not-found boundary, 10 route handlers, the next-intl wiring, 21 feature folders (18 built),
 5 boundary rules with fixtures, `features/identity/` on `@easyesg/ui`'s FocusShell with self-hosted
 fonts in `globals.css`, and `e2e/web/` at the repo root driving every journey in a real
 browser (`pnpm e2e:web`).
@@ -38,7 +38,7 @@ and S-15's attribution line for an editor or the administrator (`features/histor
 languages and notification preferences, the categories a grid of channels since task 289, S-28 credentials, two-step verification set up in three steps since then — both since 24 Sep 2026 under the account
 layout's rail, as their artboards draw them, rather than the workspace band, and on a phone under a menu of the two (`shared/account-compact-menu.tsx`) — S-35 organization unavailable, S-36
 complete your account, S-37 choose organization — since task 267 saying why a firm's person was taken out of a client, and since task 248.2 why a monitor's officer was —, S-38 unsubscribe from an email, S-49 the review of a migrated report since task 67.20 — the move, the fields it touches by label, and the Organization Administrator's two decisions, the put-back behind its consequence dialogue, opened from a breaking run's notice and from S-06's status cell —, S-43 accept the terms since task 195 —
-the documents owed with their standing and the acceptance S-01's register step carries too, a required checkbox; S-29 the marketing home since task 74.3 — eight bands over the `--content-max` measure, the hero's and the answering band's pictures drawn by the wizard's own inventory components, read-only and `inert`, the eleven Basic sections named as the exported report names them (`reportModules`), and no pricing section until task 222 — **the one page the build prerenders**, per locale, revalidated hourly (task 74.4), its canonical beside its alternates in the `Link` header (task 74.5); S-30 the legal set since task 75 — the cookie policy, and the terms and the
+the documents owed with their standing and the acceptance S-01's register step carries too, a required checkbox; S-29 the marketing home since task 74.3, redrawn by task 305 — eight bands, edge to edge, under a bar of its own (`features/public/marketing/components/frame/`, the public band staying over the legal set and a visitor's help centre): drawn scenes with the leaf and trees, *Try a question* answered on the spot, the eleven topics by plain names of the page's own, the steps and the topics each a carousel on a phone of which only the steps play (`shared/marketing-carousel.tsx`), light in both schemes, never saying *VSME*, and no pricing section until task 222 — **the one page the build prerenders**, per locale, revalidated hourly (task 74.4), its canonical beside its alternates in the `Link` header (task 74.5); S-30 the legal set since task 75 — the cookie policy, and the terms and the
 privacy notice naming the platform operator A-21 keeps, each with its standing — approved by counsel, and no longer marked provisional, since task 226 — its contents docked beside the text at `wide` and kept in view; S-32, S-33 and S-34 the help
 centre since task 77 — the library by topic, narrowed on the server by a GET form's topic and words, an article in the reader's language
 with each part of one that fell back to Romanian marked in its own, its body read from the store's Markdown subset by
@@ -412,8 +412,8 @@ these are the answer when none applies, so neither is in §4.4's screen count or
 - **An unread S-33 draws the notice's anatomy too** (15 Dec 2026, UX-99), and S-35 and S-03's unusable invitation draw
   `identity/shared`'s `DeadEnd` (task 287): a screen with no name but what happened has it as its `<h1>`. A screen that
   has a name keeps it above the `Callout`, whose title is a paragraph.
-- **Neither renders a landmark.** `(workspace)`'s layout already emits `<main>`; `(public)`'s
-  emits none, so a public caller wraps the notice in `FocusColumn`. Getting this wrong
+- **Neither renders a landmark.** `(workspace)`'s layout already emits `<main>`; `(public)`'s two
+  emit none, so a public caller wraps the notice in `FocusColumn`. Getting this wrong
   duplicates the landmark in one group and drops it in the other, and nothing but an axe scan
   would say so.
 - **`[locale]/not-found.tsx` needs the `[...rest]` catch-all to fire at all.** A nested
@@ -542,14 +542,16 @@ src/
 └─ lib/            env, pagination, session-cookie, routes, route-access, notice, api-outcome, legal-date, date-range (task 288 — **every range of dates is written by `dateRange`, never by `format.dateTimeRange`**: Node and Chromium put different spaces round the dash, and React discards a page whose two renders differ), locale-path, revalidate-paths, requested-path, unit-words (moved from the wizard in task 250, S-48 its second reader), membership (what a membership lets the app draw, moved from `server/data/memberships.ts` in task 269 so a Client Component handed the membership asks it too)
 ```
 
-Route groups carry no URL segment, which is the whole reason there are ten. **The table is the
+Route groups carry no URL segment, which is the whole reason there are twelve. **The table is the
 enumeration, and `docs:check` compares its count to the directories on disk** — a group missing a row
 here is a group a new screen is not added to, which for `(session-issuing)` means a screen that
 issues a session and is never gated:
 
 | Group | Layout it establishes | Screens |
 | --- | --- | --- |
-| `(public)` | The public band and, since task 74.1's other half, the footer, in a column the height of the window — no `<main>`, which a page or `ContentShell` brings. **The only zone the framework may cache** (§14.2, amended 23 Oct 2026) — by static rendering, never `"use cache"`, which stays banned here too; the layout forces nothing and the marketing home is its one prerendered page | Marketing, legal |
+| `(public)` | None of its own since task 305, when its two halves took a chrome each. **The only zone the framework may cache** (§14.2, amended 23 Oct 2026) — by static rendering, never `"use cache"`, which stays banned here too; neither layout forces anything | The two groups below |
+| `(public)/(home)` | The marketing home's bar and the footer, light in both schemes (task 305) — no `<main>`, which the page brings. Its page is the one the build prerenders | S-29 |
+| `(public)/(documents)` | The public band and the footer, in a column the height of the window (`shared/public-frame.tsx`) — no `<main>`, which `ContentShell` brings | S-30 |
 | `(identity)` | Focus archetype — one task, no navigation | S-01, S-02, S-03, S-36, S-38, S-43 |
 | `(identity)/(session-issuing)` | None of its own. **UX-136's gate, once for the group** (task 112) — membership of the directory *is* what makes a screen refuse a caller who already holds a session | S-01 sign in and its factor step, S-01 register |
 | `(help)` | **The chrome the session calls for** (task 77; `architecture.md` §12.5.6's task-77 row (10)): `shared/app-frame.tsx`'s global tier for a signed-in reader, `shared/public-frame.tsx`'s band and footer for a visitor — S-32's one screen with a session-dependent shell. The layout reads the session only to choose; `features/public/help` reads none. Rendered per request, outside the static zone | S-33, S-34 |
@@ -584,10 +586,10 @@ conditional render, which is how it ends up half-suppressed on one screen.
 
 - **A layout must pin the locale itself, or nothing beneath it is static** (task 74.4). Next renders a layout beside its
   page, not before it, so the root layout's `setRequestLocale` does not reach a group's layout, and a `getTranslations`
-  there falls back to reading the request's headers — dynamic again, silently. `(public)/layout.tsx` calls
+  there falls back to reading the request's headers — dynamic again, silently. Both layouts in `(public)` call
   `activateRequestLocale(params)` for exactly this; a new layout in the public zone owes the same line. And a Client
   Component reading `useSearchParams()` on a prerendered page must sit under `<Suspense>`, or the build refuses the page —
-  `PublicHeader` wraps `LocaleChoice` and `PublicDrawer` with their query-less menus as the fallbacks.
+  `MarketingHeader` and `PublicHeader` wrap `LocaleChoice` and `PublicDrawer` with their query-less menus as the fallbacks.
 
 - **A `Link` to a static page prefetches it in segments, and Next 16.3's router can leave requests open** (task 74.4).
   Every brand link prefetched the static landing (some 200 KB, its layout segment carrying the catalogue), and on S-36 the router fetched each segment twice and never read the second body, so the page never went network-idle and two axe scans timed out. Both brand links say `prefetch={false}`. A link in chrome to a
@@ -1088,7 +1090,7 @@ conditional render, which is how it ends up half-suppressed on one screen.
   - `useCallback` for a handler whose identity a child or an effect actually observes. A handler
     passed to a plain DOM element observes nothing, and wrapping it is noise.
 
-  **472 files here are Client Components**, so the three
+  **474 files here are Client Components**, so the three
   cases above are live questions in every one of them — `access-context.tsx` is the worked example,
   where `useCallback` and `useMemo` are load-bearing because a rebuilt context value re-renders two
   consumers per row. `eslint-plugin-react-hooks` 7.1.1 already runs the compiler's static analysis and

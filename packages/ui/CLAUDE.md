@@ -13,7 +13,7 @@ restating it here would create the second copy that drifts. This file carries wh
 
 ## Current state
 
-117 components in nine folders, 80 spec files, `src/styles/tokens.css` at 626 lines — **light and
+117 components in nine folders, 81 spec files, `src/styles/tokens.css` at 649 lines — **light and
 dark since task 82**, with `styles/tokens.spec.ts` measuring every semantic pairing in both
 schemes against UX-101 and writing `styles/contrast-record.md` as it goes. The spec count is `.spec.tsx` files only, so `tokens.spec.ts` — which renders nothing, it parses the stylesheet — and the eight other `.spec.ts` files over pure modules are not in it. Not every
 component has its own spec — `forms/forms.spec.tsx` covers several together — so per-file absence
@@ -93,7 +93,8 @@ specimens/         A page of tasks 286's, 288's, 290's, 291's, 293's and 294's p
   band that is dark in both schemes, and since task 143 the Enrolment code's plate pair holds dark on
   light because a camera reads that symbol and a reversed QR is one a scanner may be unable to
   decode. Since task 67.1 the console's chrome (`--consolebar-*`, `--consolenav-*`) is dark in both
-  schemes for the global bar's reason.
+  schemes for the global bar's reason. Since task 305 the marketing home's grounds (`--marketing-*`) are the same in
+  both, that page being light for every reader.
   The spec's own set is the enumeration; this sentence names the reasons. So adding a tier-3 token that reads tier 1 no longer relies on
   anyone remembering — it goes red.
 

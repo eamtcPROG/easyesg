@@ -1,0 +1,32 @@
+@keyframes from-behind {
+  from {
+    translate: -150px 0;
+  }
+}
+
+@keyframes from-front {
+  from {
+    translate: 90px 0;
+  }
+}
+
+/* The timeline is the picture's, which has a box to be in view; a group inside it has none. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .scene {
+      view-timeline: --files;
+    }
+
+    .sheet {
+      animation: from-behind linear both;
+      animation-timeline: --files;
+      animation-range: entry 20% cover 45%;
+    }
+
+    .page {
+      animation: from-front linear both;
+      animation-timeline: --files;
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}

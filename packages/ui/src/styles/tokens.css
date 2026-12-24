@@ -7,7 +7,10 @@
   /* ── Tier 1 · colour · accent ramp (pine) ───────────────────────── */
   --pine-50: #EDF5F0;
   --pine-100: #D6E8DE;
+  --pine-150: #B9D8C7;   /* 150, 175 and 250: the marketing home's grounds (task 305) */
+  --pine-175: #B4D3C2;
   --pine-200: #ADD1BE;
+  --pine-250: #97C2AB;
   --pine-300: #7CB49A;
   --pine-400: #4E8F72;
   --pine-500: #3A7A5C;
@@ -41,6 +44,10 @@
   --crimson-600: #B32318; --crimson-tint: #FDEDEB; /* error     */
   --iris-600: #5A4FA3;    --iris-tint: #F0EFF9;    /* reasoned  */
   --azure-600: #0E6FA8;   --azure-tint: #E9F3FA;   /* pending   */
+
+  /* ── Tier 1 · colour · sun (task 305) — the marketing home's highlighter; no state and no control takes it ── */
+  --sun-300: #FFE55C;
+  --sun-400: #F0CC38;
 
   /* ── Tier 1 · colour · the dark palette (UX-80, task 82) ──────────
      A second palette rather than the light one re-pointed — the project owner's call on 12 Sep
@@ -362,6 +369,22 @@
   /* The console band's height: the band, the drawer's head that continues it, and the top the sidebar's overlay opens
      beneath (25 Oct 2026). A size, not a colour, so the dark block leaves it alone. 56px since task 294. */
   --consolebar-block-size: 56px;
+  /* The marketing home (S-29, task 305): each ground with the floor its drawings stand on. The page is held in the
+     light scheme (`design_spec.md` S-29), so these read tier 1, are not re-pointed below, and stand in `tokens.spec.ts`'s
+     SCHEME_INDEPENDENT set. */
+  --marketing-pale: var(--pine-50);
+  --marketing-soft: var(--pine-100);
+  --marketing-soft-floor: var(--pine-175);
+  --marketing-mid: var(--pine-150);
+  --marketing-mid-floor: var(--pine-250);
+  --marketing-deep: var(--pine-800);
+  --marketing-deep-floor: var(--pine-900);
+  --marketing-deep-rule: var(--pine-400);
+  --marketing-on-deep: var(--slate-0);
+  --marketing-on-deep-muted: var(--pine-100);
+  --marketing-sun: var(--sun-300);
+  --marketing-sun-floor: var(--sun-400);
+  --marketing-bill: var(--azure-600);
   /* The console's one page frame (task 294; `design_spec.md` §5.2): above and beside the content, and between its
      sections. The review's own measures, stepped at the end of this file; 28px and 40px are not steps of the scale. */
   --console-frame-block: 16px;

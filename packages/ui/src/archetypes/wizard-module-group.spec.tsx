@@ -75,7 +75,7 @@ describe('WizardModuleGroup', () => {
       </WizardModuleGroup>,
     );
 
-    // The marketing home draws one group and nothing to choose between, so it takes no control.
+    // One group and nothing to choose between takes no control.
     expect(container.querySelector('details')).toBeNull();
     expect(screen.getByText('B1')).toBeVisible();
   });

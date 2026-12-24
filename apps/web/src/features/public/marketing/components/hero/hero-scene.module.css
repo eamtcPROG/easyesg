@@ -1,0 +1,154 @@
+/* The opening, once, on arrival: the papers rise, their totals are marked, the leaf lands between them, and the totals
+   fly into the report. Under `prefers-reduced-motion` none of it runs and the picture is its last frame. */
+@keyframes rise {
+  0% {
+    translate: 0 60px;
+    opacity: 0;
+  }
+
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes sweep {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shadow {
+  0% {
+    scale: 0.3;
+    opacity: 0;
+  }
+
+  45% {
+    scale: 1.12;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes land {
+  0% {
+    translate: 0 -190px;
+    opacity: 0;
+    scale: 0.94 1.08;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  48% {
+    translate: 0 0;
+    scale: 0.96 1.05;
+  }
+
+  62% {
+    scale: 1.12 0.86;
+  }
+
+  82% {
+    scale: 0.97 1.03;
+  }
+
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes fly-power {
+  0% {
+    translate: -455px 88px;
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  55% {
+    translate: -210px -40px;
+  }
+}
+
+@keyframes fly-fuel {
+  0% {
+    translate: -580px 180px;
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  55% {
+    translate: -250px -30px;
+  }
+}
+
+@keyframes fly-people {
+  0% {
+    translate: -475px 178px;
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  55% {
+    translate: -230px -90px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.7s var(--motion-ease) both;
+  }
+
+  .sweep {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    animation: sweep 0.7s var(--motion-ease) both;
+  }
+
+  .show {
+    animation: show 0.7s var(--motion-ease) both;
+  }
+
+  .shadow {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: shadow 0.7s 0.35s var(--motion-ease) both;
+  }
+
+  .land {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: land 0.8s 0.35s var(--motion-ease) both;
+  }
+
+  .flyPower {
+    animation: fly-power 0.7s 1.35s var(--motion-ease) both;
+  }
+
+  .flyFuel {
+    animation: fly-fuel 0.7s 1.6s var(--motion-ease) both;
+  }
+
+  .flyPeople {
+    animation: fly-people 0.7s 1.85s var(--motion-ease) both;
+  }
+}

@@ -1,15 +1,16 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '../support/test';
-import { settleAnimations } from './support/animations';
 import { cleanupAccounts, cleanupOrganizations, grantMembership, verificationTokenFor } from './support/db';
 
 /**
- * S-29, the marketing home (task 74.3; FR-204, UC-177), in a real browser — the prerendered page the bundle serves.
+ * S-29, the marketing home (tasks 74.3 and 305; FR-204, UC-177), in a real browser — the prerendered page the bundle
+ * serves.
  *
  * **What the page must say is FR-204's acceptance, read from the page**: what the platform produces with no sign-in
  * wall (AC-1), the ways on — register, sign in, the help centre, the legal set (AC-2) — no price (AC-10), the same
  * page for a member (AC-9), in each locale at each of UX-73's frames with the WCAG scan clean (AC-6). Its +40% half is
- * `marketing-home.expansion.spec.ts`, which needs the padded server; its caching half is `static-rendering.spec.ts`.
+ * `marketing-home.expansion.spec.ts`, which needs the padded server; its caching half is `static-rendering.spec.ts`; its
+ * two phone carousels are `marketing-carousels.spec.ts`'s.
  */
 const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const RUN_PREFIX = `e2e-web-marketing-${process.pid}-${Date.now()}`;
@@ -27,43 +28,40 @@ const HOMES = [
     path: '/',
     prefix: '',
     lang: 'ro',
-    title: 'easyESG — raportul de durabilitate al companiei dumneavoastră, după standardul VSME',
-    heading: 'Raportul de durabilitate îl puteți întocmi chiar dumneavoastră.',
+    title: 'easyESG — raportul ESG din facturi',
+    heading: 'Raportul ESG din facturi',
     start: 'Începeți raportul',
-    questions: 'Vedeți întâi întrebările',
-    sections: 'Unsprezece secțiuni. Acestea sunt toate.',
-    firstSection: 'Baza de întocmire',
-    help: 'centrul de ajutor',
-    register: 'Creați un cont',
+    topics: 'Unsprezece teme de parcurs',
+    firstTopic: 'Date de bază',
+    help: 'Mergeți la centrul de ajutor',
     signIn: 'Autentificare',
+    banner: 'Antetul site-ului',
   },
   {
     path: '/en',
     prefix: '/en',
     lang: 'en',
-    title: 'easyESG — your company’s sustainability report on the VSME standard',
-    heading: 'You can write your own sustainability report.',
+    title: 'easyESG — ESG reporting from your bills',
+    heading: 'ESG reporting from your bills',
     start: 'Start your report',
-    questions: 'See the questions first',
-    sections: 'Eleven sections. This is all of them.',
-    firstSection: 'Basis for preparation',
-    help: 'help centre',
-    register: 'Create an account',
+    topics: 'Eleven topics to cover',
+    firstTopic: 'Basics',
+    help: 'Visit the help centre',
     signIn: 'Sign in',
+    banner: 'Site header',
   },
   {
     path: '/ru',
     prefix: '/ru',
     lang: 'ru',
-    title: 'easyESG — отчёт вашей компании об устойчивом развитии по стандарту VSME',
-    heading: 'Отчёт об устойчивом развитии вы можете подготовить сами.',
+    title: 'easyESG — ESG-отчёт из счетов',
+    heading: 'ESG-отчёт из счетов',
     start: 'Начать отчёт',
-    questions: 'Сначала посмотреть вопросы',
-    sections: 'Одиннадцать разделов. Это все.',
-    firstSection: 'Основа подготовки',
-    help: 'справочном центре',
-    register: 'Создать аккаунт',
+    topics: 'Одиннадцать тем',
+    firstTopic: 'Основные данные',
+    help: 'Перейти в справочный центр',
     signIn: 'Вход',
+    banner: 'Шапка сайта',
   },
 ] as const;
 
@@ -85,43 +83,91 @@ for (const home of HOMES) {
     await expect(main).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(home.heading);
 
-    // AC-2's ways on, each exactly once in the page's own content — the header's copies are outside `main`.
-    await expect(main.getByRole('link', { name: home.start })).toHaveAttribute('href', `${home.prefix}/register`);
-    await expect(main.getByRole('link', { name: home.register, exact: true })).toHaveAttribute(
-      'href',
-      `${home.prefix}/register`,
-    );
-    await expect(main.getByRole('link', { name: home.signIn, exact: true })).toHaveAttribute(
+    // AC-2's ways on: registration where the page opens and where it ends, sign-in on the header and nowhere else.
+    const starts = main.getByRole('link', { name: home.start, exact: true });
+    await expect(starts).toHaveCount(2);
+    for (const start of await starts.all()) await expect(start).toHaveAttribute('href', `${home.prefix}/register`);
+    await expect(main.getByRole('link', { name: home.help })).toHaveAttribute('href', `${home.prefix}/help`);
+    const banner = page.getByRole('banner', { name: home.banner });
+    await expect(banner.getByRole('link', { name: home.signIn, exact: true })).toHaveAttribute(
       'href',
       `${home.prefix}/sign-in`,
     );
-    await expect(main.getByRole('link', { name: home.help })).toHaveAttribute('href', `${home.prefix}/help`);
+    await expect(banner.getByRole('link', { name: home.start, exact: true })).toHaveAttribute(
+      'href',
+      `${home.prefix}/register`,
+    );
     await expect(page.getByRole('contentinfo').getByRole('link')).toHaveCount(3);
 
-    // The eleven Basic sections, named as the exported report names them.
-    const sections = main.getByRole('region', { name: home.sections });
-    await expect(sections.getByRole('listitem')).toHaveCount(11);
-    await expect(sections.getByText(home.firstSection, { exact: true })).toBeVisible();
+    // The eleven Basic sections, in the reader's words.
+    const topics = main.getByRole('region', { name: home.topics });
+    await expect(topics.getByRole('listitem')).toHaveCount(11);
+    await expect(topics.getByText(home.firstTopic, { exact: true })).toBeVisible();
   });
 }
 
-test('the hero’s second way on lands on the eleven sections', async ({ page }) => {
+test('the header’s sections land below the band that stays in view', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('main').getByRole('link', { name: HOMES[0].questions }).click();
+  const banner = page.getByRole('banner');
 
-  await expect(page).toHaveURL(/#questions$/);
-  await expect(page.getByRole('region', { name: HOMES[0].sections })).toBeInViewport();
+  for (const [link, region] of [
+    ['Cum funcționează', 'Patru pași'],
+    ['Teme', HOMES[0].topics],
+  ] as const) {
+    await banner.getByRole('link', { name: link, exact: true }).click();
+    const heading = page.getByRole('region', { name: region }).getByRole('heading', { level: 2 });
+    await expect(heading).toBeInViewport();
+    await expect
+      .poll(async () => ((await heading.boundingBox())?.y ?? 0) - ((await banner.boundingBox())?.height ?? 0))
+      .toBeGreaterThanOrEqual(0);
+  }
 });
 
-test('the pictures are pictures: captioned, and nothing in them takes focus', async ({ page }) => {
+test('on a phone the header keeps sign-in, and its menu holds the rest', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
+  const banner = page.getByRole('banner');
+  await expect(banner.getByRole('link', { name: HOMES[0].signIn, exact: true })).toBeVisible();
+  await expect(banner.getByRole('link', { name: HOMES[0].start, exact: true })).toBeHidden();
 
-  const figures = page.getByRole('main').locator('figure');
-  await expect(figures).toHaveCount(2);
-  for (const figure of await figures.all()) {
-    await expect(figure.locator('figcaption')).toHaveText(/\S/);
-    await expect(figure.locator(':scope > [inert]')).toHaveCount(1);
+  await banner.getByRole('button', { name: 'Meniu' }).click();
+  const menu = page.getByRole('dialog');
+  await expect(menu.getByRole('link', { name: 'Centrul de ajutor' })).toHaveAttribute('href', '/help');
+  await expect(menu.getByRole('link', { name: 'Creați un cont' })).toHaveAttribute('href', '/register');
+});
+
+test('a figure typed into the question is worked out on the report beside it', async ({ page }) => {
+  await page.goto('/');
+  const trial = page.getByRole('region', { name: 'Încercați o întrebare' });
+  const figures = trial.getByRole('definition');
+
+  await trial.getByRole('textbox', { name: 'Câtă energie electrică ați consumat?' }).fill('100000');
+  await expect(figures.nth(0)).toHaveText('100 MWh');
+  // 0.59464 t to the MWh, the seeded factor `sample-report.spec.ts` holds the page to.
+  await expect(figures.nth(1)).toHaveText('59,5 t CO2e');
+
+  await trial.getByRole('button', { name: 'Nu știu' }).click();
+  await expect(figures.nth(3)).toHaveText('Indisponibil');
+});
+
+test('the page speaks of ESG reporting and never of VSME (project owner, task 305)', async ({ page }) => {
+  for (const home of HOMES) {
+    await page.goto(home.path);
+    const text = await page.locator('body').innerText();
+    expect(text, home.path).toContain('ESG');
+    expect(text, home.path).not.toContain('VSME');
   }
+});
+
+test('the home stays light on a device that prefers dark (task 305)', async ({ page }) => {
+  const ground = () => page.locator('#start').evaluate((node) => getComputedStyle(node).backgroundImage);
+  const text = () => page.getByRole('heading', { level: 1 }).evaluate((node) => getComputedStyle(node).color);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/');
+  const light = [await ground(), await text()];
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  expect([await ground(), await text()]).toEqual(light);
 });
 
 test('no price and no plan is written into the page (task 74.6)', async ({ page }) => {
@@ -146,10 +192,11 @@ test('a signed-in member is served the same page, with no redirect (182/120)', a
 for (const frame of FRAMES) {
   for (const home of HOMES) {
     test(`axe finds no violations on ${home.path} at ${frame.width}`, async ({ page }) => {
+      // Every picture arrived, wherever the page is scrolled to: less motion draws the page finished.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize(frame);
       await page.goto(home.path);
       await page.waitForLoadState('networkidle');
-      await settleAnimations(page);
       const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
       expect(results.violations).toEqual([]);
     });

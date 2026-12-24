@@ -1,0 +1,38 @@
+/* What the page's bands share: the 1,240px measure as the gutter around it, the width a scene is drawn at, the height of
+   the band that stays in view, and the example report's face. The footer reads the gutter too, so it lines up. */
+.frame {
+  --page-gutter: 20px;
+  --marketing-scene: calc(100vw - 20px);
+  --marketing-bar-block-size: 68px;
+  --marketing-paper-font: 'Source Serif 4', Georgia, serif;
+
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  overflow-x: clip;
+}
+
+@media (min-width: 45.0625rem) {
+  .frame {
+    --page-gutter: max(20px, calc((100% - 1240px) / 2));
+  }
+}
+
+@media (min-width: 56.3125rem) {
+  .frame {
+    --marketing-scene: min(51.4vw, 740px);
+  }
+}
+
+@media (min-width: 75rem) {
+  .frame {
+    --marketing-bar-block-size: 80px;
+  }
+}
+
+/* A section's link in the band glides to it. The scroller is the document, so the rule is asked of it. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.frame) {
+    scroll-behavior: smooth;
+  }
+}

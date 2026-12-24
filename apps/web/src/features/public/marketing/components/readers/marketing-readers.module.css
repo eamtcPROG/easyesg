@@ -1,0 +1,46 @@
+.lede {
+  margin-block-start: 20px;
+  font: 400 clamp(17px, 1.4vw, 19px) / 1.5 var(--font-text);
+  color: var(--marketing-on-deep-muted);
+}
+
+.readers {
+  border-block-end: 1px solid var(--marketing-deep-rule);
+}
+
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 32px;
+  padding-block: 22px;
+  border-block-start: 1px solid var(--marketing-deep-rule);
+  font: 600 clamp(20px, 1.9vw, 27px) / 1.25 var(--font-text);
+  letter-spacing: -0.02em;
+}
+
+.what {
+  color: var(--marketing-sun);
+}
+
+/* Each reader's answer stays on one line, in Romanian and Russian too (project owner, 24 Dec 2026): where the two columns
+   have just come side by side the type is what gives. */
+@media (min-width: 56.3125rem) {
+  .reader {
+    font-size: clamp(17px, 1.9vw, 27px);
+  }
+
+  .reader:is(:lang(ro), :lang(ru)) {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .reader:lang(ru) {
+    font-size: clamp(16px, 1.72vw, 25px);
+  }
+}
+
+@media (max-width: 31.25rem) {
+  .reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
